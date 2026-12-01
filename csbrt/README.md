@@ -42,8 +42,8 @@ mamba activate csbrt
 # CUDA torch for OpenFold3 (self-contained wheels; leaves the conda CUDA 12.8
 # toolchain used by OpenMM/loch untouched)
 pip install --index-url https://download.pytorch.org/whl/cu126 torch==2.7.1
-pip install openfold3 pdb2pqr==3.7.1 propka==3.5.1 \
-            pip install .                # the csbrt CLI
+pip install openfold3 pdb2pqr==3.7.1 propka==3.5.1
+pip install .                # the csbrt CLI
 ```
 
 ## Commands

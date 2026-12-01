@@ -50,6 +50,10 @@ Note `--batch` is irrelevant here: every array task gets its own GPU, so the
 
 ## 1. Build the REX config
 
+> `submit_rex_replicates.sh` rewrites this config on every run and also sets
+> `perturbable_constraint: h_bonds_not_heavy_perturbed` and `constraint: h_bonds`,
+> which the heredoc below omits. Treat the script as the source of truth.
+
 ```bash
 cat > $HOME/somd2_rex.yaml <<'EOF'
 runtime: 5 ns

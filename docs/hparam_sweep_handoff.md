@@ -6,6 +6,20 @@ Nothing in the sweep has been run yet: the session that built it had no Slurm, G
 or somd2 and none of the cluster data. Only the launcher's `--dry-run` and the
 summariser on synthetic data were exercised.
 
+## 0. Read first: the free-leg frame fix
+
+FEP runs made before the fix in `csbrt/src/csbrt/prepare_fep.py` (one merge per leg,
+`build_leg_merge()`) put the free-leg ligand in the wrong frame: either 31 A from the nearest
+water or overlapping water, giving a wrong dG_free and DDG, with no error raised. The fix is
+merged on this branch but is **not on `main`**. Before the sweep:
+
+1. Confirm every copy of `prepare_fep.py` on the cluster has the fix
+   (`handover/HPC_INSTRUCTIONS.md` section 2: find all copies and compare hashes).
+2. Confirm each prepared edge's `fep_preparation.complete.json` contains `frame_check`, passing on both legs.
+3. Establish which code the GCMC A/B campaign and the standard replicates actually ran. If it
+   predates the fix, the A/B conclusion above may be affected and should be re-examined before
+   it is relied on.
+
 ## 1. Why a sweep, and what it should (not) test
 
 The EV-A71 2A pyrrolidine A/B of Loch GCMC on vs off inside the FEP (44 edges paired,
