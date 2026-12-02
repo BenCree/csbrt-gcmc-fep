@@ -1,0 +1,24 @@
+# Production (non-smoke) csbrt configuration for mammalian CRY1 (PDB 7DLI) Primary FAD Pocket.
+# Run `python ../protein_prep/scripts/prepare_cry1_dual_pocket.py` first to generate the
+# dual-loop-repaired (`WFAGSSN` + `FFQQFF`), W399-out clash-free dry receptor for unbiased
+# de novo crystal-water recovery benchmarking (`HOH A:628, 689, 699, 657, 670, 660`).
+
+output_dir: csbrt-cry1-full
+receptor:      ../protein_prep/outputs/dual_pocket_benchmark/cry1_7dli_dual_pocket_out_dry.pdb
+template_cif:  ../protein_prep/inputs/7dli.cif
+receptor_chain: B
+template_chain: B
+ligand_sdf:    ../protein_prep/inputs/cry1_ligands.sdf
+ligand_name:   7dli
+loop:
+  after_resid: 395
+  sequence:    FFQQFF
+use_msa_server: false
+runner_yaml: runner_turing.yml
+ph: 7.4
+keep_waters: false   # de novo GCMC water-placement benchmark against 7DLI crystal waters
+diffusion_samples: 5
+model_seeds: 1
+seed: 20260714
+profile: full        # CRITICAL: full 10 ns + 500k GCMC production (NEVER smoke for science)
+site_metrics_subdir: density_analysis
