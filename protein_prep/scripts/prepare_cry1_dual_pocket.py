@@ -182,8 +182,11 @@ def main() -> None:
         if rseq == 390 and ic == "" and aname in ("N", "CA", "C", "CB"):
             rec_backbone_390[aname] = xyz
 
-    # 1. Superpose 7dli.cif Chain C onto recfinal Chain B around Secondary Pocket
-    sec_anchor_canonical = list(range(5, 38)) + list(range(48, 120)) + list(range(245, 265)) + list(range(370, 396))
+    # 1. Superpose 7dli.cif Chain C onto recfinal Chain B using undistorted Secondary-Pocket anchors
+    #    (recfinal B:37 PRO and B:38 VAL were pulled 1.41 A and 7.36 A by an earlier un-capped
+    #    PRO37-VAL38 minimization, so we exclude 36..51 from anchors and replace B:36..39 + B:37A..37G
+    #    directly from crystallographic Chain C auth_seq_id 38..48 = DPWFAGSSNVG).
+    sec_anchor_canonical = list(range(10, 36)) + list(range(52, 115))
     c_ca_map = {
         a["auth_seq"]: a["xyz"]
         for a in cif_atoms
@@ -197,23 +200,58 @@ def main() -> None:
             tgt_c.append(rec_ca[(r_seq, "")])
     R_c, t_c, rmsd_c = kabsch_transform(np.asarray(mob_c), np.asarray(tgt_c))
 
-    icodes = {40: "A", 41: "B", 42: "C", 43: "D", 44: "E", 45: "F", 46: "G"}
-    grafted_serine_loop: list[dict[str, Any]] = []
-    for seq_id in range(40, 47):
+    seq_mapping: dict[int, tuple[int, str]] = {
+        38: (36, ""),
+        39: (37, ""),
+        40: (37, "A"),
+        41: (37, "B"),
+        42: (37, "C"),
+        43: (37, "D"),
+        44: (37, "E"),
+        45: (37, "F"),
+        46: (37, "G"),
+        47: (38, ""),
+        48: (39, ""),
+    }
+    grafted_serine_segment: list[dict[str, Any]] = []
+    for seq_id in range(38, 49):
+        target_rseq, target_ic = seq_mapping[seq_id]
         for a in cif_atoms:
             if a["group"] == "ATOM" and a["chain"] == "C" and a["auth_seq"] == seq_id:
-                grafted_serine_loop.append(
+                grafted_serine_segment.append(
                     {
                         "atom_name": a["atom_name"],
                         "res_name": a["res_name"],
-                        "res_seq": 37,
-                        "icode": icodes[seq_id],
+                        "res_seq": target_rseq,
+                        "icode": target_ic,
                         "xyz": R_c @ a["xyz"] + t_c,
                         "occ": 1.00,
                         "bfac": a["b_iso"],
                         "element": a["element"],
                     }
                 )
+
+    # Also superpose 7dli.cif Chain B onto recfinal Chain B to map crystal KL001 (H8X) for clash verification
+    b_ca_map = {
+        a["auth_seq"]: a["xyz"]
+        for a in cif_atoms
+        if a["group"] == "ATOM" and a["chain"] == "B" and a["atom_name"] == "CA"
+    }
+    mob_b, tgt_b = [], []
+    for b_seq in list(range(10, 35)) + list(range(55, 385)):
+        r_seq = canonical_to_recfinal_seq(b_seq)
+        if r_seq is not None and b_seq in b_ca_map and (r_seq, "") in rec_ca:
+            mob_b.append(b_ca_map[b_seq])
+            tgt_b.append(rec_ca[(r_seq, "")])
+    R_b, t_b, _ = kabsch_transform(np.asarray(mob_b), np.asarray(tgt_b))
+    kl001_heavy_mapped = np.asarray(
+        [
+            R_b @ a["xyz"] + t_b
+            for a in cif_atoms
+            if a["chain"] == "B" and a["res_name"] == "H8X" and a["element"] != "H"
+        ],
+        dtype=np.float64,
+    )
 
     # 2. Superpose 7dli.cif Chain A onto recfinal Chain B locally for W399 ("out")
     w399_sidechain_out: dict[str, np.ndarray] = {}
@@ -262,28 +300,30 @@ def main() -> None:
                 serial += 1
                 continue
 
-            # Insert grafted WFAGSSN loop immediately before VAL B 38
-            if chain == "B" and rseq == 38 and ic == "" and not inserted_loop:
-                for g in grafted_serine_loop:
-                    protein_out.append(
-                        format_pdb_line(
-                            "ATOM",
-                            serial,
-                            g["atom_name"],
-                            g["res_name"],
-                            "B",
-                            g["res_seq"],
-                            g["icode"],
-                            g["xyz"],
-                            g["occ"],
-                            g["bfac"],
-                            g["element"],
+            # Replace distorted stem B:36..39 and insert grafted WFAGSSN loop B:37A..37G
+            if chain == "B" and rseq in (36, 37, 38, 39) and ic == "":
+                if not inserted_loop:
+                    for g in grafted_serine_segment:
+                        protein_out.append(
+                            format_pdb_line(
+                                "ATOM",
+                                serial,
+                                g["atom_name"],
+                                g["res_name"],
+                                "B",
+                                g["res_seq"],
+                                g["icode"],
+                                g["xyz"],
+                                g["occ"],
+                                g["bfac"],
+                                g["element"],
+                            )
                         )
-                    )
-                    if g["element"] != "H":
-                        heavy_xyz.append(g["xyz"])
-                    serial += 1
-                inserted_loop = True
+                        if g["element"] != "H":
+                            heavy_xyz.append(g["xyz"])
+                        serial += 1
+                    inserted_loop = True
+                continue
 
             # Replace TRP B 390 side-chain heavy atoms (drop old H atoms so protonate rebuilds cleanly)
             if opt.w399_state == "out" and chain == "B" and rseq == 390 and ic == "":
@@ -325,6 +365,30 @@ def main() -> None:
                 )
     blind_chain_c_waters.sort(key=lambda w: w["distance_to_sec_centre_angstrom"])
 
+    # Verify splice & internal peptide bond geometry + W399 clearance to crystal KL001
+    rebuilt_atoms: dict[tuple[int, str, str], np.ndarray] = {}
+    w399_heavy_rebuilt: list[np.ndarray] = []
+    for ln in protein_out:
+        if ln.startswith("ATOM  ") and ln[21] == "B":
+            anm = ln[12:16].strip()
+            rsq = int(ln[22:26])
+            icd = ln[26].strip()
+            elm = (ln[76:78].strip() or anm[:1]).upper()
+            pos_v = np.array([float(ln[30:38]), float(ln[38:46]), float(ln[46:54])], dtype=np.float64)
+            rebuilt_atoms[(rsq, icd, anm)] = pos_v
+            if rsq == 390 and icd == "" and elm != "H":
+                w399_heavy_rebuilt.append(pos_v)
+
+    n_splice = float(np.linalg.norm(rebuilt_atoms[(35, "", "C")] - rebuilt_atoms[(36, "", "N")]))
+    loop_n_join = float(np.linalg.norm(rebuilt_atoms[(37, "", "C")] - rebuilt_atoms[(37, "A", "N")]))
+    loop_c_join = float(np.linalg.norm(rebuilt_atoms[(37, "G", "C")] - rebuilt_atoms[(38, "", "N")]))
+    c_splice = float(np.linalg.norm(rebuilt_atoms[(39, "", "C")] - rebuilt_atoms[(40, "", "N")]))
+    w399_kl001_min_dist = (
+        float(np.min(np.linalg.norm(np.asarray(w399_heavy_rebuilt)[:, None, :] - kl001_heavy_mapped[None, :, :], axis=2)))
+        if (w399_heavy_rebuilt and len(kl001_heavy_mapped))
+        else float("nan")
+    )
+
     heavy_arr = np.asarray(heavy_xyz, dtype=np.float64)
     manifest = {
         "source_cif": str(opt.cif.resolve()),
@@ -332,16 +396,21 @@ def main() -> None:
         "source_receptor_pdb": str(opt.receptor_pdb.resolve()),
         "w399_state": opt.w399_state,
         "serine_loop_graft": {
-            "grafted_sequence": "WFAGSSN",
-            "insertion_codes": "B:37A..37G",
-            "source": "7dli.cif Chain C auth_seq_id 40..46",
+            "grafted_sequence": "DPWFAGSSNVG",
+            "insertion_codes": "B:36..37 + B:37A..37G + B:38..39",
+            "source": "7dli.cif Chain C auth_seq_id 38..48",
             "anchor_ca_count": len(mob_c),
             "anchor_ca_rmsd_angstrom": round(rmsd_c, 4),
+            "n_splice_c35_n36_angstrom": round(n_splice, 4),
+            "c37_to_n37A_peptide_bond_angstrom": round(loop_n_join, 4),
+            "c37G_to_n38_peptide_bond_angstrom": round(loop_c_join, 4),
+            "c_splice_c39_n40_angstrom": round(c_splice, 4),
         },
         "w399_rotamer_graft": {
             "target_residue": "B:TRP 390 (canonical Trp399)",
             "source": "7dli.cif Chain A auth_seq_id 399" if opt.w399_state == "out" else "kept_input",
             "backbone_anchor_rmsd_angstrom": round(rmsd_a, 4) if np.isfinite(rmsd_a) else None,
+            "min_heavy_distance_to_kl001_angstrom": round(w399_kl001_min_dist, 4),
         },
         "loch_spheres": {
             "primary_fad_pocket": {

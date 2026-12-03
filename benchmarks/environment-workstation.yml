@@ -1,0 +1,50 @@
+name: csbrt
+# Mamba-first workstation environment for Loch CUDA GCMC, SOMD2 REX-FEP, and
+# ClaimCheck water-network benchmarks (5PTI, 2VB1, 1MUP, EV-A71, CRY1 7DLI).
+#
+# Standing rule: all scientific, structural, protonation, and analysis packages
+# are resolved and managed by `mamba` (`conda-forge` + `openbiosim`).
+# Only the local editable `csbrt` package (and optional PyPI-only `openfold3`)
+# are installed via `pip --no-deps` in `benchmarks/setup_workstation.sh` so pip
+# never uninstalls or overrides mamba-managed binaries.
+channels:
+  - conda-forge
+  - openbiosim
+dependencies:
+  - python=3.12
+
+  # --- Core GCMC + Alchemical FEP stack (shared Sire 2026.1.0 ABI) ---
+  - sire=2026.1.0
+  - biosimspace=2026.1.0
+  - loch=2026.1.0
+  - somd2=2026.1.0
+  - openmm=8.4.0
+
+  # --- Pinned CUDA 12.8 toolchain (prevents PTX 222 mismatch on 12.8 drivers) ---
+  - cuda-version=12.8
+  - cuda-nvcc=12.8
+  - cuda-nvvm=12.8
+  - cuda-cudart-dev=12.8
+
+  # --- Structure preparation, protonation & forcefields (100% via mamba) ---
+  - ambertools
+  - parmed
+  - pdb2pqr
+  - propka
+  - rdkit
+  - biopython
+  - gemmi
+
+  # --- Trajectory, Hydration Network & MBAR Analysis (100% via mamba) ---
+  - mdtraj
+  - mdanalysis
+  - scipy
+  - numpy
+  - pandas
+  - pyarrow
+  - scikit-learn
+  - matplotlib-base
+  - seaborn
+  - pymbar
+  - pyyaml
+  - pip
