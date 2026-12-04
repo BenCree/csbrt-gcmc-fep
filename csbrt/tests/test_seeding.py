@@ -181,10 +181,19 @@ def test_openmm_context_seeding_and_multiplexed_ledger(tmp_path: Path, monkeypat
         ctx2 = openmm.Context(sys_det, integ_det, ref)
         ctx2.setPositions([[0.0, 0.0, 0.0], [0.2, 0.0, 0.0]] * omm_unit.nanometer)
 
-        del ctx1, ctx2
+        # OpenMM CUDA/OpenCL share one RNG across AndersenThermostat, MonteCarloBarostat,
+        # and CustomIntegrator inside a single Context; all must receive the same context seed.
+        sys_multi = _simple_openmm_system(with_barostat=True)
+        sys_multi.addForce(openmm.AndersenThermostat(298.15 * omm_unit.kelvin, 1.0 / omm_unit.picosecond))
+        integ_custom = openmm.CustomIntegrator(0.002)
+        integ_custom.addComputePerDof("v", "v + 0.0 * gaussian")
+        ctx3 = openmm.Context(sys_multi, integ_custom, ref)
+        ctx3.setPositions([[0.0, 0.0, 0.0], [0.2, 0.0, 0.0]] * omm_unit.nanometer)
+
+        del ctx1, ctx2, ctx3
 
         summary = verify_seed_ledger(ledger_path, expected_windows=11, multiplexed_contexts=True)
-        assert summary["contexts"] == 2
+        assert summary["contexts"] == 3
         assert summary["host_rng_seeded"] == 1
         assert summary["velocity_reseeds"] == 1
 
@@ -197,6 +206,10 @@ def test_openmm_context_seeding_and_multiplexed_ledger(tmp_path: Path, monkeypat
         assert ctx_rows[1]["stochastic"] is False
         assert ctx_rows[1]["match"] is True
         assert ctx_rows[1]["requested"] == {}
+        assert ctx_rows[2]["stochastic"] is True
+        assert ctx_rows[2]["match"] is True
+        assert len(set(ctx_rows[2]["readback"].values())) == 1
+        assert ctx_rows[2]["readback"]["integrator"] > 0
 
         # Negative fixture: missing host_rng fails multiplexed verification.
         no_host = tmp_path / "no_host.jsonl"

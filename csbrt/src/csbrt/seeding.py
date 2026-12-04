@@ -172,17 +172,21 @@ def _seed_context_components(
     integrator: Any,
     lam: float,
 ) -> tuple[int, dict[str, int]]:
-    """Apply deterministic seeds to a stochastic integrator and forces."""
+    """Apply one deterministic context seed across stochastic integrator and forces.
+
+    OpenMM CUDA/OpenCL Platforms share a single ``IntegrationUtilities`` RNG
+    across the integrator and stochastic forces (``AndersenThermostat``,
+    ``MonteCarloBarostat``) inside one ``Context`` and fail if their seeds differ.
+    """
     ordinal = ledger.next_ordinal(lam)
+    seed = derive_seed(ledger.base, ledger.leg, lam, ordinal, "integrator")
     requested: dict[str, int] = {}
     if hasattr(integrator, "setRandomNumberSeed") and hasattr(integrator, "getRandomNumberSeed"):
-        seed = derive_seed(ledger.base, ledger.leg, lam, ordinal, "integrator")
         integrator.setRandomNumberSeed(seed)
         requested["integrator"] = seed
     for index in range(system.getNumForces()):
         force = system.getForce(index)
         if hasattr(force, "setRandomNumberSeed") and hasattr(force, "getRandomNumberSeed"):
-            seed = derive_seed(ledger.base, ledger.leg, lam, ordinal, "force", index)
             force.setRandomNumberSeed(seed)
             requested[f"force{index}:{type(force).__name__}"] = seed
     return ordinal, requested
