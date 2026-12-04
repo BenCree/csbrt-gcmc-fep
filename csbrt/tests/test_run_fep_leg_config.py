@@ -112,3 +112,50 @@ def test_analyse_fep_and_audit_network_two_sided(tmp_path: Path):
             "--edge-id", "cmpd_a_to_cmpd_b",
             "--output", str(tmp_path / "should_fail.json"),
         ])
+
+
+def test_run_fep_leg_accepts_gufe_json_list_transformation(tmp_path: Path, monkeypatch):
+    """run_fep_leg.main must accept gufe.Transformation.to_json() keyed list format."""
+    tx_path = tmp_path / "complex_transformation.json"
+    tx_path.write_text(json.dumps([["Transformation-abc", {"name": "demo"}]]))
+    out_dir = tmp_path / "bound"
+
+    def fake_run(cmd, stdout=None, stderr=None, check=True, text=True, env=None):
+        _write_fake_leg(
+            out_dir,
+            "bound",
+            -4.2,
+            0.2,
+            [[0.8, 0.2], [0.2, 0.8]],
+        )
+        (out_dir / "result.json").write_text(
+            json.dumps({
+                "status": "completed",
+                "leg": "bound",
+                "n_lambda_windows": 11,
+                "n_particles": 500,
+                "built_system_net_charge_e": 0.0,
+                "unit_estimate_kcal_mol": -4.2,
+                "unit_estimate_error_kcal_mol": 0.2,
+                "min_adjacent_overlap": 0.25,
+            })
+        )
+        (out_dir / "seed_ledger.jsonl").write_text(
+            json.dumps({"event": "host_rng", "requested": 123}) + "\n"
+            + json.dumps({"event": "context", "lambda": "0.000000", "match": True, "readback": {"integrator": 456}}) + "\n"
+        )
+        if stdout is not None:
+            stdout.write("[mock] ok\n")
+
+    monkeypatch.setattr(RFL.subprocess, "run", fake_run)
+    RFL.main([
+        "--transformation", str(tx_path),
+        "--leg", "bound",
+        "--output-dir", str(out_dir),
+        "--platform", "CUDA",
+        "--seed", "42",
+    ])
+    marker = json.loads((out_dir / "fep_leg.complete.json").read_text())
+    assert marker["status"] == "completed"
+    assert marker["signature"]["seed"] == 42
+

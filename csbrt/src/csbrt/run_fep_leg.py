@@ -308,9 +308,11 @@ def main(argv: list[str] | None = None) -> None:
         shim_dir = opt.seed_shim.resolve() if opt.seed_shim is not None else DEFAULT_SEED_SHIM_DIR
         shim_file = require_file(shim_dir / "sitecustomize.py")
 
-    tx_payload = read_json(tx_path)
+    tx_payload = json.loads(require_file(tx_path).read_text(encoding="utf-8"))
+    if not isinstance(tx_payload, (dict, list)) or not tx_payload:
+        raise ValueError(f"Expected a non-empty JSON object or gufe keyed list in {tx_path}")
     tx_sha = sha256(tx_path)
-    del tx_payload  # validated JSON object
+    del tx_payload
 
     marker = output / "fep_leg.complete.json"
     result_path = output / "result.json"
