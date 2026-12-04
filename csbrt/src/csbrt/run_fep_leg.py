@@ -45,6 +45,14 @@ def options() -> argparse.Namespace:
     parser.add_argument("--gcmc-excess-chemical-potential", default="-6.09 kcal/mol")
     parser.add_argument("--gcmc-bulk-sampling-probability", type=float, default=0.0)
     parser.add_argument(
+        "--allow-ring-breaking",
+        action="store_true",
+        help="Apply ring-breaking numerical stability overrides to the SOMD2 config "
+        "(timestep 2 fs, hmr false, h_mass_factor 1.0, perturbable_constraint none, "
+        "equilibration_timestep 1 fs, equilibration_constraints false, and doubled "
+        "equilibration_time with at least 100 ps).",
+    )
+    parser.add_argument(
         "--replica-exchange",
         action="store_true",
         help="Enable Hamiltonian replica exchange, overriding the config. Swaps "
@@ -93,6 +101,42 @@ def somd2_failure_hints(output: Path) -> str:
             if stripped and patterns.search(stripped) and stripped not in seen:
                 seen.append(stripped)
     return "\n".join(seen[-15:])
+
+
+def _double_ps(raw: object, *, min_ps: float = 100.0) -> str:
+    """Return doubled equilibration duration in ps (or min_ps when smaller/absent)."""
+    if raw is None:
+        return f"{int(min_ps)} ps"
+    text = str(raw).strip().lower()
+    parts = text.split()
+    try:
+        val = float(parts[0])
+    except (IndexError, ValueError):
+        return f"{int(min_ps)} ps"
+    unit_name = parts[1] if len(parts) > 1 else "ps"
+    if unit_name.startswith("ns"):
+        ps = val * 1000.0
+    elif unit_name.startswith("fs"):
+        ps = val / 1000.0
+    else:
+        ps = val
+    doubled = max(min_ps, 2.0 * ps)
+    return f"{int(doubled) if doubled.is_integer() else doubled} ps"
+
+
+def apply_ring_breaking_defaults(config_payload: dict[str, object]) -> dict[str, object]:
+    """Return an updated SOMD2 config mapping tuned for ring-breaking edges."""
+    if not isinstance(config_payload, dict):
+        raise ValueError("SOMD2 configuration must be a YAML mapping")
+    updated = dict(config_payload)
+    updated["timestep"] = "2 fs"
+    updated["hmr"] = False
+    updated["h_mass_factor"] = 1.0
+    updated["perturbable_constraint"] = "none"
+    updated["equilibration_timestep"] = "1 fs"
+    updated["equilibration_constraints"] = False
+    updated["equilibration_time"] = _double_ps(updated.get("equilibration_time"), min_ps=100.0)
+    return updated
 
 
 def resume_mode(output: Path, expected_windows: int) -> str | None:
@@ -181,14 +225,20 @@ def main() -> None:
     output = opt.output_dir.resolve()
     output.mkdir(parents=True, exist_ok=True)
 
-    # --replica-exchange overrides the config. Write the amended config beside the
-    # leg so what actually ran is recorded, rather than mutating the shared file.
+    # --replica-exchange and --allow-ring-breaking override the config. Write the
+    # amended config beside the leg so what actually ran is recorded cleanly.
+    config_overridden = False
+    if opt.allow_ring_breaking:
+        config_payload = apply_ring_breaking_defaults(config_payload)
+        config_overridden = True
     if opt.replica_exchange and not config_payload.get("replica_exchange"):
         config_payload["replica_exchange"] = True
+        config_overridden = True
+    if config_overridden:
         effective = output / "effective_config.yaml"
         effective.write_text(yaml.safe_dump(config_payload, sort_keys=True))
         config = effective
-        print(f"replica exchange enabled; effective config written to {effective}",
+        print(f"config overrides enabled; effective config written to {effective}",
               flush=True)
 
     marker = output / "fep_leg.complete.json"
@@ -209,6 +259,7 @@ def main() -> None:
         "gcmc_bulk_sampling_probability": (
             opt.gcmc_bulk_sampling_probability if opt.gcmc_bound else None
         ),
+        "allow_ring_breaking": bool(opt.allow_ring_breaking),
         "implementation": implementation_signature(
             sources={
                 "run_fep_leg.py": Path(__file__),
