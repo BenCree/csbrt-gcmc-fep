@@ -12,9 +12,8 @@ Each stage is its own command, and ``csbrt`` runs any range of them:
     csbrt --from equilibrate --through gcmc --config run.yaml
     csbrt gcmc                           --config run.yaml
 
-The stage implementations shell out to the validated stage scripts that ship
-inside this package. They are invoked as subprocesses rather than imported so
-their sibling imports keep resolving exactly as they do when run by hand.
+The stage implementations invoke the validated stage scripts shipped inside this
+package so sibling imports keep resolving consistently.
 """
 
 from __future__ import annotations
@@ -27,10 +26,14 @@ import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+from prepare_system import WATER_MODES, water_mode_gcmc_enabled  # noqa: E402
+from seeding import derive_loch_seed  # noqa: E402
+
 STAGES = ("preprocess", "equilibrate", "gcmc", "fep", "analysis")
 
-
-# --------------------------------------------------------------------------- helpers
 
 def load_config(path: Path) -> dict:
     text = path.read_text()
@@ -45,6 +48,29 @@ def need(cfg: dict, key: str, stage: str):
     if key not in cfg or cfg[key] in (None, ""):
         raise SystemExit(f"config key '{key}' is required for the '{stage}' stage")
     return cfg[key]
+
+
+def resolve_water_mode(cfg: dict) -> str:
+    mode = str(cfg.get("water_mode", "gcmc_seeded"))
+    if mode not in WATER_MODES:
+        raise SystemExit(
+            f"Unsupported water_mode '{mode}'; expected one of {', '.join(WATER_MODES)}"
+        )
+    return mode
+
+
+def bound_leg_gcmc_settings(cfg: dict) -> dict:
+    """Resolve explicit bound-leg GCMC settings from ``water_mode``."""
+    mode = resolve_water_mode(cfg)
+    enabled = water_mode_gcmc_enabled(mode)
+    return {
+        "water_mode": mode,
+        "gcmc": enabled,
+        "gcmc_radius": str(cfg.get("gcmc_radius", "10 A")),
+        "gcmc_frequency": cfg.get("gcmc_frequency"),
+        "gcmc_num_attempts": cfg.get("gcmc_num_attempts"),
+        "num_ghosts": int(cfg.get("num_ghosts", 45)),
+    }
 
 
 def run(cmd: list, *, dry: bool) -> None:
@@ -73,8 +99,6 @@ def ligand_library(cfg: dict, out: Path, stage: str) -> Path:
     return prepared if prepared.exists() else Path(need(cfg, "ligand_sdf", stage))
 
 
-# --------------------------------------------------------------------------- stages
-
 def stage_preprocess(cfg: dict, out: Path, dry: bool) -> None:
     receptor = Path(need(cfg, "receptor", "preprocess"))
     loop = cfg.get("loop", {})
@@ -99,8 +123,6 @@ def stage_preprocess(cfg: dict, out: Path, dry: bool) -> None:
                "--num-diffusion-samples", cfg.get("diffusion_samples", 1),
                "--num-model-seeds", cfg.get("model_seeds", 1),
                "--use-msa-server", "true" if cfg.get("use_msa_server") else "false"]
-    # OpenFold3's Triton kernels need Ampere or newer; on Turing point
-    # runner_yaml at the bundled fallback config.
     if cfg.get("runner_yaml"):
         predict += ["--runner-yaml", cfg["runner_yaml"]]
     run(predict, dry=dry)
@@ -123,32 +145,69 @@ def stage_preprocess(cfg: dict, out: Path, dry: bool) -> None:
     print(f"\npreprocess complete -> {protonated}")
 
 
-def _endpoint(cfg: dict, out: Path, dry: bool, through: str, stage: str) -> Path:
+def _prepare_target_system(cfg: dict, out: Path, dry: bool, stage: str) -> Path:
     ligand = need(cfg, "ligand_name", stage)
-    run_dir = out / "endpoint" / ligand / "rep1"
+    mode = resolve_water_mode(cfg)
+    prep_dir = out / "systems" / mode / ligand / "preparation"
+    receptor = Path(cfg.get("prepared_receptor", out / "receptor_protonated.pdb"))
+    cmd = script("prepare_system.py") + [
+        "--receptor", receptor,
+        "--ligand", ligand_library(cfg, out, stage),
+        "--output-dir", prep_dir,
+        "--prefix", cfg.get("prefix", str(ligand)),
+        "--water-mode", mode,
+        "--solvent-padding", cfg.get("solvent_padding", 10.0),
+    ]
+    if cfg.get("cofactor_sdf"):
+        cmd += ["--cofactor-sdf", cfg["cofactor_sdf"]]
+    if water_mode_gcmc_enabled(mode):
+        gcmc_cfg = bound_leg_gcmc_settings(cfg)
+        cmd += ["--gcmc-radius", gcmc_cfg["gcmc_radius"], "--num-ghosts", gcmc_cfg["num_ghosts"]]
+        if gcmc_cfg["gcmc_frequency"] is not None:
+            cmd += ["--gcmc-frequency", gcmc_cfg["gcmc_frequency"]]
+        if gcmc_cfg["gcmc_num_attempts"] is not None:
+            cmd += ["--gcmc-num-attempts", gcmc_cfg["gcmc_num_attempts"]]
+    run(cmd, dry=dry)
+    return prep_dir
+
+
+def _run_loch_stage(cfg: dict, out: Path, dry: bool, through: str, stage: str) -> Path:
+    ligand = need(cfg, "ligand_name", stage)
+    mode = resolve_water_mode(cfg)
+    replicate = int(cfg.get("replicate", 1))
+    base_seed = int(cfg.get("seed", 20260714))
+    stage_seed = derive_loch_seed(base_seed, stage=stage if stage in ("equilibrate", "production") else "loch", replicate=replicate)
+    run_dir = out / "hydration" / ligand / f"rep{replicate}"
     run(script("run_ev71_pipeline.py") + [
         "--receptor", cfg.get("prepared_receptor", out / "receptor_protonated.pdb"),
         "--ligand-library", ligand_library(cfg, out, stage),
         "--ligand-id", ligand,
         "--run-dir", run_dir,
-        "--seed", cfg.get("seed", 20260714),
+        "--seed", stage_seed,
         "--profile", cfg.get("profile", "full"),
         "--through", through,
     ], dry=dry)
+    print(f"\nwater_mode={mode} stage={stage} seed={stage_seed} -> {run_dir}")
     return run_dir
 
 
 def stage_equilibrate(cfg: dict, out: Path, dry: bool) -> None:
-    _endpoint(cfg, out, dry, "equilibration", "equilibrate")
+    mode = resolve_water_mode(cfg)
+    if mode in ("unseeded_dry", "crystal_retained"):
+        _prepare_target_system(cfg, out, dry, "equilibrate")
+        return
+    _run_loch_stage(cfg, out, dry, "equilibration", "equilibrate")
 
 
 def stage_gcmc(cfg: dict, out: Path, dry: bool) -> None:
+    mode = resolve_water_mode(cfg)
+    if mode in ("unseeded_dry", "crystal_retained"):
+        print(f"\nwater_mode={mode}: skipping Loch GCMC sampling; bound-leg gcmc=false")
+        _prepare_target_system(cfg, out, dry, "gcmc")
+        return
     ligand = need(cfg, "ligand_name", "gcmc")
-    # Generic default: no dataset name baked into output filenames.
     prefix = cfg.get("prefix", str(ligand))
-    # run_ev71_pipeline stages are preparation/equilibration/production/
-    # postprocessing -- there is no "analysis" stage in the EV71 driver.
-    run_dir = _endpoint(cfg, out, dry, "production", "gcmc")
+    run_dir = _run_loch_stage(cfg, out, dry, "production", "gcmc")
     production = run_dir / "production"
     density = script("ev71_density_sites.py") + [
         "--topology", production / f"{prefix}-loch-ghosts.pdb",
@@ -163,28 +222,35 @@ def stage_gcmc(cfg: dict, out: Path, dry: bool) -> None:
 
 
 def stage_fep(cfg: dict, out: Path, dry: bool) -> None:
-    series = Path(cfg.get("series_root", out / "endpoint"))
+    gcmc_cfg = bound_leg_gcmc_settings(cfg)
+    mode = gcmc_cfg["water_mode"]
+    series = Path(cfg.get("series_root", out / "hydration"))
     frames, manifest = out / "bound_frames", out / "fep_manifest.tsv"
-    run(script("select_bound_frames.py") + [
-        "--series-root", series, "--output-root", frames,
-        # A single-ligand run writes 'density_analysis'; 'common_site_analysis'
-        # only exists after the cross-run finalizer.
-        "--site-metrics-subdir", cfg.get("site_metrics_subdir", "common_site_analysis"),
-    ], dry=dry)
-    run(script("make_fep_manifest.py") + [
-        "--edges", need(cfg, "edges", "fep"), "--endpoint-run-root", series,
-        "--bound-frame-root", frames, "--output", manifest,
-    ], dry=dry)
-    print("\nFEP edges resolved. Submit the network with submit_fep_edges.sh, "
-          "or run one edge locally with run_fep_leg.py (see README).")
+    if mode in ("gcmc_seeded", "gcmc_active"):
+        run(script("select_bound_frames.py") + [
+            "--series-root", series, "--output-root", frames,
+            "--site-metrics-subdir", cfg.get("site_metrics_subdir", "common_site_analysis"),
+        ], dry=dry)
+        run(script("make_fep_manifest.py") + [
+            "--edges", need(cfg, "edges", "fep"), "--endpoint-run-root", series,
+            "--bound-frame-root", frames, "--output", manifest,
+        ], dry=dry)
+    else:
+        run(script("make_fep_manifest.py") + [
+            "--edges", need(cfg, "edges", "fep"),
+            "--endpoint-run-root", cfg.get("series_root", out / "systems" / mode),
+            "--bound-frame", "preparation",
+            "--output", manifest,
+        ], dry=dry)
+    print(
+        f"\nFEP edges resolved (water_mode={mode}, bound-leg gcmc={gcmc_cfg['gcmc']}). "
+        "Submit the network with submit_fep_edges.sh, or run one leg with run_fep_leg.py."
+    )
 
 
 def stage_analysis(cfg: dict, out: Path, dry: bool) -> None:
     fep_root = Path(cfg.get("fep_root", out / "fep-runs"))
 
-    # Sweep for incomplete edges BEFORE fitting. run_fep_leg.py catches a single
-    # leg missing lambda windows, but across a whole network one absent marker is
-    # easy to miss -- and SOMD2 can exit 0 with every window dead.
     run(script("audit_fep_network.py") + [
         fep_root.parent,
         "--glob", cfg.get("replicate_glob", fep_root.name),
@@ -205,9 +271,6 @@ def stage_analysis(cfg: dict, out: Path, dry: bool) -> None:
             cmd += ["--experimental", cfg["experimental"]]
         run(cmd, dry=dry)
 
-    # Torsional sampling. An edge can have healthy window overlap and still be
-    # wrong if a rotatable bond never crossed its barrier, so this runs as part
-    # of the stage rather than being left as a suggestion in the output.
     ligands = ligand_library(cfg, out, "analysis")
     for edge_dir in sorted(p for p in fep_root.glob("*") if p.is_dir()):
         if edge_dir.name == "network_analysis":
@@ -235,12 +298,12 @@ RUNNERS = {
 }
 
 
-# --------------------------------------------------------------------------- CLI
-
 def _base_parser(description: str) -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=description)
     p.add_argument("--config", type=Path, required=True,
                    help="YAML/JSON config; see config.example.yaml")
+    p.add_argument("--water-mode", choices=WATER_MODES, default=None,
+                   help="Override config water_mode")
     p.add_argument("--dry-run", action="store_true", help="Print commands only")
     return p
 
@@ -251,6 +314,8 @@ def _single_stage(stage: str):
     def entry(argv: list | None = None) -> None:
         opt = _base_parser(f"Run the '{stage}' stage of the csbrt workflow.").parse_args(argv)
         cfg = load_config(opt.config)
+        if opt.water_mode is not None:
+            cfg["water_mode"] = opt.water_mode
         out = output_dir(cfg)
         print(f"csbrt: stage {stage}   output {out}")
         RUNNERS[stage](cfg, out, opt.dry_run)
@@ -288,6 +353,8 @@ def main(argv: list | None = None) -> None:
         selected = list(STAGES[STAGES.index(start): STAGES.index(through) + 1])
 
     cfg = load_config(opt.config)
+    if opt.water_mode is not None:
+        cfg["water_mode"] = opt.water_mode
     out = output_dir(cfg)
     print(f"csbrt: stages {' -> '.join(selected)}   output {out}")
     for stage in selected:

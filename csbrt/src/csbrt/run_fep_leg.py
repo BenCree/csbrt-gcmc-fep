@@ -20,6 +20,11 @@ from pipeline_utils import (
     sha256,
     validate_recorded_outputs,
 )
+from seeding import verify_seed_ledger
+
+
+SEED_LEDGER = "seed_ledger.jsonl"
+DEFAULT_SEED_SHIM_DIR = Path(__file__).resolve().parent / "seed_shim"
 
 
 def options() -> argparse.Namespace:
@@ -34,6 +39,8 @@ def options() -> argparse.Namespace:
     parser.add_argument("--gcmc-selection", default="resname LIG")
     parser.add_argument("--gcmc-radius", default="10 A")
     parser.add_argument("--gcmc-num-waters", type=int, default=45)
+    parser.add_argument("--gcmc-frequency", default=None)
+    parser.add_argument("--gcmc-num-attempts", type=int, default=None)
     parser.add_argument("--gcmc-standard-volume", default="30.345 A^3")
     parser.add_argument("--gcmc-excess-chemical-potential", default="-6.09 kcal/mol")
     parser.add_argument("--gcmc-bulk-sampling-probability", type=float, default=0.0)
@@ -48,6 +55,18 @@ def options() -> argparse.Namespace:
         "num_lambda (SOMD2 logs its estimate before starting -- check it fits), "
         "and mixing work scales as num_lambda^2 per cycle, where cycles = "
         "runtime / energy_frequency. Raise energy_frequency for REX runs.",
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=None,
+        help="Base random seed for every OpenMM context of this leg (1 to 2147483647).",
+    )
+    parser.add_argument(
+        "--seed-shim",
+        type=Path,
+        default=None,
+        help="Optional directory holding sitecustomize.py (defaults to csbrt's built-in seed_shim).",
     )
     return parser.parse_args()
 
@@ -143,6 +162,16 @@ def main() -> None:
         raise ValueError("GCMC is only enabled for the bound leg")
     if opt.gcmc_num_waters < 1 or not 0 <= opt.gcmc_bulk_sampling_probability <= 1:
         raise ValueError("Invalid GCMC water count or bulk-sampling probability")
+    if opt.gcmc_num_attempts is not None and opt.gcmc_num_attempts < 1:
+        raise ValueError("--gcmc-num-attempts must be positive")
+    if opt.seed is None and opt.seed_shim is not None:
+        raise ValueError("--seed-shim requires --seed")
+    shim_file = None
+    if opt.seed is not None:
+        if not 1 <= opt.seed <= 2147483647:
+            raise ValueError("--seed must be in 1..2147483647; 0 means unseeded in OpenMM")
+        shim_dir = opt.seed_shim.resolve() if opt.seed_shim is not None else DEFAULT_SEED_SHIM_DIR
+        shim_file = require_file(shim_dir / "sitecustomize.py")
     somd2 = shutil.which("somd2")
     if somd2 is None:
         raise FileNotFoundError(
@@ -184,11 +213,20 @@ def main() -> None:
             sources={
                 "run_fep_leg.py": Path(__file__),
                 "pipeline_utils.py": Path(__file__).with_name("pipeline_utils.py"),
+                "seeding.py": Path(__file__).with_name("seeding.py"),
             },
             distributions=("somd2", "sire"),
             modules=("somd2", "sire"),
         ),
     }
+    if opt.gcmc_bound and opt.gcmc_frequency is not None:
+        signature["gcmc_frequency"] = opt.gcmc_frequency
+    if opt.gcmc_bound and opt.gcmc_num_attempts is not None:
+        signature["gcmc_num_attempts"] = opt.gcmc_num_attempts
+    if opt.seed is not None:
+        assert shim_file is not None
+        signature["seed"] = opt.seed
+        signature["seed_shim_sha256"] = sha256(shim_file)
     if marker.is_file():
         payload = json.loads(marker.read_text())
         if (
@@ -226,6 +264,10 @@ def main() -> None:
                 "--gcmc-bulk-sampling-probability", str(opt.gcmc_bulk_sampling_probability),
             ]
         )
+        if opt.gcmc_frequency is not None:
+            command.extend(["--gcmc-frequency", str(opt.gcmc_frequency)])
+        if opt.gcmc_num_attempts is not None:
+            command.extend(["--gcmc-num-attempts", str(opt.gcmc_num_attempts)])
     log = output / "runner.stdout.log"
     with log.open("a") as handle:
         handle.write(f"[pipeline] command: {shlex.join(command)}\n")
@@ -235,6 +277,16 @@ def main() -> None:
             # Slurm normally sets this. Make a one-GPU local invocation behave
             # the same way without overriding scheduler-assigned devices.
             environment["CUDA_VISIBLE_DEVICES"] = "0"
+        if opt.seed is not None:
+            assert shim_file is not None
+            shim_dir = str(shim_file.parent)
+            existing = environment.get("PYTHONPATH")
+            environment["PYTHONPATH"] = shim_dir + (os.pathsep + existing if existing else "")
+            environment["FEP_SEED"] = str(opt.seed)
+            environment["FEP_SEED_LEG"] = opt.leg
+            environment["FEP_SEED_LEDGER"] = str(output / SEED_LEDGER)
+            handle.write(f"[pipeline] seed: {opt.seed} leg={opt.leg} shim={shim_file}\n")
+            handle.flush()
         subprocess.run(
             command,
             stdout=handle,
@@ -255,22 +307,28 @@ def main() -> None:
         )
         raise RuntimeError(
             f"Expected {expected_windows} lambda energy trajectories, found "
-            f"{len(energies)} — SOMD2 wrote no/partial energies for this leg.{detail}"
+            f"{len(energies)} - SOMD2 wrote no/partial energies for this leg.{detail}"
         )
     outputs = [log, *energies]
+    details = {
+        "leg": opt.leg,
+        "stream": str(stream),
+        "stream_sha256": sha256(stream),
+        "config": str(config),
+        "config_sha256": sha256(config),
+        "lambda_energy_files": len(energies),
+        "expected_lambda_windows": expected_windows,
+    }
+    if opt.seed is not None:
+        ledger = output / SEED_LEDGER
+        details["seed"] = opt.seed
+        details["seed_ledger"] = verify_seed_ledger(ledger, expected_windows)
+        outputs.append(ledger)
     complete_checkpoint(
         marker,
         signature=signature,
         outputs=outputs,
-        details={
-            "leg": opt.leg,
-            "stream": str(stream),
-            "stream_sha256": sha256(stream),
-            "config": str(config),
-            "config_sha256": sha256(config),
-            "lambda_energy_files": len(energies),
-            "expected_lambda_windows": expected_windows,
-        },
+        details=details,
     )
     print(f"FEP_LEG_COMPLETE={marker}", flush=True)
 
