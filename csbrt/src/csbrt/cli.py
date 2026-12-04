@@ -222,11 +222,13 @@ def stage_gcmc(cfg: dict, out: Path, dry: bool) -> None:
 
 
 def stage_fep(cfg: dict, out: Path, dry: bool) -> None:
+    from prepare_fep import validate_openfe_water_mode
+
     gcmc_cfg = bound_leg_gcmc_settings(cfg)
-    mode = gcmc_cfg["water_mode"]
+    mode = validate_openfe_water_mode(gcmc_cfg["water_mode"])
     series = Path(cfg.get("series_root", out / "hydration"))
     frames, manifest = out / "bound_frames", out / "fep_manifest.tsv"
-    if mode in ("gcmc_seeded", "gcmc_active"):
+    if mode == "gcmc_seeded":
         run(script("select_bound_frames.py") + [
             "--series-root", series, "--output-root", frames,
             "--site-metrics-subdir", cfg.get("site_metrics_subdir", "common_site_analysis"),
@@ -243,7 +245,7 @@ def stage_fep(cfg: dict, out: Path, dry: bool) -> None:
             "--output", manifest,
         ], dry=dry)
     print(
-        f"\nFEP edges resolved (water_mode={mode}, bound-leg gcmc={gcmc_cfg['gcmc']}). "
+        f"\nFEP edges resolved for OpenFE RelativeHybridTopologyProtocol (water_mode={mode}). "
         "Submit the network with submit_fep_edges.sh, or run one leg with run_fep_leg.py."
     )
 

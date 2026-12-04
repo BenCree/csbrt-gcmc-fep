@@ -11,19 +11,19 @@ preprocess -> equilibrate -> gcmc -> fep -> analysis
 | `preprocess` | model missing loop (explicit mmCIF template, optional ColabFold MSAs), graft into receptor, protonate at pH | OpenFold3, biopython, pdb2pqr/PROPKA |
 | `equilibrate` | target-agnostic AM1-BCC/GAFF2 + ff14SB/TIP3P preparation, Loch UVT1 -> NPT -> UVT2 | AmberTools, Loch, Sire/OpenMM |
 | `gcmc` | Loch MD/GCMC production + hydration-site density analysis | Loch, MDTraj |
-| `fep` | select bound frames, build per-leg aligned perturbable systems, run SOMD2 RBFE with deterministic seeds | BioSimSpace, SOMD2 |
+| `fep` | prepare OpenFE `RelativeHybridTopologyProtocol` `Transformation` JSONs (with hydration shell handoff for `gcmc_seeded`) and execute deterministic OpenMM/Repex legs | OpenFE, Gufe, OpenMM, OpenMMTools |
 | `analysis` | network fit, benchmark/experiment comparison, torsional sampling diagnostics | numpy, mdtraj, rdkit, pymbar |
 
 ## Water modes
 
-Four explicit `water_mode` settings control crystallographic water handling and bound-leg SOMD2 GCMC:
+Three OpenFE `water_mode` settings control crystallographic and pre-equilibrated water handling (`OPENFE_WATER_MODES`):
 
-| `water_mode` | receptor crystal waters | pre-FEP Loch GCMC | bound-leg SOMD2 `gcmc` |
+| `water_mode` | receptor crystal waters | pre-FEP Loch GCMC | OpenFE bound-leg setup |
 |---|---|---|---|
-| `unseeded_dry` | stripped before `tleap solvateOct` | off | `false` |
-| `crystal_retained` | `HOH`/`WAT`/`SPC` preserved (`SPC` -> `HOH`) | off | `false` |
-| `gcmc_seeded` | preserved + Loch equilibration/production + per-replicate frame selection | on | `false` |
-| `gcmc_active` | preserved + Loch equilibration/production | on | `true` (`gcmc_radius`, `gcmc_frequency`, `gcmc_num_attempts`, `num_ghosts`) |
+| `unseeded_dry` | stripped before solvation | off | OpenMM dodecahedron bulk solvation |
+| `crystal_retained` | `HOH`/`WAT`/`SPC` preserved (`SPC` -> `HOH`) | off | crystal waters retained before solvation |
+| `gcmc_seeded` | preserved + Loch equilibration/production + per-replicate frame selection | on | physical waters within 10 A of ligand A or B retained into `complex_receptor.pdb` |
+| `gcmc_active` | preserved + Loch equilibration/production | on | refused (`NotImplementedError`: OpenFE uses NPT `HybridRepexSampler` without ghost-water masks) |
 
 ## Install
 
@@ -32,7 +32,7 @@ Four explicit `water_mode` settings control crystallographic water handling and 
 mamba activate csbrt
 ```
 
-Conda is required because OpenBioSim distributes `loch`, `somd2`, and `BioSimSpace` through conda channels, and AmberTools is conda-only. The `csbrt` package installs with pip on top of `environment.yml`:
+Conda is required because OpenFE, OpenMM, AmberTools, and `loch` are distributed through conda channels. The `csbrt` package installs with pip on top of `environment.yml`:
 
 ```bash
 mamba env create -f environment.yml
@@ -64,11 +64,11 @@ csbrt --all --config run.yaml --dry-run
 Two constraints in `environment.yml` must remain pinned:
 
 1. **CUDA is pinned to 12.8**, not just `cuda-version`. An unpinned `cuda-nvcc` resolves to 12.9 and OpenMM fails on 12.8-capped cluster drivers with `CUDA_ERROR_UNSUPPORTED_PTX_VERSION (222)`.
-2. **The structure predictor is OpenFold3, not Boltz-2.** `boltz` requires `numpy<2.0` and Chai-1 requires `numpy~=1.21`, whereas `sire`/`somd2`/`loch`/`mdtraj` require numpy 2.x.
+2. **The structure predictor is OpenFold3, not Boltz-2.** `boltz` requires `numpy<2.0` and Chai-1 requires `numpy~=1.21`, whereas `openmm`/`mdtraj`/`loch` use numpy 2.x.
 
 ### GPU requirement (preprocess stage only)
 
-OpenFold3's Triton triangle kernels require Ampere or newer (SM >= 8.0) for hardware bf16. On Turing (SM 7.5, e.g. RTX 2080 Ti), pass `--runner-yaml runner_turing.yml`. Loch GCMC and SOMD2 FEP use OpenMM/CUDA and run on Turing.
+OpenFold3's Triton triangle kernels require Ampere or newer (SM >= 8.0) for hardware bf16. On Turing (SM 7.5, e.g. RTX 2080 Ti), pass `--runner-yaml runner_turing.yml`. Loch GCMC and OpenFE FEP use OpenMM/CUDA and run on Turing.
 
 ## Run
 

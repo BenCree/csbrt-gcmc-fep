@@ -417,7 +417,10 @@ def plan_lomap_network(
             "precomputed ligand_network.graphml with parse_openfe_graphml()"
         ) from error
 
-    supplier = Chem.SDMolSupplier(str(Path(ligands_sdf).resolve()), removeHs=False, sanitize=True)
+    sdf_path = Path(ligands_sdf).resolve()
+    if not sdf_path.is_file() or sdf_path.stat().st_size == 0:
+        raise ValueError(f"Expected non-empty SDF file at {sdf_path}")
+    supplier = Chem.SDMolSupplier(str(sdf_path), removeHs=False, sanitize=True)
     mols = [mol for mol in supplier if mol is not None]
     if len(mols) < 2:
         raise ValueError(f"Expected at least two ligands in {ligands_sdf}; found {len(mols)}")

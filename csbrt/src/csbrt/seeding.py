@@ -1,20 +1,23 @@
-"""Deterministic RNG seed derivation and OpenMM/SOMD2/Loch seed ledger helpers.
+"""Deterministic RNG seed derivation and OpenMM/Loch seed ledger helpers.
 
-SOMD2 2026.1.0 exposes no random-seed option of its own, and Sire builds the
-OpenMM LangevinMiddleIntegrator and MonteCarloBarostat with default seed 0
-("choose one when the Context is created"). This module provides:
+OpenFE/OpenMMTools construct ``openmm.Context`` instances via ``ContextCache``
+with default seed 0 on integrators and stochastic forces (choosing an OS RNG
+seed at Context creation). This module provides:
 
 * ``derive_seed``: deterministic 31-bit positive integer seeds from
   ``(base_seed, leg, lambda_value, ordinal, role, index)`` via
   ``numpy.random.SeedSequence``.
 * ``derive_loch_seed``: deterministic 31-bit positive integer seeds for Loch
   GCMC equilibration and production stages across replicates.
-* ``Ledger`` and ``install``: wrap ``sire.legacy.Convert._sommcontext.SOMMContext``
-  before OpenMM Context construction so every integrator, stochastic force, and
-  velocity assignment receives a derived seed and records read-back values into
+* ``Ledger``, ``install``, and ``install_openmm``: wrap
+  ``openmm.openmm.Context`` (and optionally
+  ``sire.legacy.Convert._sommcontext.SOMMContext``) before Context construction
+  so every stochastic integrator, stochastic force, and velocity assignment
+  receives a derived seed and records read-back values into
   ``seed_ledger.jsonl``.
-* ``verify_seed_ledger``: validate that every expected lambda window recorded a
-  non-zero integrator seed whose read-back matches the requested seed.
+* ``verify_seed_ledger``: validate that every recorded context matches its
+  requested seeds and (for multiplexed OpenFE ``ContextCache`` runs) that
+  stochastic integrator and host RNG seeds were applied and read back.
 """
 
 from __future__ import annotations
@@ -22,6 +25,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import random
 import sys
 from typing import Any
 
@@ -40,6 +44,7 @@ ROLE_CODES = {
     "gcmc": 4,
 }
 TARGET_MODULE = "sire.legacy.Convert._sommcontext"
+OPENMM_TARGET_MODULE = "openmm.openmm"
 
 
 def derive_seed(
@@ -105,6 +110,24 @@ def _lambda_from_map(map_value: Any) -> float:
     return 0.0
 
 
+def _lambda_from_openmm_system(system: Any) -> float:
+    """Extract the initial alchemical lambda global parameter on an OpenMM System."""
+    try:
+        for index in range(system.getNumForces()):
+            force = system.getForce(index)
+            if not hasattr(force, "getNumGlobalParameters"):
+                continue
+            for p_idx in range(force.getNumGlobalParameters()):
+                if force.getGlobalParameterName(p_idx) in (
+                    "lambda_sterics_core",
+                    "lambda_electrostatics_core",
+                ):
+                    return float(force.getGlobalParameterDefaultValue(p_idx))
+    except Exception:  # noqa: BLE001 - non-alchemical system defaults to 0.0
+        return 0.0
+    return 0.0
+
+
 class Ledger:
     """Append-only JSON-lines record of every OpenMM seed set and read back."""
 
@@ -143,54 +166,68 @@ class Ledger:
             handle.flush()
 
 
-def install(context_class: Any, ledger: Ledger, lambda_reader=_lambda_from_map) -> None:
-    """Wrap ``context_class.__init__`` and ``setVelocitiesToTemperature`` in place."""
-    if getattr(context_class, "_fep_seed_installed", False):
-        return
-    original_init = context_class.__init__
-    original_velocities = context_class.setVelocitiesToTemperature
+def _seed_context_components(
+    ledger: Ledger,
+    system: Any,
+    integrator: Any,
+    lam: float,
+) -> tuple[int, dict[str, int]]:
+    """Apply deterministic seeds to a stochastic integrator and forces."""
+    ordinal = ledger.next_ordinal(lam)
+    requested: dict[str, int] = {}
+    if hasattr(integrator, "setRandomNumberSeed") and hasattr(integrator, "getRandomNumberSeed"):
+        seed = derive_seed(ledger.base, ledger.leg, lam, ordinal, "integrator")
+        integrator.setRandomNumberSeed(seed)
+        requested["integrator"] = seed
+    for index in range(system.getNumForces()):
+        force = system.getForce(index)
+        if hasattr(force, "setRandomNumberSeed") and hasattr(force, "getRandomNumberSeed"):
+            seed = derive_seed(ledger.base, ledger.leg, lam, ordinal, "force", index)
+            force.setRandomNumberSeed(seed)
+            requested[f"force{index}:{type(force).__name__}"] = seed
+    return ordinal, requested
 
-    def seeded_init(self, system=None, integrator=None, platform=None,
-                    metadata=None, map=None):
-        if system is None or integrator is None:
-            return original_init(self, system, integrator, platform, metadata, map)
-        lam = lambda_reader(map)
-        ordinal = ledger.next_ordinal(lam)
-        requested: dict[str, int] = {}
-        if hasattr(integrator, "setRandomNumberSeed"):
-            seed = derive_seed(ledger.base, ledger.leg, lam, ordinal, "integrator")
-            integrator.setRandomNumberSeed(seed)
-            requested["integrator"] = seed
-        for index in range(system.getNumForces()):
-            force = system.getForce(index)
-            if hasattr(force, "setRandomNumberSeed"):
-                seed = derive_seed(ledger.base, ledger.leg, lam, ordinal, "force", index)
-                force.setRandomNumberSeed(seed)
-                requested[f"force{index}:{type(force).__name__}"] = seed
-        original_init(self, system, integrator, platform, metadata, map)
-        readback: dict[str, int] = {}
-        held = self.getIntegrator()
-        if hasattr(held, "getRandomNumberSeed"):
-            readback["integrator"] = int(held.getRandomNumberSeed())
-        held_system = self.getSystem()
-        for index in range(held_system.getNumForces()):
-            force = held_system.getForce(index)
-            if hasattr(force, "getRandomNumberSeed"):
-                readback[f"force{index}:{type(force).__name__}"] = int(
-                    force.getRandomNumberSeed()
-                )
-        self._fep_seed_lambda = lam
-        self._fep_seed_ordinal = ordinal
-        ledger.write({
-            "event": "context",
-            "lambda": ledger._key(lam),
-            "ordinal": ordinal,
-            "integrator_type": type(integrator).__name__,
-            "requested": requested,
-            "readback": readback,
-            "match": requested == readback and all(value != 0 for value in readback.values()),
-        })
 
+def _record_context_readback(
+    ctx_obj: Any,
+    ledger: Ledger,
+    lam: float,
+    ordinal: int,
+    integrator: Any,
+    requested: dict[str, int],
+) -> None:
+    """Read back integrator and force seeds after Context creation and log to ledger."""
+    readback: dict[str, int] = {}
+    held = ctx_obj.getIntegrator()
+    if hasattr(held, "getRandomNumberSeed"):
+        readback["integrator"] = int(held.getRandomNumberSeed())
+    held_system = ctx_obj.getSystem()
+    for index in range(held_system.getNumForces()):
+        force = held_system.getForce(index)
+        if hasattr(force, "getRandomNumberSeed"):
+            readback[f"force{index}:{type(force).__name__}"] = int(
+                force.getRandomNumberSeed()
+            )
+    ctx_obj._fep_seed_lambda = lam
+    ctx_obj._fep_seed_ordinal = ordinal
+    stochastic = bool(requested)
+    if stochastic:
+        match = requested == readback and all(value != 0 for value in readback.values())
+    else:
+        match = readback == {}
+    ledger.write({
+        "event": "context",
+        "lambda": ledger._key(lam),
+        "ordinal": ordinal,
+        "integrator_type": type(integrator).__name__,
+        "stochastic": stochastic,
+        "requested": requested,
+        "readback": readback,
+        "match": match,
+    })
+
+
+def _wrap_velocities(original_velocities: Any, ledger: Ledger) -> Any:
     def seeded_velocities(self, temperature, *args, **kwargs):
         if args or "randomSeed" in kwargs:
             return original_velocities(self, temperature, *args, **kwargs)
@@ -208,29 +245,91 @@ def install(context_class: Any, ledger: Ledger, lambda_reader=_lambda_from_map) 
         })
         return original_velocities(self, temperature, seed)
 
+    return seeded_velocities
+
+
+def install(context_class: Any, ledger: Ledger, lambda_reader=_lambda_from_map) -> None:
+    """Wrap ``context_class.__init__`` and ``setVelocitiesToTemperature`` in place."""
+    if getattr(context_class, "_fep_seed_installed", False):
+        return
+    original_init = context_class.__init__
+    original_velocities = context_class.setVelocitiesToTemperature
+
+    def seeded_init(self, system=None, integrator=None, platform=None,
+                    metadata=None, map=None):
+        if system is None or integrator is None:
+            return original_init(self, system, integrator, platform, metadata, map)
+        lam = lambda_reader(map)
+        ordinal, requested = _seed_context_components(ledger, system, integrator, lam)
+        original_init(self, system, integrator, platform, metadata, map)
+        _record_context_readback(self, ledger, lam, ordinal, integrator, requested)
+
     context_class.__init__ = seeded_init
-    context_class.setVelocitiesToTemperature = seeded_velocities
+    context_class.setVelocitiesToTemperature = _wrap_velocities(original_velocities, ledger)
     context_class._fep_seed_installed = True
 
 
-def verify_seed_ledger(path: Path, expected_windows: int) -> dict[str, int]:
+def install_openmm(ledger: Ledger, context_class: Any | None = None) -> None:
+    """Wrap ``openmm.openmm.Context.__init__`` and ``setVelocitiesToTemperature``."""
+    import openmm.openmm as omm_mod
+
+    target_cls = omm_mod.Context if context_class is None else context_class
+    if getattr(target_cls, "_fep_openmm_seed_installed", False):
+        return
+    original_init = target_cls.__init__
+    original_velocities = target_cls.setVelocitiesToTemperature
+    system_type = omm_mod.System
+    integrator_type = omm_mod.Integrator
+
+    def seeded_openmm_init(self, *args, **kwargs):
+        system = kwargs["system"] if "system" in kwargs else (args[0] if len(args) >= 1 else None)
+        integrator = (
+            kwargs["integrator"] if "integrator" in kwargs else (args[1] if len(args) >= 2 else None)
+        )
+        if not (isinstance(system, system_type) and isinstance(integrator, integrator_type)):
+            return original_init(self, *args, **kwargs)
+        lam = _lambda_from_openmm_system(system)
+        ordinal, requested = _seed_context_components(ledger, system, integrator, lam)
+        original_init(self, *args, **kwargs)
+        _record_context_readback(self, ledger, lam, ordinal, integrator, requested)
+
+    target_cls.__init__ = seeded_openmm_init
+    target_cls.setVelocitiesToTemperature = _wrap_velocities(original_velocities, ledger)
+    target_cls._fep_openmm_seed_installed = True
+
+
+def verify_seed_ledger(
+    path: Path,
+    expected_windows: int = 1,
+    *,
+    multiplexed_contexts: bool = True,
+) -> dict[str, int]:
     """Refuse a seeded leg whose seeds were not applied and read back.
 
-    Every lambda window must have at least one context whose integrator seed was
-    set, read back equal and non-zero, and no context may show a mismatch.
+    For ``multiplexed_contexts=True`` (OpenFE ``HybridRepexSampler`` via
+    ``openmmtools.cache.ContextCache``), requires zero mismatched context rows,
+    at least one context row with ``readback["integrator"] > 0``, and at least
+    one positive ``host_rng`` row. For ``multiplexed_contexts=False``, requires
+    at least ``expected_windows`` distinct seeded lambda values.
     """
     if not path.is_file():
         raise RuntimeError(f"seeded leg wrote no seed ledger at {path}")
     contexts = []
     velocity_reseeds = 0
+    host_rng_seeds: list[int] = []
     for line in path.read_text().splitlines():
         if not line.strip():
             continue
         row = json.loads(line)
-        if row.get("event") == "context":
+        event = row.get("event")
+        if event == "context":
             contexts.append(row)
-        elif row.get("event") == "velocities":
+        elif event == "velocities":
             velocity_reseeds += 1
+        elif event == "host_rng":
+            req = row.get("requested", 0)
+            if isinstance(req, int) and not isinstance(req, bool):
+                host_rng_seeds.append(req)
     bad = [row for row in contexts if not row.get("match")]
     if bad:
         raise RuntimeError(
@@ -239,9 +338,24 @@ def verify_seed_ledger(path: Path, expected_windows: int) -> dict[str, int]:
     seeded_lambdas = {
         row["lambda"]
         for row in contexts
-        if row.get("readback", {}).get("integrator", 0) != 0
+        if row.get("readback", {}).get("integrator", 0) > 0
     }
-    if len(seeded_lambdas) < expected_windows:
+    has_stochastic_integrator = any(
+        int(row.get("readback", {}).get("integrator", 0)) > 0
+        for row in contexts
+    )
+    if multiplexed_contexts:
+        if not contexts:
+            raise RuntimeError(f"{path} records zero OpenMM Context initializations")
+        if not has_stochastic_integrator:
+            raise RuntimeError(
+                f"{path} records no Context row with readback integrator seed > 0"
+            )
+        if not any(seed > 0 for seed in host_rng_seeds):
+            raise RuntimeError(
+                f"{path} records no host_rng row with positive requested seed"
+            )
+    elif len(seeded_lambdas) < expected_windows:
         raise RuntimeError(
             f"{path} records a seeded integrator at {len(seeded_lambdas)} lambda "
             f"values; {expected_windows} windows were expected"
@@ -250,13 +364,15 @@ def verify_seed_ledger(path: Path, expected_windows: int) -> dict[str, int]:
         "contexts": len(contexts),
         "seeded_lambda_values": len(seeded_lambdas),
         "velocity_reseeds": velocity_reseeds,
+        "host_rng_seeded": int(any(seed > 0 for seed in host_rng_seeds)),
     }
 
 
 def activate_from_env() -> bool:
-    """Install the SOMMContext seed hook if ``FEP_SEED`` is set in the environment."""
+    """Install OpenMM/host/optional SOMMContext seed hooks when ``FEP_SEED`` is set."""
     import importlib.abc
     import importlib.util
+    import numpy as np
 
     raw_seed = os.environ.get("FEP_SEED")
     if not raw_seed:
@@ -270,26 +386,53 @@ def activate_from_env() -> bool:
             "invalid; refusing to run with a seed that would not be applied"
         )
     ledger = Ledger(path, base, leg)
+    host_seed = derive_seed(base, leg, 0.0, 0, "velocities", 999)
+    random.seed(host_seed)
+    np.random.seed(host_seed)
+    ledger.write({"event": "host_rng", "requested": host_seed})
+
+    # Hook already-imported OpenMM/SOMMContext modules if activate_from_env runs late.
+    if OPENMM_TARGET_MODULE in sys.modules:
+        mod = sys.modules[OPENMM_TARGET_MODULE]
+        if hasattr(mod, "Context"):
+            install_openmm(ledger, mod.Context)
+    elif "openmm" in sys.modules:
+        mod = sys.modules["openmm"]
+        if hasattr(mod, "Context"):
+            install_openmm(ledger, mod.Context)
+    if TARGET_MODULE in sys.modules:
+        mod = sys.modules[TARGET_MODULE]
+        if hasattr(mod, "SOMMContext"):
+            install(mod.SOMMContext, ledger)
 
     class _Wrap(importlib.abc.Loader):
-        def __init__(self, inner):
+        def __init__(self, inner, fullname: str):
             self._inner = inner
+            self._fullname = fullname
 
         def create_module(self, spec):
             return self._inner.create_module(spec)
 
         def exec_module(self, module):
             self._inner.exec_module(module)
-            install(module.SOMMContext, ledger)
-            print(
-                f"[fep_seed_shim] SOMMContext seeded from base {base}, leg {leg}, "
-                f"ledger {path}",
-                file=sys.stderr,
-            )
+            if self._fullname == OPENMM_TARGET_MODULE and hasattr(module, "Context"):
+                install_openmm(ledger, module.Context)
+                print(
+                    f"[fep_seed_shim] openmm.Context seeded from base {base}, leg {leg}, "
+                    f"ledger {path}",
+                    file=sys.stderr,
+                )
+            elif self._fullname == TARGET_MODULE and hasattr(module, "SOMMContext"):
+                install(module.SOMMContext, ledger)
+                print(
+                    f"[fep_seed_shim] SOMMContext seeded from base {base}, leg {leg}, "
+                    f"ledger {path}",
+                    file=sys.stderr,
+                )
 
     class _Finder(importlib.abc.MetaPathFinder):
         def find_spec(self, fullname, path=None, target=None):
-            if fullname != TARGET_MODULE:
+            if fullname not in (OPENMM_TARGET_MODULE, TARGET_MODULE):
                 return None
             sys.meta_path.remove(self)
             try:
@@ -298,7 +441,7 @@ def activate_from_env() -> bool:
                 sys.meta_path.insert(0, self)
             if spec is None or spec.loader is None:
                 return None
-            spec.loader = _Wrap(spec.loader)
+            spec.loader = _Wrap(spec.loader, fullname)
             return spec
 
     sys.meta_path.insert(0, _Finder())

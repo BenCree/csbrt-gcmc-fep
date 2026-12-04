@@ -49,7 +49,7 @@ def main() -> None:
         writer.writerow(row)
     print(f"FEP_MANIFEST={output}")
     print(f"PIPELINE_DIR={scripts.resolve()}")
-    print(f"FEP_CONFIG={(scripts / 'somd2_config.yaml').resolve()}")
+    print(f"FEP_CONFIG={(scripts / 'openfe_settings.yaml').resolve()}")
 
 
 if __name__ == "__main__":

@@ -16,22 +16,23 @@ runner_yaml: runner_turing.yml   # Turing (2080 Ti) only; unset on Ampere+
 diffusion_samples: 1
 model_seeds: 1
 # --- hydration / preparation ---
-# Supported water_mode values:
-#   unseeded_dry:     strip crystallographic waters; bound-leg gcmc: false
-#   crystal_retained: preserve crystallographic HOH/WAT/SPC waters; bound-leg gcmc: false
-#   gcmc_seeded:      pre-perturbation Loch GCMC equilibration + per-replicate frames; bound-leg gcmc: false
-#   gcmc_active:      Loch GCMC seeding + active bound-leg GCMC in SOMD2; bound-leg gcmc: true
+# Supported OpenFE water_mode values:
+#   unseeded_dry:     strip crystallographic waters before solvation
+#   crystal_retained: preserve crystallographic HOH/WAT/SPC waters before solvation
+#   gcmc_seeded:      pre-perturbation Loch GCMC equilibration + per-replicate frames
+# Note: gcmc_active is refused by OpenFE RelativeHybridTopologyProtocol.
 water_mode: gcmc_seeded
 seed: 20260714
 replicates: 3
 profile: full             # 'smoke' for fast validation runs
-# Active bound-leg GCMC settings (used when water_mode is gcmc_active):
+# Pre-FEP Loch GCMC settings (for stage gcmc when water_mode is gcmc_seeded):
 gcmc: false
 gcmc_radius: "10 A"
 gcmc_frequency: "10 ps"
 gcmc_num_attempts: 200
 num_ghosts: 45
 # --- fep ---
+openfe_settings: openfe_settings.yaml
 edges: fep_edges/edges.tsv
 graphml:                   # optional OpenFE ligand_network.graphml
 allow_ring_breaking: true  # allows ring breaking and ring size changes in mapping/merge

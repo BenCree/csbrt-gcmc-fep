@@ -13,9 +13,9 @@ GAFF2, and four explicit ``--water-mode`` protocols:
   (converting ``SPC`` -> ``HOH`` and stripping alternate-location duplicates)
   into the prepared complex before ``tleap solvateOct``; sets ``gcmc: false``.
 * ``gcmc_seeded``: prepare for pre-perturbation Loch GCMC equilibration and
-  per-replicate frame selection; sets bound-leg ``gcmc: false``.
-* ``gcmc_active``: prepare for Loch GCMC seeding with active bound-leg GCMC in
-  SOMD2; sets bound-leg ``gcmc: true``.
+  per-replicate frame selection; sets bound-leg ``gcmc: false`` for OpenFE.
+* ``gcmc_active``: legacy pre-FEP label for active constant-volume Loch GCMC
+  during FEP (refused by OpenFE ``RelativeHybridTopologyProtocol``).
 """
 
 from __future__ import annotations
@@ -103,7 +103,7 @@ class _PdbAtom:
 
 
 def water_mode_gcmc_enabled(water_mode: str) -> bool:
-    """Return whether bound-leg SOMD2 GCMC should be active for ``water_mode``."""
+    """Return whether legacy bound-leg active GCMC is enabled for ``water_mode``."""
     if water_mode not in WATER_MODES:
         raise ValueError(f"Unsupported water_mode {water_mode!r}; expected one of {WATER_MODES}")
     return water_mode == "gcmc_active"

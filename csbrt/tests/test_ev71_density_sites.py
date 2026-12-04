@@ -15,16 +15,27 @@ SRC_DIR = Path(__file__).resolve().parents[1] / "src" / "csbrt"
 
 
 def _load():
+    inserted: list[str] = []
     for name in ("mdtraj", "pipeline_utils"):
         if name not in sys.modules:
-            stub = types.ModuleType(name)
-            stub.__getattr__ = lambda attr: object()
-            sys.modules[name] = stub
-    spec = importlib.util.spec_from_file_location("dens", SRC_DIR / "ev71_density_sites.py")
-    assert spec is not None and spec.loader is not None
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+            if name == "pipeline_utils" and str(SRC_DIR) not in sys.path:
+                sys.path.insert(0, str(SRC_DIR))
+            try:
+                __import__(name)
+            except ImportError:
+                stub = types.ModuleType(name)
+                stub.__getattr__ = lambda attr: object()
+                sys.modules[name] = stub
+                inserted.append(name)
+    try:
+        spec = importlib.util.spec_from_file_location("dens", SRC_DIR / "ev71_density_sites.py")
+        assert spec is not None and spec.loader is not None
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+    finally:
+        for name in inserted:
+            sys.modules.pop(name, None)
 
 
 M = _load()

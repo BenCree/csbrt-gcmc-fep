@@ -44,11 +44,11 @@ for so in libc10.so libtorch.so; do
     }
 done
 "$PY" - <<'CHECK'
-import numpy, torch, sire, loch, somd2, BioSimSpace, openmm, openfold3
+import numpy, torch, openfe, gufe, openmm, openfold3
 if not torch.cuda.is_available():
     raise SystemExit("FAIL: pip torch reports no CUDA device")
 print(f"  numpy {numpy.__version__} | torch {torch.__version__} cuda={torch.cuda.is_available()}")
-print(f"  sire {sire.__version__} loch {loch.__version__} somd2 {somd2.__version__}")
+print(f"  openfe {openfe.__version__} gufe {gufe.__version__} openmm {openmm.__version__}")
 CHECK
 echo "  conda C++ torch libs present in $ENV_LIB (required by loch GCMC)"
 

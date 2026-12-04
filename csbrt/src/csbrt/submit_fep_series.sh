@@ -4,8 +4,8 @@ set -eo pipefail
 pipeline_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 FEP_MANIFEST="${FEP_MANIFEST:-}"
 FEP_ROOT="${FEP_ROOT:-$PWD/fep-runs}"
-FEP_CONFIG="${FEP_CONFIG:-$pipeline_dir/somd2_config.yaml}"
-FEP_ENV="${FEP_ENV:-automated-fep}"
+FEP_CONFIG="${FEP_CONFIG:-$pipeline_dir/openfe_settings.yaml}"
+FEP_ENV="${FEP_ENV:-openfe2}"
 # The Loch endpoint pipeline exists to place the waters; the default FEP path now
 # consumes that equilibrated frame with GCMC OFF. Pass --with-gcmc to also run
 # grand-canonical water sampling during the alchemical transformation.

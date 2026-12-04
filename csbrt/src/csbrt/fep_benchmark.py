@@ -77,11 +77,11 @@ def options() -> argparse.Namespace:
                           help="Endpoint replica to resolve preparations from")
 
     fep = p.add_argument_group("fep stage")
-    fep.add_argument("--fep-config", type=Path, help="SOMD2 config yaml "
-                     "(default: somd2_config.yaml)")
+    fep.add_argument("--fep-config", type=Path, help="OpenFE settings yaml "
+                     "(default: openfe_settings.yaml)")
     fep.add_argument("--with-gcmc", action="store_true",
-                     help="Run bound-leg GCMC during FEP (off by default: the seeded "
-                          "frame already carries the equilibrated waters)")
+                     help="Refused in OpenFE mode (gcmc_active requires constant-volume Sire/Loch); "
+                          "use gcmc_seeded equilibrated frames instead.")
     fep.add_argument("--no-aggregate", action="store_true",
                      help="Skip the dependent network-fit job")
     fep.add_argument("--rowan-edges", type=Path, help="rowan_results_per_edge_wide.csv (compare)")

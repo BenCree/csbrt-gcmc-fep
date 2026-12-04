@@ -14,8 +14,8 @@ pipeline_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 FEP_MANIFEST="${FEP_MANIFEST:-}"
 FEP_ROOT="${FEP_ROOT:-$PWD/fep-runs}"
-FEP_CONFIG="${FEP_CONFIG:-$pipeline_dir/somd2_config.yaml}"
-FEP_ENV="${FEP_ENV:-automated-fep}"
+FEP_CONFIG="${FEP_CONFIG:-$pipeline_dir/openfe_settings.yaml}"
+FEP_ENV="${FEP_ENV:-openfe2}"
 FEP_GCMC="${FEP_GCMC:-0}"
 BATCH="${BATCH:-8}"
 PARTITION=""; ACCOUNT=""; QOS=""
@@ -30,11 +30,11 @@ usage() {
 Usage: $0 --manifest FEP.tsv [options]
   --manifest FILE     FEP manifest from make_fep_manifest.py (required)
   --run-root DIR      Output root (default: \$PWD/fep-runs)
-  --config FILE       SOMD2 config yaml (default: somd2_config.yaml)
+  --config FILE       OpenFE settings yaml (default: openfe_settings.yaml)
   --batch N           Max concurrent edges = array %N (default: 8; use 24 for 24 GPUs)
-  --with-gcmc         Run bound-leg GCMC during FEP (default: off)
-  --without-gcmc      Force bound-leg GCMC off (default)
-  --fep-env NAME      Mamba env (default: automated-fep)
+  --without-gcmc      Use pre-equilibrated/static waters without active GCMC (default)
+  --with-gcmc         Refused in OpenFE mode (gcmc_active is unsupported)
+  --fep-env NAME      Mamba env (default: openfe2)
   --partition NAME    Slurm partition
   --account NAME      Slurm account
   --qos NAME          Slurm QOS
@@ -52,7 +52,9 @@ while [[ $# -gt 0 ]]; do
     --run-root) FEP_ROOT="$2"; shift 2 ;;
     --config) FEP_CONFIG="$2"; shift 2 ;;
     --batch) BATCH="$2"; shift 2 ;;
-    --with-gcmc) FEP_GCMC=1; shift ;;
+    --with-gcmc)
+      echo "OpenFE RelativeHybridTopologyProtocol does not support gcmc_active; use gcmc_seeded." >&2
+      exit 2 ;;
     --without-gcmc) FEP_GCMC=0; shift ;;
     --fep-env) FEP_ENV="$2"; shift 2 ;;
     --partition) PARTITION="$2"; shift 2 ;;
