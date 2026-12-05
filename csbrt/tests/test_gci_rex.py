@@ -481,8 +481,8 @@ def test_gci_rex_temperature_matches_300k_standard() -> None:
 
 def test_set_sampler_target_b_with_real_sire_units_when_available() -> None:
     """Exercise Sire units, 300 K b_to_mu consistency, and loch GCMCSampler inside loch-gcmc."""
+    loch = pytest.importorskip("loch")
     sr = pytest.importorskip("sire")
-    import loch  # noqa: F401
     import ev71_loch_common as ELC
     import gci_common as GC
 

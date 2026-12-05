@@ -32,9 +32,9 @@ from typing import Any, Sequence
 import numpy as np
 import openmm
 from openmm import unit
-import sire as sr
-import sire.system  # noqa: F401  (registers sr.system.System)
 from loch import GCMCSampler
+import sire as sr
+import sire.system  # noqa: F401  (registers sr.system.System after BioSimSpace mixed_api)
 
 from ev71_loch_common import TEMPERATURE_K
 

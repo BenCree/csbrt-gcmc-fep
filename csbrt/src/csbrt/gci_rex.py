@@ -116,14 +116,23 @@ def resolve_b_schedule(
 
 def _set_scalar_unit(existing: Any, value: float, unit_str: str) -> Any:
     """Update a Sire unit quantity or lightweight mock value holder cleanly."""
+    if isinstance(existing, (int, float)):
+        return float(value)
+    mod_name = getattr(type(existing), "__module__", "")
+    if not mod_name.startswith("sire"):
+        if hasattr(existing, "value"):
+            return type(existing)(float(value))
+        return float(value)
+    try:
+        import loch  # noqa: F401, PLC0415  (ensures BioSimSpace mixed_api before sire.u)
+    except ImportError:
+        pass
     try:
         import sire as sr  # noqa: PLC0415
 
         return float(value) * sr.u(unit_str)
     except ImportError:
         pass
-    if hasattr(existing, "value") and not callable(existing.value):
-        return type(existing)(float(value))
     return float(value)
 
 
@@ -355,9 +364,6 @@ def _worker_main(
         os.environ["CUDA_VISIBLE_DEVICES"] = str(device_id)
         os.environ["OPENMM_CUDA_DEVICE"] = "0"
 
-        import sire as sr  # noqa: PLC0415
-        import sire.system  # noqa: F401, PLC0415
-
         from ev71_loch_common import (  # noqa: PLC0415
             ca_restraints,
             finalise_sampler_system,
@@ -366,6 +372,8 @@ def _worker_main(
             randomise_velocities,
             save_physical_system,
         )
+        import sire as sr  # noqa: PLC0415
+        import sire.system  # noqa: F401, PLC0415
         from gci_common import ghost_pool_size  # noqa: PLC0415
 
         walkers: dict[int, dict[str, Any]] = {}
@@ -841,9 +849,6 @@ def main(argv: list[str] | None = None) -> None:
     if opt.cycles < 1 or opt.attempts < 1 or opt.md_steps < 1 or opt.swap_interval < 1:
         raise ValueError("cycles, attempts, md_steps, and swap_interval must be positive")
 
-    import sire as sr  # noqa: PLC0415
-    import sire.system  # noqa: F401, PLC0415
-
     from ev71_loch_common import (  # noqa: PLC0415
         TEMPERATURE_K as LOCH_TEMPERATURE_K,
         save_system,
@@ -851,6 +856,8 @@ def main(argv: list[str] | None = None) -> None:
         validate_physical_water_topology,
         validate_single_ligand,
     )
+    import sire as sr  # noqa: PLC0415
+    import sire.system  # noqa: F401, PLC0415
     from gci_common import (  # noqa: PLC0415
         add_dummy_atom,
         kt_kcal_per_mol,
