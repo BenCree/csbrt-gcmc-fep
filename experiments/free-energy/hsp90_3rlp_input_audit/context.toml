@@ -1,0 +1,548 @@
+# hsp90_3rlp_input_audit: LiveCoMS and lab best-practice audit of Stage-2 hsp90_kung (3RLP) inputs.
+#
+# ---------------------------------------------------------------------------
+# LAB BOOK, written 2026-12-06 before any data files existed
+# ---------------------------------------------------------------------------
+# question  Do all Stage-2 hsp90_kung (3RLP) structures, ligand protonation states,
+#           13-edge alchemical network topologies, Amber .prmtop protonation and
+#           charge readbacks, 55 S0 seeds, and 195 RBFE protocol tasks pass
+#           LiveCoMS and lab input criteria (L1, L2, L3, E1, E2, S0, R1, RP1),
+#           or do cycle-closure gaps, steric clashes against restored 3RLP
+#           crystal waters, or check_bestpractices.py warnings require owner
+#           review before full execution?
+# data      Staged inputs pulled from thira:/work/ben/hsp90_3rlp_openfe/ into
+#           inputs/thira_staged/ (inputs/, prep/, s0_slice/), benchmark metadata
+#           under /home/ben/code/shared/data/benchmarks/IndustryBenchmarks2024 and
+#           /home/ben/code/shared/data/benchmarks/public_binding_free_energy_benchmark,
+#           and /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_openfe/data/manifests/
+#           producing data/ligands_audit.csv (11 ligand units), data/edges_audit.csv
+#           (13 edge_id units), data/s0_seeds_audit.csv (55 s0_task units),
+#           data/rbfe_tasks_audit.csv (195 rbfe_task units),
+#           data/receptor_and_protocol_audit.csv (12 check_id units),
+#           data/bestpractices_runner.csv, data/planted_failing_twins.csv
+#           (10 planted_id units), data/zip_bundle_audit.csv (11 bundle_group
+#           units), and data/zip_planted_corruptions.csv (8 planted_zip_id units)
+#           verifying /home/ben/code/projects/free-energy/csbrt-gcmc-fep/exports/gcmc_figures_and_3rlp_inputs_2026-12-06.zip.
+# method    Deterministic structural and graph parsing with RDKit, NetworkX, Amber
+#           .prmtop section readback (RESIDUE_LABEL, CHARGE), PDB altloc and
+#           missing-atom inspection, exact Euclidean heavy-atom distance
+#           clearance, and check_bestpractices.py execution; alternative not
+#           taken: running OpenMM simulation dynamics to test input geometry.
+# controls  Known answers KA1 (SDF AtomBlock heavy-atom count vs RDKit heavy-atom
+#           count across 11 ligands, claimed Spearman 1.0) and KA2 (known rigid
+#           ligand displacements 2.0 to 7.0 A recovered by the distance function,
+#           claimed Spearman 1.0), random control RC1 (seeded Gaussian draw
+#           default_rng(20261206) vs crystal-water clearance across 11 ligands,
+#           claimed Spearman 0.0), and planted failing-twin control FT1 (10
+#           synthetic defective inputs, claimed pass fraction [0.0, 0.31]).
+# units     Distances and z-spans in Angstrom (A), net and formal charges in
+#           elementary charge (e), heavy-atom counts in atoms, water counts in
+#           molecules, timesteps in fs, masses in amu, box paddings in nm,
+#           affinities in kcal/mol, and binary audit indicators dimensionless (1);
+#           scored strictly within the single target hsp90_kung (3RLP).
+# cost      Local SSH rsync of staged structures and topologies plus CPU-only
+#           Python parsing, check_bestpractices.py, and Matplotlib figure
+#           rendering (< 2 minutes wall clock, 0 GPU-h).
+# ---------------------------------------------------------------------------
+
+[project]
+name = "hsp90_3rlp_input_audit"
+title = "LiveCoMS and lab best-practice input audit on Stage-2 hsp90_kung (3RLP) OpenFE and Loch GCMC inputs"
+version = "0.1.0"
+date_published = "2026-12-06"
+license = "https://creativecommons.org/publicdomain/zero/1.0/"
+citation = """Pre-registered LiveCoMS and lab best-practice input audit of all Stage-2 hsp90_kung (3RLP) structures, ligand states, alchemical edges, Amber topologies, RNG seeds, and protocol configs."""
+
+[[datasets]]
+id = "ligands_audit"
+origin = "computed"
+level = "reference"
+files = ["data/ligands_audit.csv"]
+title = "Per-ligand structural, 3D geometry, formal charge, ionizable-site, and crystal-water/protein steric clearance audit across all 11 hsp90_kung ligands"
+resampling_unit = "ligand"
+
+[[datasets]]
+id = "edges_audit"
+origin = "computed"
+level = "reference"
+files = ["data/edges_audit.csv"]
+title = "Per-edge network connectivity, cycle membership, formal charge difference, unmapped heavy-atom count, and lambda-window assignment audit across all 13 OpenFE edges"
+resampling_unit = "edge_id"
+
+[[datasets]]
+id = "s0_seeds_audit"
+origin = "computed"
+level = "reference"
+files = ["data/s0_seeds_audit.csv"]
+title = "Seed positivity, uniqueness, and preparation status audit across all 55 Stage-2 S0 Loch GCMC runs"
+resampling_unit = "s0_task"
+
+[[datasets]]
+id = "rbfe_tasks_audit"
+origin = "computed"
+level = "reference"
+files = ["data/rbfe_tasks_audit.csv"]
+title = "Seed uniqueness and OpenFE protocol parameter audit across all 195 Stage-2 RBFE tasks"
+resampling_unit = "rbfe_task"
+
+[[datasets]]
+id = "receptor_and_protocol_audit"
+origin = "computed"
+level = "reference"
+files = ["data/receptor_and_protocol_audit.csv"]
+title = "Crystal structure quality, Amber prmtop protonation/charge readback, assay metadata, and state-point checks"
+resampling_unit = "check_id"
+
+[[datasets]]
+id = "bestpractices_runner"
+origin = "computed"
+level = "reference"
+files = ["data/bestpractices_runner.csv"]
+title = "Parsed output of check_bestpractices.py run against hsp90_3rlp_openfe across all LiveCoMS and lab checklists"
+resampling_unit = "check_id"
+
+[[datasets]]
+id = "planted_failing_twins"
+origin = "computed"
+level = "toy"
+files = ["data/planted_failing_twins.csv"]
+title = "Ten synthetic defective inputs engineered to test fail-closed behaviour of the audit checks"
+resampling_unit = "planted_id"
+
+[[datasets]]
+id = "zip_bundle_audit"
+origin = "computed"
+level = "reference"
+files = ["data/zip_bundle_audit.csv"]
+title = "Per-group ZipFile.testzip() CRC-32 and member SHA-256 readback verification across all 11 inspection archive groups in gcmc_figures_and_3rlp_inputs_2026-12-06.zip"
+resampling_unit = "bundle_group"
+
+[[datasets]]
+id = "zip_planted_corruptions"
+origin = "computed"
+level = "toy"
+files = ["data/zip_planted_corruptions.csv"]
+title = "Eight synthetic corrupted, truncated, bit-flipped, or manifest-mismatched zip archives engineered to test fail-closed behaviour of the zip verifier"
+resampling_unit = "planted_zip_id"
+
+# --- Variables: ligands_audit ---
+
+[[variables]]
+dataset = "ligands_audit"
+name = "ligand"
+unit = "1"
+description = "Ligand identifier from ligands.sdf (cmpd 7 through cmpd 17). The resampling unit."
+
+[[variables]]
+dataset = "ligands_audit"
+name = "n_atoms_sdf_block"
+unit = "atoms"
+description = "Heavy-atom count parsed directly from the SDF V2000 AtomBlock."
+
+[[variables]]
+dataset = "ligands_audit"
+name = "n_heavy_rdkit"
+unit = "atoms"
+description = "Heavy-atom count computed by RDKit GetNumHeavyAtoms."
+
+[[variables]]
+dataset = "ligands_audit"
+name = "z_span_A"
+unit = "A"
+description = "Span along the z-coordinate across heavy atoms in A."
+
+[[variables]]
+dataset = "ligands_audit"
+name = "formal_charge"
+unit = "e"
+description = "Net formal charge of the ligand in elementary charge units."
+
+[[variables]]
+dataset = "ligands_audit"
+name = "charge_neutral"
+unit = "1"
+description = "1 when formal_charge == 0, 0 otherwise."
+
+[[variables]]
+dataset = "ligands_audit"
+name = "min_dist_to_crystal_water_A"
+unit = "A"
+description = "Minimum Euclidean distance in A from ligand heavy atoms to the 3 restored 3RLP buried crystal water oxygens."
+
+[[variables]]
+dataset = "ligands_audit"
+name = "min_dist_to_protein_heavy_A"
+unit = "A"
+description = "Minimum Euclidean distance in A from ligand heavy atoms to receptor protein heavy atoms."
+
+[[variables]]
+dataset = "ligands_audit"
+name = "ligand_coords_valid"
+unit = "1"
+description = "1 when 3D z_span_A > 0.5 A, all coordinates finite, RDKit valence/chirality valid, and min_dist_to_protein_heavy_A >= 1.5 A."
+
+[[variables]]
+dataset = "ligands_audit"
+name = "random_draw"
+unit = "1"
+description = "Seeded standard Gaussian random draw (numpy default_rng(20261206))."
+
+[[variables]]
+dataset = "ligands_audit"
+name = "applied_shift_A"
+unit = "A"
+description = "Known rigid-body translation magnitude applied to a copy of each ligand for distance-ruler calibration."
+
+[[variables]]
+dataset = "ligands_audit"
+name = "recovered_shift_A"
+unit = "A"
+description = "Rigid-body displacement recovered by the coordinate distance code path on the translated ligand copy."
+
+# --- Variables: edges_audit ---
+
+[[variables]]
+dataset = "edges_audit"
+name = "edge_id"
+unit = "1"
+description = "OpenFE perturbation edge identifier. The resampling unit."
+
+[[variables]]
+dataset = "edges_audit"
+name = "in_cycle"
+unit = "1"
+description = "1 if the edge belongs to at least one closed simple cycle in ligand_network.graphml, 0 if it is a bridge or leaf edge."
+
+[[variables]]
+dataset = "edges_audit"
+name = "chg_diff"
+unit = "e"
+description = "Formal charge difference across the edge."
+
+[[variables]]
+dataset = "edges_audit"
+name = "n_heavy_unmapped"
+unit = "atoms"
+description = "Total unmapped heavy atoms summed across both endpoints of the edge."
+
+[[variables]]
+dataset = "edges_audit"
+name = "edge_audit_ok"
+unit = "1"
+description = "1 when single-component connected, chg_diff == 0, n_heavy_unmapped <= 10, and lambda-window count matches allow_ring_breaking."
+
+# --- Variables: s0_seeds_audit ---
+
+[[variables]]
+dataset = "s0_seeds_audit"
+name = "s0_task"
+unit = "1"
+description = "Stage-2 S0 task identifier (s0_0 through s0_54). The resampling unit."
+
+[[variables]]
+dataset = "s0_seeds_audit"
+name = "seeds_positive_and_unique"
+unit = "1"
+description = "1 when eq_seed and prod_seed are positive, distinct from each other, unique across all 55 S0 runs, and disjoint from RBFE seeds."
+
+# --- Variables: rbfe_tasks_audit ---
+
+[[variables]]
+dataset = "rbfe_tasks_audit"
+name = "rbfe_task"
+unit = "1"
+description = "Stage-2 RBFE task identifier (task_0 through task_194). The resampling unit."
+
+[[variables]]
+dataset = "rbfe_tasks_audit"
+name = "timestep_fs"
+unit = "fs"
+description = "Integration timestep in femtoseconds."
+
+[[variables]]
+dataset = "rbfe_tasks_audit"
+name = "hydrogen_mass_amu"
+unit = "amu"
+description = "Repartitioned hydrogen mass in amu."
+
+[[variables]]
+dataset = "rbfe_tasks_audit"
+name = "free_padding_nm"
+unit = "nm"
+description = "Effective solvent-leg periodic box padding in nm enforced by prepare_fep.py."
+
+[[variables]]
+dataset = "rbfe_tasks_audit"
+name = "protocol_params_valid"
+unit = "1"
+description = "1 when RNG seeds are positive and unique, window count matches allow_ring_breaking (22 vs 11), HMR is 3.0 amu at 4.0 fs, and free-leg padding >= 1.5 nm."
+
+# --- Variables: receptor_and_protocol_audit ---
+
+[[variables]]
+dataset = "receptor_and_protocol_audit"
+name = "check_id"
+unit = "1"
+description = "Identifier for receptor, Amber prmtop readback, assay metadata, or state-point check. The resampling unit."
+
+[[variables]]
+dataset = "receptor_and_protocol_audit"
+name = "passed"
+unit = "1"
+description = "1 when the check passes its published criterion, 0 otherwise."
+
+# --- Variables: bestpractices_runner ---
+
+[[variables]]
+dataset = "bestpractices_runner"
+name = "check_id"
+unit = "1"
+description = "LiveCoMS or lab best-practice check identifier emitted by check_bestpractices.py."
+
+[[variables]]
+dataset = "bestpractices_runner"
+name = "is_must_pass"
+unit = "1"
+description = "1 if severity == must and status == PASS, 0 otherwise."
+
+# --- Variables: planted_failing_twins ---
+
+[[variables]]
+dataset = "planted_failing_twins"
+name = "planted_id"
+unit = "1"
+description = "Synthetic defective input identifier (ft01 through ft10). The resampling unit."
+
+[[variables]]
+dataset = "planted_failing_twins"
+name = "passed_audit"
+unit = "1"
+description = "1 if the audit accepts the defective input (expected 0), 0 if refused."
+
+# --- Variables: zip_bundle_audit ---
+
+[[variables]]
+dataset = "zip_bundle_audit"
+name = "bundle_group"
+unit = "1"
+description = "Archive group identifier across the 11 top-level inspection bundle sections. The resampling unit."
+
+[[variables]]
+dataset = "zip_bundle_audit"
+name = "n_files"
+unit = "files"
+description = "Count of archived files belonging to this bundle_group."
+
+[[variables]]
+dataset = "zip_bundle_audit"
+name = "n_pngs"
+unit = "files"
+description = "Count of archived PNG image files belonging to this bundle_group."
+
+[[variables]]
+dataset = "zip_bundle_audit"
+name = "uncompressed_bytes"
+unit = "bytes"
+description = "Sum of uncompressed byte sizes across members in this bundle_group."
+
+[[variables]]
+dataset = "zip_bundle_audit"
+name = "compressed_bytes"
+unit = "bytes"
+description = "Sum of compressed byte sizes inside the zip across members in this bundle_group."
+
+[[variables]]
+dataset = "zip_bundle_audit"
+name = "all_members_crc_and_sha256_ok"
+unit = "1"
+description = "1 when ZipFile.testzip() succeeds, all expected members are present with zero unexpected members, and every member SHA-256 read back from the zip matches disk."
+
+# --- Variables: zip_planted_corruptions ---
+
+[[variables]]
+dataset = "zip_planted_corruptions"
+name = "planted_zip_id"
+unit = "1"
+description = "Synthetic corrupted zip archive identifier (zp01 through zp08). The resampling unit."
+
+[[variables]]
+dataset = "zip_planted_corruptions"
+name = "passed_zip_audit"
+unit = "1"
+description = "1 if verify_zip_archive accepts the corrupted zip archive (expected 0), 0 if refused."
+
+# --- Claims ---
+
+[[relationships]]
+id = "L1_all_ligands_valid_3d_and_no_protein_clash"
+x = "ligands_audit.ligand_coords_valid"
+y = "ligands_audit.ligand_coords_valid"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.70, 1.0]
+resampling_unit = "ligand"
+evidence.source = "PREDICTION L1. All 11 hsp90_kung ligands in ligands.sdf have non-planar 3D coordinates (z_span_A > 0.5 A), finite coordinates, valid RDKit valence/chirality, and protein heavy-atom clearance >= 1.5 A."
+evidence.locator = "data/ligands_audit.csv :: ligand_coords_valid"
+
+[[relationships]]
+id = "L2_all_ligands_net_charge_zero"
+x = "ligands_audit.charge_neutral"
+y = "ligands_audit.charge_neutral"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.70, 1.0]
+resampling_unit = "ligand"
+evidence.source = "PREDICTION L2. All 11 congeneric resorcinol hsp90_kung ligands carry net formal charge 0 e consistently at assay pH."
+evidence.locator = "data/ligands_audit.csv :: charge_neutral"
+
+[[relationships]]
+id = "L3_mean_protein_clearance_above_1p5A"
+x = "ligands_audit.min_dist_to_protein_heavy_A"
+y = "ligands_audit.min_dist_to_protein_heavy_A"
+kind = "value"
+method = "mean"
+claimed_range = [1.5, 4.0]
+resampling_unit = "ligand"
+evidence.source = "PREDICTION L3. Mean minimum ligand-to-protein heavy-atom distance across the 11 ligands lies between 1.5 A and 4.0 A with no steric overlap."
+evidence.locator = "data/ligands_audit.csv :: min_dist_to_protein_heavy_A"
+
+[[relationships]]
+id = "E1_all_13_edges_connected_neutral_small_and_window_matched"
+x = "edges_audit.edge_audit_ok"
+y = "edges_audit.edge_audit_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.75, 1.0]
+resampling_unit = "edge_id"
+evidence.source = "PREDICTION E1. All 13 OpenFE edges in ligand_network.graphml form a single connected component with chg_diff == 0, n_heavy_unmapped <= 10, and 22 lambda windows on ring-breaking edges vs 11 otherwise."
+evidence.locator = "data/edges_audit.csv :: edge_audit_ok"
+
+[[relationships]]
+id = "E2_all_13_edges_in_closed_thermodynamic_cycle"
+x = "edges_audit.in_cycle"
+y = "edges_audit.in_cycle"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.75, 1.0]
+resampling_unit = "edge_id"
+evidence.source = "PREDICTION E2. Every edge in ligand_network.graphml belongs to at least one closed simple thermodynamic cycle so cycle-closure error can be evaluated everywhere."
+evidence.locator = "data/edges_audit.csv :: in_cycle"
+
+[[relationships]]
+id = "S0_all_55_s0_seeds_positive_and_unique"
+x = "s0_seeds_audit.seeds_positive_and_unique"
+y = "s0_seeds_audit.seeds_positive_and_unique"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.90, 1.0]
+resampling_unit = "s0_task"
+evidence.source = "PREDICTION S0. All 55 Stage-2 S0 Loch GCMC runs in s0_55_runs.tsv carry positive, globally unique eq_seed and prod_seed integers."
+evidence.locator = "data/s0_seeds_audit.csv :: seeds_positive_and_unique"
+
+[[relationships]]
+id = "R1_all_195_rbfe_tasks_unique_seeds_and_protocol_valid"
+x = "rbfe_tasks_audit.protocol_params_valid"
+y = "rbfe_tasks_audit.protocol_params_valid"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.95, 1.0]
+resampling_unit = "rbfe_task"
+evidence.source = "PREDICTION R1. All 195 Stage-2 RBFE tasks in full_195_tasks.tsv carry unique positive RNG seeds, consistent HMR (3.0 amu at 4.0 fs), free-leg padding >= 1.5 nm, and matching window counts."
+evidence.locator = "data/rbfe_tasks_audit.csv :: protocol_params_valid"
+
+[[relationships]]
+id = "RP1_receptor_and_protocol_checks_pass"
+x = "receptor_and_protocol_audit.passed"
+y = "receptor_and_protocol_audit.passed"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.65, 1.0]
+resampling_unit = "check_id"
+evidence.source = "PREDICTION RP1. Staged 3RLP crystal PDB, Amber prmtop protonation/charge readbacks, GCMC S0 structures, assay metadata, and state-point checks pass all 12 audit criteria."
+evidence.locator = "data/receptor_and_protocol_audit.csv :: passed"
+
+[[relationships]]
+id = "KA1_sdf_atomblock_equals_rdkit_heavy_count_KNOWN_ANSWER"
+x = "ligands_audit.n_atoms_sdf_block"
+y = "ligands_audit.n_heavy_rdkit"
+kind = "correlation"
+method = "spearman"
+claimed = 1.0
+tie_tol = 1e-9
+resampling_unit = "ligand"
+evidence.source = "KNOWN ANSWER KA1. Heavy-atom counts parsed directly from raw SDF V2000 AtomBlock match RDKit GetNumHeavyAtoms across all 11 ligands."
+evidence.locator = "data/ligands_audit.csv :: n_atoms_sdf_block, n_heavy_rdkit"
+
+[[relationships]]
+id = "KA2_known_displacement_recovered_KNOWN_ANSWER"
+x = "ligands_audit.applied_shift_A"
+y = "ligands_audit.recovered_shift_A"
+kind = "correlation"
+method = "spearman"
+claimed = 1.0
+tie_tol = 1e-9
+resampling_unit = "ligand"
+evidence.source = "KNOWN ANSWER KA2. Applying a known rigid displacement (2.0 to 7.0 A) to a copy of each ligand is recovered identically by the coordinate distance code path."
+evidence.locator = "data/ligands_audit.csv :: applied_shift_A, recovered_shift_A"
+
+[[relationships]]
+id = "RC1_random_draw_vs_crystal_water_clearance_RANDOM_CONTROL"
+x = "ligands_audit.random_draw"
+y = "ligands_audit.min_dist_to_crystal_water_A"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "ligand"
+evidence.source = "RANDOM CONTROL RC1. Seeded Gaussian noise per ligand does not correlate with minimum heavy-atom clearance to restored 3RLP crystal waters."
+evidence.locator = "data/ligands_audit.csv :: random_draw, min_dist_to_crystal_water_A"
+
+[[relationships]]
+id = "FT1_planted_failing_twins_pass_rate_CONTROL"
+x = "planted_failing_twins.passed_audit"
+y = "planted_failing_twins.passed_audit"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.31]
+resampling_unit = "planted_id"
+evidence.source = "CONTROL FT1. All 10 planted defective inputs (water clash, protein clash, planar ligand, charge change without ion, disconnected graph, 11-window ring-breaking, 4 fs without HMR, duplicate RNG seed, < 1.5 nm free-leg padding, altloc pocket residue) are refused by the audit (0/10 passing)."
+evidence.locator = "data/planted_failing_twins.csv :: passed_audit"
+
+[[relationships]]
+id = "Z1_inspection_zip_all_11_groups_crc_and_sha256_verified"
+x = "zip_bundle_audit.all_members_crc_and_sha256_ok"
+y = "zip_bundle_audit.all_members_crc_and_sha256_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.65, 1.0]
+resampling_unit = "bundle_group"
+evidence.source = "PREDICTION Z1. All 11 top-level archive groups in gcmc_figures_and_3rlp_inputs_2026-12-06.zip pass ZipFile.testzip() CRC-32 and exact member SHA-256 readback against staged files on disk."
+evidence.locator = "data/zip_bundle_audit.csv :: all_members_crc_and_sha256_ok"
+
+[[relationships]]
+id = "Z2_planted_corrupted_zips_refused_CONTROL"
+x = "zip_planted_corruptions.passed_zip_audit"
+y = "zip_planted_corruptions.passed_zip_audit"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.37]
+resampling_unit = "planted_zip_id"
+evidence.source = "CONTROL Z2. All 8 synthetic corrupted, truncated, bit-flipped, CRC-altered, empty, missing-member, extra-member, or SHA-256-mismatched zip archives are refused by verify_zip_archive (0/8 passing)."
+evidence.locator = "data/zip_planted_corruptions.csv :: passed_zip_audit"
+
+[belief]
+nodes = [
+  { id = "distance_ruler_validated", kind = "condition", label = "KA2: minimum-distance geometry code recovers known rigid ligand displacements" },
+  { id = "planted_defects_refused", kind = "condition", label = "FT1: 10/10 planted defective inputs are refused by the audit checks" },
+  { id = "zip_corruptions_refused", kind = "condition", label = "Z2: 8/8 planted corrupted zip archives are refused by verify_zip_archive" },
+  { id = "ligand_inputs_sound", kind = "quantity", label = "L1, L2, L3: all 11 hsp90_kung ligands have valid 3D coordinates, zero protein clash, and neutral formal charge" },
+  { id = "network_edges_sound", kind = "quantity", label = "E1 and E2: 13 OpenFE edges checked for connectivity, neutrality, perturbation size, window policy, and cycle coverage" },
+  { id = "protocol_and_seeds_sound", kind = "quantity", label = "S0, R1, RP1: 55 S0 seeds, 195 RBFE tasks, Amber prmtop charge/protonation readback, and LiveCoMS checklists" },
+  { id = "inspection_zip_verified", kind = "quantity", label = "Z1: all 11 inspection bundle groups in gcmc_figures_and_3rlp_inputs_2026-12-06.zip pass CRC-32 and SHA-256 readback" },
+]
+claims = [
+  { subject = "distance_ruler_validated", predicate = "is_precondition_of", object = "ligand_inputs_sound", status = "untested", note = "Geometric distance checks require verified displacement recovery" },
+  { subject = "planted_defects_refused", predicate = "is_precondition_of", object = "ligand_inputs_sound", status = "untested", note = "Audit checks must refuse planted ligand and receptor defects" },
+  { subject = "planted_defects_refused", predicate = "is_precondition_of", object = "network_edges_sound", status = "untested", note = "Audit checks must refuse planted network and window defects" },
+  { subject = "planted_defects_refused", predicate = "is_precondition_of", object = "protocol_and_seeds_sound", status = "untested", note = "Audit checks must refuse planted protocol and seed defects" },
+  { subject = "zip_corruptions_refused", predicate = "is_precondition_of", object = "inspection_zip_verified", status = "untested", note = "Zip archive verification requires verified refusal of corrupted and mismatched archives" },
+]

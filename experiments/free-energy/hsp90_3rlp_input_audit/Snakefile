@@ -1,0 +1,211 @@
+# hsp90_3rlp_input_audit: LiveCoMS and lab best-practice audit of Stage-2 hsp90_kung (3RLP) inputs.
+#
+#   SNAKE=/home/ben/miniforge3/envs/snakemake/bin/snakemake
+#   $SNAKE -n all check_claims croissant graph dcat belief
+#   CLAIMCHECK_PY=/home/ben/miniforge3/envs/croissant/bin/python $SNAKE -c1 all check_claims croissant graph dcat belief
+
+import sys as _sys
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+OPENFE_PY = "/home/ben/miniforge3/envs/openfe2/bin/python"
+BP_PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+BP_RUNNER = "/home/ben/code/al_mace/check_bestpractices.py"
+OPENFE_EXP_DIR = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_openfe"
+CSBRT_SRC = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/csbrt/src/csbrt"
+RCSB_3RLP = "/home/ben/code/projects/free-energy/experiments/water_regime_atlas/data/rcsb/3RLP.pdb"
+IB2024_HSP90 = "/home/ben/code/shared/data/benchmarks/IndustryBenchmarks2024/industry_benchmarks/input_structures/prepared_structures/water_set/hsp90_kung"
+PUB_BENCH_DIR = "/home/ben/code/shared/data/benchmarks/public_binding_free_energy_benchmark"
+EXPORT_DIR = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/exports"
+STAGING_DIR = EXPORT_DIR + "/staging_bundle"
+ZIP_OUT = EXPORT_DIR + "/gcmc_figures_and_3rlp_inputs_2026-12-06.zip"
+MANIFEST_OUT = EXPORT_DIR + "/gcmc_figures_and_3rlp_inputs_2026-12-06.MANIFEST.tsv"
+SHA256_OUT = EXPORT_DIR + "/gcmc_figures_and_3rlp_inputs_2026-12-06.sha256"
+
+include: _CLAIMCHECK_RULES
+
+
+rule all:
+    input:
+        CLAIMCHECK_OUTPUTS,
+        "logs/tests.txt",
+        "inputs/thira_staged/PULL_MANIFEST.json",
+        "data/ligands_audit.csv",
+        "data/edges_audit.csv",
+        "data/s0_seeds_audit.csv",
+        "data/rbfe_tasks_audit.csv",
+        "data/receptor_and_protocol_audit.csv",
+        "data/bestpractices_runner.csv",
+        "data/planted_failing_twins.csv",
+        "data/zip_bundle_audit.csv",
+        "data/zip_planted_corruptions.csv",
+        ZIP_OUT,
+        MANIFEST_OUT,
+        SHA256_OUT,
+        "results/INPUT_BEST_PRACTICE_REPORT.md",
+        "figures/hsp90_water_and_protein_clearance.png",
+        "figures/hsp90_water_and_protein_clearance.commentary.md",
+        "figures/visual_inspect/hsp90_11_ligands_2d_grid.png",
+        "figures/visual_inspect/hsp90_13_edges_network.png",
+        "figures/visual_inspect/hsp90_3rlp_pocket_waters_projection.png",
+        "results/belief.json",
+        "results/proposals.json",
+        "results/proposals.md",
+        "results/dashboard.html",
+        "results/grading.txt",
+
+
+rule tests:
+    """Two-sided unit tests for ligand, network, prmtop, PDB, planted failing-twin, and zip checks."""
+    input:
+        "tests/test_audit_hsp90_inputs.py",
+        "scripts/audit_hsp90_inputs.py",
+        "scripts/pull_thira_staged.py",
+        "scripts/plot_hsp90_audit_figures.py",
+        "scripts/build_and_verify_zip.py",
+    output:
+        "logs/tests.txt",
+    shell:
+        "{OPENFE_PY} -m pytest -q tests > {output} 2>&1 || (cat {output}; exit 1)"
+
+
+rule pull_thira_staged:
+    """Pull Stage-2 staged structures, Amber preps, and Stage-1 S0 GCMC outputs from thira."""
+    input:
+        script="scripts/pull_thira_staged.py",
+        tests="logs/tests.txt",
+    output:
+        manifest="inputs/thira_staged/PULL_MANIFEST.json",
+        crystal="inputs/thira_staged/inputs/hsp90_kung_3rlp_crystal.pdb",
+        dry="inputs/thira_staged/inputs/hsp90_kung_unseeded_dry.pdb",
+        protein="inputs/thira_staged/inputs/protein.pdb",
+        ligands="inputs/thira_staged/inputs/ligands.sdf",
+        graphml="inputs/thira_staged/inputs/ligand_network.graphml",
+    log:
+        "logs/pull_thira_staged.log",
+    shell:
+        "{OPENFE_PY} {input.script} --out-dir inputs/thira_staged > {log} 2>&1"
+
+
+rule audit_hsp90_inputs:
+    """Run full LiveCoMS + lab input audit, planted failing twins, best-practice runner, and figures."""
+    input:
+        audit_script="scripts/audit_hsp90_inputs.py",
+        plot_script="scripts/plot_hsp90_audit_figures.py",
+        tests="logs/tests.txt",
+        manifest="inputs/thira_staged/PULL_MANIFEST.json",
+        crystal="inputs/thira_staged/inputs/hsp90_kung_3rlp_crystal.pdb",
+        ligands="inputs/thira_staged/inputs/ligands.sdf",
+        graphml="inputs/thira_staged/inputs/ligand_network.graphml",
+        rcsb=RCSB_3RLP,
+        water_json=OPENFE_EXP_DIR + "/data/restored_buried_waters.json",
+        edges_stage1=OPENFE_EXP_DIR + "/data/edges.csv",
+        s0_manifest=OPENFE_EXP_DIR + "/data/manifests/s0_55_runs.tsv",
+        full_manifest=OPENFE_EXP_DIR + "/data/manifests/full_195_tasks.tsv",
+        full_cfg=OPENFE_EXP_DIR + "/cluster/configs/openfe_full_settings.yaml",
+        rb22_cfg=OPENFE_EXP_DIR + "/cluster/configs/openfe_full_rb22_settings.yaml",
+    output:
+        lig_csv="data/ligands_audit.csv",
+        edge_csv="data/edges_audit.csv",
+        s0_csv="data/s0_seeds_audit.csv",
+        rbfe_csv="data/rbfe_tasks_audit.csv",
+        rec_csv="data/receptor_and_protocol_audit.csv",
+        bp_csv="data/bestpractices_runner.csv",
+        twins_csv="data/planted_failing_twins.csv",
+        report="results/INPUT_BEST_PRACTICE_REPORT.md",
+        scatter_png="figures/hsp90_water_and_protein_clearance.png",
+        scatter_md="figures/hsp90_water_and_protein_clearance.commentary.md",
+        grid_png="figures/visual_inspect/hsp90_11_ligands_2d_grid.png",
+        net_png="figures/visual_inspect/hsp90_13_edges_network.png",
+        pocket_png="figures/visual_inspect/hsp90_3rlp_pocket_waters_projection.png",
+    log:
+        "logs/audit_hsp90_inputs.log",
+    shell:
+        "{OPENFE_PY} {input.audit_script} "
+        "--staged-dir inputs/thira_staged "
+        "--openfe-exp-dir {OPENFE_EXP_DIR} "
+        "--csbrt-src {CSBRT_SRC} "
+        "--rcsb-3rlp {input.rcsb} "
+        "--ib2024-hsp90 {IB2024_HSP90} "
+        "--pub-bench-dir {PUB_BENCH_DIR} "
+        "--check-bestpractices-py {BP_RUNNER} "
+        "--bp-python {BP_PY} "
+        "--out-data-dir data "
+        "--report-out {output.report} > {log} 2>&1 && "
+        "{OPENFE_PY} {input.plot_script} "
+        "--staged-dir inputs/thira_staged "
+        "--openfe-exp-dir {OPENFE_EXP_DIR} "
+        "--ligands-csv {output.lig_csv} "
+        "--edges-csv {output.edge_csv} "
+        "--out-figures-dir figures >> {log} 2>&1"
+
+
+rule build_and_verify_inspection_zip:
+    """Build and verify the inspection .zip archive, MANIFEST.tsv, and SHA-256."""
+    input:
+        script="scripts/build_and_verify_zip.py",
+        tests="logs/tests.txt",
+        lig_csv="data/ligands_audit.csv",
+        edge_csv="data/edges_audit.csv",
+        s0_csv="data/s0_seeds_audit.csv",
+        rbfe_csv="data/rbfe_tasks_audit.csv",
+        rec_csv="data/receptor_and_protocol_audit.csv",
+        bp_csv="data/bestpractices_runner.csv",
+        twins_csv="data/planted_failing_twins.csv",
+        report="results/INPUT_BEST_PRACTICE_REPORT.md",
+        scatter_png="figures/hsp90_water_and_protein_clearance.png",
+        scatter_md="figures/hsp90_water_and_protein_clearance.commentary.md",
+        grid_png="figures/visual_inspect/hsp90_11_ligands_2d_grid.png",
+        net_png="figures/visual_inspect/hsp90_13_edges_network.png",
+        pocket_png="figures/visual_inspect/hsp90_3rlp_pocket_waters_projection.png",
+    output:
+        zip_file=ZIP_OUT,
+        manifest=MANIFEST_OUT,
+        sha256=SHA256_OUT,
+        bundle_csv="data/zip_bundle_audit.csv",
+        planted_csv="data/zip_planted_corruptions.csv",
+    log:
+        "logs/build_and_verify_zip.log",
+    shell:
+        "{OPENFE_PY} {input.script} "
+        "--staging-dir {STAGING_DIR} "
+        "--zip-out {output.zip_file} "
+        "--manifest-out {output.manifest} "
+        "--sha256-out {output.sha256} "
+        "--out-data-dir data "
+        "--exp-dir . > {log} 2>&1"
+
+
+rule proposals_and_dashboard:
+    """Generate open-question proposals and local HTML dashboard from adjudicated claims."""
+    input:
+        claims="results/claims.json",
+        belief="results/belief.json",
+    output:
+        proposals_json="results/proposals.json",
+        proposals_md="results/proposals.md",
+        dashboard="results/dashboard.html",
+    shell:
+        "PYTHONPATH=/home/ben/code/claimcheck {BP_PY} -m claimcheck.propose . && "
+        "PYTHONPATH=/home/ben/code/claimcheck {BP_PY} -m claimcheck.dashboard . {output.dashboard}"
+
+
+rule grading:
+    """Record claimcheck.grading provenance summary."""
+    input:
+        claims="results/claims.json",
+        croissant="results/croissant.json",
+        graph="results/graph.ttl",
+        dcat="results/dcat.ttl",
+        belief="results/belief.json",
+        proposals_json="results/proposals.json",
+        proposals_md="results/proposals.md",
+        dashboard="results/dashboard.html",
+        report="results/INPUT_BEST_PRACTICE_REPORT.md",
+        scatter="figures/hsp90_water_and_protein_clearance.png",
+    output:
+        "results/grading.txt",
+    shell:
+        "PYTHONPATH=/home/ben/code/claimcheck {BP_PY} -m claimcheck.grading . "
+        "> {output} 2>&1 || true; cat {output}"

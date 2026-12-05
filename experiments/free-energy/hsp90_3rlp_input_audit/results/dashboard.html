@@ -1,0 +1,1086 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>claimcheck :: hsp90_3rlp_input_audit</title><style>:root{
+--bg:#050a06;--fg:#d8ffe4;--mut:#84b895;--line:#144926;--card:#07140b;--panel:#040c06;
+--ok:#2be86b;--bad:#ff4d4d;--unv:#fab219;--unv-mut:#8aa894;--accent:#3bff6e;--warn:#fab219;
+--ctl:#7b9387;--glow:0 0 8px rgba(59,255,110,.28);color-scheme:dark;}
+*{box-sizing:border-box;border-radius:0}
+body{margin:0;background:var(--bg);color:var(--fg);
+font:14px/1.58 "JetBrains Mono","Share Tech Mono","Liberation Mono","Courier New",ui-monospace,monospace;
+font-variant-numeric:tabular-nums}
+.wrap{max-width:1520px;margin:0 auto;padding:22px 18px 80px}
+h1{font-family:"VT323","Share Tech Mono",ui-monospace,monospace;
+font-size:32px;margin:0 0 4px;font-weight:400;letter-spacing:.06em;
+text-transform:uppercase;color:var(--accent);text-shadow:var(--glow);line-height:1.1}
+h1::before{content:"> "}
+h2{font-family:"VT323","Share Tech Mono",ui-monospace,monospace;
+font-size:22px;margin:28px 0 10px;font-weight:400;letter-spacing:.09em;
+text-transform:uppercase;color:var(--accent);
+border-bottom:1px solid var(--line);padding-bottom:4px}
+h2::before{content:"// "}
+.sub{color:var(--mut);font-size:13px;margin:2px 0 10px}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 18px;font-size:12.5px;color:var(--mut)}
+.meta span{border:1px solid var(--line);padding:4px 10px;background:var(--card);font-weight:600}
+.banner-live{border:1px solid var(--warn);background:#1b1404;color:#ffe29a;padding:10px 14px;
+margin:0 0 16px;font-weight:700;letter-spacing:.04em}
+.card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin-bottom:16px}
+.card-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;
+border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.card-title-wrap{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;min-width:0;flex:1}
+.status-dot{display:inline-block;font-size:15px;line-height:1;flex-shrink:0}
+.dot-agrees{color:var(--ok);text-shadow:0 0 8px rgba(43,232,107,.6)}
+.dot-refuted{color:var(--bad);text-shadow:0 0 8px rgba(255,77,77,.6)}
+.dot-unverifiable{color:var(--unv);text-shadow:0 0 6px rgba(250,178,25,.45)}
+.dot-ctl{color:var(--ctl)}
+.cid{font-size:15px;font-weight:700;color:var(--accent);letter-spacing:.02em}
+.claim-stmt{color:var(--fg);font-size:13.5px}
+.badge{display:inline-block;padding:3px 9px;font-size:12px;font-weight:700;letter-spacing:.08em;
+text-transform:uppercase;border:1px solid currentColor;background:var(--panel);white-space:nowrap}
+.v-agrees{color:var(--ok)}
+.v-refuted{color:var(--bad)}
+.v-unverifiable{color:var(--unv)}
+.v-ctl{color:var(--ctl)}
+.card-grid{display:grid;grid-template-columns:minmax(340px,1fr) minmax(360px,1.08fr);gap:16px;align-items:stretch}
+@media(max-width:960px){.card-grid{grid-template-columns:1fr}}
+.fig-panel,.ci-panel{background:var(--panel);border:1px solid var(--line);padding:10px 12px;
+display:flex;flex-direction:column;gap:8px}
+.panel-kicker{display:flex;justify-content:space-between;align-items:center;gap:8px;
+font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);
+border-bottom:1px solid var(--line);padding-bottom:5px}
+.figbox{background:#ffffff;border:1px solid var(--line);padding:6px}
+.figbox img{display:block;width:100%;height:auto}
+.nofig{border:1px dashed var(--line);padding:18px;color:var(--mut);font-size:13px;background:#030804}
+.ci-svg-wrap{background:#030804;border:1px solid var(--line);padding:6px 8px}
+.ci-svg{display:block;width:100%;height:auto}
+.ci-ruling{border-left:3px solid var(--accent);background:#061209;padding:6px 10px;
+font-size:12.5px;color:var(--fg)}
+.ci-ruling-agrees{border-left-color:var(--ok)}
+.ci-ruling-refuted{border-left-color:var(--bad)}
+.ci-ruling-unverifiable{border-left-color:var(--unv)}
+.ci-ruling-ctl{border-left-color:var(--ctl)}
+.ci-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:640px){.ci-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ci-metric{border:1px solid var(--line);background:#050e08;padding:6px 8px}
+.ci-metric-k{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin-bottom:2px}
+.ci-metric-v{font-size:12.5px;font-weight:700;color:var(--fg);word-break:break-word}
+.ci-details{border-top:1px solid var(--line);padding-top:6px;margin-top:auto;font-size:12.5px}
+.ci-details summary{cursor:pointer;color:var(--mut);font-size:12px;user-select:none}
+.ci-details summary:hover{color:var(--accent)}
+.commentary{margin-top:4px;padding-top:6px;border-top:1px solid var(--line);color:var(--mut);
+font-size:12px;line-height:1.5;white-space:pre-wrap}
+.commentary-prov{margin-top:4px;font-size:11.5px;color:#6ca07d}
+.how-grid{display:grid;grid-template-columns:repeat(3,minmax(220px,1fr));gap:12px;margin:8px 0 10px}
+@media(max-width:900px){.how-grid{grid-template-columns:1fr}}
+.how-box{background:var(--panel);border:1px solid var(--line);padding:10px 12px}
+.how-box-title{font-size:12.5px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:7px}
+.table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0 18px}
+.table-wrap table{margin:0}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0 18px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:middle}
+th{color:var(--mut);text-transform:uppercase;font-size:11px;letter-spacing:.08em;background:var(--panel)}
+.mini-ci-svg{display:block;width:180px;height:28px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.tut-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;margin:0 0 14px;
+background:var(--card);border:1px solid var(--line);font-size:12.5px}
+.tut-link{padding:3px 9px;border:1px solid var(--line);background:var(--panel);color:var(--fg);white-space:nowrap}
+.tut-link:hover{border-color:var(--accent);text-decoration:none}
+.tut-active{border-color:var(--accent);color:var(--accent);font-weight:700;box-shadow:var(--glow)}
+.kv{display:grid;grid-template-columns:135px 1fr;gap:4px 10px;font-size:12.5px;margin:6px 0 4px}
+@media(max-width:640px){.kv{grid-template-columns:1fr}}
+.kv dt{color:var(--mut)}
+.kv dd{margin:0;word-break:break-word;color:var(--fg)}
+.llm-grid{display:grid;grid-template-columns:repeat(4,minmax(160px,1fr));gap:10px;margin:8px 0}
+@media(max-width:900px){.llm-grid{grid-template-columns:1fr}}
+input,select,textarea,button{font:inherit;background:#030704;color:var(--fg);border:1px solid var(--line);padding:6px 8px;width:100%}
+button{cursor:pointer;width:auto;padding:6px 14px;border-color:var(--accent);color:var(--accent);
+font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+button:hover{background:#0b2413}
+label{display:block;font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}</style></head><body><div class='wrap'><h1>claimcheck :: hsp90_3rlp_input_audit</h1><div class='sub'>Directory: /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_input_audit</div><div class='sub'>HOST: paros.r-ccs27.riken.jp | GPU (1): NVIDIA RTX 4000 Ada Generation, 592 MiB, 19195 MiB, 0 %</div><div class='meta'><span>CLAIMS: 14</span><span class='v-agrees'>AGREES: 12</span><span class='v-refuted'>REFUTED: 0</span><span class='v-unverifiable'>UNVERIFIABLE: 2</span><span>SPEC ERRORS: 0</span><span>OPEN QUESTIONS: 7</span><span>RELATE: 34b19117227b60b0</span><span>CONTEXT: ee11e3a843df01f6</span></div><h2 id='sec-mcp'>MCP Operator Loop (Click Any Step)</h2><section class='card'><div style='display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px'><button type='button' id='btn-step-1'>1. CONNECT YOUR LLM VIA MCP</button><span>-&gt;</span><button type='button' id='btn-step-2'>2. ALLOWED PROCEDURES</button><span>-&gt;</span><button type='button' id='btn-step-3'>3. REGISTER CLAIMS &amp; RUN SNAKEMAKE</button><span>-&gt;</span><button type='button' id='btn-step-4'>4. VIEW CLAIMS, FIGURES &amp; GRAPH</button><button type='button' id='btn-refresh' style='margin-left:auto'>[REFRESH DASHBOARD]</button></div><div id='step-feedback' class='sub' style='margin-bottom:8px'>Click a step above to copy the MCP config, inspect allowed procedures, or jump to the LLM advisor.</div><div id='panel-step-1'><div class='sub'><strong>Claude Code (project-local MCP registration — run in your terminal):</strong></div><pre id='claude-cmd-block' style='margin:4px 0 8px;white-space:pre-wrap;font-size:12px;background:#030704;border:1px solid var(--line);padding:6px 8px'>claude mcp add -s local claimcheck --env PYTHONPATH=/home/ben/code/claimcheck -- /home/ben/miniforge3/envs/al_mace/bin/python -m claimcheck.mcp_server /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_input_audit</pre><div class='sub'><strong>Antigravity CLI (or paste JSON below into Claude Desktop / Cursor):</strong></div><pre id='agy-cmd-block' style='margin:4px 0 8px;white-space:pre-wrap;font-size:12px;background:#030704;border:1px solid var(--line);padding:6px 8px'>agy mcp add claimcheck -- env PYTHONPATH=/home/ben/code/claimcheck /home/ben/miniforge3/envs/al_mace/bin/python -m claimcheck.mcp_server /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_input_audit</pre><pre id='mcp-json-block' style='margin:6px 0;white-space:pre-wrap;font-size:12px;background:#030704;border:1px solid var(--line);padding:8px'>{
+  &quot;mcpServers&quot;: {
+    &quot;claimcheck&quot;: {
+      &quot;command&quot;: &quot;/home/ben/miniforge3/envs/al_mace/bin/python&quot;,
+      &quot;args&quot;: [
+        &quot;-m&quot;,
+        &quot;claimcheck.mcp_server&quot;,
+        &quot;/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_input_audit&quot;
+      ],
+      &quot;env&quot;: {
+        &quot;PYTHONPATH&quot;: &quot;/home/ben/code/claimcheck&quot;
+      }
+    }
+  }
+}</pre><div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px'><button type='button' id='btn-auto-mcp'>[AUTO-CONNECT CLAUDE MCP]</button><button type='button' id='btn-copy-claude'>[COPY CLAUDE MCP CMD]</button><button type='button' id='btn-copy-agy'>[COPY AGY MCP CMD]</button><button type='button' id='btn-copy-mcp'>[COPY MCP JSON]</button></div></div></section><h2 id='sec-claims'>All Claims Overview (Confidence Intervals at a Glance)</h2><div class='table-wrap'><table><thead><tr><th>Claim</th><th>Method</th><th>95% CI vs Prediction</th><th>Predicted</th><th>Measured &amp; 95% CI</th><th>Unit (N)</th><th>p</th><th>R2</th><th>Verdict</th></tr></thead><tbody><tr><td><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span> <a href='#claim-L1_all_ligands_valid_3d_and_no_protein_clash'>L1_all_ligands_valid_3d_and_no_protein_clash</a></td><td>binomial_count</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><rect x='31.2' y='4' width='117.6' height='20' fill='rgba(59,255,110,0.10)'/><line x1='31.2' y1='3' x2='31.2' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><line x1='148.8' y1='3' x2='148.8' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><rect x='37.1' y='8' width='111.7' height='12' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1'/><line x1='37.1' y1='14' x2='148.8' y2='14' stroke='#2be86b' stroke-width='2'/><circle class='mini-dot ci-dot-agrees' cx='148.8' cy='14' r='4' fill='#2be86b'/></svg></td><td>[0.7, 1]</td><td>1.000 [0.715, 1.000]</td><td>ligand (11)</td><td>0.0009766 (vs 0.500)</td><td>-</td><td><span class='badge v-agrees'>AGREES</span></td></tr><tr><td><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span> <a href='#claim-L2_all_ligands_net_charge_zero'>L2_all_ligands_net_charge_zero</a></td><td>binomial_count</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><rect x='31.2' y='4' width='117.6' height='20' fill='rgba(59,255,110,0.10)'/><line x1='31.2' y1='3' x2='31.2' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><line x1='148.8' y1='3' x2='148.8' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><rect x='37.1' y='8' width='111.7' height='12' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1'/><line x1='37.1' y1='14' x2='148.8' y2='14' stroke='#2be86b' stroke-width='2'/><circle class='mini-dot ci-dot-agrees' cx='148.8' cy='14' r='4' fill='#2be86b'/></svg></td><td>[0.7, 1]</td><td>1.000 [0.715, 1.000]</td><td>ligand (11)</td><td>0.0009766 (vs 0.500)</td><td>-</td><td><span class='badge v-agrees'>AGREES</span></td></tr><tr><td><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span> <a href='#claim-L3_mean_protein_clearance_above_1p5A'>L3_mean_protein_clearance_above_1p5A</a></td><td>mean</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><rect x='31.2' y='4' width='117.6' height='20' fill='rgba(59,255,110,0.10)'/><line x1='31.2' y1='3' x2='31.2' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><line x1='148.8' y1='3' x2='148.8' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><rect x='79.6' y='8' width='6.4' height='12' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1'/><line x1='79.6' y1='14' x2='85.9' y2='14' stroke='#2be86b' stroke-width='2'/><circle class='mini-dot ci-dot-agrees' cx='82.8' cy='14' r='4' fill='#2be86b'/></svg></td><td>[1.5, 4]</td><td>2.596 [2.528, 2.663]</td><td>ligand (11)</td><td>-</td><td>-</td><td><span class='badge v-agrees'>AGREES</span></td></tr><tr><td><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span> <a href='#claim-E1_all_13_edges_connected_neutral_small_and_window_matched'>E1_all_13_edges_connected_neutral_small_and_window_matched</a></td><td>binomial_count</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><rect x='31.2' y='4' width='117.6' height='20' fill='rgba(59,255,110,0.10)'/><line x1='31.2' y1='3' x2='31.2' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><line x1='148.8' y1='3' x2='148.8' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><rect x='32.6' y='8' width='116.3' height='12' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1'/><line x1='32.6' y1='14' x2='148.8' y2='14' stroke='#2be86b' stroke-width='2'/><circle class='mini-dot ci-dot-agrees' cx='148.8' cy='14' r='4' fill='#2be86b'/></svg></td><td>[0.75, 1]</td><td>1.000 [0.753, 1.000]</td><td>edge_id (13)</td><td>0.0002441 (vs 0.500)</td><td>-</td><td><span class='badge v-agrees'>AGREES</span></td></tr><tr><td><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span> <a href='#claim-E2_all_13_edges_in_closed_thermodynamic_cycle'>E2_all_13_edges_in_closed_thermodynamic_cycle</a></td><td>binomial_count</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><rect x='31.2' y='4' width='117.6' height='20' fill='rgba(59,255,110,0.10)'/><line x1='31.2' y1='3' x2='31.2' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><line x1='148.8' y1='3' x2='148.8' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><rect x='32.6' y='8' width='116.3' height='12' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1'/><line x1='32.6' y1='14' x2='148.8' y2='14' stroke='#2be86b' stroke-width='2'/><circle class='mini-dot ci-dot-agrees' cx='148.8' cy='14' r='4' fill='#2be86b'/></svg></td><td>[0.75, 1]</td><td>1.000 [0.753, 1.000]</td><td>edge_id (13)</td><td>0.0002441 (vs 0.500)</td><td>-</td><td><span class='badge v-agrees'>AGREES</span></td></tr><tr><td><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span> <a href='#claim-S0_all_55_s0_seeds_positive_and_unique'>S0_all_55_s0_seeds_positive_and_unique</a></td><td>binomial_count</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><rect x='31.2' y='4' width='117.6' height='20' fill='rgba(59,255,110,0.10)'/><line x1='31.2' y1='3' x2='31.2' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><line x1='148.8' y1='3' x2='148.8' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><rect x='72.5' y='8' width='76.3' height='12' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1'/><line x1='72.5' y1='14' x2='148.8' y2='14' stroke='#2be86b' stroke-width='2'/><circle class='mini-dot ci-dot-agrees' cx='148.8' cy='14' r='4' fill='#2be86b'/></svg></td><td>[0.9, 1]</td><td>1.000 [0.935, 1.000]</td><td>s0_task (55)</td><td>5.551e-17 (vs 0.500)</td><td>-</td><td><span class='badge v-agrees'>AGREES</span></td></tr><tr><td><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span> <a href='#claim-R1_all_195_rbfe_tasks_unique_seeds_and_protocol_valid'>R1_all_195_rbfe_tasks_unique_seeds_and_protocol_valid</a></td><td>binomial_count</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><rect x='31.2' y='4' width='117.6' height='20' fill='rgba(59,255,110,0.10)'/><line x1='31.2' y1='3' x2='31.2' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><line x1='148.8' y1='3' x2='148.8' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><rect x='104.7' y='8' width='44.1' height='12' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1'/><line x1='104.7' y1='14' x2='148.8' y2='14' stroke='#2be86b' stroke-width='2'/><circle class='mini-dot ci-dot-agrees' cx='148.8' cy='14' r='4' fill='#2be86b'/></svg></td><td>[0.95, 1]</td><td>1.000 [0.981, 1.000]</td><td>rbfe_task (195)</td><td>3.983e-59 (vs 0.500)</td><td>-</td><td><span class='badge v-agrees'>AGREES</span></td></tr><tr><td><span class='status-dot dot-unverifiable' title='Unverifiable / inconclusive'>&#9680;</span> <a href='#claim-RP1_receptor_and_protocol_checks_pass'>RP1_receptor_and_protocol_checks_pass</a></td><td>binomial_count</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><rect x='41.8' y='4' width='107.0' height='20' fill='rgba(59,255,110,0.10)'/><line x1='41.8' y1='3' x2='41.8' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><line x1='148.8' y1='3' x2='148.8' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><rect x='31.2' y='8' width='117.0' height='12' fill='rgba(250,178,25,0.18)' stroke='#fab219' stroke-width='1'/><line x1='31.2' y1='14' x2='148.2' y2='14' stroke='#fab219' stroke-width='2'/><circle class='mini-dot ci-dot-unverifiable' cx='123.3' cy='14' r='4' fill='#fab219'/></svg></td><td>[0.65, 1]</td><td>0.917 [0.615, 0.998]</td><td>check_id (12)</td><td>0.006 (vs 0.500)</td><td>-</td><td><span class='badge v-unverifiable'>UNVERIFIABLE</span></td></tr><tr><td><span class='status-dot dot-ctl' title='Control / known-answer claim'>&#9670;</span> <a href='#claim-KA1_sdf_atomblock_equals_rdkit_heavy_count_KNOWN_ANSWER'>KA1_sdf_atomblock_equals_rdkit_heavy_count_KNOWN_ANSWER</a></td><td>spearman</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><line x1='90.0' y1='3' x2='90.0' y2='25' stroke='#9ef5b5' stroke-width='1.3' stroke-dasharray='2,2'/><rect x='88.8' y='8' width='2.5' height='12' fill='rgba(123,147,135,0.22)' stroke='#9ad0b2' stroke-width='1'/><line x1='90.0' y1='14' x2='90.0' y2='14' stroke='#9ad0b2' stroke-width='2'/><circle class='mini-dot ci-dot-ctl' cx='90.0' cy='14' r='4' fill='#9ad0b2'/></svg></td><td>1.000</td><td>1.000 [1.000, 1.000]</td><td>ligand (11)</td><td>0.0005</td><td>1.000</td><td><span class='badge v-ctl'>CONTROL · AGREES</span></td></tr><tr><td><span class='status-dot dot-ctl' title='Control / known-answer claim'>&#9670;</span> <a href='#claim-KA2_known_displacement_recovered_KNOWN_ANSWER'>KA2_known_displacement_recovered_KNOWN_ANSWER</a></td><td>spearman</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><line x1='90.0' y1='3' x2='90.0' y2='25' stroke='#9ef5b5' stroke-width='1.3' stroke-dasharray='2,2'/><rect x='88.8' y='8' width='2.5' height='12' fill='rgba(123,147,135,0.22)' stroke='#9ad0b2' stroke-width='1'/><line x1='90.0' y1='14' x2='90.0' y2='14' stroke='#9ad0b2' stroke-width='2'/><circle class='mini-dot ci-dot-ctl' cx='90.0' cy='14' r='4' fill='#9ad0b2'/></svg></td><td>1.000</td><td>1.000 [1.000, 1.000]</td><td>ligand (11)</td><td>0.0005</td><td>1.000</td><td><span class='badge v-ctl'>CONTROL · AGREES</span></td></tr><tr><td><span class='status-dot dot-ctl' title='Control / known-answer claim'>&#9670;</span> <a href='#claim-RC1_random_draw_vs_crystal_water_clearance_RANDOM_CONTROL'>RC1_random_draw_vs_crystal_water_clearance_RANDOM_CONTROL</a></td><td>spearman</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><line x1='100.7' y1='3' x2='100.7' y2='25' stroke='#9ef5b5' stroke-width='1.3' stroke-dasharray='2,2'/><rect x='31.2' y='8' width='117.6' height='12' fill='rgba(123,147,135,0.22)' stroke='#9ad0b2' stroke-width='1'/><line x1='31.2' y1='14' x2='148.8' y2='14' stroke='#9ad0b2' stroke-width='2'/><circle class='mini-dot ci-dot-ctl' cx='85.4' cy='14' r='4' fill='#9ad0b2'/></svg></td><td>0.000</td><td>-0.178 [-0.806, 0.557]</td><td>ligand (11)</td><td>0.612</td><td>0.032</td><td><span class='badge v-ctl'>CONTROL · UNVERIFIABLE</span></td></tr><tr><td><span class='status-dot dot-ctl' title='Control / known-answer claim'>&#9670;</span> <a href='#claim-FT1_planted_failing_twins_pass_rate_CONTROL'>FT1_planted_failing_twins_pass_rate_CONTROL</a></td><td>binomial_count</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><rect x='31.2' y='4' width='117.6' height='20' fill='rgba(59,255,110,0.10)'/><line x1='31.2' y1='3' x2='31.2' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><line x1='148.8' y1='3' x2='148.8' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><rect x='31.2' y='8' width='117.1' height='12' fill='rgba(123,147,135,0.22)' stroke='#9ad0b2' stroke-width='1'/><line x1='31.2' y1='14' x2='148.3' y2='14' stroke='#9ad0b2' stroke-width='2'/><circle class='mini-dot ci-dot-ctl' cx='31.2' cy='14' r='4' fill='#9ad0b2'/></svg></td><td>[0, 0.31]</td><td>0.000 [0.000, 0.308]</td><td>planted_id (10)</td><td>0.002 (vs 0.500)</td><td>-</td><td><span class='badge v-ctl'>CONTROL · AGREES</span></td></tr><tr><td><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span> <a href='#claim-Z1_inspection_zip_all_11_groups_crc_and_sha256_verified'>Z1_inspection_zip_all_11_groups_crc_and_sha256_verified</a></td><td>binomial_count</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><rect x='31.2' y='4' width='117.6' height='20' fill='rgba(59,255,110,0.10)'/><line x1='31.2' y1='3' x2='31.2' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><line x1='148.8' y1='3' x2='148.8' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><rect x='53.1' y='8' width='95.8' height='12' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1'/><line x1='53.1' y1='14' x2='148.8' y2='14' stroke='#2be86b' stroke-width='2'/><circle class='mini-dot ci-dot-agrees' cx='148.8' cy='14' r='4' fill='#2be86b'/></svg></td><td>[0.65, 1]</td><td>1.000 [0.715, 1.000]</td><td>bundle_group (11)</td><td>0.0009766 (vs 0.500)</td><td>-</td><td><span class='badge v-agrees'>AGREES</span></td></tr><tr><td><span class='status-dot dot-ctl' title='Control / known-answer claim'>&#9670;</span> <a href='#claim-Z2_planted_corrupted_zips_refused_CONTROL'>Z2_planted_corrupted_zips_refused_CONTROL</a></td><td>binomial_count</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><rect x='31.2' y='4' width='117.6' height='20' fill='rgba(59,255,110,0.10)'/><line x1='31.2' y1='3' x2='31.2' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><line x1='148.8' y1='3' x2='148.8' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><rect x='31.2' y='8' width='117.5' height='12' fill='rgba(123,147,135,0.22)' stroke='#9ad0b2' stroke-width='1'/><line x1='31.2' y1='14' x2='148.6' y2='14' stroke='#9ad0b2' stroke-width='2'/><circle class='mini-dot ci-dot-ctl' cx='31.2' cy='14' r='4' fill='#9ad0b2'/></svg></td><td>[0, 0.37]</td><td>0.000 [0.000, 0.369]</td><td>planted_zip_id (8)</td><td>0.008 (vs 0.500)</td><td>-</td><td><span class='badge v-ctl'>CONTROL · AGREES</span></td></tr></tbody></table></div><h2>Claims: Data Figure &amp; Confidence Interval Verdict</h2><section class='card' id='claim-L1_all_ligands_valid_3d_and_no_protein_clash'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span><span class='cid'>L1_all_ligands_valid_3d_and_no_protein_clash</span><span class='claim-stmt'>PREDICTION L1. All 11 hsp90_kung ligands in ligands.sdf have non-planar 3D coordinates (z_span_A &gt; 0.5 A), finite coordinates, valid RDKit valence/chirality, and protein heavy-atom clearance &gt;= 1.5 A.</span></div><span class='badge v-agrees'>AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/L1_all_ligands_valid_3d_and_no_protein_clash.png</span></div><div class='nofig'>[no figure rendered at figures/claims/L1_all_ligands_valid_3d_and_no_protein_clash.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI (clopper-pearson)</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><rect class='ci-target-zone' x='92.4' y='30' width='335.3' height='66' fill='rgba(59,255,110,0.08)' stroke='none'/><line class='ci-target-line' x1='92.4' y1='26' x2='92.4' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><line class='ci-target-line' x1='427.6' y1='26' x2='427.6' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><rect x='176.4' y='5.0' width='167.2' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='260.0' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED ZONE: [0.7, 1]</text><rect class='ci-box' x='109.2' y='48' width='318.4' height='32' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1.3'/><line class='ci-whisker' x1='109.2' y1='64' x2='427.6' y2='64' stroke='#2be86b' stroke-width='3'/><line x1='109.2' y1='53' x2='109.2' y2='75' stroke='#2be86b' stroke-width='2.2'/><line x1='427.6' y1='53' x2='427.6' y2='75' stroke='#2be86b' stroke-width='2.2'/><circle cx='427.6' cy='64' r='11.5' fill='#2be86b' fill-opacity='0.22'/><circle cx='427.6' cy='64' r='7.5' fill='#050a06' stroke='#2be86b' stroke-width='2'/><circle class='ci-dot ci-dot-agrees' cx='427.6' cy='64' r='4.8' fill='#2be86b'/><rect x='294.7' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#2be86b' stroke-width='1'/><text x='400.4' y='111.3' text-anchor='middle' fill='#2be86b' font-size='10.5' font-weight='700'>MEASURED: 1.000  [0.715, 1.000]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>0.646</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.748</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.85</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.952</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>1.054</text></svg></div><div class='ci-ruling ci-ruling-agrees'>Entire 95% CI sits inside predicted zone -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>[0.7, 1]</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>1.000 [0.715, 1.000]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>ligand (11)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>binomial_count · p = 0.0009766 (vs 0.500)</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>the exact 95% Clopper-Pearson CI [0.7151, 1] for the share = 1 (11 of 11 ligand(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.000977 against 0.5), 11 independent ligand(s), nothing resampled lies within the claimed range [0.7, 1]</dd><dt>Method</dt><dd>binomial_count (value)</dd><dt>Columns</dt><dd>ligands_audit.ligand_coords_valid ~ ligands_audit.ligand_coords_valid</dd><dt>R squared</dt><dd>-</dd><dt>Interval</dt><dd>exact binomial (Clopper and Pearson 1934); assumes the units are independent trials</dd><dt>Evidence</dt><dd>PREDICTION L1. All 11 hsp90_kung ligands in ligands.sdf have non-planar 3D coordinates (z_span_A &gt; 0.5 A), finite coordinates, valid RDKit valence/chirality, and protein heavy-atom clearance &gt;= 1.5 A.</dd></dl></details></div></div></section><section class='card' id='claim-L2_all_ligands_net_charge_zero'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span><span class='cid'>L2_all_ligands_net_charge_zero</span><span class='claim-stmt'>PREDICTION L2. All 11 congeneric resorcinol hsp90_kung ligands carry net formal charge 0 e consistently at assay pH.</span></div><span class='badge v-agrees'>AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/L2_all_ligands_net_charge_zero.png</span></div><div class='nofig'>[no figure rendered at figures/claims/L2_all_ligands_net_charge_zero.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI (clopper-pearson)</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><rect class='ci-target-zone' x='92.4' y='30' width='335.3' height='66' fill='rgba(59,255,110,0.08)' stroke='none'/><line class='ci-target-line' x1='92.4' y1='26' x2='92.4' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><line class='ci-target-line' x1='427.6' y1='26' x2='427.6' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><rect x='176.4' y='5.0' width='167.2' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='260.0' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED ZONE: [0.7, 1]</text><rect class='ci-box' x='109.2' y='48' width='318.4' height='32' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1.3'/><line class='ci-whisker' x1='109.2' y1='64' x2='427.6' y2='64' stroke='#2be86b' stroke-width='3'/><line x1='109.2' y1='53' x2='109.2' y2='75' stroke='#2be86b' stroke-width='2.2'/><line x1='427.6' y1='53' x2='427.6' y2='75' stroke='#2be86b' stroke-width='2.2'/><circle cx='427.6' cy='64' r='11.5' fill='#2be86b' fill-opacity='0.22'/><circle cx='427.6' cy='64' r='7.5' fill='#050a06' stroke='#2be86b' stroke-width='2'/><circle class='ci-dot ci-dot-agrees' cx='427.6' cy='64' r='4.8' fill='#2be86b'/><rect x='294.7' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#2be86b' stroke-width='1'/><text x='400.4' y='111.3' text-anchor='middle' fill='#2be86b' font-size='10.5' font-weight='700'>MEASURED: 1.000  [0.715, 1.000]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>0.646</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.748</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.85</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.952</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>1.054</text></svg></div><div class='ci-ruling ci-ruling-agrees'>Entire 95% CI sits inside predicted zone -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>[0.7, 1]</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>1.000 [0.715, 1.000]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>ligand (11)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>binomial_count · p = 0.0009766 (vs 0.500)</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>the exact 95% Clopper-Pearson CI [0.7151, 1] for the share = 1 (11 of 11 ligand(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.000977 against 0.5), 11 independent ligand(s), nothing resampled lies within the claimed range [0.7, 1]</dd><dt>Method</dt><dd>binomial_count (value)</dd><dt>Columns</dt><dd>ligands_audit.charge_neutral ~ ligands_audit.charge_neutral</dd><dt>R squared</dt><dd>-</dd><dt>Interval</dt><dd>exact binomial (Clopper and Pearson 1934); assumes the units are independent trials</dd><dt>Evidence</dt><dd>PREDICTION L2. All 11 congeneric resorcinol hsp90_kung ligands carry net formal charge 0 e consistently at assay pH.</dd></dl></details></div></div></section><section class='card' id='claim-L3_mean_protein_clearance_above_1p5A'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span><span class='cid'>L3_mean_protein_clearance_above_1p5A</span><span class='claim-stmt'>PREDICTION L3. Mean minimum ligand-to-protein heavy-atom distance across the 11 ligands lies between 1.5 A and 4.0 A with no steric overlap.</span></div><span class='badge v-agrees'>AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/L3_mean_protein_clearance_above_1p5A.png</span></div><div class='nofig'>[no figure rendered at figures/claims/L3_mean_protein_clearance_above_1p5A.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><rect class='ci-target-zone' x='92.4' y='30' width='335.3' height='66' fill='rgba(59,255,110,0.08)' stroke='none'/><line class='ci-target-line' x1='92.4' y1='26' x2='92.4' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><line class='ci-target-line' x1='427.6' y1='26' x2='427.6' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><rect x='176.4' y='5.0' width='167.2' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='260.0' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED ZONE: [1.5, 4]</text><rect class='ci-box' x='230.3' y='48' width='18.1' height='32' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1.3'/><line class='ci-whisker' x1='230.3' y1='64' x2='248.4' y2='64' stroke='#2be86b' stroke-width='3'/><line x1='230.3' y1='53' x2='230.3' y2='75' stroke='#2be86b' stroke-width='2.2'/><line x1='248.4' y1='53' x2='248.4' y2='75' stroke='#2be86b' stroke-width='2.2'/><circle cx='239.4' cy='64' r='11.5' fill='#2be86b' fill-opacity='0.22'/><circle cx='239.4' cy='64' r='7.5' fill='#050a06' stroke='#2be86b' stroke-width='2'/><circle class='ci-dot ci-dot-agrees' cx='239.4' cy='64' r='4.8' fill='#2be86b'/><rect x='133.7' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#2be86b' stroke-width='1'/><text x='239.4' y='111.3' text-anchor='middle' fill='#2be86b' font-size='10.5' font-weight='700'>MEASURED: 2.596  [2.528, 2.663]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>1.05</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>1.9</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>2.75</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>3.6</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>4.45</text></svg></div><div class='ci-ruling ci-ruling-agrees'>Entire 95% CI sits inside predicted zone -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>[1.5, 4]</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>2.596 [2.528, 2.663]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>ligand (11)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>mean</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>the 95% CI [2.528, 2.663] for mean = 2.596, resampling 11 ligand(s) lies within the claimed range [1.5, 4]</dd><dt>Method</dt><dd>mean (value)</dd><dt>Columns</dt><dd>ligands_audit.min_dist_to_protein_heavy_A ~ ligands_audit.min_dist_to_protein_heavy_A</dd><dt>R squared</dt><dd>-</dd><dt>Evidence</dt><dd>PREDICTION L3. Mean minimum ligand-to-protein heavy-atom distance across the 11 ligands lies between 1.5 A and 4.0 A with no steric overlap.</dd></dl></details></div></div></section><section class='card' id='claim-E1_all_13_edges_connected_neutral_small_and_window_matched'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span><span class='cid'>E1_all_13_edges_connected_neutral_small_and_window_matched</span><span class='claim-stmt'>PREDICTION E1. All 13 OpenFE edges in ligand_network.graphml form a single connected component with chg_diff == 0, n_heavy_unmapped &lt;= 10, and 22 lambda windows on ring-breaking edges vs 11 otherwise.</span></div><span class='badge v-agrees'>AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/E1_all_13_edges_connected_neutral_small_and_window_matched.png</span></div><div class='nofig'>[no figure rendered at figures/claims/E1_all_13_edges_connected_neutral_small_and_window_matched.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI (clopper-pearson)</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><rect class='ci-target-zone' x='92.4' y='30' width='335.3' height='66' fill='rgba(59,255,110,0.08)' stroke='none'/><line class='ci-target-line' x1='92.4' y1='26' x2='92.4' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><line class='ci-target-line' x1='427.6' y1='26' x2='427.6' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><rect x='173.3' y='5.0' width='173.5' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='260.0' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED ZONE: [0.75, 1]</text><rect class='ci-box' x='96.3' y='48' width='331.3' height='32' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1.3'/><line class='ci-whisker' x1='96.3' y1='64' x2='427.6' y2='64' stroke='#2be86b' stroke-width='3'/><line x1='96.3' y1='53' x2='96.3' y2='75' stroke='#2be86b' stroke-width='2.2'/><line x1='427.6' y1='53' x2='427.6' y2='75' stroke='#2be86b' stroke-width='2.2'/><circle cx='427.6' cy='64' r='11.5' fill='#2be86b' fill-opacity='0.22'/><circle cx='427.6' cy='64' r='7.5' fill='#050a06' stroke='#2be86b' stroke-width='2'/><circle class='ci-dot ci-dot-agrees' cx='427.6' cy='64' r='4.8' fill='#2be86b'/><rect x='294.7' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#2be86b' stroke-width='1'/><text x='400.4' y='111.3' text-anchor='middle' fill='#2be86b' font-size='10.5' font-weight='700'>MEASURED: 1.000  [0.753, 1.000]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>0.705</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.79</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.875</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.96</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>1.045</text></svg></div><div class='ci-ruling ci-ruling-agrees'>Entire 95% CI sits inside predicted zone -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>[0.75, 1]</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>1.000 [0.753, 1.000]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>edge_id (13)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>binomial_count · p = 0.0002441 (vs 0.500)</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>the exact 95% Clopper-Pearson CI [0.7529, 1] for the share = 1 (13 of 13 edge_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.000244 against 0.5), 13 independent edge_id(s), nothing resampled lies within the claimed range [0.75, 1]</dd><dt>Method</dt><dd>binomial_count (value)</dd><dt>Columns</dt><dd>edges_audit.edge_audit_ok ~ edges_audit.edge_audit_ok</dd><dt>R squared</dt><dd>-</dd><dt>Interval</dt><dd>exact binomial (Clopper and Pearson 1934); assumes the units are independent trials</dd><dt>Evidence</dt><dd>PREDICTION E1. All 13 OpenFE edges in ligand_network.graphml form a single connected component with chg_diff == 0, n_heavy_unmapped &lt;= 10, and 22 lambda windows on ring-breaking edges vs 11 otherwise.</dd></dl></details></div></div></section><section class='card' id='claim-E2_all_13_edges_in_closed_thermodynamic_cycle'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span><span class='cid'>E2_all_13_edges_in_closed_thermodynamic_cycle</span><span class='claim-stmt'>PREDICTION E2. Every edge in ligand_network.graphml belongs to at least one closed simple thermodynamic cycle so cycle-closure error can be evaluated everywhere.</span></div><span class='badge v-agrees'>AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/E2_all_13_edges_in_closed_thermodynamic_cycle.png</span></div><div class='nofig'>[no figure rendered at figures/claims/E2_all_13_edges_in_closed_thermodynamic_cycle.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI (clopper-pearson)</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><rect class='ci-target-zone' x='92.4' y='30' width='335.3' height='66' fill='rgba(59,255,110,0.08)' stroke='none'/><line class='ci-target-line' x1='92.4' y1='26' x2='92.4' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><line class='ci-target-line' x1='427.6' y1='26' x2='427.6' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><rect x='173.3' y='5.0' width='173.5' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='260.0' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED ZONE: [0.75, 1]</text><rect class='ci-box' x='96.3' y='48' width='331.3' height='32' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1.3'/><line class='ci-whisker' x1='96.3' y1='64' x2='427.6' y2='64' stroke='#2be86b' stroke-width='3'/><line x1='96.3' y1='53' x2='96.3' y2='75' stroke='#2be86b' stroke-width='2.2'/><line x1='427.6' y1='53' x2='427.6' y2='75' stroke='#2be86b' stroke-width='2.2'/><circle cx='427.6' cy='64' r='11.5' fill='#2be86b' fill-opacity='0.22'/><circle cx='427.6' cy='64' r='7.5' fill='#050a06' stroke='#2be86b' stroke-width='2'/><circle class='ci-dot ci-dot-agrees' cx='427.6' cy='64' r='4.8' fill='#2be86b'/><rect x='294.7' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#2be86b' stroke-width='1'/><text x='400.4' y='111.3' text-anchor='middle' fill='#2be86b' font-size='10.5' font-weight='700'>MEASURED: 1.000  [0.753, 1.000]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>0.705</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.79</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.875</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.96</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>1.045</text></svg></div><div class='ci-ruling ci-ruling-agrees'>Entire 95% CI sits inside predicted zone -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>[0.75, 1]</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>1.000 [0.753, 1.000]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>edge_id (13)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>binomial_count · p = 0.0002441 (vs 0.500)</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>the exact 95% Clopper-Pearson CI [0.7529, 1] for the share = 1 (13 of 13 edge_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.000244 against 0.5), 13 independent edge_id(s), nothing resampled lies within the claimed range [0.75, 1]</dd><dt>Method</dt><dd>binomial_count (value)</dd><dt>Columns</dt><dd>edges_audit.in_cycle ~ edges_audit.in_cycle</dd><dt>R squared</dt><dd>-</dd><dt>Interval</dt><dd>exact binomial (Clopper and Pearson 1934); assumes the units are independent trials</dd><dt>Evidence</dt><dd>PREDICTION E2. Every edge in ligand_network.graphml belongs to at least one closed simple thermodynamic cycle so cycle-closure error can be evaluated everywhere.</dd></dl></details></div></div></section><section class='card' id='claim-S0_all_55_s0_seeds_positive_and_unique'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span><span class='cid'>S0_all_55_s0_seeds_positive_and_unique</span><span class='claim-stmt'>PREDICTION S0. All 55 Stage-2 S0 Loch GCMC runs in s0_55_runs.tsv carry positive, globally unique eq_seed and prod_seed integers.</span></div><span class='badge v-agrees'>AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/S0_all_55_s0_seeds_positive_and_unique.png</span></div><div class='nofig'>[no figure rendered at figures/claims/S0_all_55_s0_seeds_positive_and_unique.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI (clopper-pearson)</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><rect class='ci-target-zone' x='92.4' y='30' width='335.3' height='66' fill='rgba(59,255,110,0.08)' stroke='none'/><line class='ci-target-line' x1='92.4' y1='26' x2='92.4' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><line class='ci-target-line' x1='427.6' y1='26' x2='427.6' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><rect x='176.4' y='5.0' width='167.2' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='260.0' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED ZONE: [0.9, 1]</text><rect class='ci-box' x='210.1' y='48' width='217.5' height='32' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1.3'/><line class='ci-whisker' x1='210.1' y1='64' x2='427.6' y2='64' stroke='#2be86b' stroke-width='3'/><line x1='210.1' y1='53' x2='210.1' y2='75' stroke='#2be86b' stroke-width='2.2'/><line x1='427.6' y1='53' x2='427.6' y2='75' stroke='#2be86b' stroke-width='2.2'/><circle cx='427.6' cy='64' r='11.5' fill='#2be86b' fill-opacity='0.22'/><circle cx='427.6' cy='64' r='7.5' fill='#050a06' stroke='#2be86b' stroke-width='2'/><circle class='ci-dot ci-dot-agrees' cx='427.6' cy='64' r='4.8' fill='#2be86b'/><rect x='294.7' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#2be86b' stroke-width='1'/><text x='400.4' y='111.3' text-anchor='middle' fill='#2be86b' font-size='10.5' font-weight='700'>MEASURED: 1.000  [0.935, 1.000]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>0.882</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.916</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.95</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.984</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>1.018</text></svg></div><div class='ci-ruling ci-ruling-agrees'>Entire 95% CI sits inside predicted zone -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>[0.9, 1]</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>1.000 [0.935, 1.000]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>s0_task (55)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>binomial_count · p = 5.551e-17 (vs 0.500)</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>the exact 95% Clopper-Pearson CI [0.9351, 1] for the share = 1 (55 of 55 s0_task(s) pass, 0 dropped as missing; exact two-sided binomial p = 5.55e-17 against 0.5), 55 independent s0_task(s), nothing resampled lies within the claimed range [0.9, 1]</dd><dt>Method</dt><dd>binomial_count (value)</dd><dt>Columns</dt><dd>s0_seeds_audit.seeds_positive_and_unique ~ s0_seeds_audit.seeds_positive_and_unique</dd><dt>R squared</dt><dd>-</dd><dt>Interval</dt><dd>exact binomial (Clopper and Pearson 1934); assumes the units are independent trials</dd><dt>Evidence</dt><dd>PREDICTION S0. All 55 Stage-2 S0 Loch GCMC runs in s0_55_runs.tsv carry positive, globally unique eq_seed and prod_seed integers.</dd></dl></details></div></div></section><section class='card' id='claim-R1_all_195_rbfe_tasks_unique_seeds_and_protocol_valid'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span><span class='cid'>R1_all_195_rbfe_tasks_unique_seeds_and_protocol_valid</span><span class='claim-stmt'>PREDICTION R1. All 195 Stage-2 RBFE tasks in full_195_tasks.tsv carry unique positive RNG seeds, consistent HMR (3.0 amu at 4.0 fs), free-leg padding &gt;= 1.5 nm, and matching window counts.</span></div><span class='badge v-agrees'>AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/R1_all_195_rbfe_tasks_unique_seeds_and_protocol_valid.png</span></div><div class='nofig'>[no figure rendered at figures/claims/R1_all_195_rbfe_tasks_unique_seeds_and_protocol_valid.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI (clopper-pearson)</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><rect class='ci-target-zone' x='92.4' y='30' width='335.3' height='66' fill='rgba(59,255,110,0.08)' stroke='none'/><line class='ci-target-line' x1='92.4' y1='26' x2='92.4' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><line class='ci-target-line' x1='427.6' y1='26' x2='427.6' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><rect x='173.3' y='5.0' width='173.5' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='260.0' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED ZONE: [0.95, 1]</text><rect class='ci-box' x='302.0' y='48' width='125.7' height='32' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1.3'/><line class='ci-whisker' x1='302.0' y1='64' x2='427.6' y2='64' stroke='#2be86b' stroke-width='3'/><line x1='302.0' y1='53' x2='302.0' y2='75' stroke='#2be86b' stroke-width='2.2'/><line x1='427.6' y1='53' x2='427.6' y2='75' stroke='#2be86b' stroke-width='2.2'/><circle cx='427.6' cy='64' r='11.5' fill='#2be86b' fill-opacity='0.22'/><circle cx='427.6' cy='64' r='7.5' fill='#050a06' stroke='#2be86b' stroke-width='2'/><circle class='ci-dot ci-dot-agrees' cx='427.6' cy='64' r='4.8' fill='#2be86b'/><rect x='294.7' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#2be86b' stroke-width='1'/><text x='400.4' y='111.3' text-anchor='middle' fill='#2be86b' font-size='10.5' font-weight='700'>MEASURED: 1.000  [0.981, 1.000]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>0.941</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.958</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.975</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.992</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>1.009</text></svg></div><div class='ci-ruling ci-ruling-agrees'>Entire 95% CI sits inside predicted zone -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>[0.95, 1]</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>1.000 [0.981, 1.000]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>rbfe_task (195)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>binomial_count · p = 3.983e-59 (vs 0.500)</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>the exact 95% Clopper-Pearson CI [0.9813, 1] for the share = 1 (195 of 195 rbfe_task(s) pass, 0 dropped as missing; exact two-sided binomial p = 3.98e-59 against 0.5), 195 independent rbfe_task(s), nothing resampled lies within the claimed range [0.95, 1]</dd><dt>Method</dt><dd>binomial_count (value)</dd><dt>Columns</dt><dd>rbfe_tasks_audit.protocol_params_valid ~ rbfe_tasks_audit.protocol_params_valid</dd><dt>R squared</dt><dd>-</dd><dt>Interval</dt><dd>exact binomial (Clopper and Pearson 1934); assumes the units are independent trials</dd><dt>Evidence</dt><dd>PREDICTION R1. All 195 Stage-2 RBFE tasks in full_195_tasks.tsv carry unique positive RNG seeds, consistent HMR (3.0 amu at 4.0 fs), free-leg padding &gt;= 1.5 nm, and matching window counts.</dd></dl></details></div></div></section><section class='card' id='claim-RP1_receptor_and_protocol_checks_pass'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-unverifiable' title='Unverifiable / inconclusive'>&#9680;</span><span class='cid'>RP1_receptor_and_protocol_checks_pass</span><span class='claim-stmt'>PREDICTION RP1. Staged 3RLP crystal PDB, Amber prmtop protonation/charge readbacks, GCMC S0 structures, assay metadata, and state-point checks pass all 12 audit criteria.</span></div><span class='badge v-unverifiable'>UNVERIFIABLE</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/RP1_receptor_and_protocol_checks_pass.png</span></div><div class='nofig'>[no figure rendered at figures/claims/RP1_receptor_and_protocol_checks_pass.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI (clopper-pearson)</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><rect class='ci-target-zone' x='122.7' y='30' width='305.0' height='66' fill='rgba(59,255,110,0.08)' stroke='none'/><line class='ci-target-line' x1='122.7' y1='26' x2='122.7' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><line class='ci-target-line' x1='427.6' y1='26' x2='427.6' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><rect x='188.4' y='5.0' width='173.5' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='275.2' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED ZONE: [0.65, 1]</text><rect class='ci-box' x='92.4' y='48' width='333.5' height='32' fill='rgba(250,178,25,0.18)' stroke='#fab219' stroke-width='1.3'/><line class='ci-whisker' x1='92.4' y1='64' x2='425.8' y2='64' stroke='#fab219' stroke-width='3'/><line x1='92.4' y1='53' x2='92.4' y2='75' stroke='#fab219' stroke-width='2.2'/><line x1='425.8' y1='53' x2='425.8' y2='75' stroke='#fab219' stroke-width='2.2'/><circle cx='355.0' cy='64' r='11.5' fill='#fab219' fill-opacity='0.22'/><circle cx='355.0' cy='64' r='7.5' fill='#050a06' stroke='#fab219' stroke-width='2'/><circle class='ci-dot ci-dot-unverifiable' cx='355.0' cy='64' r='4.8' fill='#fab219'/><rect x='249.4' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#fab219' stroke-width='1'/><text x='355.0' y='111.3' text-anchor='middle' fill='#fab219' font-size='10.5' font-weight='700'>MEASURED: 0.917  [0.615, 0.998]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>0.546</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.677</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.808</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.938</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>1.069</text></svg></div><div class='ci-ruling ci-ruling-unverifiable'>95% CI straddles boundary / too wide -&gt; collect more check_ids</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>[0.65, 1]</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>0.917 [0.615, 0.998]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>check_id (12)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>binomial_count · p = 0.006 (vs 0.500)</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>the exact 95% Clopper-Pearson CI [0.6152, 0.9979] for the share = 0.9167 (11 of 12 check_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00635 against 0.5), 12 independent check_id(s), nothing resampled straddles a bound of the claimed range [0.65, 1]; the data cannot tell which side the value is on</dd><dt>Method</dt><dd>binomial_count (value)</dd><dt>Columns</dt><dd>receptor_and_protocol_audit.passed ~ receptor_and_protocol_audit.passed</dd><dt>R squared</dt><dd>-</dd><dt>Interval</dt><dd>exact binomial (Clopper and Pearson 1934); assumes the units are independent trials</dd><dt>Evidence</dt><dd>PREDICTION RP1. Staged 3RLP crystal PDB, Amber prmtop protonation/charge readbacks, GCMC S0 structures, assay metadata, and state-point checks pass all 12 audit criteria.</dd></dl></details></div></div></section><section class='card' id='claim-KA1_sdf_atomblock_equals_rdkit_heavy_count_KNOWN_ANSWER'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-ctl' title='Control / known-answer claim'>&#9670;</span><span class='cid'>KA1_sdf_atomblock_equals_rdkit_heavy_count_KNOWN_ANSWER</span><span class='claim-stmt'>KNOWN ANSWER KA1. Heavy-atom counts parsed directly from raw SDF V2000 AtomBlock match RDKit GetNumHeavyAtoms across all 11 ligands.</span></div><span class='badge v-ctl'>CONTROL · AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/KA1_sdf_atomblock_equals_rdkit_heavy_count_KNOWN_ANSWER.png</span></div><div class='nofig'>[no figure rendered at figures/claims/KA1_sdf_atomblock_equals_rdkit_heavy_count_KNOWN_ANSWER.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><line class='ci-target-line' x1='260.0' y1='25' x2='260.0' y2='96' stroke='#9ef5b5' stroke-width='1.7' stroke-dasharray='4,3'/><polygon points='260.0,25 255.5,31 264.5,31' fill='#9ef5b5'/><rect x='201.6' y='5.0' width='116.8' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='260.0' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED: 1.000</text><rect class='ci-box' x='258.5' y='48' width='3.0' height='32' fill='rgba(123,147,135,0.22)' stroke='#9ad0b2' stroke-width='1.3'/><line class='ci-whisker' x1='260.0' y1='64' x2='260.0' y2='64' stroke='#9ad0b2' stroke-width='3'/><line x1='260.0' y1='53' x2='260.0' y2='75' stroke='#9ad0b2' stroke-width='2.2'/><line x1='260.0' y1='53' x2='260.0' y2='75' stroke='#9ad0b2' stroke-width='2.2'/><circle cx='260.0' cy='64' r='11.5' fill='#9ad0b2' fill-opacity='0.22'/><circle cx='260.0' cy='64' r='7.5' fill='#050a06' stroke='#9ad0b2' stroke-width='2'/><circle class='ci-dot ci-dot-ctl' cx='260.0' cy='64' r='4.8' fill='#9ad0b2'/><rect x='154.4' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#9ad0b2' stroke-width='1'/><text x='260.0' y='111.3' text-anchor='middle' fill='#9ad0b2' font-size='10.5' font-weight='700'>MEASURED: 1.000  [1.000, 1.000]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>0.82</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.91</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>1</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>1.09</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>1.18</text></svg></div><div class='ci-ruling ci-ruling-ctl'>Control check: Prediction sits inside 95% CI -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>1.000</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>1.000 [1.000, 1.000]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>ligand (11)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>spearman · p &lt; 0.0005</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>claimed 1.0 lies within the 95% CI [1.000, 1.000] for r = 1.000, resampling 11 ligand(s)</dd><dt>Method</dt><dd>spearman (correlation)</dd><dt>Columns</dt><dd>ligands_audit.n_atoms_sdf_block ~ ligands_audit.n_heavy_rdkit</dd><dt>R squared</dt><dd>1.000 (on ranks)</dd><dt>Evidence</dt><dd>KNOWN ANSWER KA1. Heavy-atom counts parsed directly from raw SDF V2000 AtomBlock match RDKit GetNumHeavyAtoms across all 11 ligands.</dd></dl></details></div></div></section><section class='card' id='claim-KA2_known_displacement_recovered_KNOWN_ANSWER'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-ctl' title='Control / known-answer claim'>&#9670;</span><span class='cid'>KA2_known_displacement_recovered_KNOWN_ANSWER</span><span class='claim-stmt'>KNOWN ANSWER KA2. Applying a known rigid displacement (2.0 to 7.0 A) to a copy of each ligand is recovered identically by the coordinate distance code path.</span></div><span class='badge v-ctl'>CONTROL · AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/KA2_known_displacement_recovered_KNOWN_ANSWER.png</span></div><div class='nofig'>[no figure rendered at figures/claims/KA2_known_displacement_recovered_KNOWN_ANSWER.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><line class='ci-target-line' x1='260.0' y1='25' x2='260.0' y2='96' stroke='#9ef5b5' stroke-width='1.7' stroke-dasharray='4,3'/><polygon points='260.0,25 255.5,31 264.5,31' fill='#9ef5b5'/><rect x='201.6' y='5.0' width='116.8' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='260.0' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED: 1.000</text><rect class='ci-box' x='258.5' y='48' width='3.0' height='32' fill='rgba(123,147,135,0.22)' stroke='#9ad0b2' stroke-width='1.3'/><line class='ci-whisker' x1='260.0' y1='64' x2='260.0' y2='64' stroke='#9ad0b2' stroke-width='3'/><line x1='260.0' y1='53' x2='260.0' y2='75' stroke='#9ad0b2' stroke-width='2.2'/><line x1='260.0' y1='53' x2='260.0' y2='75' stroke='#9ad0b2' stroke-width='2.2'/><circle cx='260.0' cy='64' r='11.5' fill='#9ad0b2' fill-opacity='0.22'/><circle cx='260.0' cy='64' r='7.5' fill='#050a06' stroke='#9ad0b2' stroke-width='2'/><circle class='ci-dot ci-dot-ctl' cx='260.0' cy='64' r='4.8' fill='#9ad0b2'/><rect x='154.4' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#9ad0b2' stroke-width='1'/><text x='260.0' y='111.3' text-anchor='middle' fill='#9ad0b2' font-size='10.5' font-weight='700'>MEASURED: 1.000  [1.000, 1.000]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>0.82</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.91</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>1</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>1.09</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>1.18</text></svg></div><div class='ci-ruling ci-ruling-ctl'>Control check: Prediction sits inside 95% CI -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>1.000</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>1.000 [1.000, 1.000]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>ligand (11)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>spearman · p &lt; 0.0005</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>claimed 1.0 lies within the 95% CI [1.000, 1.000] for r = 1.000, resampling 11 ligand(s)</dd><dt>Method</dt><dd>spearman (correlation)</dd><dt>Columns</dt><dd>ligands_audit.applied_shift_A ~ ligands_audit.recovered_shift_A</dd><dt>R squared</dt><dd>1.000 (on ranks)</dd><dt>Evidence</dt><dd>KNOWN ANSWER KA2. Applying a known rigid displacement (2.0 to 7.0 A) to a copy of each ligand is recovered identically by the coordinate distance code path.</dd></dl></details></div></div></section><section class='card' id='claim-RC1_random_draw_vs_crystal_water_clearance_RANDOM_CONTROL'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-ctl' title='Control / known-answer claim'>&#9670;</span><span class='cid'>RC1_random_draw_vs_crystal_water_clearance_RANDOM_CONTROL</span><span class='claim-stmt'>RANDOM CONTROL RC1. Seeded Gaussian noise per ligand does not correlate with minimum heavy-atom clearance to restored 3RLP crystal waters.</span></div><span class='badge v-ctl'>CONTROL · UNVERIFIABLE</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/RC1_random_draw_vs_crystal_water_clearance_RANDOM_CONTROL.png</span></div><div class='nofig'>[no figure rendered at figures/claims/RC1_random_draw_vs_crystal_water_clearance_RANDOM_CONTROL.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><line class='ci-target-line' x1='290.6' y1='25' x2='290.6' y2='96' stroke='#9ef5b5' stroke-width='1.7' stroke-dasharray='4,3'/><polygon points='290.6,25 286.1,31 295.1,31' fill='#9ef5b5'/><rect x='232.2' y='5.0' width='116.8' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='290.6' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED: 0.000</text><rect class='ci-box' x='92.4' y='48' width='335.3' height='32' fill='rgba(123,147,135,0.22)' stroke='#9ad0b2' stroke-width='1.3'/><line class='ci-whisker' x1='92.4' y1='64' x2='427.6' y2='64' stroke='#9ad0b2' stroke-width='3'/><line x1='92.4' y1='53' x2='92.4' y2='75' stroke='#9ad0b2' stroke-width='2.2'/><line x1='427.6' y1='53' x2='427.6' y2='75' stroke='#9ad0b2' stroke-width='2.2'/><circle cx='246.8' cy='64' r='11.5' fill='#9ad0b2' fill-opacity='0.22'/><circle cx='246.8' cy='64' r='7.5' fill='#050a06' stroke='#9ad0b2' stroke-width='2'/><circle class='ci-dot ci-dot-ctl' cx='246.8' cy='64' r='4.8' fill='#9ad0b2'/><rect x='134.8' y='98.0' width='223.9' height='19' fill='#040c06' stroke='#9ad0b2' stroke-width='1'/><text x='246.8' y='111.3' text-anchor='middle' fill='#9ad0b2' font-size='10.5' font-weight='700'>MEASURED: -0.178  [-0.806, 0.557]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>-1.051</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>-0.588</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>-0.124</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.339</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>0.802</text></svg></div><div class='ci-ruling ci-ruling-ctl'>Control check: 95% CI is too wide to discriminate -&gt; collect more ligands</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>0.000</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>-0.178 [-0.806, 0.557]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>ligand (11)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>spearman · p = 0.612</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>claimed 0.0 lies within the 95% CI [-0.806, 0.557] for r = -0.178, resampling 11 ligand(s) — but that interval is 1.362 wide, over the 1.0 at which it stops discriminating. The data cannot tell, which is not the same as the claim holding</dd><dt>Method</dt><dd>spearman (correlation)</dd><dt>Columns</dt><dd>ligands_audit.random_draw ~ ligands_audit.min_dist_to_crystal_water_A</dd><dt>R squared</dt><dd>0.032 (on ranks)</dd><dt>Evidence</dt><dd>RANDOM CONTROL RC1. Seeded Gaussian noise per ligand does not correlate with minimum heavy-atom clearance to restored 3RLP crystal waters.</dd></dl></details></div></div></section><section class='card' id='claim-FT1_planted_failing_twins_pass_rate_CONTROL'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-ctl' title='Control / known-answer claim'>&#9670;</span><span class='cid'>FT1_planted_failing_twins_pass_rate_CONTROL</span><span class='claim-stmt'>CONTROL FT1. All 10 planted defective inputs (water clash, protein clash, planar ligand, charge change without ion, disconnected graph, 11-window ring-breaking, 4 fs without HMR, duplicate RNG seed, &lt; 1.5 nm free-leg padding, altloc pocket residue) are refused by the audit (0/10 passing).</span></div><span class='badge v-ctl'>CONTROL · AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/FT1_planted_failing_twins_pass_rate_CONTROL.png</span></div><div class='nofig'>[no figure rendered at figures/claims/FT1_planted_failing_twins_pass_rate_CONTROL.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI (clopper-pearson)</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><rect class='ci-target-zone' x='92.4' y='30' width='335.3' height='66' fill='rgba(59,255,110,0.08)' stroke='none'/><line class='ci-target-line' x1='92.4' y1='26' x2='92.4' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><line class='ci-target-line' x1='427.6' y1='26' x2='427.6' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><rect x='173.2' y='5.0' width='173.5' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='260.0' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED ZONE: [0, 0.31]</text><rect class='ci-box' x='92.4' y='48' width='333.7' height='32' fill='rgba(123,147,135,0.22)' stroke='#9ad0b2' stroke-width='1.3'/><line class='ci-whisker' x1='92.4' y1='64' x2='426.0' y2='64' stroke='#9ad0b2' stroke-width='3'/><line x1='92.4' y1='53' x2='92.4' y2='75' stroke='#9ad0b2' stroke-width='2.2'/><line x1='426.0' y1='53' x2='426.0' y2='75' stroke='#9ad0b2' stroke-width='2.2'/><circle cx='92.4' cy='64' r='11.5' fill='#9ad0b2' fill-opacity='0.22'/><circle cx='92.4' cy='64' r='7.5' fill='#050a06' stroke='#9ad0b2' stroke-width='2'/><circle class='ci-dot ci-dot-ctl' cx='92.4' cy='64' r='4.8' fill='#9ad0b2'/><rect x='14.0' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#9ad0b2' stroke-width='1'/><text x='119.6' y='111.3' text-anchor='middle' fill='#9ad0b2' font-size='10.5' font-weight='700'>MEASURED: 0.000  [0.000, 0.308]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>-0.056</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.05</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.155</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.26</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>0.366</text></svg></div><div class='ci-ruling ci-ruling-ctl'>Control check: Entire 95% CI sits inside predicted zone -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>[0, 0.31]</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>0.000 [0.000, 0.308]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>planted_id (10)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>binomial_count · p = 0.002 (vs 0.500)</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>the exact 95% Clopper-Pearson CI [0, 0.3085] for the share = 0 (0 of 10 planted_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00195 against 0.5), 10 independent planted_id(s), nothing resampled lies within the claimed range [0, 0.31]</dd><dt>Method</dt><dd>binomial_count (value)</dd><dt>Columns</dt><dd>planted_failing_twins.passed_audit ~ planted_failing_twins.passed_audit</dd><dt>R squared</dt><dd>-</dd><dt>Interval</dt><dd>exact binomial (Clopper and Pearson 1934); assumes the units are independent trials</dd><dt>Evidence</dt><dd>CONTROL FT1. All 10 planted defective inputs (water clash, protein clash, planar ligand, charge change without ion, disconnected graph, 11-window ring-breaking, 4 fs without HMR, duplicate RNG seed, &lt; 1.5 nm free-leg padding, altloc pocket residue) are refused by the audit (0/10 passing).</dd></dl></details></div></div></section><section class='card' id='claim-Z1_inspection_zip_all_11_groups_crc_and_sha256_verified'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span><span class='cid'>Z1_inspection_zip_all_11_groups_crc_and_sha256_verified</span><span class='claim-stmt'>PREDICTION Z1. All 11 top-level archive groups in gcmc_figures_and_3rlp_inputs_2026-12-06.zip pass ZipFile.testzip() CRC-32 and exact member SHA-256 readback against staged files on disk.</span></div><span class='badge v-agrees'>AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/Z1_inspection_zip_all_11_groups_crc_and_sha256_verified.png</span></div><div class='nofig'>[no figure rendered at figures/claims/Z1_inspection_zip_all_11_groups_crc_and_sha256_verified.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI (clopper-pearson)</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><rect class='ci-target-zone' x='92.4' y='30' width='335.3' height='66' fill='rgba(59,255,110,0.08)' stroke='none'/><line class='ci-target-line' x1='92.4' y1='26' x2='92.4' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><line class='ci-target-line' x1='427.6' y1='26' x2='427.6' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><rect x='173.3' y='5.0' width='173.5' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='260.0' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED ZONE: [0.65, 1]</text><rect class='ci-box' x='154.7' y='48' width='272.9' height='32' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1.3'/><line class='ci-whisker' x1='154.7' y1='64' x2='427.6' y2='64' stroke='#2be86b' stroke-width='3'/><line x1='154.7' y1='53' x2='154.7' y2='75' stroke='#2be86b' stroke-width='2.2'/><line x1='427.6' y1='53' x2='427.6' y2='75' stroke='#2be86b' stroke-width='2.2'/><circle cx='427.6' cy='64' r='11.5' fill='#2be86b' fill-opacity='0.22'/><circle cx='427.6' cy='64' r='7.5' fill='#050a06' stroke='#2be86b' stroke-width='2'/><circle class='ci-dot ci-dot-agrees' cx='427.6' cy='64' r='4.8' fill='#2be86b'/><rect x='294.7' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#2be86b' stroke-width='1'/><text x='400.4' y='111.3' text-anchor='middle' fill='#2be86b' font-size='10.5' font-weight='700'>MEASURED: 1.000  [0.715, 1.000]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>0.587</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.706</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.825</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.944</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>1.063</text></svg></div><div class='ci-ruling ci-ruling-agrees'>Entire 95% CI sits inside predicted zone -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>[0.65, 1]</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>1.000 [0.715, 1.000]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>bundle_group (11)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>binomial_count · p = 0.0009766 (vs 0.500)</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>the exact 95% Clopper-Pearson CI [0.7151, 1] for the share = 1 (11 of 11 bundle_group(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.000977 against 0.5), 11 independent bundle_group(s), nothing resampled lies within the claimed range [0.65, 1]</dd><dt>Method</dt><dd>binomial_count (value)</dd><dt>Columns</dt><dd>zip_bundle_audit.all_members_crc_and_sha256_ok ~ zip_bundle_audit.all_members_crc_and_sha256_ok</dd><dt>R squared</dt><dd>-</dd><dt>Interval</dt><dd>exact binomial (Clopper and Pearson 1934); assumes the units are independent trials</dd><dt>Evidence</dt><dd>PREDICTION Z1. All 11 top-level archive groups in gcmc_figures_and_3rlp_inputs_2026-12-06.zip pass ZipFile.testzip() CRC-32 and exact member SHA-256 readback against staged files on disk.</dd></dl></details></div></div></section><section class='card' id='claim-Z2_planted_corrupted_zips_refused_CONTROL'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-ctl' title='Control / known-answer claim'>&#9670;</span><span class='cid'>Z2_planted_corrupted_zips_refused_CONTROL</span><span class='claim-stmt'>CONTROL Z2. All 8 synthetic corrupted, truncated, bit-flipped, CRC-altered, empty, missing-member, extra-member, or SHA-256-mismatched zip archives are refused by verify_zip_archive (0/8 passing).</span></div><span class='badge v-ctl'>CONTROL · AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/Z2_planted_corrupted_zips_refused_CONTROL.png</span></div><div class='nofig'>[no figure rendered at figures/claims/Z2_planted_corrupted_zips_refused_CONTROL.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI (clopper-pearson)</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><rect class='ci-target-zone' x='92.4' y='30' width='335.3' height='66' fill='rgba(59,255,110,0.08)' stroke='none'/><line class='ci-target-line' x1='92.4' y1='26' x2='92.4' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><line class='ci-target-line' x1='427.6' y1='26' x2='427.6' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><rect x='173.2' y='5.0' width='173.5' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='260.0' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED ZONE: [0, 0.37]</text><rect class='ci-box' x='92.4' y='48' width='334.8' height='32' fill='rgba(123,147,135,0.22)' stroke='#9ad0b2' stroke-width='1.3'/><line class='ci-whisker' x1='92.4' y1='64' x2='427.1' y2='64' stroke='#9ad0b2' stroke-width='3'/><line x1='92.4' y1='53' x2='92.4' y2='75' stroke='#9ad0b2' stroke-width='2.2'/><line x1='427.1' y1='53' x2='427.1' y2='75' stroke='#9ad0b2' stroke-width='2.2'/><circle cx='92.4' cy='64' r='11.5' fill='#9ad0b2' fill-opacity='0.22'/><circle cx='92.4' cy='64' r='7.5' fill='#050a06' stroke='#9ad0b2' stroke-width='2'/><circle class='ci-dot ci-dot-ctl' cx='92.4' cy='64' r='4.8' fill='#9ad0b2'/><rect x='14.0' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#9ad0b2' stroke-width='1'/><text x='119.6' y='111.3' text-anchor='middle' fill='#9ad0b2' font-size='10.5' font-weight='700'>MEASURED: 0.000  [0.000, 0.369]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>-0.067</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.059</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.185</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.311</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>0.437</text></svg></div><div class='ci-ruling ci-ruling-ctl'>Control check: Entire 95% CI sits inside predicted zone -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>[0, 0.37]</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>0.000 [0.000, 0.369]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>planted_zip_id (8)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>binomial_count · p = 0.008 (vs 0.500)</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 planted_zip_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent planted_zip_id(s), nothing resampled lies within the claimed range [0, 0.37]</dd><dt>Method</dt><dd>binomial_count (value)</dd><dt>Columns</dt><dd>zip_planted_corruptions.passed_zip_audit ~ zip_planted_corruptions.passed_zip_audit</dd><dt>R squared</dt><dd>-</dd><dt>Interval</dt><dd>exact binomial (Clopper and Pearson 1934); assumes the units are independent trials</dd><dt>Evidence</dt><dd>CONTROL Z2. All 8 synthetic corrupted, truncated, bit-flipped, CRC-altered, empty, missing-member, extra-member, or SHA-256-mismatched zip archives are refused by verify_zip_archive (0/8 passing).</dd></dl></details></div></div></section><h2>Open Questions and Proposed Experiments</h2><section class='card'><div class='card-head'><span class='cid'>Q_UNVERIFIABLE_RP1_receptor_and_protocol_checks_pass <span class='sub'>[unverifiable]</span></span><span class='badge v-unverifiable'>open</span></div><div class='card-grid'><div><strong>Question</strong><div>Claim `RP1_receptor_and_protocol_checks_pass` (binomial_count) returned unverifiable: the exact 95% Clopper-Pearson CI [0.6152, 0.9979] for the share = 0.9167 (11 of 12 check_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00635 against 0.5), 12 independent check_id(s), nothing resampled straddles a bound of the claimed range [0.65, 1]; the data cannot tell which side the value is on. What cohort size, resampling unit, or estimator change would resolve it?</div></div><div><div style='border-left:2px solid var(--warn);padding-left:10px;margin-bottom:8px'><div><strong>Claimcheck suggestion</strong></div><div>Increase the number of independent `check_id` units from 12 (for example 4x to 10x more `check_id`s) so the 95% CI narrows enough to resolve the claimed bound.</div></div><div class='nofig'>Unanswered by operator/LLM. Run <code>python -m claimcheck.propose . --llm</code> or connect an MCP agent via <code>python -m claimcheck.mcp_server .</code> to write an answer beside this question.</div></div></div></section><section class='card'><div class='card-head'><span class='cid'>Q_UNVERIFIABLE_RC1_random_draw_vs_crystal_water_clearance_RANDOM_CONTROL <span class='sub'>[unverifiable]</span></span><span class='badge v-unverifiable'>open</span></div><div class='card-grid'><div><strong>Question</strong><div>Claim `RC1_random_draw_vs_crystal_water_clearance_RANDOM_CONTROL` (spearman) returned unverifiable: claimed 0.0 lies within the 95% CI [-0.806, 0.557] for r = -0.178, resampling 11 ligand(s) — but that interval is 1.362 wide, over the 1.0 at which it stops discriminating. The data cannot tell, which is not the same as the claim holding. What cohort size, resampling unit, or estimator change would resolve it?</div></div><div><div style='border-left:2px solid var(--warn);padding-left:10px;margin-bottom:8px'><div><strong>Claimcheck suggestion</strong></div><div>Increase the number of independent `ligand` units from 11 (for example 4x to 10x more `ligand`s) so the 95% CI narrows enough to resolve the claimed bound.</div></div><div class='nofig'>Unanswered by operator/LLM. Run <code>python -m claimcheck.propose . --llm</code> or connect an MCP agent via <code>python -m claimcheck.mcp_server .</code> to write an answer beside this question.</div></div></div></section><section class='card'><div class='card-head'><span class='cid'>Q_BELIEF_1_distance_ruler_validated_is_precondition_of_ligand_inputs_sound <span class='sub'>[open_assumption]</span></span><span class='badge v-unverifiable'>open</span></div><div class='card-grid'><div><strong>Question</strong><div>Untested belief assumption `distance_ruler_validated --is_precondition_of--&gt; ligand_inputs_sound` (status: untested). What experiment and registered claim would test it?</div></div><div><div style='border-left:2px solid var(--warn);padding-left:10px;margin-bottom:8px'><div><strong>Claimcheck suggestion</strong></div><div>Register a relationship in context.toml testing `distance_ruler_validated` against `ligand_inputs_sound` and link it with `tested_by`.</div></div><div class='nofig'>Unanswered by operator/LLM. Run <code>python -m claimcheck.propose . --llm</code> or connect an MCP agent via <code>python -m claimcheck.mcp_server .</code> to write an answer beside this question.</div></div></div></section><section class='card'><div class='card-head'><span class='cid'>Q_BELIEF_2_planted_defects_refused_is_precondition_of_ligand_inputs_sound <span class='sub'>[open_assumption]</span></span><span class='badge v-unverifiable'>open</span></div><div class='card-grid'><div><strong>Question</strong><div>Untested belief assumption `planted_defects_refused --is_precondition_of--&gt; ligand_inputs_sound` (status: untested). What experiment and registered claim would test it?</div></div><div><div style='border-left:2px solid var(--warn);padding-left:10px;margin-bottom:8px'><div><strong>Claimcheck suggestion</strong></div><div>Register a relationship in context.toml testing `planted_defects_refused` against `ligand_inputs_sound` and link it with `tested_by`.</div></div><div class='nofig'>Unanswered by operator/LLM. Run <code>python -m claimcheck.propose . --llm</code> or connect an MCP agent via <code>python -m claimcheck.mcp_server .</code> to write an answer beside this question.</div></div></div></section><section class='card'><div class='card-head'><span class='cid'>Q_BELIEF_3_planted_defects_refused_is_precondition_of_network_edges_sound <span class='sub'>[open_assumption]</span></span><span class='badge v-unverifiable'>open</span></div><div class='card-grid'><div><strong>Question</strong><div>Untested belief assumption `planted_defects_refused --is_precondition_of--&gt; network_edges_sound` (status: untested). What experiment and registered claim would test it?</div></div><div><div style='border-left:2px solid var(--warn);padding-left:10px;margin-bottom:8px'><div><strong>Claimcheck suggestion</strong></div><div>Register a relationship in context.toml testing `planted_defects_refused` against `network_edges_sound` and link it with `tested_by`.</div></div><div class='nofig'>Unanswered by operator/LLM. Run <code>python -m claimcheck.propose . --llm</code> or connect an MCP agent via <code>python -m claimcheck.mcp_server .</code> to write an answer beside this question.</div></div></div></section><section class='card'><div class='card-head'><span class='cid'>Q_BELIEF_4_planted_defects_refused_is_precondition_of_protocol_and_seeds_so <span class='sub'>[open_assumption]</span></span><span class='badge v-unverifiable'>open</span></div><div class='card-grid'><div><strong>Question</strong><div>Untested belief assumption `planted_defects_refused --is_precondition_of--&gt; protocol_and_seeds_sound` (status: untested). What experiment and registered claim would test it?</div></div><div><div style='border-left:2px solid var(--warn);padding-left:10px;margin-bottom:8px'><div><strong>Claimcheck suggestion</strong></div><div>Register a relationship in context.toml testing `planted_defects_refused` against `protocol_and_seeds_sound` and link it with `tested_by`.</div></div><div class='nofig'>Unanswered by operator/LLM. Run <code>python -m claimcheck.propose . --llm</code> or connect an MCP agent via <code>python -m claimcheck.mcp_server .</code> to write an answer beside this question.</div></div></div></section><section class='card'><div class='card-head'><span class='cid'>Q_BELIEF_5_zip_corruptions_refused_is_precondition_of_inspection_zip_verifi <span class='sub'>[open_assumption]</span></span><span class='badge v-unverifiable'>open</span></div><div class='card-grid'><div><strong>Question</strong><div>Untested belief assumption `zip_corruptions_refused --is_precondition_of--&gt; inspection_zip_verified` (status: untested). What experiment and registered claim would test it?</div></div><div><div style='border-left:2px solid var(--warn);padding-left:10px;margin-bottom:8px'><div><strong>Claimcheck suggestion</strong></div><div>Register a relationship in context.toml testing `zip_corruptions_refused` against `inspection_zip_verified` and link it with `tested_by`.</div></div><div class='nofig'>Unanswered by operator/LLM. Run <code>python -m claimcheck.propose . --llm</code> or connect an MCP agent via <code>python -m claimcheck.mcp_server .</code> to write an answer beside this question.</div></div></div></section><h2 id='sec-belief'>Belief Propagation (results/belief.json)</h2><section class='card'><div class='meta'><span>NODES: 7</span><span>BELIEF CLAIMS: 5</span><span>CAVEATS: 0</span><span>OPEN ASSUMPTIONS: 5</span></div><div class='sub'><strong>Belief Graph Relations</strong></div><div class='table-wrap'><table><thead><tr><th>Triple</th><th>Status</th><th>Tested By</th><th>Evidence</th></tr></thead><tbody><tr><td><code>distance_ruler_validated --is_precondition_of--&gt; ligand_inputs_sound</code></td><td><span class='badge v-unverifiable'>untested</span></td><td>-</td><td>Geometric distance checks require verified displacement recovery</td></tr><tr><td><code>planted_defects_refused --is_precondition_of--&gt; ligand_inputs_sound</code></td><td><span class='badge v-unverifiable'>untested</span></td><td>-</td><td>Audit checks must refuse planted ligand and receptor defects</td></tr><tr><td><code>planted_defects_refused --is_precondition_of--&gt; network_edges_sound</code></td><td><span class='badge v-unverifiable'>untested</span></td><td>-</td><td>Audit checks must refuse planted network and window defects</td></tr><tr><td><code>planted_defects_refused --is_precondition_of--&gt; protocol_and_seeds_sound</code></td><td><span class='badge v-unverifiable'>untested</span></td><td>-</td><td>Audit checks must refuse planted protocol and seed defects</td></tr><tr><td><code>zip_corruptions_refused --is_precondition_of--&gt; inspection_zip_verified</code></td><td><span class='badge v-unverifiable'>untested</span></td><td>-</td><td>Zip archive verification requires verified refusal of corrupted and mismatched archives</td></tr></tbody></table></div><details style='margin-top:8px'><summary style='cursor:pointer;color:var(--mut)'>Inspect full results/belief.json</summary><pre style='margin:8px 0 0;white-space:pre-wrap;max-height:420px;overflow:auto;font-size:12px;background:#030704;border:1px solid var(--line);padding:8px'>{
+  &quot;summary&quot;: {
+    &quot;nodes&quot;: 7,
+    &quot;claims&quot;: 5,
+    &quot;artefacts&quot;: 0,
+    &quot;recomputed&quot;: 0,
+    &quot;by_status&quot;: {
+      &quot;untested&quot;: 5
+    },
+    &quot;stale_pairs&quot;: 5,
+    &quot;open_questions&quot;: 5,
+    &quot;caveats&quot;: 0,
+    &quot;caveat_deliveries&quot;: 0,
+    &quot;caveats_undeliverable&quot;: 5,
+    &quot;contradictory_triples&quot;: 0,
+    &quot;vocabulary&quot;: {
+      &quot;predicates&quot;: 13,
+      &quot;statuses&quot;: 7,
+      &quot;node_kinds&quot;: 7,
+      &quot;open_question_statuses&quot;: [
+        &quot;assumed&quot;,
+        &quot;contested&quot;,
+        &quot;untested&quot;
+      ],
+      &quot;caveat_statuses&quot;: [
+        &quot;assumed&quot;,
+        &quot;contested&quot;,
+        &quot;falsified&quot;,
+        &quot;untested&quot;
+      ]
+    }
+  },
+  &quot;nodes&quot;: [
+    {
+      &quot;id&quot;: &quot;distance_ruler_validated&quot;,
+      &quot;kind&quot;: &quot;condition&quot;,
+      &quot;label&quot;: &quot;KA2: minimum-distance geometry code recovers known rigid ligand displacements&quot;
+    },
+    {
+      &quot;id&quot;: &quot;planted_defects_refused&quot;,
+      &quot;kind&quot;: &quot;condition&quot;,
+      &quot;label&quot;: &quot;FT1: 10/10 planted defective inputs are refused by the audit checks&quot;
+    },
+    {
+      &quot;id&quot;: &quot;zip_corruptions_refused&quot;,
+      &quot;kind&quot;: &quot;condition&quot;,
+      &quot;label&quot;: &quot;Z2: 8/8 planted corrupted zip archives are refused by verify_zip_archive&quot;
+    },
+    {
+      &quot;id&quot;: &quot;ligand_inputs_sound&quot;,
+      &quot;kind&quot;: &quot;quantity&quot;,
+      &quot;label&quot;: &quot;L1, L2, L3: all 11 hsp90_kung ligands have valid 3D coordinates, zero protein clash, and neutral formal charge&quot;
+    },
+    {
+      &quot;id&quot;: &quot;network_edges_sound&quot;,
+      &quot;kind&quot;: &quot;quantity&quot;,
+      &quot;label&quot;: &quot;E1 and E2: 13 OpenFE edges checked for connectivity, neutrality, perturbation size, window policy, and cycle coverage&quot;
+    },
+    {
+      &quot;id&quot;: &quot;protocol_and_seeds_sound&quot;,
+      &quot;kind&quot;: &quot;quantity&quot;,
+      &quot;label&quot;: &quot;S0, R1, RP1: 55 S0 seeds, 195 RBFE tasks, Amber prmtop charge/protonation readback, and LiveCoMS checklists&quot;
+    },
+    {
+      &quot;id&quot;: &quot;inspection_zip_verified&quot;,
+      &quot;kind&quot;: &quot;quantity&quot;,
+      &quot;label&quot;: &quot;Z1: all 11 inspection bundle groups in gcmc_figures_and_3rlp_inputs_2026-12-06.zip pass CRC-32 and SHA-256 readback&quot;
+    }
+  ],
+  &quot;claims&quot;: [
+    {
+      &quot;claim&quot;: &quot;distance_ruler_validated --is_precondition_of--&gt; ligand_inputs_sound&quot;,
+      &quot;subject&quot;: &quot;distance_ruler_validated&quot;,
+      &quot;predicate&quot;: &quot;is_precondition_of&quot;,
+      &quot;object&quot;: &quot;ligand_inputs_sound&quot;,
+      &quot;status&quot;: &quot;untested&quot;,
+      &quot;evidence&quot;: &quot;&quot;,
+      &quot;note&quot;: &quot;Geometric distance checks require verified displacement recovery&quot;,
+      &quot;recomputed_from&quot;: &quot;&quot;
+    },
+    {
+      &quot;claim&quot;: &quot;planted_defects_refused --is_precondition_of--&gt; ligand_inputs_sound&quot;,
+      &quot;subject&quot;: &quot;planted_defects_refused&quot;,
+      &quot;predicate&quot;: &quot;is_precondition_of&quot;,
+      &quot;object&quot;: &quot;ligand_inputs_sound&quot;,
+      &quot;status&quot;: &quot;untested&quot;,
+      &quot;evidence&quot;: &quot;&quot;,
+      &quot;note&quot;: &quot;Audit checks must refuse planted ligand and receptor defects&quot;,
+      &quot;recomputed_from&quot;: &quot;&quot;
+    },
+    {
+      &quot;claim&quot;: &quot;planted_defects_refused --is_precondition_of--&gt; network_edges_sound&quot;,
+      &quot;subject&quot;: &quot;planted_defects_refused&quot;,
+      &quot;predicate&quot;: &quot;is_precondition_of&quot;,
+      &quot;object&quot;: &quot;network_edges_sound&quot;,
+      &quot;status&quot;: &quot;untested&quot;,
+      &quot;evidence&quot;: &quot;&quot;,
+      &quot;note&quot;: &quot;Audit checks must refuse planted network and window defects&quot;,
+      &quot;recomputed_from&quot;: &quot;&quot;
+    },
+    {
+      &quot;claim&quot;: &quot;planted_defects_refused --is_precondition_of--&gt; protocol_and_seeds_sound&quot;,
+      &quot;subject&quot;: &quot;planted_defects_refused&quot;,
+      &quot;predicate&quot;: &quot;is_precondition_of&quot;,
+      &quot;object&quot;: &quot;protocol_and_seeds_sound&quot;,
+      &quot;status&quot;: &quot;untested&quot;,
+      &quot;evidence&quot;: &quot;&quot;,
+      &quot;note&quot;: &quot;Audit checks must refuse planted protocol and seed defects&quot;,
+      &quot;recomputed_from&quot;: &quot;&quot;
+    },
+    {
+      &quot;claim&quot;: &quot;zip_corruptions_refused --is_precondition_of--&gt; inspection_zip_verified&quot;,
+      &quot;subject&quot;: &quot;zip_corruptions_refused&quot;,
+      &quot;predicate&quot;: &quot;is_precondition_of&quot;,
+      &quot;object&quot;: &quot;inspection_zip_verified&quot;,
+      &quot;status&quot;: &quot;untested&quot;,
+      &quot;evidence&quot;: &quot;&quot;,
+      &quot;note&quot;: &quot;Zip archive verification requires verified refusal of corrupted and mismatched archives&quot;,
+      &quot;recomputed_from&quot;: &quot;&quot;
+    }
+  ],
+  &quot;rests_on&quot;: {},
+  &quot;open_questions&quot;: [
+    {
+      &quot;claim&quot;: &quot;distance_ruler_validated --is_precondition_of--&gt; ligand_inputs_sound&quot;,
+      &quot;status&quot;: &quot;untested&quot;,
+      &quot;subject&quot;: &quot;distance_ruler_validated&quot;,
+      &quot;predicate&quot;: &quot;is_precondition_of&quot;,
+      &quot;object&quot;: &quot;ligand_inputs_sound&quot;,
+      &quot;predicate_means&quot;: &quot;object is meaningless unless subject holds first&quot;,
+      &quot;why_open&quot;: &quot;asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.&quot;,
+      &quot;note&quot;: &quot;Geometric distance checks require verified displacement recovery&quot;,
+      &quot;recomputed_from&quot;: &quot;&quot;,
+      &quot;defined_in&quot;: &quot;&quot;
+    },
+    {
+      &quot;claim&quot;: &quot;planted_defects_refused --is_precondition_of--&gt; ligand_inputs_sound&quot;,
+      &quot;status&quot;: &quot;untested&quot;,
+      &quot;subject&quot;: &quot;planted_defects_refused&quot;,
+      &quot;predicate&quot;: &quot;is_precondition_of&quot;,
+      &quot;object&quot;: &quot;ligand_inputs_sound&quot;,
+      &quot;predicate_means&quot;: &quot;object is meaningless unless subject holds first&quot;,
+      &quot;why_open&quot;: &quot;asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.&quot;,
+      &quot;note&quot;: &quot;Audit checks must refuse planted ligand and receptor defects&quot;,
+      &quot;recomputed_from&quot;: &quot;&quot;,
+      &quot;defined_in&quot;: &quot;&quot;
+    },
+    {
+      &quot;claim&quot;: &quot;planted_defects_refused --is_precondition_of--&gt; network_edges_sound&quot;,
+      &quot;status&quot;: &quot;untested&quot;,
+      &quot;subject&quot;: &quot;planted_defects_refused&quot;,
+      &quot;predicate&quot;: &quot;is_precondition_of&quot;,
+      &quot;object&quot;: &quot;network_edges_sound&quot;,
+      &quot;predicate_means&quot;: &quot;object is meaningless unless subject holds first&quot;,
+      &quot;why_open&quot;: &quot;asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.&quot;,
+      &quot;note&quot;: &quot;Audit checks must refuse planted network and window defects&quot;,
+      &quot;recomputed_from&quot;: &quot;&quot;,
+      &quot;defined_in&quot;: &quot;&quot;
+    },
+    {
+      &quot;claim&quot;: &quot;planted_defects_refused --is_precondition_of--&gt; protocol_and_seeds_sound&quot;,
+      &quot;status&quot;: &quot;untested&quot;,
+      &quot;subject&quot;: &quot;planted_defects_refused&quot;,
+      &quot;predicate&quot;: &quot;is_precondition_of&quot;,
+      &quot;object&quot;: &quot;protocol_and_seeds_sound&quot;,
+      &quot;predicate_means&quot;: &quot;object is meaningless unless subject holds first&quot;,
+      &quot;why_open&quot;: &quot;asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.&quot;,
+      &quot;note&quot;: &quot;Audit checks must refuse planted protocol and seed defects&quot;,
+      &quot;recomputed_from&quot;: &quot;&quot;,
+      &quot;defined_in&quot;: &quot;&quot;
+    },
+    {
+      &quot;claim&quot;: &quot;zip_corruptions_refused --is_precondition_of--&gt; inspection_zip_verified&quot;,
+      &quot;status&quot;: &quot;untested&quot;,
+      &quot;subject&quot;: &quot;zip_corruptions_refused&quot;,
+      &quot;predicate&quot;: &quot;is_precondition_of&quot;,
+      &quot;object&quot;: &quot;inspection_zip_verified&quot;,
+      &quot;predicate_means&quot;: &quot;object is meaningless unless subject holds first&quot;,
+      &quot;why_open&quot;: &quot;asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.&quot;,
+      &quot;note&quot;: &quot;Zip archive verification requires verified refusal of corrupted and mismatched archives&quot;,
+      &quot;recomputed_from&quot;: &quot;&quot;,
+      &quot;defined_in&quot;: &quot;&quot;
+    }
+  ],
+  &quot;caveats&quot;: [],
+  &quot;contradictions&quot;: []
+}</pre></details></section><h2 id='sec-graph'>Ontology &amp; Provenance Graph (results/graph.ttl)</h2><section class='card'><div class='meta'><span>GRAPH.TTL: 689 lines (8 prefixes)</span><span>CROISSANT: 9 recordSet(s), 38 field(s)</span><span>DCAT: 113 lines</span><span>RDF Claim: 5</span><span>RDF Dataset: 1</span><span>RDF Evidence: 14</span><span>RDF Field: 38</span><span>RDF FileObject: 9</span><span>RDF Node: 7</span><span>RDF Ontology: 1</span><span>RDF Relationship: 14</span></div><details><summary style='cursor:pointer;color:var(--mut)'>Inspect RDF Turtle triples (results/graph.ttl)</summary><pre style='margin:8px 0 0;white-space:pre-wrap;max-height:420px;overflow:auto;font-size:12px;background:#030704;border:1px solid var(--line);padding:8px'>@prefix cr: &lt;http://mlcommons.org/croissant/&gt; .
+@prefix evi: &lt;https://w3id.org/EVI#&gt; .
+@prefix owl: &lt;http://www.w3.org/2002/07/owl#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sc: &lt;https://schema.org/&gt; .
+@prefix skos: &lt;http://www.w3.org/2004/02/skos/core#&gt; .
+@prefix tl: &lt;https://w3id.org/claimcheck/ns#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/claim/1&gt; a evi:Claim ;
+    skos:note &quot;Geometric distance checks require verified displacement recovery&quot; ;
+    evi:supports &lt;https://w3id.org/claimcheck/node/ligand_inputs_sound&gt; ;
+    tl:object &lt;https://w3id.org/claimcheck/node/ligand_inputs_sound&gt; ;
+    tl:predicate &quot;is_precondition_of&quot; ;
+    tl:status &quot;untested&quot; ;
+    tl:subject &lt;https://w3id.org/claimcheck/node/distance_ruler_validated&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/claim/2&gt; a evi:Claim ;
+    skos:note &quot;Audit checks must refuse planted ligand and receptor defects&quot; ;
+    evi:supports &lt;https://w3id.org/claimcheck/node/ligand_inputs_sound&gt; ;
+    tl:object &lt;https://w3id.org/claimcheck/node/ligand_inputs_sound&gt; ;
+    tl:predicate &quot;is_precondition_of&quot; ;
+    tl:status &quot;untested&quot; ;
+    tl:subject &lt;https://w3id.org/claimcheck/node/planted_defects_refused&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/claim/3&gt; a evi:Claim ;
+    skos:note &quot;Audit checks must refuse planted network and window defects&quot; ;
+    evi:supports &lt;https://w3id.org/claimcheck/node/network_edges_sound&gt; ;
+    tl:object &lt;https://w3id.org/claimcheck/node/network_edges_sound&gt; ;
+    tl:predicate &quot;is_precondition_of&quot; ;
+    tl:status &quot;untested&quot; ;
+    tl:subject &lt;https://w3id.org/claimcheck/node/planted_defects_refused&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/claim/4&gt; a evi:Claim ;
+    skos:note &quot;Audit checks must refuse planted protocol and seed defects&quot; ;
+    evi:supports &lt;https://w3id.org/claimcheck/node/protocol_and_seeds_sound&gt; ;
+    tl:object &lt;https://w3id.org/claimcheck/node/protocol_and_seeds_sound&gt; ;
+    tl:predicate &quot;is_precondition_of&quot; ;
+    tl:status &quot;untested&quot; ;
+    tl:subject &lt;https://w3id.org/claimcheck/node/planted_defects_refused&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/claim/5&gt; a evi:Claim ;
+    skos:note &quot;Zip archive verification requires verified refusal of corrupted and mismatched archives&quot; ;
+    evi:supports &lt;https://w3id.org/claimcheck/node/inspection_zip_verified&gt; ;
+    tl:object &lt;https://w3id.org/claimcheck/node/inspection_zip_verified&gt; ;
+    tl:predicate &quot;is_precondition_of&quot; ;
+    tl:status &quot;untested&quot; ;
+    tl:subject &lt;https://w3id.org/claimcheck/node/zip_corruptions_refused&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/bestpractices_runner.check_id&gt; a cr:Field ;
+    rdfs:comment &quot;LiveCoMS or lab best-practice check identifier emitted by check_bestpractices.py.&quot; ;
+    sc:name &quot;check_id&quot; ;
+    tl:inDataset &quot;bestpractices_runner&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_bestpractices_runner_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/bestpractices_runner.is_must_pass&gt; a cr:Field ;
+    rdfs:comment &quot;1 if severity == must and status == PASS, 0 otherwise.&quot; ;
+    sc:name &quot;is_must_pass&quot; ;
+    tl:inDataset &quot;bestpractices_runner&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_bestpractices_runner_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/edges_audit.chg_diff&gt; a cr:Field ;
+    rdfs:comment &quot;Formal charge difference across the edge.&quot; ;
+    sc:name &quot;chg_diff&quot; ;
+    tl:inDataset &quot;edges_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_edges_audit_csv&gt; ;
+    tl:unit &quot;e&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/edges_audit.edge_id&gt; a cr:Field ;
+    rdfs:comment &quot;OpenFE perturbation edge identifier. The resampling unit.&quot; ;
+    sc:name &quot;edge_id&quot; ;
+    tl:inDataset &quot;edges_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_edges_audit_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/edges_audit.n_heavy_unmapped&gt; a cr:Field ;
+    rdfs:comment &quot;Total unmapped heavy atoms summed across both endpoints of the edge.&quot; ;
+    sc:name &quot;n_heavy_unmapped&quot; ;
+    tl:inDataset &quot;edges_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_edges_audit_csv&gt; ;
+    tl:unit &quot;atoms&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/ligands_audit.formal_charge&gt; a cr:Field ;
+    rdfs:comment &quot;Net formal charge of the ligand in elementary charge units.&quot; ;
+    sc:name &quot;formal_charge&quot; ;
+    tl:inDataset &quot;ligands_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_ligands_audit_csv&gt; ;
+    tl:unit &quot;e&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/ligands_audit.ligand&gt; a cr:Field ;
+    rdfs:comment &quot;Ligand identifier from ligands.sdf (cmpd 7 through cmpd 17). The resampling unit.&quot; ;
+    sc:name &quot;ligand&quot; ;
+    tl:inDataset &quot;ligands_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_ligands_audit_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/ligands_audit.z_span_A&gt; a cr:Field ;
+    rdfs:comment &quot;Span along the z-coordinate across heavy atoms in A.&quot; ;
+    sc:name &quot;z_span_A&quot; ;
+    tl:inDataset &quot;ligands_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_ligands_audit_csv&gt; ;
+    tl:unit &quot;A&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/planted_failing_twins.planted_id&gt; a cr:Field ;
+    rdfs:comment &quot;Synthetic defective input identifier (ft01 through ft10). The resampling unit.&quot; ;
+    sc:name &quot;planted_id&quot; ;
+    tl:inDataset &quot;planted_failing_twins&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_planted_failing_twins_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/rbfe_tasks_audit.free_padding_nm&gt; a cr:Field ;
+    rdfs:comment &quot;Effective solvent-leg periodic box padding in nm enforced by prepare_fep.py.&quot; ;
+    sc:name &quot;free_padding_nm&quot; ;
+    tl:inDataset &quot;rbfe_tasks_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_rbfe_tasks_audit_csv&gt; ;
+    tl:unit &quot;nm&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/rbfe_tasks_audit.hydrogen_mass_amu&gt; a cr:Field ;
+    rdfs:comment &quot;Repartitioned hydrogen mass in amu.&quot; ;
+    sc:name &quot;hydrogen_mass_amu&quot; ;
+    tl:inDataset &quot;rbfe_tasks_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_rbfe_tasks_audit_csv&gt; ;
+    tl:unit &quot;amu&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/rbfe_tasks_audit.rbfe_task&gt; a cr:Field ;
+    rdfs:comment &quot;Stage-2 RBFE task identifier (task_0 through task_194). The resampling unit.&quot; ;
+    sc:name &quot;rbfe_task&quot; ;
+    tl:inDataset &quot;rbfe_tasks_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_rbfe_tasks_audit_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/rbfe_tasks_audit.timestep_fs&gt; a cr:Field ;
+    rdfs:comment &quot;Integration timestep in femtoseconds.&quot; ;
+    sc:name &quot;timestep_fs&quot; ;
+    tl:inDataset &quot;rbfe_tasks_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_rbfe_tasks_audit_csv&gt; ;
+    tl:unit &quot;fs&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/receptor_and_protocol_audit.check_id&gt; a cr:Field ;
+    rdfs:comment &quot;Identifier for receptor, Amber prmtop readback, assay metadata, or state-point check. The resampling unit.&quot; ;
+    sc:name &quot;check_id&quot; ;
+    tl:inDataset &quot;receptor_and_protocol_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_receptor_and_protocol_audit_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/s0_seeds_audit.s0_task&gt; a cr:Field ;
+    rdfs:comment &quot;Stage-2 S0 task identifier (s0_0 through s0_54). The resampling unit.&quot; ;
+    sc:name &quot;s0_task&quot; ;
+    tl:inDataset &quot;s0_seeds_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_s0_seeds_audit_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/zip_bundle_audit.bundle_group&gt; a cr:Field ;
+    rdfs:comment &quot;Archive group identifier across the 11 top-level inspection bundle sections. The resampling unit.&quot; ;
+    sc:name &quot;bundle_group&quot; ;
+    tl:inDataset &quot;zip_bundle_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_zip_bundle_audit_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/zip_bundle_audit.compressed_bytes&gt; a cr:Field ;
+    rdfs:comment &quot;Sum of compressed byte sizes inside the zip across members in this bundle_group.&quot; ;
+    sc:name &quot;compressed_bytes&quot; ;
+    tl:inDataset &quot;zip_bundle_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_zip_bundle_audit_csv&gt; ;
+    tl:unit &quot;bytes&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/zip_bundle_audit.n_files&gt; a cr:Field ;
+    rdfs:comment &quot;Count of archived files belonging to this bundle_group.&quot; ;
+    sc:name &quot;n_files&quot; ;
+    tl:inDataset &quot;zip_bundle_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_zip_bundle_audit_csv&gt; ;
+    tl:unit &quot;files&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/zip_bundle_audit.n_pngs&gt; a cr:Field ;
+    rdfs:comment &quot;Count of archived PNG image files belonging to this bundle_group.&quot; ;
+    sc:name &quot;n_pngs&quot; ;
+    tl:inDataset &quot;zip_bundle_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_zip_bundle_audit_csv&gt; ;
+    tl:unit &quot;files&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/zip_bundle_audit.uncompressed_bytes&gt; a cr:Field ;
+    rdfs:comment &quot;Sum of uncompressed byte sizes across members in this bundle_group.&quot; ;
+    sc:name &quot;uncompressed_bytes&quot; ;
+    tl:inDataset &quot;zip_bundle_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_zip_bundle_audit_csv&gt; ;
+    tl:unit &quot;bytes&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/zip_planted_corruptions.planted_zip_id&gt; a cr:Field ;
+    rdfs:comment &quot;Synthetic corrupted zip archive identifier (zp01 through zp08). The resampling unit.&quot; ;
+    sc:name &quot;planted_zip_id&quot; ;
+    tl:inDataset &quot;zip_planted_corruptions&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_zip_planted_corruptions_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/graph&gt; a owl:Ontology ;
+    owl:imports &lt;https://w3id.org/EVI&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/evidence/E1_all_13_edges_connected_neutral_small_and_window_matched&gt; a evi:Evidence ;
+    rdfs:label &quot;PREDICTION E1. All 13 OpenFE edges in ligand_network.graphml form a single connected component with chg_diff == 0, n_heavy_unmapped &lt;= 10, and 22 lambda windows on ring-breaking edges vs 11 otherwise.&quot; ;
+    sc:identifier &quot;data/edges_audit.csv :: edge_audit_ok&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/relationship/E1_all_13_edges_connected_neutral_small_and_window_matched&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/evidence/E2_all_13_edges_in_closed_thermodynamic_cycle&gt; a evi:Evidence ;
+    rdfs:label &quot;PREDICTION E2. Every edge in ligand_network.graphml belongs to at least one closed simple thermodynamic cycle so cycle-closure error can be evaluated everywhere.&quot; ;
+    sc:identifier &quot;data/edges_audit.csv :: in_cycle&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/relationship/E2_all_13_edges_in_closed_thermodynamic_cycle&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/evidence/FT1_planted_failing_twins_pass_rate_CONTROL&gt; a evi:Evidence ;
+    rdfs:label &quot;CONTROL FT1. All 10 planted defective inputs (water clash, protein clash, planar ligand, charge change without ion, disconnected graph, 11-window ring-breaking, 4 fs without HMR, duplicate RNG seed, &lt; 1.5 nm free-leg padding, altloc pocket residue) are refused by the audit (0/10 passing).&quot; ;
+    sc:identifier &quot;data/planted_failing_twins.csv :: passed_audit&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/relationship/FT1_planted_failing_twins_pass_rate_CONTROL&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/evidence/KA1_sdf_atomblock_equals_rdkit_heavy_count_KNOWN_ANSWER&gt; a evi:Evidence ;
+    rdfs:label &quot;KNOWN ANSWER KA1. Heavy-atom counts parsed directly from raw SDF V2000 AtomBlock match RDKit GetNumHeavyAtoms across all 11 ligands.&quot; ;
+    sc:identifier &quot;data/ligands_audit.csv :: n_atoms_sdf_block, n_heavy_rdkit&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/relationship/KA1_sdf_atomblock_equals_rdkit_heavy_count_KNOWN_ANSWER&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/evidence/KA2_known_displacement_recovered_KNOWN_ANSWER&gt; a evi:Evidence ;
+    rdfs:label &quot;KNOWN ANSWER KA2. Applying a known rigid displacement (2.0 to 7.0 A) to a copy of each ligand is recovered identically by the coordinate distance code path.&quot; ;
+    sc:identifier &quot;data/ligands_audit.csv :: applied_shift_A, recovered_shift_A&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/relationship/KA2_known_displacement_recovered_KNOWN_ANSWER&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/evidence/L1_all_ligands_valid_3d_and_no_protein_clash&gt; a evi:Evidence ;
+    rdfs:label &quot;PREDICTION L1. All 11 hsp90_kung ligands in ligands.sdf have non-planar 3D coordinates (z_span_A &gt; 0.5 A), finite coordinates, valid RDKit valence/chirality, and protein heavy-atom clearance &gt;= 1.5 A.&quot; ;
+    sc:identifier &quot;data/ligands_audit.csv :: ligand_coords_valid&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/relationship/L1_all_ligands_valid_3d_and_no_protein_clash&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/evidence/L2_all_ligands_net_charge_zero&gt; a evi:Evidence ;
+    rdfs:label &quot;PREDICTION L2. All 11 congeneric resorcinol hsp90_kung ligands carry net formal charge 0 e consistently at assay pH.&quot; ;
+    sc:identifier &quot;data/ligands_audit.csv :: charge_neutral&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/relationship/L2_all_ligands_net_charge_zero&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/evidence/L3_mean_protein_clearance_above_1p5A&gt; a evi:Evidence ;
+    rdfs:label &quot;PREDICTION L3. Mean minimum ligand-to-protein heavy-atom distance across the 11 ligands lies between 1.5 A and 4.0 A with no steric overlap.&quot; ;
+    sc:identifier &quot;data/ligands_audit.csv :: min_dist_to_protein_heavy_A&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/relationship/L3_mean_protein_clearance_above_1p5A&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/evidence/R1_all_195_rbfe_tasks_unique_seeds_and_protocol_valid&gt; a evi:Evidence ;
+    rdfs:label &quot;PREDICTION R1. All 195 Stage-2 RBFE tasks in full_195_tasks.tsv carry unique positive RNG seeds, consistent HMR (3.0 amu at 4.0 fs), free-leg padding &gt;= 1.5 nm, and matching window counts.&quot; ;
+    sc:identifier &quot;data/rbfe_tasks_audit.csv :: protocol_params_valid&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/relationship/R1_all_195_rbfe_tasks_unique_seeds_and_protocol_valid&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/evidence/RC1_random_draw_vs_crystal_water_clearance_RANDOM_CONTROL&gt; a evi:Evidence ;
+    rdfs:label &quot;RANDOM CONTROL RC1. Seeded Gaussian noise per ligand does not correlate with minimum heavy-atom clearance to restored 3RLP crystal waters.&quot; ;
+    sc:identifier &quot;data/ligands_audit.csv :: random_draw, min_dist_to_crystal_water_A&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/relationship/RC1_random_draw_vs_crystal_water_clearance_RANDOM_CONTROL&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/evidence/RP1_receptor_and_protocol_checks_pass&gt; a evi:Evidence ;
+    rdfs:label &quot;PREDICTION RP1. Staged 3RLP crystal PDB, Amber prmtop protonation/charge readbacks, GCMC S0 structures, assay metadata, and state-point checks pass all 12 audit criteria.&quot; ;
+    sc:identifier &quot;data/receptor_and_protocol_audit.csv :: passed&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/relationship/RP1_receptor_and_protocol_checks_pass&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/evidence/S0_all_55_s0_seeds_positive_and_unique&gt; a evi:Evidence ;
+    rdfs:label &quot;PREDICTION S0. All 55 Stage-2 S0 Loch GCMC runs in s0_55_runs.tsv carry positive, globally unique eq_seed and prod_seed integers.&quot; ;
+    sc:identifier &quot;data/s0_seeds_audit.csv :: seeds_positive_and_unique&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/relationship/S0_all_55_s0_seeds_positive_and_unique&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/evidence/Z1_inspection_zip_all_11_groups_crc_and_sha256_verified&gt; a evi:Evidence ;
+    rdfs:label &quot;PREDICTION Z1. All 11 top-level archive groups in gcmc_figures_and_3rlp_inputs_2026-12-06.zip pass ZipFile.testzip() CRC-32 and exact member SHA-256 readback against staged files on disk.&quot; ;
+    sc:identifier &quot;data/zip_bundle_audit.csv :: all_members_crc_and_sha256_ok&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/relationship/Z1_inspection_zip_all_11_groups_crc_and_sha256_verified&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/evidence/Z2_planted_corrupted_zips_refused_CONTROL&gt; a evi:Evidence ;
+    rdfs:label &quot;CONTROL Z2. All 8 synthetic corrupted, truncated, bit-flipped, CRC-altered, empty, missing-member, extra-member, or SHA-256-mismatched zip archives are refused by verify_zip_archive (0/8 passing).&quot; ;
+    sc:identifier &quot;data/zip_planted_corruptions.csv :: passed_zip_audit&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/relationship/Z2_planted_corrupted_zips_refused_CONTROL&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/ligands_audit.applied_shift_A&gt; a cr:Field ;
+    rdfs:comment &quot;Known rigid-body translation magnitude applied to a copy of each ligand for distance-ruler calibration.&quot; ;
+    sc:name &quot;applied_shift_A&quot; ;
+    tl:inDataset &quot;ligands_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_ligands_audit_csv&gt; ;
+    tl:unit &quot;A&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/ligands_audit.min_dist_to_crystal_water_A&gt; a cr:Field ;
+    rdfs:comment &quot;Minimum Euclidean distance in A from ligand heavy atoms to the 3 restored 3RLP buried crystal water oxygens.&quot; ;
+    sc:name &quot;min_dist_to_crystal_water_A&quot; ;
+    tl:inDataset &quot;ligands_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_ligands_audit_csv&gt; ;
+    tl:unit &quot;A&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/ligands_audit.n_atoms_sdf_block&gt; a cr:Field ;
+    rdfs:comment &quot;Heavy-atom count parsed directly from the SDF V2000 AtomBlock.&quot; ;
+    sc:name &quot;n_atoms_sdf_block&quot; ;
+    tl:inDataset &quot;ligands_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_ligands_audit_csv&gt; ;
+    tl:unit &quot;atoms&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/ligands_audit.n_heavy_rdkit&gt; a cr:Field ;
+    rdfs:comment &quot;Heavy-atom count computed by RDKit GetNumHeavyAtoms.&quot; ;
+    sc:name &quot;n_heavy_rdkit&quot; ;
+    tl:inDataset &quot;ligands_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_ligands_audit_csv&gt; ;
+    tl:unit &quot;atoms&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/ligands_audit.random_draw&gt; a cr:Field ;
+    rdfs:comment &quot;Seeded standard Gaussian random draw (numpy default_rng(20261206)).&quot; ;
+    sc:name &quot;random_draw&quot; ;
+    tl:inDataset &quot;ligands_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_ligands_audit_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/ligands_audit.recovered_shift_A&gt; a cr:Field ;
+    rdfs:comment &quot;Rigid-body displacement recovered by the coordinate distance code path on the translated ligand copy.&quot; ;
+    sc:name &quot;recovered_shift_A&quot; ;
+    tl:inDataset &quot;ligands_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_ligands_audit_csv&gt; ;
+    tl:unit &quot;A&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/relationship/E1_all_13_edges_connected_neutral_small_and_window_matched&gt; a tl:Relationship ;
+    rdfs:comment &quot;the exact 95% Clopper-Pearson CI [0.7529, 1] for the share = 1 (13 of 13 edge_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.000244 against 0.5), 13 independent edge_id(s), nothing resampled lies within the claimed range [0.75, 1]&quot; ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 7.52947e-01 ;
+    tl:claimId &quot;E1_all_13_edges_connected_neutral_small_and_window_matched&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 7.5e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_input_audit&gt; ;
+    tl:method &quot;binomial_count&quot; ;
+    tl:resamplingUnit &quot;edge_id&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/evidence/E1_all_13_edges_connected_neutral_small_and_window_matched&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/edges_audit.edge_audit_ok&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/edges_audit.edge_audit_ok&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/relationship/E2_all_13_edges_in_closed_thermodynamic_cycle&gt; a tl:Relationship ;
+    rdfs:comment &quot;the exact 95% Clopper-Pearson CI [0.7529, 1] for the share = 1 (13 of 13 edge_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.000244 against 0.5), 13 independent edge_id(s), nothing resampled lies within the claimed range [0.75, 1]&quot; ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 7.52947e-01 ;
+    tl:claimId &quot;E2_all_13_edges_in_closed_thermodynamic_cycle&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 7.5e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_input_audit&gt; ;
+    tl:method &quot;binomial_count&quot; ;
+    tl:resamplingUnit &quot;edge_id&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/evidence/E2_all_13_edges_in_closed_thermodynamic_cycle&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/edges_audit.in_cycle&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/edges_audit.in_cycle&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/relationship/FT1_planted_failing_twins_pass_rate_CONTROL&gt; a tl:Relationship ;
+    rdfs:comment &quot;the exact 95% Clopper-Pearson CI [0, 0.3085] for the share = 0 (0 of 10 planted_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00195 against 0.5), 10 independent planted_id(s), nothing resampled lies within the claimed range [0, 0.31]&quot; ;
+    tl:ciHigh 3.08497e-01 ;
+    tl:ciLow 0e+00 ;
+    tl:claimId &quot;FT1_planted_failing_twins_pass_rate_CONTROL&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 3.1e-01 ;
+    tl:claimedLow 0e+00 ;
+    tl:estimate 0e+00 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_input_audit&gt; ;
+    tl:method &quot;binomial_count&quot; ;
+    tl:resamplingUnit &quot;planted_id&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/evidence/FT1_planted_failing_twins_pass_rate_CONTROL&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/planted_failing_twins.passed_audit&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/planted_failing_twins.passed_audit&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/relationship/KA1_sdf_atomblock_equals_rdkit_heavy_count_KNOWN_ANSWER&gt; a tl:Relationship ;
+    rdfs:comment &quot;claimed 1.0 lies within the 95% CI [1.000, 1.000] for r = 1.000, resampling 11 ligand(s)&quot; ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 1e+00 ;
+    tl:claimId &quot;KA1_sdf_atomblock_equals_rdkit_heavy_count_KNOWN_ANSWER&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimed 1e+00 ;
+    tl:estimate 1e+00 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_input_audit&gt; ;
+    tl:method &quot;spearman&quot; ;
+    tl:resamplingUnit &quot;ligand&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/evidence/KA1_sdf_atomblock_equals_rdkit_heavy_count_KNOWN_ANSWER&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/ligands_audit.n_atoms_sdf_block&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/ligands_audit.n_heavy_rdkit&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/relationship/KA2_known_displacement_recovered_KNOWN_ANSWER&gt; a tl:Relationship ;
+    rdfs:comment &quot;claimed 1.0 lies within the 95% CI [1.000, 1.000] for r = 1.000, resampling 11 ligand(s)&quot; ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 1e+00 ;
+    tl:claimId &quot;KA2_known_displacement_recovered_KNOWN_ANSWER&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimed 1e+00 ;
+    tl:estimate 1e+00 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_input_audit&gt; ;
+    tl:method &quot;spearman&quot; ;
+    tl:resamplingUnit &quot;ligand&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/evidence/KA2_known_displacement_recovered_KNOWN_ANSWER&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/ligands_audit.applied_shift_A&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/ligands_audit.recovered_shift_A&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/relationship/L1_all_ligands_valid_3d_and_no_protein_clash&gt; a tl:Relationship ;
+    rdfs:comment &quot;the exact 95% Clopper-Pearson CI [0.7151, 1] for the share = 1 (11 of 11 ligand(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.000977 against 0.5), 11 independent ligand(s), nothing resampled lies within the claimed range [0.7, 1]&quot; ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 7.15086e-01 ;
+    tl:claimId &quot;L1_all_ligands_valid_3d_and_no_protein_clash&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 7e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_input_audit&gt; ;
+    tl:method &quot;binomial_count&quot; ;
+    tl:resamplingUnit &quot;ligand&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/evidence/L1_all_ligands_valid_3d_and_no_protein_clash&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/ligands_audit.ligand_coords_valid&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/ligands_audit.ligand_coords_valid&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/relationship/L2_all_ligands_net_charge_zero&gt; a tl:Relationship ;
+    rdfs:comment &quot;the exact 95% Clopper-Pearson CI [0.7151, 1] for the share = 1 (11 of 11 ligand(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.000977 against 0.5), 11 independent ligand(s), nothing resampled lies within the claimed range [0.7, 1]&quot; ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 7.15086e-01 ;
+    tl:claimId &quot;L2_all_ligands_net_charge_zero&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 7e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_input_audit&gt; ;
+    tl:method &quot;binomial_count&quot; ;
+    tl:resamplingUnit &quot;ligand&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/evidence/L2_all_ligands_net_charge_zero&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/ligands_audit.charge_neutral&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/ligands_audit.charge_neutral&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/relationship/L3_mean_protein_clearance_above_1p5A&gt; a tl:Relationship ;
+    rdfs:comment &quot;the 95% CI [2.528, 2.663] for mean = 2.596, resampling 11 ligand(s) lies within the claimed range [1.5, 4]&quot; ;
+    tl:ciHigh 2.663258e+00 ;
+    tl:ciLow 2.528196e+00 ;
+    tl:claimId &quot;L3_mean_protein_clearance_above_1p5A&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 4e+00 ;
+    tl:claimedLow 1.5e+00 ;
+    tl:estimate 2.596206e+00 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_input_audit&gt; ;
+    tl:method &quot;mean&quot; ;
+    tl:resamplingUnit &quot;ligand&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/evidence/L3_mean_protein_clearance_above_1p5A&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/ligands_audit.min_dist_to_protein_heavy_A&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/ligands_audit.min_dist_to_protein_heavy_A&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/relationship/R1_all_195_rbfe_tasks_unique_seeds_and_protocol_valid&gt; a tl:Relationship ;
+    rdfs:comment &quot;the exact 95% Clopper-Pearson CI [0.9813, 1] for the share = 1 (195 of 195 rbfe_task(s) pass, 0 dropped as missing; exact two-sided binomial p = 3.98e-59 against 0.5), 195 independent rbfe_task(s), nothing resampled lies within the claimed range [0.95, 1]&quot; ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 9.8126e-01 ;
+    tl:claimId &quot;R1_all_195_rbfe_tasks_unique_seeds_and_protocol_valid&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 9.5e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_input_audit&gt; ;
+    tl:method &quot;binomial_count&quot; ;
+    tl:resamplingUnit &quot;rbfe_task&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/evidence/R1_all_195_rbfe_tasks_unique_seeds_and_protocol_valid&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/rbfe_tasks_audit.protocol_params_valid&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/rbfe_tasks_audit.protocol_params_valid&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/relationship/RC1_random_draw_vs_crystal_water_clearance_RANDOM_CONTROL&gt; a tl:Relationship ;
+    rdfs:comment &quot;claimed 0.0 lies within the 95% CI [-0.806, 0.557] for r = -0.178, resampling 11 ligand(s) — but that interval is 1.362 wide, over the 1.0 at which it stops discriminating. The data cannot tell, which is not the same as the claim holding&quot; ;
+    tl:ciHigh 5.56915e-01 ;
+    tl:ciLow -8.05556e-01 ;
+    tl:claimId &quot;RC1_random_draw_vs_crystal_water_clearance_RANDOM_CONTROL&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -1.78084e-01 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_input_audit&gt; ;
+    tl:method &quot;spearman&quot; ;
+    tl:resamplingUnit &quot;ligand&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/evidence/RC1_random_draw_vs_crystal_water_clearance_RANDOM_CONTROL&gt; ;
+    tl:status &quot;untested&quot; ;
+    tl:verdict &quot;unverifiable&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/ligands_audit.random_draw&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/ligands_audit.min_dist_to_crystal_water_A&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/relationship/RP1_receptor_and_protocol_checks_pass&gt; a tl:Relationship ;
+    rdfs:comment &quot;the exact 95% Clopper-Pearson CI [0.6152, 0.9979] for the share = 0.9167 (11 of 12 check_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00635 against 0.5), 12 independent check_id(s), nothing resampled straddles a bound of the claimed range [0.65, 1]; the data cannot tell which side the value is on&quot; ;
+    tl:ciHigh 9.97892e-01 ;
+    tl:ciLow 6.15204e-01 ;
+    tl:claimId &quot;RP1_receptor_and_protocol_checks_pass&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 6.5e-01 ;
+    tl:estimate 9.16667e-01 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_input_audit&gt; ;
+    tl:method &quot;binomial_count&quot; ;
+    tl:resamplingUnit &quot;check_id&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/evidence/RP1_receptor_and_protocol_checks_pass&gt; ;
+    tl:status &quot;untested&quot; ;
+    tl:verdict &quot;unverifiable&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/receptor_and_protocol_audit.passed&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/receptor_and_protocol_audit.passed&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/relationship/S0_all_55_s0_seeds_positive_and_unique&gt; a tl:Relationship ;
+    rdfs:comment &quot;the exact 95% Clopper-Pearson CI [0.9351, 1] for the share = 1 (55 of 55 s0_task(s) pass, 0 dropped as missing; exact two-sided binomial p = 5.55e-17 against 0.5), 55 independent s0_task(s), nothing resampled lies within the claimed range [0.9, 1]&quot; ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 9.35129e-01 ;
+    tl:claimId &quot;S0_all_55_s0_seeds_positive_and_unique&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 9e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_input_audit&gt; ;
+    tl:method &quot;binomial_count&quot; ;
+    tl:resamplingUnit &quot;s0_task&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/evidence/S0_all_55_s0_seeds_positive_and_unique&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/s0_seeds_audit.seeds_positive_and_unique&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/s0_seeds_audit.seeds_positive_and_unique&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/relationship/Z1_inspection_zip_all_11_groups_crc_and_sha256_verified&gt; a tl:Relationship ;
+    rdfs:comment &quot;the exact 95% Clopper-Pearson CI [0.7151, 1] for the share = 1 (11 of 11 bundle_group(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.000977 against 0.5), 11 independent bundle_group(s), nothing resampled lies within the claimed range [0.65, 1]&quot; ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 7.15086e-01 ;
+    tl:claimId &quot;Z1_inspection_zip_all_11_groups_crc_and_sha256_verified&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 6.5e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_input_audit&gt; ;
+    tl:method &quot;binomial_count&quot; ;
+    tl:resamplingUnit &quot;bundle_group&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/evidence/Z1_inspection_zip_all_11_groups_crc_and_sha256_verified&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/zip_bundle_audit.all_members_crc_and_sha256_ok&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/zip_bundle_audit.all_members_crc_and_sha256_ok&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/relationship/Z2_planted_corrupted_zips_refused_CONTROL&gt; a tl:Relationship ;
+    rdfs:comment &quot;the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 planted_zip_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent planted_zip_id(s), nothing resampled lies within the claimed range [0, 0.37]&quot; ;
+    tl:ciHigh 3.69417e-01 ;
+    tl:ciLow 0e+00 ;
+    tl:claimId &quot;Z2_planted_corrupted_zips_refused_CONTROL&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 3.7e-01 ;
+    tl:claimedLow 0e+00 ;
+    tl:estimate 0e+00 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_input_audit&gt; ;
+    tl:method &quot;binomial_count&quot; ;
+    tl:resamplingUnit &quot;planted_zip_id&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/evidence/Z2_planted_corrupted_zips_refused_CONTROL&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/zip_planted_corruptions.passed_zip_audit&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/zip_planted_corruptions.passed_zip_audit&gt; .
+
+&lt;https://w3id.org/claimcheck/node/distance_ruler_validated&gt; a tl:Node ;
+    rdfs:label &quot;KA2: minimum-distance geometry code recovers known rigid ligand displacements&quot; ;
+    evi:supports &lt;https://w3id.org/claimcheck/node/ligand_inputs_sound&gt; ;
+    tl:nodeKind &quot;condition&quot; .
+
+&lt;https://w3id.org/claimcheck/node/zip_corruptions_refused&gt; a tl:Node ;
+    rdfs:label &quot;Z2: 8/8 planted corrupted zip archives are refused by verify_zip_archive&quot; ;
+    evi:supports &lt;https://w3id.org/claimcheck/node/inspection_zip_verified&gt; ;
+    tl:nodeKind &quot;condition&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/edges_audit.edge_audit_ok&gt; a cr:Field ;
+    rdfs:comment &quot;1 when single-component connected, chg_diff == 0, n_heavy_unmapped &lt;= 10, and lambda-window count matches allow_ring_breaking.&quot; ;
+    sc:name &quot;edge_audit_ok&quot; ;
+    tl:inDataset &quot;edges_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_edges_audit_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/edges_audit.in_cycle&gt; a cr:Field ;
+    rdfs:comment &quot;1 if the edge belongs to at least one closed simple cycle in ligand_network.graphml, 0 if it is a bridge or leaf edge.&quot; ;
+    sc:name &quot;in_cycle&quot; ;
+    tl:inDataset &quot;edges_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_edges_audit_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/ligands_audit.charge_neutral&gt; a cr:Field ;
+    rdfs:comment &quot;1 when formal_charge == 0, 0 otherwise.&quot; ;
+    sc:name &quot;charge_neutral&quot; ;
+    tl:inDataset &quot;ligands_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_ligands_audit_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/ligands_audit.ligand_coords_valid&gt; a cr:Field ;
+    rdfs:comment &quot;1 when 3D z_span_A &gt; 0.5 A, all coordinates finite, RDKit valence/chirality valid, and min_dist_to_protein_heavy_A &gt;= 1.5 A.&quot; ;
+    sc:name &quot;ligand_coords_valid&quot; ;
+    tl:inDataset &quot;ligands_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_ligands_audit_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/ligands_audit.min_dist_to_protein_heavy_A&gt; a cr:Field ;
+    rdfs:comment &quot;Minimum Euclidean distance in A from ligand heavy atoms to receptor protein heavy atoms.&quot; ;
+    sc:name &quot;min_dist_to_protein_heavy_A&quot; ;
+    tl:inDataset &quot;ligands_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_ligands_audit_csv&gt; ;
+    tl:unit &quot;A&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/planted_failing_twins.passed_audit&gt; a cr:Field ;
+    rdfs:comment &quot;1 if the audit accepts the defective input (expected 0), 0 if refused.&quot; ;
+    sc:name &quot;passed_audit&quot; ;
+    tl:inDataset &quot;planted_failing_twins&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_planted_failing_twins_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/rbfe_tasks_audit.protocol_params_valid&gt; a cr:Field ;
+    rdfs:comment &quot;1 when RNG seeds are positive and unique, window count matches allow_ring_breaking (22 vs 11), HMR is 3.0 amu at 4.0 fs, and free-leg padding &gt;= 1.5 nm.&quot; ;
+    sc:name &quot;protocol_params_valid&quot; ;
+    tl:inDataset &quot;rbfe_tasks_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_rbfe_tasks_audit_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/receptor_and_protocol_audit.passed&gt; a cr:Field ;
+    rdfs:comment &quot;1 when the check passes its published criterion, 0 otherwise.&quot; ;
+    sc:name &quot;passed&quot; ;
+    tl:inDataset &quot;receptor_and_protocol_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_receptor_and_protocol_audit_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/s0_seeds_audit.seeds_positive_and_unique&gt; a cr:Field ;
+    rdfs:comment &quot;1 when eq_seed and prod_seed are positive, distinct from each other, unique across all 55 S0 runs, and disjoint from RBFE seeds.&quot; ;
+    sc:name &quot;seeds_positive_and_unique&quot; ;
+    tl:inDataset &quot;s0_seeds_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_s0_seeds_audit_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/zip_bundle_audit.all_members_crc_and_sha256_ok&gt; a cr:Field ;
+    rdfs:comment &quot;1 when ZipFile.testzip() succeeds, all expected members are present with zero unexpected members, and every member SHA-256 read back from the zip matches disk.&quot; ;
+    sc:name &quot;all_members_crc_and_sha256_ok&quot; ;
+    tl:inDataset &quot;zip_bundle_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_zip_bundle_audit_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/records/zip_planted_corruptions.passed_zip_audit&gt; a cr:Field ;
+    rdfs:comment &quot;1 if verify_zip_archive accepts the corrupted zip archive (expected 0), 0 if refused.&quot; ;
+    sc:name &quot;passed_zip_audit&quot; ;
+    tl:inDataset &quot;zip_planted_corruptions&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_zip_planted_corruptions_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_bestpractices_runner_csv&gt; a cr:FileObject ;
+    sc:name &quot;data_bestpractices_runner_csv&quot; ;
+    sc:sha256 &quot;74da72807548d56d47e2701fd1768fbfa5f00c59206b929212edba1f7f0d7b3b&quot; ;
+    tl:origin &quot;computed&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_planted_failing_twins_csv&gt; a cr:FileObject ;
+    sc:name &quot;data_planted_failing_twins_csv&quot; ;
+    sc:sha256 &quot;7bf0039a38c65b17e5a0456940546a743d01dcb314f160a2926ba2e716d2f601&quot; ;
+    tl:origin &quot;computed&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_receptor_and_protocol_audit_csv&gt; a cr:FileObject ;
+    sc:name &quot;data_receptor_and_protocol_audit_csv&quot; ;
+    sc:sha256 &quot;965be16f599062f1ce1f811909ca3f520c96d1b4c79a8bceedcc637a76fe5449&quot; ;
+    tl:origin &quot;computed&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_s0_seeds_audit_csv&gt; a cr:FileObject ;
+    sc:name &quot;data_s0_seeds_audit_csv&quot; ;
+    sc:sha256 &quot;6d7247e3046c24a5f372a66184d904d31d5f52d89c9c40c6b9d008bad5f2321b&quot; ;
+    tl:origin &quot;computed&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_zip_planted_corruptions_csv&gt; a cr:FileObject ;
+    sc:name &quot;data_zip_planted_corruptions_csv&quot; ;
+    sc:sha256 &quot;e046deb030da3ed6ef05374841365d648e3fd7c1f2fa018a25f9ac529e7ef81d&quot; ;
+    tl:origin &quot;computed&quot; .
+
+&lt;https://w3id.org/claimcheck/node/inspection_zip_verified&gt; a tl:Node ;
+    rdfs:label &quot;Z1: all 11 inspection bundle groups in gcmc_figures_and_3rlp_inputs_2026-12-06.zip pass CRC-32 and SHA-256 readback&quot; ;
+    tl:nodeKind &quot;quantity&quot; .
+
+&lt;https://w3id.org/claimcheck/node/network_edges_sound&gt; a tl:Node ;
+    rdfs:label &quot;E1 and E2: 13 OpenFE edges checked for connectivity, neutrality, perturbation size, window policy, and cycle coverage&quot; ;
+    tl:nodeKind &quot;quantity&quot; .
+
+&lt;https://w3id.org/claimcheck/node/planted_defects_refused&gt; a tl:Node ;
+    rdfs:label &quot;FT1: 10/10 planted defective inputs are refused by the audit checks&quot; ;
+    evi:supports &lt;https://w3id.org/claimcheck/node/ligand_inputs_sound&gt;,
+        &lt;https://w3id.org/claimcheck/node/network_edges_sound&gt;,
+        &lt;https://w3id.org/claimcheck/node/protocol_and_seeds_sound&gt; ;
+    tl:nodeKind &quot;condition&quot; .
+
+&lt;https://w3id.org/claimcheck/node/protocol_and_seeds_sound&gt; a tl:Node ;
+    rdfs:label &quot;S0, R1, RP1: 55 S0 seeds, 195 RBFE tasks, Amber prmtop charge/protonation readback, and LiveCoMS checklists&quot; ;
+    tl:nodeKind &quot;quantity&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_edges_audit_csv&gt; a cr:FileObject ;
+    sc:name &quot;data_edges_audit_csv&quot; ;
+    sc:sha256 &quot;5a2ea9448c45d96cf7d499a3c06874de6cb137afb64f0a3d6a4388b44c34eb63&quot; ;
+    tl:origin &quot;computed&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_rbfe_tasks_audit_csv&gt; a cr:FileObject ;
+    sc:name &quot;data_rbfe_tasks_audit_csv&quot; ;
+    sc:sha256 &quot;b4418cfae6c07b2ac96cd92bff6ad20c0d066391a77a1f2e88f0e7d3bea4a30a&quot; ;
+    tl:origin &quot;computed&quot; .
+
+&lt;https://w3id.org/claimcheck/node/ligand_inputs_sound&gt; a tl:Node ;
+    rdfs:label &quot;L1, L2, L3: all 11 hsp90_kung ligands have valid 3D coordinates, zero protein clash, and neutral formal charge&quot; ;
+    tl:nodeKind &quot;quantity&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_zip_bundle_audit_csv&gt; a cr:FileObject ;
+    sc:name &quot;data_zip_bundle_audit_csv&quot; ;
+    sc:sha256 &quot;d9e7e8865742606bfc5bc249b2e56a6655c1031bea312b3126a0fa215fdad7af&quot; ;
+    tl:origin &quot;computed&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_ligands_audit_csv&gt; a cr:FileObject ;
+    sc:name &quot;data_ligands_audit_csv&quot; ;
+    sc:sha256 &quot;32f5812362455de69c538a99c1c672adc2334db1da3d8defe80cef915b33c375&quot; ;
+    tl:origin &quot;computed&quot; .
+
+&lt;https://w3id.org/claimcheck/project/hsp90_3rlp_input_audit&gt; a sc:Dataset ;
+    sc:distribution &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_bestpractices_runner_csv&gt;,
+        &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_edges_audit_csv&gt;,
+        &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_ligands_audit_csv&gt;,
+        &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_planted_failing_twins_csv&gt;,
+        &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_rbfe_tasks_audit_csv&gt;,
+        &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_receptor_and_protocol_audit_csv&gt;,
+        &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_s0_seeds_audit_csv&gt;,
+        &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_zip_bundle_audit_csv&gt;,
+        &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_input_audit/file/data_zip_planted_corruptions_csv&gt; ;
+    sc:name &quot;hsp90_3rlp_input_audit&quot; .
+
+</pre></details></section><h2 id='sec-llm'>Connect Your LLM / Experiment Advisor</h2><section class='card'><div class='sub'>Requests from <code>[ASK LLM]</code> route through the local dashboard server (<code>POST /api/ask</code>, no browser CORS errors). Choose <strong>Claude Code CLI</strong> to use your local <code>claude</code> login with no API key, or pick Anthropic / OpenAI / Gemini / Ollama.</div><div class='llm-grid'><div><label for='cc-provider'>Provider</label><select id='cc-provider'><option value='claude-cli' selected>Claude Code CLI (no API key)</option><option value='anthropic'>Anthropic API (Claude)</option><option value='ollama'>Local Ollama (localhost:11434)</option><option value='openai'>OpenAI / Compatible API</option><option value='gemini'>Google Gemini API</option></select></div><div><label for='cc-model'>Model (optional for Claude CLI)</label><input id='cc-model' type='text' value='' placeholder='default'></div><div><label for='cc-url'>Endpoint URL (optional)</label><input id='cc-url' type='text' value='' placeholder='auto'></div><div><label for='cc-key'>API Key (blank for CLI / env var)</label><input id='cc-key' type='password' placeholder='optional (uses env var if blank)'></div></div><div style='margin:8px 0'><label for='cc-prompt'>Ask your LLM to design or explain the next experiment</label><textarea id='cc-prompt' rows='3'>Given the current claimcheck dashboard state, propose the next experiment and the [[relationships]] block to register in context.toml.</textarea></div><div style='display:flex;gap:10px;align-items:center;flex-wrap:wrap'><button id='cc-ask' type='button'>[ASK LLM]</button><span id='cc-status' class='sub'>Ready.</span></div><pre id='cc-reply' style='margin:10px 0 0;white-space:pre-wrap;font-size:12.5px;border-top:1px solid var(--line);padding-top:8px'></pre><details style='margin-top:10px'><summary style='cursor:pointer;color:var(--mut)'>How to connect MCP / Claude CLI / Ollama / Gemini / OpenAI / Anthropic</summary><pre style='margin:8px 0 0;white-space:pre-wrap;font-size:12px;color:var(--mut)'># 1. Live dashboard server (enables [ASK LLM] above without CORS):
+/home/ben/miniforge3/envs/al_mace/bin/python -m claimcheck.dashboard /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_input_audit --serve --open
+
+# 2. Gemini / OpenAI / Anthropic / Ollama via CLI:
+ANTHROPIC_API_KEY=... python -m claimcheck.propose . --llm
+GEMINI_API_KEY=... python -m claimcheck.propose . --llm
+OPENAI_API_KEY=... python -m claimcheck.propose . --llm
+CLAIMCHECK_LLM_URL=http://localhost:11434/v1 CLAIMCHECK_LLM_MODEL=llama3.2 python -m claimcheck.propose . --llm
+
+# 3. MCP server (Antigravity, Claude Desktop, Claude Code, Cursor):
+{"mcpServers":{"claimcheck":{"command":"/home/ben/miniforge3/envs/al_mace/bin/python","args":["-m","claimcheck.mcp_server","/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_input_audit"]}}}</pre></details></section><script>const CC_STATE={"project": "hsp90_3rlp_input_audit", "active_exp": "", "verdicts": {"agrees": 12, "unverifiable": 2}, "relationships": [{"id": "L1_all_ligands_valid_3d_and_no_protein_clash", "method": "binomial_count", "claimed": null, "claimed_range": [0.7, 1.0], "estimate": 1.0, "ci_lo": 0.715086, "ci_hi": 1.0, "verdict": "agrees", "why": "the exact 95% Clopper-Pearson CI [0.7151, 1] for the share = 1 (11 of 11 ligand(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.000977 against 0.5), 11 independent ligand(s), nothing resampled lies within the claimed range [0.7, 1]"}, {"id": "L2_all_ligands_net_charge_zero", "method": "binomial_count", "claimed": null, "claimed_range": [0.7, 1.0], "estimate": 1.0, "ci_lo": 0.715086, "ci_hi": 1.0, "verdict": "agrees", "why": "the exact 95% Clopper-Pearson CI [0.7151, 1] for the share = 1 (11 of 11 ligand(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.000977 against 0.5), 11 independent ligand(s), nothing resampled lies within the claimed range [0.7, 1]"}, {"id": "L3_mean_protein_clearance_above_1p5A", "method": "mean", "claimed": null, "claimed_range": [1.5, 4.0], "estimate": 2.596206, "ci_lo": 2.528196, "ci_hi": 2.663258, "verdict": "agrees", "why": "the 95% CI [2.528, 2.663] for mean = 2.596, resampling 11 ligand(s) lies within the claimed range [1.5, 4]"}, {"id": "E1_all_13_edges_connected_neutral_small_and_window_matched", "method": "binomial_count", "claimed": null, "claimed_range": [0.75, 1.0], "estimate": 1.0, "ci_lo": 0.752947, "ci_hi": 1.0, "verdict": "agrees", "why": "the exact 95% Clopper-Pearson CI [0.7529, 1] for the share = 1 (13 of 13 edge_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.000244 against 0.5), 13 independent edge_id(s), nothing resampled lies within the claimed range [0.75, 1]"}, {"id": "E2_all_13_edges_in_closed_thermodynamic_cycle", "method": "binomial_count", "claimed": null, "claimed_range": [0.75, 1.0], "estimate": 1.0, "ci_lo": 0.752947, "ci_hi": 1.0, "verdict": "agrees", "why": "the exact 95% Clopper-Pearson CI [0.7529, 1] for the share = 1 (13 of 13 edge_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.000244 against 0.5), 13 independent edge_id(s), nothing resampled lies within the claimed range [0.75, 1]"}, {"id": "S0_all_55_s0_seeds_positive_and_unique", "method": "binomial_count", "claimed": null, "claimed_range": [0.9, 1.0], "estimate": 1.0, "ci_lo": 0.935129, "ci_hi": 1.0, "verdict": "agrees", "why": "the exact 95% Clopper-Pearson CI [0.9351, 1] for the share = 1 (55 of 55 s0_task(s) pass, 0 dropped as missing; exact two-sided binomial p = 5.55e-17 against 0.5), 55 independent s0_task(s), nothing resampled lies within the claimed range [0.9, 1]"}, {"id": "R1_all_195_rbfe_tasks_unique_seeds_and_protocol_valid", "method": "binomial_count", "claimed": null, "claimed_range": [0.95, 1.0], "estimate": 1.0, "ci_lo": 0.98126, "ci_hi": 1.0, "verdict": "agrees", "why": "the exact 95% Clopper-Pearson CI [0.9813, 1] for the share = 1 (195 of 195 rbfe_task(s) pass, 0 dropped as missing; exact two-sided binomial p = 3.98e-59 against 0.5), 195 independent rbfe_task(s), nothing resampled lies within the claimed range [0.95, 1]"}, {"id": "RP1_receptor_and_protocol_checks_pass", "method": "binomial_count", "claimed": null, "claimed_range": [0.65, 1.0], "estimate": 0.916667, "ci_lo": 0.615204, "ci_hi": 0.997892, "verdict": "unverifiable", "why": "the exact 95% Clopper-Pearson CI [0.6152, 0.9979] for the share = 0.9167 (11 of 12 check_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00635 against 0.5), 12 independent check_id(s), nothing resampled straddles a bound of the claimed range [0.65, 1]; the data cannot tell which side the value is on"}, {"id": "KA1_sdf_atomblock_equals_rdkit_heavy_count_KNOWN_ANSWER", "method": "spearman", "claimed": 1.0, "claimed_range": null, "estimate": 1.0, "ci_lo": 1.0, "ci_hi": 1.0, "verdict": "agrees", "why": "claimed 1.0 lies within the 95% CI [1.000, 1.000] for r = 1.000, resampling 11 ligand(s)"}, {"id": "KA2_known_displacement_recovered_KNOWN_ANSWER", "method": "spearman", "claimed": 1.0, "claimed_range": null, "estimate": 1.0, "ci_lo": 1.0, "ci_hi": 1.0, "verdict": "agrees", "why": "claimed 1.0 lies within the 95% CI [1.000, 1.000] for r = 1.000, resampling 11 ligand(s)"}, {"id": "RC1_random_draw_vs_crystal_water_clearance_RANDOM_CONTROL", "method": "spearman", "claimed": 0.0, "claimed_range": null, "estimate": -0.178084, "ci_lo": -0.805556, "ci_hi": 0.556915, "verdict": "unverifiable", "why": "claimed 0.0 lies within the 95% CI [-0.806, 0.557] for r = -0.178, resampling 11 ligand(s) \u2014 but that interval is 1.362 wide, over the 1.0 at which it stops discriminating. The data cannot tell, which is not the same as the claim holding"}, {"id": "FT1_planted_failing_twins_pass_rate_CONTROL", "method": "binomial_count", "claimed": null, "claimed_range": [0.0, 0.31], "estimate": 0.0, "ci_lo": 0.0, "ci_hi": 0.308497, "verdict": "agrees", "why": "the exact 95% Clopper-Pearson CI [0, 0.3085] for the share = 0 (0 of 10 planted_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00195 against 0.5), 10 independent planted_id(s), nothing resampled lies within the claimed range [0, 0.31]"}, {"id": "Z1_inspection_zip_all_11_groups_crc_and_sha256_verified", "method": "binomial_count", "claimed": null, "claimed_range": [0.65, 1.0], "estimate": 1.0, "ci_lo": 0.715086, "ci_hi": 1.0, "verdict": "agrees", "why": "the exact 95% Clopper-Pearson CI [0.7151, 1] for the share = 1 (11 of 11 bundle_group(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.000977 against 0.5), 11 independent bundle_group(s), nothing resampled lies within the claimed range [0.65, 1]"}, {"id": "Z2_planted_corrupted_zips_refused_CONTROL", "method": "binomial_count", "claimed": null, "claimed_range": [0.0, 0.37], "estimate": 0.0, "ci_lo": 0.0, "ci_hi": 0.369417, "verdict": "agrees", "why": "the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 planted_zip_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent planted_zip_id(s), nothing resampled lies within the claimed range [0, 0.37]"}], "open_questions": [{"id": "Q_UNVERIFIABLE_RP1_receptor_and_protocol_checks_pass", "kind": "unverifiable", "question": "Claim `RP1_receptor_and_protocol_checks_pass` (binomial_count) returned unverifiable: the exact 95% Clopper-Pearson CI [0.6152, 0.9979] for the share = 0.9167 (11 of 12 check_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00635 against 0.5), 12 independent check_id(s), nothing resampled straddles a bound of the claimed range [0.65, 1]; the data cannot tell which side the value is on. What cohort size, resampling unit, or estimator change would resolve it?"}, {"id": "Q_UNVERIFIABLE_RC1_random_draw_vs_crystal_water_clearance_RANDOM_CONTROL", "kind": "unverifiable", "question": "Claim `RC1_random_draw_vs_crystal_water_clearance_RANDOM_CONTROL` (spearman) returned unverifiable: claimed 0.0 lies within the 95% CI [-0.806, 0.557] for r = -0.178, resampling 11 ligand(s) \u2014 but that interval is 1.362 wide, over the 1.0 at which it stops discriminating. The data cannot tell, which is not the same as the claim holding. What cohort size, resampling unit, or estimator change would resolve it?"}, {"id": "Q_BELIEF_1_distance_ruler_validated_is_precondition_of_ligand_inputs_sound", "kind": "open_assumption", "question": "Untested belief assumption `distance_ruler_validated --is_precondition_of--> ligand_inputs_sound` (status: untested). What experiment and registered claim would test it?"}, {"id": "Q_BELIEF_2_planted_defects_refused_is_precondition_of_ligand_inputs_sound", "kind": "open_assumption", "question": "Untested belief assumption `planted_defects_refused --is_precondition_of--> ligand_inputs_sound` (status: untested). What experiment and registered claim would test it?"}, {"id": "Q_BELIEF_3_planted_defects_refused_is_precondition_of_network_edges_sound", "kind": "open_assumption", "question": "Untested belief assumption `planted_defects_refused --is_precondition_of--> network_edges_sound` (status: untested). What experiment and registered claim would test it?"}, {"id": "Q_BELIEF_4_planted_defects_refused_is_precondition_of_protocol_and_seeds_so", "kind": "open_assumption", "question": "Untested belief assumption `planted_defects_refused --is_precondition_of--> protocol_and_seeds_sound` (status: untested). What experiment and registered claim would test it?"}, {"id": "Q_BELIEF_5_zip_corruptions_refused_is_precondition_of_inspection_zip_verifi", "kind": "open_assumption", "question": "Untested belief assumption `zip_corruptions_refused --is_precondition_of--> inspection_zip_verified` (status: untested). What experiment and registered claim would test it?"}]};function ccCopy(text,label){const fb=document.getElementById('step-feedback');if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>{fb.textContent='Copied '+label+' to clipboard.';}).catch(()=>{fb.textContent='Select and copy '+label+' below.';});}else{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');fb.textContent='Copied '+label+' to clipboard.';}catch(_){fb.textContent='Select and copy '+label+' below.';}document.body.removeChild(ta);}}document.getElementById('btn-step-1').addEventListener('click',()=>{ccCopy(document.getElementById('mcp-json-block').textContent,'MCP JSON config');document.getElementById('panel-step-1').scrollIntoView({behavior:'smooth'});});document.getElementById('btn-copy-claude').addEventListener('click',()=>{ccCopy(document.getElementById('claude-cmd-block').textContent,'Claude MCP command');});document.getElementById('btn-auto-mcp').addEventListener('click',async()=>{const fb=document.getElementById('step-feedback');if(!location.protocol.startsWith('http')){fb.textContent='Run `python start_tutorial.py` (or `--serve`) for one-click auto-connect.';return;}fb.textContent='Self-testing and registering claimcheck MCP server in Claude Code...';try{const res=await fetch('/api/connect-mcp',{method:'POST'});const d=await res.json();fb.textContent=d.ok?('CONNECTED: '+d.claude+' (restart or reconnect Claude).'):('MCP setup failed: '+(d.error||'unknown error'));}catch(e){fb.textContent='MCP setup failed: '+String(e);}});document.getElementById('btn-copy-mcp').addEventListener('click',()=>{ccCopy(document.getElementById('mcp-json-block').textContent,'MCP JSON config');});document.getElementById('btn-copy-agy').addEventListener('click',()=>{ccCopy(document.getElementById('agy-cmd-block').textContent,'agy mcp add command');});document.getElementById('btn-step-2').addEventListener('click',()=>{const el=document.getElementById('panel-step-2')||document.getElementById('sec-mcp');el.scrollIntoView({behavior:'smooth'});document.getElementById('step-feedback').textContent='Showing allowed experiment procedures.';});document.getElementById('btn-step-3').addEventListener('click',()=>{document.getElementById('sec-llm').scrollIntoView({behavior:'smooth'});const pr=document.getElementById('cc-prompt');pr.focus();document.getElementById('step-feedback').textContent='Jumped to LLM / Experiment Advisor.';});document.getElementById('btn-step-4').addEventListener('click',()=>{const el=document.getElementById('sec-claims')||document.getElementById('sec-empty')||document.getElementById('sec-mcp');el.scrollIntoView({behavior:'smooth'});document.getElementById('step-feedback').textContent='Showing adjudicated claims and figures.';});document.getElementById('btn-refresh').addEventListener('click',()=>{location.reload();});const CC_DEFAULTS={'claude-cli':{m:'',u:''},'anthropic':{m:'claude-sonnet-4-20250514',u:''},'ollama':{m:'llama3.2',u:'http://localhost:11434/v1/chat/completions'},'openai':{m:'gpt-4o-mini',u:'https://api.openai.com/v1/chat/completions'},'gemini':{m:'gemini-2.5-flash',u:''}};document.getElementById('cc-provider').addEventListener('change',(ev)=>{const d=CC_DEFAULTS[ev.target.value]||{m:'',u:''};document.getElementById('cc-model').value=d.m;document.getElementById('cc-url').value=d.u;});document.getElementById('cc-ask').addEventListener('click',async()=>{const st=document.getElementById('cc-status'),out=document.getElementById('cc-reply');const provider=document.getElementById('cc-provider').value;const url=document.getElementById('cc-url').value.trim();const model=document.getElementById('cc-model').value.trim();const key=document.getElementById('cc-key').value.trim();const q=document.getElementById('cc-prompt').value.trim();if(!location.protocol.startsWith('http')){st.textContent='Static file:// mode.';out.textContent='Start the local dashboard server so /api/ask can call your LLM without CORS errors:\n  python start_tutorial.py\nor:\n  python -m claimcheck.dashboard . --serve --open';return;}st.textContent='Sending request via local server ('+provider+')...';out.textContent='';try{const res=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider,model,url,api_key:key,prompt:q})});const data=await res.json();if(!res.ok||!data.ok){st.textContent='Error ('+provider+').';out.textContent=data.error||JSON.stringify(data,null,2);return;}st.textContent='Done ('+(data.by||provider)+').';out.textContent=data.reply||'';}catch(e){st.textContent='Request failed.';out.textContent=String(e);}});</script></div></body></html>

@@ -1,0 +1,20 @@
+# hsp90_3rlp_input_audit
+
+LiveCoMS and lab best-practice input audit on all Stage-2 `hsp90_kung` (`3RLP`) OpenFE and Loch GCMC inputs prior to launching the 195-task campaign.
+
+## Lab Book (written 2026-12-06 before registering `context.toml` or running any rule)
+
+- **question**: Do all Stage-2 `hsp90_kung` (`3RLP`) structures, ligand protonation states, 13-edge alchemical network topologies, Amber `.prmtop` protonation and charge readbacks, 55 S0 seeds, and 195 RBFE protocol tasks pass LiveCoMS and lab input criteria (`L1`, `L2`, `L3`, `E1`, `E2`, `S0`, `R1`, `RP1`), or do cycle-closure gaps, steric clashes against restored `3RLP` crystal waters, or `check_bestpractices.py` warnings require owner review before full execution?
+- **data**: Staged inputs pulled from `thira:/work/ben/hsp90_3rlp_openfe/` into `inputs/thira_staged/` (`inputs/`, `prep/`, `s0_slice/`), benchmark metadata under `/home/ben/code/shared/data/benchmarks/IndustryBenchmarks2024` and `/home/ben/code/shared/data/benchmarks/public_binding_free_energy_benchmark`, and `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_openfe/data/manifests/` producing `data/ligands_audit.csv` (`11` `ligand` units), `data/edges_audit.csv` (`13` `edge_id` units), `data/s0_seeds_audit.csv` (`55` `s0_task` units), `data/rbfe_tasks_audit.csv` (`195` `rbfe_task` units), `data/receptor_and_protocol_audit.csv` (`12` `check_id` units), `data/bestpractices_runner.csv`, and `data/planted_failing_twins.csv` (`10` `planted_id` units).
+- **method**: Deterministic structural and graph parsing with RDKit, NetworkX, Amber `.prmtop` section readback (`RESIDUE_LABEL`, `CHARGE`), PDB altloc and missing-atom inspection, exact Euclidean heavy-atom distance clearance, and `check_bestpractices.py` execution; alternative not taken: running OpenMM simulation dynamics to test input geometry.
+- **controls**: Known answers `KA1` (SDF AtomBlock heavy-atom count vs RDKit heavy-atom count across `11` ligands, claimed Spearman `1.0`) and `KA2` (known rigid ligand displacements `2.0` to `7.0` A recovered by the distance function, claimed Spearman `1.0`), random control `RC1` (seeded Gaussian draw `default_rng(20261206)` vs crystal-water clearance across `11` ligands, claimed Spearman `0.0`), and planted failing-twin control `FT1` (`10` synthetic defective inputs, claimed pass fraction `[0.0, 0.31]`).
+- **units**: Distances and z-spans in Angstrom (`A`), net and formal charges in elementary charge (`e`), heavy-atom counts in `atoms`, water counts in `molecules`, timesteps in `fs`, masses in `amu`, box paddings in `nm`, affinities in `kcal/mol`, and binary audit indicators dimensionless (`1`); scored strictly within the single target `hsp90_kung` (`3RLP`).
+- **cost**: Local SSH `rsync` of staged structures/topologies plus CPU-only Python parsing, `check_bestpractices.py`, and Matplotlib figure rendering (< 2 minutes wall clock, 0 GPU-h).
+
+## Term Definitions
+
+- **Minimum protein clearance (`min_dist_to_protein_heavy_A`)**: Minimum Euclidean distance in `A` between any ligand heavy atom in `ligands.sdf` and any protein heavy atom in `hsp90_kung_3rlp_crystal.pdb`; values `< 1.5` A indicate a steric clash.
+- **Minimum crystal-water clearance (`min_dist_to_crystal_water_A`)**: Minimum Euclidean distance in `A` between any ligand heavy atom in `ligands.sdf` and the 3 restored buried `3RLP` crystal water oxygens (`W901`, `W902`, `W903`).
+- **Cycle membership (`in_cycle`)**: Indicator (`1` or `0`) equal to `1` when an edge in `ligand_network.graphml` lies on at least one closed simple cycle in the undirected ligand graph.
+- **Unmapped heavy-atom count (`n_heavy_unmapped`)**: Sum of heavy atoms in ligand A not mapped to ligand B plus heavy atoms in ligand B not mapped to ligand A for an edge in `ligand_network.graphml`.
+- **Planted failing twin (`FT1`)**: A synthetic defective copy of a ligand, receptor, network, manifest, or settings file engineered to violate one specific audit rule so the checker's ability to fail closed is verified.

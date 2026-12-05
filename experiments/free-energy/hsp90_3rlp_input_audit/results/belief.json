@@ -1,0 +1,187 @@
+{
+  "summary": {
+    "nodes": 7,
+    "claims": 5,
+    "artefacts": 0,
+    "recomputed": 0,
+    "by_status": {
+      "untested": 5
+    },
+    "stale_pairs": 5,
+    "open_questions": 5,
+    "caveats": 0,
+    "caveat_deliveries": 0,
+    "caveats_undeliverable": 5,
+    "contradictory_triples": 0,
+    "vocabulary": {
+      "predicates": 13,
+      "statuses": 7,
+      "node_kinds": 7,
+      "open_question_statuses": [
+        "assumed",
+        "contested",
+        "untested"
+      ],
+      "caveat_statuses": [
+        "assumed",
+        "contested",
+        "falsified",
+        "untested"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "distance_ruler_validated",
+      "kind": "condition",
+      "label": "KA2: minimum-distance geometry code recovers known rigid ligand displacements"
+    },
+    {
+      "id": "planted_defects_refused",
+      "kind": "condition",
+      "label": "FT1: 10/10 planted defective inputs are refused by the audit checks"
+    },
+    {
+      "id": "zip_corruptions_refused",
+      "kind": "condition",
+      "label": "Z2: 8/8 planted corrupted zip archives are refused by verify_zip_archive"
+    },
+    {
+      "id": "ligand_inputs_sound",
+      "kind": "quantity",
+      "label": "L1, L2, L3: all 11 hsp90_kung ligands have valid 3D coordinates, zero protein clash, and neutral formal charge"
+    },
+    {
+      "id": "network_edges_sound",
+      "kind": "quantity",
+      "label": "E1 and E2: 13 OpenFE edges checked for connectivity, neutrality, perturbation size, window policy, and cycle coverage"
+    },
+    {
+      "id": "protocol_and_seeds_sound",
+      "kind": "quantity",
+      "label": "S0, R1, RP1: 55 S0 seeds, 195 RBFE tasks, Amber prmtop charge/protonation readback, and LiveCoMS checklists"
+    },
+    {
+      "id": "inspection_zip_verified",
+      "kind": "quantity",
+      "label": "Z1: all 11 inspection bundle groups in gcmc_figures_and_3rlp_inputs_2026-12-06.zip pass CRC-32 and SHA-256 readback"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "distance_ruler_validated --is_precondition_of--> ligand_inputs_sound",
+      "subject": "distance_ruler_validated",
+      "predicate": "is_precondition_of",
+      "object": "ligand_inputs_sound",
+      "status": "untested",
+      "evidence": "",
+      "note": "Geometric distance checks require verified displacement recovery",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "planted_defects_refused --is_precondition_of--> ligand_inputs_sound",
+      "subject": "planted_defects_refused",
+      "predicate": "is_precondition_of",
+      "object": "ligand_inputs_sound",
+      "status": "untested",
+      "evidence": "",
+      "note": "Audit checks must refuse planted ligand and receptor defects",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "planted_defects_refused --is_precondition_of--> network_edges_sound",
+      "subject": "planted_defects_refused",
+      "predicate": "is_precondition_of",
+      "object": "network_edges_sound",
+      "status": "untested",
+      "evidence": "",
+      "note": "Audit checks must refuse planted network and window defects",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "planted_defects_refused --is_precondition_of--> protocol_and_seeds_sound",
+      "subject": "planted_defects_refused",
+      "predicate": "is_precondition_of",
+      "object": "protocol_and_seeds_sound",
+      "status": "untested",
+      "evidence": "",
+      "note": "Audit checks must refuse planted protocol and seed defects",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "zip_corruptions_refused --is_precondition_of--> inspection_zip_verified",
+      "subject": "zip_corruptions_refused",
+      "predicate": "is_precondition_of",
+      "object": "inspection_zip_verified",
+      "status": "untested",
+      "evidence": "",
+      "note": "Zip archive verification requires verified refusal of corrupted and mismatched archives",
+      "recomputed_from": ""
+    }
+  ],
+  "rests_on": {},
+  "open_questions": [
+    {
+      "claim": "distance_ruler_validated --is_precondition_of--> ligand_inputs_sound",
+      "status": "untested",
+      "subject": "distance_ruler_validated",
+      "predicate": "is_precondition_of",
+      "object": "ligand_inputs_sound",
+      "predicate_means": "object is meaningless unless subject holds first",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "Geometric distance checks require verified displacement recovery",
+      "recomputed_from": "",
+      "defined_in": ""
+    },
+    {
+      "claim": "planted_defects_refused --is_precondition_of--> ligand_inputs_sound",
+      "status": "untested",
+      "subject": "planted_defects_refused",
+      "predicate": "is_precondition_of",
+      "object": "ligand_inputs_sound",
+      "predicate_means": "object is meaningless unless subject holds first",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "Audit checks must refuse planted ligand and receptor defects",
+      "recomputed_from": "",
+      "defined_in": ""
+    },
+    {
+      "claim": "planted_defects_refused --is_precondition_of--> network_edges_sound",
+      "status": "untested",
+      "subject": "planted_defects_refused",
+      "predicate": "is_precondition_of",
+      "object": "network_edges_sound",
+      "predicate_means": "object is meaningless unless subject holds first",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "Audit checks must refuse planted network and window defects",
+      "recomputed_from": "",
+      "defined_in": ""
+    },
+    {
+      "claim": "planted_defects_refused --is_precondition_of--> protocol_and_seeds_sound",
+      "status": "untested",
+      "subject": "planted_defects_refused",
+      "predicate": "is_precondition_of",
+      "object": "protocol_and_seeds_sound",
+      "predicate_means": "object is meaningless unless subject holds first",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "Audit checks must refuse planted protocol and seed defects",
+      "recomputed_from": "",
+      "defined_in": ""
+    },
+    {
+      "claim": "zip_corruptions_refused --is_precondition_of--> inspection_zip_verified",
+      "status": "untested",
+      "subject": "zip_corruptions_refused",
+      "predicate": "is_precondition_of",
+      "object": "inspection_zip_verified",
+      "predicate_means": "object is meaningless unless subject holds first",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "Zip archive verification requires verified refusal of corrupted and mismatched archives",
+      "recomputed_from": "",
+      "defined_in": ""
+    }
+  ],
+  "caveats": [],
+  "contradictions": []
+}
