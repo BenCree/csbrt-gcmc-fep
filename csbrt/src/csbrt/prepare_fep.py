@@ -1012,7 +1012,16 @@ def main(argv: list[str] | None = None) -> None:
 
     protocol = RelativeHybridTopologyProtocol(settings=protocol_settings)
     protocol.validate(stateA=complex_state_a, stateB=complex_state_b, mapping=mapping)
-    protocol.validate(stateA=solvent_state_a, stateB=solvent_state_b, mapping=mapping)
+
+    # Match OpenFE's own hybridtop_protocols behavior: small-molecule solvent boxes
+    # need at least 1.5 nm dodecahedral padding so box half-height exceeds 1.1 nm cutoff.
+    solvent_settings = protocol_settings.unfrozen_copy()
+    cur_pad = solvent_settings.solvation_settings.solvent_padding
+    if cur_pad is not None:
+        pad_nm = max(float(cur_pad.to(offunit.nanometer).m), float(cfg.get("solvent_solvent_padding_nm", 1.5)), 1.5)
+        solvent_settings.solvation_settings.solvent_padding = pad_nm * offunit.nanometer
+    solvent_protocol = RelativeHybridTopologyProtocol(settings=solvent_settings)
+    solvent_protocol.validate(stateA=solvent_state_a, stateB=solvent_state_b, mapping=mapping)
 
     complex_tx = openfe.Transformation(
         stateA=complex_state_a,
@@ -1025,7 +1034,7 @@ def main(argv: list[str] | None = None) -> None:
         stateA=solvent_state_a,
         stateB=solvent_state_b,
         mapping=mapping,
-        protocol=protocol,
+        protocol=solvent_protocol,
         name=f"{edge_id}_solvent",
     )
     complex_tx.to_json(complex_tx_path)
