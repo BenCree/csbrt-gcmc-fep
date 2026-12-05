@@ -1,0 +1,814 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>claimcheck :: hsp90_3rlp_pymol_visuals</title><style>:root{
+--bg:#050a06;--fg:#d8ffe4;--mut:#84b895;--line:#144926;--card:#07140b;--panel:#040c06;
+--ok:#2be86b;--bad:#ff4d4d;--unv:#fab219;--unv-mut:#8aa894;--accent:#3bff6e;--warn:#fab219;
+--ctl:#7b9387;--glow:0 0 8px rgba(59,255,110,.28);color-scheme:dark;}
+*{box-sizing:border-box;border-radius:0}
+body{margin:0;background:var(--bg);color:var(--fg);
+font:14px/1.58 "JetBrains Mono","Share Tech Mono","Liberation Mono","Courier New",ui-monospace,monospace;
+font-variant-numeric:tabular-nums}
+.wrap{max-width:1520px;margin:0 auto;padding:22px 18px 80px}
+h1{font-family:"VT323","Share Tech Mono",ui-monospace,monospace;
+font-size:32px;margin:0 0 4px;font-weight:400;letter-spacing:.06em;
+text-transform:uppercase;color:var(--accent);text-shadow:var(--glow);line-height:1.1}
+h1::before{content:"> "}
+h2{font-family:"VT323","Share Tech Mono",ui-monospace,monospace;
+font-size:22px;margin:28px 0 10px;font-weight:400;letter-spacing:.09em;
+text-transform:uppercase;color:var(--accent);
+border-bottom:1px solid var(--line);padding-bottom:4px}
+h2::before{content:"// "}
+.sub{color:var(--mut);font-size:13px;margin:2px 0 10px}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 18px;font-size:12.5px;color:var(--mut)}
+.meta span{border:1px solid var(--line);padding:4px 10px;background:var(--card);font-weight:600}
+.banner-live{border:1px solid var(--warn);background:#1b1404;color:#ffe29a;padding:10px 14px;
+margin:0 0 16px;font-weight:700;letter-spacing:.04em}
+.card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin-bottom:16px}
+.card-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;
+border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.card-title-wrap{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;min-width:0;flex:1}
+.status-dot{display:inline-block;font-size:15px;line-height:1;flex-shrink:0}
+.dot-agrees{color:var(--ok);text-shadow:0 0 8px rgba(43,232,107,.6)}
+.dot-refuted{color:var(--bad);text-shadow:0 0 8px rgba(255,77,77,.6)}
+.dot-unverifiable{color:var(--unv);text-shadow:0 0 6px rgba(250,178,25,.45)}
+.dot-ctl{color:var(--ctl)}
+.cid{font-size:15px;font-weight:700;color:var(--accent);letter-spacing:.02em}
+.claim-stmt{color:var(--fg);font-size:13.5px}
+.badge{display:inline-block;padding:3px 9px;font-size:12px;font-weight:700;letter-spacing:.08em;
+text-transform:uppercase;border:1px solid currentColor;background:var(--panel);white-space:nowrap}
+.v-agrees{color:var(--ok)}
+.v-refuted{color:var(--bad)}
+.v-unverifiable{color:var(--unv)}
+.v-ctl{color:var(--ctl)}
+.card-grid{display:grid;grid-template-columns:minmax(340px,1fr) minmax(360px,1.08fr);gap:16px;align-items:stretch}
+@media(max-width:960px){.card-grid{grid-template-columns:1fr}}
+.fig-panel,.ci-panel{background:var(--panel);border:1px solid var(--line);padding:10px 12px;
+display:flex;flex-direction:column;gap:8px}
+.panel-kicker{display:flex;justify-content:space-between;align-items:center;gap:8px;
+font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);
+border-bottom:1px solid var(--line);padding-bottom:5px}
+.figbox{background:#ffffff;border:1px solid var(--line);padding:6px}
+.figbox img{display:block;width:100%;height:auto}
+.nofig{border:1px dashed var(--line);padding:18px;color:var(--mut);font-size:13px;background:#030804}
+.ci-svg-wrap{background:#030804;border:1px solid var(--line);padding:6px 8px}
+.ci-svg{display:block;width:100%;height:auto}
+.ci-ruling{border-left:3px solid var(--accent);background:#061209;padding:6px 10px;
+font-size:12.5px;color:var(--fg)}
+.ci-ruling-agrees{border-left-color:var(--ok)}
+.ci-ruling-refuted{border-left-color:var(--bad)}
+.ci-ruling-unverifiable{border-left-color:var(--unv)}
+.ci-ruling-ctl{border-left-color:var(--ctl)}
+.ci-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:640px){.ci-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ci-metric{border:1px solid var(--line);background:#050e08;padding:6px 8px}
+.ci-metric-k{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin-bottom:2px}
+.ci-metric-v{font-size:12.5px;font-weight:700;color:var(--fg);word-break:break-word}
+.ci-details{border-top:1px solid var(--line);padding-top:6px;margin-top:auto;font-size:12.5px}
+.ci-details summary{cursor:pointer;color:var(--mut);font-size:12px;user-select:none}
+.ci-details summary:hover{color:var(--accent)}
+.commentary{margin-top:4px;padding-top:6px;border-top:1px solid var(--line);color:var(--mut);
+font-size:12px;line-height:1.5;white-space:pre-wrap}
+.commentary-prov{margin-top:4px;font-size:11.5px;color:#6ca07d}
+.how-grid{display:grid;grid-template-columns:repeat(3,minmax(220px,1fr));gap:12px;margin:8px 0 10px}
+@media(max-width:900px){.how-grid{grid-template-columns:1fr}}
+.how-box{background:var(--panel);border:1px solid var(--line);padding:10px 12px}
+.how-box-title{font-size:12.5px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:7px}
+.table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0 18px}
+.table-wrap table{margin:0}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0 18px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:middle}
+th{color:var(--mut);text-transform:uppercase;font-size:11px;letter-spacing:.08em;background:var(--panel)}
+.mini-ci-svg{display:block;width:180px;height:28px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.tut-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;margin:0 0 14px;
+background:var(--card);border:1px solid var(--line);font-size:12.5px}
+.tut-link{padding:3px 9px;border:1px solid var(--line);background:var(--panel);color:var(--fg);white-space:nowrap}
+.tut-link:hover{border-color:var(--accent);text-decoration:none}
+.tut-active{border-color:var(--accent);color:var(--accent);font-weight:700;box-shadow:var(--glow)}
+.kv{display:grid;grid-template-columns:135px 1fr;gap:4px 10px;font-size:12.5px;margin:6px 0 4px}
+@media(max-width:640px){.kv{grid-template-columns:1fr}}
+.kv dt{color:var(--mut)}
+.kv dd{margin:0;word-break:break-word;color:var(--fg)}
+.llm-grid{display:grid;grid-template-columns:repeat(4,minmax(160px,1fr));gap:10px;margin:8px 0}
+@media(max-width:900px){.llm-grid{grid-template-columns:1fr}}
+input,select,textarea,button{font:inherit;background:#030704;color:var(--fg);border:1px solid var(--line);padding:6px 8px;width:100%}
+button{cursor:pointer;width:auto;padding:6px 14px;border-color:var(--accent);color:var(--accent);
+font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+button:hover{background:#0b2413}
+label{display:block;font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}</style></head><body><div class='wrap'><h1>claimcheck :: hsp90_3rlp_pymol_visuals</h1><div class='sub'>Directory: /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_pymol_visuals</div><div class='sub'>HOST: paros.r-ccs27.riken.jp | GPU (1): NVIDIA RTX 4000 Ada Generation, 591 MiB, 19195 MiB, 0 %</div><div class='meta'><span>CLAIMS: 7</span><span class='v-agrees'>AGREES: 7</span><span class='v-refuted'>REFUTED: 0</span><span class='v-unverifiable'>UNVERIFIABLE: 0</span><span>SPEC ERRORS: 0</span><span>OPEN QUESTIONS: 4</span><span>RELATE: 34b19117227b60b0</span><span>CONTEXT: b9e281710e302132</span></div><h2 id='sec-mcp'>MCP Operator Loop (Click Any Step)</h2><section class='card'><div style='display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px'><button type='button' id='btn-step-1'>1. CONNECT YOUR LLM VIA MCP</button><span>-&gt;</span><button type='button' id='btn-step-2'>2. ALLOWED PROCEDURES</button><span>-&gt;</span><button type='button' id='btn-step-3'>3. REGISTER CLAIMS &amp; RUN SNAKEMAKE</button><span>-&gt;</span><button type='button' id='btn-step-4'>4. VIEW CLAIMS, FIGURES &amp; GRAPH</button><button type='button' id='btn-refresh' style='margin-left:auto'>[REFRESH DASHBOARD]</button></div><div id='step-feedback' class='sub' style='margin-bottom:8px'>Click a step above to copy the MCP config, inspect allowed procedures, or jump to the LLM advisor.</div><div id='panel-step-1'><div class='sub'><strong>Claude Code (project-local MCP registration — run in your terminal):</strong></div><pre id='claude-cmd-block' style='margin:4px 0 8px;white-space:pre-wrap;font-size:12px;background:#030704;border:1px solid var(--line);padding:6px 8px'>claude mcp add -s local claimcheck --env PYTHONPATH=/home/ben/code/claimcheck -- /home/ben/miniforge3/envs/croissant/bin/python -m claimcheck.mcp_server /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_pymol_visuals</pre><div class='sub'><strong>Antigravity CLI (or paste JSON below into Claude Desktop / Cursor):</strong></div><pre id='agy-cmd-block' style='margin:4px 0 8px;white-space:pre-wrap;font-size:12px;background:#030704;border:1px solid var(--line);padding:6px 8px'>agy mcp add claimcheck -- env PYTHONPATH=/home/ben/code/claimcheck /home/ben/miniforge3/envs/croissant/bin/python -m claimcheck.mcp_server /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_pymol_visuals</pre><pre id='mcp-json-block' style='margin:6px 0;white-space:pre-wrap;font-size:12px;background:#030704;border:1px solid var(--line);padding:8px'>{
+  &quot;mcpServers&quot;: {
+    &quot;claimcheck&quot;: {
+      &quot;command&quot;: &quot;/home/ben/miniforge3/envs/croissant/bin/python&quot;,
+      &quot;args&quot;: [
+        &quot;-m&quot;,
+        &quot;claimcheck.mcp_server&quot;,
+        &quot;/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_pymol_visuals&quot;
+      ],
+      &quot;env&quot;: {
+        &quot;PYTHONPATH&quot;: &quot;/home/ben/code/claimcheck&quot;
+      }
+    }
+  }
+}</pre><div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px'><button type='button' id='btn-auto-mcp'>[AUTO-CONNECT CLAUDE MCP]</button><button type='button' id='btn-copy-claude'>[COPY CLAUDE MCP CMD]</button><button type='button' id='btn-copy-agy'>[COPY AGY MCP CMD]</button><button type='button' id='btn-copy-mcp'>[COPY MCP JSON]</button></div></div></section><h2 id='sec-claims'>All Claims Overview (Confidence Intervals at a Glance)</h2><div class='table-wrap'><table><thead><tr><th>Claim</th><th>Method</th><th>95% CI vs Prediction</th><th>Predicted</th><th>Measured &amp; 95% CI</th><th>Unit (N)</th><th>p</th><th>R2</th><th>Verdict</th></tr></thead><tbody><tr><td><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span> <a href='#claim-V1_all_8_pymol_views_valid_and_nonblank'>V1_all_8_pymol_views_valid_and_nonblank</a></td><td>binomial_count</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><rect x='31.2' y='4' width='117.6' height='20' fill='rgba(59,255,110,0.10)'/><line x1='31.2' y1='3' x2='31.2' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><line x1='148.8' y1='3' x2='148.8' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><rect x='40.2' y='8' width='108.7' height='12' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1'/><line x1='40.2' y1='14' x2='148.8' y2='14' stroke='#2be86b' stroke-width='2'/><circle class='mini-dot ci-dot-agrees' cx='148.8' cy='14' r='4' fill='#2be86b'/></svg></td><td>[0.6, 1]</td><td>1.000 [0.631, 1.000]</td><td>view_id (8)</td><td>0.008 (vs 0.500)</td><td>-</td><td><span class='badge v-agrees'>AGREES</span></td></tr><tr><td><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span> <a href='#claim-S1_all_17_exported_structures_load_cleanly'>S1_all_17_exported_structures_load_cleanly</a></td><td>binomial_count</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><rect x='31.2' y='4' width='117.6' height='20' fill='rgba(59,255,110,0.10)'/><line x1='31.2' y1='3' x2='31.2' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><line x1='148.8' y1='3' x2='148.8' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><rect x='57.0' y='8' width='91.8' height='12' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1'/><line x1='57.0' y1='14' x2='148.8' y2='14' stroke='#2be86b' stroke-width='2'/><circle class='mini-dot ci-dot-agrees' cx='148.8' cy='14' r='4' fill='#2be86b'/></svg></td><td>[0.75, 1]</td><td>1.000 [0.805, 1.000]</td><td>artifact_id (17)</td><td>1.526e-05 (vs 0.500)</td><td>-</td><td><span class='badge v-agrees'>AGREES</span></td></tr><tr><td><span class='status-dot dot-ctl' title='Control / known-answer claim'>&#9670;</span> <a href='#claim-KA1_exported_ligand_sdf_atom_counts_match_source_KNOWN_ANSWER'>KA1_exported_ligand_sdf_atom_counts_match_source_KNOWN_ANSWER</a></td><td>spearman</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><line x1='90.0' y1='3' x2='90.0' y2='25' stroke='#9ef5b5' stroke-width='1.3' stroke-dasharray='2,2'/><rect x='88.8' y='8' width='2.5' height='12' fill='rgba(123,147,135,0.22)' stroke='#9ad0b2' stroke-width='1'/><line x1='90.0' y1='14' x2='90.0' y2='14' stroke='#9ad0b2' stroke-width='2'/><circle class='mini-dot ci-dot-ctl' cx='90.0' cy='14' r='4' fill='#9ad0b2'/></svg></td><td>1.000</td><td>1.000 [1.000, 1.000]</td><td>ligand (11)</td><td>0.0005</td><td>1.000</td><td><span class='badge v-ctl'>CONTROL · AGREES</span></td></tr><tr><td><span class='status-dot dot-ctl' title='Control / known-answer claim'>&#9670;</span> <a href='#claim-RC1_random_draw_vs_non_bg_fraction_RANDOM_CONTROL'>RC1_random_draw_vs_non_bg_fraction_RANDOM_CONTROL</a></td><td>spearman</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><rect x='31.2' y='4' width='117.6' height='20' fill='rgba(59,255,110,0.10)'/><line x1='31.2' y1='3' x2='31.2' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><line x1='148.8' y1='3' x2='148.8' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><rect x='38.3' y='8' width='104.3' height='12' fill='rgba(123,147,135,0.22)' stroke='#9ad0b2' stroke-width='1'/><line x1='38.3' y1='14' x2='142.5' y2='14' stroke='#9ad0b2' stroke-width='2'/><circle class='mini-dot ci-dot-ctl' cx='88.5' cy='14' r='4' fill='#9ad0b2'/></svg></td><td>[-0.95, 0.95]</td><td>-0.024 [-0.836, 0.848]</td><td>view_id (8)</td><td>0.974</td><td>0.000567</td><td><span class='badge v-ctl'>CONTROL · AGREES</span></td></tr><tr><td><span class='status-dot dot-ctl' title='Control / known-answer claim'>&#9670;</span> <a href='#claim-FT1_planted_defective_artifacts_refused_CONTROL'>FT1_planted_defective_artifacts_refused_CONTROL</a></td><td>binomial_count</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><rect x='31.2' y='4' width='117.6' height='20' fill='rgba(59,255,110,0.10)'/><line x1='31.2' y1='3' x2='31.2' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><line x1='148.8' y1='3' x2='148.8' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><rect x='31.2' y='8' width='117.5' height='12' fill='rgba(123,147,135,0.22)' stroke='#9ad0b2' stroke-width='1'/><line x1='31.2' y1='14' x2='148.6' y2='14' stroke='#9ad0b2' stroke-width='2'/><circle class='mini-dot ci-dot-ctl' cx='31.2' cy='14' r='4' fill='#9ad0b2'/></svg></td><td>[0, 0.37]</td><td>0.000 [0.000, 0.369]</td><td>planted_id (8)</td><td>0.008 (vs 0.500)</td><td>-</td><td><span class='badge v-ctl'>CONTROL · AGREES</span></td></tr><tr><td><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span> <a href='#claim-Z1_pymol_zip_verifies_every_group'>Z1_pymol_zip_verifies_every_group</a></td><td>binomial_count</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><rect x='31.2' y='4' width='117.6' height='20' fill='rgba(59,255,110,0.10)'/><line x1='31.2' y1='3' x2='31.2' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><line x1='148.8' y1='3' x2='148.8' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><rect x='53.1' y='8' width='95.8' height='12' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1'/><line x1='53.1' y1='14' x2='148.8' y2='14' stroke='#2be86b' stroke-width='2'/><circle class='mini-dot ci-dot-agrees' cx='148.8' cy='14' r='4' fill='#2be86b'/></svg></td><td>[0.65, 1]</td><td>1.000 [0.715, 1.000]</td><td>bundle_group (11)</td><td>0.0009766 (vs 0.500)</td><td>-</td><td><span class='badge v-agrees'>AGREES</span></td></tr><tr><td><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span> <a href='#claim-Z2_planted_corrupt_zip_refused'>Z2_planted_corrupt_zip_refused</a></td><td>binomial_count</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><rect x='31.2' y='4' width='117.6' height='20' fill='rgba(59,255,110,0.10)'/><line x1='31.2' y1='3' x2='31.2' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><line x1='148.8' y1='3' x2='148.8' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><rect x='31.2' y='8' width='117.5' height='12' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1'/><line x1='31.2' y1='14' x2='148.6' y2='14' stroke='#2be86b' stroke-width='2'/><circle class='mini-dot ci-dot-agrees' cx='31.2' cy='14' r='4' fill='#2be86b'/></svg></td><td>[0, 0.37]</td><td>0.000 [0.000, 0.369]</td><td>planted_zip_id (8)</td><td>0.008 (vs 0.500)</td><td>-</td><td><span class='badge v-agrees'>AGREES</span></td></tr></tbody></table></div><h2>Claims: Data Figure &amp; Confidence Interval Verdict</h2><section class='card' id='claim-V1_all_8_pymol_views_valid_and_nonblank'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span><span class='cid'>V1_all_8_pymol_views_valid_and_nonblank</span><span class='claim-stmt'>PREDICTION V1. All 8 ray-traced 2400 x 1800 px PyMOL 3D PNG views load as valid PNGs with non-background pixel fraction in [0.03, 0.90] and companion .commentary.md files.</span></div><span class='badge v-agrees'>AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/V1_all_8_pymol_views_valid_and_nonblank.png</span></div><div class='nofig'>[no figure rendered at figures/claims/V1_all_8_pymol_views_valid_and_nonblank.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI (clopper-pearson)</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><rect class='ci-target-zone' x='92.4' y='30' width='335.3' height='66' fill='rgba(59,255,110,0.08)' stroke='none'/><line class='ci-target-line' x1='92.4' y1='26' x2='92.4' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><line class='ci-target-line' x1='427.6' y1='26' x2='427.6' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><rect x='176.4' y='5.0' width='167.2' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='260.0' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED ZONE: [0.6, 1]</text><rect class='ci-box' x='118.0' y='48' width='309.7' height='32' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1.3'/><line class='ci-whisker' x1='118.0' y1='64' x2='427.6' y2='64' stroke='#2be86b' stroke-width='3'/><line x1='118.0' y1='53' x2='118.0' y2='75' stroke='#2be86b' stroke-width='2.2'/><line x1='427.6' y1='53' x2='427.6' y2='75' stroke='#2be86b' stroke-width='2.2'/><circle cx='427.6' cy='64' r='11.5' fill='#2be86b' fill-opacity='0.22'/><circle cx='427.6' cy='64' r='7.5' fill='#050a06' stroke='#2be86b' stroke-width='2'/><circle class='ci-dot ci-dot-agrees' cx='427.6' cy='64' r='4.8' fill='#2be86b'/><rect x='294.7' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#2be86b' stroke-width='1'/><text x='400.4' y='111.3' text-anchor='middle' fill='#2be86b' font-size='10.5' font-weight='700'>MEASURED: 1.000  [0.631, 1.000]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>0.528</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.664</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.8</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.936</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>1.072</text></svg></div><div class='ci-ruling ci-ruling-agrees'>Entire 95% CI sits inside predicted zone -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>[0.6, 1]</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>1.000 [0.631, 1.000]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>view_id (8)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>binomial_count · p = 0.008 (vs 0.500)</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 view_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent view_id(s), nothing resampled lies within the claimed range [0.6, 1]</dd><dt>Method</dt><dd>binomial_count (value)</dd><dt>Columns</dt><dd>rendered_views.png_valid_and_nonblank ~ rendered_views.png_valid_and_nonblank</dd><dt>R squared</dt><dd>-</dd><dt>Interval</dt><dd>exact binomial (Clopper and Pearson 1934); assumes the units are independent trials</dd><dt>Evidence</dt><dd>PREDICTION V1. All 8 ray-traced 2400 x 1800 px PyMOL 3D PNG views load as valid PNGs with non-background pixel fraction in [0.03, 0.90] and companion .commentary.md files.</dd></dl></details></div></div></section><section class='card' id='claim-S1_all_17_exported_structures_load_cleanly'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span><span class='cid'>S1_all_17_exported_structures_load_cleanly</span><span class='claim-stmt'>PREDICTION S1. All 17 exported structural artifacts (2 .pse sessions, 4 pocket cutout .pdb files, and 11 individual ligand .sdf files) load cleanly with positive atom counts in PyMOL or RDKit.</span></div><span class='badge v-agrees'>AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/S1_all_17_exported_structures_load_cleanly.png</span></div><div class='nofig'>[no figure rendered at figures/claims/S1_all_17_exported_structures_load_cleanly.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI (clopper-pearson)</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><rect class='ci-target-zone' x='92.4' y='30' width='335.3' height='66' fill='rgba(59,255,110,0.08)' stroke='none'/><line class='ci-target-line' x1='92.4' y1='26' x2='92.4' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><line class='ci-target-line' x1='427.6' y1='26' x2='427.6' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><rect x='173.3' y='5.0' width='173.5' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='260.0' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED ZONE: [0.75, 1]</text><rect class='ci-box' x='166.0' y='48' width='261.6' height='32' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1.3'/><line class='ci-whisker' x1='166.0' y1='64' x2='427.6' y2='64' stroke='#2be86b' stroke-width='3'/><line x1='166.0' y1='53' x2='166.0' y2='75' stroke='#2be86b' stroke-width='2.2'/><line x1='427.6' y1='53' x2='427.6' y2='75' stroke='#2be86b' stroke-width='2.2'/><circle cx='427.6' cy='64' r='11.5' fill='#2be86b' fill-opacity='0.22'/><circle cx='427.6' cy='64' r='7.5' fill='#050a06' stroke='#2be86b' stroke-width='2'/><circle class='ci-dot ci-dot-agrees' cx='427.6' cy='64' r='4.8' fill='#2be86b'/><rect x='294.7' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#2be86b' stroke-width='1'/><text x='400.4' y='111.3' text-anchor='middle' fill='#2be86b' font-size='10.5' font-weight='700'>MEASURED: 1.000  [0.805, 1.000]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>0.705</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.79</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.875</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.96</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>1.045</text></svg></div><div class='ci-ruling ci-ruling-agrees'>Entire 95% CI sits inside predicted zone -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>[0.75, 1]</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>1.000 [0.805, 1.000]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>artifact_id (17)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>binomial_count · p = 1.526e-05 (vs 0.500)</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>the exact 95% Clopper-Pearson CI [0.8049, 1] for the share = 1 (17 of 17 artifact_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 1.53e-05 against 0.5), 17 independent artifact_id(s), nothing resampled lies within the claimed range [0.75, 1]</dd><dt>Method</dt><dd>binomial_count (value)</dd><dt>Columns</dt><dd>exported_structures.loads_cleanly_in_pymol_or_rdkit ~ exported_structures.loads_cleanly_in_pymol_or_rdkit</dd><dt>R squared</dt><dd>-</dd><dt>Interval</dt><dd>exact binomial (Clopper and Pearson 1934); assumes the units are independent trials</dd><dt>Evidence</dt><dd>PREDICTION S1. All 17 exported structural artifacts (2 .pse sessions, 4 pocket cutout .pdb files, and 11 individual ligand .sdf files) load cleanly with positive atom counts in PyMOL or RDKit.</dd></dl></details></div></div></section><section class='card' id='claim-KA1_exported_ligand_sdf_atom_counts_match_source_KNOWN_ANSWER'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-ctl' title='Control / known-answer claim'>&#9670;</span><span class='cid'>KA1_exported_ligand_sdf_atom_counts_match_source_KNOWN_ANSWER</span><span class='claim-stmt'>KNOWN ANSWER KA1. Total atom counts read back from the 11 exported individual ligand SDF files match the source ligands.sdf records across all 11 hsp90_kung ligands.</span></div><span class='badge v-ctl'>CONTROL · AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/KA1_exported_ligand_sdf_atom_counts_match_source_KNOWN_ANSWER.png</span></div><div class='nofig'>[no figure rendered at figures/claims/KA1_exported_ligand_sdf_atom_counts_match_source_KNOWN_ANSWER.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><line class='ci-target-line' x1='260.0' y1='25' x2='260.0' y2='96' stroke='#9ef5b5' stroke-width='1.7' stroke-dasharray='4,3'/><polygon points='260.0,25 255.5,31 264.5,31' fill='#9ef5b5'/><rect x='201.6' y='5.0' width='116.8' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='260.0' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED: 1.000</text><rect class='ci-box' x='258.5' y='48' width='3.0' height='32' fill='rgba(123,147,135,0.22)' stroke='#9ad0b2' stroke-width='1.3'/><line class='ci-whisker' x1='260.0' y1='64' x2='260.0' y2='64' stroke='#9ad0b2' stroke-width='3'/><line x1='260.0' y1='53' x2='260.0' y2='75' stroke='#9ad0b2' stroke-width='2.2'/><line x1='260.0' y1='53' x2='260.0' y2='75' stroke='#9ad0b2' stroke-width='2.2'/><circle cx='260.0' cy='64' r='11.5' fill='#9ad0b2' fill-opacity='0.22'/><circle cx='260.0' cy='64' r='7.5' fill='#050a06' stroke='#9ad0b2' stroke-width='2'/><circle class='ci-dot ci-dot-ctl' cx='260.0' cy='64' r='4.8' fill='#9ad0b2'/><rect x='154.4' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#9ad0b2' stroke-width='1'/><text x='260.0' y='111.3' text-anchor='middle' fill='#9ad0b2' font-size='10.5' font-weight='700'>MEASURED: 1.000  [1.000, 1.000]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>0.82</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.91</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>1</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>1.09</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>1.18</text></svg></div><div class='ci-ruling ci-ruling-ctl'>Control check: Prediction sits inside 95% CI -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>1.000</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>1.000 [1.000, 1.000]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>ligand (11)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>spearman · p &lt; 0.0005</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>claimed 1.0 lies within the 95% CI [1.000, 1.000] for r = 1.000, resampling 11 ligand(s)</dd><dt>Method</dt><dd>spearman (correlation)</dd><dt>Columns</dt><dd>ligand_sdf_known_answer.n_atoms_source_sdf ~ ligand_sdf_known_answer.n_atoms_exported_sdf</dd><dt>R squared</dt><dd>1.000 (on ranks)</dd><dt>Evidence</dt><dd>KNOWN ANSWER KA1. Total atom counts read back from the 11 exported individual ligand SDF files match the source ligands.sdf records across all 11 hsp90_kung ligands.</dd></dl></details></div></div></section><section class='card' id='claim-RC1_random_draw_vs_non_bg_fraction_RANDOM_CONTROL'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-ctl' title='Control / known-answer claim'>&#9670;</span><span class='cid'>RC1_random_draw_vs_non_bg_fraction_RANDOM_CONTROL</span><span class='claim-stmt'>RANDOM CONTROL RC1. Seeded Gaussian draws do not correlate beyond chance bounds with the non-background pixel fraction across the 8 rendered PyMOL views.</span></div><span class='badge v-ctl'>CONTROL · AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/RC1_random_draw_vs_non_bg_fraction_RANDOM_CONTROL.png</span></div><div class='nofig'>[no figure rendered at figures/claims/RC1_random_draw_vs_non_bg_fraction_RANDOM_CONTROL.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><rect class='ci-target-zone' x='92.4' y='30' width='335.3' height='66' fill='rgba(59,255,110,0.08)' stroke='none'/><line class='ci-target-line' x1='92.4' y1='26' x2='92.4' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><line class='ci-target-line' x1='427.6' y1='26' x2='427.6' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><rect x='160.7' y='5.0' width='198.7' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='260.0' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED ZONE: [-0.95, 0.95]</text><rect class='ci-box' x='112.5' y='48' width='297.1' height='32' fill='rgba(123,147,135,0.22)' stroke='#9ad0b2' stroke-width='1.3'/><line class='ci-whisker' x1='112.5' y1='64' x2='409.7' y2='64' stroke='#9ad0b2' stroke-width='3'/><line x1='112.5' y1='53' x2='112.5' y2='75' stroke='#9ad0b2' stroke-width='2.2'/><line x1='409.7' y1='53' x2='409.7' y2='75' stroke='#9ad0b2' stroke-width='2.2'/><circle cx='255.8' cy='64' r='11.5' fill='#9ad0b2' fill-opacity='0.22'/><circle cx='255.8' cy='64' r='7.5' fill='#050a06' stroke='#9ad0b2' stroke-width='2'/><circle class='ci-dot ci-dot-ctl' cx='255.8' cy='64' r='4.8' fill='#9ad0b2'/><rect x='143.8' y='98.0' width='223.9' height='19' fill='#040c06' stroke='#9ad0b2' stroke-width='1'/><text x='255.8' y='111.3' text-anchor='middle' fill='#9ad0b2' font-size='10.5' font-weight='700'>MEASURED: -0.024  [-0.836, 0.848]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>-1.292</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>-0.646</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.646</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>1.292</text></svg></div><div class='ci-ruling ci-ruling-ctl'>Control check: Entire 95% CI sits inside predicted zone -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>[-0.95, 0.95]</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>-0.024 [-0.836, 0.848]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>view_id (8)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>spearman · p = 0.974</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>the 95% CI [-0.836, 0.848] for r = -0.024, resampling 8 view_id(s) lies within the claimed range [-0.95, 0.95]</dd><dt>Method</dt><dd>spearman (correlation)</dd><dt>Columns</dt><dd>rendered_views.random_draw ~ rendered_views.non_bg_fraction</dd><dt>R squared</dt><dd>0.000567 (on ranks)</dd><dt>Evidence</dt><dd>RANDOM CONTROL RC1. Seeded Gaussian draws do not correlate beyond chance bounds with the non-background pixel fraction across the 8 rendered PyMOL views.</dd></dl></details></div></div></section><section class='card' id='claim-FT1_planted_defective_artifacts_refused_CONTROL'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-ctl' title='Control / known-answer claim'>&#9670;</span><span class='cid'>FT1_planted_defective_artifacts_refused_CONTROL</span><span class='claim-stmt'>CONTROL FT1. All 8 synthetic defective artifacts (blank white PNG, wrong-resolution PNG, truncated PNG, PNG missing commentary, empty PDB, atomless PDB, corrupt SDF, and corrupt PSE) are refused by the validator (0/8 passing).</span></div><span class='badge v-ctl'>CONTROL · AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/FT1_planted_defective_artifacts_refused_CONTROL.png</span></div><div class='nofig'>[no figure rendered at figures/claims/FT1_planted_defective_artifacts_refused_CONTROL.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI (clopper-pearson)</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><rect class='ci-target-zone' x='92.4' y='30' width='335.3' height='66' fill='rgba(59,255,110,0.08)' stroke='none'/><line class='ci-target-line' x1='92.4' y1='26' x2='92.4' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><line class='ci-target-line' x1='427.6' y1='26' x2='427.6' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><rect x='173.2' y='5.0' width='173.5' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='260.0' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED ZONE: [0, 0.37]</text><rect class='ci-box' x='92.4' y='48' width='334.8' height='32' fill='rgba(123,147,135,0.22)' stroke='#9ad0b2' stroke-width='1.3'/><line class='ci-whisker' x1='92.4' y1='64' x2='427.1' y2='64' stroke='#9ad0b2' stroke-width='3'/><line x1='92.4' y1='53' x2='92.4' y2='75' stroke='#9ad0b2' stroke-width='2.2'/><line x1='427.1' y1='53' x2='427.1' y2='75' stroke='#9ad0b2' stroke-width='2.2'/><circle cx='92.4' cy='64' r='11.5' fill='#9ad0b2' fill-opacity='0.22'/><circle cx='92.4' cy='64' r='7.5' fill='#050a06' stroke='#9ad0b2' stroke-width='2'/><circle class='ci-dot ci-dot-ctl' cx='92.4' cy='64' r='4.8' fill='#9ad0b2'/><rect x='14.0' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#9ad0b2' stroke-width='1'/><text x='119.6' y='111.3' text-anchor='middle' fill='#9ad0b2' font-size='10.5' font-weight='700'>MEASURED: 0.000  [0.000, 0.369]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>-0.067</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.059</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.185</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.311</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>0.437</text></svg></div><div class='ci-ruling ci-ruling-ctl'>Control check: Entire 95% CI sits inside predicted zone -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>[0, 0.37]</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>0.000 [0.000, 0.369]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>planted_id (8)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>binomial_count · p = 0.008 (vs 0.500)</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 planted_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent planted_id(s), nothing resampled lies within the claimed range [0, 0.37]</dd><dt>Method</dt><dd>binomial_count (value)</dd><dt>Columns</dt><dd>planted_failing_twins.passed_validation ~ planted_failing_twins.passed_validation</dd><dt>R squared</dt><dd>-</dd><dt>Interval</dt><dd>exact binomial (Clopper and Pearson 1934); assumes the units are independent trials</dd><dt>Evidence</dt><dd>CONTROL FT1. All 8 synthetic defective artifacts (blank white PNG, wrong-resolution PNG, truncated PNG, PNG missing commentary, empty PDB, atomless PDB, corrupt SDF, and corrupt PSE) are refused by the validator (0/8 passing).</dd></dl></details></div></div></section><section class='card' id='claim-Z1_pymol_zip_verifies_every_group'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span><span class='cid'>Z1_pymol_zip_verifies_every_group</span><span class='claim-stmt'>PREDICTION Z1. All 11 artifact groups in hsp90_3rlp_pymol_structures_and_pics_2026-12-06.zip pass ZipFile.testzip() CRC-32 and exact member SHA-256 readback against source files on disk.</span></div><span class='badge v-agrees'>AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/Z1_pymol_zip_verifies_every_group.png</span></div><div class='nofig'>[no figure rendered at figures/claims/Z1_pymol_zip_verifies_every_group.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI (clopper-pearson)</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><rect class='ci-target-zone' x='92.4' y='30' width='335.3' height='66' fill='rgba(59,255,110,0.08)' stroke='none'/><line class='ci-target-line' x1='92.4' y1='26' x2='92.4' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><line class='ci-target-line' x1='427.6' y1='26' x2='427.6' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><rect x='173.3' y='5.0' width='173.5' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='260.0' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED ZONE: [0.65, 1]</text><rect class='ci-box' x='154.7' y='48' width='272.9' height='32' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1.3'/><line class='ci-whisker' x1='154.7' y1='64' x2='427.6' y2='64' stroke='#2be86b' stroke-width='3'/><line x1='154.7' y1='53' x2='154.7' y2='75' stroke='#2be86b' stroke-width='2.2'/><line x1='427.6' y1='53' x2='427.6' y2='75' stroke='#2be86b' stroke-width='2.2'/><circle cx='427.6' cy='64' r='11.5' fill='#2be86b' fill-opacity='0.22'/><circle cx='427.6' cy='64' r='7.5' fill='#050a06' stroke='#2be86b' stroke-width='2'/><circle class='ci-dot ci-dot-agrees' cx='427.6' cy='64' r='4.8' fill='#2be86b'/><rect x='294.7' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#2be86b' stroke-width='1'/><text x='400.4' y='111.3' text-anchor='middle' fill='#2be86b' font-size='10.5' font-weight='700'>MEASURED: 1.000  [0.715, 1.000]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>0.587</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.706</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.825</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.944</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>1.063</text></svg></div><div class='ci-ruling ci-ruling-agrees'>Entire 95% CI sits inside predicted zone -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>[0.65, 1]</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>1.000 [0.715, 1.000]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>bundle_group (11)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>binomial_count · p = 0.0009766 (vs 0.500)</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>the exact 95% Clopper-Pearson CI [0.7151, 1] for the share = 1 (11 of 11 bundle_group(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.000977 against 0.5), 11 independent bundle_group(s), nothing resampled lies within the claimed range [0.65, 1]</dd><dt>Method</dt><dd>binomial_count (value)</dd><dt>Columns</dt><dd>pymol_zip_audit.all_members_crc_and_sha256_ok ~ pymol_zip_audit.all_members_crc_and_sha256_ok</dd><dt>R squared</dt><dd>-</dd><dt>Interval</dt><dd>exact binomial (Clopper and Pearson 1934); assumes the units are independent trials</dd><dt>Evidence</dt><dd>PREDICTION Z1. All 11 artifact groups in hsp90_3rlp_pymol_structures_and_pics_2026-12-06.zip pass ZipFile.testzip() CRC-32 and exact member SHA-256 readback against source files on disk.</dd></dl></details></div></div></section><section class='card' id='claim-Z2_planted_corrupt_zip_refused'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span><span class='cid'>Z2_planted_corrupt_zip_refused</span><span class='claim-stmt'>CONTROL Z2. All 8 synthetic corrupted, truncated, bit-flipped, CRC-altered, empty, missing-member, extra-member, or SHA-256-mismatched zip archives are refused by verify_zip_archive (0/8 passing).</span></div><span class='badge v-agrees'>AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/Z2_planted_corrupt_zip_refused.png</span></div><div class='nofig'>[no figure rendered at figures/claims/Z2_planted_corrupt_zip_refused.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI (clopper-pearson)</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><rect class='ci-target-zone' x='92.4' y='30' width='335.3' height='66' fill='rgba(59,255,110,0.08)' stroke='none'/><line class='ci-target-line' x1='92.4' y1='26' x2='92.4' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><line class='ci-target-line' x1='427.6' y1='26' x2='427.6' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><rect x='173.2' y='5.0' width='173.5' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='260.0' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED ZONE: [0, 0.37]</text><rect class='ci-box' x='92.4' y='48' width='334.8' height='32' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1.3'/><line class='ci-whisker' x1='92.4' y1='64' x2='427.1' y2='64' stroke='#2be86b' stroke-width='3'/><line x1='92.4' y1='53' x2='92.4' y2='75' stroke='#2be86b' stroke-width='2.2'/><line x1='427.1' y1='53' x2='427.1' y2='75' stroke='#2be86b' stroke-width='2.2'/><circle cx='92.4' cy='64' r='11.5' fill='#2be86b' fill-opacity='0.22'/><circle cx='92.4' cy='64' r='7.5' fill='#050a06' stroke='#2be86b' stroke-width='2'/><circle class='ci-dot ci-dot-agrees' cx='92.4' cy='64' r='4.8' fill='#2be86b'/><rect x='14.0' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#2be86b' stroke-width='1'/><text x='119.6' y='111.3' text-anchor='middle' fill='#2be86b' font-size='10.5' font-weight='700'>MEASURED: 0.000  [0.000, 0.369]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>-0.067</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.059</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.185</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.311</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>0.437</text></svg></div><div class='ci-ruling ci-ruling-agrees'>Entire 95% CI sits inside predicted zone -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>[0, 0.37]</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>0.000 [0.000, 0.369]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>planted_zip_id (8)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>binomial_count · p = 0.008 (vs 0.500)</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 planted_zip_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent planted_zip_id(s), nothing resampled lies within the claimed range [0, 0.37]</dd><dt>Method</dt><dd>binomial_count (value)</dd><dt>Columns</dt><dd>pymol_zip_planted_corruptions.passed_zip_audit ~ pymol_zip_planted_corruptions.passed_zip_audit</dd><dt>R squared</dt><dd>-</dd><dt>Interval</dt><dd>exact binomial (Clopper and Pearson 1934); assumes the units are independent trials</dd><dt>Evidence</dt><dd>CONTROL Z2. All 8 synthetic corrupted, truncated, bit-flipped, CRC-altered, empty, missing-member, extra-member, or SHA-256-mismatched zip archives are refused by verify_zip_archive (0/8 passing).</dd></dl></details></div></div></section><h2>Open Questions and Proposed Experiments</h2><section class='card'><div class='card-head'><span class='cid'>Q_BELIEF_1_validator_refuses_defects_is_precondition_of_rendered_views_vali <span class='sub'>[open_assumption]</span></span><span class='badge v-unverifiable'>open</span></div><div class='card-grid'><div><strong>Question</strong><div>Untested belief assumption `validator_refuses_defects --is_precondition_of--&gt; rendered_views_valid` (status: untested). What experiment and registered claim would test it?</div></div><div><div style='border-left:2px solid var(--warn);padding-left:10px;margin-bottom:8px'><div><strong>Claimcheck suggestion</strong></div><div>Register a relationship in context.toml testing `validator_refuses_defects` against `rendered_views_valid` and link it with `tested_by`.</div></div><div class='nofig'>Unanswered by operator/LLM. Run <code>python -m claimcheck.propose . --llm</code> or connect an MCP agent via <code>python -m claimcheck.mcp_server .</code> to write an answer beside this question.</div></div></div></section><section class='card'><div class='card-head'><span class='cid'>Q_BELIEF_2_validator_refuses_defects_is_precondition_of_exported_structures <span class='sub'>[open_assumption]</span></span><span class='badge v-unverifiable'>open</span></div><div class='card-grid'><div><strong>Question</strong><div>Untested belief assumption `validator_refuses_defects --is_precondition_of--&gt; exported_structures_valid` (status: untested). What experiment and registered claim would test it?</div></div><div><div style='border-left:2px solid var(--warn);padding-left:10px;margin-bottom:8px'><div><strong>Claimcheck suggestion</strong></div><div>Register a relationship in context.toml testing `validator_refuses_defects` against `exported_structures_valid` and link it with `tested_by`.</div></div><div class='nofig'>Unanswered by operator/LLM. Run <code>python -m claimcheck.propose . --llm</code> or connect an MCP agent via <code>python -m claimcheck.mcp_server .</code> to write an answer beside this question.</div></div></div></section><section class='card'><div class='card-head'><span class='cid'>Q_BELIEF_3_sdf_export_preserves_atoms_is_precondition_of_exported_structure <span class='sub'>[open_assumption]</span></span><span class='badge v-unverifiable'>open</span></div><div class='card-grid'><div><strong>Question</strong><div>Untested belief assumption `sdf_export_preserves_atoms --is_precondition_of--&gt; exported_structures_valid` (status: untested). What experiment and registered claim would test it?</div></div><div><div style='border-left:2px solid var(--warn);padding-left:10px;margin-bottom:8px'><div><strong>Claimcheck suggestion</strong></div><div>Register a relationship in context.toml testing `sdf_export_preserves_atoms` against `exported_structures_valid` and link it with `tested_by`.</div></div><div class='nofig'>Unanswered by operator/LLM. Run <code>python -m claimcheck.propose . --llm</code> or connect an MCP agent via <code>python -m claimcheck.mcp_server .</code> to write an answer beside this question.</div></div></div></section><section class='card'><div class='card-head'><span class='cid'>Q_BELIEF_4_zip_corruptions_refused_is_precondition_of_pymol_zip_verified <span class='sub'>[open_assumption]</span></span><span class='badge v-unverifiable'>open</span></div><div class='card-grid'><div><strong>Question</strong><div>Untested belief assumption `zip_corruptions_refused --is_precondition_of--&gt; pymol_zip_verified` (status: untested). What experiment and registered claim would test it?</div></div><div><div style='border-left:2px solid var(--warn);padding-left:10px;margin-bottom:8px'><div><strong>Claimcheck suggestion</strong></div><div>Register a relationship in context.toml testing `zip_corruptions_refused` against `pymol_zip_verified` and link it with `tested_by`.</div></div><div class='nofig'>Unanswered by operator/LLM. Run <code>python -m claimcheck.propose . --llm</code> or connect an MCP agent via <code>python -m claimcheck.mcp_server .</code> to write an answer beside this question.</div></div></div></section><h2 id='sec-belief'>Belief Propagation (results/belief.json)</h2><section class='card'><div class='meta'><span>NODES: 6</span><span>BELIEF CLAIMS: 4</span><span>CAVEATS: 0</span><span>OPEN ASSUMPTIONS: 4</span></div><div class='sub'><strong>Belief Graph Relations</strong></div><div class='table-wrap'><table><thead><tr><th>Triple</th><th>Status</th><th>Tested By</th><th>Evidence</th></tr></thead><tbody><tr><td><code>validator_refuses_defects --is_precondition_of--&gt; rendered_views_valid</code></td><td><span class='badge v-unverifiable'>untested</span></td><td>-</td><td>PNG rendering validation requires verified refusal of blank, wrong-size, corrupt, and undocumented PNGs</td></tr><tr><td><code>validator_refuses_defects --is_precondition_of--&gt; exported_structures_valid</code></td><td><span class='badge v-unverifiable'>untested</span></td><td>-</td><td>Structure loadback validation requires verified refusal of empty and corrupt PDB, SDF, and PSE files</td></tr><tr><td><code>sdf_export_preserves_atoms --is_precondition_of--&gt; exported_structures_valid</code></td><td><span class='badge v-unverifiable'>untested</span></td><td>-</td><td>Exported ligand SDF structures must preserve exact atom counts from source ligands.sdf</td></tr><tr><td><code>zip_corruptions_refused --is_precondition_of--&gt; pymol_zip_verified</code></td><td><span class='badge v-unverifiable'>untested</span></td><td>-</td><td>PyMOL zip archive verification requires verified refusal of corrupted and mismatched zip archives</td></tr></tbody></table></div><details style='margin-top:8px'><summary style='cursor:pointer;color:var(--mut)'>Inspect full results/belief.json</summary><pre style='margin:8px 0 0;white-space:pre-wrap;max-height:420px;overflow:auto;font-size:12px;background:#030704;border:1px solid var(--line);padding:8px'>{
+  &quot;summary&quot;: {
+    &quot;nodes&quot;: 6,
+    &quot;claims&quot;: 4,
+    &quot;artefacts&quot;: 0,
+    &quot;recomputed&quot;: 0,
+    &quot;by_status&quot;: {
+      &quot;untested&quot;: 4
+    },
+    &quot;stale_pairs&quot;: 4,
+    &quot;open_questions&quot;: 4,
+    &quot;caveats&quot;: 0,
+    &quot;caveat_deliveries&quot;: 0,
+    &quot;caveats_undeliverable&quot;: 4,
+    &quot;contradictory_triples&quot;: 0,
+    &quot;vocabulary&quot;: {
+      &quot;predicates&quot;: 13,
+      &quot;statuses&quot;: 7,
+      &quot;node_kinds&quot;: 7,
+      &quot;open_question_statuses&quot;: [
+        &quot;assumed&quot;,
+        &quot;contested&quot;,
+        &quot;untested&quot;
+      ],
+      &quot;caveat_statuses&quot;: [
+        &quot;assumed&quot;,
+        &quot;contested&quot;,
+        &quot;falsified&quot;,
+        &quot;untested&quot;
+      ]
+    }
+  },
+  &quot;nodes&quot;: [
+    {
+      &quot;id&quot;: &quot;validator_refuses_defects&quot;,
+      &quot;kind&quot;: &quot;condition&quot;,
+      &quot;label&quot;: &quot;FT1: 8/8 synthetic defective PNG, PDB, SDF, and PSE artifacts are refused by the validator&quot;
+    },
+    {
+      &quot;id&quot;: &quot;sdf_export_preserves_atoms&quot;,
+      &quot;kind&quot;: &quot;condition&quot;,
+      &quot;label&quot;: &quot;KA1: exported individual ligand SDF atom counts match source ligands.sdf across all 11 ligands&quot;
+    },
+    {
+      &quot;id&quot;: &quot;zip_corruptions_refused&quot;,
+      &quot;kind&quot;: &quot;condition&quot;,
+      &quot;label&quot;: &quot;Z2: 8/8 synthetic corrupted zip archives are refused by verify_zip_archive&quot;
+    },
+    {
+      &quot;id&quot;: &quot;rendered_views_valid&quot;,
+      &quot;kind&quot;: &quot;quantity&quot;,
+      &quot;label&quot;: &quot;V1: all 8 ray-traced 2400 x 1800 px PyMOL views are valid non-blank PNGs with commentary&quot;
+    },
+    {
+      &quot;id&quot;: &quot;exported_structures_valid&quot;,
+      &quot;kind&quot;: &quot;quantity&quot;,
+      &quot;label&quot;: &quot;S1: all 17 exported .pse, .pdb, and .sdf artifacts load cleanly in PyMOL or RDKit&quot;
+    },
+    {
+      &quot;id&quot;: &quot;pymol_zip_verified&quot;,
+      &quot;kind&quot;: &quot;quantity&quot;,
+      &quot;label&quot;: &quot;Z1: all 11 artifact groups in hsp90_3rlp_pymol_structures_and_pics_2026-12-06.zip pass CRC-32 and SHA-256 readback&quot;
+    }
+  ],
+  &quot;claims&quot;: [
+    {
+      &quot;claim&quot;: &quot;validator_refuses_defects --is_precondition_of--&gt; rendered_views_valid&quot;,
+      &quot;subject&quot;: &quot;validator_refuses_defects&quot;,
+      &quot;predicate&quot;: &quot;is_precondition_of&quot;,
+      &quot;object&quot;: &quot;rendered_views_valid&quot;,
+      &quot;status&quot;: &quot;untested&quot;,
+      &quot;evidence&quot;: &quot;&quot;,
+      &quot;note&quot;: &quot;PNG rendering validation requires verified refusal of blank, wrong-size, corrupt, and undocumented PNGs&quot;,
+      &quot;recomputed_from&quot;: &quot;&quot;
+    },
+    {
+      &quot;claim&quot;: &quot;validator_refuses_defects --is_precondition_of--&gt; exported_structures_valid&quot;,
+      &quot;subject&quot;: &quot;validator_refuses_defects&quot;,
+      &quot;predicate&quot;: &quot;is_precondition_of&quot;,
+      &quot;object&quot;: &quot;exported_structures_valid&quot;,
+      &quot;status&quot;: &quot;untested&quot;,
+      &quot;evidence&quot;: &quot;&quot;,
+      &quot;note&quot;: &quot;Structure loadback validation requires verified refusal of empty and corrupt PDB, SDF, and PSE files&quot;,
+      &quot;recomputed_from&quot;: &quot;&quot;
+    },
+    {
+      &quot;claim&quot;: &quot;sdf_export_preserves_atoms --is_precondition_of--&gt; exported_structures_valid&quot;,
+      &quot;subject&quot;: &quot;sdf_export_preserves_atoms&quot;,
+      &quot;predicate&quot;: &quot;is_precondition_of&quot;,
+      &quot;object&quot;: &quot;exported_structures_valid&quot;,
+      &quot;status&quot;: &quot;untested&quot;,
+      &quot;evidence&quot;: &quot;&quot;,
+      &quot;note&quot;: &quot;Exported ligand SDF structures must preserve exact atom counts from source ligands.sdf&quot;,
+      &quot;recomputed_from&quot;: &quot;&quot;
+    },
+    {
+      &quot;claim&quot;: &quot;zip_corruptions_refused --is_precondition_of--&gt; pymol_zip_verified&quot;,
+      &quot;subject&quot;: &quot;zip_corruptions_refused&quot;,
+      &quot;predicate&quot;: &quot;is_precondition_of&quot;,
+      &quot;object&quot;: &quot;pymol_zip_verified&quot;,
+      &quot;status&quot;: &quot;untested&quot;,
+      &quot;evidence&quot;: &quot;&quot;,
+      &quot;note&quot;: &quot;PyMOL zip archive verification requires verified refusal of corrupted and mismatched zip archives&quot;,
+      &quot;recomputed_from&quot;: &quot;&quot;
+    }
+  ],
+  &quot;rests_on&quot;: {},
+  &quot;open_questions&quot;: [
+    {
+      &quot;claim&quot;: &quot;validator_refuses_defects --is_precondition_of--&gt; rendered_views_valid&quot;,
+      &quot;status&quot;: &quot;untested&quot;,
+      &quot;subject&quot;: &quot;validator_refuses_defects&quot;,
+      &quot;predicate&quot;: &quot;is_precondition_of&quot;,
+      &quot;object&quot;: &quot;rendered_views_valid&quot;,
+      &quot;predicate_means&quot;: &quot;object is meaningless unless subject holds first&quot;,
+      &quot;why_open&quot;: &quot;asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.&quot;,
+      &quot;note&quot;: &quot;PNG rendering validation requires verified refusal of blank, wrong-size, corrupt, and undocumented PNGs&quot;,
+      &quot;recomputed_from&quot;: &quot;&quot;,
+      &quot;defined_in&quot;: &quot;&quot;
+    },
+    {
+      &quot;claim&quot;: &quot;validator_refuses_defects --is_precondition_of--&gt; exported_structures_valid&quot;,
+      &quot;status&quot;: &quot;untested&quot;,
+      &quot;subject&quot;: &quot;validator_refuses_defects&quot;,
+      &quot;predicate&quot;: &quot;is_precondition_of&quot;,
+      &quot;object&quot;: &quot;exported_structures_valid&quot;,
+      &quot;predicate_means&quot;: &quot;object is meaningless unless subject holds first&quot;,
+      &quot;why_open&quot;: &quot;asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.&quot;,
+      &quot;note&quot;: &quot;Structure loadback validation requires verified refusal of empty and corrupt PDB, SDF, and PSE files&quot;,
+      &quot;recomputed_from&quot;: &quot;&quot;,
+      &quot;defined_in&quot;: &quot;&quot;
+    },
+    {
+      &quot;claim&quot;: &quot;sdf_export_preserves_atoms --is_precondition_of--&gt; exported_structures_valid&quot;,
+      &quot;status&quot;: &quot;untested&quot;,
+      &quot;subject&quot;: &quot;sdf_export_preserves_atoms&quot;,
+      &quot;predicate&quot;: &quot;is_precondition_of&quot;,
+      &quot;object&quot;: &quot;exported_structures_valid&quot;,
+      &quot;predicate_means&quot;: &quot;object is meaningless unless subject holds first&quot;,
+      &quot;why_open&quot;: &quot;asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.&quot;,
+      &quot;note&quot;: &quot;Exported ligand SDF structures must preserve exact atom counts from source ligands.sdf&quot;,
+      &quot;recomputed_from&quot;: &quot;&quot;,
+      &quot;defined_in&quot;: &quot;&quot;
+    },
+    {
+      &quot;claim&quot;: &quot;zip_corruptions_refused --is_precondition_of--&gt; pymol_zip_verified&quot;,
+      &quot;status&quot;: &quot;untested&quot;,
+      &quot;subject&quot;: &quot;zip_corruptions_refused&quot;,
+      &quot;predicate&quot;: &quot;is_precondition_of&quot;,
+      &quot;object&quot;: &quot;pymol_zip_verified&quot;,
+      &quot;predicate_means&quot;: &quot;object is meaningless unless subject holds first&quot;,
+      &quot;why_open&quot;: &quot;asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.&quot;,
+      &quot;note&quot;: &quot;PyMOL zip archive verification requires verified refusal of corrupted and mismatched zip archives&quot;,
+      &quot;recomputed_from&quot;: &quot;&quot;,
+      &quot;defined_in&quot;: &quot;&quot;
+    }
+  ],
+  &quot;caveats&quot;: [],
+  &quot;contradictions&quot;: []
+}</pre></details></section><h2 id='sec-graph'>Ontology &amp; Provenance Graph (results/graph.ttl)</h2><section class='card'><div class='meta'><span>GRAPH.TTL: 469 lines (8 prefixes)</span><span>CROISSANT: 6 recordSet(s), 32 field(s)</span><span>DCAT: 80 lines</span><span>RDF Claim: 4</span><span>RDF Dataset: 1</span><span>RDF Evidence: 7</span><span>RDF Field: 32</span><span>RDF FileObject: 6</span><span>RDF Node: 6</span><span>RDF Ontology: 1</span><span>RDF Relationship: 7</span></div><details><summary style='cursor:pointer;color:var(--mut)'>Inspect RDF Turtle triples (results/graph.ttl)</summary><pre style='margin:8px 0 0;white-space:pre-wrap;max-height:420px;overflow:auto;font-size:12px;background:#030704;border:1px solid var(--line);padding:8px'>@prefix cr: &lt;http://mlcommons.org/croissant/&gt; .
+@prefix evi: &lt;https://w3id.org/EVI#&gt; .
+@prefix owl: &lt;http://www.w3.org/2002/07/owl#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sc: &lt;https://schema.org/&gt; .
+@prefix skos: &lt;http://www.w3.org/2004/02/skos/core#&gt; .
+@prefix tl: &lt;https://w3id.org/claimcheck/ns#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/claim/1&gt; a evi:Claim ;
+    skos:note &quot;PNG rendering validation requires verified refusal of blank, wrong-size, corrupt, and undocumented PNGs&quot; ;
+    evi:supports &lt;https://w3id.org/claimcheck/node/rendered_views_valid&gt; ;
+    tl:object &lt;https://w3id.org/claimcheck/node/rendered_views_valid&gt; ;
+    tl:predicate &quot;is_precondition_of&quot; ;
+    tl:status &quot;untested&quot; ;
+    tl:subject &lt;https://w3id.org/claimcheck/node/validator_refuses_defects&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/claim/2&gt; a evi:Claim ;
+    skos:note &quot;Structure loadback validation requires verified refusal of empty and corrupt PDB, SDF, and PSE files&quot; ;
+    evi:supports &lt;https://w3id.org/claimcheck/node/exported_structures_valid&gt; ;
+    tl:object &lt;https://w3id.org/claimcheck/node/exported_structures_valid&gt; ;
+    tl:predicate &quot;is_precondition_of&quot; ;
+    tl:status &quot;untested&quot; ;
+    tl:subject &lt;https://w3id.org/claimcheck/node/validator_refuses_defects&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/claim/3&gt; a evi:Claim ;
+    skos:note &quot;Exported ligand SDF structures must preserve exact atom counts from source ligands.sdf&quot; ;
+    evi:supports &lt;https://w3id.org/claimcheck/node/exported_structures_valid&gt; ;
+    tl:object &lt;https://w3id.org/claimcheck/node/exported_structures_valid&gt; ;
+    tl:predicate &quot;is_precondition_of&quot; ;
+    tl:status &quot;untested&quot; ;
+    tl:subject &lt;https://w3id.org/claimcheck/node/sdf_export_preserves_atoms&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/claim/4&gt; a evi:Claim ;
+    skos:note &quot;PyMOL zip archive verification requires verified refusal of corrupted and mismatched zip archives&quot; ;
+    evi:supports &lt;https://w3id.org/claimcheck/node/pymol_zip_verified&gt; ;
+    tl:object &lt;https://w3id.org/claimcheck/node/pymol_zip_verified&gt; ;
+    tl:predicate &quot;is_precondition_of&quot; ;
+    tl:status &quot;untested&quot; ;
+    tl:subject &lt;https://w3id.org/claimcheck/node/zip_corruptions_refused&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/exported_structures.artifact_id&gt; a cr:Field ;
+    rdfs:comment &quot;Identifier for each exported .pse, .pdb, or .sdf structure artifact.&quot; ;
+    sc:name &quot;artifact_id&quot; ;
+    tl:inDataset &quot;exported_structures&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_exported_structures_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/exported_structures.artifact_type&gt; a cr:Field ;
+    rdfs:comment &quot;File format (pse, pdb, or sdf).&quot; ;
+    sc:name &quot;artifact_type&quot; ;
+    tl:inDataset &quot;exported_structures&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_exported_structures_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/exported_structures.file_size_bytes&gt; a cr:Field ;
+    rdfs:comment &quot;Exported structure file size on disk in bytes.&quot; ;
+    sc:name &quot;file_size_bytes&quot; ;
+    tl:inDataset &quot;exported_structures&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_exported_structures_csv&gt; ;
+    tl:unit &quot;bytes&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/exported_structures.n_atoms&gt; a cr:Field ;
+    rdfs:comment &quot;Atom count read back from PyMOL (.pse/.pdb) or RDKit (.sdf).&quot; ;
+    sc:name &quot;n_atoms&quot; ;
+    tl:inDataset &quot;exported_structures&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_exported_structures_csv&gt; ;
+    tl:unit &quot;atoms&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/exported_structures.rel_path&gt; a cr:Field ;
+    rdfs:comment &quot;Relative path to the exported artifact.&quot; ;
+    sc:name &quot;rel_path&quot; ;
+    tl:inDataset &quot;exported_structures&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_exported_structures_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/ligand_sdf_known_answer.ligand&gt; a cr:Field ;
+    rdfs:comment &quot;Ligand slug (cmpd_7 through cmpd_17).&quot; ;
+    sc:name &quot;ligand&quot; ;
+    tl:inDataset &quot;ligand_sdf_known_answer&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_ligand_sdf_counts_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/ligand_sdf_known_answer.n_heavy_exported_sdf&gt; a cr:Field ;
+    rdfs:comment &quot;Heavy-atom count read back from exported structures_cutout/cmpd_*.sdf via RDKit.&quot; ;
+    sc:name &quot;n_heavy_exported_sdf&quot; ;
+    tl:inDataset &quot;ligand_sdf_known_answer&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_ligand_sdf_counts_csv&gt; ;
+    tl:unit &quot;atoms&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/ligand_sdf_known_answer.n_heavy_source_sdf&gt; a cr:Field ;
+    rdfs:comment &quot;Heavy-atom count in source ligands.sdf via RDKit.&quot; ;
+    sc:name &quot;n_heavy_source_sdf&quot; ;
+    tl:inDataset &quot;ligand_sdf_known_answer&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_ligand_sdf_counts_csv&gt; ;
+    tl:unit &quot;atoms&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/planted_failing_twins.artifact_kind&gt; a cr:Field ;
+    rdfs:comment &quot;Artifact type (png, pdb, sdf, or pse).&quot; ;
+    sc:name &quot;artifact_kind&quot; ;
+    tl:inDataset &quot;planted_failing_twins&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_planted_failing_twins_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/planted_failing_twins.failure_reason&gt; a cr:Field ;
+    rdfs:comment &quot;Reason the validator refused the planted defective artifact.&quot; ;
+    sc:name &quot;failure_reason&quot; ;
+    tl:inDataset &quot;planted_failing_twins&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_planted_failing_twins_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/planted_failing_twins.planted_id&gt; a cr:Field ;
+    rdfs:comment &quot;Identifier for each synthetic defective PNG, PDB, SDF, or PSE artifact.&quot; ;
+    sc:name &quot;planted_id&quot; ;
+    tl:inDataset &quot;planted_failing_twins&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_planted_failing_twins_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/pymol_zip_audit.bundle_group&gt; a cr:Field ;
+    rdfs:comment &quot;Semantic artifact group inside hsp90_3rlp_pymol_structures_and_pics_2026-12-06.zip across the 4 archive folders. The resampling unit.&quot; ;
+    sc:name &quot;bundle_group&quot; ;
+    tl:inDataset &quot;pymol_zip_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_pymol_zip_audit_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/pymol_zip_audit.compressed_bytes&gt; a cr:Field ;
+    rdfs:comment &quot;Sum of compressed byte sizes inside the zip across members in this bundle_group.&quot; ;
+    sc:name &quot;compressed_bytes&quot; ;
+    tl:inDataset &quot;pymol_zip_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_pymol_zip_audit_csv&gt; ;
+    tl:unit &quot;bytes&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/pymol_zip_audit.n_files&gt; a cr:Field ;
+    rdfs:comment &quot;Count of archived files belonging to this bundle_group.&quot; ;
+    sc:name &quot;n_files&quot; ;
+    tl:inDataset &quot;pymol_zip_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_pymol_zip_audit_csv&gt; ;
+    tl:unit &quot;files&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/pymol_zip_audit.n_pngs&gt; a cr:Field ;
+    rdfs:comment &quot;Count of PNG image files belonging to this bundle_group.&quot; ;
+    sc:name &quot;n_pngs&quot; ;
+    tl:inDataset &quot;pymol_zip_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_pymol_zip_audit_csv&gt; ;
+    tl:unit &quot;files&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/pymol_zip_audit.uncompressed_bytes&gt; a cr:Field ;
+    rdfs:comment &quot;Sum of uncompressed byte sizes across members in this bundle_group.&quot; ;
+    sc:name &quot;uncompressed_bytes&quot; ;
+    tl:inDataset &quot;pymol_zip_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_pymol_zip_audit_csv&gt; ;
+    tl:unit &quot;bytes&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/pymol_zip_planted_corruptions.planted_zip_id&gt; a cr:Field ;
+    rdfs:comment &quot;Synthetic corrupted zip archive identifier (zp01 through zp08). The resampling unit.&quot; ;
+    sc:name &quot;planted_zip_id&quot; ;
+    tl:inDataset &quot;pymol_zip_planted_corruptions&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_pymol_zip_planted_corruptions_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/rendered_views.commentary_path&gt; a cr:Field ;
+    rdfs:comment &quot;Relative path to the companion .commentary.md file.&quot; ;
+    sc:name &quot;commentary_path&quot; ;
+    tl:inDataset &quot;rendered_views&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_rendered_views_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/rendered_views.file_size_bytes&gt; a cr:Field ;
+    rdfs:comment &quot;PNG file size on disk in bytes.&quot; ;
+    sc:name &quot;file_size_bytes&quot; ;
+    tl:inDataset &quot;rendered_views&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_rendered_views_csv&gt; ;
+    tl:unit &quot;bytes&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/rendered_views.height_px&gt; a cr:Field ;
+    rdfs:comment &quot;Image height in pixels read back with Pillow.&quot; ;
+    sc:name &quot;height_px&quot; ;
+    tl:inDataset &quot;rendered_views&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_rendered_views_csv&gt; ;
+    tl:unit &quot;px&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/rendered_views.png_path&gt; a cr:Field ;
+    rdfs:comment &quot;Relative path to the rendered PNG figure.&quot; ;
+    sc:name &quot;png_path&quot; ;
+    tl:inDataset &quot;rendered_views&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_rendered_views_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/rendered_views.view_id&gt; a cr:Field ;
+    rdfs:comment &quot;Identifier for each of the 8 rendered 3D PyMOL PNG views (pymol_01 through pymol_08).&quot; ;
+    sc:name &quot;view_id&quot; ;
+    tl:inDataset &quot;rendered_views&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_rendered_views_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/rendered_views.width_px&gt; a cr:Field ;
+    rdfs:comment &quot;Image width in pixels read back with Pillow.&quot; ;
+    sc:name &quot;width_px&quot; ;
+    tl:inDataset &quot;rendered_views&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_rendered_views_csv&gt; ;
+    tl:unit &quot;px&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/graph&gt; a owl:Ontology ;
+    owl:imports &lt;https://w3id.org/EVI&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/evidence/FT1_planted_defective_artifacts_refused_CONTROL&gt; a evi:Evidence ;
+    rdfs:label &quot;CONTROL FT1. All 8 synthetic defective artifacts (blank white PNG, wrong-resolution PNG, truncated PNG, PNG missing commentary, empty PDB, atomless PDB, corrupt SDF, and corrupt PSE) are refused by the validator (0/8 passing).&quot; ;
+    sc:identifier &quot;data/planted_failing_twins.csv :: passed_validation&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/relationship/FT1_planted_defective_artifacts_refused_CONTROL&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/evidence/KA1_exported_ligand_sdf_atom_counts_match_source_KNOWN_ANSWER&gt; a evi:Evidence ;
+    rdfs:label &quot;KNOWN ANSWER KA1. Total atom counts read back from the 11 exported individual ligand SDF files match the source ligands.sdf records across all 11 hsp90_kung ligands.&quot; ;
+    sc:identifier &quot;data/ligand_sdf_counts.csv :: n_atoms_source_sdf, n_atoms_exported_sdf&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/relationship/KA1_exported_ligand_sdf_atom_counts_match_source_KNOWN_ANSWER&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/evidence/RC1_random_draw_vs_non_bg_fraction_RANDOM_CONTROL&gt; a evi:Evidence ;
+    rdfs:label &quot;RANDOM CONTROL RC1. Seeded Gaussian draws do not correlate beyond chance bounds with the non-background pixel fraction across the 8 rendered PyMOL views.&quot; ;
+    sc:identifier &quot;data/rendered_views.csv :: random_draw, non_bg_fraction&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/relationship/RC1_random_draw_vs_non_bg_fraction_RANDOM_CONTROL&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/evidence/S1_all_17_exported_structures_load_cleanly&gt; a evi:Evidence ;
+    rdfs:label &quot;PREDICTION S1. All 17 exported structural artifacts (2 .pse sessions, 4 pocket cutout .pdb files, and 11 individual ligand .sdf files) load cleanly with positive atom counts in PyMOL or RDKit.&quot; ;
+    sc:identifier &quot;data/exported_structures.csv :: loads_cleanly_in_pymol_or_rdkit&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/relationship/S1_all_17_exported_structures_load_cleanly&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/evidence/V1_all_8_pymol_views_valid_and_nonblank&gt; a evi:Evidence ;
+    rdfs:label &quot;PREDICTION V1. All 8 ray-traced 2400 x 1800 px PyMOL 3D PNG views load as valid PNGs with non-background pixel fraction in [0.03, 0.90] and companion .commentary.md files.&quot; ;
+    sc:identifier &quot;data/rendered_views.csv :: png_valid_and_nonblank&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/relationship/V1_all_8_pymol_views_valid_and_nonblank&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/evidence/Z1_pymol_zip_verifies_every_group&gt; a evi:Evidence ;
+    rdfs:label &quot;PREDICTION Z1. All 11 artifact groups in hsp90_3rlp_pymol_structures_and_pics_2026-12-06.zip pass ZipFile.testzip() CRC-32 and exact member SHA-256 readback against source files on disk.&quot; ;
+    sc:identifier &quot;data/pymol_zip_audit.csv :: all_members_crc_and_sha256_ok&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/relationship/Z1_pymol_zip_verifies_every_group&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/evidence/Z2_planted_corrupt_zip_refused&gt; a evi:Evidence ;
+    rdfs:label &quot;CONTROL Z2. All 8 synthetic corrupted, truncated, bit-flipped, CRC-altered, empty, missing-member, extra-member, or SHA-256-mismatched zip archives are refused by verify_zip_archive (0/8 passing).&quot; ;
+    sc:identifier &quot;data/pymol_zip_planted_corruptions.csv :: passed_zip_audit&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/relationship/Z2_planted_corrupt_zip_refused&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/ligand_sdf_known_answer.n_atoms_exported_sdf&gt; a cr:Field ;
+    rdfs:comment &quot;Total atom count read back from exported structures_cutout/cmpd_*.sdf via RDKit.&quot; ;
+    sc:name &quot;n_atoms_exported_sdf&quot; ;
+    tl:inDataset &quot;ligand_sdf_known_answer&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_ligand_sdf_counts_csv&gt; ;
+    tl:unit &quot;atoms&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/ligand_sdf_known_answer.n_atoms_source_sdf&gt; a cr:Field ;
+    rdfs:comment &quot;Total atom count parsed from source ligands.sdf via RDKit.&quot; ;
+    sc:name &quot;n_atoms_source_sdf&quot; ;
+    tl:inDataset &quot;ligand_sdf_known_answer&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_ligand_sdf_counts_csv&gt; ;
+    tl:unit &quot;atoms&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/rendered_views.non_bg_fraction&gt; a cr:Field ;
+    rdfs:comment &quot;Fraction of RGB pixels differing from white background (255, 255, 255) beyond tolerance.&quot; ;
+    sc:name &quot;non_bg_fraction&quot; ;
+    tl:inDataset &quot;rendered_views&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_rendered_views_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/rendered_views.random_draw&gt; a cr:Field ;
+    rdfs:comment &quot;Seeded Gaussian draw from default_rng(20261206) per view for random control RC1.&quot; ;
+    sc:name &quot;random_draw&quot; ;
+    tl:inDataset &quot;rendered_views&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_rendered_views_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/relationship/FT1_planted_defective_artifacts_refused_CONTROL&gt; a tl:Relationship ;
+    rdfs:comment &quot;the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 planted_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent planted_id(s), nothing resampled lies within the claimed range [0, 0.37]&quot; ;
+    tl:ciHigh 3.69417e-01 ;
+    tl:ciLow 0e+00 ;
+    tl:claimId &quot;FT1_planted_defective_artifacts_refused_CONTROL&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 3.7e-01 ;
+    tl:claimedLow 0e+00 ;
+    tl:estimate 0e+00 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_pymol_visuals&gt; ;
+    tl:method &quot;binomial_count&quot; ;
+    tl:resamplingUnit &quot;planted_id&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/evidence/FT1_planted_defective_artifacts_refused_CONTROL&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/planted_failing_twins.passed_validation&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/planted_failing_twins.passed_validation&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/relationship/KA1_exported_ligand_sdf_atom_counts_match_source_KNOWN_ANSWER&gt; a tl:Relationship ;
+    rdfs:comment &quot;claimed 1.0 lies within the 95% CI [1.000, 1.000] for r = 1.000, resampling 11 ligand(s)&quot; ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 1e+00 ;
+    tl:claimId &quot;KA1_exported_ligand_sdf_atom_counts_match_source_KNOWN_ANSWER&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimed 1e+00 ;
+    tl:estimate 1e+00 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_pymol_visuals&gt; ;
+    tl:method &quot;spearman&quot; ;
+    tl:resamplingUnit &quot;ligand&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/evidence/KA1_exported_ligand_sdf_atom_counts_match_source_KNOWN_ANSWER&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/ligand_sdf_known_answer.n_atoms_source_sdf&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/ligand_sdf_known_answer.n_atoms_exported_sdf&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/relationship/RC1_random_draw_vs_non_bg_fraction_RANDOM_CONTROL&gt; a tl:Relationship ;
+    rdfs:comment &quot;the 95% CI [-0.836, 0.848] for r = -0.024, resampling 8 view_id(s) lies within the claimed range [-0.95, 0.95]&quot; ;
+    tl:ciHigh 8.48101e-01 ;
+    tl:ciLow -8.35616e-01 ;
+    tl:claimId &quot;RC1_random_draw_vs_non_bg_fraction_RANDOM_CONTROL&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 9.5e-01 ;
+    tl:claimedLow -9.5e-01 ;
+    tl:estimate -2.381e-02 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_pymol_visuals&gt; ;
+    tl:method &quot;spearman&quot; ;
+    tl:resamplingUnit &quot;view_id&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/evidence/RC1_random_draw_vs_non_bg_fraction_RANDOM_CONTROL&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/rendered_views.random_draw&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/rendered_views.non_bg_fraction&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/relationship/S1_all_17_exported_structures_load_cleanly&gt; a tl:Relationship ;
+    rdfs:comment &quot;the exact 95% Clopper-Pearson CI [0.8049, 1] for the share = 1 (17 of 17 artifact_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 1.53e-05 against 0.5), 17 independent artifact_id(s), nothing resampled lies within the claimed range [0.75, 1]&quot; ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 8.04936e-01 ;
+    tl:claimId &quot;S1_all_17_exported_structures_load_cleanly&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 7.5e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_pymol_visuals&gt; ;
+    tl:method &quot;binomial_count&quot; ;
+    tl:resamplingUnit &quot;artifact_id&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/evidence/S1_all_17_exported_structures_load_cleanly&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/exported_structures.loads_cleanly_in_pymol_or_rdkit&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/exported_structures.loads_cleanly_in_pymol_or_rdkit&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/relationship/V1_all_8_pymol_views_valid_and_nonblank&gt; a tl:Relationship ;
+    rdfs:comment &quot;the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 view_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent view_id(s), nothing resampled lies within the claimed range [0.6, 1]&quot; ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 6.30583e-01 ;
+    tl:claimId &quot;V1_all_8_pymol_views_valid_and_nonblank&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 6e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_pymol_visuals&gt; ;
+    tl:method &quot;binomial_count&quot; ;
+    tl:resamplingUnit &quot;view_id&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/evidence/V1_all_8_pymol_views_valid_and_nonblank&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/rendered_views.png_valid_and_nonblank&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/rendered_views.png_valid_and_nonblank&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/relationship/Z1_pymol_zip_verifies_every_group&gt; a tl:Relationship ;
+    rdfs:comment &quot;the exact 95% Clopper-Pearson CI [0.7151, 1] for the share = 1 (11 of 11 bundle_group(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.000977 against 0.5), 11 independent bundle_group(s), nothing resampled lies within the claimed range [0.65, 1]&quot; ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 7.15086e-01 ;
+    tl:claimId &quot;Z1_pymol_zip_verifies_every_group&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 6.5e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_pymol_visuals&gt; ;
+    tl:method &quot;binomial_count&quot; ;
+    tl:resamplingUnit &quot;bundle_group&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/evidence/Z1_pymol_zip_verifies_every_group&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/pymol_zip_audit.all_members_crc_and_sha256_ok&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/pymol_zip_audit.all_members_crc_and_sha256_ok&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/relationship/Z2_planted_corrupt_zip_refused&gt; a tl:Relationship ;
+    rdfs:comment &quot;the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 planted_zip_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent planted_zip_id(s), nothing resampled lies within the claimed range [0, 0.37]&quot; ;
+    tl:ciHigh 3.69417e-01 ;
+    tl:ciLow 0e+00 ;
+    tl:claimId &quot;Z2_planted_corrupt_zip_refused&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 3.7e-01 ;
+    tl:claimedLow 0e+00 ;
+    tl:estimate 0e+00 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_pymol_visuals&gt; ;
+    tl:method &quot;binomial_count&quot; ;
+    tl:resamplingUnit &quot;planted_zip_id&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/evidence/Z2_planted_corrupt_zip_refused&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/pymol_zip_planted_corruptions.passed_zip_audit&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/pymol_zip_planted_corruptions.passed_zip_audit&gt; .
+
+&lt;https://w3id.org/claimcheck/node/sdf_export_preserves_atoms&gt; a tl:Node ;
+    rdfs:label &quot;KA1: exported individual ligand SDF atom counts match source ligands.sdf across all 11 ligands&quot; ;
+    evi:supports &lt;https://w3id.org/claimcheck/node/exported_structures_valid&gt; ;
+    tl:nodeKind &quot;condition&quot; .
+
+&lt;https://w3id.org/claimcheck/node/zip_corruptions_refused&gt; a tl:Node ;
+    rdfs:label &quot;Z2: 8/8 synthetic corrupted zip archives are refused by verify_zip_archive&quot; ;
+    evi:supports &lt;https://w3id.org/claimcheck/node/pymol_zip_verified&gt; ;
+    tl:nodeKind &quot;condition&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/exported_structures.loads_cleanly_in_pymol_or_rdkit&gt; a cr:Field ;
+    rdfs:comment &quot;Binary indicator (1/0) confirming non-empty file, clean load in PyMOL or RDKit, and n_atoms &gt; 0.&quot; ;
+    sc:name &quot;loads_cleanly_in_pymol_or_rdkit&quot; ;
+    tl:inDataset &quot;exported_structures&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_exported_structures_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/planted_failing_twins.passed_validation&gt; a cr:Field ;
+    rdfs:comment &quot;Binary indicator (1/0) recording whether the validator accepted the defective artifact (expected 0).&quot; ;
+    sc:name &quot;passed_validation&quot; ;
+    tl:inDataset &quot;planted_failing_twins&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_planted_failing_twins_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/pymol_zip_audit.all_members_crc_and_sha256_ok&gt; a cr:Field ;
+    rdfs:comment &quot;Binary indicator (1/0) equal to 1 when ZipFile.testzip() passes, all expected members are present with zero unexpected members, and every member SHA-256 read back from the zip matches disk.&quot; ;
+    sc:name &quot;all_members_crc_and_sha256_ok&quot; ;
+    tl:inDataset &quot;pymol_zip_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_pymol_zip_audit_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/pymol_zip_planted_corruptions.passed_zip_audit&gt; a cr:Field ;
+    rdfs:comment &quot;Binary indicator (1/0) recording whether verify_zip_archive accepts the corrupted zip archive (expected 0).&quot; ;
+    sc:name &quot;passed_zip_audit&quot; ;
+    tl:inDataset &quot;pymol_zip_planted_corruptions&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_pymol_zip_planted_corruptions_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/rendered_views.png_valid_and_nonblank&gt; a cr:Field ;
+    rdfs:comment &quot;Binary indicator (1/0) confirming 2400 x 1800 px dimensions, non_bg_fraction in [0.03, 0.90], and non-empty .commentary.md.&quot; ;
+    sc:name &quot;png_valid_and_nonblank&quot; ;
+    tl:inDataset &quot;rendered_views&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_rendered_views_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/node/validator_refuses_defects&gt; a tl:Node ;
+    rdfs:label &quot;FT1: 8/8 synthetic defective PNG, PDB, SDF, and PSE artifacts are refused by the validator&quot; ;
+    evi:supports &lt;https://w3id.org/claimcheck/node/exported_structures_valid&gt;,
+        &lt;https://w3id.org/claimcheck/node/rendered_views_valid&gt; ;
+    tl:nodeKind &quot;condition&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_pymol_zip_planted_corruptions_csv&gt; a cr:FileObject ;
+    sc:name &quot;data_pymol_zip_planted_corruptions_csv&quot; ;
+    sc:sha256 &quot;e046deb030da3ed6ef05374841365d648e3fd7c1f2fa018a25f9ac529e7ef81d&quot; ;
+    tl:origin &quot;computed&quot; .
+
+&lt;https://w3id.org/claimcheck/node/pymol_zip_verified&gt; a tl:Node ;
+    rdfs:label &quot;Z1: all 11 artifact groups in hsp90_3rlp_pymol_structures_and_pics_2026-12-06.zip pass CRC-32 and SHA-256 readback&quot; ;
+    tl:nodeKind &quot;quantity&quot; .
+
+&lt;https://w3id.org/claimcheck/node/rendered_views_valid&gt; a tl:Node ;
+    rdfs:label &quot;V1: all 8 ray-traced 2400 x 1800 px PyMOL views are valid non-blank PNGs with commentary&quot; ;
+    tl:nodeKind &quot;quantity&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_planted_failing_twins_csv&gt; a cr:FileObject ;
+    sc:name &quot;data_planted_failing_twins_csv&quot; ;
+    sc:sha256 &quot;d0718db2d1bf1468e03c02f7f16a0a002d10086c916fd1396fd39bdcf57eb288&quot; ;
+    tl:origin &quot;computed&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_ligand_sdf_counts_csv&gt; a cr:FileObject ;
+    sc:name &quot;data_ligand_sdf_counts_csv&quot; ;
+    sc:sha256 &quot;0a856dc320a4f50e70a53fe2345800c6355191fcdc632e83c7f8ab456b77e09b&quot; ;
+    tl:origin &quot;computed&quot; .
+
+&lt;https://w3id.org/claimcheck/node/exported_structures_valid&gt; a tl:Node ;
+    rdfs:label &quot;S1: all 17 exported .pse, .pdb, and .sdf artifacts load cleanly in PyMOL or RDKit&quot; ;
+    tl:nodeKind &quot;quantity&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_exported_structures_csv&gt; a cr:FileObject ;
+    sc:name &quot;data_exported_structures_csv&quot; ;
+    sc:sha256 &quot;35788b76ecde74f8e5be63b1a745b24172f6ea8ce967d747c8510d26c7462663&quot; ;
+    tl:origin &quot;computed&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_pymol_zip_audit_csv&gt; a cr:FileObject ;
+    sc:name &quot;data_pymol_zip_audit_csv&quot; ;
+    sc:sha256 &quot;52eb517daf030373af33eb05263ac4874472e71d6692b890b384c894022a39c6&quot; ;
+    tl:origin &quot;computed&quot; .
+
+&lt;https://w3id.org/claimcheck/project/hsp90_3rlp_pymol_visuals&gt; a sc:Dataset ;
+    sc:distribution &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_exported_structures_csv&gt;,
+        &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_ligand_sdf_counts_csv&gt;,
+        &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_planted_failing_twins_csv&gt;,
+        &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_pymol_zip_audit_csv&gt;,
+        &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_pymol_zip_planted_corruptions_csv&gt;,
+        &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_rendered_views_csv&gt; ;
+    sc:name &quot;hsp90_3rlp_pymol_visuals&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_rendered_views_csv&gt; a cr:FileObject ;
+    sc:name &quot;data_rendered_views_csv&quot; ;
+    sc:sha256 &quot;73498bd9ec6b74df0b15f11d9607c34472d2f280d3a48304b78e05bb3e7f06c4&quot; ;
+    tl:origin &quot;computed&quot; .
+
+</pre></details></section><h2 id='sec-llm'>Connect Your LLM / Experiment Advisor</h2><section class='card'><div class='sub'>Requests from <code>[ASK LLM]</code> route through the local dashboard server (<code>POST /api/ask</code>, no browser CORS errors). Choose <strong>Claude Code CLI</strong> to use your local <code>claude</code> login with no API key, or pick Anthropic / OpenAI / Gemini / Ollama.</div><div class='llm-grid'><div><label for='cc-provider'>Provider</label><select id='cc-provider'><option value='claude-cli' selected>Claude Code CLI (no API key)</option><option value='anthropic'>Anthropic API (Claude)</option><option value='ollama'>Local Ollama (localhost:11434)</option><option value='openai'>OpenAI / Compatible API</option><option value='gemini'>Google Gemini API</option></select></div><div><label for='cc-model'>Model (optional for Claude CLI)</label><input id='cc-model' type='text' value='' placeholder='default'></div><div><label for='cc-url'>Endpoint URL (optional)</label><input id='cc-url' type='text' value='' placeholder='auto'></div><div><label for='cc-key'>API Key (blank for CLI / env var)</label><input id='cc-key' type='password' placeholder='optional (uses env var if blank)'></div></div><div style='margin:8px 0'><label for='cc-prompt'>Ask your LLM to design or explain the next experiment</label><textarea id='cc-prompt' rows='3'>Given the current claimcheck dashboard state, propose the next experiment and the [[relationships]] block to register in context.toml.</textarea></div><div style='display:flex;gap:10px;align-items:center;flex-wrap:wrap'><button id='cc-ask' type='button'>[ASK LLM]</button><span id='cc-status' class='sub'>Ready.</span></div><pre id='cc-reply' style='margin:10px 0 0;white-space:pre-wrap;font-size:12.5px;border-top:1px solid var(--line);padding-top:8px'></pre><details style='margin-top:10px'><summary style='cursor:pointer;color:var(--mut)'>How to connect MCP / Claude CLI / Ollama / Gemini / OpenAI / Anthropic</summary><pre style='margin:8px 0 0;white-space:pre-wrap;font-size:12px;color:var(--mut)'># 1. Live dashboard server (enables [ASK LLM] above without CORS):
+/home/ben/miniforge3/envs/croissant/bin/python -m claimcheck.dashboard /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_pymol_visuals --serve --open
+
+# 2. Gemini / OpenAI / Anthropic / Ollama via CLI:
+ANTHROPIC_API_KEY=... python -m claimcheck.propose . --llm
+GEMINI_API_KEY=... python -m claimcheck.propose . --llm
+OPENAI_API_KEY=... python -m claimcheck.propose . --llm
+CLAIMCHECK_LLM_URL=http://localhost:11434/v1 CLAIMCHECK_LLM_MODEL=llama3.2 python -m claimcheck.propose . --llm
+
+# 3. MCP server (Antigravity, Claude Desktop, Claude Code, Cursor):
+{"mcpServers":{"claimcheck":{"command":"/home/ben/miniforge3/envs/croissant/bin/python","args":["-m","claimcheck.mcp_server","/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_pymol_visuals"]}}}</pre></details></section><script>const CC_STATE={"project": "hsp90_3rlp_pymol_visuals", "active_exp": "", "verdicts": {"agrees": 7}, "relationships": [{"id": "V1_all_8_pymol_views_valid_and_nonblank", "method": "binomial_count", "claimed": null, "claimed_range": [0.6, 1.0], "estimate": 1.0, "ci_lo": 0.630583, "ci_hi": 1.0, "verdict": "agrees", "why": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 view_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent view_id(s), nothing resampled lies within the claimed range [0.6, 1]"}, {"id": "S1_all_17_exported_structures_load_cleanly", "method": "binomial_count", "claimed": null, "claimed_range": [0.75, 1.0], "estimate": 1.0, "ci_lo": 0.804936, "ci_hi": 1.0, "verdict": "agrees", "why": "the exact 95% Clopper-Pearson CI [0.8049, 1] for the share = 1 (17 of 17 artifact_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 1.53e-05 against 0.5), 17 independent artifact_id(s), nothing resampled lies within the claimed range [0.75, 1]"}, {"id": "KA1_exported_ligand_sdf_atom_counts_match_source_KNOWN_ANSWER", "method": "spearman", "claimed": 1.0, "claimed_range": null, "estimate": 1.0, "ci_lo": 1.0, "ci_hi": 1.0, "verdict": "agrees", "why": "claimed 1.0 lies within the 95% CI [1.000, 1.000] for r = 1.000, resampling 11 ligand(s)"}, {"id": "RC1_random_draw_vs_non_bg_fraction_RANDOM_CONTROL", "method": "spearman", "claimed": null, "claimed_range": [-0.95, 0.95], "estimate": -0.02381, "ci_lo": -0.835616, "ci_hi": 0.848101, "verdict": "agrees", "why": "the 95% CI [-0.836, 0.848] for r = -0.024, resampling 8 view_id(s) lies within the claimed range [-0.95, 0.95]"}, {"id": "FT1_planted_defective_artifacts_refused_CONTROL", "method": "binomial_count", "claimed": null, "claimed_range": [0.0, 0.37], "estimate": 0.0, "ci_lo": 0.0, "ci_hi": 0.369417, "verdict": "agrees", "why": "the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 planted_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent planted_id(s), nothing resampled lies within the claimed range [0, 0.37]"}, {"id": "Z1_pymol_zip_verifies_every_group", "method": "binomial_count", "claimed": null, "claimed_range": [0.65, 1.0], "estimate": 1.0, "ci_lo": 0.715086, "ci_hi": 1.0, "verdict": "agrees", "why": "the exact 95% Clopper-Pearson CI [0.7151, 1] for the share = 1 (11 of 11 bundle_group(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.000977 against 0.5), 11 independent bundle_group(s), nothing resampled lies within the claimed range [0.65, 1]"}, {"id": "Z2_planted_corrupt_zip_refused", "method": "binomial_count", "claimed": null, "claimed_range": [0.0, 0.37], "estimate": 0.0, "ci_lo": 0.0, "ci_hi": 0.369417, "verdict": "agrees", "why": "the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 planted_zip_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent planted_zip_id(s), nothing resampled lies within the claimed range [0, 0.37]"}], "open_questions": [{"id": "Q_BELIEF_1_validator_refuses_defects_is_precondition_of_rendered_views_vali", "kind": "open_assumption", "question": "Untested belief assumption `validator_refuses_defects --is_precondition_of--> rendered_views_valid` (status: untested). What experiment and registered claim would test it?"}, {"id": "Q_BELIEF_2_validator_refuses_defects_is_precondition_of_exported_structures", "kind": "open_assumption", "question": "Untested belief assumption `validator_refuses_defects --is_precondition_of--> exported_structures_valid` (status: untested). What experiment and registered claim would test it?"}, {"id": "Q_BELIEF_3_sdf_export_preserves_atoms_is_precondition_of_exported_structure", "kind": "open_assumption", "question": "Untested belief assumption `sdf_export_preserves_atoms --is_precondition_of--> exported_structures_valid` (status: untested). What experiment and registered claim would test it?"}, {"id": "Q_BELIEF_4_zip_corruptions_refused_is_precondition_of_pymol_zip_verified", "kind": "open_assumption", "question": "Untested belief assumption `zip_corruptions_refused --is_precondition_of--> pymol_zip_verified` (status: untested). What experiment and registered claim would test it?"}]};function ccCopy(text,label){const fb=document.getElementById('step-feedback');if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>{fb.textContent='Copied '+label+' to clipboard.';}).catch(()=>{fb.textContent='Select and copy '+label+' below.';});}else{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');fb.textContent='Copied '+label+' to clipboard.';}catch(_){fb.textContent='Select and copy '+label+' below.';}document.body.removeChild(ta);}}document.getElementById('btn-step-1').addEventListener('click',()=>{ccCopy(document.getElementById('mcp-json-block').textContent,'MCP JSON config');document.getElementById('panel-step-1').scrollIntoView({behavior:'smooth'});});document.getElementById('btn-copy-claude').addEventListener('click',()=>{ccCopy(document.getElementById('claude-cmd-block').textContent,'Claude MCP command');});document.getElementById('btn-auto-mcp').addEventListener('click',async()=>{const fb=document.getElementById('step-feedback');if(!location.protocol.startsWith('http')){fb.textContent='Run `python start_tutorial.py` (or `--serve`) for one-click auto-connect.';return;}fb.textContent='Self-testing and registering claimcheck MCP server in Claude Code...';try{const res=await fetch('/api/connect-mcp',{method:'POST'});const d=await res.json();fb.textContent=d.ok?('CONNECTED: '+d.claude+' (restart or reconnect Claude).'):('MCP setup failed: '+(d.error||'unknown error'));}catch(e){fb.textContent='MCP setup failed: '+String(e);}});document.getElementById('btn-copy-mcp').addEventListener('click',()=>{ccCopy(document.getElementById('mcp-json-block').textContent,'MCP JSON config');});document.getElementById('btn-copy-agy').addEventListener('click',()=>{ccCopy(document.getElementById('agy-cmd-block').textContent,'agy mcp add command');});document.getElementById('btn-step-2').addEventListener('click',()=>{const el=document.getElementById('panel-step-2')||document.getElementById('sec-mcp');el.scrollIntoView({behavior:'smooth'});document.getElementById('step-feedback').textContent='Showing allowed experiment procedures.';});document.getElementById('btn-step-3').addEventListener('click',()=>{document.getElementById('sec-llm').scrollIntoView({behavior:'smooth'});const pr=document.getElementById('cc-prompt');pr.focus();document.getElementById('step-feedback').textContent='Jumped to LLM / Experiment Advisor.';});document.getElementById('btn-step-4').addEventListener('click',()=>{const el=document.getElementById('sec-claims')||document.getElementById('sec-empty')||document.getElementById('sec-mcp');el.scrollIntoView({behavior:'smooth'});document.getElementById('step-feedback').textContent='Showing adjudicated claims and figures.';});document.getElementById('btn-refresh').addEventListener('click',()=>{location.reload();});const CC_DEFAULTS={'claude-cli':{m:'',u:''},'anthropic':{m:'claude-sonnet-4-20250514',u:''},'ollama':{m:'llama3.2',u:'http://localhost:11434/v1/chat/completions'},'openai':{m:'gpt-4o-mini',u:'https://api.openai.com/v1/chat/completions'},'gemini':{m:'gemini-2.5-flash',u:''}};document.getElementById('cc-provider').addEventListener('change',(ev)=>{const d=CC_DEFAULTS[ev.target.value]||{m:'',u:''};document.getElementById('cc-model').value=d.m;document.getElementById('cc-url').value=d.u;});document.getElementById('cc-ask').addEventListener('click',async()=>{const st=document.getElementById('cc-status'),out=document.getElementById('cc-reply');const provider=document.getElementById('cc-provider').value;const url=document.getElementById('cc-url').value.trim();const model=document.getElementById('cc-model').value.trim();const key=document.getElementById('cc-key').value.trim();const q=document.getElementById('cc-prompt').value.trim();if(!location.protocol.startsWith('http')){st.textContent='Static file:// mode.';out.textContent='Start the local dashboard server so /api/ask can call your LLM without CORS errors:\n  python start_tutorial.py\nor:\n  python -m claimcheck.dashboard . --serve --open';return;}st.textContent='Sending request via local server ('+provider+')...';out.textContent='';try{const res=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider,model,url,api_key:key,prompt:q})});const data=await res.json();if(!res.ok||!data.ok){st.textContent='Error ('+provider+').';out.textContent=data.error||JSON.stringify(data,null,2);return;}st.textContent='Done ('+(data.by||provider)+').';out.textContent=data.reply||'';}catch(e){st.textContent='Request failed.';out.textContent=String(e);}});</script></div></body></html>

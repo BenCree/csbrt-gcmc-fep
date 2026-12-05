@@ -1,0 +1,988 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>claimcheck :: hsp90_3rlp_file_forensics</title><style>:root{
+--bg:#050a06;--fg:#d8ffe4;--mut:#84b895;--line:#144926;--card:#07140b;--panel:#040c06;
+--ok:#2be86b;--bad:#ff4d4d;--unv:#fab219;--unv-mut:#8aa894;--accent:#3bff6e;--warn:#fab219;
+--ctl:#7b9387;--glow:0 0 8px rgba(59,255,110,.28);color-scheme:dark;}
+*{box-sizing:border-box;border-radius:0}
+body{margin:0;background:var(--bg);color:var(--fg);
+font:14px/1.58 "JetBrains Mono","Share Tech Mono","Liberation Mono","Courier New",ui-monospace,monospace;
+font-variant-numeric:tabular-nums}
+.wrap{max-width:1520px;margin:0 auto;padding:22px 18px 80px}
+h1{font-family:"VT323","Share Tech Mono",ui-monospace,monospace;
+font-size:32px;margin:0 0 4px;font-weight:400;letter-spacing:.06em;
+text-transform:uppercase;color:var(--accent);text-shadow:var(--glow);line-height:1.1}
+h1::before{content:"> "}
+h2{font-family:"VT323","Share Tech Mono",ui-monospace,monospace;
+font-size:22px;margin:28px 0 10px;font-weight:400;letter-spacing:.09em;
+text-transform:uppercase;color:var(--accent);
+border-bottom:1px solid var(--line);padding-bottom:4px}
+h2::before{content:"// "}
+.sub{color:var(--mut);font-size:13px;margin:2px 0 10px}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 18px;font-size:12.5px;color:var(--mut)}
+.meta span{border:1px solid var(--line);padding:4px 10px;background:var(--card);font-weight:600}
+.banner-live{border:1px solid var(--warn);background:#1b1404;color:#ffe29a;padding:10px 14px;
+margin:0 0 16px;font-weight:700;letter-spacing:.04em}
+.card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin-bottom:16px}
+.card-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;
+border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.card-title-wrap{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;min-width:0;flex:1}
+.status-dot{display:inline-block;font-size:15px;line-height:1;flex-shrink:0}
+.dot-agrees{color:var(--ok);text-shadow:0 0 8px rgba(43,232,107,.6)}
+.dot-refuted{color:var(--bad);text-shadow:0 0 8px rgba(255,77,77,.6)}
+.dot-unverifiable{color:var(--unv);text-shadow:0 0 6px rgba(250,178,25,.45)}
+.dot-ctl{color:var(--ctl)}
+.cid{font-size:15px;font-weight:700;color:var(--accent);letter-spacing:.02em}
+.claim-stmt{color:var(--fg);font-size:13.5px}
+.badge{display:inline-block;padding:3px 9px;font-size:12px;font-weight:700;letter-spacing:.08em;
+text-transform:uppercase;border:1px solid currentColor;background:var(--panel);white-space:nowrap}
+.v-agrees{color:var(--ok)}
+.v-refuted{color:var(--bad)}
+.v-unverifiable{color:var(--unv)}
+.v-ctl{color:var(--ctl)}
+.card-grid{display:grid;grid-template-columns:minmax(340px,1fr) minmax(360px,1.08fr);gap:16px;align-items:stretch}
+@media(max-width:960px){.card-grid{grid-template-columns:1fr}}
+.fig-panel,.ci-panel{background:var(--panel);border:1px solid var(--line);padding:10px 12px;
+display:flex;flex-direction:column;gap:8px}
+.panel-kicker{display:flex;justify-content:space-between;align-items:center;gap:8px;
+font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);
+border-bottom:1px solid var(--line);padding-bottom:5px}
+.figbox{background:#ffffff;border:1px solid var(--line);padding:6px}
+.figbox img{display:block;width:100%;height:auto}
+.nofig{border:1px dashed var(--line);padding:18px;color:var(--mut);font-size:13px;background:#030804}
+.ci-svg-wrap{background:#030804;border:1px solid var(--line);padding:6px 8px}
+.ci-svg{display:block;width:100%;height:auto}
+.ci-ruling{border-left:3px solid var(--accent);background:#061209;padding:6px 10px;
+font-size:12.5px;color:var(--fg)}
+.ci-ruling-agrees{border-left-color:var(--ok)}
+.ci-ruling-refuted{border-left-color:var(--bad)}
+.ci-ruling-unverifiable{border-left-color:var(--unv)}
+.ci-ruling-ctl{border-left-color:var(--ctl)}
+.ci-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:640px){.ci-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ci-metric{border:1px solid var(--line);background:#050e08;padding:6px 8px}
+.ci-metric-k{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin-bottom:2px}
+.ci-metric-v{font-size:12.5px;font-weight:700;color:var(--fg);word-break:break-word}
+.ci-details{border-top:1px solid var(--line);padding-top:6px;margin-top:auto;font-size:12.5px}
+.ci-details summary{cursor:pointer;color:var(--mut);font-size:12px;user-select:none}
+.ci-details summary:hover{color:var(--accent)}
+.commentary{margin-top:4px;padding-top:6px;border-top:1px solid var(--line);color:var(--mut);
+font-size:12px;line-height:1.5;white-space:pre-wrap}
+.commentary-prov{margin-top:4px;font-size:11.5px;color:#6ca07d}
+.how-grid{display:grid;grid-template-columns:repeat(3,minmax(220px,1fr));gap:12px;margin:8px 0 10px}
+@media(max-width:900px){.how-grid{grid-template-columns:1fr}}
+.how-box{background:var(--panel);border:1px solid var(--line);padding:10px 12px}
+.how-box-title{font-size:12.5px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:7px}
+.table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0 18px}
+.table-wrap table{margin:0}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0 18px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:middle}
+th{color:var(--mut);text-transform:uppercase;font-size:11px;letter-spacing:.08em;background:var(--panel)}
+.mini-ci-svg{display:block;width:180px;height:28px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.tut-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;margin:0 0 14px;
+background:var(--card);border:1px solid var(--line);font-size:12.5px}
+.tut-link{padding:3px 9px;border:1px solid var(--line);background:var(--panel);color:var(--fg);white-space:nowrap}
+.tut-link:hover{border-color:var(--accent);text-decoration:none}
+.tut-active{border-color:var(--accent);color:var(--accent);font-weight:700;box-shadow:var(--glow)}
+.kv{display:grid;grid-template-columns:135px 1fr;gap:4px 10px;font-size:12.5px;margin:6px 0 4px}
+@media(max-width:640px){.kv{grid-template-columns:1fr}}
+.kv dt{color:var(--mut)}
+.kv dd{margin:0;word-break:break-word;color:var(--fg)}
+.llm-grid{display:grid;grid-template-columns:repeat(4,minmax(160px,1fr));gap:10px;margin:8px 0}
+@media(max-width:900px){.llm-grid{grid-template-columns:1fr}}
+input,select,textarea,button{font:inherit;background:#030704;color:var(--fg);border:1px solid var(--line);padding:6px 8px;width:100%}
+button{cursor:pointer;width:auto;padding:6px 14px;border-color:var(--accent);color:var(--accent);
+font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+button:hover{background:#0b2413}
+label{display:block;font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}</style></head><body><div class='wrap'><h1>claimcheck :: hsp90_3rlp_file_forensics</h1><div class='sub'>Directory: /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_file_forensics</div><div class='sub'>HOST: paros.r-ccs27.riken.jp | GPU (1): NVIDIA RTX 4000 Ada Generation, 590 MiB, 19195 MiB, 0 %</div><div class='meta'><span>CLAIMS: 15</span><span class='v-agrees'>AGREES: 11</span><span class='v-refuted'>REFUTED: 3</span><span class='v-unverifiable'>UNVERIFIABLE: 1</span><span>SPEC ERRORS: 0</span><span>OPEN QUESTIONS: 9</span><span>RELATE: 34b19117227b60b0</span><span>CONTEXT: 2c8304bd78a8e4b9</span></div><h2 id='sec-mcp'>MCP Operator Loop (Click Any Step)</h2><section class='card'><div style='display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px'><button type='button' id='btn-step-1'>1. CONNECT YOUR LLM VIA MCP</button><span>-&gt;</span><button type='button' id='btn-step-2'>2. ALLOWED PROCEDURES</button><span>-&gt;</span><button type='button' id='btn-step-3'>3. REGISTER CLAIMS &amp; RUN SNAKEMAKE</button><span>-&gt;</span><button type='button' id='btn-step-4'>4. VIEW CLAIMS, FIGURES &amp; GRAPH</button><button type='button' id='btn-refresh' style='margin-left:auto'>[REFRESH DASHBOARD]</button></div><div id='step-feedback' class='sub' style='margin-bottom:8px'>Click a step above to copy the MCP config, inspect allowed procedures, or jump to the LLM advisor.</div><div id='panel-step-1'><div class='sub'><strong>Claude Code (project-local MCP registration — run in your terminal):</strong></div><pre id='claude-cmd-block' style='margin:4px 0 8px;white-space:pre-wrap;font-size:12px;background:#030704;border:1px solid var(--line);padding:6px 8px'>claude mcp add -s local claimcheck --env PYTHONPATH=/home/ben/code/claimcheck -- /home/ben/miniforge3/envs/croissant/bin/python -m claimcheck.mcp_server /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_file_forensics</pre><div class='sub'><strong>Antigravity CLI (or paste JSON below into Claude Desktop / Cursor):</strong></div><pre id='agy-cmd-block' style='margin:4px 0 8px;white-space:pre-wrap;font-size:12px;background:#030704;border:1px solid var(--line);padding:6px 8px'>agy mcp add claimcheck -- env PYTHONPATH=/home/ben/code/claimcheck /home/ben/miniforge3/envs/croissant/bin/python -m claimcheck.mcp_server /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_file_forensics</pre><pre id='mcp-json-block' style='margin:6px 0;white-space:pre-wrap;font-size:12px;background:#030704;border:1px solid var(--line);padding:8px'>{
+  &quot;mcpServers&quot;: {
+    &quot;claimcheck&quot;: {
+      &quot;command&quot;: &quot;/home/ben/miniforge3/envs/croissant/bin/python&quot;,
+      &quot;args&quot;: [
+        &quot;-m&quot;,
+        &quot;claimcheck.mcp_server&quot;,
+        &quot;/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_file_forensics&quot;
+      ],
+      &quot;env&quot;: {
+        &quot;PYTHONPATH&quot;: &quot;/home/ben/code/claimcheck&quot;
+      }
+    }
+  }
+}</pre><div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px'><button type='button' id='btn-auto-mcp'>[AUTO-CONNECT CLAUDE MCP]</button><button type='button' id='btn-copy-claude'>[COPY CLAUDE MCP CMD]</button><button type='button' id='btn-copy-agy'>[COPY AGY MCP CMD]</button><button type='button' id='btn-copy-mcp'>[COPY MCP JSON]</button></div></div></section><h2 id='sec-claims'>All Claims Overview (Confidence Intervals at a Glance)</h2><div class='table-wrap'><table><thead><tr><th>Claim</th><th>Method</th><th>95% CI vs Prediction</th><th>Predicted</th><th>Measured &amp; 95% CI</th><th>Unit (N)</th><th>p</th><th>R2</th><th>Verdict</th></tr></thead><tbody><tr><td><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span> <a href='#claim-P1_three_openfe_modes_heavy_atom_parity'>P1_three_openfe_modes_heavy_atom_parity</a></td><td>binomial_count</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><line x1='148.8' y1='3' x2='148.8' y2='25' stroke='#9ef5b5' stroke-width='1.3' stroke-dasharray='2,2'/><rect x='31.2' y='8' width='117.6' height='12' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1'/><line x1='31.2' y1='14' x2='148.8' y2='14' stroke='#2be86b' stroke-width='2'/><circle class='mini-dot ci-dot-agrees' cx='148.8' cy='14' r='4' fill='#2be86b'/></svg></td><td>1.000</td><td>1.000 [0.983, 1.000]</td><td>res_uid (219)</td><td>2.374e-66 (vs 0.500)</td><td>-</td><td><span class='badge v-agrees'>AGREES</span></td></tr><tr><td><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span> <a href='#claim-P2_three_openfe_modes_hydrogen_parity'>P2_three_openfe_modes_hydrogen_parity</a></td><td>binomial_count</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><line x1='148.8' y1='3' x2='148.8' y2='25' stroke='#9ef5b5' stroke-width='1.3' stroke-dasharray='2,2'/><rect x='31.2' y='8' width='117.6' height='12' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1'/><line x1='31.2' y1='14' x2='148.8' y2='14' stroke='#2be86b' stroke-width='2'/><circle class='mini-dot ci-dot-agrees' cx='148.8' cy='14' r='4' fill='#2be86b'/></svg></td><td>1.000</td><td>1.000 [0.983, 1.000]</td><td>res_uid (219)</td><td>2.374e-66 (vs 0.500)</td><td>-</td><td><span class='badge v-agrees'>AGREES</span></td></tr><tr><td><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span> <a href='#claim-P3_three_openfe_modes_his_tautomer_parity'>P3_three_openfe_modes_his_tautomer_parity</a></td><td>binomial_count</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><line x1='148.8' y1='3' x2='148.8' y2='25' stroke='#9ef5b5' stroke-width='1.3' stroke-dasharray='2,2'/><rect x='31.2' y='8' width='117.6' height='12' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1'/><line x1='31.2' y1='14' x2='148.8' y2='14' stroke='#2be86b' stroke-width='2'/><circle class='mini-dot ci-dot-agrees' cx='148.8' cy='14' r='4' fill='#2be86b'/></svg></td><td>1.000</td><td>1.000 [0.983, 1.000]</td><td>res_uid (219)</td><td>2.374e-66 (vs 0.500)</td><td>-</td><td><span class='badge v-agrees'>AGREES</span></td></tr><tr><td><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span> <a href='#claim-P4_all_sources_full_atom_parity'>P4_all_sources_full_atom_parity</a></td><td>binomial_count</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><line x1='148.8' y1='3' x2='148.8' y2='25' stroke='#9ef5b5' stroke-width='1.3' stroke-dasharray='2,2'/><rect x='31.2' y='8' width='117.6' height='12' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1'/><line x1='31.2' y1='14' x2='148.8' y2='14' stroke='#2be86b' stroke-width='2'/><circle class='mini-dot ci-dot-agrees' cx='148.8' cy='14' r='4' fill='#2be86b'/></svg></td><td>1.000</td><td>1.000 [0.983, 1.000]</td><td>res_uid (219)</td><td>2.374e-66 (vs 0.500)</td><td>-</td><td><span class='badge v-agrees'>AGREES</span></td></tr><tr><td><span class='status-dot dot-refuted' title='Refuted by 95% CI'>&#9679;</span> <a href='#claim-W1_crystal_water_ligand_clash_fraction_2p0A'>W1_crystal_water_ligand_clash_fraction_2p0A</a></td><td>fraction</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><rect x='31.2' y='4' width='8.4' height='20' fill='rgba(59,255,110,0.10)'/><line x1='31.2' y1='3' x2='31.2' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><line x1='39.6' y1='3' x2='39.6' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><rect x='92.6' y='8' width='56.3' height='12' fill='rgba(255,77,77,0.18)' stroke='#ff4d4d' stroke-width='1'/><line x1='92.6' y1='14' x2='148.8' y2='14' stroke='#ff4d4d' stroke-width='2'/><circle class='mini-dot ci-dot-refuted' cx='123.2' cy='14' r='4' fill='#ff4d4d'/></svg></td><td>[0, 0.05]</td><td>0.545 [0.364, 0.697]</td><td>ligand (11)</td><td>-</td><td>-</td><td><span class='badge v-refuted'>REFUTED</span></td></tr><tr><td><span class='status-dot dot-refuted' title='Refuted by 95% CI'>&#9679;</span> <a href='#claim-W2_ligands_clash_free_against_crystal_waters'>W2_ligands_clash_free_against_crystal_waters</a></td><td>binomial_count</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><rect x='113.9' y='4' width='34.9' height='20' fill='rgba(59,255,110,0.10)'/><line x1='113.9' y1='3' x2='113.9' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><line x1='148.8' y1='3' x2='148.8' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><rect x='31.2' y='8' width='59.6' height='12' fill='rgba(255,77,77,0.18)' stroke='#ff4d4d' stroke-width='1'/><line x1='31.2' y1='14' x2='90.8' y2='14' stroke='#ff4d4d' stroke-width='2'/><circle class='mini-dot ci-dot-refuted' cx='50.3' cy='14' r='4' fill='#ff4d4d'/></svg></td><td>[0.71, 1]</td><td>0.182 [0.023, 0.518]</td><td>ligand (11)</td><td>0.065 (vs 0.500)</td><td>-</td><td><span class='badge v-refuted'>REFUTED</span></td></tr><tr><td><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span> <a href='#claim-S1_slice_tasks_sha256_and_coords_valid'>S1_slice_tasks_sha256_and_coords_valid</a></td><td>binomial_count</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><rect x='31.2' y='4' width='117.6' height='20' fill='rgba(59,255,110,0.10)'/><line x1='31.2' y1='3' x2='31.2' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><line x1='148.8' y1='3' x2='148.8' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><rect x='35.8' y='8' width='113.0' height='12' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1'/><line x1='35.8' y1='14' x2='148.8' y2='14' stroke='#2be86b' stroke-width='2'/><circle class='mini-dot ci-dot-agrees' cx='148.8' cy='14' r='4' fill='#2be86b'/></svg></td><td>[0.65, 1]</td><td>1.000 [0.664, 1.000]</td><td>task_id (9)</td><td>0.004 (vs 0.500)</td><td>-</td><td><span class='badge v-agrees'>AGREES</span></td></tr><tr><td><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span> <a href='#claim-S2_slice_tasks_zero_ghost_waters'>S2_slice_tasks_zero_ghost_waters</a></td><td>binomial_count</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><rect x='31.2' y='4' width='117.6' height='20' fill='rgba(59,255,110,0.10)'/><line x1='31.2' y1='3' x2='31.2' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><line x1='148.8' y1='3' x2='148.8' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><rect x='35.8' y='8' width='113.0' height='12' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1'/><line x1='35.8' y1='14' x2='148.8' y2='14' stroke='#2be86b' stroke-width='2'/><circle class='mini-dot ci-dot-agrees' cx='148.8' cy='14' r='4' fill='#2be86b'/></svg></td><td>[0.65, 1]</td><td>1.000 [0.664, 1.000]</td><td>task_id (9)</td><td>0.004 (vs 0.500)</td><td>-</td><td><span class='badge v-agrees'>AGREES</span></td></tr><tr><td><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span> <a href='#claim-S3_slice_tasks_box_vectors_valid'>S3_slice_tasks_box_vectors_valid</a></td><td>binomial_count</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><rect x='31.2' y='4' width='117.6' height='20' fill='rgba(59,255,110,0.10)'/><line x1='31.2' y1='3' x2='31.2' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><line x1='148.8' y1='3' x2='148.8' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><rect x='35.8' y='8' width='113.0' height='12' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1'/><line x1='35.8' y1='14' x2='148.8' y2='14' stroke='#2be86b' stroke-width='2'/><circle class='mini-dot ci-dot-agrees' cx='148.8' cy='14' r='4' fill='#2be86b'/></svg></td><td>[0.65, 1]</td><td>1.000 [0.664, 1.000]</td><td>task_id (9)</td><td>0.004 (vs 0.500)</td><td>-</td><td><span class='badge v-agrees'>AGREES</span></td></tr><tr><td><span class='status-dot dot-refuted' title='Refuted by 95% CI'>&#9679;</span> <a href='#claim-S4_slice_tasks_pdb_has_cryst1'>S4_slice_tasks_pdb_has_cryst1</a></td><td>binomial_count</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><rect x='107.6' y='4' width='41.2' height='20' fill='rgba(59,255,110,0.10)'/><line x1='107.6' y1='3' x2='107.6' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><line x1='148.8' y1='3' x2='148.8' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><rect x='31.2' y='8' width='39.6' height='12' fill='rgba(255,77,77,0.18)' stroke='#ff4d4d' stroke-width='1'/><line x1='31.2' y1='14' x2='70.7' y2='14' stroke='#ff4d4d' stroke-width='2'/><circle class='mini-dot ci-dot-refuted' cx='31.2' cy='14' r='4' fill='#ff4d4d'/></svg></td><td>[0.65, 1]</td><td>0.000 [0.000, 0.336]</td><td>task_id (9)</td><td>0.004 (vs 0.500)</td><td>-</td><td><span class='badge v-refuted'>REFUTED</span></td></tr><tr><td><span class='status-dot dot-unverifiable' title='Unverifiable / inconclusive'>&#9680;</span> <a href='#claim-S5_slice_tasks_no_initial_clash_1p5A'>S5_slice_tasks_no_initial_clash_1p5A</a></td><td>binomial_count</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><rect x='80.2' y='4' width='68.6' height='20' fill='rgba(59,255,110,0.10)'/><line x1='80.2' y1='3' x2='80.2' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><line x1='148.8' y1='3' x2='148.8' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><rect x='31.2' y='8' width='112.1' height='12' fill='rgba(250,178,25,0.18)' stroke='#fab219' stroke-width='1'/><line x1='31.2' y1='14' x2='143.3' y2='14' stroke='#fab219' stroke-width='2'/><circle class='mini-dot ci-dot-unverifiable' cx='105.3' cy='14' r='4' fill='#fab219'/></svg></td><td>[0.65, 1]</td><td>0.778 [0.400, 0.972]</td><td>task_id (9)</td><td>0.180 (vs 0.500)</td><td>-</td><td><span class='badge v-unverifiable'>UNVERIFIABLE</span></td></tr><tr><td><span class='status-dot dot-ctl' title='Control / known-answer claim'>&#9670;</span> <a href='#claim-KA1_crystal_vs_prmtop_heavy_count_KNOWN_ANSWER'>KA1_crystal_vs_prmtop_heavy_count_KNOWN_ANSWER</a></td><td>spearman</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><line x1='90.0' y1='3' x2='90.0' y2='25' stroke='#9ef5b5' stroke-width='1.3' stroke-dasharray='2,2'/><rect x='88.8' y='8' width='2.5' height='12' fill='rgba(123,147,135,0.22)' stroke='#9ad0b2' stroke-width='1'/><line x1='90.0' y1='14' x2='90.0' y2='14' stroke='#9ad0b2' stroke-width='2'/><circle class='mini-dot ci-dot-ctl' cx='90.0' cy='14' r='4' fill='#9ad0b2'/></svg></td><td>1.000</td><td>1.000 [1.000, 1.000]</td><td>res_uid (219)</td><td>0.0005</td><td>1.000</td><td><span class='badge v-ctl'>CONTROL · AGREES</span></td></tr><tr><td><span class='status-dot dot-ctl' title='Control / known-answer claim'>&#9670;</span> <a href='#claim-KA2_known_displacement_recovered_KNOWN_ANSWER'>KA2_known_displacement_recovered_KNOWN_ANSWER</a></td><td>spearman</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><line x1='90.0' y1='3' x2='90.0' y2='25' stroke='#9ef5b5' stroke-width='1.3' stroke-dasharray='2,2'/><rect x='88.8' y='8' width='2.5' height='12' fill='rgba(123,147,135,0.22)' stroke='#9ad0b2' stroke-width='1'/><line x1='90.0' y1='14' x2='90.0' y2='14' stroke='#9ad0b2' stroke-width='2'/><circle class='mini-dot ci-dot-ctl' cx='90.0' cy='14' r='4' fill='#9ad0b2'/></svg></td><td>1.000</td><td>1.000 [1.000, 1.000]</td><td>ligand (11)</td><td>0.0005</td><td>1.000</td><td><span class='badge v-ctl'>CONTROL · AGREES</span></td></tr><tr><td><span class='status-dot dot-ctl' title='Control / known-answer claim'>&#9670;</span> <a href='#claim-RC1_permuted_water_distance_RANDOM_CONTROL'>RC1_permuted_water_distance_RANDOM_CONTROL</a></td><td>spearman</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><line x1='90.5' y1='3' x2='90.5' y2='25' stroke='#9ef5b5' stroke-width='1.3' stroke-dasharray='2,2'/><rect x='31.2' y='8' width='117.6' height='12' fill='rgba(123,147,135,0.22)' stroke='#9ad0b2' stroke-width='1'/><line x1='31.2' y1='14' x2='148.8' y2='14' stroke='#9ad0b2' stroke-width='2'/><circle class='mini-dot ci-dot-ctl' cx='91.5' cy='14' r='4' fill='#9ad0b2'/></svg></td><td>0.000</td><td>0.007 [-0.362, 0.356]</td><td>ligand (11)</td><td>0.969</td><td>4.3e-05</td><td><span class='badge v-ctl'>CONTROL · AGREES</span></td></tr><tr><td><span class='status-dot dot-ctl' title='Control / known-answer claim'>&#9670;</span> <a href='#claim-FT1_planted_defective_files_refused_CONTROL'>FT1_planted_defective_files_refused_CONTROL</a></td><td>binomial_count</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><rect x='31.2' y='4' width='117.6' height='20' fill='rgba(59,255,110,0.10)'/><line x1='31.2' y1='3' x2='31.2' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><line x1='148.8' y1='3' x2='148.8' y2='25' stroke='#3bff6e' stroke-dasharray='2,2'/><rect x='31.2' y='8' width='117.1' height='12' fill='rgba(123,147,135,0.22)' stroke='#9ad0b2' stroke-width='1'/><line x1='31.2' y1='14' x2='148.3' y2='14' stroke='#9ad0b2' stroke-width='2'/><circle class='mini-dot ci-dot-ctl' cx='31.2' cy='14' r='4' fill='#9ad0b2'/></svg></td><td>[0, 0.31]</td><td>0.000 [0.000, 0.308]</td><td>planted_id (10)</td><td>0.002 (vs 0.500)</td><td>-</td><td><span class='badge v-ctl'>CONTROL · AGREES</span></td></tr></tbody></table></div><h2>Claims: Data Figure &amp; Confidence Interval Verdict</h2><section class='card' id='claim-P1_three_openfe_modes_heavy_atom_parity'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span><span class='cid'>P1_three_openfe_modes_heavy_atom_parity</span><span class='claim-stmt'>PREDICTION P1. Every protein residue has identical heavy-atom count across unseeded_dry, crystal_retained, and gcmc_seeded complex_receptor.pdb and bound/hybrid_system.pdb.</span></div><span class='badge v-agrees'>AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/P1_three_openfe_modes_heavy_atom_parity.png</span></div><div class='nofig'>[no figure rendered at figures/claims/P1_three_openfe_modes_heavy_atom_parity.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI (clopper-pearson)</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><line class='ci-target-line' x1='427.6' y1='25' x2='427.6' y2='96' stroke='#9ef5b5' stroke-width='1.7' stroke-dasharray='4,3'/><polygon points='427.6,25 423.1,31 432.1,31' fill='#9ef5b5'/><rect x='369.2' y='5.0' width='116.8' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='427.6' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED: 1.000</text><rect class='ci-box' x='92.4' y='48' width='335.3' height='32' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1.3'/><line class='ci-whisker' x1='92.4' y1='64' x2='427.6' y2='64' stroke='#2be86b' stroke-width='3'/><line x1='92.4' y1='53' x2='92.4' y2='75' stroke='#2be86b' stroke-width='2.2'/><line x1='427.6' y1='53' x2='427.6' y2='75' stroke='#2be86b' stroke-width='2.2'/><circle cx='427.6' cy='64' r='11.5' fill='#2be86b' fill-opacity='0.22'/><circle cx='427.6' cy='64' r='7.5' fill='#050a06' stroke='#2be86b' stroke-width='2'/><circle class='ci-dot ci-dot-agrees' cx='427.6' cy='64' r='4.8' fill='#2be86b'/><rect x='294.7' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#2be86b' stroke-width='1'/><text x='400.4' y='111.3' text-anchor='middle' fill='#2be86b' font-size='10.5' font-weight='700'>MEASURED: 1.000  [0.983, 1.000]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>0.98</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.986</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.992</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.997</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>1.003</text></svg></div><div class='ci-ruling ci-ruling-agrees'>Prediction sits inside 95% CI -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>1.000</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>1.000 [0.983, 1.000]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>res_uid (219)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>binomial_count · p = 2.374e-66 (vs 0.500)</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>claimed 1.0 lies within the exact 95% Clopper-Pearson CI [0.9833, 1] for the share = 1 (219 of 219 res_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.37e-66 against 0.5), 219 independent res_uid(s), nothing resampled</dd><dt>Method</dt><dd>binomial_count (value)</dd><dt>Columns</dt><dd>protein_residue_parity.heavy_parity_openfe_modes ~ protein_residue_parity.heavy_parity_openfe_modes</dd><dt>R squared</dt><dd>-</dd><dt>Interval</dt><dd>exact binomial (Clopper and Pearson 1934); assumes the units are independent trials</dd><dt>Evidence</dt><dd>PREDICTION P1. Every protein residue has identical heavy-atom count across unseeded_dry, crystal_retained, and gcmc_seeded complex_receptor.pdb and bound/hybrid_system.pdb.</dd></dl></details></div></div></section><section class='card' id='claim-P2_three_openfe_modes_hydrogen_parity'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span><span class='cid'>P2_three_openfe_modes_hydrogen_parity</span><span class='claim-stmt'>PREDICTION P2. Every protein residue (including N/C caps, disulfides, and ionisable sidechains) has identical hydrogen-atom count across unseeded_dry, crystal_retained, and gcmc_seeded.</span></div><span class='badge v-agrees'>AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/P2_three_openfe_modes_hydrogen_parity.png</span></div><div class='nofig'>[no figure rendered at figures/claims/P2_three_openfe_modes_hydrogen_parity.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI (clopper-pearson)</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><line class='ci-target-line' x1='427.6' y1='25' x2='427.6' y2='96' stroke='#9ef5b5' stroke-width='1.7' stroke-dasharray='4,3'/><polygon points='427.6,25 423.1,31 432.1,31' fill='#9ef5b5'/><rect x='369.2' y='5.0' width='116.8' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='427.6' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED: 1.000</text><rect class='ci-box' x='92.4' y='48' width='335.3' height='32' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1.3'/><line class='ci-whisker' x1='92.4' y1='64' x2='427.6' y2='64' stroke='#2be86b' stroke-width='3'/><line x1='92.4' y1='53' x2='92.4' y2='75' stroke='#2be86b' stroke-width='2.2'/><line x1='427.6' y1='53' x2='427.6' y2='75' stroke='#2be86b' stroke-width='2.2'/><circle cx='427.6' cy='64' r='11.5' fill='#2be86b' fill-opacity='0.22'/><circle cx='427.6' cy='64' r='7.5' fill='#050a06' stroke='#2be86b' stroke-width='2'/><circle class='ci-dot ci-dot-agrees' cx='427.6' cy='64' r='4.8' fill='#2be86b'/><rect x='294.7' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#2be86b' stroke-width='1'/><text x='400.4' y='111.3' text-anchor='middle' fill='#2be86b' font-size='10.5' font-weight='700'>MEASURED: 1.000  [0.983, 1.000]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>0.98</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.986</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.992</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.997</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>1.003</text></svg></div><div class='ci-ruling ci-ruling-agrees'>Prediction sits inside 95% CI -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>1.000</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>1.000 [0.983, 1.000]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>res_uid (219)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>binomial_count · p = 2.374e-66 (vs 0.500)</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>claimed 1.0 lies within the exact 95% Clopper-Pearson CI [0.9833, 1] for the share = 1 (219 of 219 res_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.37e-66 against 0.5), 219 independent res_uid(s), nothing resampled</dd><dt>Method</dt><dd>binomial_count (value)</dd><dt>Columns</dt><dd>protein_residue_parity.h_parity_openfe_modes ~ protein_residue_parity.h_parity_openfe_modes</dd><dt>R squared</dt><dd>-</dd><dt>Interval</dt><dd>exact binomial (Clopper and Pearson 1934); assumes the units are independent trials</dd><dt>Evidence</dt><dd>PREDICTION P2. Every protein residue (including N/C caps, disulfides, and ionisable sidechains) has identical hydrogen-atom count across unseeded_dry, crystal_retained, and gcmc_seeded.</dd></dl></details></div></div></section><section class='card' id='claim-P3_three_openfe_modes_his_tautomer_parity'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span><span class='cid'>P3_three_openfe_modes_his_tautomer_parity</span><span class='claim-stmt'>PREDICTION P3. Every histidine residue preserves the identical HD1/HE2 protonation pattern across unseeded_dry, crystal_retained, and gcmc_seeded.</span></div><span class='badge v-agrees'>AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/P3_three_openfe_modes_his_tautomer_parity.png</span></div><div class='nofig'>[no figure rendered at figures/claims/P3_three_openfe_modes_his_tautomer_parity.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI (clopper-pearson)</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><line class='ci-target-line' x1='427.6' y1='25' x2='427.6' y2='96' stroke='#9ef5b5' stroke-width='1.7' stroke-dasharray='4,3'/><polygon points='427.6,25 423.1,31 432.1,31' fill='#9ef5b5'/><rect x='369.2' y='5.0' width='116.8' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='427.6' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED: 1.000</text><rect class='ci-box' x='92.4' y='48' width='335.3' height='32' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1.3'/><line class='ci-whisker' x1='92.4' y1='64' x2='427.6' y2='64' stroke='#2be86b' stroke-width='3'/><line x1='92.4' y1='53' x2='92.4' y2='75' stroke='#2be86b' stroke-width='2.2'/><line x1='427.6' y1='53' x2='427.6' y2='75' stroke='#2be86b' stroke-width='2.2'/><circle cx='427.6' cy='64' r='11.5' fill='#2be86b' fill-opacity='0.22'/><circle cx='427.6' cy='64' r='7.5' fill='#050a06' stroke='#2be86b' stroke-width='2'/><circle class='ci-dot ci-dot-agrees' cx='427.6' cy='64' r='4.8' fill='#2be86b'/><rect x='294.7' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#2be86b' stroke-width='1'/><text x='400.4' y='111.3' text-anchor='middle' fill='#2be86b' font-size='10.5' font-weight='700'>MEASURED: 1.000  [0.983, 1.000]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>0.98</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.986</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.992</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.997</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>1.003</text></svg></div><div class='ci-ruling ci-ruling-agrees'>Prediction sits inside 95% CI -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>1.000</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>1.000 [0.983, 1.000]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>res_uid (219)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>binomial_count · p = 2.374e-66 (vs 0.500)</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>claimed 1.0 lies within the exact 95% Clopper-Pearson CI [0.9833, 1] for the share = 1 (219 of 219 res_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.37e-66 against 0.5), 219 independent res_uid(s), nothing resampled</dd><dt>Method</dt><dd>binomial_count (value)</dd><dt>Columns</dt><dd>protein_residue_parity.his_tautomer_parity_openfe_modes ~ protein_residue_parity.his_tautomer_parity_openfe_modes</dd><dt>R squared</dt><dd>-</dd><dt>Interval</dt><dd>exact binomial (Clopper and Pearson 1934); assumes the units are independent trials</dd><dt>Evidence</dt><dd>PREDICTION P3. Every histidine residue preserves the identical HD1/HE2 protonation pattern across unseeded_dry, crystal_retained, and gcmc_seeded.</dd></dl></details></div></div></section><section class='card' id='claim-P4_all_sources_full_atom_parity'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span><span class='cid'>P4_all_sources_full_atom_parity</span><span class='claim-stmt'>PREDICTION P4. Every protein residue matches identically in heavy-atom count, hydrogen count, and histidine tautomer across crystal PDB, protein.pdb, Amber .prmtop, and all three OpenFE modes.</span></div><span class='badge v-agrees'>AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/P4_all_sources_full_atom_parity.png</span></div><div class='nofig'>[no figure rendered at figures/claims/P4_all_sources_full_atom_parity.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI (clopper-pearson)</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><line class='ci-target-line' x1='427.6' y1='25' x2='427.6' y2='96' stroke='#9ef5b5' stroke-width='1.7' stroke-dasharray='4,3'/><polygon points='427.6,25 423.1,31 432.1,31' fill='#9ef5b5'/><rect x='369.2' y='5.0' width='116.8' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='427.6' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED: 1.000</text><rect class='ci-box' x='92.4' y='48' width='335.3' height='32' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1.3'/><line class='ci-whisker' x1='92.4' y1='64' x2='427.6' y2='64' stroke='#2be86b' stroke-width='3'/><line x1='92.4' y1='53' x2='92.4' y2='75' stroke='#2be86b' stroke-width='2.2'/><line x1='427.6' y1='53' x2='427.6' y2='75' stroke='#2be86b' stroke-width='2.2'/><circle cx='427.6' cy='64' r='11.5' fill='#2be86b' fill-opacity='0.22'/><circle cx='427.6' cy='64' r='7.5' fill='#050a06' stroke='#2be86b' stroke-width='2'/><circle class='ci-dot ci-dot-agrees' cx='427.6' cy='64' r='4.8' fill='#2be86b'/><rect x='294.7' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#2be86b' stroke-width='1'/><text x='400.4' y='111.3' text-anchor='middle' fill='#2be86b' font-size='10.5' font-weight='700'>MEASURED: 1.000  [0.983, 1.000]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>0.98</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.986</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.992</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.997</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>1.003</text></svg></div><div class='ci-ruling ci-ruling-agrees'>Prediction sits inside 95% CI -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>1.000</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>1.000 [0.983, 1.000]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>res_uid (219)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>binomial_count · p = 2.374e-66 (vs 0.500)</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>claimed 1.0 lies within the exact 95% Clopper-Pearson CI [0.9833, 1] for the share = 1 (219 of 219 res_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.37e-66 against 0.5), 219 independent res_uid(s), nothing resampled</dd><dt>Method</dt><dd>binomial_count (value)</dd><dt>Columns</dt><dd>protein_residue_parity.full_atom_parity_all_sources ~ protein_residue_parity.full_atom_parity_all_sources</dd><dt>R squared</dt><dd>-</dd><dt>Interval</dt><dd>exact binomial (Clopper and Pearson 1934); assumes the units are independent trials</dd><dt>Evidence</dt><dd>PREDICTION P4. Every protein residue matches identically in heavy-atom count, hydrogen count, and histidine tautomer across crystal PDB, protein.pdb, Amber .prmtop, and all three OpenFE modes.</dd></dl></details></div></div></section><section class='card' id='claim-W1_crystal_water_ligand_clash_fraction_2p0A'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-refuted' title='Refuted by 95% CI'>&#9679;</span><span class='cid'>W1_crystal_water_ligand_clash_fraction_2p0A</span><span class='claim-stmt'>PREDICTION W1. Restored buried crystal waters W901, W902, and W903 sit at least 2.0 A from ligand heavy atoms across the 33 ligand-water pairs (refutation indicates steric clash requiring mode-specific placement).</span></div><span class='badge v-refuted'>REFUTED</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/W1_crystal_water_ligand_clash_fraction_2p0A.png</span></div><div class='nofig'>[no figure rendered at figures/claims/W1_crystal_water_ligand_clash_fraction_2p0A.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><rect class='ci-target-zone' x='92.4' y='30' width='24.1' height='66' fill='rgba(59,255,110,0.08)' stroke='none'/><line class='ci-target-line' x1='92.4' y1='26' x2='92.4' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><line class='ci-target-line' x1='116.4' y1='26' x2='116.4' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><rect x='17.6' y='5.0' width='173.5' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='104.4' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED ZONE: [0, 0.05]</text><rect class='ci-box' x='267.3' y='48' width='160.4' height='32' fill='rgba(255,77,77,0.18)' stroke='#ff4d4d' stroke-width='1.3'/><line class='ci-whisker' x1='267.3' y1='64' x2='427.6' y2='64' stroke='#ff4d4d' stroke-width='3'/><line x1='267.3' y1='53' x2='267.3' y2='75' stroke='#ff4d4d' stroke-width='2.2'/><line x1='427.6' y1='53' x2='427.6' y2='75' stroke='#ff4d4d' stroke-width='2.2'/><circle cx='354.8' cy='64' r='11.5' fill='#ff4d4d' fill-opacity='0.22'/><circle cx='354.8' cy='64' r='7.5' fill='#050a06' stroke='#ff4d4d' stroke-width='2'/><circle class='ci-dot ci-dot-refuted' cx='354.8' cy='64' r='4.8' fill='#ff4d4d'/><rect x='249.1' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#ff4d4d' stroke-width='1'/><text x='354.8' y='111.3' text-anchor='middle' fill='#ff4d4d' font-size='10.5' font-weight='700'>MEASURED: 0.545  [0.364, 0.697]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>-0.125</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.112</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.348</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.585</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>0.822</text></svg></div><div class='ci-ruling ci-ruling-refuted'>95% CI falls outside predicted zone -&gt; refuted</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>[0, 0.05]</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>0.545 [0.364, 0.697]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>ligand (11)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>fraction</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>the 95% CI [0.3636, 0.697] for fraction = 0.5455, resampling 11 ligand(s) lies OUTSIDE the claimed range [0, 0.05]</dd><dt>Method</dt><dd>fraction (value)</dd><dt>Columns</dt><dd>ligand_water_pairs.clash_under_2p0A ~ ligand_water_pairs.clash_under_2p0A</dd><dt>R squared</dt><dd>-</dd><dt>Evidence</dt><dd>PREDICTION W1. Restored buried crystal waters W901, W902, and W903 sit at least 2.0 A from ligand heavy atoms across the 33 ligand-water pairs (refutation indicates steric clash requiring mode-specific placement).</dd></dl></details></div></div></section><section class='card' id='claim-W2_ligands_clash_free_against_crystal_waters'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-refuted' title='Refuted by 95% CI'>&#9679;</span><span class='cid'>W2_ligands_clash_free_against_crystal_waters</span><span class='claim-stmt'>PREDICTION W2. All 11 hsp90_kung ligands are free of steric clashes (&lt; 2.0 A) against restored crystal waters W901, W902, and W903.</span></div><span class='badge v-refuted'>REFUTED</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/W2_ligands_clash_free_against_crystal_waters.png</span></div><div class='nofig'>[no figure rendered at figures/claims/W2_ligands_clash_free_against_crystal_waters.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI (clopper-pearson)</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><rect class='ci-target-zone' x='328.1' y='30' width='99.5' height='66' fill='rgba(59,255,110,0.08)' stroke='none'/><line class='ci-target-line' x1='328.1' y1='26' x2='328.1' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><line class='ci-target-line' x1='427.6' y1='26' x2='427.6' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><rect x='291.1' y='5.0' width='173.5' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='377.9' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED ZONE: [0.71, 1]</text><rect class='ci-box' x='92.4' y='48' width='169.8' height='32' fill='rgba(255,77,77,0.18)' stroke='#ff4d4d' stroke-width='1.3'/><line class='ci-whisker' x1='92.4' y1='64' x2='262.2' y2='64' stroke='#ff4d4d' stroke-width='3'/><line x1='92.4' y1='53' x2='92.4' y2='75' stroke='#ff4d4d' stroke-width='2.2'/><line x1='262.2' y1='53' x2='262.2' y2='75' stroke='#ff4d4d' stroke-width='2.2'/><circle cx='146.9' cy='64' r='11.5' fill='#ff4d4d' fill-opacity='0.22'/><circle cx='146.9' cy='64' r='7.5' fill='#050a06' stroke='#ff4d4d' stroke-width='2'/><circle class='ci-dot ci-dot-refuted' cx='146.9' cy='64' r='4.8' fill='#ff4d4d'/><rect x='41.3' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#ff4d4d' stroke-width='1'/><text x='146.9' y='111.3' text-anchor='middle' fill='#ff4d4d' font-size='10.5' font-weight='700'>MEASURED: 0.182  [0.023, 0.518]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>-0.153</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.179</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.511</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.844</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>1.176</text></svg></div><div class='ci-ruling ci-ruling-refuted'>95% CI falls outside predicted zone -&gt; refuted</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>[0.71, 1]</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>0.182 [0.023, 0.518]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>ligand (11)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>binomial_count · p = 0.065 (vs 0.500)</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>the exact 95% Clopper-Pearson CI [0.02283, 0.5178] for the share = 0.1818 (2 of 11 ligand(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.0654 against 0.5), 11 independent ligand(s), nothing resampled lies OUTSIDE the claimed range [0.71, 1]</dd><dt>Method</dt><dd>binomial_count (value)</dd><dt>Columns</dt><dd>ligand_clash_summary.clash_free_2p0A ~ ligand_clash_summary.clash_free_2p0A</dd><dt>R squared</dt><dd>-</dd><dt>Interval</dt><dd>exact binomial (Clopper and Pearson 1934); assumes the units are independent trials</dd><dt>Evidence</dt><dd>PREDICTION W2. All 11 hsp90_kung ligands are free of steric clashes (&lt; 2.0 A) against restored crystal waters W901, W902, and W903.</dd></dl></details></div></div></section><section class='card' id='claim-S1_slice_tasks_sha256_and_coords_valid'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span><span class='cid'>S1_slice_tasks_sha256_and_coords_valid</span><span class='claim-stmt'>PREDICTION S1. All 9 Stage-1 OpenFE tasks pass setup output_sha256 verification and contain zero NaN or infinite coordinates.</span></div><span class='badge v-agrees'>AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/S1_slice_tasks_sha256_and_coords_valid.png</span></div><div class='nofig'>[no figure rendered at figures/claims/S1_slice_tasks_sha256_and_coords_valid.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI (clopper-pearson)</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><rect class='ci-target-zone' x='92.4' y='30' width='335.3' height='66' fill='rgba(59,255,110,0.08)' stroke='none'/><line class='ci-target-line' x1='92.4' y1='26' x2='92.4' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><line class='ci-target-line' x1='427.6' y1='26' x2='427.6' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><rect x='173.3' y='5.0' width='173.5' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='260.0' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED ZONE: [0.65, 1]</text><rect class='ci-box' x='105.5' y='48' width='322.1' height='32' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1.3'/><line class='ci-whisker' x1='105.5' y1='64' x2='427.6' y2='64' stroke='#2be86b' stroke-width='3'/><line x1='105.5' y1='53' x2='105.5' y2='75' stroke='#2be86b' stroke-width='2.2'/><line x1='427.6' y1='53' x2='427.6' y2='75' stroke='#2be86b' stroke-width='2.2'/><circle cx='427.6' cy='64' r='11.5' fill='#2be86b' fill-opacity='0.22'/><circle cx='427.6' cy='64' r='7.5' fill='#050a06' stroke='#2be86b' stroke-width='2'/><circle class='ci-dot ci-dot-agrees' cx='427.6' cy='64' r='4.8' fill='#2be86b'/><rect x='294.7' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#2be86b' stroke-width='1'/><text x='400.4' y='111.3' text-anchor='middle' fill='#2be86b' font-size='10.5' font-weight='700'>MEASURED: 1.000  [0.664, 1.000]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>0.587</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.706</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.825</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.944</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>1.063</text></svg></div><div class='ci-ruling ci-ruling-agrees'>Entire 95% CI sits inside predicted zone -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>[0.65, 1]</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>1.000 [0.664, 1.000]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>task_id (9)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>binomial_count · p = 0.004 (vs 0.500)</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>the exact 95% Clopper-Pearson CI [0.6637, 1] for the share = 1 (9 of 9 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00391 against 0.5), 9 independent task_id(s), nothing resampled lies within the claimed range [0.65, 1]</dd><dt>Method</dt><dd>binomial_count (value)</dd><dt>Columns</dt><dd>slice_files_audit.setup_sha256_and_coords_ok ~ slice_files_audit.setup_sha256_and_coords_ok</dd><dt>R squared</dt><dd>-</dd><dt>Interval</dt><dd>exact binomial (Clopper and Pearson 1934); assumes the units are independent trials</dd><dt>Evidence</dt><dd>PREDICTION S1. All 9 Stage-1 OpenFE tasks pass setup output_sha256 verification and contain zero NaN or infinite coordinates.</dd></dl></details></div></div></section><section class='card' id='claim-S2_slice_tasks_zero_ghost_waters'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span><span class='cid'>S2_slice_tasks_zero_ghost_waters</span><span class='claim-stmt'>PREDICTION S2. All 9 Stage-1 OpenFE tasks contain zero Ghost/GHO/DUM residues in complex_receptor.pdb and hybrid_system.pdb.</span></div><span class='badge v-agrees'>AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/S2_slice_tasks_zero_ghost_waters.png</span></div><div class='nofig'>[no figure rendered at figures/claims/S2_slice_tasks_zero_ghost_waters.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI (clopper-pearson)</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><rect class='ci-target-zone' x='92.4' y='30' width='335.3' height='66' fill='rgba(59,255,110,0.08)' stroke='none'/><line class='ci-target-line' x1='92.4' y1='26' x2='92.4' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><line class='ci-target-line' x1='427.6' y1='26' x2='427.6' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><rect x='173.3' y='5.0' width='173.5' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='260.0' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED ZONE: [0.65, 1]</text><rect class='ci-box' x='105.5' y='48' width='322.1' height='32' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1.3'/><line class='ci-whisker' x1='105.5' y1='64' x2='427.6' y2='64' stroke='#2be86b' stroke-width='3'/><line x1='105.5' y1='53' x2='105.5' y2='75' stroke='#2be86b' stroke-width='2.2'/><line x1='427.6' y1='53' x2='427.6' y2='75' stroke='#2be86b' stroke-width='2.2'/><circle cx='427.6' cy='64' r='11.5' fill='#2be86b' fill-opacity='0.22'/><circle cx='427.6' cy='64' r='7.5' fill='#050a06' stroke='#2be86b' stroke-width='2'/><circle class='ci-dot ci-dot-agrees' cx='427.6' cy='64' r='4.8' fill='#2be86b'/><rect x='294.7' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#2be86b' stroke-width='1'/><text x='400.4' y='111.3' text-anchor='middle' fill='#2be86b' font-size='10.5' font-weight='700'>MEASURED: 1.000  [0.664, 1.000]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>0.587</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.706</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.825</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.944</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>1.063</text></svg></div><div class='ci-ruling ci-ruling-agrees'>Entire 95% CI sits inside predicted zone -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>[0.65, 1]</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>1.000 [0.664, 1.000]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>task_id (9)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>binomial_count · p = 0.004 (vs 0.500)</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>the exact 95% Clopper-Pearson CI [0.6637, 1] for the share = 1 (9 of 9 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00391 against 0.5), 9 independent task_id(s), nothing resampled lies within the claimed range [0.65, 1]</dd><dt>Method</dt><dd>binomial_count (value)</dd><dt>Columns</dt><dd>slice_files_audit.zero_ghost_waters ~ slice_files_audit.zero_ghost_waters</dd><dt>R squared</dt><dd>-</dd><dt>Interval</dt><dd>exact binomial (Clopper and Pearson 1934); assumes the units are independent trials</dd><dt>Evidence</dt><dd>PREDICTION S2. All 9 Stage-1 OpenFE tasks contain zero Ghost/GHO/DUM residues in complex_receptor.pdb and hybrid_system.pdb.</dd></dl></details></div></div></section><section class='card' id='claim-S3_slice_tasks_box_vectors_valid'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span><span class='cid'>S3_slice_tasks_box_vectors_valid</span><span class='claim-stmt'>PREDICTION S3. All 9 Stage-1 OpenFE tasks have periodic box minimum vector &gt;= 3.0 nm on free leg and &gt;= 6.0 nm on bound leg.</span></div><span class='badge v-agrees'>AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/S3_slice_tasks_box_vectors_valid.png</span></div><div class='nofig'>[no figure rendered at figures/claims/S3_slice_tasks_box_vectors_valid.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI (clopper-pearson)</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><rect class='ci-target-zone' x='92.4' y='30' width='335.3' height='66' fill='rgba(59,255,110,0.08)' stroke='none'/><line class='ci-target-line' x1='92.4' y1='26' x2='92.4' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><line class='ci-target-line' x1='427.6' y1='26' x2='427.6' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><rect x='173.3' y='5.0' width='173.5' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='260.0' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED ZONE: [0.65, 1]</text><rect class='ci-box' x='105.5' y='48' width='322.1' height='32' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1.3'/><line class='ci-whisker' x1='105.5' y1='64' x2='427.6' y2='64' stroke='#2be86b' stroke-width='3'/><line x1='105.5' y1='53' x2='105.5' y2='75' stroke='#2be86b' stroke-width='2.2'/><line x1='427.6' y1='53' x2='427.6' y2='75' stroke='#2be86b' stroke-width='2.2'/><circle cx='427.6' cy='64' r='11.5' fill='#2be86b' fill-opacity='0.22'/><circle cx='427.6' cy='64' r='7.5' fill='#050a06' stroke='#2be86b' stroke-width='2'/><circle class='ci-dot ci-dot-agrees' cx='427.6' cy='64' r='4.8' fill='#2be86b'/><rect x='294.7' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#2be86b' stroke-width='1'/><text x='400.4' y='111.3' text-anchor='middle' fill='#2be86b' font-size='10.5' font-weight='700'>MEASURED: 1.000  [0.664, 1.000]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>0.587</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.706</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.825</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.944</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>1.063</text></svg></div><div class='ci-ruling ci-ruling-agrees'>Entire 95% CI sits inside predicted zone -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>[0.65, 1]</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>1.000 [0.664, 1.000]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>task_id (9)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>binomial_count · p = 0.004 (vs 0.500)</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>the exact 95% Clopper-Pearson CI [0.6637, 1] for the share = 1 (9 of 9 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00391 against 0.5), 9 independent task_id(s), nothing resampled lies within the claimed range [0.65, 1]</dd><dt>Method</dt><dd>binomial_count (value)</dd><dt>Columns</dt><dd>slice_files_audit.box_vectors_ok ~ slice_files_audit.box_vectors_ok</dd><dt>R squared</dt><dd>-</dd><dt>Interval</dt><dd>exact binomial (Clopper and Pearson 1934); assumes the units are independent trials</dd><dt>Evidence</dt><dd>PREDICTION S3. All 9 Stage-1 OpenFE tasks have periodic box minimum vector &gt;= 3.0 nm on free leg and &gt;= 6.0 nm on bound leg.</dd></dl></details></div></div></section><section class='card' id='claim-S4_slice_tasks_pdb_has_cryst1'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-refuted' title='Refuted by 95% CI'>&#9679;</span><span class='cid'>S4_slice_tasks_pdb_has_cryst1</span><span class='claim-stmt'>PREDICTION S4. Both bound and free hybrid_system.pdb files across all 9 Stage-1 tasks carry explicit CRYST1 periodic box lines (refutation documents omission by OpenFE PDB writer).</span></div><span class='badge v-refuted'>REFUTED</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/S4_slice_tasks_pdb_has_cryst1.png</span></div><div class='nofig'>[no figure rendered at figures/claims/S4_slice_tasks_pdb_has_cryst1.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI (clopper-pearson)</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><rect class='ci-target-zone' x='310.3' y='30' width='117.4' height='66' fill='rgba(59,255,110,0.08)' stroke='none'/><line class='ci-target-line' x1='310.3' y1='26' x2='310.3' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><line class='ci-target-line' x1='427.6' y1='26' x2='427.6' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><rect x='282.2' y='5.0' width='173.5' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='369.0' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED ZONE: [0.65, 1]</text><rect class='ci-box' x='92.4' y='48' width='112.7' height='32' fill='rgba(255,77,77,0.18)' stroke='#ff4d4d' stroke-width='1.3'/><line class='ci-whisker' x1='92.4' y1='64' x2='205.1' y2='64' stroke='#ff4d4d' stroke-width='3'/><line x1='92.4' y1='53' x2='92.4' y2='75' stroke='#ff4d4d' stroke-width='2.2'/><line x1='205.1' y1='53' x2='205.1' y2='75' stroke='#ff4d4d' stroke-width='2.2'/><circle cx='92.4' cy='64' r='11.5' fill='#ff4d4d' fill-opacity='0.22'/><circle cx='92.4' cy='64' r='7.5' fill='#050a06' stroke='#ff4d4d' stroke-width='2'/><circle class='ci-dot ci-dot-refuted' cx='92.4' cy='64' r='4.8' fill='#ff4d4d'/><rect x='14.0' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#ff4d4d' stroke-width='1'/><text x='119.6' y='111.3' text-anchor='middle' fill='#ff4d4d' font-size='10.5' font-weight='700'>MEASURED: 0.000  [0.000, 0.336]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>-0.18</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.16</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.5</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.84</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>1.18</text></svg></div><div class='ci-ruling ci-ruling-refuted'>95% CI falls outside predicted zone -&gt; refuted</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>[0.65, 1]</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>0.000 [0.000, 0.336]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>task_id (9)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>binomial_count · p = 0.004 (vs 0.500)</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>the exact 95% Clopper-Pearson CI [0, 0.3363] for the share = 0 (0 of 9 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00391 against 0.5), 9 independent task_id(s), nothing resampled lies OUTSIDE the claimed range [0.65, 1]</dd><dt>Method</dt><dd>binomial_count (value)</dd><dt>Columns</dt><dd>slice_files_audit.both_pdbs_have_cryst1 ~ slice_files_audit.both_pdbs_have_cryst1</dd><dt>R squared</dt><dd>-</dd><dt>Interval</dt><dd>exact binomial (Clopper and Pearson 1934); assumes the units are independent trials</dd><dt>Evidence</dt><dd>PREDICTION S4. Both bound and free hybrid_system.pdb files across all 9 Stage-1 tasks carry explicit CRYST1 periodic box lines (refutation documents omission by OpenFE PDB writer).</dd></dl></details></div></div></section><section class='card' id='claim-S5_slice_tasks_no_initial_clash_1p5A'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-unverifiable' title='Unverifiable / inconclusive'>&#9680;</span><span class='cid'>S5_slice_tasks_no_initial_clash_1p5A</span><span class='claim-stmt'>PREDICTION S5. All 9 Stage-1 OpenFE tasks have minimum non-bonded heavy-atom distance &gt;= 1.5 A in both hybrid_system.pdb and solvated hybrid positions.</span></div><span class='badge v-unverifiable'>UNVERIFIABLE</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/S5_slice_tasks_no_initial_clash_1p5A.png</span></div><div class='nofig'>[no figure rendered at figures/claims/S5_slice_tasks_no_initial_clash_1p5A.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI (clopper-pearson)</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><rect class='ci-target-zone' x='232.1' y='30' width='195.6' height='66' fill='rgba(59,255,110,0.08)' stroke='none'/><line class='ci-target-line' x1='232.1' y1='26' x2='232.1' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><line class='ci-target-line' x1='427.6' y1='26' x2='427.6' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><rect x='243.1' y='5.0' width='173.5' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='329.9' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED ZONE: [0.65, 1]</text><rect class='ci-box' x='92.4' y='48' width='319.6' height='32' fill='rgba(250,178,25,0.18)' stroke='#fab219' stroke-width='1.3'/><line class='ci-whisker' x1='92.4' y1='64' x2='411.9' y2='64' stroke='#fab219' stroke-width='3'/><line x1='92.4' y1='53' x2='92.4' y2='75' stroke='#fab219' stroke-width='2.2'/><line x1='411.9' y1='53' x2='411.9' y2='75' stroke='#fab219' stroke-width='2.2'/><circle cx='303.5' cy='64' r='11.5' fill='#fab219' fill-opacity='0.22'/><circle cx='303.5' cy='64' r='7.5' fill='#050a06' stroke='#fab219' stroke-width='2'/><circle class='ci-dot ci-dot-unverifiable' cx='303.5' cy='64' r='4.8' fill='#fab219'/><rect x='197.8' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#fab219' stroke-width='1'/><text x='303.5' y='111.3' text-anchor='middle' fill='#fab219' font-size='10.5' font-weight='700'>MEASURED: 0.778  [0.400, 0.972]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>0.292</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.496</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.7</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.904</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>1.108</text></svg></div><div class='ci-ruling ci-ruling-unverifiable'>95% CI straddles boundary / too wide -&gt; collect more task_ids</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>[0.65, 1]</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>0.778 [0.400, 0.972]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>task_id (9)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>binomial_count · p = 0.180 (vs 0.500)</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>the exact 95% Clopper-Pearson CI [0.3999, 0.9719] for the share = 0.7778 (7 of 9 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.18 against 0.5), 9 independent task_id(s), nothing resampled straddles a bound of the claimed range [0.65, 1]; the data cannot tell which side the value is on</dd><dt>Method</dt><dd>binomial_count (value)</dd><dt>Columns</dt><dd>slice_files_audit.no_initial_clash_1p5A ~ slice_files_audit.no_initial_clash_1p5A</dd><dt>R squared</dt><dd>-</dd><dt>Interval</dt><dd>exact binomial (Clopper and Pearson 1934); assumes the units are independent trials</dd><dt>Evidence</dt><dd>PREDICTION S5. All 9 Stage-1 OpenFE tasks have minimum non-bonded heavy-atom distance &gt;= 1.5 A in both hybrid_system.pdb and solvated hybrid positions.</dd></dl></details></div></div></section><section class='card' id='claim-KA1_crystal_vs_prmtop_heavy_count_KNOWN_ANSWER'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-ctl' title='Control / known-answer claim'>&#9670;</span><span class='cid'>KA1_crystal_vs_prmtop_heavy_count_KNOWN_ANSWER</span><span class='claim-stmt'>KNOWN ANSWER KA1. Heavy-atom counts per protein residue in hsp90_kung_3rlp_crystal.pdb match Amber cmpd_9 .prmtop residue heavy-atom counts across all 219 residues.</span></div><span class='badge v-ctl'>CONTROL · AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/KA1_crystal_vs_prmtop_heavy_count_KNOWN_ANSWER.png</span></div><div class='nofig'>[no figure rendered at figures/claims/KA1_crystal_vs_prmtop_heavy_count_KNOWN_ANSWER.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><line class='ci-target-line' x1='260.0' y1='25' x2='260.0' y2='96' stroke='#9ef5b5' stroke-width='1.7' stroke-dasharray='4,3'/><polygon points='260.0,25 255.5,31 264.5,31' fill='#9ef5b5'/><rect x='201.6' y='5.0' width='116.8' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='260.0' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED: 1.000</text><rect class='ci-box' x='258.5' y='48' width='3.0' height='32' fill='rgba(123,147,135,0.22)' stroke='#9ad0b2' stroke-width='1.3'/><line class='ci-whisker' x1='260.0' y1='64' x2='260.0' y2='64' stroke='#9ad0b2' stroke-width='3'/><line x1='260.0' y1='53' x2='260.0' y2='75' stroke='#9ad0b2' stroke-width='2.2'/><line x1='260.0' y1='53' x2='260.0' y2='75' stroke='#9ad0b2' stroke-width='2.2'/><circle cx='260.0' cy='64' r='11.5' fill='#9ad0b2' fill-opacity='0.22'/><circle cx='260.0' cy='64' r='7.5' fill='#050a06' stroke='#9ad0b2' stroke-width='2'/><circle class='ci-dot ci-dot-ctl' cx='260.0' cy='64' r='4.8' fill='#9ad0b2'/><rect x='154.4' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#9ad0b2' stroke-width='1'/><text x='260.0' y='111.3' text-anchor='middle' fill='#9ad0b2' font-size='10.5' font-weight='700'>MEASURED: 1.000  [1.000, 1.000]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>0.82</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.91</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>1</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>1.09</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>1.18</text></svg></div><div class='ci-ruling ci-ruling-ctl'>Control check: Prediction sits inside 95% CI -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>1.000</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>1.000 [1.000, 1.000]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>res_uid (219)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>spearman · p &lt; 0.0005</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>claimed 1.0 lies within the 95% CI [1.000, 1.000] for r = 1.000, resampling 219 res_uid(s)</dd><dt>Method</dt><dd>spearman (correlation)</dd><dt>Columns</dt><dd>protein_residue_parity.heavy_count_crystal ~ protein_residue_parity.heavy_count_prmtop</dd><dt>R squared</dt><dd>1.000 (on ranks)</dd><dt>Evidence</dt><dd>KNOWN ANSWER KA1. Heavy-atom counts per protein residue in hsp90_kung_3rlp_crystal.pdb match Amber cmpd_9 .prmtop residue heavy-atom counts across all 219 residues.</dd></dl></details></div></div></section><section class='card' id='claim-KA2_known_displacement_recovered_KNOWN_ANSWER'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-ctl' title='Control / known-answer claim'>&#9670;</span><span class='cid'>KA2_known_displacement_recovered_KNOWN_ANSWER</span><span class='claim-stmt'>KNOWN ANSWER KA2. Rigid ligand displacements of 2.0 to 7.0 A are recovered identically by the Euclidean distance measurement code path.</span></div><span class='badge v-ctl'>CONTROL · AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/KA2_known_displacement_recovered_KNOWN_ANSWER.png</span></div><div class='nofig'>[no figure rendered at figures/claims/KA2_known_displacement_recovered_KNOWN_ANSWER.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><line class='ci-target-line' x1='260.0' y1='25' x2='260.0' y2='96' stroke='#9ef5b5' stroke-width='1.7' stroke-dasharray='4,3'/><polygon points='260.0,25 255.5,31 264.5,31' fill='#9ef5b5'/><rect x='201.6' y='5.0' width='116.8' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='260.0' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED: 1.000</text><rect class='ci-box' x='258.5' y='48' width='3.0' height='32' fill='rgba(123,147,135,0.22)' stroke='#9ad0b2' stroke-width='1.3'/><line class='ci-whisker' x1='260.0' y1='64' x2='260.0' y2='64' stroke='#9ad0b2' stroke-width='3'/><line x1='260.0' y1='53' x2='260.0' y2='75' stroke='#9ad0b2' stroke-width='2.2'/><line x1='260.0' y1='53' x2='260.0' y2='75' stroke='#9ad0b2' stroke-width='2.2'/><circle cx='260.0' cy='64' r='11.5' fill='#9ad0b2' fill-opacity='0.22'/><circle cx='260.0' cy='64' r='7.5' fill='#050a06' stroke='#9ad0b2' stroke-width='2'/><circle class='ci-dot ci-dot-ctl' cx='260.0' cy='64' r='4.8' fill='#9ad0b2'/><rect x='154.4' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#9ad0b2' stroke-width='1'/><text x='260.0' y='111.3' text-anchor='middle' fill='#9ad0b2' font-size='10.5' font-weight='700'>MEASURED: 1.000  [1.000, 1.000]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>0.82</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.91</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>1</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>1.09</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>1.18</text></svg></div><div class='ci-ruling ci-ruling-ctl'>Control check: Prediction sits inside 95% CI -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>1.000</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>1.000 [1.000, 1.000]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>ligand (11)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>spearman · p &lt; 0.0005</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>claimed 1.0 lies within the 95% CI [1.000, 1.000] for r = 1.000, resampling 11 ligand(s)</dd><dt>Method</dt><dd>spearman (correlation)</dd><dt>Columns</dt><dd>ligand_water_pairs.applied_shift_A ~ ligand_water_pairs.recovered_shift_A</dd><dt>R squared</dt><dd>1.000 (on ranks)</dd><dt>Evidence</dt><dd>KNOWN ANSWER KA2. Rigid ligand displacements of 2.0 to 7.0 A are recovered identically by the Euclidean distance measurement code path.</dd></dl></details></div></div></section><section class='card' id='claim-RC1_permuted_water_distance_RANDOM_CONTROL'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-ctl' title='Control / known-answer claim'>&#9670;</span><span class='cid'>RC1_permuted_water_distance_RANDOM_CONTROL</span><span class='claim-stmt'>RANDOM CONTROL RC1. Seeded permutation of minimum ligand-water distance across the 33 pairs does not correlate with unpermuted distance.</span></div><span class='badge v-ctl'>CONTROL · AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/RC1_permuted_water_distance_RANDOM_CONTROL.png</span></div><div class='nofig'>[no figure rendered at figures/claims/RC1_permuted_water_distance_RANDOM_CONTROL.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><line class='ci-target-line' x1='261.3' y1='25' x2='261.3' y2='96' stroke='#9ef5b5' stroke-width='1.7' stroke-dasharray='4,3'/><polygon points='261.3,25 256.8,31 265.8,31' fill='#9ef5b5'/><rect x='202.9' y='5.0' width='116.8' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='261.3' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED: 0.000</text><rect class='ci-box' x='92.4' y='48' width='335.3' height='32' fill='rgba(123,147,135,0.22)' stroke='#9ad0b2' stroke-width='1.3'/><line class='ci-whisker' x1='92.4' y1='64' x2='427.6' y2='64' stroke='#9ad0b2' stroke-width='3'/><line x1='92.4' y1='53' x2='92.4' y2='75' stroke='#9ad0b2' stroke-width='2.2'/><line x1='427.6' y1='53' x2='427.6' y2='75' stroke='#9ad0b2' stroke-width='2.2'/><circle cx='264.4' cy='64' r='11.5' fill='#9ad0b2' fill-opacity='0.22'/><circle cx='264.4' cy='64' r='7.5' fill='#050a06' stroke='#9ad0b2' stroke-width='2'/><circle class='ci-dot ci-dot-ctl' cx='264.4' cy='64' r='4.8' fill='#9ad0b2'/><rect x='155.6' y='98.0' width='217.6' height='19' fill='#040c06' stroke='#9ad0b2' stroke-width='1'/><text x='264.4' y='111.3' text-anchor='middle' fill='#9ad0b2' font-size='10.5' font-weight='700'>MEASURED: 0.007  [-0.362, 0.356]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>-0.491</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>-0.247</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>-0.00278</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.241</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>0.486</text></svg></div><div class='ci-ruling ci-ruling-ctl'>Control check: Prediction sits inside 95% CI -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>0.000</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>0.007 [-0.362, 0.356]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>ligand (11)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>spearman · p = 0.969</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>claimed 0.0 lies within the 95% CI [-0.362, 0.356] for r = 0.007, resampling 11 ligand(s)</dd><dt>Method</dt><dd>spearman (correlation)</dd><dt>Columns</dt><dd>ligand_water_pairs.permuted_min_dist_A ~ ligand_water_pairs.min_dist_A</dd><dt>R squared</dt><dd>4.3e-05 (on ranks)</dd><dt>Evidence</dt><dd>RANDOM CONTROL RC1. Seeded permutation of minimum ligand-water distance across the 33 pairs does not correlate with unpermuted distance.</dd></dl></details></div></div></section><section class='card' id='claim-FT1_planted_defective_files_refused_CONTROL'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-ctl' title='Control / known-answer claim'>&#9670;</span><span class='cid'>FT1_planted_defective_files_refused_CONTROL</span><span class='claim-stmt'>CONTROL FT1. All 10 planted defective PDB, SDF, and JSON files (NaN coords, ghost water, undersized box, inter-residue clash, HIS tautomer mismatch, missing terminal cap, water clash, corrupted SDF, SHA-256 mismatch, malformed JSON) are refused by the audit checks (0/10 passing).</span></div><span class='badge v-ctl'>CONTROL · AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/FT1_planted_defective_files_refused_CONTROL.png</span></div><div class='nofig'>[no figure rendered at figures/claims/FT1_planted_defective_files_refused_CONTROL.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI (clopper-pearson)</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><rect class='ci-target-zone' x='92.4' y='30' width='335.3' height='66' fill='rgba(59,255,110,0.08)' stroke='none'/><line class='ci-target-line' x1='92.4' y1='26' x2='92.4' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><line class='ci-target-line' x1='427.6' y1='26' x2='427.6' y2='96' stroke='#3bff6e' stroke-width='1.5' stroke-dasharray='4,3'/><rect x='173.2' y='5.0' width='173.5' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='260.0' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED ZONE: [0, 0.31]</text><rect class='ci-box' x='92.4' y='48' width='333.7' height='32' fill='rgba(123,147,135,0.22)' stroke='#9ad0b2' stroke-width='1.3'/><line class='ci-whisker' x1='92.4' y1='64' x2='426.0' y2='64' stroke='#9ad0b2' stroke-width='3'/><line x1='92.4' y1='53' x2='92.4' y2='75' stroke='#9ad0b2' stroke-width='2.2'/><line x1='426.0' y1='53' x2='426.0' y2='75' stroke='#9ad0b2' stroke-width='2.2'/><circle cx='92.4' cy='64' r='11.5' fill='#9ad0b2' fill-opacity='0.22'/><circle cx='92.4' cy='64' r='7.5' fill='#050a06' stroke='#9ad0b2' stroke-width='2'/><circle class='ci-dot ci-dot-ctl' cx='92.4' cy='64' r='4.8' fill='#9ad0b2'/><rect x='14.0' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#9ad0b2' stroke-width='1'/><text x='119.6' y='111.3' text-anchor='middle' fill='#9ad0b2' font-size='10.5' font-weight='700'>MEASURED: 0.000  [0.000, 0.308]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>-0.056</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.05</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.155</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.26</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>0.366</text></svg></div><div class='ci-ruling ci-ruling-ctl'>Control check: Entire 95% CI sits inside predicted zone -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>[0, 0.31]</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>0.000 [0.000, 0.308]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>planted_id (10)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>binomial_count · p = 0.002 (vs 0.500)</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>the exact 95% Clopper-Pearson CI [0, 0.3085] for the share = 0 (0 of 10 planted_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00195 against 0.5), 10 independent planted_id(s), nothing resampled lies within the claimed range [0, 0.31]</dd><dt>Method</dt><dd>binomial_count (value)</dd><dt>Columns</dt><dd>planted_defective_files.passed_audit ~ planted_defective_files.passed_audit</dd><dt>R squared</dt><dd>-</dd><dt>Interval</dt><dd>exact binomial (Clopper and Pearson 1934); assumes the units are independent trials</dd><dt>Evidence</dt><dd>CONTROL FT1. All 10 planted defective PDB, SDF, and JSON files (NaN coords, ghost water, undersized box, inter-residue clash, HIS tautomer mismatch, missing terminal cap, water clash, corrupted SDF, SHA-256 mismatch, malformed JSON) are refused by the audit checks (0/10 passing).</dd></dl></details></div></div></section><h2>Open Questions and Proposed Experiments</h2><section class='card'><div class='card-head'><span class='cid'>Q_REFUTED_W1_crystal_water_ligand_clash_fraction_2p0A <span class='sub'>[refuted]</span></span><span class='badge v-unverifiable'>open</span></div><div class='card-grid'><div><strong>Question</strong><div>Claim `W1_crystal_water_ligand_clash_fraction_2p0A` (fraction) was refuted: the 95% CI [0.3636, 0.697] for fraction = 0.5455, resampling 11 ligand(s) lies OUTSIDE the claimed range [0, 0.05]. What follow-up experiment tests the cause or revised hypothesis?</div></div><div><div style='border-left:2px solid var(--warn);padding-left:10px;margin-bottom:8px'><div><strong>Claimcheck suggestion</strong></div><div>Register a paired `mean_diff` or `sign_test` claim comparing this arm against a fair control over `ligand` to quantify the bias directly.</div></div><div class='nofig'>Unanswered by operator/LLM. Run <code>python -m claimcheck.propose . --llm</code> or connect an MCP agent via <code>python -m claimcheck.mcp_server .</code> to write an answer beside this question.</div></div></div></section><section class='card'><div class='card-head'><span class='cid'>Q_REFUTED_W2_ligands_clash_free_against_crystal_waters <span class='sub'>[refuted]</span></span><span class='badge v-unverifiable'>open</span></div><div class='card-grid'><div><strong>Question</strong><div>Claim `W2_ligands_clash_free_against_crystal_waters` (binomial_count) was refuted: the exact 95% Clopper-Pearson CI [0.02283, 0.5178] for the share = 0.1818 (2 of 11 ligand(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.0654 against 0.5), 11 independent ligand(s), nothing resampled lies OUTSIDE the claimed range [0.71, 1]. What follow-up experiment tests the cause or revised hypothesis?</div></div><div><div style='border-left:2px solid var(--warn);padding-left:10px;margin-bottom:8px'><div><strong>Claimcheck suggestion</strong></div><div>Add a stratified or paired follow-up claim testing why `W2_ligands_clash_free_against_crystal_waters` deviated from its prediction (observed 0.181818, 95% CI [0.022831, 0.517756]).</div></div><div class='nofig'>Unanswered by operator/LLM. Run <code>python -m claimcheck.propose . --llm</code> or connect an MCP agent via <code>python -m claimcheck.mcp_server .</code> to write an answer beside this question.</div></div></div></section><section class='card'><div class='card-head'><span class='cid'>Q_REFUTED_S4_slice_tasks_pdb_has_cryst1 <span class='sub'>[refuted]</span></span><span class='badge v-unverifiable'>open</span></div><div class='card-grid'><div><strong>Question</strong><div>Claim `S4_slice_tasks_pdb_has_cryst1` (binomial_count) was refuted: the exact 95% Clopper-Pearson CI [0, 0.3363] for the share = 0 (0 of 9 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00391 against 0.5), 9 independent task_id(s), nothing resampled lies OUTSIDE the claimed range [0.65, 1]. What follow-up experiment tests the cause or revised hypothesis?</div></div><div><div style='border-left:2px solid var(--warn);padding-left:10px;margin-bottom:8px'><div><strong>Claimcheck suggestion</strong></div><div>Add a stratified or paired follow-up claim testing why `S4_slice_tasks_pdb_has_cryst1` deviated from its prediction (observed 0.0, 95% CI [0.0, 0.336267]).</div></div><div class='nofig'>Unanswered by operator/LLM. Run <code>python -m claimcheck.propose . --llm</code> or connect an MCP agent via <code>python -m claimcheck.mcp_server .</code> to write an answer beside this question.</div></div></div></section><section class='card'><div class='card-head'><span class='cid'>Q_UNVERIFIABLE_S5_slice_tasks_no_initial_clash_1p5A <span class='sub'>[unverifiable]</span></span><span class='badge v-unverifiable'>open</span></div><div class='card-grid'><div><strong>Question</strong><div>Claim `S5_slice_tasks_no_initial_clash_1p5A` (binomial_count) returned unverifiable: the exact 95% Clopper-Pearson CI [0.3999, 0.9719] for the share = 0.7778 (7 of 9 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.18 against 0.5), 9 independent task_id(s), nothing resampled straddles a bound of the claimed range [0.65, 1]; the data cannot tell which side the value is on. What cohort size, resampling unit, or estimator change would resolve it?</div></div><div><div style='border-left:2px solid var(--warn);padding-left:10px;margin-bottom:8px'><div><strong>Claimcheck suggestion</strong></div><div>Increase the number of independent `task_id` units from 9 (for example 4x to 10x more `task_id`s) so the 95% CI narrows enough to resolve the claimed bound.</div></div><div class='nofig'>Unanswered by operator/LLM. Run <code>python -m claimcheck.propose . --llm</code> or connect an MCP agent via <code>python -m claimcheck.mcp_server .</code> to write an answer beside this question.</div></div></div></section><section class='card'><div class='card-head'><span class='cid'>Q_BELIEF_1_distance_ruler_validated_is_precondition_of_crystal_water_cleara <span class='sub'>[open_assumption]</span></span><span class='badge v-unverifiable'>open</span></div><div class='card-grid'><div><strong>Question</strong><div>Untested belief assumption `distance_ruler_validated --is_precondition_of--&gt; crystal_water_clearance` (status: untested). What experiment and registered claim would test it?</div></div><div><div style='border-left:2px solid var(--warn);padding-left:10px;margin-bottom:8px'><div><strong>Claimcheck suggestion</strong></div><div>Register a relationship in context.toml testing `distance_ruler_validated` against `crystal_water_clearance` and link it with `tested_by`.</div></div><div class='nofig'>Unanswered by operator/LLM. Run <code>python -m claimcheck.propose . --llm</code> or connect an MCP agent via <code>python -m claimcheck.mcp_server .</code> to write an answer beside this question.</div></div></div></section><section class='card'><div class='card-head'><span class='cid'>Q_BELIEF_2_distance_ruler_validated_is_precondition_of_slice_setup_integrit <span class='sub'>[open_assumption]</span></span><span class='badge v-unverifiable'>open</span></div><div class='card-grid'><div><strong>Question</strong><div>Untested belief assumption `distance_ruler_validated --is_precondition_of--&gt; slice_setup_integrity` (status: untested). What experiment and registered claim would test it?</div></div><div><div style='border-left:2px solid var(--warn);padding-left:10px;margin-bottom:8px'><div><strong>Claimcheck suggestion</strong></div><div>Register a relationship in context.toml testing `distance_ruler_validated` against `slice_setup_integrity` and link it with `tested_by`.</div></div><div class='nofig'>Unanswered by operator/LLM. Run <code>python -m claimcheck.propose . --llm</code> or connect an MCP agent via <code>python -m claimcheck.mcp_server .</code> to write an answer beside this question.</div></div></div></section><section class='card'><div class='card-head'><span class='cid'>Q_BELIEF_3_planted_defects_refused_is_precondition_of_protein_protonation_p <span class='sub'>[open_assumption]</span></span><span class='badge v-unverifiable'>open</span></div><div class='card-grid'><div><strong>Question</strong><div>Untested belief assumption `planted_defects_refused --is_precondition_of--&gt; protein_protonation_parity` (status: untested). What experiment and registered claim would test it?</div></div><div><div style='border-left:2px solid var(--warn);padding-left:10px;margin-bottom:8px'><div><strong>Claimcheck suggestion</strong></div><div>Register a relationship in context.toml testing `planted_defects_refused` against `protein_protonation_parity` and link it with `tested_by`.</div></div><div class='nofig'>Unanswered by operator/LLM. Run <code>python -m claimcheck.propose . --llm</code> or connect an MCP agent via <code>python -m claimcheck.mcp_server .</code> to write an answer beside this question.</div></div></div></section><section class='card'><div class='card-head'><span class='cid'>Q_BELIEF_4_planted_defects_refused_is_precondition_of_crystal_water_clearan <span class='sub'>[open_assumption]</span></span><span class='badge v-unverifiable'>open</span></div><div class='card-grid'><div><strong>Question</strong><div>Untested belief assumption `planted_defects_refused --is_precondition_of--&gt; crystal_water_clearance` (status: untested). What experiment and registered claim would test it?</div></div><div><div style='border-left:2px solid var(--warn);padding-left:10px;margin-bottom:8px'><div><strong>Claimcheck suggestion</strong></div><div>Register a relationship in context.toml testing `planted_defects_refused` against `crystal_water_clearance` and link it with `tested_by`.</div></div><div class='nofig'>Unanswered by operator/LLM. Run <code>python -m claimcheck.propose . --llm</code> or connect an MCP agent via <code>python -m claimcheck.mcp_server .</code> to write an answer beside this question.</div></div></div></section><section class='card'><div class='card-head'><span class='cid'>Q_BELIEF_5_planted_defects_refused_is_precondition_of_slice_setup_integrity <span class='sub'>[open_assumption]</span></span><span class='badge v-unverifiable'>open</span></div><div class='card-grid'><div><strong>Question</strong><div>Untested belief assumption `planted_defects_refused --is_precondition_of--&gt; slice_setup_integrity` (status: untested). What experiment and registered claim would test it?</div></div><div><div style='border-left:2px solid var(--warn);padding-left:10px;margin-bottom:8px'><div><strong>Claimcheck suggestion</strong></div><div>Register a relationship in context.toml testing `planted_defects_refused` against `slice_setup_integrity` and link it with `tested_by`.</div></div><div class='nofig'>Unanswered by operator/LLM. Run <code>python -m claimcheck.propose . --llm</code> or connect an MCP agent via <code>python -m claimcheck.mcp_server .</code> to write an answer beside this question.</div></div></div></section><h2 id='sec-belief'>Belief Propagation (results/belief.json)</h2><section class='card'><div class='meta'><span>NODES: 5</span><span>BELIEF CLAIMS: 5</span><span>CAVEATS: 0</span><span>OPEN ASSUMPTIONS: 5</span></div><div class='sub'><strong>Belief Graph Relations</strong></div><div class='table-wrap'><table><thead><tr><th>Triple</th><th>Status</th><th>Tested By</th><th>Evidence</th></tr></thead><tbody><tr><td><code>distance_ruler_validated --is_precondition_of--&gt; crystal_water_clearance</code></td><td><span class='badge v-unverifiable'>untested</span></td><td>-</td><td>Crystal-water distance and clash checks require verified displacement recovery</td></tr><tr><td><code>distance_ruler_validated --is_precondition_of--&gt; slice_setup_integrity</code></td><td><span class='badge v-unverifiable'>untested</span></td><td>-</td><td>Non-bonded clash detection requires verified Euclidean distance measurement</td></tr><tr><td><code>planted_defects_refused --is_precondition_of--&gt; protein_protonation_parity</code></td><td><span class='badge v-unverifiable'>untested</span></td><td>-</td><td>Parity checker must refuse planted histidine tautomer and terminal cap changes</td></tr><tr><td><code>planted_defects_refused --is_precondition_of--&gt; crystal_water_clearance</code></td><td><span class='badge v-unverifiable'>untested</span></td><td>-</td><td>Clash checker must refuse planted water clash and corrupted SDF</td></tr><tr><td><code>planted_defects_refused --is_precondition_of--&gt; slice_setup_integrity</code></td><td><span class='badge v-unverifiable'>untested</span></td><td>-</td><td>Integrity checker must refuse planted NaN, ghost water, undersized box, clash, and SHA-256 mismatch</td></tr></tbody></table></div><details style='margin-top:8px'><summary style='cursor:pointer;color:var(--mut)'>Inspect full results/belief.json</summary><pre style='margin:8px 0 0;white-space:pre-wrap;max-height:420px;overflow:auto;font-size:12px;background:#030704;border:1px solid var(--line);padding:8px'>{
+  &quot;summary&quot;: {
+    &quot;nodes&quot;: 5,
+    &quot;claims&quot;: 5,
+    &quot;artefacts&quot;: 0,
+    &quot;recomputed&quot;: 0,
+    &quot;by_status&quot;: {
+      &quot;untested&quot;: 5
+    },
+    &quot;stale_pairs&quot;: 5,
+    &quot;open_questions&quot;: 5,
+    &quot;caveats&quot;: 0,
+    &quot;caveat_deliveries&quot;: 0,
+    &quot;caveats_undeliverable&quot;: 5,
+    &quot;contradictory_triples&quot;: 0,
+    &quot;vocabulary&quot;: {
+      &quot;predicates&quot;: 13,
+      &quot;statuses&quot;: 7,
+      &quot;node_kinds&quot;: 7,
+      &quot;open_question_statuses&quot;: [
+        &quot;assumed&quot;,
+        &quot;contested&quot;,
+        &quot;untested&quot;
+      ],
+      &quot;caveat_statuses&quot;: [
+        &quot;assumed&quot;,
+        &quot;contested&quot;,
+        &quot;falsified&quot;,
+        &quot;untested&quot;
+      ]
+    }
+  },
+  &quot;nodes&quot;: [
+    {
+      &quot;id&quot;: &quot;distance_ruler_validated&quot;,
+      &quot;kind&quot;: &quot;condition&quot;,
+      &quot;label&quot;: &quot;KA2: Euclidean distance code recovers known rigid ligand displacements&quot;
+    },
+    {
+      &quot;id&quot;: &quot;planted_defects_refused&quot;,
+      &quot;kind&quot;: &quot;condition&quot;,
+      &quot;label&quot;: &quot;FT1: 10/10 planted defective PDB/SDF/JSON files are refused by the forensic checks&quot;
+    },
+    {
+      &quot;id&quot;: &quot;protein_protonation_parity&quot;,
+      &quot;kind&quot;: &quot;quantity&quot;,
+      &quot;label&quot;: &quot;P1-P4: cross-mode protein heavy-atom, hydrogen, terminal cap, and histidine HD1/HE2 parity&quot;
+    },
+    {
+      &quot;id&quot;: &quot;crystal_water_clearance&quot;,
+      &quot;kind&quot;: &quot;quantity&quot;,
+      &quot;label&quot;: &quot;W1-W2: restored 3RLP crystal-water (W901-W903) clearance against all 11 ligands&quot;
+    },
+    {
+      &quot;id&quot;: &quot;slice_setup_integrity&quot;,
+      &quot;kind&quot;: &quot;quantity&quot;,
+      &quot;label&quot;: &quot;S1-S5: Stage-1 OpenFE setup SHA-256, box vectors, CRYST1, zero ghosts, and clash checks&quot;
+    }
+  ],
+  &quot;claims&quot;: [
+    {
+      &quot;claim&quot;: &quot;distance_ruler_validated --is_precondition_of--&gt; crystal_water_clearance&quot;,
+      &quot;subject&quot;: &quot;distance_ruler_validated&quot;,
+      &quot;predicate&quot;: &quot;is_precondition_of&quot;,
+      &quot;object&quot;: &quot;crystal_water_clearance&quot;,
+      &quot;status&quot;: &quot;untested&quot;,
+      &quot;evidence&quot;: &quot;&quot;,
+      &quot;note&quot;: &quot;Crystal-water distance and clash checks require verified displacement recovery&quot;,
+      &quot;recomputed_from&quot;: &quot;&quot;
+    },
+    {
+      &quot;claim&quot;: &quot;distance_ruler_validated --is_precondition_of--&gt; slice_setup_integrity&quot;,
+      &quot;subject&quot;: &quot;distance_ruler_validated&quot;,
+      &quot;predicate&quot;: &quot;is_precondition_of&quot;,
+      &quot;object&quot;: &quot;slice_setup_integrity&quot;,
+      &quot;status&quot;: &quot;untested&quot;,
+      &quot;evidence&quot;: &quot;&quot;,
+      &quot;note&quot;: &quot;Non-bonded clash detection requires verified Euclidean distance measurement&quot;,
+      &quot;recomputed_from&quot;: &quot;&quot;
+    },
+    {
+      &quot;claim&quot;: &quot;planted_defects_refused --is_precondition_of--&gt; protein_protonation_parity&quot;,
+      &quot;subject&quot;: &quot;planted_defects_refused&quot;,
+      &quot;predicate&quot;: &quot;is_precondition_of&quot;,
+      &quot;object&quot;: &quot;protein_protonation_parity&quot;,
+      &quot;status&quot;: &quot;untested&quot;,
+      &quot;evidence&quot;: &quot;&quot;,
+      &quot;note&quot;: &quot;Parity checker must refuse planted histidine tautomer and terminal cap changes&quot;,
+      &quot;recomputed_from&quot;: &quot;&quot;
+    },
+    {
+      &quot;claim&quot;: &quot;planted_defects_refused --is_precondition_of--&gt; crystal_water_clearance&quot;,
+      &quot;subject&quot;: &quot;planted_defects_refused&quot;,
+      &quot;predicate&quot;: &quot;is_precondition_of&quot;,
+      &quot;object&quot;: &quot;crystal_water_clearance&quot;,
+      &quot;status&quot;: &quot;untested&quot;,
+      &quot;evidence&quot;: &quot;&quot;,
+      &quot;note&quot;: &quot;Clash checker must refuse planted water clash and corrupted SDF&quot;,
+      &quot;recomputed_from&quot;: &quot;&quot;
+    },
+    {
+      &quot;claim&quot;: &quot;planted_defects_refused --is_precondition_of--&gt; slice_setup_integrity&quot;,
+      &quot;subject&quot;: &quot;planted_defects_refused&quot;,
+      &quot;predicate&quot;: &quot;is_precondition_of&quot;,
+      &quot;object&quot;: &quot;slice_setup_integrity&quot;,
+      &quot;status&quot;: &quot;untested&quot;,
+      &quot;evidence&quot;: &quot;&quot;,
+      &quot;note&quot;: &quot;Integrity checker must refuse planted NaN, ghost water, undersized box, clash, and SHA-256 mismatch&quot;,
+      &quot;recomputed_from&quot;: &quot;&quot;
+    }
+  ],
+  &quot;rests_on&quot;: {},
+  &quot;open_questions&quot;: [
+    {
+      &quot;claim&quot;: &quot;distance_ruler_validated --is_precondition_of--&gt; crystal_water_clearance&quot;,
+      &quot;status&quot;: &quot;untested&quot;,
+      &quot;subject&quot;: &quot;distance_ruler_validated&quot;,
+      &quot;predicate&quot;: &quot;is_precondition_of&quot;,
+      &quot;object&quot;: &quot;crystal_water_clearance&quot;,
+      &quot;predicate_means&quot;: &quot;object is meaningless unless subject holds first&quot;,
+      &quot;why_open&quot;: &quot;asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.&quot;,
+      &quot;note&quot;: &quot;Crystal-water distance and clash checks require verified displacement recovery&quot;,
+      &quot;recomputed_from&quot;: &quot;&quot;,
+      &quot;defined_in&quot;: &quot;&quot;
+    },
+    {
+      &quot;claim&quot;: &quot;distance_ruler_validated --is_precondition_of--&gt; slice_setup_integrity&quot;,
+      &quot;status&quot;: &quot;untested&quot;,
+      &quot;subject&quot;: &quot;distance_ruler_validated&quot;,
+      &quot;predicate&quot;: &quot;is_precondition_of&quot;,
+      &quot;object&quot;: &quot;slice_setup_integrity&quot;,
+      &quot;predicate_means&quot;: &quot;object is meaningless unless subject holds first&quot;,
+      &quot;why_open&quot;: &quot;asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.&quot;,
+      &quot;note&quot;: &quot;Non-bonded clash detection requires verified Euclidean distance measurement&quot;,
+      &quot;recomputed_from&quot;: &quot;&quot;,
+      &quot;defined_in&quot;: &quot;&quot;
+    },
+    {
+      &quot;claim&quot;: &quot;planted_defects_refused --is_precondition_of--&gt; protein_protonation_parity&quot;,
+      &quot;status&quot;: &quot;untested&quot;,
+      &quot;subject&quot;: &quot;planted_defects_refused&quot;,
+      &quot;predicate&quot;: &quot;is_precondition_of&quot;,
+      &quot;object&quot;: &quot;protein_protonation_parity&quot;,
+      &quot;predicate_means&quot;: &quot;object is meaningless unless subject holds first&quot;,
+      &quot;why_open&quot;: &quot;asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.&quot;,
+      &quot;note&quot;: &quot;Parity checker must refuse planted histidine tautomer and terminal cap changes&quot;,
+      &quot;recomputed_from&quot;: &quot;&quot;,
+      &quot;defined_in&quot;: &quot;&quot;
+    },
+    {
+      &quot;claim&quot;: &quot;planted_defects_refused --is_precondition_of--&gt; crystal_water_clearance&quot;,
+      &quot;status&quot;: &quot;untested&quot;,
+      &quot;subject&quot;: &quot;planted_defects_refused&quot;,
+      &quot;predicate&quot;: &quot;is_precondition_of&quot;,
+      &quot;object&quot;: &quot;crystal_water_clearance&quot;,
+      &quot;predicate_means&quot;: &quot;object is meaningless unless subject holds first&quot;,
+      &quot;why_open&quot;: &quot;asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.&quot;,
+      &quot;note&quot;: &quot;Clash checker must refuse planted water clash and corrupted SDF&quot;,
+      &quot;recomputed_from&quot;: &quot;&quot;,
+      &quot;defined_in&quot;: &quot;&quot;
+    },
+    {
+      &quot;claim&quot;: &quot;planted_defects_refused --is_precondition_of--&gt; slice_setup_integrity&quot;,
+      &quot;status&quot;: &quot;untested&quot;,
+      &quot;subject&quot;: &quot;planted_defects_refused&quot;,
+      &quot;predicate&quot;: &quot;is_precondition_of&quot;,
+      &quot;object&quot;: &quot;slice_setup_integrity&quot;,
+      &quot;predicate_means&quot;: &quot;object is meaningless unless subject holds first&quot;,
+      &quot;why_open&quot;: &quot;asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.&quot;,
+      &quot;note&quot;: &quot;Integrity checker must refuse planted NaN, ghost water, undersized box, clash, and SHA-256 mismatch&quot;,
+      &quot;recomputed_from&quot;: &quot;&quot;,
+      &quot;defined_in&quot;: &quot;&quot;
+    }
+  ],
+  &quot;caveats&quot;: [],
+  &quot;contradictions&quot;: []
+}</pre></details></section><h2 id='sec-graph'>Ontology &amp; Provenance Graph (results/graph.ttl)</h2><section class='card'><div class='meta'><span>GRAPH.TTL: 613 lines (8 prefixes)</span><span>CROISSANT: 5 recordSet(s), 27 field(s)</span><span>DCAT: 69 lines</span><span>RDF Claim: 5</span><span>RDF Dataset: 1</span><span>RDF Evidence: 15</span><span>RDF Field: 27</span><span>RDF FileObject: 5</span><span>RDF Method: 3</span><span>RDF Node: 5</span><span>RDF Ontology: 1</span><span>RDF Relationship: 15</span></div><details><summary style='cursor:pointer;color:var(--mut)'>Inspect RDF Turtle triples (results/graph.ttl)</summary><pre style='margin:8px 0 0;white-space:pre-wrap;max-height:420px;overflow:auto;font-size:12px;background:#030704;border:1px solid var(--line);padding:8px'>@prefix cr: &lt;http://mlcommons.org/croissant/&gt; .
+@prefix evi: &lt;https://w3id.org/EVI#&gt; .
+@prefix owl: &lt;http://www.w3.org/2002/07/owl#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sc: &lt;https://schema.org/&gt; .
+@prefix skos: &lt;http://www.w3.org/2004/02/skos/core#&gt; .
+@prefix tl: &lt;https://w3id.org/claimcheck/ns#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/claim/1&gt; a evi:Claim ;
+    skos:note &quot;Crystal-water distance and clash checks require verified displacement recovery&quot; ;
+    evi:supports &lt;https://w3id.org/claimcheck/node/crystal_water_clearance&gt; ;
+    tl:object &lt;https://w3id.org/claimcheck/node/crystal_water_clearance&gt; ;
+    tl:predicate &quot;is_precondition_of&quot; ;
+    tl:status &quot;untested&quot; ;
+    tl:subject &lt;https://w3id.org/claimcheck/node/distance_ruler_validated&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/claim/2&gt; a evi:Claim ;
+    skos:note &quot;Non-bonded clash detection requires verified Euclidean distance measurement&quot; ;
+    evi:supports &lt;https://w3id.org/claimcheck/node/slice_setup_integrity&gt; ;
+    tl:object &lt;https://w3id.org/claimcheck/node/slice_setup_integrity&gt; ;
+    tl:predicate &quot;is_precondition_of&quot; ;
+    tl:status &quot;untested&quot; ;
+    tl:subject &lt;https://w3id.org/claimcheck/node/distance_ruler_validated&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/claim/3&gt; a evi:Claim ;
+    skos:note &quot;Parity checker must refuse planted histidine tautomer and terminal cap changes&quot; ;
+    evi:supports &lt;https://w3id.org/claimcheck/node/protein_protonation_parity&gt; ;
+    tl:object &lt;https://w3id.org/claimcheck/node/protein_protonation_parity&gt; ;
+    tl:predicate &quot;is_precondition_of&quot; ;
+    tl:status &quot;untested&quot; ;
+    tl:subject &lt;https://w3id.org/claimcheck/node/planted_defects_refused&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/claim/4&gt; a evi:Claim ;
+    skos:note &quot;Clash checker must refuse planted water clash and corrupted SDF&quot; ;
+    evi:supports &lt;https://w3id.org/claimcheck/node/crystal_water_clearance&gt; ;
+    tl:object &lt;https://w3id.org/claimcheck/node/crystal_water_clearance&gt; ;
+    tl:predicate &quot;is_precondition_of&quot; ;
+    tl:status &quot;untested&quot; ;
+    tl:subject &lt;https://w3id.org/claimcheck/node/planted_defects_refused&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/claim/5&gt; a evi:Claim ;
+    skos:note &quot;Integrity checker must refuse planted NaN, ghost water, undersized box, clash, and SHA-256 mismatch&quot; ;
+    evi:supports &lt;https://w3id.org/claimcheck/node/slice_setup_integrity&gt; ;
+    tl:object &lt;https://w3id.org/claimcheck/node/slice_setup_integrity&gt; ;
+    tl:predicate &quot;is_precondition_of&quot; ;
+    tl:status &quot;untested&quot; ;
+    tl:subject &lt;https://w3id.org/claimcheck/node/planted_defects_refused&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/ligand_clash_summary.ligand&gt; a cr:Field ;
+    rdfs:comment &quot;Ligand identifier&quot; ;
+    sc:name &quot;ligand&quot; ;
+    tl:inDataset &quot;ligand_clash_summary&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_ligand_clash_summary_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/ligand_clash_summary.min_water_dist_A&gt; a cr:Field ;
+    rdfs:comment &quot;Minimum distance in A from any heavy atom of the ligand to any of W901, W902, W903&quot; ;
+    sc:name &quot;min_water_dist_A&quot; ;
+    tl:inDataset &quot;ligand_clash_summary&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_ligand_clash_summary_csv&gt; ;
+    tl:unit &quot;A&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/ligand_water_pairs.ligand&gt; a cr:Field ;
+    rdfs:comment &quot;Ligand identifier from ligands.sdf&quot; ;
+    sc:name &quot;ligand&quot; ;
+    tl:inDataset &quot;ligand_water_pairs&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_ligand_water_pairs_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/planted_defective_files.planted_id&gt; a cr:Field ;
+    rdfs:comment &quot;Planted defective file identifier&quot; ;
+    sc:name &quot;planted_id&quot; ;
+    tl:inDataset &quot;planted_defective_files&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_planted_defective_files_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/protein_residue_parity.prmtop_res_charge_e&gt; a cr:Field ;
+    rdfs:comment &quot;Sum of Amber partial charges for the residue in hsp90_cmpd_9_solvated.prmtop&quot; ;
+    sc:name &quot;prmtop_res_charge_e&quot; ;
+    tl:inDataset &quot;protein_residue_parity&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_protein_residue_parity_csv&gt; ;
+    tl:unit &quot;e&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/protein_residue_parity.res_uid&gt; a cr:Field ;
+    rdfs:comment &quot;Unique sequential protein residue identifier&quot; ;
+    sc:name &quot;res_uid&quot; ;
+    tl:inDataset &quot;protein_residue_parity&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_protein_residue_parity_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/slice_files_audit.bound_box_min_nm&gt; a cr:Field ;
+    rdfs:comment &quot;Minimum periodic box vector length of the bound leg in nm&quot; ;
+    sc:name &quot;bound_box_min_nm&quot; ;
+    tl:inDataset &quot;slice_files_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_slice_files_audit_csv&gt; ;
+    tl:unit &quot;nm&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/slice_files_audit.free_box_min_nm&gt; a cr:Field ;
+    rdfs:comment &quot;Minimum periodic box vector length of the free leg in nm&quot; ;
+    sc:name &quot;free_box_min_nm&quot; ;
+    tl:inDataset &quot;slice_files_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_slice_files_audit_csv&gt; ;
+    tl:unit &quot;nm&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/slice_files_audit.task_id&gt; a cr:Field ;
+    rdfs:comment &quot;Stage-1 OpenFE task identifier (mode__edge_id)&quot; ;
+    sc:name &quot;task_id&quot; ;
+    tl:inDataset &quot;slice_files_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_slice_files_audit_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/verdict/S4_slice_tasks_pdb_has_cryst1&gt; a evi:Method ;
+    rdfs:label &quot;recomputed binomial_count from the data&quot; ;
+    evi:directlyChallenges &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/S4_slice_tasks_pdb_has_cryst1&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/verdict/W1_crystal_water_ligand_clash_fraction_2p0A&gt; a evi:Method ;
+    rdfs:label &quot;recomputed fraction from the data&quot; ;
+    evi:directlyChallenges &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/W1_crystal_water_ligand_clash_fraction_2p0A&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/verdict/W2_ligands_clash_free_against_crystal_waters&gt; a evi:Method ;
+    rdfs:label &quot;recomputed binomial_count from the data&quot; ;
+    evi:directlyChallenges &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/W2_ligands_clash_free_against_crystal_waters&gt; .
+
+&lt;https://w3id.org/claimcheck/graph&gt; a owl:Ontology ;
+    owl:imports &lt;https://w3id.org/EVI&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/FT1_planted_defective_files_refused_CONTROL&gt; a evi:Evidence ;
+    rdfs:label &quot;CONTROL FT1. All 10 planted defective PDB, SDF, and JSON files (NaN coords, ghost water, undersized box, inter-residue clash, HIS tautomer mismatch, missing terminal cap, water clash, corrupted SDF, SHA-256 mismatch, malformed JSON) are refused by the audit checks (0/10 passing).&quot; ;
+    sc:identifier &quot;data/planted_defective_files.csv :: passed_audit&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/FT1_planted_defective_files_refused_CONTROL&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/KA1_crystal_vs_prmtop_heavy_count_KNOWN_ANSWER&gt; a evi:Evidence ;
+    rdfs:label &quot;KNOWN ANSWER KA1. Heavy-atom counts per protein residue in hsp90_kung_3rlp_crystal.pdb match Amber cmpd_9 .prmtop residue heavy-atom counts across all 219 residues.&quot; ;
+    sc:identifier &quot;data/protein_residue_parity.csv :: heavy_count_crystal, heavy_count_prmtop&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/KA1_crystal_vs_prmtop_heavy_count_KNOWN_ANSWER&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/KA2_known_displacement_recovered_KNOWN_ANSWER&gt; a evi:Evidence ;
+    rdfs:label &quot;KNOWN ANSWER KA2. Rigid ligand displacements of 2.0 to 7.0 A are recovered identically by the Euclidean distance measurement code path.&quot; ;
+    sc:identifier &quot;data/ligand_water_pairs.csv :: applied_shift_A, recovered_shift_A&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/KA2_known_displacement_recovered_KNOWN_ANSWER&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/P1_three_openfe_modes_heavy_atom_parity&gt; a evi:Evidence ;
+    rdfs:label &quot;PREDICTION P1. Every protein residue has identical heavy-atom count across unseeded_dry, crystal_retained, and gcmc_seeded complex_receptor.pdb and bound/hybrid_system.pdb.&quot; ;
+    sc:identifier &quot;data/protein_residue_parity.csv :: heavy_parity_openfe_modes&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/P1_three_openfe_modes_heavy_atom_parity&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/P2_three_openfe_modes_hydrogen_parity&gt; a evi:Evidence ;
+    rdfs:label &quot;PREDICTION P2. Every protein residue (including N/C caps, disulfides, and ionisable sidechains) has identical hydrogen-atom count across unseeded_dry, crystal_retained, and gcmc_seeded.&quot; ;
+    sc:identifier &quot;data/protein_residue_parity.csv :: h_parity_openfe_modes&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/P2_three_openfe_modes_hydrogen_parity&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/P3_three_openfe_modes_his_tautomer_parity&gt; a evi:Evidence ;
+    rdfs:label &quot;PREDICTION P3. Every histidine residue preserves the identical HD1/HE2 protonation pattern across unseeded_dry, crystal_retained, and gcmc_seeded.&quot; ;
+    sc:identifier &quot;data/protein_residue_parity.csv :: his_tautomer_parity_openfe_modes&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/P3_three_openfe_modes_his_tautomer_parity&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/P4_all_sources_full_atom_parity&gt; a evi:Evidence ;
+    rdfs:label &quot;PREDICTION P4. Every protein residue matches identically in heavy-atom count, hydrogen count, and histidine tautomer across crystal PDB, protein.pdb, Amber .prmtop, and all three OpenFE modes.&quot; ;
+    sc:identifier &quot;data/protein_residue_parity.csv :: full_atom_parity_all_sources&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/P4_all_sources_full_atom_parity&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/RC1_permuted_water_distance_RANDOM_CONTROL&gt; a evi:Evidence ;
+    rdfs:label &quot;RANDOM CONTROL RC1. Seeded permutation of minimum ligand-water distance across the 33 pairs does not correlate with unpermuted distance.&quot; ;
+    sc:identifier &quot;data/ligand_water_pairs.csv :: permuted_min_dist_A, min_dist_A&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/RC1_permuted_water_distance_RANDOM_CONTROL&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/S1_slice_tasks_sha256_and_coords_valid&gt; a evi:Evidence ;
+    rdfs:label &quot;PREDICTION S1. All 9 Stage-1 OpenFE tasks pass setup output_sha256 verification and contain zero NaN or infinite coordinates.&quot; ;
+    sc:identifier &quot;data/slice_files_audit.csv :: setup_sha256_and_coords_ok&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/S1_slice_tasks_sha256_and_coords_valid&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/S2_slice_tasks_zero_ghost_waters&gt; a evi:Evidence ;
+    rdfs:label &quot;PREDICTION S2. All 9 Stage-1 OpenFE tasks contain zero Ghost/GHO/DUM residues in complex_receptor.pdb and hybrid_system.pdb.&quot; ;
+    sc:identifier &quot;data/slice_files_audit.csv :: zero_ghost_waters&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/S2_slice_tasks_zero_ghost_waters&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/S3_slice_tasks_box_vectors_valid&gt; a evi:Evidence ;
+    rdfs:label &quot;PREDICTION S3. All 9 Stage-1 OpenFE tasks have periodic box minimum vector &gt;= 3.0 nm on free leg and &gt;= 6.0 nm on bound leg.&quot; ;
+    sc:identifier &quot;data/slice_files_audit.csv :: box_vectors_ok&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/S3_slice_tasks_box_vectors_valid&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/S4_slice_tasks_pdb_has_cryst1&gt; a evi:Evidence ;
+    rdfs:label &quot;PREDICTION S4. Both bound and free hybrid_system.pdb files across all 9 Stage-1 tasks carry explicit CRYST1 periodic box lines (refutation documents omission by OpenFE PDB writer).&quot; ;
+    sc:identifier &quot;data/slice_files_audit.csv :: both_pdbs_have_cryst1&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/S4_slice_tasks_pdb_has_cryst1&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/S5_slice_tasks_no_initial_clash_1p5A&gt; a evi:Evidence ;
+    rdfs:label &quot;PREDICTION S5. All 9 Stage-1 OpenFE tasks have minimum non-bonded heavy-atom distance &gt;= 1.5 A in both hybrid_system.pdb and solvated hybrid positions.&quot; ;
+    sc:identifier &quot;data/slice_files_audit.csv :: no_initial_clash_1p5A&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/S5_slice_tasks_no_initial_clash_1p5A&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/W1_crystal_water_ligand_clash_fraction_2p0A&gt; a evi:Evidence ;
+    rdfs:label &quot;PREDICTION W1. Restored buried crystal waters W901, W902, and W903 sit at least 2.0 A from ligand heavy atoms across the 33 ligand-water pairs (refutation indicates steric clash requiring mode-specific placement).&quot; ;
+    sc:identifier &quot;data/ligand_water_pairs.csv :: clash_under_2p0A&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/W1_crystal_water_ligand_clash_fraction_2p0A&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/W2_ligands_clash_free_against_crystal_waters&gt; a evi:Evidence ;
+    rdfs:label &quot;PREDICTION W2. All 11 hsp90_kung ligands are free of steric clashes (&lt; 2.0 A) against restored crystal waters W901, W902, and W903.&quot; ;
+    sc:identifier &quot;data/ligand_clash_summary.csv :: clash_free_2p0A&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/W2_ligands_clash_free_against_crystal_waters&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/ligand_water_pairs.applied_shift_A&gt; a cr:Field ;
+    rdfs:comment &quot;Known rigid displacement applied to a ligand copy for distance-ruler validation KA2&quot; ;
+    sc:name &quot;applied_shift_A&quot; ;
+    tl:inDataset &quot;ligand_water_pairs&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_ligand_water_pairs_csv&gt; ;
+    tl:unit &quot;A&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/ligand_water_pairs.min_dist_A&gt; a cr:Field ;
+    rdfs:comment &quot;Minimum Euclidean distance between restored crystal water oxygen and ligand heavy atoms&quot; ;
+    sc:name &quot;min_dist_A&quot; ;
+    tl:inDataset &quot;ligand_water_pairs&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_ligand_water_pairs_csv&gt; ;
+    tl:unit &quot;A&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/ligand_water_pairs.permuted_min_dist_A&gt; a cr:Field ;
+    rdfs:comment &quot;Seeded random permutation of min_dist_A for random control RC1&quot; ;
+    sc:name &quot;permuted_min_dist_A&quot; ;
+    tl:inDataset &quot;ligand_water_pairs&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_ligand_water_pairs_csv&gt; ;
+    tl:unit &quot;A&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/ligand_water_pairs.recovered_shift_A&gt; a cr:Field ;
+    rdfs:comment &quot;Rigid displacement recovered by the Euclidean distance measurement function&quot; ;
+    sc:name &quot;recovered_shift_A&quot; ;
+    tl:inDataset &quot;ligand_water_pairs&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_ligand_water_pairs_csv&gt; ;
+    tl:unit &quot;A&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/protein_residue_parity.heavy_count_crystal&gt; a cr:Field ;
+    rdfs:comment &quot;Heavy-atom count in hsp90_kung_3rlp_crystal.pdb&quot; ;
+    sc:name &quot;heavy_count_crystal&quot; ;
+    tl:inDataset &quot;protein_residue_parity&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_protein_residue_parity_csv&gt; ;
+    tl:unit &quot;atoms&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/protein_residue_parity.heavy_count_prmtop&gt; a cr:Field ;
+    rdfs:comment &quot;Heavy-atom count in cmpd_9 Amber solvated .prmtop&quot; ;
+    sc:name &quot;heavy_count_prmtop&quot; ;
+    tl:inDataset &quot;protein_residue_parity&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_protein_residue_parity_csv&gt; ;
+    tl:unit &quot;atoms&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/FT1_planted_defective_files_refused_CONTROL&gt; a tl:Relationship ;
+    rdfs:comment &quot;the exact 95% Clopper-Pearson CI [0, 0.3085] for the share = 0 (0 of 10 planted_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00195 against 0.5), 10 independent planted_id(s), nothing resampled lies within the claimed range [0, 0.31]&quot; ;
+    tl:ciHigh 3.08497e-01 ;
+    tl:ciLow 0e+00 ;
+    tl:claimId &quot;FT1_planted_defective_files_refused_CONTROL&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 3.1e-01 ;
+    tl:claimedLow 0e+00 ;
+    tl:estimate 0e+00 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_file_forensics&gt; ;
+    tl:method &quot;binomial_count&quot; ;
+    tl:resamplingUnit &quot;planted_id&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/FT1_planted_defective_files_refused_CONTROL&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/planted_defective_files.passed_audit&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/planted_defective_files.passed_audit&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/KA1_crystal_vs_prmtop_heavy_count_KNOWN_ANSWER&gt; a tl:Relationship ;
+    rdfs:comment &quot;claimed 1.0 lies within the 95% CI [1.000, 1.000] for r = 1.000, resampling 219 res_uid(s)&quot; ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 1e+00 ;
+    tl:claimId &quot;KA1_crystal_vs_prmtop_heavy_count_KNOWN_ANSWER&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimed 1e+00 ;
+    tl:estimate 1e+00 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_file_forensics&gt; ;
+    tl:method &quot;spearman&quot; ;
+    tl:resamplingUnit &quot;res_uid&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/KA1_crystal_vs_prmtop_heavy_count_KNOWN_ANSWER&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/protein_residue_parity.heavy_count_crystal&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/protein_residue_parity.heavy_count_prmtop&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/KA2_known_displacement_recovered_KNOWN_ANSWER&gt; a tl:Relationship ;
+    rdfs:comment &quot;claimed 1.0 lies within the 95% CI [1.000, 1.000] for r = 1.000, resampling 11 ligand(s)&quot; ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 1e+00 ;
+    tl:claimId &quot;KA2_known_displacement_recovered_KNOWN_ANSWER&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimed 1e+00 ;
+    tl:estimate 1e+00 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_file_forensics&gt; ;
+    tl:method &quot;spearman&quot; ;
+    tl:resamplingUnit &quot;ligand&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/KA2_known_displacement_recovered_KNOWN_ANSWER&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/ligand_water_pairs.applied_shift_A&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/ligand_water_pairs.recovered_shift_A&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/P1_three_openfe_modes_heavy_atom_parity&gt; a tl:Relationship ;
+    rdfs:comment &quot;claimed 1.0 lies within the exact 95% Clopper-Pearson CI [0.9833, 1] for the share = 1 (219 of 219 res_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.37e-66 against 0.5), 219 independent res_uid(s), nothing resampled&quot; ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 9.83297e-01 ;
+    tl:claimId &quot;P1_three_openfe_modes_heavy_atom_parity&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimed 1e+00 ;
+    tl:estimate 1e+00 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_file_forensics&gt; ;
+    tl:method &quot;binomial_count&quot; ;
+    tl:resamplingUnit &quot;res_uid&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/P1_three_openfe_modes_heavy_atom_parity&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/protein_residue_parity.heavy_parity_openfe_modes&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/protein_residue_parity.heavy_parity_openfe_modes&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/P2_three_openfe_modes_hydrogen_parity&gt; a tl:Relationship ;
+    rdfs:comment &quot;claimed 1.0 lies within the exact 95% Clopper-Pearson CI [0.9833, 1] for the share = 1 (219 of 219 res_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.37e-66 against 0.5), 219 independent res_uid(s), nothing resampled&quot; ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 9.83297e-01 ;
+    tl:claimId &quot;P2_three_openfe_modes_hydrogen_parity&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimed 1e+00 ;
+    tl:estimate 1e+00 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_file_forensics&gt; ;
+    tl:method &quot;binomial_count&quot; ;
+    tl:resamplingUnit &quot;res_uid&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/P2_three_openfe_modes_hydrogen_parity&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/protein_residue_parity.h_parity_openfe_modes&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/protein_residue_parity.h_parity_openfe_modes&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/P3_three_openfe_modes_his_tautomer_parity&gt; a tl:Relationship ;
+    rdfs:comment &quot;claimed 1.0 lies within the exact 95% Clopper-Pearson CI [0.9833, 1] for the share = 1 (219 of 219 res_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.37e-66 against 0.5), 219 independent res_uid(s), nothing resampled&quot; ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 9.83297e-01 ;
+    tl:claimId &quot;P3_three_openfe_modes_his_tautomer_parity&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimed 1e+00 ;
+    tl:estimate 1e+00 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_file_forensics&gt; ;
+    tl:method &quot;binomial_count&quot; ;
+    tl:resamplingUnit &quot;res_uid&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/P3_three_openfe_modes_his_tautomer_parity&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/protein_residue_parity.his_tautomer_parity_openfe_modes&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/protein_residue_parity.his_tautomer_parity_openfe_modes&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/P4_all_sources_full_atom_parity&gt; a tl:Relationship ;
+    rdfs:comment &quot;claimed 1.0 lies within the exact 95% Clopper-Pearson CI [0.9833, 1] for the share = 1 (219 of 219 res_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.37e-66 against 0.5), 219 independent res_uid(s), nothing resampled&quot; ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 9.83297e-01 ;
+    tl:claimId &quot;P4_all_sources_full_atom_parity&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimed 1e+00 ;
+    tl:estimate 1e+00 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_file_forensics&gt; ;
+    tl:method &quot;binomial_count&quot; ;
+    tl:resamplingUnit &quot;res_uid&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/P4_all_sources_full_atom_parity&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/protein_residue_parity.full_atom_parity_all_sources&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/protein_residue_parity.full_atom_parity_all_sources&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/RC1_permuted_water_distance_RANDOM_CONTROL&gt; a tl:Relationship ;
+    rdfs:comment &quot;claimed 0.0 lies within the 95% CI [-0.362, 0.356] for r = 0.007, resampling 11 ligand(s)&quot; ;
+    tl:ciHigh 3.5629e-01 ;
+    tl:ciLow -3.61853e-01 ;
+    tl:claimId &quot;RC1_permuted_water_distance_RANDOM_CONTROL&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 6.544e-03 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_file_forensics&gt; ;
+    tl:method &quot;spearman&quot; ;
+    tl:resamplingUnit &quot;ligand&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/RC1_permuted_water_distance_RANDOM_CONTROL&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/ligand_water_pairs.permuted_min_dist_A&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/ligand_water_pairs.min_dist_A&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/S1_slice_tasks_sha256_and_coords_valid&gt; a tl:Relationship ;
+    rdfs:comment &quot;the exact 95% Clopper-Pearson CI [0.6637, 1] for the share = 1 (9 of 9 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00391 against 0.5), 9 independent task_id(s), nothing resampled lies within the claimed range [0.65, 1]&quot; ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 6.63733e-01 ;
+    tl:claimId &quot;S1_slice_tasks_sha256_and_coords_valid&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 6.5e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_file_forensics&gt; ;
+    tl:method &quot;binomial_count&quot; ;
+    tl:resamplingUnit &quot;task_id&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/S1_slice_tasks_sha256_and_coords_valid&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/slice_files_audit.setup_sha256_and_coords_ok&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/slice_files_audit.setup_sha256_and_coords_ok&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/S2_slice_tasks_zero_ghost_waters&gt; a tl:Relationship ;
+    rdfs:comment &quot;the exact 95% Clopper-Pearson CI [0.6637, 1] for the share = 1 (9 of 9 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00391 against 0.5), 9 independent task_id(s), nothing resampled lies within the claimed range [0.65, 1]&quot; ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 6.63733e-01 ;
+    tl:claimId &quot;S2_slice_tasks_zero_ghost_waters&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 6.5e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_file_forensics&gt; ;
+    tl:method &quot;binomial_count&quot; ;
+    tl:resamplingUnit &quot;task_id&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/S2_slice_tasks_zero_ghost_waters&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/slice_files_audit.zero_ghost_waters&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/slice_files_audit.zero_ghost_waters&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/S3_slice_tasks_box_vectors_valid&gt; a tl:Relationship ;
+    rdfs:comment &quot;the exact 95% Clopper-Pearson CI [0.6637, 1] for the share = 1 (9 of 9 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00391 against 0.5), 9 independent task_id(s), nothing resampled lies within the claimed range [0.65, 1]&quot; ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 6.63733e-01 ;
+    tl:claimId &quot;S3_slice_tasks_box_vectors_valid&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 6.5e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_file_forensics&gt; ;
+    tl:method &quot;binomial_count&quot; ;
+    tl:resamplingUnit &quot;task_id&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/S3_slice_tasks_box_vectors_valid&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/slice_files_audit.box_vectors_ok&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/slice_files_audit.box_vectors_ok&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/S5_slice_tasks_no_initial_clash_1p5A&gt; a tl:Relationship ;
+    rdfs:comment &quot;the exact 95% Clopper-Pearson CI [0.3999, 0.9719] for the share = 0.7778 (7 of 9 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.18 against 0.5), 9 independent task_id(s), nothing resampled straddles a bound of the claimed range [0.65, 1]; the data cannot tell which side the value is on&quot; ;
+    tl:ciHigh 9.71855e-01 ;
+    tl:ciLow 3.99906e-01 ;
+    tl:claimId &quot;S5_slice_tasks_no_initial_clash_1p5A&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 6.5e-01 ;
+    tl:estimate 7.77778e-01 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_file_forensics&gt; ;
+    tl:method &quot;binomial_count&quot; ;
+    tl:resamplingUnit &quot;task_id&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/S5_slice_tasks_no_initial_clash_1p5A&gt; ;
+    tl:status &quot;untested&quot; ;
+    tl:verdict &quot;unverifiable&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/slice_files_audit.no_initial_clash_1p5A&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/slice_files_audit.no_initial_clash_1p5A&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/ligand_clash_summary.clash_free_2p0A&gt; a cr:Field ;
+    rdfs:comment &quot;Indicator (1/0) equal to 1 when the ligand has min_dist_A &gt;= 2.0 A to all 3 restored crystal waters&quot; ;
+    sc:name &quot;clash_free_2p0A&quot; ;
+    tl:inDataset &quot;ligand_clash_summary&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_ligand_clash_summary_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/ligand_water_pairs.clash_under_2p0A&gt; a cr:Field ;
+    rdfs:comment &quot;Indicator (1/0) equal to 1 when min_dist_A &lt; 2.0 A&quot; ;
+    sc:name &quot;clash_under_2p0A&quot; ;
+    tl:inDataset &quot;ligand_water_pairs&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_ligand_water_pairs_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/planted_defective_files.passed_audit&gt; a cr:Field ;
+    rdfs:comment &quot;Indicator (1/0) whether the synthetic corrupted file passed the forensic audit checks (must be 0)&quot; ;
+    sc:name &quot;passed_audit&quot; ;
+    tl:inDataset &quot;planted_defective_files&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_planted_defective_files_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/protein_residue_parity.full_atom_parity_all_sources&gt; a cr:Field ;
+    rdfs:comment &quot;Indicator (1/0) that heavy count, hydrogen count, residue identity, and histidine HD1/HE2 tautomer match across crystal, protein.pdb, prmtop, and all 3 OpenFE modes&quot; ;
+    sc:name &quot;full_atom_parity_all_sources&quot; ;
+    tl:inDataset &quot;protein_residue_parity&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_protein_residue_parity_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/protein_residue_parity.h_parity_openfe_modes&gt; a cr:Field ;
+    rdfs:comment &quot;Indicator (1/0) that hydrogen-atom count matches across unseeded_dry, crystal_retained, and gcmc_seeded setup and hybrid_system PDBs&quot; ;
+    sc:name &quot;h_parity_openfe_modes&quot; ;
+    tl:inDataset &quot;protein_residue_parity&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_protein_residue_parity_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/protein_residue_parity.heavy_parity_openfe_modes&gt; a cr:Field ;
+    rdfs:comment &quot;Indicator (1/0) that heavy-atom count matches across unseeded_dry, crystal_retained, and gcmc_seeded setup and hybrid_system PDBs&quot; ;
+    sc:name &quot;heavy_parity_openfe_modes&quot; ;
+    tl:inDataset &quot;protein_residue_parity&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_protein_residue_parity_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/protein_residue_parity.his_tautomer_parity_openfe_modes&gt; a cr:Field ;
+    rdfs:comment &quot;Indicator (1/0) that residue identity and histidine HD1/HE2 protonation pattern match across all 3 OpenFE modes&quot; ;
+    sc:name &quot;his_tautomer_parity_openfe_modes&quot; ;
+    tl:inDataset &quot;protein_residue_parity&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_protein_residue_parity_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/slice_files_audit.both_pdbs_have_cryst1&gt; a cr:Field ;
+    rdfs:comment &quot;Indicator (1/0) that both bound and free hybrid_system.pdb carry explicit CRYST1 box records&quot; ;
+    sc:name &quot;both_pdbs_have_cryst1&quot; ;
+    tl:inDataset &quot;slice_files_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_slice_files_audit_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/slice_files_audit.box_vectors_ok&gt; a cr:Field ;
+    rdfs:comment &quot;Indicator (1/0) that free box min vector &gt;= 3.0 nm and bound box min vector &gt;= 6.0 nm&quot; ;
+    sc:name &quot;box_vectors_ok&quot; ;
+    tl:inDataset &quot;slice_files_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_slice_files_audit_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/slice_files_audit.no_initial_clash_1p5A&gt; a cr:Field ;
+    rdfs:comment &quot;Indicator (1/0) that both bound and free hybrid_system.pdb and solvated coordinates have minimum non-bonded heavy-atom distance &gt;= 1.5 A&quot; ;
+    sc:name &quot;no_initial_clash_1p5A&quot; ;
+    tl:inDataset &quot;slice_files_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_slice_files_audit_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/slice_files_audit.setup_sha256_and_coords_ok&gt; a cr:Field ;
+    rdfs:comment &quot;Indicator (1/0) that fep_preparation.complete.json output_sha256 matches disk and all PDB/NPY coordinates are finite&quot; ;
+    sc:name &quot;setup_sha256_and_coords_ok&quot; ;
+    tl:inDataset &quot;slice_files_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_slice_files_audit_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/slice_files_audit.zero_ghost_waters&gt; a cr:Field ;
+    rdfs:comment &quot;Indicator (1/0) that zero Ghost/GHO/DUM residues exist in complex_receptor.pdb and hybrid_system.pdb&quot; ;
+    sc:name &quot;zero_ghost_waters&quot; ;
+    tl:inDataset &quot;slice_files_audit&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_slice_files_audit_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/S4_slice_tasks_pdb_has_cryst1&gt; a tl:Relationship ;
+    rdfs:comment &quot;the exact 95% Clopper-Pearson CI [0, 0.3363] for the share = 0 (0 of 9 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00391 against 0.5), 9 independent task_id(s), nothing resampled lies OUTSIDE the claimed range [0.65, 1]&quot; ;
+    tl:ciHigh 3.36267e-01 ;
+    tl:ciLow 0e+00 ;
+    tl:claimId &quot;S4_slice_tasks_pdb_has_cryst1&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 6.5e-01 ;
+    tl:estimate 0e+00 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_file_forensics&gt; ;
+    tl:method &quot;binomial_count&quot; ;
+    tl:resamplingUnit &quot;task_id&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/S4_slice_tasks_pdb_has_cryst1&gt; ;
+    tl:status &quot;falsified&quot; ;
+    tl:verdict &quot;refuted&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/slice_files_audit.both_pdbs_have_cryst1&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/slice_files_audit.both_pdbs_have_cryst1&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/W1_crystal_water_ligand_clash_fraction_2p0A&gt; a tl:Relationship ;
+    rdfs:comment &quot;the 95% CI [0.3636, 0.697] for fraction = 0.5455, resampling 11 ligand(s) lies OUTSIDE the claimed range [0, 0.05]&quot; ;
+    tl:ciHigh 6.9697e-01 ;
+    tl:ciLow 3.63636e-01 ;
+    tl:claimId &quot;W1_crystal_water_ligand_clash_fraction_2p0A&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 5e-02 ;
+    tl:claimedLow 0e+00 ;
+    tl:estimate 5.45455e-01 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_file_forensics&gt; ;
+    tl:method &quot;fraction&quot; ;
+    tl:resamplingUnit &quot;ligand&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/W1_crystal_water_ligand_clash_fraction_2p0A&gt; ;
+    tl:status &quot;falsified&quot; ;
+    tl:verdict &quot;refuted&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/ligand_water_pairs.clash_under_2p0A&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/ligand_water_pairs.clash_under_2p0A&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/relationship/W2_ligands_clash_free_against_crystal_waters&gt; a tl:Relationship ;
+    rdfs:comment &quot;the exact 95% Clopper-Pearson CI [0.02283, 0.5178] for the share = 0.1818 (2 of 11 ligand(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.0654 against 0.5), 11 independent ligand(s), nothing resampled lies OUTSIDE the claimed range [0.71, 1]&quot; ;
+    tl:ciHigh 5.17756e-01 ;
+    tl:ciLow 2.2831e-02 ;
+    tl:claimId &quot;W2_ligands_clash_free_against_crystal_waters&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 7.1e-01 ;
+    tl:estimate 1.81818e-01 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/hsp90_3rlp_file_forensics&gt; ;
+    tl:method &quot;binomial_count&quot; ;
+    tl:resamplingUnit &quot;ligand&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/evidence/W2_ligands_clash_free_against_crystal_waters&gt; ;
+    tl:status &quot;falsified&quot; ;
+    tl:verdict &quot;refuted&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/ligand_clash_summary.clash_free_2p0A&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/records/ligand_clash_summary.clash_free_2p0A&gt; .
+
+&lt;https://w3id.org/claimcheck/node/distance_ruler_validated&gt; a tl:Node ;
+    rdfs:label &quot;KA2: Euclidean distance code recovers known rigid ligand displacements&quot; ;
+    evi:supports &lt;https://w3id.org/claimcheck/node/crystal_water_clearance&gt;,
+        &lt;https://w3id.org/claimcheck/node/slice_setup_integrity&gt; ;
+    tl:nodeKind &quot;condition&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_planted_defective_files_csv&gt; a cr:FileObject ;
+    sc:name &quot;data_planted_defective_files_csv&quot; ;
+    sc:sha256 &quot;8212753c297de66738b042ba0231f1260458286097e989ab5b77b90566dffb72&quot; ;
+    tl:origin &quot;computed&quot; .
+
+&lt;https://w3id.org/claimcheck/node/planted_defects_refused&gt; a tl:Node ;
+    rdfs:label &quot;FT1: 10/10 planted defective PDB/SDF/JSON files are refused by the forensic checks&quot; ;
+    evi:supports &lt;https://w3id.org/claimcheck/node/crystal_water_clearance&gt;,
+        &lt;https://w3id.org/claimcheck/node/protein_protonation_parity&gt;,
+        &lt;https://w3id.org/claimcheck/node/slice_setup_integrity&gt; ;
+    tl:nodeKind &quot;condition&quot; .
+
+&lt;https://w3id.org/claimcheck/node/protein_protonation_parity&gt; a tl:Node ;
+    rdfs:label &quot;P1-P4: cross-mode protein heavy-atom, hydrogen, terminal cap, and histidine HD1/HE2 parity&quot; ;
+    tl:nodeKind &quot;quantity&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_ligand_clash_summary_csv&gt; a cr:FileObject ;
+    sc:name &quot;data_ligand_clash_summary_csv&quot; ;
+    sc:sha256 &quot;aeb07ad20cab8be44b8452e8e7ec0668994ae39b851da98756663873d39a3726&quot; ;
+    tl:origin &quot;computed&quot; .
+
+&lt;https://w3id.org/claimcheck/node/crystal_water_clearance&gt; a tl:Node ;
+    rdfs:label &quot;W1-W2: restored 3RLP crystal-water (W901-W903) clearance against all 11 ligands&quot; ;
+    tl:nodeKind &quot;quantity&quot; .
+
+&lt;https://w3id.org/claimcheck/node/slice_setup_integrity&gt; a tl:Node ;
+    rdfs:label &quot;S1-S5: Stage-1 OpenFE setup SHA-256, box vectors, CRYST1, zero ghosts, and clash checks&quot; ;
+    tl:nodeKind &quot;quantity&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_ligand_water_pairs_csv&gt; a cr:FileObject ;
+    sc:name &quot;data_ligand_water_pairs_csv&quot; ;
+    sc:sha256 &quot;5c5eaf88f93a569e6c874d4dbe4a40c9a4db4d6d81fda8b8f04a1ed4a992e647&quot; ;
+    tl:origin &quot;computed&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_protein_residue_parity_csv&gt; a cr:FileObject ;
+    sc:name &quot;data_protein_residue_parity_csv&quot; ;
+    sc:sha256 &quot;539017fabf8c3e7756dd2154f31d4ae9978a8321a05b5c7313c81a1027532fc6&quot; ;
+    tl:origin &quot;computed&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_slice_files_audit_csv&gt; a cr:FileObject ;
+    sc:name &quot;data_slice_files_audit_csv&quot; ;
+    sc:sha256 &quot;f945ba49e284e5febeb42c2acb3e0c472087f506a946b5349bfacd668ee3a661&quot; ;
+    tl:origin &quot;computed&quot; .
+
+&lt;https://w3id.org/claimcheck/project/hsp90_3rlp_file_forensics&gt; a sc:Dataset ;
+    sc:distribution &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_ligand_clash_summary_csv&gt;,
+        &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_ligand_water_pairs_csv&gt;,
+        &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_planted_defective_files_csv&gt;,
+        &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_protein_residue_parity_csv&gt;,
+        &lt;https://w3id.org/claimcheck/exp/hsp90_3rlp_file_forensics/file/data_slice_files_audit_csv&gt; ;
+    sc:name &quot;hsp90_3rlp_file_forensics&quot; .
+
+</pre></details></section><h2 id='sec-llm'>Connect Your LLM / Experiment Advisor</h2><section class='card'><div class='sub'>Requests from <code>[ASK LLM]</code> route through the local dashboard server (<code>POST /api/ask</code>, no browser CORS errors). Choose <strong>Claude Code CLI</strong> to use your local <code>claude</code> login with no API key, or pick Anthropic / OpenAI / Gemini / Ollama.</div><div class='llm-grid'><div><label for='cc-provider'>Provider</label><select id='cc-provider'><option value='claude-cli' selected>Claude Code CLI (no API key)</option><option value='anthropic'>Anthropic API (Claude)</option><option value='ollama'>Local Ollama (localhost:11434)</option><option value='openai'>OpenAI / Compatible API</option><option value='gemini'>Google Gemini API</option></select></div><div><label for='cc-model'>Model (optional for Claude CLI)</label><input id='cc-model' type='text' value='' placeholder='default'></div><div><label for='cc-url'>Endpoint URL (optional)</label><input id='cc-url' type='text' value='' placeholder='auto'></div><div><label for='cc-key'>API Key (blank for CLI / env var)</label><input id='cc-key' type='password' placeholder='optional (uses env var if blank)'></div></div><div style='margin:8px 0'><label for='cc-prompt'>Ask your LLM to design or explain the next experiment</label><textarea id='cc-prompt' rows='3'>Given the current claimcheck dashboard state, propose the next experiment and the [[relationships]] block to register in context.toml.</textarea></div><div style='display:flex;gap:10px;align-items:center;flex-wrap:wrap'><button id='cc-ask' type='button'>[ASK LLM]</button><span id='cc-status' class='sub'>Ready.</span></div><pre id='cc-reply' style='margin:10px 0 0;white-space:pre-wrap;font-size:12.5px;border-top:1px solid var(--line);padding-top:8px'></pre><details style='margin-top:10px'><summary style='cursor:pointer;color:var(--mut)'>How to connect MCP / Claude CLI / Ollama / Gemini / OpenAI / Anthropic</summary><pre style='margin:8px 0 0;white-space:pre-wrap;font-size:12px;color:var(--mut)'># 1. Live dashboard server (enables [ASK LLM] above without CORS):
+/home/ben/miniforge3/envs/croissant/bin/python -m claimcheck.dashboard /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_file_forensics --serve --open
+
+# 2. Gemini / OpenAI / Anthropic / Ollama via CLI:
+ANTHROPIC_API_KEY=... python -m claimcheck.propose . --llm
+GEMINI_API_KEY=... python -m claimcheck.propose . --llm
+OPENAI_API_KEY=... python -m claimcheck.propose . --llm
+CLAIMCHECK_LLM_URL=http://localhost:11434/v1 CLAIMCHECK_LLM_MODEL=llama3.2 python -m claimcheck.propose . --llm
+
+# 3. MCP server (Antigravity, Claude Desktop, Claude Code, Cursor):
+{"mcpServers":{"claimcheck":{"command":"/home/ben/miniforge3/envs/croissant/bin/python","args":["-m","claimcheck.mcp_server","/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_file_forensics"]}}}</pre></details></section><script>const CC_STATE={"project": "hsp90_3rlp_file_forensics", "active_exp": "", "verdicts": {"agrees": 11, "refuted": 3, "unverifiable": 1}, "relationships": [{"id": "P1_three_openfe_modes_heavy_atom_parity", "method": "binomial_count", "claimed": 1.0, "claimed_range": null, "estimate": 1.0, "ci_lo": 0.983297, "ci_hi": 1.0, "verdict": "agrees", "why": "claimed 1.0 lies within the exact 95% Clopper-Pearson CI [0.9833, 1] for the share = 1 (219 of 219 res_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.37e-66 against 0.5), 219 independent res_uid(s), nothing resampled"}, {"id": "P2_three_openfe_modes_hydrogen_parity", "method": "binomial_count", "claimed": 1.0, "claimed_range": null, "estimate": 1.0, "ci_lo": 0.983297, "ci_hi": 1.0, "verdict": "agrees", "why": "claimed 1.0 lies within the exact 95% Clopper-Pearson CI [0.9833, 1] for the share = 1 (219 of 219 res_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.37e-66 against 0.5), 219 independent res_uid(s), nothing resampled"}, {"id": "P3_three_openfe_modes_his_tautomer_parity", "method": "binomial_count", "claimed": 1.0, "claimed_range": null, "estimate": 1.0, "ci_lo": 0.983297, "ci_hi": 1.0, "verdict": "agrees", "why": "claimed 1.0 lies within the exact 95% Clopper-Pearson CI [0.9833, 1] for the share = 1 (219 of 219 res_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.37e-66 against 0.5), 219 independent res_uid(s), nothing resampled"}, {"id": "P4_all_sources_full_atom_parity", "method": "binomial_count", "claimed": 1.0, "claimed_range": null, "estimate": 1.0, "ci_lo": 0.983297, "ci_hi": 1.0, "verdict": "agrees", "why": "claimed 1.0 lies within the exact 95% Clopper-Pearson CI [0.9833, 1] for the share = 1 (219 of 219 res_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.37e-66 against 0.5), 219 independent res_uid(s), nothing resampled"}, {"id": "W1_crystal_water_ligand_clash_fraction_2p0A", "method": "fraction", "claimed": null, "claimed_range": [0.0, 0.05], "estimate": 0.545455, "ci_lo": 0.363636, "ci_hi": 0.69697, "verdict": "refuted", "why": "the 95% CI [0.3636, 0.697] for fraction = 0.5455, resampling 11 ligand(s) lies OUTSIDE the claimed range [0, 0.05]"}, {"id": "W2_ligands_clash_free_against_crystal_waters", "method": "binomial_count", "claimed": null, "claimed_range": [0.71, 1.0], "estimate": 0.181818, "ci_lo": 0.022831, "ci_hi": 0.517756, "verdict": "refuted", "why": "the exact 95% Clopper-Pearson CI [0.02283, 0.5178] for the share = 0.1818 (2 of 11 ligand(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.0654 against 0.5), 11 independent ligand(s), nothing resampled lies OUTSIDE the claimed range [0.71, 1]"}, {"id": "S1_slice_tasks_sha256_and_coords_valid", "method": "binomial_count", "claimed": null, "claimed_range": [0.65, 1.0], "estimate": 1.0, "ci_lo": 0.663733, "ci_hi": 1.0, "verdict": "agrees", "why": "the exact 95% Clopper-Pearson CI [0.6637, 1] for the share = 1 (9 of 9 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00391 against 0.5), 9 independent task_id(s), nothing resampled lies within the claimed range [0.65, 1]"}, {"id": "S2_slice_tasks_zero_ghost_waters", "method": "binomial_count", "claimed": null, "claimed_range": [0.65, 1.0], "estimate": 1.0, "ci_lo": 0.663733, "ci_hi": 1.0, "verdict": "agrees", "why": "the exact 95% Clopper-Pearson CI [0.6637, 1] for the share = 1 (9 of 9 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00391 against 0.5), 9 independent task_id(s), nothing resampled lies within the claimed range [0.65, 1]"}, {"id": "S3_slice_tasks_box_vectors_valid", "method": "binomial_count", "claimed": null, "claimed_range": [0.65, 1.0], "estimate": 1.0, "ci_lo": 0.663733, "ci_hi": 1.0, "verdict": "agrees", "why": "the exact 95% Clopper-Pearson CI [0.6637, 1] for the share = 1 (9 of 9 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00391 against 0.5), 9 independent task_id(s), nothing resampled lies within the claimed range [0.65, 1]"}, {"id": "S4_slice_tasks_pdb_has_cryst1", "method": "binomial_count", "claimed": null, "claimed_range": [0.65, 1.0], "estimate": 0.0, "ci_lo": 0.0, "ci_hi": 0.336267, "verdict": "refuted", "why": "the exact 95% Clopper-Pearson CI [0, 0.3363] for the share = 0 (0 of 9 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00391 against 0.5), 9 independent task_id(s), nothing resampled lies OUTSIDE the claimed range [0.65, 1]"}, {"id": "S5_slice_tasks_no_initial_clash_1p5A", "method": "binomial_count", "claimed": null, "claimed_range": [0.65, 1.0], "estimate": 0.777778, "ci_lo": 0.399906, "ci_hi": 0.971855, "verdict": "unverifiable", "why": "the exact 95% Clopper-Pearson CI [0.3999, 0.9719] for the share = 0.7778 (7 of 9 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.18 against 0.5), 9 independent task_id(s), nothing resampled straddles a bound of the claimed range [0.65, 1]; the data cannot tell which side the value is on"}, {"id": "KA1_crystal_vs_prmtop_heavy_count_KNOWN_ANSWER", "method": "spearman", "claimed": 1.0, "claimed_range": null, "estimate": 1.0, "ci_lo": 1.0, "ci_hi": 1.0, "verdict": "agrees", "why": "claimed 1.0 lies within the 95% CI [1.000, 1.000] for r = 1.000, resampling 219 res_uid(s)"}, {"id": "KA2_known_displacement_recovered_KNOWN_ANSWER", "method": "spearman", "claimed": 1.0, "claimed_range": null, "estimate": 1.0, "ci_lo": 1.0, "ci_hi": 1.0, "verdict": "agrees", "why": "claimed 1.0 lies within the 95% CI [1.000, 1.000] for r = 1.000, resampling 11 ligand(s)"}, {"id": "RC1_permuted_water_distance_RANDOM_CONTROL", "method": "spearman", "claimed": 0.0, "claimed_range": null, "estimate": 0.006544, "ci_lo": -0.361853, "ci_hi": 0.35629, "verdict": "agrees", "why": "claimed 0.0 lies within the 95% CI [-0.362, 0.356] for r = 0.007, resampling 11 ligand(s)"}, {"id": "FT1_planted_defective_files_refused_CONTROL", "method": "binomial_count", "claimed": null, "claimed_range": [0.0, 0.31], "estimate": 0.0, "ci_lo": 0.0, "ci_hi": 0.308497, "verdict": "agrees", "why": "the exact 95% Clopper-Pearson CI [0, 0.3085] for the share = 0 (0 of 10 planted_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00195 against 0.5), 10 independent planted_id(s), nothing resampled lies within the claimed range [0, 0.31]"}], "open_questions": [{"id": "Q_REFUTED_W1_crystal_water_ligand_clash_fraction_2p0A", "kind": "refuted", "question": "Claim `W1_crystal_water_ligand_clash_fraction_2p0A` (fraction) was refuted: the 95% CI [0.3636, 0.697] for fraction = 0.5455, resampling 11 ligand(s) lies OUTSIDE the claimed range [0, 0.05]. What follow-up experiment tests the cause or revised hypothesis?"}, {"id": "Q_REFUTED_W2_ligands_clash_free_against_crystal_waters", "kind": "refuted", "question": "Claim `W2_ligands_clash_free_against_crystal_waters` (binomial_count) was refuted: the exact 95% Clopper-Pearson CI [0.02283, 0.5178] for the share = 0.1818 (2 of 11 ligand(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.0654 against 0.5), 11 independent ligand(s), nothing resampled lies OUTSIDE the claimed range [0.71, 1]. What follow-up experiment tests the cause or revised hypothesis?"}, {"id": "Q_REFUTED_S4_slice_tasks_pdb_has_cryst1", "kind": "refuted", "question": "Claim `S4_slice_tasks_pdb_has_cryst1` (binomial_count) was refuted: the exact 95% Clopper-Pearson CI [0, 0.3363] for the share = 0 (0 of 9 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00391 against 0.5), 9 independent task_id(s), nothing resampled lies OUTSIDE the claimed range [0.65, 1]. What follow-up experiment tests the cause or revised hypothesis?"}, {"id": "Q_UNVERIFIABLE_S5_slice_tasks_no_initial_clash_1p5A", "kind": "unverifiable", "question": "Claim `S5_slice_tasks_no_initial_clash_1p5A` (binomial_count) returned unverifiable: the exact 95% Clopper-Pearson CI [0.3999, 0.9719] for the share = 0.7778 (7 of 9 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.18 against 0.5), 9 independent task_id(s), nothing resampled straddles a bound of the claimed range [0.65, 1]; the data cannot tell which side the value is on. What cohort size, resampling unit, or estimator change would resolve it?"}, {"id": "Q_BELIEF_1_distance_ruler_validated_is_precondition_of_crystal_water_cleara", "kind": "open_assumption", "question": "Untested belief assumption `distance_ruler_validated --is_precondition_of--> crystal_water_clearance` (status: untested). What experiment and registered claim would test it?"}, {"id": "Q_BELIEF_2_distance_ruler_validated_is_precondition_of_slice_setup_integrit", "kind": "open_assumption", "question": "Untested belief assumption `distance_ruler_validated --is_precondition_of--> slice_setup_integrity` (status: untested). What experiment and registered claim would test it?"}, {"id": "Q_BELIEF_3_planted_defects_refused_is_precondition_of_protein_protonation_p", "kind": "open_assumption", "question": "Untested belief assumption `planted_defects_refused --is_precondition_of--> protein_protonation_parity` (status: untested). What experiment and registered claim would test it?"}, {"id": "Q_BELIEF_4_planted_defects_refused_is_precondition_of_crystal_water_clearan", "kind": "open_assumption", "question": "Untested belief assumption `planted_defects_refused --is_precondition_of--> crystal_water_clearance` (status: untested). What experiment and registered claim would test it?"}, {"id": "Q_BELIEF_5_planted_defects_refused_is_precondition_of_slice_setup_integrity", "kind": "open_assumption", "question": "Untested belief assumption `planted_defects_refused --is_precondition_of--> slice_setup_integrity` (status: untested). What experiment and registered claim would test it?"}]};function ccCopy(text,label){const fb=document.getElementById('step-feedback');if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>{fb.textContent='Copied '+label+' to clipboard.';}).catch(()=>{fb.textContent='Select and copy '+label+' below.';});}else{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');fb.textContent='Copied '+label+' to clipboard.';}catch(_){fb.textContent='Select and copy '+label+' below.';}document.body.removeChild(ta);}}document.getElementById('btn-step-1').addEventListener('click',()=>{ccCopy(document.getElementById('mcp-json-block').textContent,'MCP JSON config');document.getElementById('panel-step-1').scrollIntoView({behavior:'smooth'});});document.getElementById('btn-copy-claude').addEventListener('click',()=>{ccCopy(document.getElementById('claude-cmd-block').textContent,'Claude MCP command');});document.getElementById('btn-auto-mcp').addEventListener('click',async()=>{const fb=document.getElementById('step-feedback');if(!location.protocol.startsWith('http')){fb.textContent='Run `python start_tutorial.py` (or `--serve`) for one-click auto-connect.';return;}fb.textContent='Self-testing and registering claimcheck MCP server in Claude Code...';try{const res=await fetch('/api/connect-mcp',{method:'POST'});const d=await res.json();fb.textContent=d.ok?('CONNECTED: '+d.claude+' (restart or reconnect Claude).'):('MCP setup failed: '+(d.error||'unknown error'));}catch(e){fb.textContent='MCP setup failed: '+String(e);}});document.getElementById('btn-copy-mcp').addEventListener('click',()=>{ccCopy(document.getElementById('mcp-json-block').textContent,'MCP JSON config');});document.getElementById('btn-copy-agy').addEventListener('click',()=>{ccCopy(document.getElementById('agy-cmd-block').textContent,'agy mcp add command');});document.getElementById('btn-step-2').addEventListener('click',()=>{const el=document.getElementById('panel-step-2')||document.getElementById('sec-mcp');el.scrollIntoView({behavior:'smooth'});document.getElementById('step-feedback').textContent='Showing allowed experiment procedures.';});document.getElementById('btn-step-3').addEventListener('click',()=>{document.getElementById('sec-llm').scrollIntoView({behavior:'smooth'});const pr=document.getElementById('cc-prompt');pr.focus();document.getElementById('step-feedback').textContent='Jumped to LLM / Experiment Advisor.';});document.getElementById('btn-step-4').addEventListener('click',()=>{const el=document.getElementById('sec-claims')||document.getElementById('sec-empty')||document.getElementById('sec-mcp');el.scrollIntoView({behavior:'smooth'});document.getElementById('step-feedback').textContent='Showing adjudicated claims and figures.';});document.getElementById('btn-refresh').addEventListener('click',()=>{location.reload();});const CC_DEFAULTS={'claude-cli':{m:'',u:''},'anthropic':{m:'claude-sonnet-4-20250514',u:''},'ollama':{m:'llama3.2',u:'http://localhost:11434/v1/chat/completions'},'openai':{m:'gpt-4o-mini',u:'https://api.openai.com/v1/chat/completions'},'gemini':{m:'gemini-2.5-flash',u:''}};document.getElementById('cc-provider').addEventListener('change',(ev)=>{const d=CC_DEFAULTS[ev.target.value]||{m:'',u:''};document.getElementById('cc-model').value=d.m;document.getElementById('cc-url').value=d.u;});document.getElementById('cc-ask').addEventListener('click',async()=>{const st=document.getElementById('cc-status'),out=document.getElementById('cc-reply');const provider=document.getElementById('cc-provider').value;const url=document.getElementById('cc-url').value.trim();const model=document.getElementById('cc-model').value.trim();const key=document.getElementById('cc-key').value.trim();const q=document.getElementById('cc-prompt').value.trim();if(!location.protocol.startsWith('http')){st.textContent='Static file:// mode.';out.textContent='Start the local dashboard server so /api/ask can call your LLM without CORS errors:\n  python start_tutorial.py\nor:\n  python -m claimcheck.dashboard . --serve --open';return;}st.textContent='Sending request via local server ('+provider+')...';out.textContent='';try{const res=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider,model,url,api_key:key,prompt:q})});const data=await res.json();if(!res.ok||!data.ok){st.textContent='Error ('+provider+').';out.textContent=data.error||JSON.stringify(data,null,2);return;}st.textContent='Done ('+(data.by||provider)+').';out.textContent=data.reply||'';}catch(e){st.textContent='Request failed.';out.textContent=String(e);}});</script></div></body></html>

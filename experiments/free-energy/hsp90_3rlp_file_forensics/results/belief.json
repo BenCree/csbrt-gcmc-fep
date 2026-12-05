@@ -1,0 +1,177 @@
+{
+  "summary": {
+    "nodes": 5,
+    "claims": 5,
+    "artefacts": 0,
+    "recomputed": 0,
+    "by_status": {
+      "untested": 5
+    },
+    "stale_pairs": 5,
+    "open_questions": 5,
+    "caveats": 0,
+    "caveat_deliveries": 0,
+    "caveats_undeliverable": 5,
+    "contradictory_triples": 0,
+    "vocabulary": {
+      "predicates": 13,
+      "statuses": 7,
+      "node_kinds": 7,
+      "open_question_statuses": [
+        "assumed",
+        "contested",
+        "untested"
+      ],
+      "caveat_statuses": [
+        "assumed",
+        "contested",
+        "falsified",
+        "untested"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "distance_ruler_validated",
+      "kind": "condition",
+      "label": "KA2: Euclidean distance code recovers known rigid ligand displacements"
+    },
+    {
+      "id": "planted_defects_refused",
+      "kind": "condition",
+      "label": "FT1: 10/10 planted defective PDB/SDF/JSON files are refused by the forensic checks"
+    },
+    {
+      "id": "protein_protonation_parity",
+      "kind": "quantity",
+      "label": "P1-P4: cross-mode protein heavy-atom, hydrogen, terminal cap, and histidine HD1/HE2 parity"
+    },
+    {
+      "id": "crystal_water_clearance",
+      "kind": "quantity",
+      "label": "W1-W2: restored 3RLP crystal-water (W901-W903) clearance against all 11 ligands"
+    },
+    {
+      "id": "slice_setup_integrity",
+      "kind": "quantity",
+      "label": "S1-S5: Stage-1 OpenFE setup SHA-256, box vectors, CRYST1, zero ghosts, and clash checks"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "distance_ruler_validated --is_precondition_of--> crystal_water_clearance",
+      "subject": "distance_ruler_validated",
+      "predicate": "is_precondition_of",
+      "object": "crystal_water_clearance",
+      "status": "untested",
+      "evidence": "",
+      "note": "Crystal-water distance and clash checks require verified displacement recovery",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "distance_ruler_validated --is_precondition_of--> slice_setup_integrity",
+      "subject": "distance_ruler_validated",
+      "predicate": "is_precondition_of",
+      "object": "slice_setup_integrity",
+      "status": "untested",
+      "evidence": "",
+      "note": "Non-bonded clash detection requires verified Euclidean distance measurement",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "planted_defects_refused --is_precondition_of--> protein_protonation_parity",
+      "subject": "planted_defects_refused",
+      "predicate": "is_precondition_of",
+      "object": "protein_protonation_parity",
+      "status": "untested",
+      "evidence": "",
+      "note": "Parity checker must refuse planted histidine tautomer and terminal cap changes",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "planted_defects_refused --is_precondition_of--> crystal_water_clearance",
+      "subject": "planted_defects_refused",
+      "predicate": "is_precondition_of",
+      "object": "crystal_water_clearance",
+      "status": "untested",
+      "evidence": "",
+      "note": "Clash checker must refuse planted water clash and corrupted SDF",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "planted_defects_refused --is_precondition_of--> slice_setup_integrity",
+      "subject": "planted_defects_refused",
+      "predicate": "is_precondition_of",
+      "object": "slice_setup_integrity",
+      "status": "untested",
+      "evidence": "",
+      "note": "Integrity checker must refuse planted NaN, ghost water, undersized box, clash, and SHA-256 mismatch",
+      "recomputed_from": ""
+    }
+  ],
+  "rests_on": {},
+  "open_questions": [
+    {
+      "claim": "distance_ruler_validated --is_precondition_of--> crystal_water_clearance",
+      "status": "untested",
+      "subject": "distance_ruler_validated",
+      "predicate": "is_precondition_of",
+      "object": "crystal_water_clearance",
+      "predicate_means": "object is meaningless unless subject holds first",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "Crystal-water distance and clash checks require verified displacement recovery",
+      "recomputed_from": "",
+      "defined_in": ""
+    },
+    {
+      "claim": "distance_ruler_validated --is_precondition_of--> slice_setup_integrity",
+      "status": "untested",
+      "subject": "distance_ruler_validated",
+      "predicate": "is_precondition_of",
+      "object": "slice_setup_integrity",
+      "predicate_means": "object is meaningless unless subject holds first",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "Non-bonded clash detection requires verified Euclidean distance measurement",
+      "recomputed_from": "",
+      "defined_in": ""
+    },
+    {
+      "claim": "planted_defects_refused --is_precondition_of--> protein_protonation_parity",
+      "status": "untested",
+      "subject": "planted_defects_refused",
+      "predicate": "is_precondition_of",
+      "object": "protein_protonation_parity",
+      "predicate_means": "object is meaningless unless subject holds first",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "Parity checker must refuse planted histidine tautomer and terminal cap changes",
+      "recomputed_from": "",
+      "defined_in": ""
+    },
+    {
+      "claim": "planted_defects_refused --is_precondition_of--> crystal_water_clearance",
+      "status": "untested",
+      "subject": "planted_defects_refused",
+      "predicate": "is_precondition_of",
+      "object": "crystal_water_clearance",
+      "predicate_means": "object is meaningless unless subject holds first",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "Clash checker must refuse planted water clash and corrupted SDF",
+      "recomputed_from": "",
+      "defined_in": ""
+    },
+    {
+      "claim": "planted_defects_refused --is_precondition_of--> slice_setup_integrity",
+      "status": "untested",
+      "subject": "planted_defects_refused",
+      "predicate": "is_precondition_of",
+      "object": "slice_setup_integrity",
+      "predicate_means": "object is meaningless unless subject holds first",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "Integrity checker must refuse planted NaN, ghost water, undersized box, clash, and SHA-256 mismatch",
+      "recomputed_from": "",
+      "defined_in": ""
+    }
+  ],
+  "caveats": [],
+  "contradictions": []
+}

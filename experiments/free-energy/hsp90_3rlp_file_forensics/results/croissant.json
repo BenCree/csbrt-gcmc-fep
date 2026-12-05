@@ -1,0 +1,990 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "hsp90_3rlp_file_forensics",
+  "description": "Forensic file-by-file structural, protonation, clash, and integrity audit of hsp90_kung (3RLP) inputs and OpenFE setups",
+  "https://w3id.org/claimcheck/ns#context": "",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "version": "0.1.0",
+  "datePublished": "2026-12-06",
+  "citation": "Pre-registered forensic audit of cross-mode residue protonation parity, crystal-water vs ligand clashes, and OpenFE Stage-1 setup and hybrid_system integrity for hsp90_kung (3RLP).",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_protein_residue_parity_csv",
+      "name": "data_protein_residue_parity_csv",
+      "contentUrl": "../data/protein_residue_parity.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "539017fabf8c3e7756dd2154f31d4ae9978a8321a05b5c7313c81a1027532fc6",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_ligand_water_pairs_csv",
+      "name": "data_ligand_water_pairs_csv",
+      "contentUrl": "../data/ligand_water_pairs.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "5c5eaf88f93a569e6c874d4dbe4a40c9a4db4d6d81fda8b8f04a1ed4a992e647",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_ligand_clash_summary_csv",
+      "name": "data_ligand_clash_summary_csv",
+      "contentUrl": "../data/ligand_clash_summary.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "aeb07ad20cab8be44b8452e8e7ec0668994ae39b851da98756663873d39a3726",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_slice_files_audit_csv",
+      "name": "data_slice_files_audit_csv",
+      "contentUrl": "../data/slice_files_audit.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "f945ba49e284e5febeb42c2acb3e0c472087f506a946b5349bfacd668ee3a661",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_planted_defective_files_csv",
+      "name": "data_planted_defective_files_csv",
+      "contentUrl": "../data/planted_defective_files.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "8212753c297de66738b042ba0231f1260458286097e989ab5b77b90566dffb72",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "toy"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_protein_residue_parity_csv_records",
+      "name": "data_protein_residue_parity_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "protein_residue_parity",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_protein_residue_parity_csv_records/res_uid",
+          "name": "res_uid",
+          "description": "Unique sequential protein residue identifier",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_protein_residue_parity_csv"
+            },
+            "extract": {
+              "column": "res_uid"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_protein_residue_parity_csv_records/heavy_count_crystal",
+          "name": "heavy_count_crystal",
+          "description": "Heavy-atom count in hsp90_kung_3rlp_crystal.pdb",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_protein_residue_parity_csv"
+            },
+            "extract": {
+              "column": "heavy_count_crystal"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "atoms",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_protein_residue_parity_csv_records/heavy_count_prmtop",
+          "name": "heavy_count_prmtop",
+          "description": "Heavy-atom count in cmpd_9 Amber solvated .prmtop",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_protein_residue_parity_csv"
+            },
+            "extract": {
+              "column": "heavy_count_prmtop"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "atoms",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_protein_residue_parity_csv_records/heavy_parity_openfe_modes",
+          "name": "heavy_parity_openfe_modes",
+          "description": "Indicator (1/0) that heavy-atom count matches across unseeded_dry, crystal_retained, and gcmc_seeded setup and hybrid_system PDBs",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_protein_residue_parity_csv"
+            },
+            "extract": {
+              "column": "heavy_parity_openfe_modes"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_protein_residue_parity_csv_records/h_parity_openfe_modes",
+          "name": "h_parity_openfe_modes",
+          "description": "Indicator (1/0) that hydrogen-atom count matches across unseeded_dry, crystal_retained, and gcmc_seeded setup and hybrid_system PDBs",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_protein_residue_parity_csv"
+            },
+            "extract": {
+              "column": "h_parity_openfe_modes"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_protein_residue_parity_csv_records/his_tautomer_parity_openfe_modes",
+          "name": "his_tautomer_parity_openfe_modes",
+          "description": "Indicator (1/0) that residue identity and histidine HD1/HE2 protonation pattern match across all 3 OpenFE modes",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_protein_residue_parity_csv"
+            },
+            "extract": {
+              "column": "his_tautomer_parity_openfe_modes"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_protein_residue_parity_csv_records/full_atom_parity_all_sources",
+          "name": "full_atom_parity_all_sources",
+          "description": "Indicator (1/0) that heavy count, hydrogen count, residue identity, and histidine HD1/HE2 tautomer match across crystal, protein.pdb, prmtop, and all 3 OpenFE modes",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_protein_residue_parity_csv"
+            },
+            "extract": {
+              "column": "full_atom_parity_all_sources"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_protein_residue_parity_csv_records/prmtop_res_charge_e",
+          "name": "prmtop_res_charge_e",
+          "description": "Sum of Amber partial charges for the residue in hsp90_cmpd_9_solvated.prmtop",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_protein_residue_parity_csv"
+            },
+            "extract": {
+              "column": "prmtop_res_charge_e"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "e",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Per-residue heavy-atom count, hydrogen count, capping/disulfide identity, charge, and histidine HD1/HE2 parity across crystal, protein.pdb, Amber prmtop, unseeded_dry, crystal_retained, and gcmc_seeded"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_ligand_water_pairs_csv_records",
+      "name": "data_ligand_water_pairs_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "ligand_water_pairs",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_ligand_water_pairs_csv_records/ligand",
+          "name": "ligand",
+          "description": "Ligand identifier from ligands.sdf",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_ligand_water_pairs_csv"
+            },
+            "extract": {
+              "column": "ligand"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ligand_water_pairs_csv_records/min_dist_A",
+          "name": "min_dist_A",
+          "description": "Minimum Euclidean distance between restored crystal water oxygen and ligand heavy atoms",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ligand_water_pairs_csv"
+            },
+            "extract": {
+              "column": "min_dist_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ligand_water_pairs_csv_records/clash_under_2p0A",
+          "name": "clash_under_2p0A",
+          "description": "Indicator (1/0) equal to 1 when min_dist_A < 2.0 A",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_ligand_water_pairs_csv"
+            },
+            "extract": {
+              "column": "clash_under_2p0A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ligand_water_pairs_csv_records/permuted_min_dist_A",
+          "name": "permuted_min_dist_A",
+          "description": "Seeded random permutation of min_dist_A for random control RC1",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ligand_water_pairs_csv"
+            },
+            "extract": {
+              "column": "permuted_min_dist_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ligand_water_pairs_csv_records/applied_shift_A",
+          "name": "applied_shift_A",
+          "description": "Known rigid displacement applied to a ligand copy for distance-ruler validation KA2",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ligand_water_pairs_csv"
+            },
+            "extract": {
+              "column": "applied_shift_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ligand_water_pairs_csv_records/recovered_shift_A",
+          "name": "recovered_shift_A",
+          "description": "Rigid displacement recovered by the Euclidean distance measurement function",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ligand_water_pairs_csv"
+            },
+            "extract": {
+              "column": "recovered_shift_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Exact heavy-atom minimum distance and steric clash matrix across all 11 ligands and 3 restored 3RLP crystal waters (W901, W902, W903)"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_ligand_clash_summary_csv_records",
+      "name": "data_ligand_clash_summary_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "ligand_clash_summary",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_ligand_clash_summary_csv_records/ligand",
+          "name": "ligand",
+          "description": "Ligand identifier",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_ligand_clash_summary_csv"
+            },
+            "extract": {
+              "column": "ligand"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ligand_clash_summary_csv_records/clash_free_2p0A",
+          "name": "clash_free_2p0A",
+          "description": "Indicator (1/0) equal to 1 when the ligand has min_dist_A >= 2.0 A to all 3 restored crystal waters",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_ligand_clash_summary_csv"
+            },
+            "extract": {
+              "column": "clash_free_2p0A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ligand_clash_summary_csv_records/min_water_dist_A",
+          "name": "min_water_dist_A",
+          "description": "Minimum distance in A from any heavy atom of the ligand to any of W901, W902, W903",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ligand_clash_summary_csv"
+            },
+            "extract": {
+              "column": "min_water_dist_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Per-ligand crystal-water clash summary and minimum water distance across 11 hsp90_kung ligands"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_slice_files_audit_csv_records",
+      "name": "data_slice_files_audit_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "slice_files_audit",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_slice_files_audit_csv_records/task_id",
+          "name": "task_id",
+          "description": "Stage-1 OpenFE task identifier (mode__edge_id)",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_slice_files_audit_csv"
+            },
+            "extract": {
+              "column": "task_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_slice_files_audit_csv_records/setup_sha256_and_coords_ok",
+          "name": "setup_sha256_and_coords_ok",
+          "description": "Indicator (1/0) that fep_preparation.complete.json output_sha256 matches disk and all PDB/NPY coordinates are finite",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_slice_files_audit_csv"
+            },
+            "extract": {
+              "column": "setup_sha256_and_coords_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_slice_files_audit_csv_records/zero_ghost_waters",
+          "name": "zero_ghost_waters",
+          "description": "Indicator (1/0) that zero Ghost/GHO/DUM residues exist in complex_receptor.pdb and hybrid_system.pdb",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_slice_files_audit_csv"
+            },
+            "extract": {
+              "column": "zero_ghost_waters"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_slice_files_audit_csv_records/box_vectors_ok",
+          "name": "box_vectors_ok",
+          "description": "Indicator (1/0) that free box min vector >= 3.0 nm and bound box min vector >= 6.0 nm",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_slice_files_audit_csv"
+            },
+            "extract": {
+              "column": "box_vectors_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_slice_files_audit_csv_records/both_pdbs_have_cryst1",
+          "name": "both_pdbs_have_cryst1",
+          "description": "Indicator (1/0) that both bound and free hybrid_system.pdb carry explicit CRYST1 box records",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_slice_files_audit_csv"
+            },
+            "extract": {
+              "column": "both_pdbs_have_cryst1"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_slice_files_audit_csv_records/no_initial_clash_1p5A",
+          "name": "no_initial_clash_1p5A",
+          "description": "Indicator (1/0) that both bound and free hybrid_system.pdb and solvated coordinates have minimum non-bonded heavy-atom distance >= 1.5 A",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_slice_files_audit_csv"
+            },
+            "extract": {
+              "column": "no_initial_clash_1p5A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_slice_files_audit_csv_records/bound_box_min_nm",
+          "name": "bound_box_min_nm",
+          "description": "Minimum periodic box vector length of the bound leg in nm",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_slice_files_audit_csv"
+            },
+            "extract": {
+              "column": "bound_box_min_nm"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "nm",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_slice_files_audit_csv_records/free_box_min_nm",
+          "name": "free_box_min_nm",
+          "description": "Minimum periodic box vector length of the free leg in nm",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_slice_files_audit_csv"
+            },
+            "extract": {
+              "column": "free_box_min_nm"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "nm",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Per-task file integrity, box vector, ghost water, RMSD, SHA-256, and initial non-bonded clash audit across all 9 Stage-1 OpenFE runs_slice tasks"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_planted_defective_files_csv_records",
+      "name": "data_planted_defective_files_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "planted_defective_files",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_planted_defective_files_csv_records/planted_id",
+          "name": "planted_id",
+          "description": "Planted defective file identifier",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_planted_defective_files_csv"
+            },
+            "extract": {
+              "column": "planted_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_planted_defective_files_csv_records/passed_audit",
+          "name": "passed_audit",
+          "description": "Indicator (1/0) whether the synthetic corrupted file passed the forensic audit checks (must be 0)",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_planted_defective_files_csv"
+            },
+            "extract": {
+              "column": "passed_audit"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Ten synthetic corrupted PDB, SDF, and JSON files engineered to test fail-closed behaviour of the forensic audit checks"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "protein_residue_parity.heavy_parity_openfe_modes",
+      "y": "protein_residue_parity.heavy_parity_openfe_modes",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": 1.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 1.0,
+      "ciLow": 0.983297,
+      "ciHigh": 1.0,
+      "nUnits": 219,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 1.0 lies within the exact 95% Clopper-Pearson CI [0.9833, 1] for the share = 1 (219 of 219 res_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.37e-66 against 0.5), 219 independent res_uid(s), nothing resampled",
+      "evidenceSource": "PREDICTION P1. Every protein residue has identical heavy-atom count across unseeded_dry, crystal_retained, and gcmc_seeded complex_receptor.pdb and bound/hybrid_system.pdb.",
+      "evidenceLocator": "data/protein_residue_parity.csv :: heavy_parity_openfe_modes",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "protein_residue_parity.h_parity_openfe_modes",
+      "y": "protein_residue_parity.h_parity_openfe_modes",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": 1.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 1.0,
+      "ciLow": 0.983297,
+      "ciHigh": 1.0,
+      "nUnits": 219,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 1.0 lies within the exact 95% Clopper-Pearson CI [0.9833, 1] for the share = 1 (219 of 219 res_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.37e-66 against 0.5), 219 independent res_uid(s), nothing resampled",
+      "evidenceSource": "PREDICTION P2. Every protein residue (including N/C caps, disulfides, and ionisable sidechains) has identical hydrogen-atom count across unseeded_dry, crystal_retained, and gcmc_seeded.",
+      "evidenceLocator": "data/protein_residue_parity.csv :: h_parity_openfe_modes",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "protein_residue_parity.his_tautomer_parity_openfe_modes",
+      "y": "protein_residue_parity.his_tautomer_parity_openfe_modes",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": 1.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 1.0,
+      "ciLow": 0.983297,
+      "ciHigh": 1.0,
+      "nUnits": 219,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 1.0 lies within the exact 95% Clopper-Pearson CI [0.9833, 1] for the share = 1 (219 of 219 res_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.37e-66 against 0.5), 219 independent res_uid(s), nothing resampled",
+      "evidenceSource": "PREDICTION P3. Every histidine residue preserves the identical HD1/HE2 protonation pattern across unseeded_dry, crystal_retained, and gcmc_seeded.",
+      "evidenceLocator": "data/protein_residue_parity.csv :: his_tautomer_parity_openfe_modes",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "protein_residue_parity.full_atom_parity_all_sources",
+      "y": "protein_residue_parity.full_atom_parity_all_sources",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": 1.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 1.0,
+      "ciLow": 0.983297,
+      "ciHigh": 1.0,
+      "nUnits": 219,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 1.0 lies within the exact 95% Clopper-Pearson CI [0.9833, 1] for the share = 1 (219 of 219 res_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.37e-66 against 0.5), 219 independent res_uid(s), nothing resampled",
+      "evidenceSource": "PREDICTION P4. Every protein residue matches identically in heavy-atom count, hydrogen count, and histidine tautomer across crystal PDB, protein.pdb, Amber .prmtop, and all three OpenFE modes.",
+      "evidenceLocator": "data/protein_residue_parity.csv :: full_atom_parity_all_sources",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ligand_water_pairs.clash_under_2p0A",
+      "y": "ligand_water_pairs.clash_under_2p0A",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        0.05
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 0.05,
+      "estimate": 0.545455,
+      "ciLow": 0.363636,
+      "ciHigh": 0.69697,
+      "nUnits": 11,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [0.3636, 0.697] for fraction = 0.5455, resampling 11 ligand(s) lies OUTSIDE the claimed range [0, 0.05]",
+      "evidenceSource": "PREDICTION W1. Restored buried crystal waters W901, W902, and W903 sit at least 2.0 A from ligand heavy atoms across the 33 ligand-water pairs (refutation indicates steric clash requiring mode-specific placement).",
+      "evidenceLocator": "data/ligand_water_pairs.csv :: clash_under_2p0A",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ligand_clash_summary.clash_free_2p0A",
+      "y": "ligand_clash_summary.clash_free_2p0A",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.71,
+        1.0
+      ],
+      "claimedLow": 0.71,
+      "claimedHigh": 1.0,
+      "estimate": 0.181818,
+      "ciLow": 0.022831,
+      "ciHigh": 0.517756,
+      "nUnits": 11,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the exact 95% Clopper-Pearson CI [0.02283, 0.5178] for the share = 0.1818 (2 of 11 ligand(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.0654 against 0.5), 11 independent ligand(s), nothing resampled lies OUTSIDE the claimed range [0.71, 1]",
+      "evidenceSource": "PREDICTION W2. All 11 hsp90_kung ligands are free of steric clashes (< 2.0 A) against restored crystal waters W901, W902, and W903.",
+      "evidenceLocator": "data/ligand_clash_summary.csv :: clash_free_2p0A",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "slice_files_audit.setup_sha256_and_coords_ok",
+      "y": "slice_files_audit.setup_sha256_and_coords_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.65,
+        1.0
+      ],
+      "claimedLow": 0.65,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.663733,
+      "ciHigh": 1.0,
+      "nUnits": 9,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.6637, 1] for the share = 1 (9 of 9 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00391 against 0.5), 9 independent task_id(s), nothing resampled lies within the claimed range [0.65, 1]",
+      "evidenceSource": "PREDICTION S1. All 9 Stage-1 OpenFE tasks pass setup output_sha256 verification and contain zero NaN or infinite coordinates.",
+      "evidenceLocator": "data/slice_files_audit.csv :: setup_sha256_and_coords_ok",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "slice_files_audit.zero_ghost_waters",
+      "y": "slice_files_audit.zero_ghost_waters",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.65,
+        1.0
+      ],
+      "claimedLow": 0.65,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.663733,
+      "ciHigh": 1.0,
+      "nUnits": 9,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.6637, 1] for the share = 1 (9 of 9 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00391 against 0.5), 9 independent task_id(s), nothing resampled lies within the claimed range [0.65, 1]",
+      "evidenceSource": "PREDICTION S2. All 9 Stage-1 OpenFE tasks contain zero Ghost/GHO/DUM residues in complex_receptor.pdb and hybrid_system.pdb.",
+      "evidenceLocator": "data/slice_files_audit.csv :: zero_ghost_waters",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "slice_files_audit.box_vectors_ok",
+      "y": "slice_files_audit.box_vectors_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.65,
+        1.0
+      ],
+      "claimedLow": 0.65,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.663733,
+      "ciHigh": 1.0,
+      "nUnits": 9,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.6637, 1] for the share = 1 (9 of 9 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00391 against 0.5), 9 independent task_id(s), nothing resampled lies within the claimed range [0.65, 1]",
+      "evidenceSource": "PREDICTION S3. All 9 Stage-1 OpenFE tasks have periodic box minimum vector >= 3.0 nm on free leg and >= 6.0 nm on bound leg.",
+      "evidenceLocator": "data/slice_files_audit.csv :: box_vectors_ok",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "slice_files_audit.both_pdbs_have_cryst1",
+      "y": "slice_files_audit.both_pdbs_have_cryst1",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.65,
+        1.0
+      ],
+      "claimedLow": 0.65,
+      "claimedHigh": 1.0,
+      "estimate": 0.0,
+      "ciLow": 0.0,
+      "ciHigh": 0.336267,
+      "nUnits": 9,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the exact 95% Clopper-Pearson CI [0, 0.3363] for the share = 0 (0 of 9 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00391 against 0.5), 9 independent task_id(s), nothing resampled lies OUTSIDE the claimed range [0.65, 1]",
+      "evidenceSource": "PREDICTION S4. Both bound and free hybrid_system.pdb files across all 9 Stage-1 tasks carry explicit CRYST1 periodic box lines (refutation documents omission by OpenFE PDB writer).",
+      "evidenceLocator": "data/slice_files_audit.csv :: both_pdbs_have_cryst1",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "slice_files_audit.no_initial_clash_1p5A",
+      "y": "slice_files_audit.no_initial_clash_1p5A",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.65,
+        1.0
+      ],
+      "claimedLow": 0.65,
+      "claimedHigh": 1.0,
+      "estimate": 0.777778,
+      "ciLow": 0.399906,
+      "ciHigh": 0.971855,
+      "nUnits": 9,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the exact 95% Clopper-Pearson CI [0.3999, 0.9719] for the share = 0.7778 (7 of 9 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.18 against 0.5), 9 independent task_id(s), nothing resampled straddles a bound of the claimed range [0.65, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "PREDICTION S5. All 9 Stage-1 OpenFE tasks have minimum non-bonded heavy-atom distance >= 1.5 A in both hybrid_system.pdb and solvated hybrid positions.",
+      "evidenceLocator": "data/slice_files_audit.csv :: no_initial_clash_1p5A",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "protein_residue_parity.heavy_count_crystal",
+      "y": "protein_residue_parity.heavy_count_prmtop",
+      "xUnit": "atoms",
+      "yUnit": "atoms",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 1.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 219,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 1.0 lies within the 95% CI [1.000, 1.000] for r = 1.000, resampling 219 res_uid(s)",
+      "evidenceSource": "KNOWN ANSWER KA1. Heavy-atom counts per protein residue in hsp90_kung_3rlp_crystal.pdb match Amber cmpd_9 .prmtop residue heavy-atom counts across all 219 residues.",
+      "evidenceLocator": "data/protein_residue_parity.csv :: heavy_count_crystal, heavy_count_prmtop",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ligand_water_pairs.applied_shift_A",
+      "y": "ligand_water_pairs.recovered_shift_A",
+      "xUnit": "A",
+      "yUnit": "A",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 1.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 11,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 1.0 lies within the 95% CI [1.000, 1.000] for r = 1.000, resampling 11 ligand(s)",
+      "evidenceSource": "KNOWN ANSWER KA2. Rigid ligand displacements of 2.0 to 7.0 A are recovered identically by the Euclidean distance measurement code path.",
+      "evidenceLocator": "data/ligand_water_pairs.csv :: applied_shift_A, recovered_shift_A",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ligand_water_pairs.permuted_min_dist_A",
+      "y": "ligand_water_pairs.min_dist_A",
+      "xUnit": "A",
+      "yUnit": "A",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.006544,
+      "ciLow": -0.361853,
+      "ciHigh": 0.35629,
+      "nUnits": 11,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.362, 0.356] for r = 0.007, resampling 11 ligand(s)",
+      "evidenceSource": "RANDOM CONTROL RC1. Seeded permutation of minimum ligand-water distance across the 33 pairs does not correlate with unpermuted distance.",
+      "evidenceLocator": "data/ligand_water_pairs.csv :: permuted_min_dist_A, min_dist_A",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "planted_defective_files.passed_audit",
+      "y": "planted_defective_files.passed_audit",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        0.31
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 0.31,
+      "estimate": 0.0,
+      "ciLow": 0.0,
+      "ciHigh": 0.308497,
+      "nUnits": 10,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0, 0.3085] for the share = 0 (0 of 10 planted_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00195 against 0.5), 10 independent planted_id(s), nothing resampled lies within the claimed range [0, 0.31]",
+      "evidenceSource": "CONTROL FT1. All 10 planted defective PDB, SDF, and JSON files (NaN coords, ghost water, undersized box, inter-residue clash, HIS tautomer mismatch, missing terminal cap, water clash, corrupted SDF, SHA-256 mismatch, malformed JSON) are refused by the audit checks (0/10 passing).",
+      "evidenceLocator": "data/planted_defective_files.csv :: passed_audit",
+      "extractedBy": null,
+      "level": "toy"
+    }
+  ]
+}

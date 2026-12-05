@@ -82,6 +82,7 @@ def classify_bundle_group(member_rel: str) -> str:
         (
             "04_large_run_3rlp_inputs/receptors/",
             "04_large_run_3rlp_inputs/ligands_and_network/",
+            "04_large_run_3rlp_inputs/pymol_visuals/",
         )
     ):
         return "04_receptors_and_ligands"
@@ -91,6 +92,7 @@ def classify_bundle_group(member_rel: str) -> str:
         (
             "04_large_run_3rlp_inputs/configs_and_manifests/",
             "04_large_run_3rlp_inputs/best_practice_input_audit/",
+            "04_large_run_3rlp_inputs/file_forensics_audit/",
         )
     ):
         return "04_configs_and_audit"
@@ -247,6 +249,101 @@ def sync_audit_outputs_into_staging(exp_dir: Path, staging_dir: Path) -> None:
         src = exp_dir / "figures" / rel_fig
         shutil.copy2(src, dst4 / "figures" / rel_fig)
         shutil.copy2(src, dst3 / rel_fig)
+
+    # Sync hsp90_3rlp_pymol_visuals (.pse, .pml, cutouts, and 8 ray-traced PNGs + commentaries)
+    pymol_exp = exp_dir.parent / "hsp90_3rlp_pymol_visuals"
+    if pymol_exp.is_dir():
+        dst_pymol = staging_dir / "04_large_run_3rlp_inputs" / "pymol_visuals"
+        dst_pymol_figs3 = (
+            staging_dir
+            / "03_all_experiment_figures"
+            / "experiments"
+            / "free-energy"
+            / "hsp90_3rlp_pymol_visuals"
+            / "figures"
+        )
+        (dst_pymol / "pymol").mkdir(parents=True, exist_ok=True)
+        (dst_pymol / "structures_cutout").mkdir(parents=True, exist_ok=True)
+        (dst_pymol / "figures").mkdir(parents=True, exist_ok=True)
+        dst_pymol_figs3.mkdir(parents=True, exist_ok=True)
+        for p in sorted((pymol_exp / "pymol").glob("*")):
+            if p.is_file() and p.suffix in {".pse", ".pml"}:
+                shutil.copy2(p, dst_pymol / "pymol" / p.name)
+        for p in sorted((pymol_exp / "structures_cutout").glob("*")):
+            if p.is_file() and p.suffix in {".pdb", ".sdf"}:
+                shutil.copy2(p, dst_pymol / "structures_cutout" / p.name)
+        for p in sorted((pymol_exp / "figures").glob("pymol_*")):
+            if p.is_file():
+                shutil.copy2(p, dst_pymol / "figures" / p.name)
+                shutil.copy2(p, dst_pymol_figs3 / p.name)
+
+    # Sync hsp90_3rlp_file_forensics (FILE_FORENSICS_REPORT.md, CSVs, and clash scatter figure)
+    forensics_exp = exp_dir.parent / "hsp90_3rlp_file_forensics"
+    if forensics_exp.is_dir():
+        dst_for = staging_dir / "04_large_run_3rlp_inputs" / "file_forensics_audit"
+        dst_for_figs3 = (
+            staging_dir
+            / "03_all_experiment_figures"
+            / "experiments"
+            / "free-energy"
+            / "hsp90_3rlp_file_forensics"
+            / "figures"
+        )
+        (dst_for / "data").mkdir(parents=True, exist_ok=True)
+        (dst_for / "figures").mkdir(parents=True, exist_ok=True)
+        dst_for_figs3.mkdir(parents=True, exist_ok=True)
+        rep = forensics_exp / "results" / "FILE_FORENSICS_REPORT.md"
+        if rep.is_file():
+            shutil.copy2(rep, dst_for / "FILE_FORENSICS_REPORT.md")
+        claims_f = forensics_exp / "results" / "claims.json"
+        if claims_f.is_file():
+            shutil.copy2(claims_f, dst_for / "claims.json")
+        for p in sorted((forensics_exp / "data").glob("*.csv")):
+            shutil.copy2(p, dst_for / "data" / p.name)
+        for p in sorted((forensics_exp / "figures").glob("water_clash_by_ligand_and_water*")):
+            if p.is_file():
+                shutil.copy2(p, dst_for / "figures" / p.name)
+                shutil.copy2(p, dst_for_figs3 / p.name)
+
+    # Refresh folder counts inside top-level README.md if present
+    readme_path = staging_dir / "README.md"
+    if readme_path.is_file():
+        def _counts(sub: str) -> tuple[int, int]:
+            p = staging_dir / sub
+            if not p.is_dir():
+                return (0, 0)
+            all_f = [x for x in p.rglob("*") if x.is_file()]
+            return (len(all_f), sum(1 for x in all_f if x.suffix.lower() == ".png"))
+
+        c1_f, c1_p = _counts("01_paper_figures_and_pdf")
+        c2_f, c2_p = _counts("02_slide_deck_pngs_and_pptx")
+        c3_f, c3_p = _counts("03_all_experiment_figures")
+        c4_f, c4_p = _counts("04_large_run_3rlp_inputs")
+        lines = readme_path.read_text(encoding="utf-8").splitlines()
+        new_lines: list[str] = []
+        for ln in lines:
+            if ln.startswith("| `01_paper_figures_and_pdf` |"):
+                parts = ln.split("|")
+                parts[2] = f" {c1_f} "
+                parts[3] = f" {c1_p} "
+                ln = "|".join(parts)
+            elif ln.startswith("| `02_slide_deck_pngs_and_pptx` |"):
+                parts = ln.split("|")
+                parts[2] = f" {c2_f} "
+                parts[3] = f" {c2_p} "
+                ln = "|".join(parts)
+            elif ln.startswith("| `03_all_experiment_figures` |"):
+                parts = ln.split("|")
+                parts[2] = f" {c3_f} "
+                parts[3] = f" {c3_p} "
+                ln = "|".join(parts)
+            elif ln.startswith("| `04_large_run_3rlp_inputs` |"):
+                parts = ln.split("|")
+                parts[2] = f" {c4_f} "
+                parts[3] = f" {c4_p} "
+                ln = "|".join(parts)
+            new_lines.append(ln)
+        readme_path.write_text("\n".join(new_lines) + "\n", encoding="utf-8")
 
 
 def build_zip_from_staging(staging_dir: Path, zip_path: Path) -> dict[str, tuple[int, str]]:

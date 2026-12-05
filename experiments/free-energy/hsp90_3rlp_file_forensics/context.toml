@@ -1,0 +1,453 @@
+# hsp90_3rlp_file_forensics: File-by-file forensic audit of Stage-1 and Stage-2 hsp90_kung (3RLP) files.
+#
+# ---------------------------------------------------------------------------
+# LAB BOOK, written 2026-12-06 before any data files existed
+# ---------------------------------------------------------------------------
+# question  Do all hsp90_kung (3RLP) protein residues preserve exact heavy-atom
+#           counts, hydrogen counts, capping groups, disulfide states, and
+#           histidine tautomers (HD1/HE2) across crystal, protein.pdb, Amber
+#           .prmtop, unseeded_dry, crystal_retained, and gcmc_seeded setup and
+#           hybrid_system.pdb files, and do all 33 ligand-water pairs and all 9
+#           Stage-1 OpenFE tasks pass geometric clash, box-vector, SHA-256, and
+#           zero-ghost checks?
+# data      Read-only staged inputs under
+#           /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_input_audit/inputs/thira_staged/
+#           and /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_openfe/data/,
+#           plus setup and hybrid system files pulled via rsync from
+#           thira:/work/ben/hsp90_3rlp_openfe/runs_slice/ into
+#           inputs/thira_runs_slice/, producing data/protein_residue_parity.csv
+#           (219 res_uid units), data/ligand_water_pairs.csv (33 pairs across
+#           11 ligand units), data/ligand_clash_summary.csv (11 ligand units),
+#           data/slice_files_audit.csv (9 task_id units), and
+#           data/planted_defective_files.csv (10 planted_id units).
+# method    Deterministic parsing of PDB ATOM/HETATM/CONECT records, Amber
+#           .prmtop RESIDUE_LABEL and CHARGE blocks, OpenMM XML
+#           PeriodicBoxVectors and hybrid_positions.npy arrays, RDKit SDF
+#           heavy-atom coordinates, and SHA-256 checksums, with residue
+#           alignment by sequential protein chain position rather than PDB
+#           residue numbering because tleap renumbers residues from 1;
+#           alternative not taken: running OpenMM energy minimization to
+#           resolve clashes.
+# controls  Known answer KA1 (crystal PDB vs Amber .prmtop heavy-atom count per
+#           residue across 219 res_uid units, claimed Spearman 1.0),
+#           distance-ruler known answer KA2 (rigid ligand translations of 2.0
+#           to 7.0 A recovered by the Euclidean distance function across 11
+#           ligand units, claimed Spearman 1.0), random permutation control RC1
+#           (seeded permutation of min_dist_A across 33 ligand-water pairs,
+#           claimed Spearman 0.0), and planted defective-file control FT1 (10
+#           synthetic corrupted PDB, SDF, and JSON files, claimed pass fraction
+#           [0.0, 0.31]).
+# units     Distances, RMSDs, and coordinates in Angstrom (A); box vectors in
+#           nanometer (nm); partial charges in elementary charge (e); atom and
+#           water counts dimensionless (atoms, molecules); SHA-256 verification
+#           and parity indicators dimensionless (1); all claims scored
+#           strictly within hsp90_kung (3RLP).
+# cost      Local SSH rsync of Stage-1 runs_slice setup and hybrid files plus
+#           CPU-only Python parsing, pytest, claimcheck adjudication, and
+#           Matplotlib figure generation (< 2 minutes wall clock, 0 GPU-h).
+# ---------------------------------------------------------------------------
+
+[project]
+name = "hsp90_3rlp_file_forensics"
+title = "Forensic file-by-file structural, protonation, clash, and integrity audit of hsp90_kung (3RLP) inputs and OpenFE setups"
+version = "0.1.0"
+date_published = "2026-12-06"
+license = "https://creativecommons.org/publicdomain/zero/1.0/"
+citation = """Pre-registered forensic audit of cross-mode residue protonation parity, crystal-water vs ligand clashes, and OpenFE Stage-1 setup and hybrid_system integrity for hsp90_kung (3RLP)."""
+
+[[datasets]]
+id = "protein_residue_parity"
+origin = "computed"
+level = "reference"
+files = ["data/protein_residue_parity.csv"]
+title = "Per-residue heavy-atom count, hydrogen count, capping/disulfide identity, charge, and histidine HD1/HE2 parity across crystal, protein.pdb, Amber prmtop, unseeded_dry, crystal_retained, and gcmc_seeded"
+resampling_unit = "res_uid"
+
+[[datasets]]
+id = "ligand_water_pairs"
+origin = "computed"
+level = "reference"
+files = ["data/ligand_water_pairs.csv"]
+title = "Exact heavy-atom minimum distance and steric clash matrix across all 11 ligands and 3 restored 3RLP crystal waters (W901, W902, W903)"
+resampling_unit = "ligand"
+
+[[datasets]]
+id = "ligand_clash_summary"
+origin = "computed"
+level = "reference"
+files = ["data/ligand_clash_summary.csv"]
+title = "Per-ligand crystal-water clash summary and minimum water distance across 11 hsp90_kung ligands"
+resampling_unit = "ligand"
+
+[[datasets]]
+id = "slice_files_audit"
+origin = "computed"
+level = "reference"
+files = ["data/slice_files_audit.csv"]
+title = "Per-task file integrity, box vector, ghost water, RMSD, SHA-256, and initial non-bonded clash audit across all 9 Stage-1 OpenFE runs_slice tasks"
+resampling_unit = "task_id"
+
+[[datasets]]
+id = "planted_defective_files"
+origin = "computed"
+level = "toy"
+files = ["data/planted_defective_files.csv"]
+title = "Ten synthetic corrupted PDB, SDF, and JSON files engineered to test fail-closed behaviour of the forensic audit checks"
+resampling_unit = "planted_id"
+
+# --- Variables: protein_residue_parity ---
+
+[[variables]]
+dataset = "protein_residue_parity"
+name = "res_uid"
+unit = "1"
+description = "Unique sequential protein residue identifier"
+
+[[variables]]
+dataset = "protein_residue_parity"
+name = "heavy_count_crystal"
+unit = "atoms"
+description = "Heavy-atom count in hsp90_kung_3rlp_crystal.pdb"
+
+[[variables]]
+dataset = "protein_residue_parity"
+name = "heavy_count_prmtop"
+unit = "atoms"
+description = "Heavy-atom count in cmpd_9 Amber solvated .prmtop"
+
+[[variables]]
+dataset = "protein_residue_parity"
+name = "heavy_parity_openfe_modes"
+unit = "1"
+description = "Indicator (1/0) that heavy-atom count matches across unseeded_dry, crystal_retained, and gcmc_seeded setup and hybrid_system PDBs"
+
+[[variables]]
+dataset = "protein_residue_parity"
+name = "h_parity_openfe_modes"
+unit = "1"
+description = "Indicator (1/0) that hydrogen-atom count matches across unseeded_dry, crystal_retained, and gcmc_seeded setup and hybrid_system PDBs"
+
+[[variables]]
+dataset = "protein_residue_parity"
+name = "his_tautomer_parity_openfe_modes"
+unit = "1"
+description = "Indicator (1/0) that residue identity and histidine HD1/HE2 protonation pattern match across all 3 OpenFE modes"
+
+[[variables]]
+dataset = "protein_residue_parity"
+name = "full_atom_parity_all_sources"
+unit = "1"
+description = "Indicator (1/0) that heavy count, hydrogen count, residue identity, and histidine HD1/HE2 tautomer match across crystal, protein.pdb, prmtop, and all 3 OpenFE modes"
+
+[[variables]]
+dataset = "protein_residue_parity"
+name = "prmtop_res_charge_e"
+unit = "e"
+description = "Sum of Amber partial charges for the residue in hsp90_cmpd_9_solvated.prmtop"
+
+# --- Variables: ligand_water_pairs ---
+
+[[variables]]
+dataset = "ligand_water_pairs"
+name = "ligand"
+unit = "1"
+description = "Ligand identifier from ligands.sdf"
+
+[[variables]]
+dataset = "ligand_water_pairs"
+name = "min_dist_A"
+unit = "A"
+description = "Minimum Euclidean distance between restored crystal water oxygen and ligand heavy atoms"
+
+[[variables]]
+dataset = "ligand_water_pairs"
+name = "clash_under_2p0A"
+unit = "1"
+description = "Indicator (1/0) equal to 1 when min_dist_A < 2.0 A"
+
+[[variables]]
+dataset = "ligand_water_pairs"
+name = "permuted_min_dist_A"
+unit = "A"
+description = "Seeded random permutation of min_dist_A for random control RC1"
+
+[[variables]]
+dataset = "ligand_water_pairs"
+name = "applied_shift_A"
+unit = "A"
+description = "Known rigid displacement applied to a ligand copy for distance-ruler validation KA2"
+
+[[variables]]
+dataset = "ligand_water_pairs"
+name = "recovered_shift_A"
+unit = "A"
+description = "Rigid displacement recovered by the Euclidean distance measurement function"
+
+# --- Variables: ligand_clash_summary ---
+
+[[variables]]
+dataset = "ligand_clash_summary"
+name = "ligand"
+unit = "1"
+description = "Ligand identifier"
+
+[[variables]]
+dataset = "ligand_clash_summary"
+name = "clash_free_2p0A"
+unit = "1"
+description = "Indicator (1/0) equal to 1 when the ligand has min_dist_A >= 2.0 A to all 3 restored crystal waters"
+
+[[variables]]
+dataset = "ligand_clash_summary"
+name = "min_water_dist_A"
+unit = "A"
+description = "Minimum distance in A from any heavy atom of the ligand to any of W901, W902, W903"
+
+# --- Variables: slice_files_audit ---
+
+[[variables]]
+dataset = "slice_files_audit"
+name = "task_id"
+unit = "1"
+description = "Stage-1 OpenFE task identifier (mode__edge_id)"
+
+[[variables]]
+dataset = "slice_files_audit"
+name = "setup_sha256_and_coords_ok"
+unit = "1"
+description = "Indicator (1/0) that fep_preparation.complete.json output_sha256 matches disk and all PDB/NPY coordinates are finite"
+
+[[variables]]
+dataset = "slice_files_audit"
+name = "zero_ghost_waters"
+unit = "1"
+description = "Indicator (1/0) that zero Ghost/GHO/DUM residues exist in complex_receptor.pdb and hybrid_system.pdb"
+
+[[variables]]
+dataset = "slice_files_audit"
+name = "box_vectors_ok"
+unit = "1"
+description = "Indicator (1/0) that free box min vector >= 3.0 nm and bound box min vector >= 6.0 nm"
+
+[[variables]]
+dataset = "slice_files_audit"
+name = "both_pdbs_have_cryst1"
+unit = "1"
+description = "Indicator (1/0) that both bound and free hybrid_system.pdb carry explicit CRYST1 box records"
+
+[[variables]]
+dataset = "slice_files_audit"
+name = "no_initial_clash_1p5A"
+unit = "1"
+description = "Indicator (1/0) that both bound and free hybrid_system.pdb and solvated coordinates have minimum non-bonded heavy-atom distance >= 1.5 A"
+
+[[variables]]
+dataset = "slice_files_audit"
+name = "bound_box_min_nm"
+unit = "nm"
+description = "Minimum periodic box vector length of the bound leg in nm"
+
+[[variables]]
+dataset = "slice_files_audit"
+name = "free_box_min_nm"
+unit = "nm"
+description = "Minimum periodic box vector length of the free leg in nm"
+
+# --- Variables: planted_defective_files ---
+
+[[variables]]
+dataset = "planted_defective_files"
+name = "planted_id"
+unit = "1"
+description = "Planted defective file identifier"
+
+[[variables]]
+dataset = "planted_defective_files"
+name = "passed_audit"
+unit = "1"
+description = "Indicator (1/0) whether the synthetic corrupted file passed the forensic audit checks (must be 0)"
+
+# --- Relationships / Claims ---
+
+[[relationships]]
+id = "P1_three_openfe_modes_heavy_atom_parity"
+x = "protein_residue_parity.heavy_parity_openfe_modes"
+y = "protein_residue_parity.heavy_parity_openfe_modes"
+kind = "value"
+method = "binomial_count"
+claimed = 1.0
+resampling_unit = "res_uid"
+evidence.source = "PREDICTION P1. Every protein residue has identical heavy-atom count across unseeded_dry, crystal_retained, and gcmc_seeded complex_receptor.pdb and bound/hybrid_system.pdb."
+evidence.locator = "data/protein_residue_parity.csv :: heavy_parity_openfe_modes"
+
+[[relationships]]
+id = "P2_three_openfe_modes_hydrogen_parity"
+x = "protein_residue_parity.h_parity_openfe_modes"
+y = "protein_residue_parity.h_parity_openfe_modes"
+kind = "value"
+method = "binomial_count"
+claimed = 1.0
+resampling_unit = "res_uid"
+evidence.source = "PREDICTION P2. Every protein residue (including N/C caps, disulfides, and ionisable sidechains) has identical hydrogen-atom count across unseeded_dry, crystal_retained, and gcmc_seeded."
+evidence.locator = "data/protein_residue_parity.csv :: h_parity_openfe_modes"
+
+[[relationships]]
+id = "P3_three_openfe_modes_his_tautomer_parity"
+x = "protein_residue_parity.his_tautomer_parity_openfe_modes"
+y = "protein_residue_parity.his_tautomer_parity_openfe_modes"
+kind = "value"
+method = "binomial_count"
+claimed = 1.0
+resampling_unit = "res_uid"
+evidence.source = "PREDICTION P3. Every histidine residue preserves the identical HD1/HE2 protonation pattern across unseeded_dry, crystal_retained, and gcmc_seeded."
+evidence.locator = "data/protein_residue_parity.csv :: his_tautomer_parity_openfe_modes"
+
+[[relationships]]
+id = "P4_all_sources_full_atom_parity"
+x = "protein_residue_parity.full_atom_parity_all_sources"
+y = "protein_residue_parity.full_atom_parity_all_sources"
+kind = "value"
+method = "binomial_count"
+claimed = 1.0
+resampling_unit = "res_uid"
+evidence.source = "PREDICTION P4. Every protein residue matches identically in heavy-atom count, hydrogen count, and histidine tautomer across crystal PDB, protein.pdb, Amber .prmtop, and all three OpenFE modes."
+evidence.locator = "data/protein_residue_parity.csv :: full_atom_parity_all_sources"
+
+[[relationships]]
+id = "W1_crystal_water_ligand_clash_fraction_2p0A"
+x = "ligand_water_pairs.clash_under_2p0A"
+y = "ligand_water_pairs.clash_under_2p0A"
+kind = "value"
+method = "fraction"
+claimed_range = [0.0, 0.05]
+resampling_unit = "ligand"
+evidence.source = "PREDICTION W1. Restored buried crystal waters W901, W902, and W903 sit at least 2.0 A from ligand heavy atoms across the 33 ligand-water pairs (refutation indicates steric clash requiring mode-specific placement)."
+evidence.locator = "data/ligand_water_pairs.csv :: clash_under_2p0A"
+
+[[relationships]]
+id = "W2_ligands_clash_free_against_crystal_waters"
+x = "ligand_clash_summary.clash_free_2p0A"
+y = "ligand_clash_summary.clash_free_2p0A"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.71, 1.0]
+resampling_unit = "ligand"
+evidence.source = "PREDICTION W2. All 11 hsp90_kung ligands are free of steric clashes (< 2.0 A) against restored crystal waters W901, W902, and W903."
+evidence.locator = "data/ligand_clash_summary.csv :: clash_free_2p0A"
+
+[[relationships]]
+id = "S1_slice_tasks_sha256_and_coords_valid"
+x = "slice_files_audit.setup_sha256_and_coords_ok"
+y = "slice_files_audit.setup_sha256_and_coords_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.65, 1.0]
+resampling_unit = "task_id"
+evidence.source = "PREDICTION S1. All 9 Stage-1 OpenFE tasks pass setup output_sha256 verification and contain zero NaN or infinite coordinates."
+evidence.locator = "data/slice_files_audit.csv :: setup_sha256_and_coords_ok"
+
+[[relationships]]
+id = "S2_slice_tasks_zero_ghost_waters"
+x = "slice_files_audit.zero_ghost_waters"
+y = "slice_files_audit.zero_ghost_waters"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.65, 1.0]
+resampling_unit = "task_id"
+evidence.source = "PREDICTION S2. All 9 Stage-1 OpenFE tasks contain zero Ghost/GHO/DUM residues in complex_receptor.pdb and hybrid_system.pdb."
+evidence.locator = "data/slice_files_audit.csv :: zero_ghost_waters"
+
+[[relationships]]
+id = "S3_slice_tasks_box_vectors_valid"
+x = "slice_files_audit.box_vectors_ok"
+y = "slice_files_audit.box_vectors_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.65, 1.0]
+resampling_unit = "task_id"
+evidence.source = "PREDICTION S3. All 9 Stage-1 OpenFE tasks have periodic box minimum vector >= 3.0 nm on free leg and >= 6.0 nm on bound leg."
+evidence.locator = "data/slice_files_audit.csv :: box_vectors_ok"
+
+[[relationships]]
+id = "S4_slice_tasks_pdb_has_cryst1"
+x = "slice_files_audit.both_pdbs_have_cryst1"
+y = "slice_files_audit.both_pdbs_have_cryst1"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.65, 1.0]
+resampling_unit = "task_id"
+evidence.source = "PREDICTION S4. Both bound and free hybrid_system.pdb files across all 9 Stage-1 tasks carry explicit CRYST1 periodic box lines (refutation documents omission by OpenFE PDB writer)."
+evidence.locator = "data/slice_files_audit.csv :: both_pdbs_have_cryst1"
+
+[[relationships]]
+id = "S5_slice_tasks_no_initial_clash_1p5A"
+x = "slice_files_audit.no_initial_clash_1p5A"
+y = "slice_files_audit.no_initial_clash_1p5A"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.65, 1.0]
+resampling_unit = "task_id"
+evidence.source = "PREDICTION S5. All 9 Stage-1 OpenFE tasks have minimum non-bonded heavy-atom distance >= 1.5 A in both hybrid_system.pdb and solvated hybrid positions."
+evidence.locator = "data/slice_files_audit.csv :: no_initial_clash_1p5A"
+
+[[relationships]]
+id = "KA1_crystal_vs_prmtop_heavy_count_KNOWN_ANSWER"
+x = "protein_residue_parity.heavy_count_crystal"
+y = "protein_residue_parity.heavy_count_prmtop"
+kind = "correlation"
+method = "spearman"
+claimed = 1.0
+tie_tol = 1e-9
+resampling_unit = "res_uid"
+evidence.source = "KNOWN ANSWER KA1. Heavy-atom counts per protein residue in hsp90_kung_3rlp_crystal.pdb match Amber cmpd_9 .prmtop residue heavy-atom counts across all 219 residues."
+evidence.locator = "data/protein_residue_parity.csv :: heavy_count_crystal, heavy_count_prmtop"
+
+[[relationships]]
+id = "KA2_known_displacement_recovered_KNOWN_ANSWER"
+x = "ligand_water_pairs.applied_shift_A"
+y = "ligand_water_pairs.recovered_shift_A"
+kind = "correlation"
+method = "spearman"
+claimed = 1.0
+tie_tol = 1e-9
+resampling_unit = "ligand"
+evidence.source = "KNOWN ANSWER KA2. Rigid ligand displacements of 2.0 to 7.0 A are recovered identically by the Euclidean distance measurement code path."
+evidence.locator = "data/ligand_water_pairs.csv :: applied_shift_A, recovered_shift_A"
+
+[[relationships]]
+id = "RC1_permuted_water_distance_RANDOM_CONTROL"
+x = "ligand_water_pairs.permuted_min_dist_A"
+y = "ligand_water_pairs.min_dist_A"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "ligand"
+evidence.source = "RANDOM CONTROL RC1. Seeded permutation of minimum ligand-water distance across the 33 pairs does not correlate with unpermuted distance."
+evidence.locator = "data/ligand_water_pairs.csv :: permuted_min_dist_A, min_dist_A"
+
+[[relationships]]
+id = "FT1_planted_defective_files_refused_CONTROL"
+x = "planted_defective_files.passed_audit"
+y = "planted_defective_files.passed_audit"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.31]
+resampling_unit = "planted_id"
+evidence.source = "CONTROL FT1. All 10 planted defective PDB, SDF, and JSON files (NaN coords, ghost water, undersized box, inter-residue clash, HIS tautomer mismatch, missing terminal cap, water clash, corrupted SDF, SHA-256 mismatch, malformed JSON) are refused by the audit checks (0/10 passing)."
+evidence.locator = "data/planted_defective_files.csv :: passed_audit"
+
+[belief]
+nodes = [
+  { id = "distance_ruler_validated", kind = "condition", label = "KA2: Euclidean distance code recovers known rigid ligand displacements" },
+  { id = "planted_defects_refused", kind = "condition", label = "FT1: 10/10 planted defective PDB/SDF/JSON files are refused by the forensic checks" },
+  { id = "protein_protonation_parity", kind = "quantity", label = "P1-P4: cross-mode protein heavy-atom, hydrogen, terminal cap, and histidine HD1/HE2 parity" },
+  { id = "crystal_water_clearance", kind = "quantity", label = "W1-W2: restored 3RLP crystal-water (W901-W903) clearance against all 11 ligands" },
+  { id = "slice_setup_integrity", kind = "quantity", label = "S1-S5: Stage-1 OpenFE setup SHA-256, box vectors, CRYST1, zero ghosts, and clash checks" },
+]
+claims = [
+  { subject = "distance_ruler_validated", predicate = "is_precondition_of", object = "crystal_water_clearance", status = "untested", note = "Crystal-water distance and clash checks require verified displacement recovery" },
+  { subject = "distance_ruler_validated", predicate = "is_precondition_of", object = "slice_setup_integrity", status = "untested", note = "Non-bonded clash detection requires verified Euclidean distance measurement" },
+  { subject = "planted_defects_refused", predicate = "is_precondition_of", object = "protein_protonation_parity", status = "untested", note = "Parity checker must refuse planted histidine tautomer and terminal cap changes" },
+  { subject = "planted_defects_refused", predicate = "is_precondition_of", object = "crystal_water_clearance", status = "untested", note = "Clash checker must refuse planted water clash and corrupted SDF" },
+  { subject = "planted_defects_refused", predicate = "is_precondition_of", object = "slice_setup_integrity", status = "untested", note = "Integrity checker must refuse planted NaN, ghost water, undersized box, clash, and SHA-256 mismatch" },
+]

@@ -1,0 +1,534 @@
+@prefix cr: <http://mlcommons.org/croissant/> .
+@prefix evi: <https://w3id.org/EVI#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sc: <https://schema.org/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix tl: <https://w3id.org/claimcheck/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/claim/1> a evi:Claim ;
+    skos:note "PNG rendering validation requires verified refusal of blank, wrong-size, corrupt, and undocumented PNGs" ;
+    evi:supports <https://w3id.org/claimcheck/node/rendered_views_valid> ;
+    tl:object <https://w3id.org/claimcheck/node/rendered_views_valid> ;
+    tl:predicate "is_precondition_of" ;
+    tl:status "untested" ;
+    tl:subject <https://w3id.org/claimcheck/node/validator_refuses_defects> .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/claim/2> a evi:Claim ;
+    skos:note "Structure loadback validation requires verified refusal of empty and corrupt PDB, SDF, and PSE files" ;
+    evi:supports <https://w3id.org/claimcheck/node/exported_structures_valid> ;
+    tl:object <https://w3id.org/claimcheck/node/exported_structures_valid> ;
+    tl:predicate "is_precondition_of" ;
+    tl:status "untested" ;
+    tl:subject <https://w3id.org/claimcheck/node/validator_refuses_defects> .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/claim/3> a evi:Claim ;
+    skos:note "Exported ligand SDF structures must preserve exact atom counts from source ligands.sdf" ;
+    evi:supports <https://w3id.org/claimcheck/node/exported_structures_valid> ;
+    tl:object <https://w3id.org/claimcheck/node/exported_structures_valid> ;
+    tl:predicate "is_precondition_of" ;
+    tl:status "untested" ;
+    tl:subject <https://w3id.org/claimcheck/node/sdf_export_preserves_atoms> .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/claim/4> a evi:Claim ;
+    skos:note "PyMOL zip archive verification requires verified refusal of corrupted and mismatched zip archives" ;
+    evi:supports <https://w3id.org/claimcheck/node/pymol_zip_verified> ;
+    tl:object <https://w3id.org/claimcheck/node/pymol_zip_verified> ;
+    tl:predicate "is_precondition_of" ;
+    tl:status "untested" ;
+    tl:subject <https://w3id.org/claimcheck/node/zip_corruptions_refused> .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/exported_structures.artifact_id> a cr:Field ;
+    rdfs:comment "Identifier for each exported .pse, .pdb, or .sdf structure artifact." ;
+    sc:name "artifact_id" ;
+    tl:inDataset "exported_structures" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_exported_structures_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/exported_structures.artifact_type> a cr:Field ;
+    rdfs:comment "File format (pse, pdb, or sdf)." ;
+    sc:name "artifact_type" ;
+    tl:inDataset "exported_structures" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_exported_structures_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/exported_structures.file_size_bytes> a cr:Field ;
+    rdfs:comment "Exported structure file size on disk in bytes." ;
+    sc:name "file_size_bytes" ;
+    tl:inDataset "exported_structures" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_exported_structures_csv> ;
+    tl:unit "bytes" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/exported_structures.n_atoms> a cr:Field ;
+    rdfs:comment "Atom count read back from PyMOL (.pse/.pdb) or RDKit (.sdf)." ;
+    sc:name "n_atoms" ;
+    tl:inDataset "exported_structures" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_exported_structures_csv> ;
+    tl:unit "atoms" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/exported_structures.rel_path> a cr:Field ;
+    rdfs:comment "Relative path to the exported artifact." ;
+    sc:name "rel_path" ;
+    tl:inDataset "exported_structures" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_exported_structures_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/ligand_sdf_known_answer.ligand> a cr:Field ;
+    rdfs:comment "Ligand slug (cmpd_7 through cmpd_17)." ;
+    sc:name "ligand" ;
+    tl:inDataset "ligand_sdf_known_answer" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_ligand_sdf_counts_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/ligand_sdf_known_answer.n_heavy_exported_sdf> a cr:Field ;
+    rdfs:comment "Heavy-atom count read back from exported structures_cutout/cmpd_*.sdf via RDKit." ;
+    sc:name "n_heavy_exported_sdf" ;
+    tl:inDataset "ligand_sdf_known_answer" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_ligand_sdf_counts_csv> ;
+    tl:unit "atoms" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/ligand_sdf_known_answer.n_heavy_source_sdf> a cr:Field ;
+    rdfs:comment "Heavy-atom count in source ligands.sdf via RDKit." ;
+    sc:name "n_heavy_source_sdf" ;
+    tl:inDataset "ligand_sdf_known_answer" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_ligand_sdf_counts_csv> ;
+    tl:unit "atoms" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/planted_failing_twins.artifact_kind> a cr:Field ;
+    rdfs:comment "Artifact type (png, pdb, sdf, or pse)." ;
+    sc:name "artifact_kind" ;
+    tl:inDataset "planted_failing_twins" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_planted_failing_twins_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/planted_failing_twins.failure_reason> a cr:Field ;
+    rdfs:comment "Reason the validator refused the planted defective artifact." ;
+    sc:name "failure_reason" ;
+    tl:inDataset "planted_failing_twins" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_planted_failing_twins_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/planted_failing_twins.planted_id> a cr:Field ;
+    rdfs:comment "Identifier for each synthetic defective PNG, PDB, SDF, or PSE artifact." ;
+    sc:name "planted_id" ;
+    tl:inDataset "planted_failing_twins" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_planted_failing_twins_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/pymol_zip_audit.bundle_group> a cr:Field ;
+    rdfs:comment "Semantic artifact group inside hsp90_3rlp_pymol_structures_and_pics_2026-12-06.zip across the 4 archive folders. The resampling unit." ;
+    sc:name "bundle_group" ;
+    tl:inDataset "pymol_zip_audit" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_pymol_zip_audit_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/pymol_zip_audit.compressed_bytes> a cr:Field ;
+    rdfs:comment "Sum of compressed byte sizes inside the zip across members in this bundle_group." ;
+    sc:name "compressed_bytes" ;
+    tl:inDataset "pymol_zip_audit" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_pymol_zip_audit_csv> ;
+    tl:unit "bytes" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/pymol_zip_audit.n_files> a cr:Field ;
+    rdfs:comment "Count of archived files belonging to this bundle_group." ;
+    sc:name "n_files" ;
+    tl:inDataset "pymol_zip_audit" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_pymol_zip_audit_csv> ;
+    tl:unit "files" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/pymol_zip_audit.n_pngs> a cr:Field ;
+    rdfs:comment "Count of PNG image files belonging to this bundle_group." ;
+    sc:name "n_pngs" ;
+    tl:inDataset "pymol_zip_audit" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_pymol_zip_audit_csv> ;
+    tl:unit "files" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/pymol_zip_audit.uncompressed_bytes> a cr:Field ;
+    rdfs:comment "Sum of uncompressed byte sizes across members in this bundle_group." ;
+    sc:name "uncompressed_bytes" ;
+    tl:inDataset "pymol_zip_audit" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_pymol_zip_audit_csv> ;
+    tl:unit "bytes" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/pymol_zip_planted_corruptions.planted_zip_id> a cr:Field ;
+    rdfs:comment "Synthetic corrupted zip archive identifier (zp01 through zp08). The resampling unit." ;
+    sc:name "planted_zip_id" ;
+    tl:inDataset "pymol_zip_planted_corruptions" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_pymol_zip_planted_corruptions_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/rendered_views.commentary_path> a cr:Field ;
+    rdfs:comment "Relative path to the companion .commentary.md file." ;
+    sc:name "commentary_path" ;
+    tl:inDataset "rendered_views" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_rendered_views_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/rendered_views.file_size_bytes> a cr:Field ;
+    rdfs:comment "PNG file size on disk in bytes." ;
+    sc:name "file_size_bytes" ;
+    tl:inDataset "rendered_views" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_rendered_views_csv> ;
+    tl:unit "bytes" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/rendered_views.height_px> a cr:Field ;
+    rdfs:comment "Image height in pixels read back with Pillow." ;
+    sc:name "height_px" ;
+    tl:inDataset "rendered_views" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_rendered_views_csv> ;
+    tl:unit "px" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/rendered_views.png_path> a cr:Field ;
+    rdfs:comment "Relative path to the rendered PNG figure." ;
+    sc:name "png_path" ;
+    tl:inDataset "rendered_views" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_rendered_views_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/rendered_views.view_id> a cr:Field ;
+    rdfs:comment "Identifier for each of the 8 rendered 3D PyMOL PNG views (pymol_01 through pymol_08)." ;
+    sc:name "view_id" ;
+    tl:inDataset "rendered_views" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_rendered_views_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/rendered_views.width_px> a cr:Field ;
+    rdfs:comment "Image width in pixels read back with Pillow." ;
+    sc:name "width_px" ;
+    tl:inDataset "rendered_views" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_rendered_views_csv> ;
+    tl:unit "px" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/graph> a owl:Ontology ;
+    owl:imports <https://w3id.org/EVI> .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/evidence/FT1_planted_defective_artifacts_refused_CONTROL> a evi:Evidence ;
+    rdfs:label "CONTROL FT1. All 8 synthetic defective artifacts (blank white PNG, wrong-resolution PNG, truncated PNG, PNG missing commentary, empty PDB, atomless PDB, corrupt SDF, and corrupt PSE) are refused by the validator (0/8 passing)." ;
+    sc:identifier "data/planted_failing_twins.csv :: passed_validation" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/relationship/FT1_planted_defective_artifacts_refused_CONTROL> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/evidence/KA1_exported_ligand_sdf_atom_counts_match_source_KNOWN_ANSWER> a evi:Evidence ;
+    rdfs:label "KNOWN ANSWER KA1. Total atom counts read back from the 11 exported individual ligand SDF files match the source ligands.sdf records across all 11 hsp90_kung ligands." ;
+    sc:identifier "data/ligand_sdf_counts.csv :: n_atoms_source_sdf, n_atoms_exported_sdf" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/relationship/KA1_exported_ligand_sdf_atom_counts_match_source_KNOWN_ANSWER> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/evidence/RC1_random_draw_vs_non_bg_fraction_RANDOM_CONTROL> a evi:Evidence ;
+    rdfs:label "RANDOM CONTROL RC1. Seeded Gaussian draws do not correlate beyond chance bounds with the non-background pixel fraction across the 8 rendered PyMOL views." ;
+    sc:identifier "data/rendered_views.csv :: random_draw, non_bg_fraction" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/relationship/RC1_random_draw_vs_non_bg_fraction_RANDOM_CONTROL> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/evidence/S1_all_17_exported_structures_load_cleanly> a evi:Evidence ;
+    rdfs:label "PREDICTION S1. All 17 exported structural artifacts (2 .pse sessions, 4 pocket cutout .pdb files, and 11 individual ligand .sdf files) load cleanly with positive atom counts in PyMOL or RDKit." ;
+    sc:identifier "data/exported_structures.csv :: loads_cleanly_in_pymol_or_rdkit" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/relationship/S1_all_17_exported_structures_load_cleanly> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/evidence/V1_all_8_pymol_views_valid_and_nonblank> a evi:Evidence ;
+    rdfs:label "PREDICTION V1. All 8 ray-traced 2400 x 1800 px PyMOL 3D PNG views load as valid PNGs with non-background pixel fraction in [0.03, 0.90] and companion .commentary.md files." ;
+    sc:identifier "data/rendered_views.csv :: png_valid_and_nonblank" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/relationship/V1_all_8_pymol_views_valid_and_nonblank> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/evidence/Z1_pymol_zip_verifies_every_group> a evi:Evidence ;
+    rdfs:label "PREDICTION Z1. All 11 artifact groups in hsp90_3rlp_pymol_structures_and_pics_2026-12-06.zip pass ZipFile.testzip() CRC-32 and exact member SHA-256 readback against source files on disk." ;
+    sc:identifier "data/pymol_zip_audit.csv :: all_members_crc_and_sha256_ok" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/relationship/Z1_pymol_zip_verifies_every_group> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/evidence/Z2_planted_corrupt_zip_refused> a evi:Evidence ;
+    rdfs:label "CONTROL Z2. All 8 synthetic corrupted, truncated, bit-flipped, CRC-altered, empty, missing-member, extra-member, or SHA-256-mismatched zip archives are refused by verify_zip_archive (0/8 passing)." ;
+    sc:identifier "data/pymol_zip_planted_corruptions.csv :: passed_zip_audit" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/relationship/Z2_planted_corrupt_zip_refused> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/ligand_sdf_known_answer.n_atoms_exported_sdf> a cr:Field ;
+    rdfs:comment "Total atom count read back from exported structures_cutout/cmpd_*.sdf via RDKit." ;
+    sc:name "n_atoms_exported_sdf" ;
+    tl:inDataset "ligand_sdf_known_answer" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_ligand_sdf_counts_csv> ;
+    tl:unit "atoms" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/ligand_sdf_known_answer.n_atoms_source_sdf> a cr:Field ;
+    rdfs:comment "Total atom count parsed from source ligands.sdf via RDKit." ;
+    sc:name "n_atoms_source_sdf" ;
+    tl:inDataset "ligand_sdf_known_answer" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_ligand_sdf_counts_csv> ;
+    tl:unit "atoms" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/rendered_views.non_bg_fraction> a cr:Field ;
+    rdfs:comment "Fraction of RGB pixels differing from white background (255, 255, 255) beyond tolerance." ;
+    sc:name "non_bg_fraction" ;
+    tl:inDataset "rendered_views" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_rendered_views_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/rendered_views.random_draw> a cr:Field ;
+    rdfs:comment "Seeded Gaussian draw from default_rng(20261206) per view for random control RC1." ;
+    sc:name "random_draw" ;
+    tl:inDataset "rendered_views" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_rendered_views_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/relationship/FT1_planted_defective_artifacts_refused_CONTROL> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 planted_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent planted_id(s), nothing resampled lies within the claimed range [0, 0.37]" ;
+    tl:ciHigh 3.69417e-01 ;
+    tl:ciLow 0e+00 ;
+    tl:claimId "FT1_planted_defective_artifacts_refused_CONTROL" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 3.7e-01 ;
+    tl:claimedLow 0e+00 ;
+    tl:estimate 0e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/hsp90_3rlp_pymol_visuals> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "planted_id" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/evidence/FT1_planted_defective_artifacts_refused_CONTROL> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/planted_failing_twins.passed_validation> ;
+    tl:y <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/planted_failing_twins.passed_validation> .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/relationship/KA1_exported_ligand_sdf_atom_counts_match_source_KNOWN_ANSWER> a tl:Relationship ;
+    rdfs:comment "claimed 1.0 lies within the 95% CI [1.000, 1.000] for r = 1.000, resampling 11 ligand(s)" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 1e+00 ;
+    tl:claimId "KA1_exported_ligand_sdf_atom_counts_match_source_KNOWN_ANSWER" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 1e+00 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/hsp90_3rlp_pymol_visuals> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/evidence/KA1_exported_ligand_sdf_atom_counts_match_source_KNOWN_ANSWER> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/ligand_sdf_known_answer.n_atoms_source_sdf> ;
+    tl:y <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/ligand_sdf_known_answer.n_atoms_exported_sdf> .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/relationship/RC1_random_draw_vs_non_bg_fraction_RANDOM_CONTROL> a tl:Relationship ;
+    rdfs:comment "the 95% CI [-0.836, 0.848] for r = -0.024, resampling 8 view_id(s) lies within the claimed range [-0.95, 0.95]" ;
+    tl:ciHigh 8.48101e-01 ;
+    tl:ciLow -8.35616e-01 ;
+    tl:claimId "RC1_random_draw_vs_non_bg_fraction_RANDOM_CONTROL" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 9.5e-01 ;
+    tl:claimedLow -9.5e-01 ;
+    tl:estimate -2.381e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/hsp90_3rlp_pymol_visuals> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "view_id" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/evidence/RC1_random_draw_vs_non_bg_fraction_RANDOM_CONTROL> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/rendered_views.random_draw> ;
+    tl:y <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/rendered_views.non_bg_fraction> .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/relationship/S1_all_17_exported_structures_load_cleanly> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.8049, 1] for the share = 1 (17 of 17 artifact_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 1.53e-05 against 0.5), 17 independent artifact_id(s), nothing resampled lies within the claimed range [0.75, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 8.04936e-01 ;
+    tl:claimId "S1_all_17_exported_structures_load_cleanly" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 7.5e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/hsp90_3rlp_pymol_visuals> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "artifact_id" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/evidence/S1_all_17_exported_structures_load_cleanly> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/exported_structures.loads_cleanly_in_pymol_or_rdkit> ;
+    tl:y <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/exported_structures.loads_cleanly_in_pymol_or_rdkit> .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/relationship/V1_all_8_pymol_views_valid_and_nonblank> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 view_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent view_id(s), nothing resampled lies within the claimed range [0.6, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 6.30583e-01 ;
+    tl:claimId "V1_all_8_pymol_views_valid_and_nonblank" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 6e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/hsp90_3rlp_pymol_visuals> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "view_id" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/evidence/V1_all_8_pymol_views_valid_and_nonblank> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/rendered_views.png_valid_and_nonblank> ;
+    tl:y <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/rendered_views.png_valid_and_nonblank> .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/relationship/Z1_pymol_zip_verifies_every_group> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.7151, 1] for the share = 1 (11 of 11 bundle_group(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.000977 against 0.5), 11 independent bundle_group(s), nothing resampled lies within the claimed range [0.65, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 7.15086e-01 ;
+    tl:claimId "Z1_pymol_zip_verifies_every_group" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 6.5e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/hsp90_3rlp_pymol_visuals> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "bundle_group" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/evidence/Z1_pymol_zip_verifies_every_group> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/pymol_zip_audit.all_members_crc_and_sha256_ok> ;
+    tl:y <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/pymol_zip_audit.all_members_crc_and_sha256_ok> .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/relationship/Z2_planted_corrupt_zip_refused> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 planted_zip_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent planted_zip_id(s), nothing resampled lies within the claimed range [0, 0.37]" ;
+    tl:ciHigh 3.69417e-01 ;
+    tl:ciLow 0e+00 ;
+    tl:claimId "Z2_planted_corrupt_zip_refused" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 3.7e-01 ;
+    tl:claimedLow 0e+00 ;
+    tl:estimate 0e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/hsp90_3rlp_pymol_visuals> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "planted_zip_id" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/evidence/Z2_planted_corrupt_zip_refused> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/pymol_zip_planted_corruptions.passed_zip_audit> ;
+    tl:y <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/pymol_zip_planted_corruptions.passed_zip_audit> .
+
+<https://w3id.org/claimcheck/node/sdf_export_preserves_atoms> a tl:Node ;
+    rdfs:label "KA1: exported individual ligand SDF atom counts match source ligands.sdf across all 11 ligands" ;
+    evi:supports <https://w3id.org/claimcheck/node/exported_structures_valid> ;
+    tl:nodeKind "condition" .
+
+<https://w3id.org/claimcheck/node/zip_corruptions_refused> a tl:Node ;
+    rdfs:label "Z2: 8/8 synthetic corrupted zip archives are refused by verify_zip_archive" ;
+    evi:supports <https://w3id.org/claimcheck/node/pymol_zip_verified> ;
+    tl:nodeKind "condition" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/exported_structures.loads_cleanly_in_pymol_or_rdkit> a cr:Field ;
+    rdfs:comment "Binary indicator (1/0) confirming non-empty file, clean load in PyMOL or RDKit, and n_atoms > 0." ;
+    sc:name "loads_cleanly_in_pymol_or_rdkit" ;
+    tl:inDataset "exported_structures" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_exported_structures_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/planted_failing_twins.passed_validation> a cr:Field ;
+    rdfs:comment "Binary indicator (1/0) recording whether the validator accepted the defective artifact (expected 0)." ;
+    sc:name "passed_validation" ;
+    tl:inDataset "planted_failing_twins" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_planted_failing_twins_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/pymol_zip_audit.all_members_crc_and_sha256_ok> a cr:Field ;
+    rdfs:comment "Binary indicator (1/0) equal to 1 when ZipFile.testzip() passes, all expected members are present with zero unexpected members, and every member SHA-256 read back from the zip matches disk." ;
+    sc:name "all_members_crc_and_sha256_ok" ;
+    tl:inDataset "pymol_zip_audit" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_pymol_zip_audit_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/pymol_zip_planted_corruptions.passed_zip_audit> a cr:Field ;
+    rdfs:comment "Binary indicator (1/0) recording whether verify_zip_archive accepts the corrupted zip archive (expected 0)." ;
+    sc:name "passed_zip_audit" ;
+    tl:inDataset "pymol_zip_planted_corruptions" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_pymol_zip_planted_corruptions_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/records/rendered_views.png_valid_and_nonblank> a cr:Field ;
+    rdfs:comment "Binary indicator (1/0) confirming 2400 x 1800 px dimensions, non_bg_fraction in [0.03, 0.90], and non-empty .commentary.md." ;
+    sc:name "png_valid_and_nonblank" ;
+    tl:inDataset "rendered_views" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_rendered_views_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/node/validator_refuses_defects> a tl:Node ;
+    rdfs:label "FT1: 8/8 synthetic defective PNG, PDB, SDF, and PSE artifacts are refused by the validator" ;
+    evi:supports <https://w3id.org/claimcheck/node/exported_structures_valid>,
+        <https://w3id.org/claimcheck/node/rendered_views_valid> ;
+    tl:nodeKind "condition" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_pymol_zip_planted_corruptions_csv> a cr:FileObject ;
+    sc:name "data_pymol_zip_planted_corruptions_csv" ;
+    sc:sha256 "e046deb030da3ed6ef05374841365d648e3fd7c1f2fa018a25f9ac529e7ef81d" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/node/pymol_zip_verified> a tl:Node ;
+    rdfs:label "Z1: all 11 artifact groups in hsp90_3rlp_pymol_structures_and_pics_2026-12-06.zip pass CRC-32 and SHA-256 readback" ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/node/rendered_views_valid> a tl:Node ;
+    rdfs:label "V1: all 8 ray-traced 2400 x 1800 px PyMOL views are valid non-blank PNGs with commentary" ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_planted_failing_twins_csv> a cr:FileObject ;
+    sc:name "data_planted_failing_twins_csv" ;
+    sc:sha256 "d0718db2d1bf1468e03c02f7f16a0a002d10086c916fd1396fd39bdcf57eb288" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_ligand_sdf_counts_csv> a cr:FileObject ;
+    sc:name "data_ligand_sdf_counts_csv" ;
+    sc:sha256 "0a856dc320a4f50e70a53fe2345800c6355191fcdc632e83c7f8ab456b77e09b" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/node/exported_structures_valid> a tl:Node ;
+    rdfs:label "S1: all 17 exported .pse, .pdb, and .sdf artifacts load cleanly in PyMOL or RDKit" ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_exported_structures_csv> a cr:FileObject ;
+    sc:name "data_exported_structures_csv" ;
+    sc:sha256 "35788b76ecde74f8e5be63b1a745b24172f6ea8ce967d747c8510d26c7462663" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_pymol_zip_audit_csv> a cr:FileObject ;
+    sc:name "data_pymol_zip_audit_csv" ;
+    sc:sha256 "52eb517daf030373af33eb05263ac4874472e71d6692b890b384c894022a39c6" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/project/hsp90_3rlp_pymol_visuals> a sc:Dataset ;
+    sc:distribution <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_exported_structures_csv>,
+        <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_ligand_sdf_counts_csv>,
+        <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_planted_failing_twins_csv>,
+        <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_pymol_zip_audit_csv>,
+        <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_pymol_zip_planted_corruptions_csv>,
+        <https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_rendered_views_csv> ;
+    sc:name "hsp90_3rlp_pymol_visuals" .
+
+<https://w3id.org/claimcheck/exp/hsp90_3rlp_pymol_visuals/file/data_rendered_views_csv> a cr:FileObject ;
+    sc:name "data_rendered_views_csv" ;
+    sc:sha256 "73498bd9ec6b74df0b15f11d9607c34472d2f280d3a48304b78e05bb3e7f06c4" ;
+    tl:origin "computed" .
+

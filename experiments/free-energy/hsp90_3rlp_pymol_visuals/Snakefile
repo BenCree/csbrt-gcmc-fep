@@ -1,0 +1,205 @@
+# hsp90_3rlp_pymol_visuals: PyMOL 3D inspection sessions, pocket cutouts, and ray-traced figures for hsp90_kung (3RLP).
+#
+#   SNAKE=/home/ben/miniforge3/envs/snakemake/bin/snakemake
+#   $SNAKE -n all check_claims croissant graph dcat belief
+#   CLAIMCHECK_PY=/home/ben/miniforge3/envs/croissant/bin/python $SNAKE -c1 all check_claims croissant graph dcat belief
+
+import sys as _sys
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+OPENFE_PY = "/home/ben/miniforge3/envs/openfe2/bin/python"
+CLAIM_PY = "/home/ben/miniforge3/envs/croissant/bin/python"
+PYMOL_BIN = "/home/ben/miniforge3/bin/pymol"
+
+STAGED_DIR = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_input_audit/inputs/thira_staged"
+INPUT_AUDIT_DIR = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_input_audit"
+FORENSICS_DIR = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_file_forensics"
+OPENFE_DIR = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_openfe"
+EXPORT_DIR = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/exports"
+ZIP_OUT = EXPORT_DIR + "/hsp90_3rlp_pymol_structures_and_pics_2026-12-06.zip"
+MANIFEST_OUT = EXPORT_DIR + "/hsp90_3rlp_pymol_structures_and_pics_2026-12-06.MANIFEST.tsv"
+SHA256_OUT = EXPORT_DIR + "/hsp90_3rlp_pymol_structures_and_pics_2026-12-06.sha256"
+
+LIGAND_SLUGS = [f"cmpd_{i}" for i in range(7, 18)]
+
+VIEW_IDS = [
+    "pymol_01_pocket_overview_11_ligands",
+    "pymol_02_clash_zoom_cmpd12_0p20A",
+    "pymol_03_no_clash_cmpd7_monocyclic",
+    "pymol_04_crystal_vs_gcmc_seeded_cmpd9",
+    "pymol_05_ring_breaking_cmpd9_to_cmpd7",
+    "pymol_06_ring_breaking_cmpd9_to_cmpd8",
+    "pymol_07_three_modes_water_shell_cmpd9",
+    "pymol_08_receptor_histidine_states",
+]
+
+CUTOUT_PDBS = [
+    "structures_cutout/hsp90_3rlp_pocket_10A_with_crystal_waters_and_cmpd7.pdb",
+    "structures_cutout/hsp90_3rlp_pocket_10A_CLASH_crystal_waters_and_cmpd12.pdb",
+    "structures_cutout/hsp90_3rlp_pocket_10A_CLASH_crystal_waters_and_cmpd9.pdb",
+    "structures_cutout/hsp90_3rlp_pocket_10A_GCMC_SEEDED_cmpd9.pdb",
+]
+
+include: _CLAIMCHECK_RULES
+
+
+rule all:
+    input:
+        CLAIMCHECK_OUTPUTS,
+        "logs/tests.txt",
+        "data/rendered_views.csv",
+        "data/exported_structures.csv",
+        "data/ligand_sdf_counts.csv",
+        "data/planted_failing_twins.csv",
+        "data/pymol_zip_audit.csv",
+        "data/pymol_zip_planted_corruptions.csv",
+        ZIP_OUT,
+        MANIFEST_OUT,
+        SHA256_OUT,
+        "results/geometry_facts.json",
+        "pymol/hsp90_3rlp_master_inspection.pse",
+        "pymol/hsp90_3rlp_master_inspection.pml",
+        "pymol/hsp90_3rlp_three_modes_setup_comparison.pse",
+        "pymol/hsp90_3rlp_three_modes_setup_comparison.pml",
+        CUTOUT_PDBS,
+        expand("structures_cutout/{slug}.sdf", slug=LIGAND_SLUGS),
+        expand("figures/{vid}.png", vid=VIEW_IDS),
+        expand("figures/{vid}.commentary.md", vid=VIEW_IDS),
+        "results/proposals.json",
+        "results/proposals.md",
+        "results/dashboard.html",
+        "results/grading.txt",
+
+
+rule tests:
+    """Two-sided unit tests for PNG validation, Kabsch alignment, pocket cutouts, and structure loadback."""
+    input:
+        "tests/test_pymol_3rlp_visuals.py",
+        "scripts/build_pymol_3rlp_visuals.py",
+        "scripts/build_pymol_zip.py",
+    output:
+        "logs/tests.txt",
+    shell:
+        "{OPENFE_PY} -m pytest -q tests > {output} 2>&1 || (cat {output}; exit 1)"
+
+
+rule build_pymol_visuals:
+    """Generate .pml scripts, .pse sessions, pocket cutout PDB/SDF files, 8 ray-traced PNGs, and claimcheck CSVs."""
+    input:
+        script="scripts/build_pymol_3rlp_visuals.py",
+        tests="logs/tests.txt",
+        crystal=STAGED_DIR + "/inputs/hsp90_kung_3rlp_crystal.pdb",
+        dry=STAGED_DIR + "/inputs/hsp90_kung_unseeded_dry.pdb",
+        ligands=STAGED_DIR + "/inputs/ligands.sdf",
+        s0_c9=STAGED_DIR + "/s0_slice/cmpd_9/rep1/prod/hsp90_cmpd_9-production-final.pdb",
+        s0_c12=STAGED_DIR + "/s0_slice/cmpd_12/rep1/prod/hsp90_cmpd_12-production-final.pdb",
+        s0_c16=STAGED_DIR + "/s0_slice/cmpd_16/rep1/prod/hsp90_cmpd_16-production-final.pdb",
+        waters_json=OPENFE_DIR + "/data/restored_buried_waters.json",
+        edges_csv=OPENFE_DIR + "/data/edges.csv",
+        setup_dry=OPENFE_DIR + "/data/stage1_pulled/runs_slice/unseeded_dry/rep1/hsp90_cmpd_9__to__cmpd_7/setup/complex_receptor.pdb",
+        setup_xtal=OPENFE_DIR + "/data/stage1_pulled/runs_slice/crystal_retained/rep1/hsp90_cmpd_9__to__cmpd_7/setup/complex_receptor.pdb",
+        setup_gcmc=OPENFE_DIR + "/data/stage1_pulled/runs_slice/gcmc_seeded/rep1/hsp90_cmpd_9__to__cmpd_7/setup/complex_receptor.pdb",
+    output:
+        rendered_csv="data/rendered_views.csv",
+        exported_csv="data/exported_structures.csv",
+        ka_csv="data/ligand_sdf_counts.csv",
+        ft_csv="data/planted_failing_twins.csv",
+        geom_json="results/geometry_facts.json",
+        master_pse="pymol/hsp90_3rlp_master_inspection.pse",
+        master_pml="pymol/hsp90_3rlp_master_inspection.pml",
+        three_pse="pymol/hsp90_3rlp_three_modes_setup_comparison.pse",
+        three_pml="pymol/hsp90_3rlp_three_modes_setup_comparison.pml",
+        cutouts=CUTOUT_PDBS,
+        sdfs=expand("structures_cutout/{slug}.sdf", slug=LIGAND_SLUGS),
+        pngs=expand("figures/{vid}.png", vid=VIEW_IDS),
+        commentaries=expand("figures/{vid}.commentary.md", vid=VIEW_IDS),
+    log:
+        "logs/build_pymol_visuals.log",
+    shell:
+        "{OPENFE_PY} {input.script} "
+        "--staged-dir {STAGED_DIR} "
+        "--openfe-dir {OPENFE_DIR} "
+        "--pymol-bin {PYMOL_BIN} "
+        "--exp-dir . > {log} 2>&1"
+
+
+rule build_pymol_zip:
+    """Assemble and verify the focused PyMOL + cutouts + 3D pics + forensics zip archive."""
+    input:
+        script="scripts/build_pymol_zip.py",
+        tests="logs/tests.txt",
+        geom_json="results/geometry_facts.json",
+        master_pse="pymol/hsp90_3rlp_master_inspection.pse",
+        master_pml="pymol/hsp90_3rlp_master_inspection.pml",
+        three_pse="pymol/hsp90_3rlp_three_modes_setup_comparison.pse",
+        three_pml="pymol/hsp90_3rlp_three_modes_setup_comparison.pml",
+        cutouts=CUTOUT_PDBS,
+        sdfs=expand("structures_cutout/{slug}.sdf", slug=LIGAND_SLUGS),
+        pngs=expand("figures/{vid}.png", vid=VIEW_IDS),
+        commentaries=expand("figures/{vid}.commentary.md", vid=VIEW_IDS),
+        grid_png=INPUT_AUDIT_DIR + "/figures/visual_inspect/hsp90_11_ligands_2d_grid.png",
+        net_png=INPUT_AUDIT_DIR + "/figures/visual_inspect/hsp90_13_edges_network.png",
+        pocket_png=INPUT_AUDIT_DIR + "/figures/visual_inspect/hsp90_3rlp_pocket_waters_projection.png",
+        clash_png=FORENSICS_DIR + "/figures/water_clash_by_ligand_and_water.png",
+        clash_md=FORENSICS_DIR + "/figures/water_clash_by_ligand_and_water.commentary.md",
+        clear_png=INPUT_AUDIT_DIR + "/figures/hsp90_water_and_protein_clearance.png",
+        clear_md=INPUT_AUDIT_DIR + "/figures/hsp90_water_and_protein_clearance.commentary.md",
+        crystal=STAGED_DIR + "/inputs/hsp90_kung_3rlp_crystal.pdb",
+        dry=STAGED_DIR + "/inputs/hsp90_kung_unseeded_dry.pdb",
+        ligands=STAGED_DIR + "/inputs/ligands.sdf",
+        graphml=STAGED_DIR + "/inputs/ligand_network.graphml",
+        waters_json=OPENFE_DIR + "/data/restored_buried_waters.json",
+        forensics_rep=FORENSICS_DIR + "/results/FILE_FORENSICS_REPORT.md",
+        audit_rep=INPUT_AUDIT_DIR + "/results/INPUT_BEST_PRACTICE_REPORT.md",
+    output:
+        zip_file=ZIP_OUT,
+        manifest=MANIFEST_OUT,
+        sha256=SHA256_OUT,
+        zip_audit_csv="data/pymol_zip_audit.csv",
+        zip_planted_csv="data/pymol_zip_planted_corruptions.csv",
+    log:
+        "logs/build_pymol_zip.log",
+    shell:
+        "{OPENFE_PY} {input.script} "
+        "--pymol-exp-dir . "
+        "--forensics-exp-dir {FORENSICS_DIR} "
+        "--input-audit-exp-dir {INPUT_AUDIT_DIR} "
+        "--openfe-exp-dir {OPENFE_DIR} "
+        "--zip-out {output.zip_file} "
+        "--manifest-out {output.manifest} "
+        "--sha256-out {output.sha256} "
+        "--out-data-dir data > {log} 2>&1"
+
+
+rule proposals_and_dashboard:
+    """Generate open-question proposals and local HTML dashboard from adjudicated claims."""
+    input:
+        claims="results/claims.json",
+        belief="results/belief.json",
+    output:
+        proposals_json="results/proposals.json",
+        proposals_md="results/proposals.md",
+        dashboard="results/dashboard.html",
+    shell:
+        "PYTHONPATH=/home/ben/code/claimcheck {CLAIM_PY} -m claimcheck.propose . && "
+        "PYTHONPATH=/home/ben/code/claimcheck {CLAIM_PY} -m claimcheck.dashboard . {output.dashboard}"
+
+
+rule grading:
+    """Record claimcheck.grading provenance summary."""
+    input:
+        claims="results/claims.json",
+        croissant="results/croissant.json",
+        graph="results/graph.ttl",
+        dcat="results/dcat.ttl",
+        belief="results/belief.json",
+        proposals_json="results/proposals.json",
+        proposals_md="results/proposals.md",
+        dashboard="results/dashboard.html",
+    output:
+        "results/grading.txt",
+    shell:
+        "PYTHONPATH=/home/ben/code/claimcheck {CLAIM_PY} -m claimcheck.grading . "
+        "> {output} 2>&1 || true; cat {output}"

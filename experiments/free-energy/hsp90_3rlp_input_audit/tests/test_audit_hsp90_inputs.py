@@ -258,3 +258,12 @@ def test_zip_bundle_verification_two_sided(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError):
         zip_audit.classify_bundle_group("unknown_folder/file.txt")
+
+    assert (
+        zip_audit.classify_bundle_group("04_large_run_3rlp_inputs/pymol_visuals/pymol/a.pse")
+        == "04_receptors_and_ligands"
+    )
+    assert (
+        zip_audit.classify_bundle_group("04_large_run_3rlp_inputs/file_forensics_audit/FILE_FORENSICS_REPORT.md")
+        == "04_configs_and_audit"
+    )

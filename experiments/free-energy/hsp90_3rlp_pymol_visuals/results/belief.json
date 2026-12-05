@@ -1,0 +1,160 @@
+{
+  "summary": {
+    "nodes": 6,
+    "claims": 4,
+    "artefacts": 0,
+    "recomputed": 0,
+    "by_status": {
+      "untested": 4
+    },
+    "stale_pairs": 4,
+    "open_questions": 4,
+    "caveats": 0,
+    "caveat_deliveries": 0,
+    "caveats_undeliverable": 4,
+    "contradictory_triples": 0,
+    "vocabulary": {
+      "predicates": 13,
+      "statuses": 7,
+      "node_kinds": 7,
+      "open_question_statuses": [
+        "assumed",
+        "contested",
+        "untested"
+      ],
+      "caveat_statuses": [
+        "assumed",
+        "contested",
+        "falsified",
+        "untested"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "validator_refuses_defects",
+      "kind": "condition",
+      "label": "FT1: 8/8 synthetic defective PNG, PDB, SDF, and PSE artifacts are refused by the validator"
+    },
+    {
+      "id": "sdf_export_preserves_atoms",
+      "kind": "condition",
+      "label": "KA1: exported individual ligand SDF atom counts match source ligands.sdf across all 11 ligands"
+    },
+    {
+      "id": "zip_corruptions_refused",
+      "kind": "condition",
+      "label": "Z2: 8/8 synthetic corrupted zip archives are refused by verify_zip_archive"
+    },
+    {
+      "id": "rendered_views_valid",
+      "kind": "quantity",
+      "label": "V1: all 8 ray-traced 2400 x 1800 px PyMOL views are valid non-blank PNGs with commentary"
+    },
+    {
+      "id": "exported_structures_valid",
+      "kind": "quantity",
+      "label": "S1: all 17 exported .pse, .pdb, and .sdf artifacts load cleanly in PyMOL or RDKit"
+    },
+    {
+      "id": "pymol_zip_verified",
+      "kind": "quantity",
+      "label": "Z1: all 11 artifact groups in hsp90_3rlp_pymol_structures_and_pics_2026-12-06.zip pass CRC-32 and SHA-256 readback"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "validator_refuses_defects --is_precondition_of--> rendered_views_valid",
+      "subject": "validator_refuses_defects",
+      "predicate": "is_precondition_of",
+      "object": "rendered_views_valid",
+      "status": "untested",
+      "evidence": "",
+      "note": "PNG rendering validation requires verified refusal of blank, wrong-size, corrupt, and undocumented PNGs",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "validator_refuses_defects --is_precondition_of--> exported_structures_valid",
+      "subject": "validator_refuses_defects",
+      "predicate": "is_precondition_of",
+      "object": "exported_structures_valid",
+      "status": "untested",
+      "evidence": "",
+      "note": "Structure loadback validation requires verified refusal of empty and corrupt PDB, SDF, and PSE files",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "sdf_export_preserves_atoms --is_precondition_of--> exported_structures_valid",
+      "subject": "sdf_export_preserves_atoms",
+      "predicate": "is_precondition_of",
+      "object": "exported_structures_valid",
+      "status": "untested",
+      "evidence": "",
+      "note": "Exported ligand SDF structures must preserve exact atom counts from source ligands.sdf",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "zip_corruptions_refused --is_precondition_of--> pymol_zip_verified",
+      "subject": "zip_corruptions_refused",
+      "predicate": "is_precondition_of",
+      "object": "pymol_zip_verified",
+      "status": "untested",
+      "evidence": "",
+      "note": "PyMOL zip archive verification requires verified refusal of corrupted and mismatched zip archives",
+      "recomputed_from": ""
+    }
+  ],
+  "rests_on": {},
+  "open_questions": [
+    {
+      "claim": "validator_refuses_defects --is_precondition_of--> rendered_views_valid",
+      "status": "untested",
+      "subject": "validator_refuses_defects",
+      "predicate": "is_precondition_of",
+      "object": "rendered_views_valid",
+      "predicate_means": "object is meaningless unless subject holds first",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "PNG rendering validation requires verified refusal of blank, wrong-size, corrupt, and undocumented PNGs",
+      "recomputed_from": "",
+      "defined_in": ""
+    },
+    {
+      "claim": "validator_refuses_defects --is_precondition_of--> exported_structures_valid",
+      "status": "untested",
+      "subject": "validator_refuses_defects",
+      "predicate": "is_precondition_of",
+      "object": "exported_structures_valid",
+      "predicate_means": "object is meaningless unless subject holds first",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "Structure loadback validation requires verified refusal of empty and corrupt PDB, SDF, and PSE files",
+      "recomputed_from": "",
+      "defined_in": ""
+    },
+    {
+      "claim": "sdf_export_preserves_atoms --is_precondition_of--> exported_structures_valid",
+      "status": "untested",
+      "subject": "sdf_export_preserves_atoms",
+      "predicate": "is_precondition_of",
+      "object": "exported_structures_valid",
+      "predicate_means": "object is meaningless unless subject holds first",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "Exported ligand SDF structures must preserve exact atom counts from source ligands.sdf",
+      "recomputed_from": "",
+      "defined_in": ""
+    },
+    {
+      "claim": "zip_corruptions_refused --is_precondition_of--> pymol_zip_verified",
+      "status": "untested",
+      "subject": "zip_corruptions_refused",
+      "predicate": "is_precondition_of",
+      "object": "pymol_zip_verified",
+      "predicate_means": "object is meaningless unless subject holds first",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "PyMOL zip archive verification requires verified refusal of corrupted and mismatched zip archives",
+      "recomputed_from": "",
+      "defined_in": ""
+    }
+  ],
+  "caveats": [],
+  "contradictions": []
+}

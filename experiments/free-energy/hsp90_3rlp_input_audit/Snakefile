@@ -13,6 +13,8 @@ OPENFE_PY = "/home/ben/miniforge3/envs/openfe2/bin/python"
 BP_PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
 BP_RUNNER = "/home/ben/code/al_mace/check_bestpractices.py"
 OPENFE_EXP_DIR = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_openfe"
+PYMOL_EXP_DIR = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_pymol_visuals"
+FORENSICS_EXP_DIR = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_file_forensics"
 CSBRT_SRC = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/csbrt/src/csbrt"
 RCSB_3RLP = "/home/ben/code/projects/free-energy/experiments/water_regime_atlas/data/rcsb/3RLP.pdb"
 IB2024_HSP90 = "/home/ben/code/shared/data/benchmarks/IndustryBenchmarks2024/industry_benchmarks/input_structures/prepared_structures/water_set/hsp90_kung"
@@ -159,6 +161,11 @@ rule build_and_verify_inspection_zip:
         grid_png="figures/visual_inspect/hsp90_11_ligands_2d_grid.png",
         net_png="figures/visual_inspect/hsp90_13_edges_network.png",
         pocket_png="figures/visual_inspect/hsp90_3rlp_pocket_waters_projection.png",
+        pymol_master_pse=PYMOL_EXP_DIR + "/pymol/hsp90_3rlp_master_inspection.pse",
+        pymol_three_pse=PYMOL_EXP_DIR + "/pymol/hsp90_3rlp_three_modes_setup_comparison.pse",
+        pymol_geom=PYMOL_EXP_DIR + "/results/geometry_facts.json",
+        forensics_rep=FORENSICS_EXP_DIR + "/results/FILE_FORENSICS_REPORT.md",
+        forensics_png=FORENSICS_EXP_DIR + "/figures/water_clash_by_ligand_and_water.png",
     output:
         zip_file=ZIP_OUT,
         manifest=MANIFEST_OUT,

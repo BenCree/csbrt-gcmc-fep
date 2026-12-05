@@ -1,0 +1,402 @@
+# hsp90_3rlp_pymol_visuals: PyMOL 3D inspection sessions, pocket cutouts, and ray-traced figures for hsp90_kung (3RLP).
+#
+# ---------------------------------------------------------------------------
+# LAB BOOK, written 2026-12-06 before any data files existed
+# ---------------------------------------------------------------------------
+# question  Do the exported PyMOL sessions (.pse), .pml scripts, standalone 10 A
+#           pocket cutout PDB and individual ligand SDF structures (17 artifacts
+#           total), and 8 ray-traced 2400 x 1800 px 3D PNG views load cleanly
+#           with valid non-blank rendering and zero text on the canvas while
+#           resolving the 0.20 A cmpd_12 crystal-water clash, 2.96 A cmpd_7 water
+#           clearance, cmpd_9 Loch GCMC pocket hydration, ring-breaking
+#           cmpd_9 -> cmpd_7 and cmpd_9 -> cmpd_8 overlays, three-mode water
+#           shells, and 4 receptor histidine protonation states (2 HID, 1 HIE,
+#           1 HIP), or do corrupted inputs, blank canvases, or alignment
+#           mismatches fail verification?
+# data      Staged inputs under /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_input_audit/inputs/thira_staged/
+#           and /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_openfe/data/,
+#           producing data/rendered_views.csv (8 view_id units),
+#           data/exported_structures.csv (17 artifact_id units),
+#           data/ligand_sdf_counts.csv (11 ligand units),
+#           data/planted_failing_twins.csv (8 planted_id units),
+#           data/pymol_zip_audit.csv (11 bundle_group units), and
+#           data/pymol_zip_planted_corruptions.csv (8 planted_zip_id units).
+# method    Deterministic structural parsing, Kabsch backbone C-alpha alignment
+#           onto 3RLP, 10 A pocket cutout extraction via RDKit and BioPython,
+#           and headless PyMOL 3.2.0a (/home/ben/miniforge3/bin/pymol -cq)
+#           script execution for .pse session export and 2400 x 1800 ray
+#           tracing with hide labels and white opaque backgrounds; alternative
+#           not taken: manual interactive GUI rendering without reproducible
+#           .pml scripts or unaligned raw MD box frames.
+# controls  Known answer KA1 (atom count of exported individual cmpd_7.sdf
+#           through cmpd_17.sdf files against source ligands.sdf across 11
+#           ligands, claimed Spearman 1.0, tie_tol = 1e-9), random control RC1
+#           (seeded Gaussian draw default_rng(20261206) against non-background
+#           pixel fraction across 8 rendered views, claimed_range [-0.95, 0.95]),
+#           and planted failing-twin control FT1 (8 synthetic defective PNG,
+#           PDB, SDF, and PSE artifacts refused by the validator, 0/8 passing,
+#           claimed_range [0.0, 0.37]).
+# units     Image dimensions in px, file sizes in bytes, non-background pixel
+#           fractions dimensionless (1), atom counts in atoms, and binary pass
+#           indicators dimensionless (1), evaluated strictly on the single target
+#           hsp90_kung (3RLP).
+# cost      Local CPU-only RDKit/BioPython structure preparation, PyMOL
+#           2400 x 1800 ray tracing, Pillow image readback, and claimcheck
+#           emission (< 3 minutes wall clock, 0 GPU-h).
+# ---------------------------------------------------------------------------
+
+[project]
+name = "hsp90_3rlp_pymol_visuals"
+title = "PyMOL 3D inspection sessions, pocket cutout PDB/SDF exports, and ray-traced figures for hsp90_kung (3RLP)"
+version = "0.1.0"
+date_published = "2026-12-06"
+license = "https://creativecommons.org/publicdomain/zero/1.0/"
+citation = """Reproducible PyMOL 3D visualization, standalone pocket cutout exports, and claimcheck verification for Stage-2 hsp90_kung (3RLP) Loch GCMC and OpenFE RBFE structures."""
+
+[[datasets]]
+id = "rendered_views"
+origin = "computed"
+level = "reference"
+files = ["data/rendered_views.csv"]
+title = "Validation table across 8 ray-traced 2400 x 1800 px PyMOL 3D PNG views and their companion commentary files"
+resampling_unit = "view_id"
+
+[[datasets]]
+id = "exported_structures"
+origin = "computed"
+level = "reference"
+files = ["data/exported_structures.csv"]
+title = "Clean PyMOL and RDKit loadback verification across 17 exported .pse, .pdb, and .sdf structural artifacts"
+resampling_unit = "artifact_id"
+
+[[datasets]]
+id = "ligand_sdf_known_answer"
+origin = "computed"
+level = "test_case"
+files = ["data/ligand_sdf_counts.csv"]
+title = "Known-answer atom-count match between source ligands.sdf and the 11 exported individual ligand SDF files"
+resampling_unit = "ligand"
+
+[[datasets]]
+id = "planted_failing_twins"
+origin = "computed"
+level = "toy"
+files = ["data/planted_failing_twins.csv"]
+title = "Eight synthetic defective PNG, PDB, SDF, and PSE artifacts engineered to test fail-closed validation"
+resampling_unit = "planted_id"
+
+[[datasets]]
+id = "pymol_zip_audit"
+origin = "computed"
+level = "reference"
+files = ["data/pymol_zip_audit.csv"]
+title = "ZipFile.testzip() CRC-32 and SHA-256 readback verification across all 11 artifact groups in hsp90_3rlp_pymol_structures_and_pics_2026-12-06.zip"
+resampling_unit = "bundle_group"
+
+[[datasets]]
+id = "pymol_zip_planted_corruptions"
+origin = "computed"
+level = "toy"
+files = ["data/pymol_zip_planted_corruptions.csv"]
+title = "Eight synthetic corrupted zip archives engineered to verify fail-closed zip audit refusal"
+resampling_unit = "planted_zip_id"
+
+# --- Variables: rendered_views ---
+
+[[variables]]
+dataset = "rendered_views"
+name = "view_id"
+unit = "1"
+description = "Identifier for each of the 8 rendered 3D PyMOL PNG views (pymol_01 through pymol_08)."
+
+[[variables]]
+dataset = "rendered_views"
+name = "png_path"
+unit = "1"
+description = "Relative path to the rendered PNG figure."
+
+[[variables]]
+dataset = "rendered_views"
+name = "commentary_path"
+unit = "1"
+description = "Relative path to the companion .commentary.md file."
+
+[[variables]]
+dataset = "rendered_views"
+name = "width_px"
+unit = "px"
+description = "Image width in pixels read back with Pillow."
+
+[[variables]]
+dataset = "rendered_views"
+name = "height_px"
+unit = "px"
+description = "Image height in pixels read back with Pillow."
+
+[[variables]]
+dataset = "rendered_views"
+name = "non_bg_fraction"
+unit = "1"
+description = "Fraction of RGB pixels differing from white background (255, 255, 255) beyond tolerance."
+
+[[variables]]
+dataset = "rendered_views"
+name = "file_size_bytes"
+unit = "bytes"
+description = "PNG file size on disk in bytes."
+
+[[variables]]
+dataset = "rendered_views"
+name = "png_valid_and_nonblank"
+unit = "1"
+description = "Binary indicator (1/0) confirming 2400 x 1800 px dimensions, non_bg_fraction in [0.03, 0.90], and non-empty .commentary.md."
+
+[[variables]]
+dataset = "rendered_views"
+name = "random_draw"
+unit = "1"
+description = "Seeded Gaussian draw from default_rng(20261206) per view for random control RC1."
+
+# --- Variables: exported_structures ---
+
+[[variables]]
+dataset = "exported_structures"
+name = "artifact_id"
+unit = "1"
+description = "Identifier for each exported .pse, .pdb, or .sdf structure artifact."
+
+[[variables]]
+dataset = "exported_structures"
+name = "artifact_type"
+unit = "1"
+description = "File format (pse, pdb, or sdf)."
+
+[[variables]]
+dataset = "exported_structures"
+name = "rel_path"
+unit = "1"
+description = "Relative path to the exported artifact."
+
+[[variables]]
+dataset = "exported_structures"
+name = "file_size_bytes"
+unit = "bytes"
+description = "Exported structure file size on disk in bytes."
+
+[[variables]]
+dataset = "exported_structures"
+name = "n_atoms"
+unit = "atoms"
+description = "Atom count read back from PyMOL (.pse/.pdb) or RDKit (.sdf)."
+
+[[variables]]
+dataset = "exported_structures"
+name = "loads_cleanly_in_pymol_or_rdkit"
+unit = "1"
+description = "Binary indicator (1/0) confirming non-empty file, clean load in PyMOL or RDKit, and n_atoms > 0."
+
+# --- Variables: ligand_sdf_known_answer ---
+
+[[variables]]
+dataset = "ligand_sdf_known_answer"
+name = "ligand"
+unit = "1"
+description = "Ligand slug (cmpd_7 through cmpd_17)."
+
+[[variables]]
+dataset = "ligand_sdf_known_answer"
+name = "n_atoms_source_sdf"
+unit = "atoms"
+description = "Total atom count parsed from source ligands.sdf via RDKit."
+
+[[variables]]
+dataset = "ligand_sdf_known_answer"
+name = "n_atoms_exported_sdf"
+unit = "atoms"
+description = "Total atom count read back from exported structures_cutout/cmpd_*.sdf via RDKit."
+
+[[variables]]
+dataset = "ligand_sdf_known_answer"
+name = "n_heavy_source_sdf"
+unit = "atoms"
+description = "Heavy-atom count in source ligands.sdf via RDKit."
+
+[[variables]]
+dataset = "ligand_sdf_known_answer"
+name = "n_heavy_exported_sdf"
+unit = "atoms"
+description = "Heavy-atom count read back from exported structures_cutout/cmpd_*.sdf via RDKit."
+
+# --- Variables: planted_failing_twins ---
+
+[[variables]]
+dataset = "planted_failing_twins"
+name = "planted_id"
+unit = "1"
+description = "Identifier for each synthetic defective PNG, PDB, SDF, or PSE artifact."
+
+[[variables]]
+dataset = "planted_failing_twins"
+name = "artifact_kind"
+unit = "1"
+description = "Artifact type (png, pdb, sdf, or pse)."
+
+[[variables]]
+dataset = "planted_failing_twins"
+name = "failure_reason"
+unit = "1"
+description = "Reason the validator refused the planted defective artifact."
+
+[[variables]]
+dataset = "planted_failing_twins"
+name = "passed_validation"
+unit = "1"
+description = "Binary indicator (1/0) recording whether the validator accepted the defective artifact (expected 0)."
+
+# --- Variables: pymol_zip_audit ---
+
+[[variables]]
+dataset = "pymol_zip_audit"
+name = "bundle_group"
+unit = "1"
+description = "Semantic artifact group inside hsp90_3rlp_pymol_structures_and_pics_2026-12-06.zip across the 4 archive folders. The resampling unit."
+
+[[variables]]
+dataset = "pymol_zip_audit"
+name = "n_files"
+unit = "files"
+description = "Count of archived files belonging to this bundle_group."
+
+[[variables]]
+dataset = "pymol_zip_audit"
+name = "n_pngs"
+unit = "files"
+description = "Count of PNG image files belonging to this bundle_group."
+
+[[variables]]
+dataset = "pymol_zip_audit"
+name = "uncompressed_bytes"
+unit = "bytes"
+description = "Sum of uncompressed byte sizes across members in this bundle_group."
+
+[[variables]]
+dataset = "pymol_zip_audit"
+name = "compressed_bytes"
+unit = "bytes"
+description = "Sum of compressed byte sizes inside the zip across members in this bundle_group."
+
+[[variables]]
+dataset = "pymol_zip_audit"
+name = "all_members_crc_and_sha256_ok"
+unit = "1"
+description = "Binary indicator (1/0) equal to 1 when ZipFile.testzip() passes, all expected members are present with zero unexpected members, and every member SHA-256 read back from the zip matches disk."
+
+# --- Variables: pymol_zip_planted_corruptions ---
+
+[[variables]]
+dataset = "pymol_zip_planted_corruptions"
+name = "planted_zip_id"
+unit = "1"
+description = "Synthetic corrupted zip archive identifier (zp01 through zp08). The resampling unit."
+
+[[variables]]
+dataset = "pymol_zip_planted_corruptions"
+name = "passed_zip_audit"
+unit = "1"
+description = "Binary indicator (1/0) recording whether verify_zip_archive accepts the corrupted zip archive (expected 0)."
+
+# --- Relationships / Claims ---
+
+[[relationships]]
+id = "V1_all_8_pymol_views_valid_and_nonblank"
+x = "rendered_views.png_valid_and_nonblank"
+y = "rendered_views.png_valid_and_nonblank"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.60, 1.0]
+resampling_unit = "view_id"
+evidence.source = "PREDICTION V1. All 8 ray-traced 2400 x 1800 px PyMOL 3D PNG views load as valid PNGs with non-background pixel fraction in [0.03, 0.90] and companion .commentary.md files."
+evidence.locator = "data/rendered_views.csv :: png_valid_and_nonblank"
+
+[[relationships]]
+id = "S1_all_17_exported_structures_load_cleanly"
+x = "exported_structures.loads_cleanly_in_pymol_or_rdkit"
+y = "exported_structures.loads_cleanly_in_pymol_or_rdkit"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.75, 1.0]
+resampling_unit = "artifact_id"
+evidence.source = "PREDICTION S1. All 17 exported structural artifacts (2 .pse sessions, 4 pocket cutout .pdb files, and 11 individual ligand .sdf files) load cleanly with positive atom counts in PyMOL or RDKit."
+evidence.locator = "data/exported_structures.csv :: loads_cleanly_in_pymol_or_rdkit"
+
+[[relationships]]
+id = "KA1_exported_ligand_sdf_atom_counts_match_source_KNOWN_ANSWER"
+x = "ligand_sdf_known_answer.n_atoms_source_sdf"
+y = "ligand_sdf_known_answer.n_atoms_exported_sdf"
+kind = "correlation"
+method = "spearman"
+claimed = 1.0
+tie_tol = 1e-9
+resampling_unit = "ligand"
+evidence.source = "KNOWN ANSWER KA1. Total atom counts read back from the 11 exported individual ligand SDF files match the source ligands.sdf records across all 11 hsp90_kung ligands."
+evidence.locator = "data/ligand_sdf_counts.csv :: n_atoms_source_sdf, n_atoms_exported_sdf"
+
+[[relationships]]
+id = "RC1_random_draw_vs_non_bg_fraction_RANDOM_CONTROL"
+x = "rendered_views.random_draw"
+y = "rendered_views.non_bg_fraction"
+kind = "correlation"
+method = "spearman"
+claimed_range = [-0.95, 0.95]
+resampling_unit = "view_id"
+evidence.source = "RANDOM CONTROL RC1. Seeded Gaussian draws do not correlate beyond chance bounds with the non-background pixel fraction across the 8 rendered PyMOL views."
+evidence.locator = "data/rendered_views.csv :: random_draw, non_bg_fraction"
+
+[[relationships]]
+id = "FT1_planted_defective_artifacts_refused_CONTROL"
+x = "planted_failing_twins.passed_validation"
+y = "planted_failing_twins.passed_validation"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.37]
+resampling_unit = "planted_id"
+evidence.source = "CONTROL FT1. All 8 synthetic defective artifacts (blank white PNG, wrong-resolution PNG, truncated PNG, PNG missing commentary, empty PDB, atomless PDB, corrupt SDF, and corrupt PSE) are refused by the validator (0/8 passing)."
+evidence.locator = "data/planted_failing_twins.csv :: passed_validation"
+
+[[relationships]]
+id = "Z1_pymol_zip_verifies_every_group"
+x = "pymol_zip_audit.all_members_crc_and_sha256_ok"
+y = "pymol_zip_audit.all_members_crc_and_sha256_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.65, 1.0]
+resampling_unit = "bundle_group"
+evidence.source = "PREDICTION Z1. All 11 artifact groups in hsp90_3rlp_pymol_structures_and_pics_2026-12-06.zip pass ZipFile.testzip() CRC-32 and exact member SHA-256 readback against source files on disk."
+evidence.locator = "data/pymol_zip_audit.csv :: all_members_crc_and_sha256_ok"
+
+[[relationships]]
+id = "Z2_planted_corrupt_zip_refused"
+x = "pymol_zip_planted_corruptions.passed_zip_audit"
+y = "pymol_zip_planted_corruptions.passed_zip_audit"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.37]
+resampling_unit = "planted_zip_id"
+evidence.source = "CONTROL Z2. All 8 synthetic corrupted, truncated, bit-flipped, CRC-altered, empty, missing-member, extra-member, or SHA-256-mismatched zip archives are refused by verify_zip_archive (0/8 passing)."
+evidence.locator = "data/pymol_zip_planted_corruptions.csv :: passed_zip_audit"
+
+[belief]
+nodes = [
+  { id = "validator_refuses_defects", kind = "condition", label = "FT1: 8/8 synthetic defective PNG, PDB, SDF, and PSE artifacts are refused by the validator" },
+  { id = "sdf_export_preserves_atoms", kind = "condition", label = "KA1: exported individual ligand SDF atom counts match source ligands.sdf across all 11 ligands" },
+  { id = "zip_corruptions_refused", kind = "condition", label = "Z2: 8/8 synthetic corrupted zip archives are refused by verify_zip_archive" },
+  { id = "rendered_views_valid", kind = "quantity", label = "V1: all 8 ray-traced 2400 x 1800 px PyMOL views are valid non-blank PNGs with commentary" },
+  { id = "exported_structures_valid", kind = "quantity", label = "S1: all 17 exported .pse, .pdb, and .sdf artifacts load cleanly in PyMOL or RDKit" },
+  { id = "pymol_zip_verified", kind = "quantity", label = "Z1: all 11 artifact groups in hsp90_3rlp_pymol_structures_and_pics_2026-12-06.zip pass CRC-32 and SHA-256 readback" },
+]
+claims = [
+  { subject = "validator_refuses_defects", predicate = "is_precondition_of", object = "rendered_views_valid", status = "untested", note = "PNG rendering validation requires verified refusal of blank, wrong-size, corrupt, and undocumented PNGs" },
+  { subject = "validator_refuses_defects", predicate = "is_precondition_of", object = "exported_structures_valid", status = "untested", note = "Structure loadback validation requires verified refusal of empty and corrupt PDB, SDF, and PSE files" },
+  { subject = "sdf_export_preserves_atoms", predicate = "is_precondition_of", object = "exported_structures_valid", status = "untested", note = "Exported ligand SDF structures must preserve exact atom counts from source ligands.sdf" },
+  { subject = "zip_corruptions_refused", predicate = "is_precondition_of", object = "pymol_zip_verified", status = "untested", note = "PyMOL zip archive verification requires verified refusal of corrupted and mismatched zip archives" },
+]

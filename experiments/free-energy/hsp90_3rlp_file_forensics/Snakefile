@@ -1,0 +1,130 @@
+# hsp90_3rlp_file_forensics: File-by-file forensic audit of Stage-1 and Stage-2 3RLP inputs and OpenFE setups.
+#
+#   SNAKE=/home/ben/miniforge3/envs/snakemake/bin/snakemake
+#   $SNAKE -n all check_claims croissant graph dcat belief
+#   CLAIMCHECK_PY=/home/ben/miniforge3/envs/croissant/bin/python $SNAKE -c1 all check_claims croissant graph dcat belief
+
+import sys as _sys
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+OPENFE_PY = "/home/ben/miniforge3/envs/openfe2/bin/python"
+CLAIM_PY = "/home/ben/miniforge3/envs/croissant/bin/python"
+STAGED_DIR = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_input_audit/inputs/thira_staged"
+WATER_JSON = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_openfe/data/restored_buried_waters.json"
+
+include: _CLAIMCHECK_RULES
+
+
+rule all:
+    input:
+        CLAIMCHECK_OUTPUTS,
+        "logs/tests.txt",
+        "inputs/thira_runs_slice/PULL_MANIFEST.json",
+        "data/protein_residue_parity.csv",
+        "data/ligand_water_pairs.csv",
+        "data/ligand_clash_summary.csv",
+        "data/slice_files_audit.csv",
+        "data/planted_defective_files.csv",
+        "figures/water_clash_by_ligand_and_water.png",
+        "figures/water_clash_by_ligand_and_water.commentary.md",
+        "results/FILE_FORENSICS_REPORT.md",
+        "results/belief.json",
+        "results/proposals.json",
+        "results/proposals.md",
+        "results/dashboard.html",
+        "results/grading.txt",
+
+
+rule tests:
+    """Two-sided pytest suite for PDB, Amber prmtop, OpenMM XML, distance ruler, and planted defects."""
+    input:
+        "tests/test_forensic_audit_3rlp_files.py",
+        "scripts/forensic_audit_3rlp_files.py",
+        "scripts/pull_thira_runs_slice.py",
+    output:
+        "logs/tests.txt",
+    shell:
+        "{OPENFE_PY} -m pytest -q tests > {output} 2>&1 || (cat {output}; exit 1)"
+
+
+rule pull_thira_runs_slice:
+    """Pull Stage-1 runs_slice setup and hybrid_system files from thira into inputs/thira_runs_slice/."""
+    input:
+        script="scripts/pull_thira_runs_slice.py",
+        tests="logs/tests.txt",
+    output:
+        manifest="inputs/thira_runs_slice/PULL_MANIFEST.json",
+    log:
+        "logs/pull_thira_runs_slice.log",
+    shell:
+        "{OPENFE_PY} {input.script} --out-dir inputs/thira_runs_slice > {log} 2>&1"
+
+
+rule forensic_audit_3rlp_files:
+    """Run file-by-file protein parity, crystal-water clash matrix, slice integrity, controls, figure, and report."""
+    input:
+        script="scripts/forensic_audit_3rlp_files.py",
+        tests="logs/tests.txt",
+        manifest="inputs/thira_runs_slice/PULL_MANIFEST.json",
+        crystal=STAGED_DIR + "/inputs/hsp90_kung_3rlp_crystal.pdb",
+        dry=STAGED_DIR + "/inputs/hsp90_kung_unseeded_dry.pdb",
+        protein=STAGED_DIR + "/inputs/protein.pdb",
+        ligands=STAGED_DIR + "/inputs/ligands.sdf",
+        prmtop=STAGED_DIR + "/prep/cmpd_9/hsp90_cmpd_9_solvated.prmtop",
+        water_json=WATER_JSON,
+    output:
+        parity="data/protein_residue_parity.csv",
+        pairs="data/ligand_water_pairs.csv",
+        summary="data/ligand_clash_summary.csv",
+        slice_csv="data/slice_files_audit.csv",
+        planted="data/planted_defective_files.csv",
+        fig_png="figures/water_clash_by_ligand_and_water.png",
+        fig_md="figures/water_clash_by_ligand_and_water.commentary.md",
+        report="results/FILE_FORENSICS_REPORT.md",
+    log:
+        "logs/forensic_audit_3rlp_files.log",
+    shell:
+        "{OPENFE_PY} {input.script} "
+        "--staged-dir {STAGED_DIR} "
+        "--runs-slice-dir inputs/thira_runs_slice "
+        "--water-json {input.water_json} "
+        "--out-data-dir data "
+        "--out-fig-png {output.fig_png} "
+        "--out-fig-md {output.fig_md} "
+        "--report-out {output.report} > {log} 2>&1"
+
+
+rule proposals_and_dashboard:
+    """Generate open-question proposals and local HTML dashboard from adjudicated claims."""
+    input:
+        claims="results/claims.json",
+        belief="results/belief.json",
+    output:
+        proposals_json="results/proposals.json",
+        proposals_md="results/proposals.md",
+        dashboard="results/dashboard.html",
+    shell:
+        "PYTHONPATH=/home/ben/code/claimcheck {CLAIM_PY} -m claimcheck.propose . && "
+        "PYTHONPATH=/home/ben/code/claimcheck {CLAIM_PY} -m claimcheck.dashboard . {output.dashboard}"
+
+
+rule grading:
+    """Record claimcheck.grading provenance summary."""
+    input:
+        claims="results/claims.json",
+        croissant="results/croissant.json",
+        graph="results/graph.ttl",
+        dcat="results/dcat.ttl",
+        belief="results/belief.json",
+        proposals_json="results/proposals.json",
+        proposals_md="results/proposals.md",
+        dashboard="results/dashboard.html",
+        report="results/FILE_FORENSICS_REPORT.md",
+        fig_png="figures/water_clash_by_ligand_and_water.png",
+    output:
+        "results/grading.txt",
+    shell:
+        "PYTHONPATH=/home/ben/code/claimcheck {CLAIM_PY} -m claimcheck.grading . "
+        "> {output} 2>&1 || true; cat {output}"
