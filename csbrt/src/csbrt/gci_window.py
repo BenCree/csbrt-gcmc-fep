@@ -88,6 +88,7 @@ from pipeline_utils import (
     ghost_history,
     implementation_signature,
     invalidate_checkpoint,
+    query_num_waters,
     sha256,
     write_json_atomic,
 )
@@ -608,11 +609,9 @@ def main() -> None:
                 csv,
             )
             sampler.move(context)
-            # Pass the context explicitly: without it Loch returns a count
-            # cached at the start of the last GCMC batch, which is blind to
-            # waters that diffused across the sphere boundary during MD. This
-            # also refreshes the value print_sampler reports.
-            sphere_waters = int(sampler.num_waters(context))
+            # Pass context when supported (loch >= 2026) to refresh cached counts
+            # across MD; fall back to 0-arg num_waters() on loch 2025.2.
+            sphere_waters = query_num_waters(sampler, context)
             pool = ghost_pool_size(sampler)
             minimum_ghost_pool = min(minimum_ghost_pool, pool)
             if pool < 1:

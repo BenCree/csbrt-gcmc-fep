@@ -6,6 +6,7 @@ import hashlib
 import importlib
 import importlib.metadata
 import importlib.util
+import inspect
 import json
 import math
 import os
@@ -287,3 +288,29 @@ def ghost_history(path: Path) -> dict[str, Any]:
         "maximum_state_zero": max(counts),
         "final_state_zero": counts[-1],
     }
+
+
+def query_num_waters(sampler: Any, context: Any = None) -> int:
+    """Query active sphere water count across 0-arg (loch 2025.2) and 1-arg (context) APIs."""
+    fn = sampler.num_waters
+    if context is not None:
+        try:
+            sig = inspect.signature(fn)
+            positional = [
+                p
+                for p in sig.parameters.values()
+                if p.kind
+                in (
+                    inspect.Parameter.POSITIONAL_ONLY,
+                    inspect.Parameter.POSITIONAL_OR_KEYWORD,
+                    inspect.Parameter.VAR_POSITIONAL,
+                )
+            ]
+        except (TypeError, ValueError):
+            positional = None
+        if positional is None or len(positional) >= 1:
+            try:
+                return int(fn(context))
+            except TypeError:
+                pass
+    return int(fn())

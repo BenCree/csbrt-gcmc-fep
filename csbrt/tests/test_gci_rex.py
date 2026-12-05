@@ -74,7 +74,7 @@ if str(SRC_DIR) not in sys.path:
 
 import gci_analyse as GA  # noqa: E402
 import gci_rex as GR  # noqa: E402
-from pipeline_utils import validate_recorded_outputs  # noqa: E402
+from pipeline_utils import query_num_waters, validate_recorded_outputs  # noqa: E402
 
 
 # Two-conformation binding site energies E(s, N) in kT units (s in {0, 1}, N = 0..4).
@@ -401,29 +401,139 @@ def test_cli_gci_rex_dry_run_and_schedule_validation(tmp_path: Path) -> None:
     csbrt_cli.main(["--config", str(cfg_path), "gci-rex", "--dry-run"])
 
 
+def test_query_num_waters_zero_and_one_arg_samplers() -> None:
+    """Verify query_num_waters handles 0-arg (loch 2025.2) and 1-arg (context) APIs."""
+
+    class _ZeroArgSampler:
+        def num_waters(self) -> int:
+            return 4
+
+    class _OneArgSampler:
+        def __init__(self) -> None:
+            self.seen_contexts: list[object] = []
+
+        def num_waters(self, context: object = None) -> int:
+            self.seen_contexts.append(context)
+            return 99 if context is None else 7
+
+    class _UninspectableFallbackCallable:
+        __signature__ = "not_inspectable"
+
+        def __call__(self, *args: object) -> int:
+            if args:
+                raise TypeError("num_waters() takes 1 positional argument but 2 were given")
+            return 5
+
+    class _FailingZeroArgSampler:
+        def num_waters(self) -> int:
+            raise RuntimeError("OpenMM context is not set!")
+
+    sentinel = object()
+    assert GR._query_num_waters(_ZeroArgSampler(), sentinel) == 4
+    assert query_num_waters(_ZeroArgSampler(), sentinel) == 4
+    assert query_num_waters(_ZeroArgSampler(), None) == 4
+
+    one_arg = _OneArgSampler()
+    assert GR._query_num_waters(one_arg, sentinel) == 7
+    assert one_arg.seen_contexts == [sentinel]
+    assert GR._query_num_waters(one_arg, None) == 99
+
+    fallback_sampler = SimpleNamespace(num_waters=_UninspectableFallbackCallable())
+    assert GR._query_num_waters(fallback_sampler, sentinel) == 5
+
+    with pytest.raises(RuntimeError, match="OpenMM context is not set"):
+        GR._query_num_waters(_FailingZeroArgSampler(), sentinel)
+
+
+def test_gci_rex_temperature_matches_300k_standard() -> None:
+    """Verify gci_rex uses 300.0 K so mu-to-B matches ev71_loch_common.TEMPERATURE."""
+    assert GR.TEMPERATURE_K == pytest.approx(300.0, abs=1.0e-12)
+    radius = 6.0
+    std_vol = GR.GCI_STANDARD_VOLUME_ANGSTROM3
+    k_b = 0.0019872042586408316
+    beta_300 = 1.0 / (k_b * 300.0)
+    gcmc_vol = (4.0 * math.pi * radius**3) / 3.0
+    box_vol = 200000.0
+    target_b = -30.0
+
+    # Derive mu at 300.0 K vs mismatched 298.15 K while sampler beta runs at 300.0 K.
+    mu_300 = (target_b - math.log(gcmc_vol / std_vol)) / beta_300
+    b_from_300 = beta_300 * mu_300 + math.log(gcmc_vol / std_vol)
+    assert b_from_300 == pytest.approx(target_b, abs=1.0e-9)
+
+    mu_298 = (target_b - math.log(gcmc_vol / std_vol)) * (k_b * 298.15)
+    b_mismatched = beta_300 * mu_298 + math.log(gcmc_vol / std_vol)
+    mismatched_sampler = SimpleNamespace(
+        _beta=beta_300,
+        _adams_shift=0.0,
+        _standard_volume=_ScalarHolder(std_vol),
+        _radius=_ScalarHolder(radius),
+        _space=_SpaceHolder(box_vol),
+        _excess_chemical_potential=_ScalarHolder(mu_298),
+        _exp_B=math.exp(b_mismatched),
+        _exp_minus_B=math.exp(-b_mismatched),
+        _exp_B_bulk=math.exp(b_mismatched + math.log(box_vol / gcmc_vol)),
+        _exp_minus_B_bulk=math.exp(-(b_mismatched + math.log(box_vol / gcmc_vol))),
+    )
+    with pytest.raises(RuntimeError, match="Loch Adams mismatch"):
+        GR.assert_loch_adams_matches(mismatched_sampler, target_b)
+
+
 def test_set_sampler_target_b_with_real_sire_units_when_available() -> None:
-    """Exercise Sire unit updates and loch import on set_sampler_target_b inside loch-gcmc."""
+    """Exercise Sire units, 300 K b_to_mu consistency, and loch GCMCSampler inside loch-gcmc."""
     sr = pytest.importorskip("sire")
     import loch  # noqa: F401
+    import ev71_loch_common as ELC
+    import gci_common as GC
+
+    assert GR.TEMPERATURE_K == pytest.approx(ELC.TEMPERATURE_K, abs=1.0e-12)
+    assert ELC.TEMPERATURE == "300 K"
 
     radius = 6.0
-    std_vol = 30.345
-    beta = 1.0 / float(sr.units.k_boltz.to("kcal/(mol*kelvin)") * 298.15)
+    std_vol = GC.GCI_STANDARD_VOLUME_ANGSTROM3
+    box_vol = 250000.0
+    gcmc_vol = GC.sphere_volume_angstrom3(radius)
+    beta_loch = 1.0 / float(sr.units.k_boltz.to("kcal/(mol*kelvin)") * ELC.TEMPERATURE_K)
+
+    # Exact 300 K mu_from_target_b at B=-30.0 satisfies assert_loch_adams_matches.
+    target_b = -30.0
+    mu_300 = GC.mu_from_target_b(
+        target_b,
+        radius_angstrom=radius,
+        standard_volume_angstrom3=std_vol,
+        temperature_K=GR.TEMPERATURE_K,
+    )
+    b_from_loch = beta_loch * mu_300 + math.log(gcmc_vol / std_vol)
+    b_bulk = b_from_loch + math.log(box_vol / gcmc_vol)
+    assert b_from_loch == pytest.approx(target_b, abs=1.0e-9)
+
     mock_sire_sampler = SimpleNamespace(
-        _beta=beta,
+        _beta=beta_loch,
         _adams_shift=0.0,
         _standard_volume=sr.u(f"{std_vol} A^3"),
         _radius=sr.u(f"{radius} A"),
-        _space=_SpaceHolder(250000.0),
-        _excess_chemical_potential=sr.u("-6.09 kcal/mol"),
-        _exp_B=1.0,
-        _exp_minus_B=1.0,
-        _exp_B_bulk=1.0,
-        _exp_minus_B_bulk=1.0,
+        _space=_SpaceHolder(box_vol),
+        _excess_chemical_potential=sr.u(f"{mu_300} kcal/mol"),
+        _exp_B=math.exp(b_from_loch),
+        _exp_minus_B=math.exp(-b_from_loch),
+        _exp_B_bulk=math.exp(b_bulk),
+        _exp_minus_B_bulk=math.exp(-b_bulk),
     )
+    assert GR.assert_loch_adams_matches(mock_sire_sampler, target_b) == pytest.approx(
+        target_b, abs=1.0e-9
+    )
+
     actual = GR.set_sampler_target_b(mock_sire_sampler, -11.25)
     assert actual == pytest.approx(-11.25, abs=1.0e-9)
     assert abs(float(mock_sire_sampler._excess_chemical_potential.value())) > 0.0
+
+    # Verify real loch.GCMCSampler.num_waters works through _query_num_waters without TypeError.
+    uninit_sampler = loch.GCMCSampler.__new__(loch.GCMCSampler)
+    uninit_sampler._reference = None
+    uninit_sampler._is_bulk = False
+    uninit_sampler._N = 6
+    assert GR._query_num_waters(uninit_sampler, object()) == 6
+    assert query_num_waters(uninit_sampler, object()) == 6
 
 
 if __name__ == "__main__":
@@ -437,5 +547,7 @@ if __name__ == "__main__":
         test_set_sampler_target_b_and_corrupt_adams_detection()
         (tmp / "t4").mkdir()
         test_cli_gci_rex_dry_run_and_schedule_validation(tmp / "t4")
+        test_query_num_waters_zero_and_one_arg_samplers()
+        test_gci_rex_temperature_matches_300k_standard()
         test_set_sampler_target_b_with_real_sire_units_when_available()
-        print("ALL_5_GCI_REX_TESTS_PASSED")
+        print("ALL_7_GCI_REX_TESTS_PASSED")

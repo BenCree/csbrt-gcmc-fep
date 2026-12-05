@@ -35,6 +35,7 @@ from pipeline_utils import (
     complete_checkpoint,
     finite_csv,
     implementation_signature,
+    query_num_waters,
     sha256,
     write_json_atomic,
 )
@@ -52,9 +53,12 @@ GCI_DUMMY_ATOMNAME = "SPH"
 GCI_DUMMY_RESNUM = 9991
 DEFAULT_BATCH_SIZE = 50
 DEFAULT_SEED = 20260714
-TEMPERATURE_K = 298.15
+# Must match ev71_loch_common.TEMPERATURE_K (300.0 K) used by make_sampler/make_dynamics.
+TEMPERATURE_K = 300.0
 TIMESTEP_FS = 2.0
 MU_HYDRATION_DEFAULT = -6.09
+
+_query_num_waters = query_num_waters
 
 
 @dataclass(frozen=True)
@@ -429,7 +433,7 @@ def _worker_main(
                     wstate["dynamics"].run(md_steps)
                     context = wstate["context"]
                     sampler.move(context)
-                    sphere_waters = int(sampler.num_waters(context))
+                    sphere_waters = _query_num_waters(sampler, context)
                     pool = int(ghost_pool_size(sampler))
                     if pool < 1:
                         raise RuntimeError(
@@ -461,7 +465,7 @@ def _worker_main(
                     if wid in out_dirs:
                         state_dir = Path(out_dirs[wid])
                         final_system = finalise_sampler_system(wstate["sampler"], wstate["context"])
-                        active_waters = int(wstate["sampler"].num_waters())
+                        active_waters = _query_num_waters(wstate["sampler"], wstate["context"])
                         del active_waters
                         save_physical_system(
                             final_system,
@@ -578,7 +582,7 @@ def run_rex_protocol(
     walker_seeds: Sequence[int],
     shared_metadata: dict[str, Any],
     swap_interval: int = 1,
-    kt_kcal_per_mol_val: float = 0.59248475,
+    kt_kcal_per_mol_val: float = 0.0019872041 * TEMPERATURE_K,
     mu_hydration: float = MU_HYDRATION_DEFAULT,
     signature_base: dict[str, Any] | None = None,
     finalize_fn: Callable[[dict[int, Path]], None] | None = None,
@@ -841,6 +845,7 @@ def main(argv: list[str] | None = None) -> None:
     import sire.system  # noqa: F401, PLC0415
 
     from ev71_loch_common import (  # noqa: PLC0415
+        TEMPERATURE_K as LOCH_TEMPERATURE_K,
         save_system,
         validate_output_prefix,
         validate_physical_water_topology,
@@ -907,6 +912,13 @@ def main(argv: list[str] | None = None) -> None:
     shared_top_prefix = output_dir / f"{opt.prefix}-rex-base"
     shared_paths = save_system(system, shared_top_prefix)
 
+    temp_k = float(LOCH_TEMPERATURE_K)
+    if abs(float(TEMPERATURE_K) - temp_k) > 1.0e-9:
+        raise RuntimeError(
+            f"Temperature mismatch: gci_rex.TEMPERATURE_K={TEMPERATURE_K} "
+            f"!= ev71_loch_common.TEMPERATURE_K={temp_k}"
+        )
+
     base_seed = int(opt.seed)
     walker_seeds = [base_seed + 1000 + w for w in range(len(b_values))]
     rex_seed = int(opt.rex_seed) if opt.rex_seed is not None else base_seed + 9000
@@ -918,7 +930,7 @@ def main(argv: list[str] | None = None) -> None:
             radius_angstrom=radius,
             standard_volume_angstrom3=std_vol,
             adams_shift=adams_shift,
-            temperature_K=TEMPERATURE_K,
+            temperature_K=temp_k,
         )
         walker_specs.append({
             "walker_id": wid,
@@ -952,7 +964,7 @@ def main(argv: list[str] | None = None) -> None:
         "standard_volume_angstrom3": std_vol,
         "adams_shift": adams_shift,
         "bulk_sampling_probability": 0.0,
-        "temperature_K": TEMPERATURE_K,
+        "temperature_K": temp_k,
         "sphere_centre_angstrom": centre,
         "dummy_resname": opt.dummy_resname,
         "dummy_atomname": opt.dummy_atomname,
@@ -984,7 +996,7 @@ def main(argv: list[str] | None = None) -> None:
             walker_seeds=walker_seeds,
             shared_metadata=shared_metadata,
             swap_interval=opt.swap_interval,
-            kt_kcal_per_mol_val=kt_kcal_per_mol(TEMPERATURE_K),
+            kt_kcal_per_mol_val=kt_kcal_per_mol(temp_k),
             mu_hydration=opt.mu_hydration,
             signature_base={
                 "input_prmtop_sha256": sha256(input_top),
