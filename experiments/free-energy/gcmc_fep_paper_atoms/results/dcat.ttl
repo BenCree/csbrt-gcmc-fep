@@ -1,0 +1,99 @@
+@prefix cc: <https://w3id.org/claimcheck/ns#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix spdx: <http://spdx.org/rdf/terms#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/dataset/gcmc_fep_paper_atoms> a dcat:Dataset ;
+    dct:description """REGISTERED 2026-11-29 before the first build of results/atoms.tsv. Publishing experiment (PUB-PIPE-1 and PUB-PIPE-2 of
+/home/ben/code/shared/lib/publishing/PUBLISHING_RULES.md): it reduces the EV-A71 2A GCMC-FEP campaign to atoms, one per scientific point
+(config/atoms.toml), and copies every number from the claims.json files the atoms name. It adjudicates document integrity only; the
+science is adjudicated in the upstream experiments under /home/ben/code/projects/free-energy/experiments and
+/home/ben/code/projects/water-network/gcmc-miel/gcmc_ab, read here and never written.
+
+Lab book.
+1. Question: does every claim reference of every atom resolve exactly once in its claims.json, does each section's atom budget fit,
+   and does every closing candidate rest only on claims that read agrees? An unresolved id would mean the story cites a number with
+   no recipe; either answer is informative.
+2. Data and units: config/atoms.toml, config/budget.toml and the upstream results/claims.json files (read only). Independent units
+   are an atom (claim references), a section, a closing-candidate atom and a planted fixture (8 bad, 8 clean).
+3. Method: exact id match (a prefix is not a match); post-registration status read from markers in the claim id, evidence and project
+   block, three valued and never false. Choices that could have gone otherwise: PENDING atom (ev71_gci_titration_pilot) prints no
+   number; when its claims.json appears on disk, build_atoms.py fails with pending_now_exists until the atom is registered.
+4. Controls: eight planted references that must not resolve (known answer GA_K1) and eight clean references that must (random
+   control GA_R1); the closing check and the budget check are two-sided in tests/.
+5. Units: dimensionless 0/1 indicators; no physical quantity is measured.
+6. Cost: one CPU thread, seconds; no GPU, no cluster job. Upstream claims.json digests are recorded in results/atom_claims.tsv
+   (columns relate_sha256 and context_sha256) and in logs/upstream_sha256.txt on every build.""" ;
+    dct:identifier "gcmc_fep_paper_atoms" ;
+    dct:license "CC-BY-4.0" ;
+    dct:title "Do the atoms of the EV-A71 2A GCMC-FEP draft paper resolve to their claims exactly once, fit a 10,000-word budget, and close only on claims that agree?" ;
+    dcat:distribution <https://w3id.org/claimcheck/distribution/data_claim_refs.csv>,
+        <https://w3id.org/claimcheck/distribution/data_closing.csv>,
+        <https://w3id.org/claimcheck/distribution/data_planted_bad_refs.csv>,
+        <https://w3id.org/claimcheck/distribution/data_planted_clean_refs.csv>,
+        <https://w3id.org/claimcheck/distribution/data_sections.csv> ;
+    cc:claimsChecked 5 ;
+    cc:claimsRefuted 0 ;
+    cc:claimsUnverifiable 0 .
+
+<https://w3id.org/claimcheck/checksum/data_claim_refs.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "9b7fc1ab0bb8acaa7149b8af0085727f4a6aa7306306c0f525884a27aba57cd8" .
+
+<https://w3id.org/claimcheck/checksum/data_closing.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "5191ecfe06bbb5de4825fecfe943755bb76007353f70b88839eb41068893f03e" .
+
+<https://w3id.org/claimcheck/checksum/data_planted_bad_refs.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "ac1b06ace6d88191f974f3934f207e8c2cfc628d554368817b562960ad51d3dd" .
+
+<https://w3id.org/claimcheck/checksum/data_planted_clean_refs.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "9e878dd891cb80692c176516939886cfa26cd456cbf20c76a8dc138e753ebe5a" .
+
+<https://w3id.org/claimcheck/checksum/data_sections.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "367b604f7b016ff9a47824b830e009fb2463de28b44fa10b337802f731af326c" .
+
+<https://w3id.org/claimcheck/distribution/data_claim_refs.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "claim_refs.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_claim_refs.csv> ;
+    dcat:byteSize "9804"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/claim_refs.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_closing.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "closing.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_closing.csv> ;
+    dcat:byteSize "957"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/closing.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_planted_bad_refs.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "planted_bad_refs.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_planted_bad_refs.csv> ;
+    dcat:byteSize "774"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/planted_bad_refs.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_planted_clean_refs.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "planted_clean_refs.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_planted_clean_refs.csv> ;
+    dcat:byteSize "554"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/planted_clean_refs.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_sections.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "sections.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_sections.csv> ;
+    dcat:byteSize "252"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/sections.csv" ;
+    dcat:mediaType "text/csv" .
+

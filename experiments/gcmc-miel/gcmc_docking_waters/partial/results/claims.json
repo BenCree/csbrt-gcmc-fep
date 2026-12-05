@@ -1,0 +1,332 @@
+{
+  "project": "gcmc_docking_waters_partial_batch1",
+  "datasets": {
+    "cells": {
+      "origin": "computed",
+      "rows": 1554,
+      "digests": {
+        "data/cells_scored.csv": "317b2f2491cf7544a2b25cc8de7bfbdfad105ba6ad25885d3ac9928c394dfe19"
+      }
+    },
+    "per_ligand": {
+      "origin": "computed",
+      "rows": 476,
+      "digests": {
+        "data/per_ligand.csv": "15af7c003b77ef40ef7b40ab6cfb2a31492b0ac36edfe5ed8a42e0cffa9c532d"
+      }
+    },
+    "waters": {
+      "origin": "computed",
+      "rows": 4662,
+      "digests": {
+        "data/waters_all.csv": "d627598df32fbfb43fd95d6945af2a611b60a04dca1766776169005b11f92f33"
+      }
+    },
+    "pose_envelope": {
+      "origin": "computed",
+      "rows": 5423,
+      "digests": {
+        "../data/pose_envelope.csv": "254511940a9be8c9c179e58b74be2311fef28e91438f53913afa25ee05a3993c"
+      }
+    },
+    "gcmc_quarantine": {
+      "origin": "computed",
+      "rows": 141,
+      "digests": {
+        "data/gcmc_quarantine.csv": "4b07476f38ebc3adcbc1712a28d7e0bd10266a62df9db6d3053d377df619225e"
+      }
+    },
+    "waters_mc": {
+      "origin": "computed",
+      "rows": 3108,
+      "digests": {
+        "data/waters_method_control.csv": "026bbef64b03abbf6a2a23f3132529a49b850334f73a6bc874eddb3290172773"
+      }
+    },
+    "sites_vs_deposited": {
+      "origin": "computed",
+      "rows": 12105,
+      "digests": {
+        "../data/sites_vs_deposited_partial.csv": "cac0dc87262432fa31da2e30d724915e432404d464dff6d06fa933af581acd46"
+      }
+    },
+    "sites_repro": {
+      "origin": "computed",
+      "rows": 141,
+      "digests": {
+        "../data/site_reproducibility_partial.csv": "cc2e16e046850d702200210a2367af144eb815326486b716a9cff419c1b4d139"
+      }
+    }
+  },
+  "joins": [],
+  "rows_read": 27610,
+  "relationships": [
+    {
+      "id": "K1_dry_rmsd_reproduces_job66901",
+      "x": "cells.rmsd_dry_recomputed",
+      "y": "cells.rmsd_dry",
+      "x_dataset": "cells",
+      "y_dataset": "cells",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "pearson",
+      "claimed": 1.0,
+      "evidence": {
+        "source": "KNOWN ANSWER, and it must agree. The same pose, the same\nframe correction, the same RMSD call as job 66901, so anything below 1.0 means\nthis project's geometry stack differs from the accepted one, and the oracle arm\ninverts exactly that transform. Section 64 ran the equivalent check and\nreproduced job 66901 at max |dRMSD| 7.55e-15 with 0 disagreements on the 2 A\ncall. A refutation here is a defect in this project and not a result.",
+        "locator": "data/cells_scored.csv :: rmsd_dry_recomputed, rmsd_dry"
+      },
+      "x_unit": "angstrom",
+      "y_unit": "angstrom",
+      "resampling_unit": "cell",
+      "n_rows": 1554,
+      "dropped": 0,
+      "estimate": 1.0,
+      "ci_lo": 1.0,
+      "ci_hi": 1.0,
+      "ci_level": 0.95,
+      "n_units": 1554,
+      "ci_width": 0.0,
+      "verdict": "agrees",
+      "why": "claimed 1.0 lies within the 95% CI [1.000, 1.000] for r = 1.000, resampling 1554 cell(s)",
+      "status": "measured"
+    },
+    {
+      "id": "K2_deposited_waters_change_the_answer",
+      "x": "per_ligand.succ_dry",
+      "y": "per_ligand.succ_deposited",
+      "x_dataset": "per_ligand",
+      "y_dataset": "per_ligand",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "pearson",
+      "claimed": 1.0,
+      "evidence": {
+        "source": "KNOWN ANSWER, and it must be REFUTED. Job 67952 measured\n-7.6 pp, CI [-11.3, -4.2] over 200 ligands, on exactly these rows. A claim of\nperfect agreement between the dry and deposited arms therefore has to fail. If\nit does not, the join between this project's cells and the published arms is\nwrong, and every other verdict here is describing the wrong rows.",
+        "locator": "data/per_ligand.csv :: succ_dry, succ_deposited"
+      },
+      "x_unit": "1",
+      "y_unit": "1",
+      "resampling_unit": "ligand",
+      "n_rows": 191,
+      "dropped": 285,
+      "estimate": 0.414631,
+      "ci_lo": 0.272827,
+      "ci_hi": 0.553718,
+      "ci_level": 0.95,
+      "n_units": 191,
+      "ci_width": 0.280891,
+      "verdict": "refuted",
+      "why": "claimed 1.0 lies OUTSIDE the 95% CI [0.273, 0.554] for r = 0.415, resampling 191 ligand(s)",
+      "status": "falsified"
+    },
+    {
+      "id": "H1_gcmc_self_changes_the_answer",
+      "x": "per_ligand.succ_dry",
+      "y": "per_ligand.succ_gcmc_self",
+      "x_dataset": "per_ligand",
+      "y_dataset": "per_ligand",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "pearson",
+      "claimed": 1.0,
+      "evidence": {
+        "source": "THE METHOD. Claiming 1.0 claims the waters change nothing.\nIt is expected to be refuted, and the direction is the point: the paired\ndifference is predicted at +1.5 pp and is computed with its own bootstrap in the\nanalysis, since relate returns correlations and not differences. An agreement\nverdict here would say per-ligand GCMC placement is inert, which closes the\nwater leg of the screening tool as firmly as a negative would.",
+        "locator": "data/per_ligand.csv :: succ_dry, succ_gcmc_self"
+      },
+      "x_unit": "1",
+      "y_unit": "1",
+      "resampling_unit": "ligand",
+      "n_rows": 476,
+      "dropped": 0,
+      "estimate": 0.759284,
+      "ci_lo": 0.695394,
+      "ci_hi": 0.8141,
+      "ci_level": 0.95,
+      "n_units": 476,
+      "ci_width": 0.118705,
+      "verdict": "refuted",
+      "why": "claimed 1.0 lies OUTSIDE the 95% CI [0.695, 0.814] for r = 0.759, resampling 476 ligand(s)",
+      "status": "falsified"
+    },
+    {
+      "id": "C1_permuted_waters_change_the_answer",
+      "x": "per_ligand.succ_dry",
+      "y": "per_ligand.succ_gcmc_perm",
+      "x_dataset": "per_ligand",
+      "y_dataset": "per_ligand",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "pearson",
+      "claimed": 1.0,
+      "evidence": {
+        "source": "THE RANDOM CONTROL. The same waters, the same count, the\nsame receptor, displaced by the wrong ligand. Predicted refuted and predicted to\nbe worse than the method: about -5 pp against the dry baseline, reproducing\nsection 66's mechanism under GCMC physics rather than deposited waters. If this\ncontrol behaves the same as the method arm, per-ligand placement is doing\nnothing and any apparent gain is added excluded volume.",
+        "locator": "data/per_ligand.csv :: succ_dry, succ_gcmc_perm"
+      },
+      "x_unit": "1",
+      "y_unit": "1",
+      "resampling_unit": "ligand",
+      "n_rows": 476,
+      "dropped": 0,
+      "estimate": 0.498005,
+      "ci_lo": 0.421351,
+      "ci_hi": 0.569888,
+      "ci_level": 0.95,
+      "n_units": 476,
+      "ci_width": 0.148537,
+      "verdict": "refuted",
+      "why": "claimed 1.0 lies OUTSIDE the 95% CI [0.421, 0.570] for r = 0.498, resampling 476 ligand(s)",
+      "status": "falsified"
+    },
+    {
+      "id": "O1_oracle_waters_change_the_answer",
+      "x": "per_ligand.succ_dry",
+      "y": "per_ligand.succ_gcmc_oracle",
+      "x_dataset": "per_ligand",
+      "y_dataset": "per_ligand",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "pearson",
+      "claimed": 1.0,
+      "evidence": {
+        "source": "AN ORACLE, never a method. Waters displaced by the crystal\npose, which is the pose the metric scores against. It measures the ceiling that\nperfect displacement would reach and it bounds how much of any gain in the\nmethod arm could have come from better displacement. Predicted refuted, at about\n+4 pp.",
+        "locator": "data/per_ligand.csv :: succ_dry, succ_gcmc_oracle"
+      },
+      "x_unit": "1",
+      "y_unit": "1",
+      "resampling_unit": "ligand",
+      "n_rows": 476,
+      "dropped": 0,
+      "estimate": 0.538799,
+      "ci_lo": 0.452025,
+      "ci_hi": 0.619686,
+      "ci_level": 0.95,
+      "n_units": 476,
+      "ci_width": 0.167661,
+      "verdict": "refuted",
+      "why": "claimed 1.0 lies OUTSIDE the 95% CI [0.452, 0.620] for r = 0.539, resampling 476 ligand(s)",
+      "status": "falsified"
+    },
+    {
+      "id": "M1_obstructing_waters_hurt_the_pose",
+      "x": "waters_mc.n_obstructing",
+      "y": "waters_mc.rmsd_top1",
+      "x_dataset": "waters_mc",
+      "y_dataset": "waters_mc",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 0.2,
+      "evidence": {
+        "source": "THE MECHANISM section 66 inferred and never measured\ndirectly. If waters sitting where the ligand has to go are what damages a\ndocking, then across cells the count of such waters should rise with the top-1\nRMSD. Predicted positive and modest, +0.20. A correlation at zero would say the\nobstruction picture is wrong and that whatever the waters do to docking, they do\nit some other way.\n\nSCOPED TO THE METHOD AND CONTROL ARMS, and the oracle is excluded rather than\npooled in. The oracle displaces every site within 2.6 A of the crystal pose, so\nevery water it keeps is at least that far from the ligand the count is taken\nagainst, and its obstruction is zero at any counting distance at or below the\ndisplacement cutoff. Measured: 0.00 at both 2.0 and 2.6 A under the declared\nrule, and 1.23 only when the displacement cutoff is dropped to 2.4 A and the\ncounting distance raised above it. Pooling a structurally constant arm into this\ncorrelation would make the estimate describe the design rather than the physics,\nand it is the same failure as ERRORS #311 one level up. The oracle's own\nobstruction is reported as a design property beside the table, never in it.",
+        "locator": "data/waters_method_control.csv :: n_obstructing, rmsd_top1"
+      },
+      "x_unit": "1",
+      "y_unit": "angstrom",
+      "resampling_unit": "ligand",
+      "n_rows": 3108,
+      "dropped": 0,
+      "estimate": 0.552753,
+      "ci_lo": 0.519478,
+      "ci_hi": 0.583927,
+      "ci_level": 0.95,
+      "n_units": 476,
+      "ci_width": 0.06445,
+      "verdict": "refuted",
+      "why": "claimed 0.2 lies OUTSIDE the 95% CI [0.519, 0.584] for r = 0.553, resampling 476 ligand(s)",
+      "status": "falsified"
+    },
+    {
+      "id": "M2_self_displacement_beats_permuted_displacement",
+      "x": "waters.n_obstructing_self",
+      "y": "waters.n_obstructing_perm",
+      "x_dataset": "waters",
+      "y_dataset": "waters",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "pearson",
+      "claimed": 1.0,
+      "evidence": {
+        "source": "The mechanism test that does not involve docking at all.\nClaiming 1.0 claims that displacing by this ligand's own pose leaves exactly as\nmany waters in its way as displacing by another ligand's. Predicted refuted,\nwith the method arm lower. If it is NOT refuted, the two arms are placing the\nsame waters, the experiment has no contrast to measure, and no docking result\nfrom it can mean anything.",
+        "locator": "data/waters_all.csv :: n_obstructing_self, n_obstructing_perm"
+      },
+      "x_unit": "1",
+      "y_unit": "1",
+      "resampling_unit": "ligand",
+      "n_rows": 4662,
+      "dropped": 0,
+      "estimate": 0.310711,
+      "ci_lo": 0.237137,
+      "ci_hi": 0.385566,
+      "ci_level": 0.95,
+      "n_units": 476,
+      "ci_width": 0.148429,
+      "verdict": "refuted",
+      "why": "claimed 1.0 lies OUTSIDE the 95% CI [0.237, 0.386] for r = 0.311, resampling 476 ligand(s)",
+      "status": "falsified"
+    },
+    {
+      "id": "R1_hydration_sites_reproduce_under_a_second_seed",
+      "x": "sites_repro.occupancy_seed_a",
+      "y": "sites_repro.occupancy_seed_b",
+      "x_dataset": "sites_repro",
+      "y_dataset": "sites_repro",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 0.9,
+      "evidence": {
+        "source": "Are the sites real or is this noise with coordinates? An\nindependent grand canonical run of the same receptor under a second seed, sites\nmatched by nearest centre within 1.5 A. Predicted 0.90. Candidate moves are\naccepted 0.08% of the time here, so the map rests on the molecular dynamics\nsampling as much as on the grand canonical part, and that makes this check the\none that says whether the placement is worth anything. A low value would make\nevery arm below it uninterpretable.",
+        "locator": "data/site_reproducibility.csv :: occupancy_seed_a, occupancy_seed_b"
+      },
+      "x_unit": "1",
+      "y_unit": "1",
+      "resampling_unit": "receptor",
+      "n_rows": 141,
+      "dropped": 0,
+      "estimate": 0.789785,
+      "ci_lo": 0.732885,
+      "ci_hi": 0.789785,
+      "ci_level": 0.95,
+      "n_units": 3,
+      "ci_width": 0.0569,
+      "verdict": "refuted",
+      "why": "claimed 0.9 lies OUTSIDE the 95% CI [0.733, 0.790] for r = 0.790, resampling 3 receptor(s)",
+      "status": "falsified"
+    },
+    {
+      "id": "R2_gcmc_sites_recover_deposited_waters",
+      "x": "sites_vs_deposited.occupancy",
+      "y": "sites_vs_deposited.dist_to_nearest_deposited",
+      "x_dataset": "sites_vs_deposited",
+      "y_dataset": "sites_vs_deposited",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": -0.3,
+      "evidence": {
+        "source": "The only check here measured against EXPERIMENT rather than\nagainst another calculation. A crystallographer resolved water oxygens in these\nstructures; if the grand canonical map is placing water where water is, its\nhigh-occupancy sites should sit close to those oxygens and its low-occupancy\nones further away, so occupancy and distance should be negatively correlated.\nPredicted -0.30, modest because the deposited set is curated to the pocket while\nthe sphere also covers bulk-facing space where no crystallographic water was\nmodelled. A value at zero would say the map's occupancies carry no information\nabout where water actually sits, and the arms below it would be placing\narbitrary spheres. Registered before any docking exists, added after the two\npilot receptors and before the campaign.",
+        "locator": "data/sites_vs_deposited.csv :: occupancy, dist_to_nearest_deposited"
+      },
+      "x_unit": "1",
+      "y_unit": "angstrom",
+      "resampling_unit": "receptor",
+      "n_rows": 12105,
+      "dropped": 0,
+      "estimate": -0.046562,
+      "ci_lo": -0.066907,
+      "ci_hi": -0.026833,
+      "ci_level": 0.95,
+      "n_units": 145,
+      "ci_width": 0.040074,
+      "verdict": "refuted",
+      "why": "claimed -0.3 lies OUTSIDE the 95% CI [-0.067, -0.027] for r = -0.047, resampling 145 receptor(s)",
+      "status": "falsified"
+    }
+  ],
+  "verdicts": {
+    "agrees": 1,
+    "refuted": 8
+  },
+  "any_refuted": true,
+  "any_unverifiable": false
+}

@@ -1,0 +1,80 @@
+# Pending claims for Stage C (full 9-receptor diagnostic).
+# Move datasets, variables, and relationships into context.toml BEFORE the
+# corresponding simulation outputs exist on disk.
+
+[[datasets]]
+id = "stage_c_9rec"
+origin = "computed"
+level = "reference"
+files = ["data/stage_c_9rec.csv"]
+title = "Full 9-receptor GCI diagnostic matrix (3 enclosed single-water, 4 enclosed multi-water, 2 solvent-connected grooves)"
+resampling_unit = "receptor_id"
+
+[[variables]]
+dataset = "stage_c_9rec"
+name = "receptor_id"
+unit = "1"
+description = "Receptor identifier across all 9 independent protein families."
+
+[[variables]]
+dataset = "stage_c_9rec"
+name = "is_open_groove"
+unit = "1"
+description = "Indicator (1 or 0) for solvent-connected open groove (taf12, brd4) vs enclosed cavity."
+
+[[variables]]
+dataset = "stage_c_9rec"
+name = "low_b_mean_n"
+unit = "waters"
+description = "Mean occupancy across the 3 lowest-B windows (-30, -28.5, -27) in waters."
+
+[[variables]]
+dataset = "stage_c_9rec"
+name = "open_solid_angle_frac"
+unit = "1"
+description = "Unobstructed solid-angle fraction out to 6.0 A."
+
+[[variables]]
+dataset = "stage_c_9rec"
+name = "ghost_drained_count"
+unit = "waters"
+description = "Maximum ghosts consumed (100 - min_ghost_pool) across the 36 windows."
+
+[[variables]]
+dataset = "stage_c_9rec"
+name = "all_4_criteria_ok"
+unit = "1"
+description = "Indicator (1 or 0) that a receptor passes all 4 criteria (leak_ok, ghost_ok, monotone_ok, dg_gap_ok)."
+
+[[relationships]]
+id = "D1_open_grooves_leak_more_than_enclosed_cavities"
+x = "stage_c_9rec.is_open_groove"
+y = "stage_c_9rec.low_b_mean_n"
+kind = "value"
+method = "mean_diff"
+claimed_range = [0.05, inf]
+resampling_unit = "receptor_id"
+evidence.source = """Solvent-connected open grooves (taf12, brd4) exhibit higher
+low-B water occupancy via boundary MD diffusion than enclosed cavities."""
+
+[[relationships]]
+id = "D2_enclosed_single_water_sites_pass_all_4_criteria"
+x = "stage_c_9rec.all_4_criteria_ok"
+y = "stage_c_9rec.all_4_criteria_ok"
+kind = "value"
+method = "fraction"
+claimed_range = [0.5, 1.0]
+resampling_unit = "receptor_id"
+evidence.source = """Enclosed single-water sites pass leak, ghost pool, monotonicity,
+and dF_bind gap criteria."""
+
+[[relationships]]
+id = "D3_ghost_drain_tracks_open_solid_angle"
+x = "stage_c_9rec.open_solid_angle_frac"
+y = "stage_c_9rec.ghost_drained_count"
+kind = "correlation"
+method = "spearman"
+claimed_range = [0.2, 1.0]
+resampling_unit = "receptor_id"
+evidence.source = """Cumulative ghost pool consumption across the B ladder increases
+monotonically with the unobstructed boundary solid-angle fraction."""

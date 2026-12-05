@@ -1,0 +1,256 @@
+# ev71_seeded_replicates: EV-A71 2A relative FEP replicates with recorded seeds
+# and an independent GCMC water placement per replicate.
+#
+# The lab book is the header of context.toml. In short: the completed campaign
+# started all three replicates of every edge from one bound frame with
+# unrecorded seeds; here replicate r starts from the final frame of the rank-r
+# density-series GCMC run of state A and every OpenMM context gets a seed derived
+# from a recorded run seed. Everything else is the completed campaign's protocol.
+#
+# The FEP itself runs on thira through cluster/seeded_fep.sbatch, submitted with
+# `jobreg.py submit`, because a 153-task GPU array is not a Snakemake rule. What
+# runs here: staging the records (computes nothing), the frame selection and
+# manifests, the price from sacct, deployment of the scripts to thira, the pull of
+# the run records, the tables, the verdicts and the figures.
+#
+#   SNAKE=/home/ben/miniforge3/envs/snakemake/bin/snakemake
+#   $SNAKE -n all      # ALWAYS first
+#   $SNAKE -c1 all
+
+import sys as _sys
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+#: The interpreter for this project's rules and the shared claimcheck rules.
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+REMOTE = "thira"
+REMOTE_ROOT = "/work/ben/ev71_seeded_replicates"
+#: Read only: the 51 edges and the completed campaign's per-edge range.
+OLD_EDGES = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data/edges.csv"
+#: The 5 ns config every fep-runs-rep{1,2,3} leg records. Pinned here, in the
+#: sbatch and in the acceptance check; a different file is refused at all three.
+CONFIG_SHA = "c343872cd79df10bf25a4b1551c2618011f76777247b62bdfcde2cf14443360e"
+
+include: _CLAIMCHECK_RULES
+
+
+rule all:
+    input:
+        CLAIMCHECK_OUTPUTS,
+        "logs/tests.txt",
+        "figures/frame_water_difference.png",
+        "figures/replicate_range.png",
+        "data/cost_summary.csv",
+        "results/proposals.json",
+        "results/proposals.md",
+        "results/dashboard.html",
+        "results/grading.txt",
+
+
+rule tests:
+    """Two-sided fixtures for the shim, the acceptance check, the frame
+    selection and the cost table. They pass before anything is deployed."""
+    input:
+        "tests/test_seed_shim.py",
+        "tests/test_acceptance.py",
+        "tests/test_select_frames.py",
+        "tests/test_cost_table.py",
+        "cluster/shim/sitecustomize.py",
+        "cluster/check_seeded_run.py",
+        "cluster/pipeline/run_fep_leg.py",
+        "scripts/select_frames.py",
+        "scripts/cost_table.py",
+        "scripts/failed_edges.py",
+        "scripts/build_run_tables.py",
+        "tests/test_rerun.py",
+    output:
+        "logs/tests.txt",
+    shell:
+        "{PY} -m pytest -q tests > {output} 2>&1 || (cat {output}; exit 1)"
+
+
+rule fetch:
+    """thira: stage the density-series records, the completed campaign's frame
+    choice and manifests, and the sacct records. Moves files, computes nothing."""
+    input:
+        "scripts/fetch_thira.sh",
+    output:
+        receipt="data/fetch_receipt.json",
+        raw=directory("data/raw"),
+    log:
+        "logs/fetch.log",
+    shell:
+        "bash {input} {output.raw} {output.receipt} > {log} 2>&1"
+
+
+rule failed_edges:
+    """Every (edge, series) without a usable result, its class, cause, whether
+    the series recovered it, and whether this pipeline addresses the cause; and
+    the rerun set. Series are never merged."""
+    input:
+        raw="data/raw",
+        script="scripts/failed_edges.py",
+        tests="logs/tests.txt",
+    output:
+        failed="data/failed_edges.csv",
+        rerun="data/rerun_edges.csv",
+    log:
+        "logs/failed_edges.log",
+    shell:
+        "{PY} {input.script} --old-manifest {input.raw}/old/fep_manifest_52.tsv "
+        "--out-dir data > {log} 2>&1"
+
+
+rule frames:
+    """Choose three frames per ligand, seed every run, write the manifests and
+    the frame tables, and draw the frame-difference scatter."""
+    input:
+        raw="data/raw",
+        edges=OLD_EDGES,
+        rerun="data/rerun_edges.csv",
+        script="scripts/select_frames.py",
+        tests="logs/tests.txt",
+    output:
+        frames="data/frames.csv",
+        pairs="data/frame_pairs.csv",
+        ligands="data/ligand_frames.csv",
+        quarantine="data/quarantine.csv",
+        replicates="data/manifests/replicates.tsv",
+        m1="data/manifests/manifest_rep1.tsv",
+        m2="data/manifests/manifest_rep2.tsv",
+        m3="data/manifests/manifest_rep3.tsv",
+        png="figures/frame_water_difference.png",
+        commentary="figures/frame_water_difference.commentary.md",
+    log:
+        "logs/frames.log",
+    shell:
+        "{PY} {input.script} --raw {input.raw} --edges {input.edges} --out-dir data "
+        "--figure {output.png} --extra-edges {input.rerun} > {log} 2>&1"
+
+
+rule cost:
+    """GPU-hours per edge-replicate of the earlier campaigns, from sacct."""
+    input:
+        raw="data/raw",
+        script="scripts/cost_table.py",
+        tests="logs/tests.txt",
+        rerun="data/rerun_edges.csv",
+    output:
+        tasks="data/cost_tasks.csv",
+        e5="data/cost_edges_5ns.csv",
+        e25="data/cost_edges_2p5ns.csv",
+        summary="data/cost_summary.csv",
+        rerun_cost="data/cost_rerun.csv",
+    log:
+        "logs/cost.log",
+    shell:
+        "{PY} {input.script} --raw {input.raw} --out-dir data --rerun-edges {input.rerun} > {log} 2>&1"
+
+
+rule deploy:
+    """Copy the scripts, the shim, the manifests and the pinned config to thira.
+    Writes only under /work/ben/ev71_seeded_replicates; checks the config digest
+    there before writing the stamp."""
+    input:
+        replicates="data/manifests/replicates.tsv",
+        m1="data/manifests/manifest_rep1.tsv",
+        m2="data/manifests/manifest_rep2.tsv",
+        m3="data/manifests/manifest_rep3.tsv",
+        config="data/raw",
+        tests="logs/tests.txt",
+        pipeline=["cluster/pipeline/run_fep_leg.py", "cluster/pipeline/prepare_fep.py",
+                  "cluster/pipeline/analyse_fep.py", "cluster/pipeline/pipeline_utils.py",
+                  "cluster/pipeline/fep_edge_seeded.slurm"],
+        shim="cluster/shim/sitecustomize.py",
+        check="cluster/check_seeded_run.py",
+        sbatch="cluster/seeded_fep.sbatch",
+    output:
+        "logs/deploy.txt",
+    shell:
+        "ssh {REMOTE} 'mkdir -p {REMOTE_ROOT}/scripts {REMOTE_ROOT}/shim {REMOTE_ROOT}/manifests "
+        "{REMOTE_ROOT}/configs {REMOTE_ROOT}/logs {REMOTE_ROOT}/runs' && "
+        "rsync -a {input.pipeline} {REMOTE}:{REMOTE_ROOT}/scripts/ && "
+        "rsync -a {input.check} {input.sbatch} {REMOTE}:{REMOTE_ROOT}/ && "
+        "rsync -a {input.shim} {REMOTE}:{REMOTE_ROOT}/shim/ && "
+        "rsync -a {input.replicates} {input.m1} {input.m2} {input.m3} {REMOTE}:{REMOTE_ROOT}/manifests/ && "
+        "rsync -a data/raw/old/somd2_config.yaml {REMOTE}:{REMOTE_ROOT}/configs/somd2_config.yaml && "
+        "ssh {REMOTE} 'cd {REMOTE_ROOT} && sha256sum configs/somd2_config.yaml shim/sitecustomize.py "
+        "scripts/*.py scripts/*.slurm manifests/*.tsv check_seeded_run.py seeded_fep.sbatch' > {output} && "
+        "grep -q '^{CONFIG_SHA}  configs/somd2_config.yaml$' {output} || "
+        "(echo 'deployed config digest is not the pin' >&2; rm -f {output}; exit 1)"
+
+
+rule pull_runs:
+    """Bring back each run's records: receipt, leg markers, seed ledgers,
+    preparation marker, analysis. Kilobytes; the trajectories stay on /work."""
+    input:
+        "logs/deploy.txt",
+    output:
+        stamp="logs/pull_runs.txt",
+        runs=directory("data/runs"),
+    shell:
+        "mkdir -p {output.runs} && rsync -a --prune-empty-dirs --include='*/' "
+        "--include='receipt.json' --include='analysis.json' "
+        "--include='fep_leg.complete.json' --include='fep_preparation.complete.json' "
+        "--include='seed_ledger.jsonl' --include='ended.json' --include='log.txt' --exclude='*' "
+        "{REMOTE}:{REMOTE_ROOT}/runs/ {output.runs}/ > {output.stamp} 2>&1 && "
+        "echo \"pulled $(find {output.runs} -name receipt.json | wc -l) receipts\" >> {output.stamp}"
+
+
+rule run_tables:
+    """One row per run and one per complete edge, read through the same function
+    the cluster acceptance check uses, and the range scatter."""
+    input:
+        runs="data/runs",
+        replicates="data/manifests/replicates.tsv",
+        old=OLD_EDGES,
+        script="scripts/build_run_tables.py",
+        check="cluster/check_seeded_run.py",
+        tests="logs/tests.txt",
+        rerun="data/rerun_edges.csv",
+    output:
+        runs="data/runs.csv",
+        edges="data/edge_spread.csv",
+        rerun_results="data/rerun_results.csv",
+        png="figures/replicate_range.png",
+        commentary="figures/replicate_range.commentary.md",
+    log:
+        "logs/run_tables.log",
+    shell:
+        "{PY} {input.script} --runs {input.runs} --replicates {input.replicates} "
+        "--old-edges {input.old} --out-dir data --figure {output.png} "
+        "--rerun-edges {input.rerun} > {log} 2>&1"
+
+
+rule proposals_and_dashboard:
+    """Open questions and local HTML dashboard from the adjudicated claims,
+    declared so every file in results/ has a producing rule."""
+    input:
+        claims="results/claims.json",
+        belief="results/belief.json",
+    output:
+        proposals_json="results/proposals.json",
+        proposals_md="results/proposals.md",
+        dashboard="results/dashboard.html",
+    shell:
+        "PYTHONPATH=/home/ben/code/claimcheck {PY} -m claimcheck.propose . && "
+        "PYTHONPATH=/home/ben/code/claimcheck {PY} -m claimcheck.dashboard . {output.dashboard}"
+
+
+rule grading:
+    """Is each artifact quotable, and is the directory in the system."""
+    input:
+        claims="results/claims.json",
+        croissant="results/croissant.json",
+        graph="results/graph.ttl",
+        dcat="results/dcat.ttl",
+        belief="results/belief.json",
+        proposals_json="results/proposals.json",
+        proposals_md="results/proposals.md",
+        dashboard="results/dashboard.html",
+    output:
+        "results/grading.txt",
+    shell:
+        "PYTHONPATH=/home/ben/code/claimcheck {PY} -m claimcheck.grading . "
+        "> {output} 2>&1 || true; cat {output}"

@@ -1,0 +1,344 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "pla15_gcmc_rescore",
+  "description": "GCMC-equilibrated waters on the miel PLA15 benchmark against high-level CCSD(T)/CBS QM reference",
+  "https://w3id.org/claimcheck/ns#context": "Fifteen diverse protein-ligand complexes from PLA15. Interaction energy is\nE(complex + waters) - E(receptor + waters) - E(ligand), single point, evaluated\nwith MACE-OFF23 and UMA across four matched water conditions.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "scored_csv",
+      "name": "scored_csv",
+      "contentUrl": "../data/scored.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "1636f6f4fa39d82e92bcd5a9700f9886c53fc5dfabd27165947d06f3e1d5543e",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "scored_csv_records",
+      "name": "scored_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "scored",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "scored_csv_records/system",
+          "name": "system",
+          "description": "PDB code. The resampling unit, 15 systems.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "scored_csv"
+            },
+            "extract": {
+              "column": "system"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "scored_csv_records/reference_energy_kcal_mol",
+          "name": "reference_energy_kcal_mol",
+          "description": "PLA15 high-level CCSD(T)/CBS QM interaction energy. The ground truth reference.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "scored_csv"
+            },
+            "extract": {
+              "column": "reference_energy_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "scored_csv_records/mace_dry_kcal_mol",
+          "name": "mace_dry_kcal_mol",
+          "description": "MACE-OFF23 interaction energy without waters (dry baseline).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "scored_csv"
+            },
+            "extract": {
+              "column": "mace_dry_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "scored_csv_records/mace_gcmc_kcal_mol",
+          "name": "mace_gcmc_kcal_mol",
+          "description": "MACE-OFF23 interaction energy with top k GCMC-equilibrated waters.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "scored_csv"
+            },
+            "extract": {
+              "column": "mace_gcmc_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "scored_csv_records/mace_crystal_kcal_mol",
+          "name": "mace_crystal_kcal_mol",
+          "description": "MACE-OFF23 interaction energy with k deposited crystal waters (ceiling).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "scored_csv"
+            },
+            "extract": {
+              "column": "mace_crystal_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "scored_csv_records/mace_random_kcal_mol",
+          "name": "mace_random_kcal_mol",
+          "description": "MACE-OFF23 interaction energy with k randomly placed non-clashing waters (control).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "scored_csv"
+            },
+            "extract": {
+              "column": "mace_random_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "scored_csv_records/uma_dry_kcal_mol",
+          "name": "uma_dry_kcal_mol",
+          "description": "UMA interaction energy without waters with real formal charges.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "scored_csv"
+            },
+            "extract": {
+              "column": "uma_dry_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "scored_csv_records/uma_gcmc_kcal_mol",
+          "name": "uma_gcmc_kcal_mol",
+          "description": "UMA interaction energy with top k GCMC-equilibrated waters with real formal charges.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "scored_csv"
+            },
+            "extract": {
+              "column": "uma_gcmc_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "scored_csv_records/uma_crystal_kcal_mol",
+          "name": "uma_crystal_kcal_mol",
+          "description": "UMA interaction energy with k deposited crystal waters with real formal charges.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "scored_csv"
+            },
+            "extract": {
+              "column": "uma_crystal_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "scored_csv_records/uma_random_kcal_mol",
+          "name": "uma_random_kcal_mol",
+          "description": "UMA interaction energy with k randomly placed waters with real formal charges.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "scored_csv"
+            },
+            "extract": {
+              "column": "uma_random_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "scored_csv_records/random_control",
+          "name": "random_control",
+          "description": "Seeded uniform random noise against the 15 references.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "scored_csv"
+            },
+            "extract": {
+              "column": "random_control"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per system: CCSD(T)/CBS QM reference, k waters, and four water arms for MACE and UMA"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "scored.mace_dry_kcal_mol",
+      "y": "scored.reference_energy_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.85,
+      "estimate": 0.842857,
+      "ciLow": 0.489908,
+      "ciHigh": 0.977982,
+      "nUnits": 15,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.85 lies within the 95% CI [0.490, 0.978] for r = 0.843, resampling 15 system(s)",
+      "evidenceSource": "THE KNOWN-ANSWER CONTROL. MACE-OFF23 interaction energy without waters tracks\nthe QM reference at rho ~ 0.88 on PLA15. If this does not hold, pairing or scoring\nis broken.\n",
+      "evidenceLocator": "data/scored.csv :: mace_dry_kcal_mol, reference_energy_kcal_mol",
+      "extractedBy": null
+    },
+    {
+      "x": "scored.mace_gcmc_kcal_mol",
+      "y": "scored.reference_energy_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.85,
+      "estimate": 0.785714,
+      "ciLow": 0.469314,
+      "ciHigh": 0.935135,
+      "nUnits": 15,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.85 lies within the 95% CI [0.469, 0.935] for r = 0.786, resampling 15 system(s)",
+      "evidenceSource": "THE HYPOTHESIS. MACE-OFF23 with GCMC-equilibrated waters tracks the QM reference.\nAdjudicated beside the paired delta RMSE against dry.\n",
+      "evidenceLocator": "data/scored.csv :: mace_gcmc_kcal_mol, reference_energy_kcal_mol",
+      "extractedBy": null
+    },
+    {
+      "x": "scored.mace_crystal_kcal_mol",
+      "y": "scored.reference_energy_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.85,
+      "estimate": 0.832143,
+      "ciLow": 0.413043,
+      "ciHigh": 0.985401,
+      "nUnits": 15,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.85 lies within the 95% CI [0.413, 0.985] for r = 0.832, resampling 15 system(s)",
+      "evidenceSource": "THE CEILING. MACE-OFF23 with true deposited crystal waters tracks the QM reference.\n",
+      "evidenceLocator": "data/scored.csv :: mace_crystal_kcal_mol, reference_energy_kcal_mol",
+      "extractedBy": null
+    },
+    {
+      "x": "scored.random_control",
+      "y": "scored.reference_energy_kcal_mol",
+      "xUnit": "1",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "estimate": 0.278571,
+      "ciLow": -0.305147,
+      "ciHigh": 0.721612,
+      "nUnits": 15,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "claimed 0.0 lies within the 95% CI [-0.305, 0.722] for r = 0.279, resampling 15 system(s) \u2014 but that interval is 1.027 wide, over the 1.0 at which it stops discriminating. The data cannot tell, which is not the same as the claim holding",
+      "evidenceSource": "THE RANDOM CONTROL. Seeded noise against the QM reference. Must contain zero.\n",
+      "evidenceLocator": "data/scored.csv :: random_control, reference_energy_kcal_mol",
+      "extractedBy": null
+    }
+  ]
+}

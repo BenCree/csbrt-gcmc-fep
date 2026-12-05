@@ -1,0 +1,114 @@
+[project]
+name = "mace_polar_concentric_desolvation"
+title = "MACE-POLAR formal-charge hydration and ligand efficiency desolvation funnel"
+context = """
+Evaluates the contribution of explicit hydration stabilization and ligand efficiency
+under MACE-POLAR with formal charges across 487 crystallographically resolved Mac1
+complexes grouped into 174 Butina clusters.
+"""
+
+[[datasets]]
+id = "polar_desolvation"
+origin = "computed"
+files = ["data/polar_desolvation_scoring.csv"]
+title = "Per-complex formal-charge hydration and ligand efficiency metrics"
+
+[[variables]]
+dataset = "polar_desolvation"
+name = "complex_name"
+unit = "dimensionless"
+description = "PDB/crystallographic complex identifier."
+
+[[variables]]
+dataset = "polar_desolvation"
+name = "butina_cluster"
+unit = "dimensionless"
+description = "Chemical cluster identifier based on Butina clustering. The resampling unit."
+
+[[variables]]
+dataset = "polar_desolvation"
+name = "e_int_polar_dry"
+unit = "kcal/mol"
+description = "Direct ligand-protein interaction energy under MACE-POLAR with formal charges."
+
+[[variables]]
+dataset = "polar_desolvation"
+name = "e_int_polar_wet"
+unit = "kcal/mol"
+description = "Hydrated ligand-protein interaction energy including explicit pocket waters."
+
+[[variables]]
+dataset = "polar_desolvation"
+name = "d_water_polar"
+unit = "kcal/mol"
+description = "Explicit water network stabilization energy (e_int_polar_wet minus e_int_polar_dry)."
+
+[[variables]]
+dataset = "polar_desolvation"
+name = "le_polar_wet"
+unit = "kcal/mol_per_atom"
+description = "Hydrated ligand efficiency: e_int_polar_wet divided by heavy atom count."
+
+[[variables]]
+dataset = "polar_desolvation"
+name = "experimental_pkd"
+unit = "log10_M"
+description = "Experimental binding affinity pKD from crystallographic titration."
+
+[[variables]]
+dataset = "polar_desolvation"
+name = "shuffled_pkd"
+unit = "log10_M"
+description = "Permuted experimental affinity matched null control."
+
+[[relationships]]
+id = "K1_polar_wet_vs_dry_parity"
+figure = "figures/polar_desolvation.png"
+x = "polar_desolvation.e_int_polar_wet"
+y = "polar_desolvation.e_int_polar_dry"
+kind = "correlation"
+method = "spearman"
+claimed = 0.95
+resampling_unit = "butina_cluster"
+evidence.source = """KNOWN ANSWER. Hydrated and dry interaction energies under MACE-POLAR
+maintain strong rank concordance across the dataset while explicit waters provide modulation."""
+evidence.locator = "data/polar_desolvation_scoring.csv :: e_int_polar_wet, e_int_polar_dry"
+
+[[relationships]]
+id = "R1_shuffled_control_null"
+figure = "figures/polar_desolvation.png"
+x = "polar_desolvation.le_polar_wet"
+y = "polar_desolvation.shuffled_pkd"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "butina_cluster"
+evidence.source = """MATCHED RANDOM CONTROL. Permuting affinity destroys rank correlation
+with hydrated ligand efficiency. The 95% bootstrap confidence interval spans zero."""
+evidence.locator = "data/polar_desolvation_scoring.csv :: le_polar_wet, shuffled_pkd"
+
+[[relationships]]
+id = "H1_water_stabilization_predicts_affinity"
+figure = "figures/polar_desolvation.png"
+x = "polar_desolvation.d_water_polar"
+y = "polar_desolvation.experimental_pkd"
+kind = "correlation"
+method = "spearman"
+claimed = -0.20
+resampling_unit = "butina_cluster"
+evidence.source = """HYPOTHESIS 1. Explicit water network stabilization energy d_water_polar
+correlates with experimental binding affinity, confirming that bridging waters contribute directly."""
+evidence.locator = "data/polar_desolvation_scoring.csv :: d_water_polar, experimental_pkd"
+
+[[relationships]]
+id = "H2_hydrated_ligand_efficiency_ranks_affinity"
+figure = "figures/polar_desolvation.png"
+x = "polar_desolvation.le_polar_wet"
+y = "polar_desolvation.experimental_pkd"
+kind = "correlation"
+method = "spearman"
+claimed = -0.25
+resampling_unit = "butina_cluster"
+evidence.source = """HYPOTHESIS 2. Hydrated ligand efficiency (e_int_polar_wet per heavy atom)
+predicts experimental binding affinity, outperforming dry efficiency by incorporating hydration."""
+evidence.locator = "data/polar_desolvation_scoring.csv :: le_polar_wet, experimental_pkd"

@@ -1,0 +1,95 @@
+# ev71_outlier_edge_diagnostic: are the edges whose replicates disagree by more
+# than 2 kcal/mol the edges whose free legs failed to minimise?
+#
+# The lab book (question, data, method, controls, units, cost) and the count of
+# what each claim can resolve are at the top of context.toml, written before
+# the tables existed.
+#
+#   SNAKE=/home/ben/miniforge3/envs/snakemake/bin/snakemake
+#   $SNAKE -n all     # ALWAYS first
+#   $SNAKE -c1 all
+
+import sys as _sys
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+#: Interpreter for this project's rules and for the shared claimcheck rules
+#: (rdflib, mlcroissant). Set before the include.
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+
+SCATTER = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter"
+
+
+include: _CLAIMCHECK_RULES
+
+
+rule all:
+    input:
+        CLAIMCHECK_OUTPUTS,
+        "data/legs.csv",
+        "data/s1_failed_edges.csv",
+        "data/quarantine.csv",
+        "results/tests.txt",
+
+
+rule tests:
+    """The parser's two-sided fixtures pass before any table is built."""
+    input:
+        script="scripts/build_tables.py",
+        tests="tests/test_build_tables.py",
+    output:
+        "results/tests.txt",
+    shell:
+        "{PY} -m pytest -q tests > {output} 2>&1 || (cat {output}; exit 1); cat {output}"
+
+
+rule fetch_logs:
+    """thira: stage every bound and free leg log.txt of twelve series. Moves files,
+    computes nothing; one gzip tar per series and a sha256 receipt."""
+    input:
+        "scripts/fetch_logs.sh",
+    output:
+        receipt="data/fetch_receipt.json",
+        raw=directory("data/raw_logs"),
+    log:
+        "logs/fetch_logs.log",
+    shell:
+        "bash {input} {output.raw} {output.receipt} > {log} 2>&1"
+
+
+rule tables:
+    """One table per resampling unit. Every indicator and threshold is defined in
+    build_tables.py and applied here, never by an estimator."""
+    input:
+        raw="data/raw_logs",
+        receipt="data/fetch_receipt.json",
+        analysis=ancient(SCATTER + "/data/raw/runs"),
+        scatter_edges=ancient(SCATTER + "/data/edges.csv"),
+        script="scripts/build_tables.py",
+        tests="results/tests.txt",
+    output:
+        legs="data/legs.csv",
+        s1="data/s1_edges.csv",
+        s2="data/s2_edges.csv",
+        s1_out="data/s1_outliers.csv",
+        s1_failed="data/s1_failed_edges.csv",
+        s2_failed="data/s2_failed_edges.csv",
+        windows="data/windows.csv",
+        quarantine="data/quarantine.csv",
+    log:
+        "logs/tables.log",
+    shell:
+        "{PY} {input.script} --logs {input.raw} --analysis {input.analysis} "
+        "--scatter-edges {input.scatter_edges} --outdir data 2>&1 | tee {log}"
+
+
+rule grading:
+    """Is each artifact quotable, and is it in the system."""
+    input:
+        CLAIMCHECK_OUTPUTS,
+    output:
+        "results/grading.txt",
+    shell:
+        "PYTHONPATH=/home/ben/code/claimcheck {PY} -m claimcheck.grading . "
+        "> {output} 2>&1 || true; cat {output}"

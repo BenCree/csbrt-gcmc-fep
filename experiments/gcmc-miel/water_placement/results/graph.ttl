@@ -1,0 +1,247 @@
+@prefix cr: <http://mlcommons.org/croissant/> .
+@prefix evi: <https://w3id.org/EVI#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sc: <https://schema.org/> .
+@prefix tl: <https://w3id.org/claimcheck/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/exp/water_placement/verdict/K1_occupancy_is_the_observed_fraction> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/water_placement/relationship/K1_occupancy_is_the_observed_fraction> .
+
+<https://w3id.org/claimcheck/exp/water_placement/verdict/P1_free_occupied_sites_sit_on_crystal_waters> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/water_placement/relationship/P1_free_occupied_sites_sit_on_crystal_waters> .
+
+<https://w3id.org/claimcheck/exp/water_placement/verdict/P2_frozen_occupied_sites_sit_on_crystal_waters> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/water_placement/relationship/P2_frozen_occupied_sites_sit_on_crystal_waters> .
+
+<https://w3id.org/claimcheck/graph> a owl:Ontology ;
+    owl:imports <https://w3id.org/EVI> .
+
+<https://w3id.org/claimcheck/node/crystal_waters> a tl:Node ;
+    rdfs:label "crystal_waters" ;
+    tl:nodeKind "reference" .
+
+<https://w3id.org/claimcheck/node/gcmc_sites> a tl:Node ;
+    rdfs:label "gcmc_sites" ;
+    tl:nodeKind "representation" .
+
+<https://w3id.org/claimcheck/node/placement_recall> a tl:Node ;
+    rdfs:label "placement_recall" ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/node/water_improves_miel> a tl:Node ;
+    rdfs:label "water_improves_miel" ;
+    tl:nodeKind "strategy" .
+
+<https://w3id.org/claimcheck/exp/water_placement/evidence/K1_occupancy_is_the_observed_fraction> a evi:Evidence ;
+    rdfs:label """THE KNOWN ANSWER, a parsing check. Occupancy is n_obs over 500 production
+samples by definition. Below about 0.9 means sites.csv is being read wrongly and
+no verdict below can be trusted. Registered at 0.95 rather than 1.0 so the claim
+is not at the boundary of what a bootstrap can return.
+""" ;
+    sc:identifier "data/sites_free.csv :: n_obs_frac, occupancy" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/water_placement/relationship/K1_occupancy_is_the_observed_fraction> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/water_placement/evidence/P1_free_occupied_sites_sit_on_crystal_waters> a evi:Evidence ;
+    rdfs:label """THE QUESTION, per site. Negative means the sites the pocket keeps wet are the
+ones nearest a deposited water. -0.25 rather than larger because most sites have
+no crystal water near them at all: 73 deposited waters against well over a
+thousand sites, many of them in the ligand's volume (see context), so even a map
+that places every crystal water correctly shows a modest per-site correlation.
+Near zero means occupancy does not know where the crystallographer saw water.
+""" ;
+    sc:identifier "data/sites_free.csv :: occupancy, d_crystal" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/water_placement/relationship/P1_free_occupied_sites_sit_on_crystal_waters> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/water_placement/evidence/P2_frozen_occupied_sites_sit_on_crystal_waters> a evi:Evidence ;
+    rdfs:label """P1 on the frozen-protein run. The same prediction, because a rigid crystal
+pocket is if anything closer to the frame the deposited waters were refined in.
+8 of 15 receptors at registration; the verdict is recomputed when job 84026
+completes the other 6, and is expected to be unverifiable until then.
+""" ;
+    sc:identifier "data/sites_frozen.csv :: occupancy, d_crystal" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/water_placement/relationship/P2_frozen_occupied_sites_sit_on_crystal_waters> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/water_placement/evidence/R1_free_random_control_is_flat> a evi:Evidence ;
+    rdfs:label """THE RANDOM CONTROL. Same rows, same tie structure in d_crystal, a Gaussian in
+place of occupancy. Its interval is the width below which P1 is not a result.
+""" ;
+    sc:identifier "data/sites_free.csv :: random_u, d_crystal" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/water_placement/relationship/R1_free_random_control_is_flat> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/water_placement/evidence/R2_frozen_random_control_is_flat> a evi:Evidence ;
+    rdfs:label "The random control for P2." ;
+    sc:identifier "data/sites_frozen.csv :: random_u, d_crystal" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/water_placement/relationship/R2_frozen_random_control_is_flat> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/water_placement/file/data_recall_csv> a cr:FileObject ;
+    sc:name "data_recall_csv" ;
+    sc:sha256 "d6cb8a1a90adbd1c78b41d8120c06d1c049e5487eb4a5e3dbf8bb5b4052731d5" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/water_placement/records/sites_free.n_obs_frac> a cr:Field ;
+    rdfs:comment "n_obs / 500, recomputed from the count sites.csv records. Must be monotone in occupancy." ;
+    sc:name "n_obs_frac" ;
+    tl:inDataset "sites_free" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_placement/file/data_sites_free_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_placement/records/sites_free.random_u> a cr:Field ;
+    rdfs:comment "One standard Gaussian draw per site, seeded 20260926. The dimension-matched random control for the occupancy column." ;
+    sc:name "random_u" ;
+    tl:inDataset "sites_free" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_placement/file/data_sites_free_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_placement/records/sites_frozen.occupancy> a cr:Field ;
+    rdfs:comment "As for sites_free." ;
+    sc:name "occupancy" ;
+    tl:inDataset "sites_frozen" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_placement/file/data_sites_frozen_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_placement/records/sites_frozen.random_u> a cr:Field ;
+    rdfs:comment "As for sites_free." ;
+    sc:name "random_u" ;
+    tl:inDataset "sites_frozen" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_placement/file/data_sites_frozen_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_placement/relationship/R1_free_random_control_is_flat> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.056, 0.066] for r = 0.004, resampling 14 receptor(s)" ;
+    tl:ciHigh 6.572e-02 ;
+    tl:ciLow -5.6142e-02 ;
+    tl:claimId "R1_free_random_control_is_flat" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 4.492e-03 ;
+    tl:inProject <https://w3id.org/claimcheck/project/water_placement> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "receptor" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/water_placement/evidence/R1_free_random_control_is_flat> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/water_placement/records/sites_free.random_u> ;
+    tl:y <https://w3id.org/claimcheck/exp/water_placement/records/sites_free.d_crystal> .
+
+<https://w3id.org/claimcheck/exp/water_placement/relationship/R2_frozen_random_control_is_flat> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.154, 0.056] for r = -0.050, resampling 7 receptor(s)" ;
+    tl:ciHigh 5.6254e-02 ;
+    tl:ciLow -1.54411e-01 ;
+    tl:claimId "R2_frozen_random_control_is_flat" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -4.9873e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/water_placement> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "receptor" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/water_placement/evidence/R2_frozen_random_control_is_flat> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/water_placement/records/sites_frozen.random_u> ;
+    tl:y <https://w3id.org/claimcheck/exp/water_placement/records/sites_frozen.d_crystal> .
+
+<https://w3id.org/claimcheck/exp/water_placement/records/sites_free.d_crystal> a cr:Field ;
+    rdfs:comment "Distance in angstrom from the site to the nearest deposited water oxygen in the 8 A sphere. Empty where the receptor has none (3G0W)." ;
+    sc:name "d_crystal" ;
+    tl:inDataset "sites_free" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_placement/file/data_sites_free_csv> ;
+    tl:unit "0.1 nm" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_placement/records/sites_free.occupancy> a cr:Field ;
+    rdfs:comment "Fraction of the 500 production samples in which a real water was assigned to this site." ;
+    sc:name "occupancy" ;
+    tl:inDataset "sites_free" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_placement/file/data_sites_free_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_placement/records/sites_frozen.d_crystal> a cr:Field ;
+    rdfs:comment "As for sites_free." ;
+    sc:name "d_crystal" ;
+    tl:inDataset "sites_frozen" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_placement/file/data_sites_frozen_csv> ;
+    tl:unit "0.1 nm" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_placement/relationship/K1_occupancy_is_the_observed_fraction> a tl:Relationship ;
+    rdfs:comment "claimed 0.95 lies OUTSIDE the 95% CI [1.000, 1.000] for r = 1.000, resampling 15 receptor(s)" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 1e+00 ;
+    tl:claimId "K1_occupancy_is_the_observed_fraction" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 9.5e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/water_placement> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "receptor" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/water_placement/evidence/K1_occupancy_is_the_observed_fraction> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/water_placement/records/sites_free.n_obs_frac> ;
+    tl:y <https://w3id.org/claimcheck/exp/water_placement/records/sites_free.occupancy> .
+
+<https://w3id.org/claimcheck/exp/water_placement/relationship/P1_free_occupied_sites_sit_on_crystal_waters> a tl:Relationship ;
+    rdfs:comment "claimed -0.25 lies OUTSIDE the 95% CI [-0.053, 0.151] for r = 0.051, resampling 14 receptor(s)" ;
+    tl:ciHigh 1.50916e-01 ;
+    tl:ciLow -5.3115e-02 ;
+    tl:claimId "P1_free_occupied_sites_sit_on_crystal_waters" ;
+    tl:claimIdDeclared true ;
+    tl:claimed -2.5e-01 ;
+    tl:estimate 5.064e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/water_placement> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "receptor" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/water_placement/evidence/P1_free_occupied_sites_sit_on_crystal_waters> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/water_placement/records/sites_free.occupancy> ;
+    tl:y <https://w3id.org/claimcheck/exp/water_placement/records/sites_free.d_crystal> .
+
+<https://w3id.org/claimcheck/exp/water_placement/relationship/P2_frozen_occupied_sites_sit_on_crystal_waters> a tl:Relationship ;
+    rdfs:comment "claimed -0.25 lies OUTSIDE the 95% CI [-0.091, 0.222] for r = 0.063, resampling 7 receptor(s)" ;
+    tl:ciHigh 2.22163e-01 ;
+    tl:ciLow -9.059e-02 ;
+    tl:claimId "P2_frozen_occupied_sites_sit_on_crystal_waters" ;
+    tl:claimIdDeclared true ;
+    tl:claimed -2.5e-01 ;
+    tl:estimate 6.3144e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/water_placement> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "receptor" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/water_placement/evidence/P2_frozen_occupied_sites_sit_on_crystal_waters> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/water_placement/records/sites_frozen.occupancy> ;
+    tl:y <https://w3id.org/claimcheck/exp/water_placement/records/sites_frozen.d_crystal> .
+
+<https://w3id.org/claimcheck/exp/water_placement/file/data_sites_frozen_csv> a cr:FileObject ;
+    sc:name "data_sites_frozen_csv" ;
+    sc:sha256 "39fcab85bea4dee059a0942e937780b3205eea30d8e205c7f13ecddebee72119" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/water_placement/file/data_sites_free_csv> a cr:FileObject ;
+    sc:name "data_sites_free_csv" ;
+    sc:sha256 "12d04377ddeb7095ecb0cc462c3da3ad45cd896559b6777a51b9e5f27483e33f" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/project/water_placement> a sc:Dataset ;
+    sc:distribution <https://w3id.org/claimcheck/exp/water_placement/file/data_recall_csv>,
+        <https://w3id.org/claimcheck/exp/water_placement/file/data_sites_free_csv>,
+        <https://w3id.org/claimcheck/exp/water_placement/file/data_sites_frozen_csv> ;
+    sc:name "water_placement" .
+

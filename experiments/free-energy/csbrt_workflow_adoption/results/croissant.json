@@ -1,0 +1,620 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "csbrt_workflow_adoption",
+  "description": "Validation of csbrt v1.0 receptor-ligand-water preparation, OpenFE network parsing, and deterministic seeding across the 8 water_set targets",
+  "https://w3id.org/claimcheck/ns#context": "",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "version": "0.1.0",
+  "datePublished": "2026-12-05",
+  "citation": "Validation of csbrt v1.0 (release/csbrt-v1) on the 8 Ross et al. water_set\nbenchmark targets in /home/ben/code/shared/data/benchmarks/IndustryBenchmarks2024.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_targets_csv",
+      "name": "data_targets_csv",
+      "contentUrl": "../data/targets.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "bc79e770b3751eb949ba0d29134dcd9416804e2c61b71551ded0e0440f77e4bb",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_edges_csv",
+      "name": "data_edges_csv",
+      "contentUrl": "../data/edges.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "73d82ec18c545d8e4b56e6b4e4a51665daef8e8eb0ba7ea3e5b97341a6550612",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_targets_csv_records",
+      "name": "data_targets_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "targets",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_targets_csv_records/target",
+          "name": "target",
+          "description": "Benchmark target identifier (brd4, chk1, hsp90_kung, hsp90_woodhead, scyt_dehyd, taf12, thrombin, urokinase). The resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_targets_csv"
+            },
+            "extract": {
+              "column": "target"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_targets_csv_records/n_ligands",
+          "name": "n_ligands",
+          "description": "Number of ligands in the target OpenFE network.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_targets_csv"
+            },
+            "extract": {
+              "column": "n_ligands"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_targets_csv_records/n_edges",
+          "name": "n_edges",
+          "description": "Number of perturbation edges in the target OpenFE network.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_targets_csv"
+            },
+            "extract": {
+              "column": "n_edges"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_targets_csv_records/n_cycles",
+          "name": "n_cycles",
+          "description": "Number of independent cycles in the target OpenFE network cycle basis.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_targets_csv"
+            },
+            "extract": {
+              "column": "n_cycles"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_targets_csv_records/n_waters_deposited_pdb",
+          "name": "n_waters_deposited_pdb",
+          "description": "Unique crystallographic water molecules counted in the deposited protein.pdb.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_targets_csv"
+            },
+            "extract": {
+              "column": "n_waters_deposited_pdb"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "molecules",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_targets_csv_records/n_waters_retained",
+          "name": "n_waters_retained",
+          "description": "Water molecules retained by prepare_system.normalize_receptor under water_mode=crystal_retained.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_targets_csv"
+            },
+            "extract": {
+              "column": "n_waters_retained"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "molecules",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_targets_csv_records/n_waters_dry",
+          "name": "n_waters_dry",
+          "description": "Water molecules retained by prepare_system.normalize_receptor under water_mode=unseeded_dry.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_targets_csv"
+            },
+            "extract": {
+              "column": "n_waters_dry"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "molecules",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_targets_csv_records/crystal_water_exact_match",
+          "name": "crystal_water_exact_match",
+          "description": "1 when n_waters_retained equals n_waters_deposited_pdb and is positive.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_targets_csv"
+            },
+            "extract": {
+              "column": "crystal_water_exact_match"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_targets_csv_records/all_edges_zero_chg_diff",
+          "name": "all_edges_zero_chg_diff",
+          "description": "1 when every OpenFE edge in the target network has formal charge change chg_diff == 0.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_targets_csv"
+            },
+            "extract": {
+              "column": "all_edges_zero_chg_diff"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_targets_csv_records/graph_connected",
+          "name": "graph_connected",
+          "description": "1 when the target perturbation graph is a single connected component with --allow-ring-breaking enabled.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_targets_csv"
+            },
+            "extract": {
+              "column": "graph_connected"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_targets_csv_records/all_ligands_charge_conserved",
+          "name": "all_ligands_charge_conserved",
+          "description": "1 when every ligand node preserves formal charge against RDKit molecular graph and partial charge sum within 0.01 e.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_targets_csv"
+            },
+            "extract": {
+              "column": "all_ligands_charge_conserved"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_targets_csv_records/seeds_unique_and_reproducible",
+          "name": "seeds_unique_and_reproducible",
+          "description": "1 when csbrt.seeding produces identical seeds on repeated calls and distinct non-zero seeds across 3 replicates x 11 windows x 2 legs.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_targets_csv"
+            },
+            "extract": {
+              "column": "seeds_unique_and_reproducible"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_targets_csv_records/target_ok",
+          "name": "target_ok",
+          "description": "1 when receptor parses in both unseeded_dry and crystal_retained, all edges load with chg_diff == 0, graph_connected == 1, and formal charge conservation holds on every ligand.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_targets_csv"
+            },
+            "extract": {
+              "column": "target_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_targets_csv_records/random_draw",
+          "name": "random_draw",
+          "description": "Seeded uniform random draw per target (numpy default_rng(20261205)).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_targets_csv"
+            },
+            "extract": {
+              "column": "random_draw"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per water_set target: receptor water counts under crystal_retained and unseeded_dry, ligand formal charge conservation, edge connectivity, seed determinism, and random control"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_edges_csv_records",
+      "name": "data_edges_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "edges",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_edges_csv_records/target",
+          "name": "target",
+          "description": "Benchmark target identifier. The resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_edges_csv"
+            },
+            "extract": {
+              "column": "target"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_edges_csv_records/edge_index",
+          "name": "edge_index",
+          "description": "Zero-based edge index within the target network.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_edges_csv"
+            },
+            "extract": {
+              "column": "edge_index"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_edges_csv_records/source_id",
+          "name": "source_id",
+          "description": "Source ligand node identifier.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_edges_csv"
+            },
+            "extract": {
+              "column": "source_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_edges_csv_records/target_id",
+          "name": "target_id",
+          "description": "Target ligand node identifier.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_edges_csv"
+            },
+            "extract": {
+              "column": "target_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_edges_csv_records/source_name",
+          "name": "source_name",
+          "description": "Source ligand name.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_edges_csv"
+            },
+            "extract": {
+              "column": "source_name"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_edges_csv_records/target_name",
+          "name": "target_name",
+          "description": "Target ligand name.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_edges_csv"
+            },
+            "extract": {
+              "column": "target_name"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_edges_csv_records/n_mapped_atoms",
+          "name": "n_mapped_atoms",
+          "description": "Total mapped atoms in the OpenFE edge.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_edges_csv"
+            },
+            "extract": {
+              "column": "n_mapped_atoms"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_edges_csv_records/n_mapped_heavy_atoms",
+          "name": "n_mapped_heavy_atoms",
+          "description": "Mapped heavy atoms in the OpenFE edge.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_edges_csv"
+            },
+            "extract": {
+              "column": "n_mapped_heavy_atoms"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_edges_csv_records/chg_diff",
+          "name": "chg_diff",
+          "description": "Formal charge change from source_id to target_id.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_edges_csv"
+            },
+            "extract": {
+              "column": "chg_diff"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "e",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per OpenFE perturbation edge across the 8 water_set targets: mapped atom counts, mapped heavy atom counts, and formal charge difference"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "targets.target_ok",
+      "y": "targets.target_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.6,
+        1.0
+      ],
+      "claimedLow": 0.6,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.630583,
+      "ciHigh": 1.0,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 target(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent target(s), nothing resampled lies within the claimed range [0.6, 1]",
+      "evidenceSource": "PREDICTION. All 8 Ross et al. water_set targets pass receptor normalization in unseeded_dry and crystal_retained modes, OpenFE graphml loading with chg_diff == 0, connected graph topology with --allow-ring-breaking, and ligand formal charge conservation. 8 of 8 gives Clopper-Pearson [0.631, 1.0].",
+      "evidenceLocator": "data/targets.csv :: target_ok",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "targets.crystal_water_exact_match",
+      "y": "targets.crystal_water_exact_match",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.6,
+        1.0
+      ],
+      "claimedLow": 0.6,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.630583,
+      "ciHigh": 1.0,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 target(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent target(s), nothing resampled lies within the claimed range [0.6, 1]",
+      "evidenceSource": "KNOWN ANSWER. Under water_mode=crystal_retained, normalize_receptor must preserve the exact number of unique water molecules deposited in protein.pdb for all 8 targets.",
+      "evidenceLocator": "data/targets.csv :: crystal_water_exact_match",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "targets.n_waters_dry",
+      "y": "targets.n_waters_dry",
+      "xUnit": "molecules",
+      "yUnit": "molecules",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.0,
+      "ciLow": 0.0,
+      "ciHigh": 0.0,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [0, 0] for mean = 0, resampling 8 target(s)",
+      "evidenceSource": "KNOWN ANSWER. Under water_mode=unseeded_dry, normalize_receptor strips all crystallographic waters so n_waters_dry must be identically 0.0.",
+      "evidenceLocator": "data/targets.csv :: n_waters_dry",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "targets.seeds_unique_and_reproducible",
+      "y": "targets.seeds_unique_and_reproducible",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.6,
+        1.0
+      ],
+      "claimedLow": 0.6,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.630583,
+      "ciHigh": 1.0,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 target(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent target(s), nothing resampled lies within the claimed range [0.6, 1]",
+      "evidenceSource": "PREDICTION. csbrt.seeding derives reproducible, collision-free positive 31-bit integer seeds across replicates, legs, and lambda windows for every target.",
+      "evidenceLocator": "data/targets.csv :: seeds_unique_and_reproducible",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "targets.random_draw",
+      "y": "targets.n_edges",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.216883,
+      "ciLow": -0.641026,
+      "ciHigh": 0.898717,
+      "nUnits": 8,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "claimed 0.0 lies within the 95% CI [-0.641, 0.899] for r = 0.217, resampling 8 target(s) \u2014 but that interval is 1.540 wide, over the 1.0 at which it stops discriminating. The data cannot tell, which is not the same as the claim holding",
+      "evidenceSource": "RANDOM CONTROL. A seeded uniform draw per target does not correlate with n_edges across the 8 water_set targets.",
+      "evidenceLocator": "data/targets.csv :: random_draw, n_edges",
+      "extractedBy": null,
+      "level": "reference"
+    }
+  ]
+}

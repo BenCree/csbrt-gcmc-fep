@@ -1,0 +1,325 @@
+@prefix cr: <http://mlcommons.org/croissant/> .
+@prefix evi: <https://w3id.org/EVI#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sc: <https://schema.org/> .
+@prefix tl: <https://w3id.org/claimcheck/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/exp/gcmc_conformation/records/pocket.chi1_random> a cr:Field ;
+    rdfs:comment "The same statistic under a seeded permutation of run labels. The control." ;
+    sc:name "chi1_random" ;
+    tl:inDataset "pocket" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_conformation/file/pocket_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_conformation/records/pocket.pocket_residue> a cr:Field ;
+    rdfs:comment "Edge plus residue identifier for a side chain within 6 A of the ligand. The resampling unit for the rotamer claims. Side chains lining one pocket are not independent." ;
+    sc:name "pocket_residue" ;
+    tl:inDataset "pocket" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_conformation/file/pocket_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_conformation/records/residues.block> a cr:Field ;
+    rdfs:comment "Edge plus a contiguous 10-residue block index. The resampling unit for every profile claim. Blocks within one protein are not independent, which is why the intervals are optimistic and are labelled as such." ;
+    sc:name "block" ;
+    tl:inDataset "residues" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_conformation/file/residues_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_conformation/records/residues.edge> a cr:Field ;
+    rdfs:comment "Edge identifier. The one genuinely independent unit in this design; there are three." ;
+    sc:name "edge" ;
+    tl:inDataset "residues" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_conformation/file/residues_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_conformation/records/residues.rmsf_off_mean_A> a cr:Field ;
+    rdfs:comment "The same quantity with the sampler off, averaged over the three off replicates." ;
+    sc:name "rmsf_off_mean_A" ;
+    tl:inDataset "residues" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_conformation/file/residues_csv> ;
+    tl:unit "angstrom" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_conformation/records/residues.rmsf_on_A> a cr:Field ;
+    rdfs:comment "Root mean square fluctuation of this residue's C-alpha about its own mean position, over the frames of the lambda = 0 window, sampler on, one replicate." ;
+    sc:name "rmsf_on_A" ;
+    tl:inDataset "residues" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_conformation/file/residues_csv> ;
+    tl:unit "angstrom" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_conformation/verdict/C3_the_arm_effect_is_the_seed_effect> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/gcmc_conformation/relationship/C3_the_arm_effect_is_the_seed_effect> .
+
+<https://w3id.org/claimcheck/exp/gcmc_conformation/verdict/C5_rotamer_shift_is_the_seed_shift> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/gcmc_conformation/relationship/C5_rotamer_shift_is_the_seed_shift> .
+
+<https://w3id.org/claimcheck/exp/gcmc_conformation/evidence/C1_change_is_local_to_the_sphere> a evi:Evidence ;
+    rdfs:label """C1. Registered at 0.0 and EXPECTED TO BE REFUTED, NEGATIVELY. This is the
+mechanism claim. The sampler acts inside a 10 A sphere centred on the ligand, so
+if it changes the protein at all it should change it most near that sphere and
+least far from it, giving a negative correlation between the size of the change
+and the distance. A flat result, agreeing with zero, says the change is not
+localised to where the water is being sampled, which for a method that only
+touches water inside the sphere means the 45 ghost waters are acting on the whole
+system. A positive result would say the protein moves most where the sampler
+never reaches, which would indicate the comparison rather than the method is
+broken and would be read together with C2.
+
+Read this claim ONLY together with C3. A negative C1 that is fully explained by
+C3 is the protein's own floppiness, not the sampler.
+""" ;
+    sc:identifier "data/residues.csv :: arm_delta_A, dist_to_sphere_A" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_conformation/relationship/C1_change_is_local_to_the_sphere> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_conformation/evidence/C2_the_seed_null_is_flat> a evi:Evidence ;
+    rdfs:label """C2. Registered at 0.0 and REQUIRED TO HOLD. THIS IS THE KNOWN-ANSWER CHECK.
+The three off replicates differ from one another only by random seed. A seed
+knows nothing about a sphere that is defined by the ligand position, so the
+spread among replicates must not depend on distance to that sphere. If this is
+refuted, the distance axis is carrying something other than distance, the most
+likely candidate being the superposition: aligning on all C-alpha atoms makes
+residues far from the centroid appear to move more, and that would produce a
+distance dependence in every arm at once. In that case C1 is unreadable
+whichever way it comes out, and the fix is to align on the pocket rather than on
+the whole chain and to re-register.
+""" ;
+    sc:identifier "data/residues.csv :: null_delta_A, dist_to_sphere_A" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_conformation/relationship/C2_the_seed_null_is_flat> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_conformation/evidence/C3_the_arm_effect_is_the_seed_effect> a evi:Evidence ;
+    rdfs:label """C3. Registered at 0.0 and PREDICTED TO BE REFUTED, POSITIVELY. This is the
+discriminator, and it is the same one `gcmc_ab` G3 applies to the free energies.
+A residue that is floppy will differ between two runs whatever those runs are, so
+the residues that differ between arms will largely be the residues that differ
+between seeds. A strong positive correlation here does not by itself kill C1: it
+means the between-arm change must be shown to EXCEED the seed envelope and not
+merely to share its shape. The analysis therefore reports, beside this verdict,
+the paired count of blocks whose arm_delta exceeds their own null_delta, as a
+sign test over blocks, and that count is the number to read if C3 is refuted.
+""" ;
+    sc:identifier "data/residues.csv :: arm_delta_A, null_delta_A" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_conformation/relationship/C3_the_arm_effect_is_the_seed_effect> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_conformation/evidence/C4_control_finds_nothing> a evi:Evidence ;
+    rdfs:label """C4. Registered at 0.0 and REQUIRED TO HOLD. A seeded permutation of the four run
+labels, carried through the identical difference and residualisation. If this is
+refuted the construction produces a distance dependence out of runs that are
+interchangeable by assignment, and every verdict above is unreadable whichever
+way it fell. This is also the honest display of how wide an interval 42
+correlated blocks actually buys.
+""" ;
+    sc:identifier "data/residues.csv :: random_delta_A, dist_to_sphere_A" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_conformation/relationship/C4_control_finds_nothing> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_conformation/evidence/C5_rotamer_shift_is_the_seed_shift> a evi:Evidence ;
+    rdfs:label """C5. Registered at 0.0 and PREDICTED TO BE REFUTED, POSITIVELY. The side-chain
+version of C3, and the one with a direct consequence for docking. A pocket side
+chain that samples two rotamers will show a shift between any two runs. What
+would matter is a side chain whose rotamer occupancy moves between arms by more
+than it moves between seeds, because that is a residue whose modelled position
+depends on whether the water was sampled, and every pose in this pocket is built
+against a fixed rotamer. The analysis reports which residues those are by name
+beside this verdict, because the identity of the residue is the useful output
+here and a correlation coefficient is not.
+""" ;
+    sc:identifier "data/pocket.csv :: chi1_shift, chi1_null" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_conformation/relationship/C5_rotamer_shift_is_the_seed_shift> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_conformation/evidence/C6_rotamers_move_nearest_the_ligand> a evi:Evidence ;
+    rdfs:label """C6. Registered at 0.0. The side-chain form of C1, restricted to residues already
+within 6 A of the ligand, so the distance range is narrow and the expected
+verdict is unverifiable. It is registered because a refutation in the negative
+direction would say the sampler reorders exactly the first shell, which is the
+strongest form the mechanism claim could take, and because leaving it out would
+make a null on C1 look like the whole answer.
+""" ;
+    sc:identifier "data/pocket.csv :: chi1_shift, dist_to_lig_A" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_conformation/relationship/C6_rotamers_move_nearest_the_ligand> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_conformation/records/pocket.chi1_null> a cr:Field ;
+    rdfs:comment "The same total variation distance between pairs of off replicates, averaged. The seed-only envelope for a rotamer shift." ;
+    sc:name "chi1_null" ;
+    tl:inDataset "pocket" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_conformation/file/pocket_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_conformation/records/pocket.dist_to_lig_A> a cr:Field ;
+    rdfs:comment "Minimum heavy-atom distance from this side chain to the ligand in the off-arm mean structure, exact triclinic minimum image." ;
+    sc:name "dist_to_lig_A" ;
+    tl:inDataset "pocket" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_conformation/file/pocket_csv> ;
+    tl:unit "angstrom" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_conformation/records/residues.random_delta_A> a cr:Field ;
+    rdfs:comment "The same statistic as arm_delta_A after a seeded permutation of the four run labels. The control." ;
+    sc:name "random_delta_A" ;
+    tl:inDataset "residues" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_conformation/file/residues_csv> ;
+    tl:unit "angstrom" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_conformation/relationship/C1_change_is_local_to_the_sphere> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.085, 0.190] for r = 0.061, resampling 42 block(s)" ;
+    tl:ciHigh 1.90496e-01 ;
+    tl:ciLow -8.5106e-02 ;
+    tl:claimId "C1_change_is_local_to_the_sphere" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 6.0637e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_conformation> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "block" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_conformation/evidence/C1_change_is_local_to_the_sphere> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_conformation/records/residues.arm_delta_A> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_conformation/records/residues.dist_to_sphere_A> .
+
+<https://w3id.org/claimcheck/exp/gcmc_conformation/relationship/C2_the_seed_null_is_flat> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.048, 0.273] for r = 0.120, resampling 42 block(s)" ;
+    tl:ciHigh 2.73023e-01 ;
+    tl:ciLow -4.8388e-02 ;
+    tl:claimId "C2_the_seed_null_is_flat" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 1.19736e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_conformation> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "block" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_conformation/evidence/C2_the_seed_null_is_flat> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_conformation/records/residues.null_delta_A> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_conformation/records/residues.dist_to_sphere_A> .
+
+<https://w3id.org/claimcheck/exp/gcmc_conformation/relationship/C4_control_finds_nothing> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.121, 0.174] for r = 0.031, resampling 42 block(s)" ;
+    tl:ciHigh 1.74348e-01 ;
+    tl:ciLow -1.20654e-01 ;
+    tl:claimId "C4_control_finds_nothing" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 3.0869e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_conformation> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "block" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_conformation/evidence/C4_control_finds_nothing> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_conformation/records/residues.random_delta_A> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_conformation/records/residues.dist_to_sphere_A> .
+
+<https://w3id.org/claimcheck/exp/gcmc_conformation/relationship/C6_rotamers_move_nearest_the_ligand> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.057, 0.286] for r = 0.116, resampling 142 pocket_residue(s)" ;
+    tl:ciHigh 2.85889e-01 ;
+    tl:ciLow -5.6832e-02 ;
+    tl:claimId "C6_rotamers_move_nearest_the_ligand" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 1.16347e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_conformation> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "pocket_residue" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_conformation/evidence/C6_rotamers_move_nearest_the_ligand> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_conformation/records/pocket.chi1_shift> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_conformation/records/pocket.dist_to_lig_A> .
+
+<https://w3id.org/claimcheck/exp/gcmc_conformation/records/pocket.chi1_shift> a cr:Field ;
+    rdfs:comment "Total variation distance between the arm-on and arm-off chi1 rotamer occupancy histograms over the three staggered bins, gauche-minus, trans and gauche-plus. Zero means the two arms populate the rotamers identically; one means they share no rotamer." ;
+    sc:name "chi1_shift" ;
+    tl:inDataset "pocket" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_conformation/file/pocket_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_conformation/records/residues.arm_delta_A> a cr:Field ;
+    rdfs:comment "Absolute difference between rmsf_on_A and rmsf_off_mean_A. What the sampler did to this residue." ;
+    sc:name "arm_delta_A" ;
+    tl:inDataset "residues" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_conformation/file/residues_csv> ;
+    tl:unit "angstrom" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_conformation/records/residues.null_delta_A> a cr:Field ;
+    rdfs:comment "Mean absolute difference in the same quantity between pairs of off replicates. What a change of seed alone does to this residue, measured rather than assumed." ;
+    sc:name "null_delta_A" ;
+    tl:inDataset "residues" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_conformation/file/residues_csv> ;
+    tl:unit "angstrom" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_conformation/relationship/C3_the_arm_effect_is_the_seed_effect> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies OUTSIDE the 95% CI [0.174, 0.407] for r = 0.294, resampling 42 block(s)" ;
+    tl:ciHigh 4.06939e-01 ;
+    tl:ciLow 1.74425e-01 ;
+    tl:claimId "C3_the_arm_effect_is_the_seed_effect" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 2.93561e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_conformation> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "block" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_conformation/evidence/C3_the_arm_effect_is_the_seed_effect> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_conformation/records/residues.arm_delta_A> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_conformation/records/residues.null_delta_A> .
+
+<https://w3id.org/claimcheck/exp/gcmc_conformation/relationship/C5_rotamer_shift_is_the_seed_shift> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies OUTSIDE the 95% CI [0.803, 0.973] for r = 0.897, resampling 142 pocket_residue(s)" ;
+    tl:ciHigh 9.72609e-01 ;
+    tl:ciLow 8.03144e-01 ;
+    tl:claimId "C5_rotamer_shift_is_the_seed_shift" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 8.97312e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_conformation> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "pocket_residue" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_conformation/evidence/C5_rotamer_shift_is_the_seed_shift> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_conformation/records/pocket.chi1_shift> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_conformation/records/pocket.chi1_null> .
+
+<https://w3id.org/claimcheck/exp/gcmc_conformation/records/residues.dist_to_sphere_A> a cr:Field ;
+    rdfs:comment "Distance from this residue's C-alpha, in the off-arm mean structure, to the ligand centre of mass under the exact triclinic minimum image. The ligand centre of mass is the sphere centre, because the pipeline sets gcmc_selection to resname LIG with gcmc_radius 10 A." ;
+    sc:name "dist_to_sphere_A" ;
+    tl:inDataset "residues" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_conformation/file/residues_csv> ;
+    tl:unit "angstrom" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_conformation/file/pocket_csv> a cr:FileObject ;
+    sc:name "pocket_csv" ;
+    sc:sha256 "df53bb4a7f83240e46a0f75ed745d155d52fce82960889d2fc47c3785c583e99" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/project/gcmc_conformation> a sc:Dataset ;
+    sc:distribution <https://w3id.org/claimcheck/exp/gcmc_conformation/file/pocket_csv>,
+        <https://w3id.org/claimcheck/exp/gcmc_conformation/file/residues_csv> ;
+    sc:name "gcmc_conformation" .
+
+<https://w3id.org/claimcheck/exp/gcmc_conformation/file/residues_csv> a cr:FileObject ;
+    sc:name "residues_csv" ;
+    sc:sha256 "7fcaba90cf8f1b66966db4728d2e08c66f2d09ccb79c464c74ae38e844cba68d" ;
+    tl:origin "computed" .
+

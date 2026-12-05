@@ -1,0 +1,79 @@
+  HOLDS   cells.rmsd_dry_recomputed ~ cells.rmsd_dry   claimed 1.0  ->  claimed 1.0 lies within the 95% CI [1.000, 1.000] for r = 1.000, resampling 1554 cell(s)
+          KNOWN ANSWER, and it must agree. The same pose, the same
+frame correction, the same RMSD call as job 66901, so anything below 1.0 means
+this project's geometry stack differs from the accepted one, and the oracle arm
+inverts exactly that transform. Section 64 ran the equivalent check and
+reproduced job 66901 at max |dRMSD| 7.55e-15 with 0 disagreements on the 2 A
+call. A refutation here is a defect in this project and not a result. [unknown]  -> measured
+  REFUTED per_ligand.succ_dry ~ per_ligand.succ_deposited   claimed 1.0  ->  claimed 1.0 lies OUTSIDE the 95% CI [0.273, 0.554] for r = 0.415, resampling 191 ligand(s)
+          KNOWN ANSWER, and it must be REFUTED. Job 67952 measured
+-7.6 pp, CI [-11.3, -4.2] over 200 ligands, on exactly these rows. A claim of
+perfect agreement between the dry and deposited arms therefore has to fail. If
+it does not, the join between this project's cells and the published arms is
+wrong, and every other verdict here is describing the wrong rows. [unknown]  -> falsified
+  REFUTED per_ligand.succ_dry ~ per_ligand.succ_gcmc_self   claimed 1.0  ->  claimed 1.0 lies OUTSIDE the 95% CI [0.695, 0.814] for r = 0.759, resampling 476 ligand(s)
+          THE METHOD. Claiming 1.0 claims the waters change nothing.
+It is expected to be refuted, and the direction is the point: the paired
+difference is predicted at +1.5 pp and is computed with its own bootstrap in the
+analysis, since relate returns correlations and not differences. An agreement
+verdict here would say per-ligand GCMC placement is inert, which closes the
+water leg of the screening tool as firmly as a negative would. [unknown]  -> falsified
+  REFUTED per_ligand.succ_dry ~ per_ligand.succ_gcmc_perm   claimed 1.0  ->  claimed 1.0 lies OUTSIDE the 95% CI [0.421, 0.570] for r = 0.498, resampling 476 ligand(s)
+          THE RANDOM CONTROL. The same waters, the same count, the
+same receptor, displaced by the wrong ligand. Predicted refuted and predicted to
+be worse than the method: about -5 pp against the dry baseline, reproducing
+section 66's mechanism under GCMC physics rather than deposited waters. If this
+control behaves the same as the method arm, per-ligand placement is doing
+nothing and any apparent gain is added excluded volume. [unknown]  -> falsified
+  REFUTED per_ligand.succ_dry ~ per_ligand.succ_gcmc_oracle   claimed 1.0  ->  claimed 1.0 lies OUTSIDE the 95% CI [0.452, 0.620] for r = 0.539, resampling 476 ligand(s)
+          AN ORACLE, never a method. Waters displaced by the crystal
+pose, which is the pose the metric scores against. It measures the ceiling that
+perfect displacement would reach and it bounds how much of any gain in the
+method arm could have come from better displacement. Predicted refuted, at about
++4 pp. [unknown]  -> falsified
+  REFUTED waters_mc.n_obstructing ~ waters_mc.rmsd_top1   claimed 0.2  ->  claimed 0.2 lies OUTSIDE the 95% CI [0.519, 0.584] for r = 0.553, resampling 476 ligand(s)
+          THE MECHANISM section 66 inferred and never measured
+directly. If waters sitting where the ligand has to go are what damages a
+docking, then across cells the count of such waters should rise with the top-1
+RMSD. Predicted positive and modest, +0.20. A correlation at zero would say the
+obstruction picture is wrong and that whatever the waters do to docking, they do
+it some other way.
+
+SCOPED TO THE METHOD AND CONTROL ARMS, and the oracle is excluded rather than
+pooled in. The oracle displaces every site within 2.6 A of the crystal pose, so
+every water it keeps is at least that far from the ligand the count is taken
+against, and its obstruction is zero at any counting distance at or below the
+displacement cutoff. Measured: 0.00 at both 2.0 and 2.6 A under the declared
+rule, and 1.23 only when the displacement cutoff is dropped to 2.4 A and the
+counting distance raised above it. Pooling a structurally constant arm into this
+correlation would make the estimate describe the design rather than the physics,
+and it is the same failure as ERRORS #311 one level up. The oracle's own
+obstruction is reported as a design property beside the table, never in it. [unknown]  -> falsified
+  REFUTED waters.n_obstructing_self ~ waters.n_obstructing_perm   claimed 1.0  ->  claimed 1.0 lies OUTSIDE the 95% CI [0.237, 0.386] for r = 0.311, resampling 476 ligand(s)
+          The mechanism test that does not involve docking at all.
+Claiming 1.0 claims that displacing by this ligand's own pose leaves exactly as
+many waters in its way as displacing by another ligand's. Predicted refuted,
+with the method arm lower. If it is NOT refuted, the two arms are placing the
+same waters, the experiment has no contrast to measure, and no docking result
+from it can mean anything. [unknown]  -> falsified
+  REFUTED sites_repro.occupancy_seed_a ~ sites_repro.occupancy_seed_b   claimed 0.9  ->  claimed 0.9 lies OUTSIDE the 95% CI [0.733, 0.790] for r = 0.790, resampling 3 receptor(s)
+          Are the sites real or is this noise with coordinates? An
+independent grand canonical run of the same receptor under a second seed, sites
+matched by nearest centre within 1.5 A. Predicted 0.90. Candidate moves are
+accepted 0.08% of the time here, so the map rests on the molecular dynamics
+sampling as much as on the grand canonical part, and that makes this check the
+one that says whether the placement is worth anything. A low value would make
+every arm below it uninterpretable. [unknown]  -> falsified
+  REFUTED sites_vs_deposited.occupancy ~ sites_vs_deposited.dist_to_nearest_deposited   claimed -0.3  ->  claimed -0.3 lies OUTSIDE the 95% CI [-0.067, -0.027] for r = -0.047, resampling 145 receptor(s)
+          The only check here measured against EXPERIMENT rather than
+against another calculation. A crystallographer resolved water oxygens in these
+structures; if the grand canonical map is placing water where water is, its
+high-occupancy sites should sit close to those oxygens and its low-occupancy
+ones further away, so occupancy and distance should be negatively correlated.
+Predicted -0.30, modest because the deposited set is curated to the pocket while
+the sphere also covers bulk-facing space where no crystallographic water was
+modelled. A value at zero would say the map's occupancies carry no information
+about where water actually sits, and the arms below it would be placing
+arbitrary spheres. Registered before any docking exists, added after the two
+pilot receptors and before the campaign. [unknown]  -> falsified
+  {'agrees': 1, 'refuted': 8} over 27610 row(s) -> partial/results/claims.json

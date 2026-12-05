@@ -1,0 +1,44 @@
+THE WATER TERM AS IT STANDS, from the snapshot
+  KDN: 4 conditions, -22.77 to -6.06 kcal/mol, sd 7.30
+  NGE: 4 conditions, -14.73 to +29.36 kcal/mol, sd 22.32
+  SLB: 4 conditions, +28.81 to +31.64 kcal/mol, sd 1.17
+  across all 12 conditions: -22.77 to +31.64 kcal/mol, 6 positive and 6 negative
+the only ligand with an ITC number is SLB at 4.4 kcal/mol
+  within-system sd, conditions only (that ligand): 1.17 kcal/mol
+  within-system sd, pooled across structure pairs: 13.58 kcal/mol
+  the calibration factor on that one pair: k = 6.88, sd(k) = 0.27 from conditions and 3.09 from preparation
+the cohort assembled here holds 1 pairs over 1 independent systems
+
+the hydrogen-placement artifact is 16.37 kcal/mol per structure and leaves 1.57 kcal/mol in the paired difference, a cancellation of 90 per cent
+  against a measured effect of 4.4 kcal/mol that residue is 0.36 of the whole answer
+  the cancellation was observed on ONE pair and is not a law: two independently placed networks give a paired error of 23.15 kcal/mol, and everything below assumes that worse case
+the difference to be detected: a factor-of-2 change in k is 15.14 kcal/mol of water term at a measured 4.4 kcal/mol
+
+WHAT N SYSTEMS CAN RESOLVE
+   N   min p   CI width  informative   tolerable   orientations   GPU-hours
+                                          kcal/mol   per structure     in total
+   2  1.0000     2.000           no        2.70             37         0.4
+   3  0.3333     2.000           no        2.70             37         0.6
+   4  0.0833     2.000           no        3.82             19         0.4
+   5  0.0167     2.000           no        3.82             19         0.5
+   6  0.0028     1.145           no        4.68             13         0.4
+   7  0.0004     1.067           no        4.68             13         0.5
+   8  0.0001     1.025           no        5.40             10         0.4
+   9  0.0000     0.829          yes        5.40             10         0.5
+  10  0.0000     0.732          yes        6.04              8         0.4
+  11  0.0000     0.755          yes        6.04              8         0.4
+  12  0.0000     0.616          yes        6.62              7         0.4
+  16  0.0000     0.529          yes        7.64              5         0.4
+  20  0.0000     0.426          yes        8.54              4         0.4
+
+a perfect ranking first reaches p <= 0.05 at N = 5 systems
+a bootstrap interval first falls below width 1.0 at N = 9 systems
+the cohort has N = 1, so W4 and W5 return `unverifiable` whatever the water term says
+the largest per-structure artifact any cohort up to N = 20 could tolerate is 8.54 kcal/mol, against the 16.37 kcal/mol present
+SO NO COHORT OF ANY SIZE ANSWERS THE QUESTION on structures whose water hydrogens are placed once. Adding systems does not help: the artifact enters every one of them and does not average away across systems, only across orientations within a structure.
+
+THE COSTED ROUTE OUT, since a cohort of zero with a price is more useful than a cohort of zero
+  at N = 5 systems the tolerable artifact is 3.82 kcal/mol, so averaging 19 sampled hydrogen orientations per structure brings 16.37 kcal/mol below it
+  that is 0.10 GPU-hours per pair at 10 s per orientation set, 0.5 GPU-hours for the whole cohort
+  THE ASSUMPTION THAT COULD BE WRONG: the orientations are treated as independent draws, and a hydrogen-bond network is correlated, so this is a lower bound. At 100 orientations per structure the cost is 0.56 GPU-hours per pair, which is still small.
+  THE CHEAPNESS IS THE POINT. Sampling hydrogens on the pairs that already exist costs GPU-hours; finding more known-answer pairs requires experiments that have not been done.

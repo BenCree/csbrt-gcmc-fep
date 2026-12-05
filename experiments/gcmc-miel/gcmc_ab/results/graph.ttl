@@ -1,0 +1,1270 @@
+@prefix cr: <http://mlcommons.org/croissant/> .
+@prefix evi: <https://w3id.org/EVI#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sc: <https://schema.org/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix tl: <https://w3id.org/claimcheck/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/claim/1> a evi:Claim ;
+    rdfs:comment "claimed 1.0 lies OUTSIDE the 95% CI [0.496, 0.818] for r = 0.685, resampling 51 edge(s)" ;
+    skos:note "G1, registered 2026-09-07 on six edges and recomputed on the whole network. Registered at claimed = 1.0, which ERRORS #310 records as a boundary a percentile bootstrap almost never reaches, so read the estimate and its interval rather than the verdict." ;
+    evi:supports <https://w3id.org/claimcheck/node/loch_gcmc_sampler> ;
+    tl:object <https://w3id.org/claimcheck/node/no_gcmc_control> ;
+    tl:predicate "preserves_ordering_of" ;
+    tl:status "falsified" ;
+    tl:subject <https://w3id.org/claimcheck/node/loch_gcmc_sampler> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/cycle_pairs.abs_free_improvement> a cr:Field ;
+    rdfs:comment "The same improvement computed on the FREE leg, which neither arm samples water in. Seed noise by construction, on the same cycles and the same estimator." ;
+    sc:name "abs_free_improvement" ;
+    tl:inDataset "cycle_pairs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_ab_cycle_pairs_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/cycle_pairs.cycle_index> a cr:Field ;
+    rdfs:comment "The cycle, indexed on the ONE basis both arms are scored on, built on the edges common to all six arm-replicates. The resampling unit: three replicates of a cycle are not three independent observations of it, and basis cycles are the smallest set that spans every closed loop in the graph." ;
+    sc:name "cycle_index" ;
+    tl:inDataset "cycle_pairs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_ab_cycle_pairs_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/cycle_pairs.improvement> a cr:Field ;
+    rdfs:comment "abs_closure_gcmc_off minus abs_closure_gcmc_on. POSITIVE MEANS GCMC CLOSES BETTER." ;
+    sc:name "improvement" ;
+    tl:inDataset "cycle_pairs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_ab_cycle_pairs_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/cycles.abs_closure_permuted_kcal_mol> a cr:Field ;
+    rdfs:comment "The same cycle after the replicate's edge free energies are dealt onto the same topology in random order, median over 1000 draws. The permutation keeps the marginal distribution of edge magnitudes and destroys the thermodynamic consistency that makes a cycle close, so this is what a cycle closes to when nothing holds it together." ;
+    sc:name "abs_closure_permuted_kcal_mol" ;
+    tl:inDataset "cycles" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_ab_cycles_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/cycles.cycle_index> a cr:Field ;
+    rdfs:comment "The cycle, on the shared basis. The resampling unit." ;
+    sc:name "cycle_index" ;
+    tl:inDataset "cycles" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_ab_cycles_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/edges.free_arm_diff> a cr:Field ;
+    rdfs:comment "The same on-minus-off difference computed on the FREE leg, which neither arm samples water in. Seed noise by construction, on the same edges: the scale arm_diff has to beat before it means anything." ;
+    sc:name "free_arm_diff" ;
+    tl:inDataset "edges" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_edges_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/edges.is_bench> a cr:Field ;
+    rdfs:comment "1 where this edge came from the earlier six-edge bench rather than from the 51-edge arrays. Same config digest and same source digests, different submission, so provenance is recorded per row and checked rather than assumed away." ;
+    sc:name "is_bench" ;
+    tl:inDataset "edges" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_edges_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.edge_id> a cr:Field ;
+    rdfs:comment "Edge identifier. The resampling unit." ;
+    sc:name "edge_id" ;
+    tl:inDataset "matched" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_matched_single_runs_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/pairs.diff_bound> a cr:Field ;
+    rdfs:comment "Bound-leg free energy, GCMC on minus off, for one edge and replicate. The leg the sampler actually runs in." ;
+    sc:name "diff_bound" ;
+    tl:inDataset "pairs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_pairs_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/pairs.diff_free> a cr:Field ;
+    rdfs:comment "Free-leg free energy, GCMC on minus off, for one edge and replicate. The internal control: bound_pmf minus free_pmf reproduces the reported relative binding free energy exactly, and the free leg runs without GCMC in both arms." ;
+    sc:name "diff_free" ;
+    tl:inDataset "pairs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_pairs_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/pairs.edge> a cr:Field ;
+    rdfs:comment "Edge identifier. The resampling unit: three replicates of one edge are not independent of each other." ;
+    sc:name "edge" ;
+    tl:inDataset "pairs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_pairs_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/sweep.arm> a cr:Field ;
+    rdfs:comment "The settings arm. Each changes exactly one parameter from the shipped baseline." ;
+    sc:name "arm" ;
+    tl:inDataset "sweep" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_sweep_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/relationship/G1r_2026_12_02_gcmc_does_not_reorder_RANGE_REPLACEMENT> a tl:Relationship ;
+    rdfs:comment "the 95% CI [0.496, 0.818] for r = 0.685, resampling 51 edge(s) straddles a bound of the claimed range [0.5, 1]; the data cannot tell which side the value is on" ;
+    tl:ciHigh 8.17698e-01 ;
+    tl:ciLow 4.96494e-01 ;
+    tl:claimId "G1r_2026_12_02_gcmc_does_not_reorder_RANGE_REPLACEMENT" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 5e-01 ;
+    tl:estimate 6.85487e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_ab> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "edge" ;
+    tl:status "untested" ;
+    tl:verdict "unverifiable" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_ab/records/pairs.ddg_on> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_ab/records/pairs.ddg_off> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/relationship/KA_R1m_one_gcmc_run_read_by_two_producers_KNOWN_ANSWER> a tl:Relationship ;
+    rdfs:comment "the 95% CI [1.000, 1.000] for r = 1.000, resampling 51 edge_id(s) lies within the claimed range [0.9999, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 1e+00 ;
+    tl:claimId "KA_R1m_one_gcmc_run_read_by_two_producers_KNOWN_ANSWER" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 9.999e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_ab> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "edge_id" ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_gcmc_rep1> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_on_rep1> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/relationship/M1_2026_12_02_one_gcmc_on_run_against_one_gcmc_off_run_2p5ns> a tl:Relationship ;
+    rdfs:comment "the 95% CI [0.355, 0.829] for r = 0.626, resampling 51 edge_id(s) straddles a bound of the claimed range [0.5, 1]; the data cannot tell which side the value is on" ;
+    tl:ciHigh 8.29143e-01 ;
+    tl:ciLow 3.54649e-01 ;
+    tl:claimId "M1_2026_12_02_one_gcmc_on_run_against_one_gcmc_off_run_2p5ns" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 5e-01 ;
+    tl:estimate 6.25973e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_ab> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "edge_id" ;
+    tl:status "untested" ;
+    tl:verdict "unverifiable" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_on_rep1> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_off_rep2> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/relationship/M2_2026_12_02_one_gcmc_off_run_against_another_2p5ns> a tl:Relationship ;
+    rdfs:comment "the 95% CI [0.595, 0.882] for r = 0.769, resampling 51 edge_id(s) lies within the claimed range [0.5, 1]" ;
+    tl:ciHigh 8.81884e-01 ;
+    tl:ciLow 5.9516e-01 ;
+    tl:claimId "M2_2026_12_02_one_gcmc_off_run_against_another_2p5ns" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 5e-01 ;
+    tl:estimate 7.68778e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_ab> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "edge_id" ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_off_rep1> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_off_rep2> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/relationship/R1m_2026_12_02_one_gcmc_run_against_one_standard_run> a tl:Relationship ;
+    rdfs:comment "the 95% CI [0.469, 0.879] for r = 0.711, resampling 51 edge_id(s) straddles a bound of the claimed range [0.5, 1]; the data cannot tell which side the value is on" ;
+    tl:ciHigh 8.78659e-01 ;
+    tl:ciLow 4.69071e-01 ;
+    tl:claimId "R1m_2026_12_02_one_gcmc_run_against_one_standard_run" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 5e-01 ;
+    tl:estimate 7.11222e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_ab> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "edge_id" ;
+    tl:status "untested" ;
+    tl:verdict "unverifiable" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_gcmc_rep1> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_std_rep2> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/relationship/R1r_2026_12_02_gcmc_matches_the_standard_RANGE_REPLACEMENT> a tl:Relationship ;
+    rdfs:comment "the 95% CI [0.608, 0.967] for r = 0.845, resampling 51 edge_id(s) lies within the claimed range [0.5, 1]" ;
+    tl:ciHigh 9.67109e-01 ;
+    tl:ciLow 6.08282e-01 ;
+    tl:claimId "R1r_2026_12_02_gcmc_matches_the_standard_RANGE_REPLACEMENT" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 5e-01 ;
+    tl:estimate 8.44796e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_ab> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "edge_id" ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_ab/records/paired_vs_standard.ddg_gcmc> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_ab/records/paired_vs_standard.ddg_standard> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/relationship/R2m_2026_12_02_one_standard_run_against_another> a tl:Relationship ;
+    rdfs:comment "the 95% CI [0.509, 0.927] for r = 0.751, resampling 51 edge_id(s) lies within the claimed range [0.5, 1]" ;
+    tl:ciHigh 9.26591e-01 ;
+    tl:ciLow 5.09004e-01 ;
+    tl:claimId "R2m_2026_12_02_one_standard_run_against_another" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 5e-01 ;
+    tl:estimate 7.5095e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_ab> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "edge_id" ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_std_rep1> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_std_rep2> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/relationship/R2r_2026_12_02_the_standard_against_itself_RANGE_REPLACEMENT> a tl:Relationship ;
+    rdfs:comment "the 95% CI [0.509, 0.927] for r = 0.751, resampling 51 edge_id(s) lies within the claimed range [0.5, 1]" ;
+    tl:ciHigh 9.26591e-01 ;
+    tl:ciLow 5.09004e-01 ;
+    tl:claimId "R2r_2026_12_02_the_standard_against_itself_RANGE_REPLACEMENT" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 5e-01 ;
+    tl:estimate 7.5095e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_ab> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "edge_id" ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_ab/records/standard_replicate_null.ddg_rep_a> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_ab/records/standard_replicate_null.ddg_rep_b> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/relationship/RC_R2m_rotated_standard_run_finds_nothing_RANDOM_CONTROL> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.060, 0.465] for r = 0.218, resampling 51 edge_id(s)" ;
+    tl:ciHigh 4.64655e-01 ;
+    tl:ciLow -6.0082e-02 ;
+    tl:claimId "RC_R2m_rotated_standard_run_finds_nothing_RANDOM_CONTROL" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 2.17647e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_ab> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "edge_id" ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_std_rep1_rotated> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_std_rep2> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/verdict/C2_same_cycles_close_badly_in_both_arms> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/gcmc_ab/relationship/C2_same_cycles_close_badly_in_both_arms> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/verdict/C4_the_error_bars_predict_the_closure> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/gcmc_ab/relationship/C4_the_error_bars_predict_the_closure> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/verdict/G1_gcmc_does_not_reorder> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/gcmc_ab/relationship/G1_gcmc_does_not_reorder> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/verdict/G3_effect_is_just_noise> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/gcmc_ab/relationship/G3_effect_is_just_noise> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/verdict/R1_gcmc_matches_the_standard> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/gcmc_ab/relationship/R1_gcmc_matches_the_standard> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/verdict/R2_the_standard_against_itself> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/gcmc_ab/relationship/R2_the_standard_against_itself> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/verdict/S1_setting_matters_where_water_moves> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/gcmc_ab/relationship/S1_setting_matters_where_water_moves> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/verdict/S2_more_sampling_changes_the_answer> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/gcmc_ab/relationship/S2_more_sampling_changes_the_answer> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/verdict/S3_cost_buys_change> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/gcmc_ab/relationship/S3_cost_buys_change> .
+
+<https://w3id.org/claimcheck/graph> a owl:Ontology ;
+    owl:imports <https://w3id.org/EVI> .
+
+<https://w3id.org/claimcheck/node/correlation_with_experiment> a tl:Node ;
+    rdfs:label "correlation_with_experiment" ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/node/errors_307_unreachable_edges> a tl:Node ;
+    rdfs:label "errors_307_unreachable_edges" ;
+    tl:nodeKind "reference" .
+
+<https://w3id.org/claimcheck/node/free_leg_null> a tl:Node ;
+    rdfs:label "free_leg_null" ;
+    tl:nodeKind "strategy" .
+
+<https://w3id.org/claimcheck/node/gcmc_seeded_waters> a tl:Node ;
+    rdfs:label "gcmc_seeded_waters" ;
+    tl:nodeKind "representation" .
+
+<https://w3id.org/claimcheck/node/gcmc_shipped_settings> a tl:Node ;
+    rdfs:label "gcmc_shipped_settings" ;
+    tl:nodeKind "parameter" .
+
+<https://w3id.org/claimcheck/node/permuted_edge_null> a tl:Node ;
+    rdfs:label "permuted_edge_null" ;
+    tl:nodeKind "strategy" .
+
+<https://w3id.org/claimcheck/node/reachable_48_edge_network> a tl:Node ;
+    rdfs:label "reachable_48_edge_network" ;
+    tl:nodeKind "condition" .
+
+<https://w3id.org/claimcheck/node/rowan_docking_am1bcc_0local> a tl:Node ;
+    rdfs:label "rowan_docking_am1bcc_0local" ;
+    tl:nodeKind "reference" .
+
+<https://w3id.org/claimcheck/node/rowanfep_cycle_basis> a tl:Node ;
+    rdfs:label "rowanfep_cycle_basis" ;
+    tl:nodeKind "method" .
+
+<https://w3id.org/claimcheck/node/seeded_uniform_control> a tl:Node ;
+    rdfs:label "seeded_uniform_control" ;
+    tl:nodeKind "strategy" .
+
+<https://w3id.org/claimcheck/node/shared_cycle_basis> a tl:Node ;
+    rdfs:label "shared_cycle_basis" ;
+    tl:nodeKind "method" .
+
+<https://w3id.org/claimcheck/node/somd2_2p5ns_config> a tl:Node ;
+    rdfs:label "somd2_2p5ns_config" ;
+    tl:nodeKind "parameter" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/claim/2> a evi:Claim ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [0.000, 1.000] for r = 0.771, resampling 6 edge(s)" ;
+    skos:note "G2, the mechanism claim. Six edges carry a hydration_z and no other does, so this stays the six-edge test it was registered as however wide the network grows." ;
+    evi:supports <https://w3id.org/claimcheck/node/loch_gcmc_sampler> ;
+    tl:object <https://w3id.org/claimcheck/node/loch_gcmc_sampler> ;
+    tl:predicate "is_precondition_of" ;
+    tl:status "measured" ;
+    tl:subject <https://w3id.org/claimcheck/node/endpoint_hydration_change> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/claim/3> a evi:Claim ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.044, 0.871] for r = 0.471, resampling 20 cycle_index(s)" ;
+    skos:note "C1. A positive refutation says the between-arm change in closure tracks how much a cycle already moves between seeds, which is the unwelcome result rather than the welcome one." ;
+    evi:supports <https://w3id.org/claimcheck/node/loch_gcmc_sampler>,
+        <https://w3id.org/claimcheck/node/within_arm_replicate_null> ;
+    tl:object <https://w3id.org/claimcheck/node/loch_gcmc_sampler> ;
+    tl:predicate "dominates_error_of" ;
+    tl:status "measured" ;
+    tl:subject <https://w3id.org/claimcheck/node/within_arm_replicate_null> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/claim/4> a evi:Claim ;
+    rdfs:comment "claimed 0.0 lies OUTSIDE the 95% CI [0.585, 0.961] for r = 0.845, resampling 20 cycle_index(s)" ;
+    skos:note "C2. Refuted positively means the same cycles close badly in both arms, so whatever spoils closure here is not something water sampling touches." ;
+    evi:supports <https://w3id.org/claimcheck/node/loch_gcmc_sampler> ;
+    tl:object <https://w3id.org/claimcheck/node/cycle_closure> ;
+    tl:predicate "preserves_ordering_of" ;
+    tl:status "falsified" ;
+    tl:subject <https://w3id.org/claimcheck/node/loch_gcmc_sampler> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/claim/5> a evi:Claim ;
+    rdfs:comment "claimed 0.0 lies OUTSIDE the 95% CI [0.233, 0.736] for r = 0.537, resampling 20 cycle_index(s)" ;
+    skos:note "C4. Asks whether the stated error bars are INFORMATIVE about which cycles close badly, which is a different question from whether they are correctly scaled. They are not correctly scaled: median 0.069 kcal/mol per edge against a median per-edge replicate range of 0.33." ;
+    evi:supports <https://w3id.org/claimcheck/node/cycle_closure>,
+        <https://w3id.org/claimcheck/node/mbar_edge_uncertainty> ;
+    tl:object <https://w3id.org/claimcheck/node/cycle_closure> ;
+    tl:predicate "dominates_error_of" ;
+    tl:status "falsified" ;
+    tl:subject <https://w3id.org/claimcheck/node/mbar_edge_uncertainty> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/evidence/C1_closure_change_is_replicate_noise> a evi:Evidence ;
+    rdfs:label """C1. Registered at 0.0 and PREDICTED TO BE REFUTED, positively. This is G3's
+discriminator applied to closure, and it is the claim that decides how the whole
+comparison reads.
+
+If the amount GCMC changes a cycle's closure tracks how much that cycle's
+closure ALREADY moves between replicates of one protocol, then the between-arm
+change is the seed reappearing under another name and there is no sampler effect
+to report. A positive refutation is therefore the unwelcome result, not the
+welcome one. The result that would make GCMC interesting is agreement: a change
+unrelated to how noisy a cycle is, which would then have to be explained by
+something the sampler did.
+
+The earlier six-edge A/B found a paired median difference of +0.026 kcal/mol
+with CI [-0.176, +3.395] and a sign test of 3 of 6 at p = 1.0, which resolved
+nothing at all. This design has 48 edges and 18 cycles and should resolve
+considerably more; if it still cannot, the honest report is that it could not,
+and what would.
+""" ;
+    sc:identifier "data/ab_cycle_pairs.csv :: abs_improvement, within_arm_spread" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_ab/relationship/C1_closure_change_is_replicate_noise> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/evidence/C2_same_cycles_close_badly_in_both_arms> a evi:Evidence ;
+    rdfs:label """C2. Registered at 0.0 and PREDICTED TO BE REFUTED, positively, and registered at
+zero rather than at one deliberately.
+
+`ledger/ERRORS.md` #310 records that a claim at exactly 1.0 returns a verdict
+measuring the bootstrap's resolution rather than the science, because a
+resampled correlation reaches the boundary only when some resamples are
+perfectly monotone. G1 was registered at 1.0 before that was understood and is
+left alone, since editing a claimed value after the data exists converts a
+prediction into a description. This claim is the same question asked at a value
+inside the achievable range, so that its verdict can be read.
+
+WHAT EACH OUTCOME MEANS. Refuted positively: the same cycles close badly in both
+arms, so whatever spoils closure here is not something water sampling touches,
+and the sampler is not changing the network's internal consistency. Agreement at
+zero: the two arms disagree about which cycles are bad, which would mean either
+that GCMC genuinely re-samples the water that was spoiling those cycles, or that
+closure on this network is so seed-dominated that nothing is stable between two
+runs. Those two are separated by C1 and by the free-leg null, not by C2 alone,
+which is why all three are registered together.
+""" ;
+    sc:identifier "data/ab_cycle_pairs.csv :: abs_closure_gcmc_on, abs_closure_gcmc_off" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_ab/relationship/C2_same_cycles_close_badly_in_both_arms> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/evidence/C3_the_closure_control_finds_nothing> a evi:Evidence ;
+    rdfs:label """C3. Registered at 0.0 and REQUIRED TO HOLD. A seeded uniform draw against the
+same per-cycle changes.
+
+This exists for two reasons and the second is the one that matters. It says the
+pipeline is not manufacturing structure, which is the usual job of a random
+control. And at 18 cycles it is the honest display of how wide an interval this
+many resampling units buys, which is what makes C1's and C2's verdicts readable:
+a correlation of the same magnitude as this control's interval half-width has
+not been resolved, whatever its point estimate says. The six-edge design's
+equivalent control, G4, returned CI [-1.000, +0.806], an interval covering nine
+tenths of the possible range, and no verdict in that design could be read
+against it.
+""" ;
+    sc:identifier "data/ab_cycle_pairs.csv :: random_control, abs_improvement" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_ab/relationship/C3_the_closure_control_finds_nothing> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/evidence/C4_the_error_bars_predict_the_closure> a evi:Evidence ;
+    rdfs:label """C4. Registered at 0.0, with no prediction either way, and it is the one claim
+here whose refutation would be good news.
+
+MBAR reports an uncertainty per edge. Summed in quadrature around a loop those
+give the closure error the calculation predicts for itself, and comparing that
+against the closure observed is a direct, unit-free test of whether the stated
+error bars mean anything. If they do, cycles whose edges claim large
+uncertainties are the cycles that close worst, and this is refuted positively.
+If they do not, the two are unrelated and a reader learns that the formal error
+on this network carries no information about where the calculation actually
+went wrong.
+
+The prior from this pipeline is unflattering and is recorded rather than
+assumed: median per-edge MBAR uncertainty is 0.069 kcal/mol against a median
+per-edge replicate range of 0.33, so the reported error already understates
+reproducibility by about a factor of five at the median, and the standard arm's
+network fit reaches standardised residuals of 48 to 68 on four edges. This claim
+asks whether that failure is at least INFORMATIVE about which cycles are bad,
+which is a different question from whether it is correctly scaled.
+""" ;
+    sc:identifier "data/ab_cycles.csv :: abs_closure_kcal_mol, expected_closure_kcal_mol" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_ab/relationship/C4_the_error_bars_predict_the_closure> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/evidence/D1_gcmc_partner_lowers_agreement_with_a_standard_run> a evi:Evidence ;
+    rdfs:label "G1 and R1 as registered predict that the sampler changes nothing, so swapping the partner of a standard run from a standard run to a GCMC run changes the agreement by nothing: 0.0 inside the paired interval. R2's reading rule: a difference whose interval lies below 0 is the only pattern that means GCMC changed something. Window length differs (2.5 against 5 ns). Moved from context.pending.toml after adding spearman_difference to claimcheck." ;
+    sc:identifier "data/matched_single_runs.csv :: ddg_std_rep2, ddg_gcmc_rep1, ddg_std_rep1" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_ab/relationship/D1_gcmc_partner_lowers_agreement_with_a_standard_run> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/evidence/D2_gcmc_on_partner_lowers_agreement_at_2p5ns> a evi:Evidence ;
+    rdfs:label "The same null prediction and reading rule as D1, at one window length (2.5 ns on both sides). Moved from context.pending.toml after adding spearman_difference to claimcheck." ;
+    sc:identifier "data/matched_single_runs.csv :: ddg_off_rep2, ddg_on_rep1, ddg_off_rep1" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_ab/relationship/D2_gcmc_on_partner_lowers_agreement_at_2p5ns> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/evidence/G1_gcmc_does_not_reorder> a evi:Evidence ;
+    rdfs:label """G1. Registered at 1.0 and PREDICTED TO HOLD. If GCMC changes nothing that the
+funnel would act on, the two arms rank the same edges the same way and the
+paired free energies fall on the identity line. A refutation says the sampler
+reorders edges, which is the form the claim would have to take to matter for
+ranking compounds. Note this is a weaker test than agreement: two arms can rank
+identically while differing by a constant offset, and the offset is reported
+separately as the paired median difference.
+""" ;
+    sc:identifier "data/pairs.csv :: ddg_on, ddg_off" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_ab/relationship/G1_gcmc_does_not_reorder> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/evidence/G2_effect_tracks_hydration> a evi:Evidence ;
+    rdfs:label """G2. Registered at 0.0. THIS IS THE MECHANISM CLAIM and the reason the six edges
+were chosen rather than sampled. A positive refutation says GCMC changed the
+answer most where the water actually moves, which is what the method asserts
+about itself. Expected verdict is `unverifiable` at six units; that is a
+statement about the design's power and not about the method, and it is recorded
+here so the wide interval is read as such rather than as a null.
+""" ;
+    sc:identifier "data/edges.csv :: abs_arm_diff, hydration_z" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_ab/relationship/G2_effect_tracks_hydration> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/evidence/G3_effect_is_just_noise> a evi:Evidence ;
+    rdfs:label """G3. Registered at 0.0 and PREDICTED TO BE REFUTED, positively. G2 and G3 are the
+discriminator and must be read together. An apparent GCMC effect that tracks how
+noisy an edge is, rather than how much its hydration changes, is the replicate
+spread reappearing under a new name. Four edges of 51 in this network move by
+more than 2 kcal/mol between replicates of an identical protocol, so the null
+hypothesis here is not "no difference" but "a difference indistinguishable from
+the one an identical protocol already produces".
+""" ;
+    sc:identifier "data/edges.csv :: abs_arm_diff, replicate_range" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_ab/relationship/G3_effect_is_just_noise> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/evidence/G4_control_finds_nothing> a evi:Evidence ;
+    rdfs:label """G4. Registered at 0.0 and REQUIRED TO HOLD. A seeded uniform draw against the
+same six differences. At six units this control is also the honest display of
+how wide an interval six units buys, which makes it readable beside G2's
+expected `unverifiable`.
+""" ;
+    sc:identifier "data/edges.csv :: random_control, abs_arm_diff" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_ab/relationship/G4_control_finds_nothing> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/evidence/KA_D2_on_rep1_against_itself_is_zero_KNOWN_ANSWER> a evi:Evidence ;
+    rdfs:label "KNOWN ANSWER. A column compared against a copy of itself under spearman_difference must return exactly 0.0 with a zero-width paired bootstrap interval [0, 0], proving the resampling pairs all three columns on identical drawn edges." ;
+    sc:identifier "data/matched_single_runs.csv :: ddg_off_rep2, ddg_on_rep1, ddg_on_rep1" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_ab/relationship/KA_D2_on_rep1_against_itself_is_zero_KNOWN_ANSWER> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/evidence/R1_gcmc_matches_the_standard> a evi:Evidence ;
+    rdfs:label """R1. Registered 2026-09-09, BEFORE the 51-edge triplicate campaign finished, with
+147 of its 153 runs still queued. Claimed at 1.0 because that is what "the
+sampler changes nothing" predicts exactly, so a value below it is informative
+rather than excusable.
+
+THE COMPARISON, AND A CORRECTION TO WHAT IT COMPARES. An earlier version of
+this claim called `paros_rowanfep` arm `_fits/rex2-pooled-final` "the standard,
+GCMC off". IT IS NOT. All twelve of those arms are SEEDED from GCMC-placed
+waters with the sampler off only during the perturbation
+(`~/lab/projects/ev71_gcmc_fep.md`), so differencing against them measures
+sampling DURING the perturbation, not GCMC against no GCMC. The genuine
+no-GCMC control is a separate arm being brought up at
+`thira:/work/ben/ev71_nogcmc`, which is what the `_nogcmc_smoke__` receipts in
+the export are, and until it lands this pair has no true control. The project
+note states it plainly: "There is no control. No completed arm runs without
+GCMC, so nothing attributes any of the above to water placement."
+
+The external reference is Rowan's published run `docking_am1bcc_0local`:
+Pearson 0.639, Spearman 0.665, MAE 0.672, RMSE 0.913 kcal/mol on the same 32
+compounds. Our pooled FEP reaches 0.516, 0.390, 0.810 and 0.971, so it is BELOW
+the published result and that is the number to beat, not our own internal fit.
+
+The internal arm remains useful as a same-pipeline reference, and its figures
+are: 32 ligands, 52 edges, 21 independent cycles, Pearson 0.4389 and Spearman
+0.3827 against experiment, RMSE 1.149 kcal/mol, chi2_reduced 5.789, median
+|cycle closure| 0.5076 kcal/mol. Four of its edges move 4 to 12 kcal/mol between
+replicates while reporting formal uncertainties near 0.069, on a series whose
+whole experimental range is 3.97, and cycle closure catches them at standardised
+residuals of 48 to 68 with no acceptance step reading it.
+
+WHAT WOULD MAKE THIS UNREADABLE. R2 is the empirical null and must be read
+first. Three replicates of the standard protocol span Spearman -0.061 to +0.696
+against experiment on this network, and on the six edges already returned the
+GCMC difference is 0.351 kcal/mol in median absolute terms against a
+replicate-against-replicate floor of 0.147. If R1 and R2 land in the same place,
+GCMC has moved the free energy no further than rerunning the same protocol does,
+which is what the earlier six-edge A/B already found: paired median +0.026
+kcal/mol, CI [-0.176, +3.395], sign test 3 of 6 at p = 1.0.
+""" ;
+    sc:identifier "data/paired_vs_standard.csv :: ddg_gcmc, ddg_standard" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_ab/relationship/R1_gcmc_matches_the_standard> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/evidence/R2_the_standard_against_itself> a evi:Evidence ;
+    rdfs:label """R2. THE EMPIRICAL NULL, registered beside R1 and on the same edges. Two
+replicates of one protocol differing only by seed must agree, so this is also
+claimed at 1.0, and whatever it falls short by is the width of the instrument
+rather than an effect of anything.
+
+This is the control the earlier six-edge design lacked: its random control G4
+came back `unverifiable` at CI [-1.000, +0.806], so no verdict in that design
+could be read. A null measured from repeats of the real protocol cannot fail
+that way, because it is made of the same runs the effect is measured on.
+
+Reading rule: R1 below R2 is the only pattern that means GCMC changed something.
+R1 at or above R2 means the sampler moved the answer less than the seed does,
+and the 3.2x cost of running it, 3.12 h against 1.01 h on the bound leg, buys
+nothing.
+""" ;
+    sc:identifier "data/standard_replicate_null.csv :: ddg_rep_a, ddg_rep_b" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_ab/relationship/R2_the_standard_against_itself> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/evidence/RC_D2_rotated_partner_difference_RANDOM_CONTROL> a evi:Evidence ;
+    rdfs:label "RANDOM CONTROL. Difference in Spearman correlation between ddg_on_rep1 and ddg_off_rep1 against the edge-rotated standard run ddg_std_rep1_rotated. Both correlations against the deranged column should be near zero, so their difference should hold at 0.0 and measure the resolution floor of spearman_difference on 48 edges." ;
+    sc:identifier "data/matched_single_runs.csv :: ddg_std_rep1_rotated, ddg_on_rep1, ddg_off_rep1" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_ab/relationship/RC_D2_rotated_partner_difference_RANDOM_CONTROL> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/evidence/S1_setting_matters_where_water_moves> a evi:Evidence ;
+    rdfs:label """S1. Registered at 0.0. A GCMC setting should matter most on the edges where the
+water actually moves. If instead the settings move the null control edge as much
+as the high-hydration edges, they are perturbing the system rather than tuning
+the sampling, and the 45 ghost waters are the obvious suspect. Four edges is a
+small number of units and `unverifiable` is a likely verdict; that is registered
+as the design's power, not discovered afterwards as a null.
+""" ;
+    sc:identifier "data/sweep.csv :: abs_diff_from_baseline, hydration_z" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_ab/relationship/S1_setting_matters_where_water_moves> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/evidence/S2_more_sampling_changes_the_answer> a evi:Evidence ;
+    rdfs:label """S2. Registered at 0.0 and PREDICTED TO HOLD, and it is the claim with the
+clearest consequence either way. The frequency arms are identical in every
+parameter except how often a move is attempted, so on this ladder the number of
+moves IS the amount of water sampling and nothing else varies with it. If more
+sampling does not change the free energy, then attempting a move every 10 ps is
+as good as every 1 ps, and GCMC costs a tenth of what the shipped settings
+charge: measured here at 43.5 s per bound-leg block against 14.4 s without the
+sampler, a factor of 3.0. If it is refuted, the shipped 1 ps is not converged and
+every GCMC number in this project is a function of a setting nobody varied.
+""" ;
+    sc:identifier "data/frequency.csv :: moves_per_window, abs_diff_from_baseline" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_ab/relationship/S2_more_sampling_changes_the_answer> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/evidence/S3_cost_buys_change> a evi:Evidence ;
+    rdfs:label """S3. Registered at 0.0. The same question as S2 in the units a campaign is
+budgeted in. It is registered separately because seconds and attempted moves are
+not the same quantity: a move that is rejected instantly costs less than one that
+is accepted and forces a re-evaluation, so wall time carries the acceptance rate
+as well as the attempt rate. Agreement between S2 and S3 says the sampler's cost
+is set by attempts; disagreement says it is set by what the pocket does.
+""" ;
+    sc:identifier "data/frequency.csv :: bound_seconds, abs_diff_from_baseline" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_ab/relationship/S3_cost_buys_change> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/cycle_pairs.abs_closure_gcmc_off> a cr:Field ;
+    rdfs:comment "The same cycle with the sampler off. The arms differ in FEP_GCMC and in nothing else, verified per run from its own bound-leg signature and config digest." ;
+    sc:name "abs_closure_gcmc_off" ;
+    tl:inDataset "cycle_pairs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_ab_cycle_pairs_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/cycle_pairs.abs_closure_gcmc_on> a cr:Field ;
+    rdfs:comment "Absolute closure residual of this cycle with GCMC on, averaged over the three replicates. Zero is a perfectly consistent network." ;
+    sc:name "abs_closure_gcmc_on" ;
+    tl:inDataset "cycle_pairs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_ab_cycle_pairs_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/cycle_pairs.random_control> a cr:Field ;
+    rdfs:comment "A seeded uniform draw, one per cycle. The control." ;
+    sc:name "random_control" ;
+    tl:inDataset "cycle_pairs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_ab_cycle_pairs_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/cycle_pairs.within_arm_spread> a cr:Field ;
+    rdfs:comment "Largest within-arm range of |closure| across the three replicates, pooled over both arms. How much this cycle already moves when nothing changes but the seed." ;
+    sc:name "within_arm_spread" ;
+    tl:inDataset "cycle_pairs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_ab_cycle_pairs_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/cycles.abs_closure_kcal_mol> a cr:Field ;
+    rdfs:comment "Absolute closure residual of one cycle in one arm and replicate." ;
+    sc:name "abs_closure_kcal_mol" ;
+    tl:inDataset "cycles" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_ab_cycles_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/cycles.expected_closure_kcal_mol> a cr:Field ;
+    rdfs:comment "Quadrature sum of the edges' own stated MBAR uncertainties around the loop: the closure error the reported error bars predict, if they mean what they say." ;
+    sc:name "expected_closure_kcal_mol" ;
+    tl:inDataset "cycles" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_ab_cycles_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/edges.hydration_z> a cr:Field ;
+    rdfs:comment "Largest standardised endpoint occupancy difference between the two ligands of the edge across 17 pocket neighbourhoods, from six replicas per ligand. The quantity the edges were selected on." ;
+    sc:name "hydration_z" ;
+    tl:inDataset "edges" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_edges_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/edges.random_control> a cr:Field ;
+    rdfs:comment "A seeded uniform draw, one per edge. The control." ;
+    sc:name "random_control" ;
+    tl:inDataset "edges" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_edges_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/edges.replicate_range> a cr:Field ;
+    rdfs:comment "Largest within-arm spread across the three replicates, pooled over both arms. How noisy this edge is irrespective of GCMC." ;
+    sc:name "replicate_range" ;
+    tl:inDataset "edges" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_edges_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/frequency.bound_seconds> a cr:Field ;
+    rdfs:comment "Bound-leg wall time from the somd2 log's own first and last timestamp. The bound leg is the only part GCMC changes, so timing it apart from preparation and the free leg is what makes arms comparable." ;
+    sc:name "bound_seconds" ;
+    tl:inDataset "frequency" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_frequency_csv> ;
+    tl:unit "s" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/frequency.moves_per_window> a cr:Field ;
+    rdfs:comment "GCMC insertion and deletion attempts per lambda window over 2.5 ns, which is 2500 divided by the attempt period in ps. The amount of water sampling bought." ;
+    sc:name "moves_per_window" ;
+    tl:inDataset "frequency" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_frequency_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/sweep.abs_diff_from_baseline> a cr:Field ;
+    rdfs:comment "Absolute difference between this arm's free energy and the shipped baseline's, same edge. How much the setting changed the answer." ;
+    sc:name "abs_diff_from_baseline" ;
+    tl:inDataset "sweep" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_sweep_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/sweep.hydration_z> a cr:Field ;
+    rdfs:comment "Largest standardised endpoint occupancy difference across 17 pocket neighbourhoods. Three edges are high and one is a null control." ;
+    sc:name "hydration_z" ;
+    tl:inDataset "sweep" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_sweep_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/relationship/C1_closure_change_is_replicate_noise> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.044, 0.871] for r = 0.471, resampling 20 cycle_index(s)" ;
+    evi:supports <https://w3id.org/claimcheck/exp/gcmc_ab/claim/3> ;
+    tl:ciHigh 8.70968e-01 ;
+    tl:ciLow -4.4006e-02 ;
+    tl:claimId "C1_closure_change_is_replicate_noise" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 4.70677e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_ab> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "cycle_index" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_ab/evidence/C1_closure_change_is_replicate_noise> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_ab/records/cycle_pairs.abs_improvement> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_ab/records/cycle_pairs.within_arm_spread> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/relationship/C3_the_closure_control_finds_nothing> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.432, 0.535] for r = 0.060, resampling 20 cycle_index(s)" ;
+    tl:ciHigh 5.35201e-01 ;
+    tl:ciLow -4.31818e-01 ;
+    tl:claimId "C3_the_closure_control_finds_nothing" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 6.015e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_ab> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "cycle_index" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_ab/evidence/C3_the_closure_control_finds_nothing> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_ab/records/cycle_pairs.random_control> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_ab/records/cycle_pairs.abs_improvement> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/relationship/D1_gcmc_partner_lowers_agreement_with_a_standard_run> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.358, 0.276] for r = -0.040, resampling 51 edge_id(s)" ;
+    tl:baseline <https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_std_rep1> ;
+    tl:ciHigh 2.75581e-01 ;
+    tl:ciLow -3.58233e-01 ;
+    tl:claimId "D1_gcmc_partner_lowers_agreement_with_a_standard_run" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -3.9729e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_ab> ;
+    tl:method "spearman_difference" ;
+    tl:resamplingUnit "edge_id" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_ab/evidence/D1_gcmc_partner_lowers_agreement_with_a_standard_run> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_std_rep2> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_gcmc_rep1> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/relationship/D2_gcmc_on_partner_lowers_agreement_at_2p5ns> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.357, 0.047] for r = -0.143, resampling 51 edge_id(s)" ;
+    tl:baseline <https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_off_rep1> ;
+    tl:ciHigh 4.725e-02 ;
+    tl:ciLow -3.56784e-01 ;
+    tl:claimId "D2_gcmc_on_partner_lowers_agreement_at_2p5ns" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -1.42805e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_ab> ;
+    tl:method "spearman_difference" ;
+    tl:resamplingUnit "edge_id" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_ab/evidence/D2_gcmc_on_partner_lowers_agreement_at_2p5ns> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_off_rep2> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_on_rep1> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/relationship/G2_effect_tracks_hydration> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [0.000, 1.000] for r = 0.771, resampling 6 edge(s)" ;
+    evi:supports <https://w3id.org/claimcheck/exp/gcmc_ab/claim/2> ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 0e+00 ;
+    tl:claimId "G2_effect_tracks_hydration" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 7.71429e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_ab> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "edge" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_ab/evidence/G2_effect_tracks_hydration> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_ab/records/edges.abs_arm_diff> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_ab/records/edges.hydration_z> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/relationship/G4_control_finds_nothing> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.339, 0.177] for r = -0.079, resampling 51 edge(s)" ;
+    tl:ciHigh 1.76625e-01 ;
+    tl:ciLow -3.388e-01 ;
+    tl:claimId "G4_control_finds_nothing" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -7.8643e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_ab> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "edge" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_ab/evidence/G4_control_finds_nothing> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_ab/records/edges.random_control> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_ab/records/edges.abs_arm_diff> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/relationship/KA_D2_on_rep1_against_itself_is_zero_KNOWN_ANSWER> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [0.000, 0.000] for r = 0.000, resampling 51 edge_id(s)" ;
+    tl:baseline <https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_on_rep1> ;
+    tl:ciHigh 0e+00 ;
+    tl:ciLow 0e+00 ;
+    tl:claimId "KA_D2_on_rep1_against_itself_is_zero_KNOWN_ANSWER" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 0e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_ab> ;
+    tl:method "spearman_difference" ;
+    tl:resamplingUnit "edge_id" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_ab/evidence/KA_D2_on_rep1_against_itself_is_zero_KNOWN_ANSWER> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_off_rep2> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_on_rep1> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/relationship/RC_D2_rotated_partner_difference_RANDOM_CONTROL> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.199, 0.183] for r = -0.008, resampling 51 edge_id(s)" ;
+    tl:baseline <https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_off_rep1> ;
+    tl:ciHigh 1.83499e-01 ;
+    tl:ciLow -1.99175e-01 ;
+    tl:claimId "RC_D2_rotated_partner_difference_RANDOM_CONTROL" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -7.602e-03 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_ab> ;
+    tl:method "spearman_difference" ;
+    tl:resamplingUnit "edge_id" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_ab/evidence/RC_D2_rotated_partner_difference_RANDOM_CONTROL> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_std_rep1_rotated> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_on_rep1> .
+
+<https://w3id.org/claimcheck/node/endpoint_hydration_change> a tl:Node ;
+    rdfs:label "endpoint_hydration_change" ;
+    evi:supports <https://w3id.org/claimcheck/node/loch_gcmc_sampler> ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/node/no_gcmc_control> a tl:Node ;
+    rdfs:label "no_gcmc_control" ;
+    evi:supports <https://w3id.org/claimcheck/node/loch_gcmc_sampler> ;
+    tl:nodeKind "condition" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/cycle_pairs.abs_improvement> a cr:Field ;
+    rdfs:comment "How much GCMC changed this cycle's closure, irrespective of direction." ;
+    sc:name "abs_improvement" ;
+    tl:inDataset "cycle_pairs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_ab_cycle_pairs_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/frequency.abs_diff_from_baseline> a cr:Field ;
+    rdfs:comment "Absolute difference from the 1 ps baseline on the same edge." ;
+    sc:name "abs_diff_from_baseline" ;
+    tl:inDataset "frequency" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_frequency_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_std_rep1> a cr:Field ;
+    rdfs:comment "fep-runs-rep1 of the standard campaign, GCMC off during the perturbation, 5 ns per window, one run." ;
+    sc:name "ddg_std_rep1" ;
+    tl:inDataset "matched" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_matched_single_runs_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_std_rep1_rotated> a cr:Field ;
+    rdfs:comment "ddg_std_rep1 rotated by half the rows in edge order, a fixed derangement with no RNG. The random control." ;
+    sc:name "ddg_std_rep1_rotated" ;
+    tl:inDataset "matched" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_matched_single_runs_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/paired_vs_standard.ddg_gcmc> a cr:Field ;
+    rdfs:comment "Relative binding free energy with Loch GCMC running inside each lambda window of the bound leg, averaged over the replicates that edge has." ;
+    sc:name "ddg_gcmc" ;
+    tl:inDataset "paired_vs_standard" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_paired_vs_standard_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/paired_vs_standard.ddg_standard> a cr:Field ;
+    rdfs:comment "The same edge from the standard Rowan benchmark, arms fep-runs-rep1/2/3, GCMC off, averaged the same way." ;
+    sc:name "ddg_standard" ;
+    tl:inDataset "paired_vs_standard" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_paired_vs_standard_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/pairs.ddg_off> a cr:Field ;
+    rdfs:comment "Relative binding free energy with the GCMC sampler off in the bound leg. The control arm." ;
+    sc:name "ddg_off" ;
+    tl:inDataset "pairs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_pairs_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/pairs.ddg_on> a cr:Field ;
+    rdfs:comment "Relative binding free energy with Loch's GCMCSampler active in each of the 11 bound-leg lambda windows, 45 ghost waters, 10 A sphere, all sampling in the sphere and none in bulk." ;
+    sc:name "ddg_on" ;
+    tl:inDataset "pairs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_pairs_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/standard_replicate_null.ddg_rep_a> a cr:Field ;
+    rdfs:comment "One replicate of the standard protocol." ;
+    sc:name "ddg_rep_a" ;
+    tl:inDataset "standard_replicate_null" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_standard_replicate_null_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/standard_replicate_null.ddg_rep_b> a cr:Field ;
+    rdfs:comment "A different replicate of the SAME protocol on the same edge. Nothing differs but the seed." ;
+    sc:name "ddg_rep_b" ;
+    tl:inDataset "standard_replicate_null" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_standard_replicate_null_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/relationship/C2_same_cycles_close_badly_in_both_arms> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies OUTSIDE the 95% CI [0.585, 0.961] for r = 0.845, resampling 20 cycle_index(s)" ;
+    evi:supports <https://w3id.org/claimcheck/exp/gcmc_ab/claim/4> ;
+    tl:ciHigh 9.60576e-01 ;
+    tl:ciLow 5.85477e-01 ;
+    tl:claimId "C2_same_cycles_close_badly_in_both_arms" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 8.45113e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_ab> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "cycle_index" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_ab/evidence/C2_same_cycles_close_badly_in_both_arms> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_ab/records/cycle_pairs.abs_closure_gcmc_on> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_ab/records/cycle_pairs.abs_closure_gcmc_off> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/relationship/C4_the_error_bars_predict_the_closure> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies OUTSIDE the 95% CI [0.233, 0.736] for r = 0.537, resampling 20 cycle_index(s)" ;
+    evi:supports <https://w3id.org/claimcheck/exp/gcmc_ab/claim/5> ;
+    tl:ciHigh 7.35824e-01 ;
+    tl:ciLow 2.33048e-01 ;
+    tl:claimId "C4_the_error_bars_predict_the_closure" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 5.36616e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_ab> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "cycle_index" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_ab/evidence/C4_the_error_bars_predict_the_closure> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_ab/records/cycles.abs_closure_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_ab/records/cycles.expected_closure_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/relationship/G1_gcmc_does_not_reorder> a tl:Relationship ;
+    rdfs:comment "claimed 1.0 lies OUTSIDE the 95% CI [0.496, 0.818] for r = 0.685, resampling 51 edge(s)" ;
+    tl:ciHigh 8.17698e-01 ;
+    tl:ciLow 4.96494e-01 ;
+    tl:claimId "G1_gcmc_does_not_reorder" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 1e+00 ;
+    tl:estimate 6.85487e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_ab> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "edge" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_ab/evidence/G1_gcmc_does_not_reorder> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_ab/records/pairs.ddg_on> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_ab/records/pairs.ddg_off> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/relationship/G3_effect_is_just_noise> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies OUTSIDE the 95% CI [0.416, 0.795] for r = 0.631, resampling 51 edge(s)" ;
+    tl:ciHigh 7.94835e-01 ;
+    tl:ciLow 4.15783e-01 ;
+    tl:claimId "G3_effect_is_just_noise" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 6.30769e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_ab> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "edge" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_ab/evidence/G3_effect_is_just_noise> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_ab/records/edges.abs_arm_diff> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_ab/records/edges.replicate_range> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/relationship/R1_gcmc_matches_the_standard> a tl:Relationship ;
+    rdfs:comment "claimed 1.0 lies OUTSIDE the 95% CI [0.608, 0.967] for r = 0.845, resampling 51 edge_id(s)" ;
+    tl:ciHigh 9.67109e-01 ;
+    tl:ciLow 6.08282e-01 ;
+    tl:claimId "R1_gcmc_matches_the_standard" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 1e+00 ;
+    tl:estimate 8.44796e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_ab> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "edge_id" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_ab/evidence/R1_gcmc_matches_the_standard> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_ab/records/paired_vs_standard.ddg_gcmc> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_ab/records/paired_vs_standard.ddg_standard> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/relationship/R2_the_standard_against_itself> a tl:Relationship ;
+    rdfs:comment "claimed 1.0 lies OUTSIDE the 95% CI [0.509, 0.927] for r = 0.751, resampling 51 edge_id(s)" ;
+    tl:ciHigh 9.26591e-01 ;
+    tl:ciLow 5.09004e-01 ;
+    tl:claimId "R2_the_standard_against_itself" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 1e+00 ;
+    tl:estimate 7.5095e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_ab> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "edge_id" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_ab/evidence/R2_the_standard_against_itself> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_ab/records/standard_replicate_null.ddg_rep_a> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_ab/records/standard_replicate_null.ddg_rep_b> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/relationship/S1_setting_matters_where_water_moves> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies OUTSIDE the 95% CI [0.174, 0.893] for r = 0.801, resampling 6 edge(s)" ;
+    tl:ciHigh 8.92669e-01 ;
+    tl:ciLow 1.74449e-01 ;
+    tl:claimId "S1_setting_matters_where_water_moves" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 8.00811e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_ab> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "edge" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_ab/evidence/S1_setting_matters_where_water_moves> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_ab/records/sweep.abs_diff_from_baseline> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_ab/records/sweep.hydration_z> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/relationship/S2_more_sampling_changes_the_answer> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies OUTSIDE the 95% CI [-0.929, -0.596] for r = -0.731, resampling 6 edge(s)" ;
+    tl:ciHigh -5.95723e-01 ;
+    tl:ciLow -9.29412e-01 ;
+    tl:claimId "S2_more_sampling_changes_the_answer" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -7.31327e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_ab> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "edge" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_ab/evidence/S2_more_sampling_changes_the_answer> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_ab/records/frequency.moves_per_window> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_ab/records/frequency.abs_diff_from_baseline> .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/relationship/S3_cost_buys_change> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies OUTSIDE the 95% CI [-0.809, -0.281] for r = -0.528, resampling 6 edge(s)" ;
+    tl:ciHigh -2.80801e-01 ;
+    tl:ciLow -8.08509e-01 ;
+    tl:claimId "S3_cost_buys_change" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -5.27677e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_ab> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "edge" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_ab/evidence/S3_cost_buys_change> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_ab/records/frequency.bound_seconds> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_ab/records/frequency.abs_diff_from_baseline> .
+
+<https://w3id.org/claimcheck/node/mbar_edge_uncertainty> a tl:Node ;
+    rdfs:label "mbar_edge_uncertainty" ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/node/within_arm_replicate_null> a tl:Node ;
+    rdfs:label "within_arm_replicate_null" ;
+    tl:nodeKind "strategy" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/file/data_paired_vs_standard_csv> a cr:FileObject ;
+    sc:name "data_paired_vs_standard_csv" ;
+    sc:sha256 "1274fc7d039376d1948ba5b31ab5241e2d1ecbfc2c33da0217eba2b8606cfc0a" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/file/data_standard_replicate_null_csv> a cr:FileObject ;
+    sc:name "data_standard_replicate_null_csv" ;
+    sc:sha256 "73f358fcb6ac7b714d18dac3e9db1a4733e6a828a2bb977e218fb9cb7e5eced5" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/edges.abs_arm_diff> a cr:Field ;
+    rdfs:comment "Absolute difference between the two arm means for the edge. What GCMC did to this edge." ;
+    sc:name "abs_arm_diff" ;
+    tl:inDataset "edges" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_edges_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_gcmc_rep1> a cr:Field ;
+    rdfs:comment "gcmc_on-rep1 from data/gcmc_on_edges.csv: Loch GCMC in every bound-leg window, 2.5 ns per window, one run." ;
+    sc:name "ddg_gcmc_rep1" ;
+    tl:inDataset "matched" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_matched_single_runs_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_off_rep1> a cr:Field ;
+    rdfs:comment "data/pairs.csv replicate 1, GCMC off, 2.5 ns per window." ;
+    sc:name "ddg_off_rep1" ;
+    tl:inDataset "matched" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_matched_single_runs_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/node/cycle_closure> a tl:Node ;
+    rdfs:label "cycle_closure" ;
+    evi:supports <https://w3id.org/claimcheck/node/loch_gcmc_sampler> ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/file/data_frequency_csv> a cr:FileObject ;
+    sc:name "data_frequency_csv" ;
+    sc:sha256 "26488a2beb4c3fad76cc13024e170d1d3a88fb0c2a827e66da33e0be3162d40f" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/file/data_sweep_csv> a cr:FileObject ;
+    sc:name "data_sweep_csv" ;
+    sc:sha256 "6947f62a48e9dd2f6712104b26b980c76c677c54d790408f10ddea0afc5667c5" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_off_rep2> a cr:Field ;
+    rdfs:comment "data/pairs.csv replicate 2, GCMC off, 2.5 ns per window. The column M1 and M2 share." ;
+    sc:name "ddg_off_rep2" ;
+    tl:inDataset "matched" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_matched_single_runs_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_std_rep2> a cr:Field ;
+    rdfs:comment "fep-runs-rep2, one run. The column R1m and R2m share." ;
+    sc:name "ddg_std_rep2" ;
+    tl:inDataset "matched" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_matched_single_runs_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/file/data_ab_cycles_csv> a cr:FileObject ;
+    sc:name "data_ab_cycles_csv" ;
+    sc:sha256 "94965aab81144a5bcb6c168eeefa20de602c7311d2ad94eacb3a0134205c8263" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/file/data_pairs_csv> a cr:FileObject ;
+    sc:name "data_pairs_csv" ;
+    sc:sha256 "72e3d3a43ad488563336d5527590cdf89d9fc08a7ce9388838205afc55139489" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/records/matched.ddg_on_rep1> a cr:Field ;
+    rdfs:comment "data/pairs.csv replicate 1, GCMC on, 2.5 ns per window. The same run as ddg_gcmc_rep1, read by analyse_gcmc_ab.py instead of export_edges_rowanfep.py." ;
+    sc:name "ddg_on_rep1" ;
+    tl:inDataset "matched" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_matched_single_runs_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/file/data_edges_csv> a cr:FileObject ;
+    sc:name "data_edges_csv" ;
+    sc:sha256 "7e6085cad5153cadebebb397c8bd6802526ce23a2333f71670eecd1c3b6a4ec0" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/file/data_ab_cycle_pairs_csv> a cr:FileObject ;
+    sc:name "data_ab_cycle_pairs_csv" ;
+    sc:sha256 "81c6e9c3ffd2ed3c9eae78a2481f476b7352508c9df6acbd738e7f5f04d5015b" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/gcmc_ab/file/data_matched_single_runs_csv> a cr:FileObject ;
+    sc:name "data_matched_single_runs_csv" ;
+    sc:sha256 "2ae5ed83f4830fef24e5cd020109269706f0103859fb5f56d2527eee88760e2f" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/node/loch_gcmc_sampler> a tl:Node ;
+    rdfs:label "loch_gcmc_sampler" ;
+    tl:nodeKind "method" .
+
+<https://w3id.org/claimcheck/project/gcmc_ab> a sc:Dataset ;
+    sc:distribution <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_ab_cycle_pairs_csv>,
+        <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_ab_cycles_csv>,
+        <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_edges_csv>,
+        <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_frequency_csv>,
+        <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_matched_single_runs_csv>,
+        <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_paired_vs_standard_csv>,
+        <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_pairs_csv>,
+        <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_standard_replicate_null_csv>,
+        <https://w3id.org/claimcheck/exp/gcmc_ab/file/data_sweep_csv> ;
+    sc:name "gcmc_ab" .
+

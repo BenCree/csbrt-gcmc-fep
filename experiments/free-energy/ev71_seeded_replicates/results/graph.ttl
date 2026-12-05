@@ -1,0 +1,556 @@
+@prefix cr: <http://mlcommons.org/croissant/> .
+@prefix evi: <https://w3id.org/EVI#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sc: <https://schema.org/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix tl: <https://w3id.org/claimcheck/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/claim/1> a evi:Claim ;
+    rdfs:comment "F2 and F3 agree, 24 of 24 state-A ligands each, 95% Clopper-Pearson [0.858, 1.0]: three distinct GCMC runs per ligand, and every pair of final frames differs at one or more common-catalog sites; F6 mean 12.2 sites [11.5, 12.9] over ligands (results/claims.json)." ;
+    skos:note "if the final frames carry the same water, P1 measures the seed alone" ;
+    evi:supports <https://w3id.org/claimcheck/node/water_spread_measured> ;
+    tl:object <https://w3id.org/claimcheck/node/water_spread_measured> ;
+    tl:predicate "is_precondition_of" ;
+    tl:status "measured" ;
+    tl:subject <https://w3id.org/claimcheck/node/replicates_vary_water> .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/claim/2> a evi:Claim ;
+    skos:note "SOMD2 2026.1.0 has no seed option, so the seed is applied by the shim and read back; a recorded seed that did not run makes the receipt false" ;
+    evi:supports <https://w3id.org/claimcheck/node/water_spread_measured> ;
+    tl:object <https://w3id.org/claimcheck/node/water_spread_measured> ;
+    tl:predicate "is_precondition_of" ;
+    tl:status "untested" ;
+    tl:subject <https://w3id.org/claimcheck/node/seed_is_applied> .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/cost_2p5ns.edge_id> a cr:Field ;
+    rdfs:comment "Edge. The resampling unit." ;
+    sc:name "edge_id" ;
+    tl:inDataset "cost_2p5ns" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_cost_edges_2p5ns_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/cost_5ns.edge_id> a cr:Field ;
+    rdfs:comment "Edge. The resampling unit." ;
+    sc:name "edge_id" ;
+    tl:inDataset "cost_5ns" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_cost_edges_5ns_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/frame_pairs.ligand> a cr:Field ;
+    rdfs:comment "State-A ligand. The resampling unit: three pairs of one ligand are not independent." ;
+    sc:name "ligand" ;
+    tl:inDataset "frame_pairs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_frame_pairs_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/ligand_frames.ligand> a cr:Field ;
+    rdfs:comment "State-A ligand identifier. The resampling unit for every frame claim." ;
+    sc:name "ligand" ;
+    tl:inDataset "ligand_frames" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_ligand_frames_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/rerun_edges.edge> a cr:Field ;
+    rdfs:comment "Edge. The resampling unit." ;
+    sc:name "edge" ;
+    tl:inDataset "rerun_edges" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_rerun_edges_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/rerun_results.edge_id> a cr:Field ;
+    rdfs:comment "Edge. The resampling unit." ;
+    sc:name "edge_id" ;
+    tl:inDataset "rerun_results" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_rerun_results_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/graph> a owl:Ontology ;
+    owl:imports <https://w3id.org/EVI> .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/evidence/E1_every_rerun_edge_is_buildable_KNOWN_ANSWER> a evi:Evidence ;
+    rdfs:label "KNOWN ANSWER, registered 2026-12-02 when the rerun list was built. Every edge on the rerun list is one of the campaign's 52 and has both preparations, so none is dropped by the manifest. 9 of 9 gives Clopper-Pearson [0.664, 1.0], so [0.6, 1.0] agrees only at 9 of 9." ;
+    sc:identifier "data/rerun_edges.csv :: in_campaign_manifest" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/relationship/E1_every_rerun_edge_is_buildable_KNOWN_ANSWER> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/evidence/F1_rank1_frame_is_the_completed_campaigns_frame_KNOWN_ANSWER> a evi:Evidence ;
+    rdfs:label "KNOWN ANSWER. The ranking reimplements select_bound_frames.py, which chose the completed campaign's frame as the medoid of the six runs. Rank 1 must be that run for every ligand whose six runs are all valid; a miss is a reimplementation error or an invalid run removed from the ranking, and the row says which." ;
+    sc:identifier "data/ligand_frames.csv :: rank1_is_old_frame" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/relationship/F1_rank1_frame_is_the_completed_campaigns_frame_KNOWN_ANSWER> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/evidence/F2_three_independent_frames_per_ligand> a evi:Evidence ;
+    rdfs:label "PREDICTION, required to hold. Every state-A ligand has six density-series runs with distinct recorded GCMC seeds, so three distinct runs, seeds and restart files must be available for each. Independence here means separate GCMC runs from one shared preparation with different seeds; frames from one trajectory would not count and are never used." ;
+    sc:identifier "data/ligand_frames.csv :: three_distinct_frames" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/relationship/F2_three_independent_frames_per_ligand> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/evidence/F3_final_frame_water_differs_between_replicates> a evi:Evidence ;
+    rdfs:label "PREDICTION. Distinct runs are not distinct water: two runs can end with the same sites occupied. Predicted that on most ligands all three pairs of final frames differ at one or more common-catalog sites. Refuted means the design varies the seed of the GCMC run but not the water the FEP starts from, and the experiment would not test what it is for." ;
+    sc:identifier "data/ligand_frames.csv :: water_differs_all_pairs" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/relationship/F3_final_frame_water_differs_between_replicates> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/evidence/F4_a_frame_against_itself_differs_at_zero_sites_KNOWN_ANSWER> a evi:Evidence ;
+    rdfs:label "KNOWN ANSWER. The site comparison applied to one frame twice must give exactly zero; anything else is a defect in the comparison, and F3 and F6 would then be uninterpretable." ;
+    sc:identifier "data/frame_pairs.csv :: self_hamming_final" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/relationship/F4_a_frame_against_itself_differs_at_zero_sites_KNOWN_ANSWER> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/evidence/F5_random_control_does_not_track_water_difference> a evi:Evidence ;
+    rdfs:label "RANDOM CONTROL, required to hold. A seeded uniform draw per ligand against the mean final-frame difference; also displays how wide an interval 24 ligands buy." ;
+    sc:identifier "data/ligand_frames.csv :: random_control, mean_hamming_final" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/relationship/F5_random_control_does_not_track_water_difference> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/evidence/F6_final_frames_differ_by_at_least_one_site_on_average> a evi:Evidence ;
+    rdfs:label "PREDICTION. The mean number of sites occupied in one final frame and not the other, over all pairs, is at least one, with the interval over ligands entirely above one." ;
+    sc:identifier "data/frame_pairs.csv :: hamming_final" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/relationship/F6_final_frames_differ_by_at_least_one_site_on_average> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/evidence/K1_a_5ns_run_costs_2_to_6_gpu_hours> a evi:Evidence ;
+    rdfs:label "PREDICTION, written before the 5 ns sacct records were read. Seen before writing it: seven 2.5 ns tasks of job 78862 took 1:18 to 2:21 wall on one GPU each. Doubling the runtime predicts 2 to 6 GPU-hours per 5 ns edge-replicate, mean over edges. This is the figure the full campaign's price is projected from." ;
+    sc:identifier "data/cost_edges_5ns.csv :: gpu_hours_completed" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/relationship/K1_a_5ns_run_costs_2_to_6_gpu_hours> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/evidence/K2_a_2p5ns_run_costs_1_to_3_gpu_hours> a evi:Evidence ;
+    rdfs:label "PREDICTION, from the same seven tasks: a 2.5 ns edge-replicate costs 1 to 3 GPU-hours, mean over edges. The cheaper protocol's price, for the owner's choice of runtime." ;
+    sc:identifier "data/cost_edges_2p5ns.csv :: gpu_hours_completed" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/relationship/K2_a_2p5ns_run_costs_1_to_3_gpu_hours> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/evidence/X1_every_failed_edge_now_gives_three_accepted_replicates> a evi:Evidence ;
+    rdfs:label "PREDICTION, the owner's request ('make them do'). Every edge that failed in S1, S2 or S5 gives three accepted seeded replicates: bound and free legs, GCMC read back false, recorded seeds read back, distinct frames." ;
+    sc:identifier "data/rerun_results.csv :: all_three_accepted" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/relationship/X1_every_failed_edge_now_gives_three_accepted_replicates> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/evidence/X2_the_free_leg_minimisation_failure_does_not_recur> a evi:Evidence ;
+    rdfs:label "PREDICTION, the root-cause claim. Eight of the nine edges failed in S1 or S2 through free-leg minimisation under prepare_fep.py 3195ef9b or f3b1e696. The seeded pipeline runs 8c5add16, which S3 ran on all 52 edges with 0 affected free logs in rex2-rep1 and rep2 (METHODS section e). Refuted means the placement fix does not cover these edges in this protocol." ;
+    sc:identifier "data/rerun_results.csv :: free_leg_clean" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/relationship/X2_the_free_leg_minimisation_failure_does_not_recur> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/evidence/X3_replicates_have_distinct_seeds_and_frames> a evi:Evidence ;
+    rdfs:label "PREDICTION, required to hold by construction of the replicate table; the failing twin of gcmc_fep_scatter B1." ;
+    sc:identifier "data/rerun_results.csv :: distinct_seeds_and_frames" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/relationship/X3_replicates_have_distinct_seeds_and_frames> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/evidence/X4_random_control_does_not_track_acceptance> a evi:Evidence ;
+    rdfs:label "RANDOM CONTROL. A seeded draw per edge against the accepted count. If every edge is accepted, n_accepted is constant and the correlation is undefined, so this returns unverifiable; that is the expected verdict when X1 holds, and a defined non-zero estimate would mean acceptance varies with something the draw happens to track." ;
+    sc:identifier "data/rerun_results.csv :: random_control, n_accepted" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/relationship/X4_random_control_does_not_track_acceptance> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/ligand_frames.mean_hamming_final> a cr:Field ;
+    rdfs:comment "Mean over the three pairs of the number of sites occupied in one final frame and empty in the other." ;
+    sc:name "mean_hamming_final" ;
+    tl:inDataset "ligand_frames" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_ligand_frames_csv> ;
+    tl:unit "sites" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/ligand_frames.random_control> a cr:Field ;
+    rdfs:comment "Seeded uniform draw, one per ligand (numpy default_rng(20261201))." ;
+    sc:name "random_control" ;
+    tl:inDataset "ligand_frames" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_ligand_frames_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/rerun_results.n_accepted> a cr:Field ;
+    rdfs:comment "Replicates of the edge accepted by cluster/check_seeded_run.py: bound and free legs complete, signature.gcmc false on both, config pin, seed read back, frame as the receipt names, finite ddG." ;
+    sc:name "n_accepted" ;
+    tl:inDataset "rerun_results" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_rerun_results_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/rerun_results.random_control> a cr:Field ;
+    rdfs:comment "Seeded uniform draw, one per edge (numpy default_rng(20261202))." ;
+    sc:name "random_control" ;
+    tl:inDataset "rerun_results" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_rerun_results_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/relationship/E1_every_rerun_edge_is_buildable_KNOWN_ANSWER> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.6637, 1] for the share = 1 (9 of 9 edge(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00391 against 0.5), 9 independent edge(s), nothing resampled lies within the claimed range [0.6, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 6.63733e-01 ;
+    tl:claimId "E1_every_rerun_edge_is_buildable_KNOWN_ANSWER" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 6e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_seeded_replicates> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "edge" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/evidence/E1_every_rerun_edge_is_buildable_KNOWN_ANSWER> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/rerun_edges.in_campaign_manifest> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/rerun_edges.in_campaign_manifest> .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/relationship/F1_rank1_frame_is_the_completed_campaigns_frame_KNOWN_ANSWER> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.8628, 1] for the share = 1 (25 of 25 ligand(s) pass, 0 dropped as missing; exact two-sided binomial p = 5.96e-08 against 0.5), 25 independent ligand(s), nothing resampled lies within the claimed range [0.8, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 8.62815e-01 ;
+    tl:claimId "F1_rank1_frame_is_the_completed_campaigns_frame_KNOWN_ANSWER" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 8e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_seeded_replicates> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/evidence/F1_rank1_frame_is_the_completed_campaigns_frame_KNOWN_ANSWER> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/ligand_frames.rank1_is_old_frame> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/ligand_frames.rank1_is_old_frame> .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/relationship/F2_three_independent_frames_per_ligand> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.8628, 1] for the share = 1 (25 of 25 ligand(s) pass, 0 dropped as missing; exact two-sided binomial p = 5.96e-08 against 0.5), 25 independent ligand(s), nothing resampled lies within the claimed range [0.8, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 8.62815e-01 ;
+    tl:claimId "F2_three_independent_frames_per_ligand" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 8e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_seeded_replicates> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/evidence/F2_three_independent_frames_per_ligand> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/ligand_frames.three_distinct_frames> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/ligand_frames.three_distinct_frames> .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/relationship/F3_final_frame_water_differs_between_replicates> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.8628, 1] for the share = 1 (25 of 25 ligand(s) pass, 0 dropped as missing; exact two-sided binomial p = 5.96e-08 against 0.5), 25 independent ligand(s), nothing resampled lies within the claimed range [0.5, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 8.62815e-01 ;
+    tl:claimId "F3_final_frame_water_differs_between_replicates" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 5e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_seeded_replicates> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/evidence/F3_final_frame_water_differs_between_replicates> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/ligand_frames.water_differs_all_pairs> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/ligand_frames.water_differs_all_pairs> .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/relationship/F4_a_frame_against_itself_differs_at_zero_sites_KNOWN_ANSWER> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [0, 0] for mean = 0, resampling 25 ligand(s)" ;
+    tl:ciHigh 0e+00 ;
+    tl:ciLow 0e+00 ;
+    tl:claimId "F4_a_frame_against_itself_differs_at_zero_sites_KNOWN_ANSWER" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 0e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_seeded_replicates> ;
+    tl:method "mean" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/evidence/F4_a_frame_against_itself_differs_at_zero_sites_KNOWN_ANSWER> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/frame_pairs.self_hamming_final> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/frame_pairs.self_hamming_final> .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/relationship/F5_random_control_does_not_track_water_difference> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.601, 0.166] for r = -0.245, resampling 25 ligand(s)" ;
+    tl:ciHigh 1.66464e-01 ;
+    tl:ciLow -6.01213e-01 ;
+    tl:claimId "F5_random_control_does_not_track_water_difference" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -2.45049e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_seeded_replicates> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/evidence/F5_random_control_does_not_track_water_difference> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/ligand_frames.random_control> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/ligand_frames.mean_hamming_final> .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/relationship/F6_final_frames_differ_by_at_least_one_site_on_average> a tl:Relationship ;
+    rdfs:comment "the 95% CI [11.49, 12.96] for mean = 12.24, resampling 25 ligand(s) lies within the claimed range [1, inf]" ;
+    tl:ciHigh 1.296e+01 ;
+    tl:ciLow 1.149333e+01 ;
+    tl:claimId "F6_final_frames_differ_by_at_least_one_site_on_average" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh "INF"^^xsd:double ;
+    tl:claimedLow 1e+00 ;
+    tl:estimate 1.224e+01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_seeded_replicates> ;
+    tl:method "mean" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/evidence/F6_final_frames_differ_by_at_least_one_site_on_average> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/frame_pairs.hamming_final> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/frame_pairs.hamming_final> .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/relationship/K1_a_5ns_run_costs_2_to_6_gpu_hours> a tl:Relationship ;
+    rdfs:comment "the 95% CI [3.538, 3.701] for mean = 3.62, resampling 51 edge_id(s) lies within the claimed range [2, 6]" ;
+    tl:ciHigh 3.700669e+00 ;
+    tl:ciLow 3.538167e+00 ;
+    tl:claimId "K1_a_5ns_run_costs_2_to_6_gpu_hours" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 6e+00 ;
+    tl:claimedLow 2e+00 ;
+    tl:estimate 3.619753e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_seeded_replicates> ;
+    tl:method "mean" ;
+    tl:resamplingUnit "edge_id" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/evidence/K1_a_5ns_run_costs_2_to_6_gpu_hours> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/cost_5ns.gpu_hours_completed> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/cost_5ns.gpu_hours_completed> .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/relationship/K2_a_2p5ns_run_costs_1_to_3_gpu_hours> a tl:Relationship ;
+    rdfs:comment "the 95% CI [1.602, 1.762] for mean = 1.68, resampling 42 edge_id(s) lies within the claimed range [1, 3]" ;
+    tl:ciHigh 1.762264e+00 ;
+    tl:ciLow 1.601969e+00 ;
+    tl:claimId "K2_a_2p5ns_run_costs_1_to_3_gpu_hours" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 3e+00 ;
+    tl:claimedLow 1e+00 ;
+    tl:estimate 1.679626e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_seeded_replicates> ;
+    tl:method "mean" ;
+    tl:resamplingUnit "edge_id" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/evidence/K2_a_2p5ns_run_costs_1_to_3_gpu_hours> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/cost_2p5ns.gpu_hours_completed> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/cost_2p5ns.gpu_hours_completed> .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/relationship/X1_every_failed_edge_now_gives_three_accepted_replicates> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.6637, 1] for the share = 1 (9 of 9 edge_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00391 against 0.5), 9 independent edge_id(s), nothing resampled lies within the claimed range [0.6, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 6.63733e-01 ;
+    tl:claimId "X1_every_failed_edge_now_gives_three_accepted_replicates" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 6e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_seeded_replicates> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "edge_id" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/evidence/X1_every_failed_edge_now_gives_three_accepted_replicates> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/rerun_results.all_three_accepted> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/rerun_results.all_three_accepted> .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/relationship/X2_the_free_leg_minimisation_failure_does_not_recur> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.6637, 1] for the share = 1 (9 of 9 edge_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00391 against 0.5), 9 independent edge_id(s), nothing resampled lies within the claimed range [0.6, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 6.63733e-01 ;
+    tl:claimId "X2_the_free_leg_minimisation_failure_does_not_recur" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 6e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_seeded_replicates> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "edge_id" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/evidence/X2_the_free_leg_minimisation_failure_does_not_recur> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/rerun_results.free_leg_clean> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/rerun_results.free_leg_clean> .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/relationship/X3_replicates_have_distinct_seeds_and_frames> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.6637, 1] for the share = 1 (9 of 9 edge_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00391 against 0.5), 9 independent edge_id(s), nothing resampled lies within the claimed range [0.6, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 6.63733e-01 ;
+    tl:claimId "X3_replicates_have_distinct_seeds_and_frames" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 6e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_seeded_replicates> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "edge_id" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/evidence/X3_replicates_have_distinct_seeds_and_frames> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/rerun_results.distinct_seeds_and_frames> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/rerun_results.distinct_seeds_and_frames> .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/relationship/X4_random_control_does_not_track_acceptance> a tl:Relationship ;
+    rdfs:comment "r is undefined on 9 usable pair(s)" ;
+    tl:claimId "X4_random_control_does_not_track_acceptance" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_seeded_replicates> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "edge_id" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/evidence/X4_random_control_does_not_track_acceptance> ;
+    tl:status "untested" ;
+    tl:verdict "unverifiable" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/rerun_results.random_control> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/rerun_results.n_accepted> .
+
+<https://w3id.org/claimcheck/node/replicates_vary_water> a tl:Node ;
+    rdfs:label "F2 and F3: each FEP replicate of an edge starts from a distinct GCMC run whose final-frame water differs" ;
+    evi:supports <https://w3id.org/claimcheck/node/water_spread_measured> ;
+    tl:nodeKind "condition" .
+
+<https://w3id.org/claimcheck/node/seed_is_applied> a tl:Node ;
+    rdfs:label "S1: the recorded run seed is the seed every OpenMM context used, read back" ;
+    evi:supports <https://w3id.org/claimcheck/node/water_spread_measured> ;
+    tl:nodeKind "condition" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/cost_2p5ns.gpu_hours_completed> a cr:Field ;
+    rdfs:comment "As for cost_5ns, for the 2.5 ns gcmc_off arm." ;
+    sc:name "gpu_hours_completed" ;
+    tl:inDataset "cost_2p5ns" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_cost_edges_2p5ns_csv> ;
+    tl:unit "GPU h" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/cost_5ns.gpu_hours_completed> a cr:Field ;
+    rdfs:comment "Mean over the edge's replicates of the completing sacct attempt's Elapsed times its gres/gpu count, for the whole task (preparation, bound leg, free leg, analysis)." ;
+    sc:name "gpu_hours_completed" ;
+    tl:inDataset "cost_5ns" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_cost_edges_5ns_csv> ;
+    tl:unit "GPU h" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/frame_pairs.hamming_final> a cr:Field ;
+    rdfs:comment "Common-catalog hydration sites occupied in one final production frame and empty in the other, last row of each run's frame-site-series.npz." ;
+    sc:name "hamming_final" ;
+    tl:inDataset "frame_pairs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_frame_pairs_csv> ;
+    tl:unit "sites" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/frame_pairs.self_hamming_final> a cr:Field ;
+    rdfs:comment "The same comparison of a frame with itself, through the same code. Zero by construction." ;
+    sc:name "self_hamming_final" ;
+    tl:inDataset "frame_pairs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_frame_pairs_csv> ;
+    tl:unit "sites" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/ligand_frames.rank1_is_old_frame> a cr:Field ;
+    rdfs:comment "1 when the rank-1 frame chosen here is the density-series run the completed campaign used (bound_frames/selection_report.csv)." ;
+    sc:name "rank1_is_old_frame" ;
+    tl:inDataset "ligand_frames" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_ligand_frames_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/ligand_frames.three_distinct_frames> a cr:Field ;
+    rdfs:comment "1 when the three chosen frames come from three different density-series runs with three different GCMC seeds and three different restart sha256." ;
+    sc:name "three_distinct_frames" ;
+    tl:inDataset "ligand_frames" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_ligand_frames_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/ligand_frames.water_differs_all_pairs> a cr:Field ;
+    rdfs:comment "1 when every pair of the three final frames differs at one or more common-catalog hydration sites." ;
+    sc:name "water_differs_all_pairs" ;
+    tl:inDataset "ligand_frames" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_ligand_frames_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/rerun_edges.in_campaign_manifest> a cr:Field ;
+    rdfs:comment "1 when the edge has preparations in the 52-edge campaign manifest thira:/home/moshe/cry/project_2/fep_manifest.tsv, so the seeded pipeline can build it." ;
+    sc:name "in_campaign_manifest" ;
+    tl:inDataset "rerun_edges" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_rerun_edges_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/rerun_results.all_three_accepted> a cr:Field ;
+    rdfs:comment "1 when all three replicates are accepted. A run that died has an ended.json and counts as not accepted." ;
+    sc:name "all_three_accepted" ;
+    tl:inDataset "rerun_results" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_rerun_results_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/rerun_results.distinct_seeds_and_frames> a cr:Field ;
+    rdfs:comment "1 when the three replicates record three different run seeds and three different density-series frames." ;
+    sc:name "distinct_seeds_and_frames" ;
+    tl:inDataset "rerun_results" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_rerun_results_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/records/rerun_results.free_leg_clean> a cr:Field ;
+    rdfs:comment "1 when no replicate's free/log.txt has a 'Minimisation failed' (other than PTX 222) or 'satisfying the constraints' line, the discriminator METHODS_GATHERED_2026-12-01.md section e used for the S1 and S2 failures." ;
+    sc:name "free_leg_clean" ;
+    tl:inDataset "rerun_results" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_rerun_results_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_cost_edges_2p5ns_csv> a cr:FileObject ;
+    sc:name "data_cost_edges_2p5ns_csv" ;
+    sc:sha256 "baea2dcb54c7b98bf6f34628fc7a20ec662736291ba6434f4785c8ce3823074e" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_cost_edges_5ns_csv> a cr:FileObject ;
+    sc:name "data_cost_edges_5ns_csv" ;
+    sc:sha256 "9120d88362c349c85735406fef986b54c9e1271669aec155071711cf6bb688f6" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_rerun_edges_csv> a cr:FileObject ;
+    sc:name "data_rerun_edges_csv" ;
+    sc:sha256 "e612a075cfb5817b1c47c4bc1c75dbcc346433b1a689f5a126d363a5ad4a40bb" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_frame_pairs_csv> a cr:FileObject ;
+    sc:name "data_frame_pairs_csv" ;
+    sc:sha256 "5b6a5830dcdf901bf1ecc3c1515170a7c0d122b0622273db20ebc642981d9aca" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/node/water_spread_measured> a tl:Node ;
+    rdfs:label "P1: the share of edges whose replicate range widens when the water placement varies" ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_ligand_frames_csv> a cr:FileObject ;
+    sc:name "data_ligand_frames_csv" ;
+    sc:sha256 "ee48ce571335807d2de9abbec96cc9f220f55306694d1add4e20a323c886ca6c" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_rerun_results_csv> a cr:FileObject ;
+    sc:name "data_rerun_results_csv" ;
+    sc:sha256 "6161a19c2f2a9fb14edc711be808a8dae780e00a9c155151cf7871be1f168c79" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/project/ev71_seeded_replicates> a sc:Dataset ;
+    sc:distribution <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_cost_edges_2p5ns_csv>,
+        <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_cost_edges_5ns_csv>,
+        <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_frame_pairs_csv>,
+        <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_ligand_frames_csv>,
+        <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_rerun_edges_csv>,
+        <https://w3id.org/claimcheck/exp/ev71_seeded_replicates/file/data_rerun_results_csv> ;
+    sc:name "ev71_seeded_replicates" .
+

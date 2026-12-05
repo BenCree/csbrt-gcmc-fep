@@ -1,0 +1,33 @@
+from pathlib import Path
+import sys as _sys
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+HERE = Path(workflow.basedir)
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+
+rule all:
+    input:
+        "data/polar_desolvation_scoring.csv",
+        "figures/polar_desolvation.png",
+        "results/claims.json",
+        "results/croissant.json",
+        "results/graph.ttl",
+        "results/dcat.ttl"
+
+rule evaluate:
+    input:
+        script=HERE / "evaluate_concentric.py",
+        mace_polar_data="/home/ben/code/al_mace/datasets/claimcheck/mace_polar_charge_solvation_funnel/data/mace_polar_water_scoring.csv",
+        water_scores="/home/ben/code/al_mace/datasets/claimcheck/mace_predicted_stable_water_scoring/data/mace_water_scores.csv"
+    output:
+        out_data="data/polar_desolvation_scoring.csv",
+        figure="figures/polar_desolvation.png",
+        report="logs/polar_desolvation_report.txt"
+    shell:
+        "{PY} {input.script} --mace-polar-data {input.mace_polar_data} "
+        "--water-scores {input.water_scores} "
+        "--out-data {output.out_data} --figure {output.figure} --report {output.report}"
+
+include: _CLAIMCHECK_RULES

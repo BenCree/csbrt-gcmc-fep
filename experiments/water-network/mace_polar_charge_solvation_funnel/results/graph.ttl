@@ -1,0 +1,189 @@
+@prefix cr: <http://mlcommons.org/croissant/> .
+@prefix evi: <https://w3id.org/EVI#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sc: <https://schema.org/> .
+@prefix tl: <https://w3id.org/claimcheck/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/records/mace_polar_scoring.butina_cluster> a cr:Field ;
+    rdfs:comment "Ligand Butina cluster index (resampling unit)" ;
+    sc:name "butina_cluster" ;
+    tl:inDataset "mace_polar_scoring" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/file/mace_polar_water_scoring_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/records/mace_polar_scoring.complex_name> a cr:Field ;
+    rdfs:comment "Complex identifier" ;
+    sc:name "complex_name" ;
+    tl:inDataset "mace_polar_scoring" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/file/mace_polar_water_scoring_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/records/mace_polar_scoring.d_water_polar> a cr:Field ;
+    rdfs:comment "Water stabilization contribution under MACE-POLAR" ;
+    sc:name "d_water_polar" ;
+    tl:inDataset "mace_polar_scoring" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/file/mace_polar_water_scoring_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/records/mace_polar_scoring.e_int_off_wet> a cr:Field ;
+    rdfs:comment "MACE-OFF hydrated interaction energy with zero charges" ;
+    sc:name "e_int_off_wet" ;
+    tl:inDataset "mace_polar_scoring" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/file/mace_polar_water_scoring_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/evidence/H1_mace_polar_dry_correlates_pkd> a evi:Evidence ;
+    rdfs:label """HYPOTHESIS 1. MACE-POLAR dry interaction energy with formal charges correlates strongly with experimental Mac1 binding affinity
+(Spearman r <= -0.45; claimed -0.50), reflecting that more favourable interaction energy corresponds to higher affinity.
+""" ;
+    sc:identifier "data/mace_polar_water_scoring.csv :: e_int_polar_dry, experimental_pkd" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/relationship/H1_mace_polar_dry_correlates_pkd> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/evidence/H2_mace_polar_wet_correlates_pkd> a evi:Evidence ;
+    rdfs:label """HYPOTHESIS 2. MACE-POLAR hydrated interaction energy (including explicit pocket waters) maintains strong experimental affinity correlation
+(claimed -0.50) while accounting for bridging water networks in the active site.
+""" ;
+    sc:identifier "data/mace_polar_water_scoring.csv :: e_int_wet_polar, experimental_pkd" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/relationship/H2_mace_polar_wet_correlates_pkd> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/evidence/K1_polar_vs_off_dry_eint_parity> a evi:Evidence ;
+    rdfs:label """KNOWN ANSWER. MACE-POLAR with formal charges and MACE-OFF evaluate the same complex geometries.
+Despite differing electrostatic formulations, both capture the core nonbonded interaction landscape,
+producing strong rank concordance (r >= 0.95).
+""" ;
+    sc:identifier "data/mace_polar_water_scoring.csv :: e_int_polar_dry, e_int_off_dry" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/relationship/K1_polar_vs_off_dry_eint_parity> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/evidence/R1_shuffled_control_null> a evi:Evidence ;
+    rdfs:label """MATCHED RANDOM CONTROL. Permuting experimental affinities destroys physical correlation with interaction energy.
+The 95% bootstrap confidence interval over 174 Butina clusters contains the claimed null value.
+""" ;
+    sc:identifier "data/mace_polar_water_scoring.csv :: e_int_polar_dry, shuffled_pkd" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/relationship/R1_shuffled_control_null> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/records/mace_polar_scoring.e_int_off_dry> a cr:Field ;
+    rdfs:comment "MACE-OFF dry interaction energy with zero charges" ;
+    sc:name "e_int_off_dry" ;
+    tl:inDataset "mace_polar_scoring" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/file/mace_polar_water_scoring_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/records/mace_polar_scoring.e_int_polar_wet> a cr:Field ;
+    rdfs:comment "MACE-POLAR hydrated interaction energy with formal charges" ;
+    sc:name "e_int_polar_wet" ;
+    tl:inDataset "mace_polar_scoring" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/file/mace_polar_water_scoring_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/records/mace_polar_scoring.shuffled_pkd> a cr:Field ;
+    rdfs:comment "Permuted binding affinity (random control)" ;
+    sc:name "shuffled_pkd" ;
+    tl:inDataset "mace_polar_scoring" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/file/mace_polar_water_scoring_csv> ;
+    tl:unit "log10_M" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/relationship/H1_mace_polar_dry_correlates_pkd> a tl:Relationship ;
+    rdfs:comment "claimed -0.5 lies within the 95% CI [-0.694, -0.091] for r = -0.533, resampling 174 butina_cluster(s)" ;
+    tl:ciHigh -9.103e-02 ;
+    tl:ciLow -6.93835e-01 ;
+    tl:claimId "H1_mace_polar_dry_correlates_pkd" ;
+    tl:claimIdDeclared true ;
+    tl:claimed -5e-01 ;
+    tl:estimate -5.33102e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/mace_polar_charge_solvation_funnel> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "butina_cluster" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/evidence/H1_mace_polar_dry_correlates_pkd> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/records/mace_polar_scoring.e_int_polar_dry> ;
+    tl:y <https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/records/mace_polar_scoring.experimental_pkd> .
+
+<https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/relationship/H2_mace_polar_wet_correlates_pkd> a tl:Relationship ;
+    rdfs:comment "claimed -0.5 lies within the 95% CI [-0.699, -0.083] for r = -0.525, resampling 174 butina_cluster(s)" ;
+    tl:ciHigh -8.2539e-02 ;
+    tl:ciLow -6.98681e-01 ;
+    tl:claimId "H2_mace_polar_wet_correlates_pkd" ;
+    tl:claimIdDeclared true ;
+    tl:claimed -5e-01 ;
+    tl:estimate -5.24902e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/mace_polar_charge_solvation_funnel> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "butina_cluster" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/evidence/H2_mace_polar_wet_correlates_pkd> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/records/mace_polar_scoring.e_int_polar_wet> ;
+    tl:y <https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/records/mace_polar_scoring.experimental_pkd> .
+
+<https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/relationship/K1_polar_vs_off_dry_eint_parity> a tl:Relationship ;
+    rdfs:comment "claimed 0.95 lies within the 95% CI [0.943, 0.973] for r = 0.965, resampling 174 butina_cluster(s)" ;
+    tl:ciHigh 9.72912e-01 ;
+    tl:ciLow 9.43492e-01 ;
+    tl:claimId "K1_polar_vs_off_dry_eint_parity" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 9.5e-01 ;
+    tl:estimate 9.65148e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/mace_polar_charge_solvation_funnel> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "butina_cluster" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/evidence/K1_polar_vs_off_dry_eint_parity> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/records/mace_polar_scoring.e_int_polar_dry> ;
+    tl:y <https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/records/mace_polar_scoring.e_int_off_dry> .
+
+<https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/relationship/R1_shuffled_control_null> a tl:Relationship ;
+    rdfs:comment "claimed -0.1 lies within the 95% CI [-0.207, -0.002] for r = -0.102, resampling 174 butina_cluster(s)" ;
+    tl:ciHigh -2.253e-03 ;
+    tl:ciLow -2.07246e-01 ;
+    tl:claimId "R1_shuffled_control_null" ;
+    tl:claimIdDeclared true ;
+    tl:claimed -1e-01 ;
+    tl:estimate -1.01656e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/mace_polar_charge_solvation_funnel> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "butina_cluster" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/evidence/R1_shuffled_control_null> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/records/mace_polar_scoring.e_int_polar_dry> ;
+    tl:y <https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/records/mace_polar_scoring.shuffled_pkd> .
+
+<https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/records/mace_polar_scoring.experimental_pkd> a cr:Field ;
+    rdfs:comment "Experimental binding affinity pKD" ;
+    sc:name "experimental_pkd" ;
+    tl:inDataset "mace_polar_scoring" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/file/mace_polar_water_scoring_csv> ;
+    tl:unit "log10_M" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/records/mace_polar_scoring.e_int_polar_dry> a cr:Field ;
+    rdfs:comment "MACE-POLAR dry interaction energy with formal charges" ;
+    sc:name "e_int_polar_dry" ;
+    tl:inDataset "mace_polar_scoring" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/file/mace_polar_water_scoring_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/project/mace_polar_charge_solvation_funnel> a sc:Dataset ;
+    sc:distribution <https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/file/mace_polar_water_scoring_csv> ;
+    sc:name "mace_polar_charge_solvation_funnel" .
+
+<https://w3id.org/claimcheck/exp/mace_polar_charge_solvation_funnel/file/mace_polar_water_scoring_csv> a cr:FileObject ;
+    sc:name "mace_polar_water_scoring_csv" ;
+    sc:sha256 "a702a611dc0ecf671edc0042bcf1d5d1fe373c510a8376f3cc261448ba1334e7" ;
+    tl:origin "computed" .
+

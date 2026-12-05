@@ -1,0 +1,386 @@
+{
+  "project": "fep_spread_weighted_fit_exploratory",
+  "n_spec_errors": 0,
+  "spec_errors": [],
+  "relate_sha256": "a9d417e6b019eb09",
+  "context_sha256": "373db22035f8ae34",
+  "datasets": {
+    "spread_folds": {
+      "origin": "computed",
+      "level": "reference",
+      "rows": 3,
+      "digests": {
+        "data/spread_folds.csv": "f1ba825f37881b032b4cfe95c3d7119f9f9872008dfea3a74d4c0a08412749e9"
+      }
+    },
+    "permutation_draws": {
+      "origin": "computed",
+      "level": "reference",
+      "rows": 3000,
+      "digests": {
+        "data/permutation_draws.csv": "9544e912585e0acfed215ebb55d2139bc78d807ccc9cf80b5e873268d972d206"
+      }
+    },
+    "known_answer": {
+      "origin": "computed",
+      "level": "reference",
+      "rows": 3,
+      "digests": {
+        "data/known_answer.csv": "6cd8d7eece874bdf1cb31efd8e655131b08afe3724c28be0d4ba718d7985ba28"
+      }
+    }
+  },
+  "joins": [],
+  "rows_read": 3006,
+  "claims_without_a_declared_figure": [
+    "K1_zero_spread_is_the_baseline_KNOWN_ANSWER",
+    "K2_baseline_reproduces_document_spearman_KNOWN_ANSWER",
+    "X1_degenerate_constant_column_resolves_nothing",
+    "M1_spread_weights_beat_permuted_weights_on_spearman_EXPLORATORY",
+    "M2_spread_weights_beat_permuted_weights_on_rmse_EXPLORATORY",
+    "M3_spread_weights_improve_spearman_in_every_fold_EXPLORATORY",
+    "M4_spread_weights_lower_rmse_in_every_fold_EXPLORATORY",
+    "R1_permuted_weights_do_not_improve_spearman_on_average_CONTROL"
+  ],
+  "relationships": [
+    {
+      "id": "K1_zero_spread_is_the_baseline_KNOWN_ANSWER",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "spread_folds.null_delta_spearman",
+      "y": "spread_folds.null_delta_spearman",
+      "x_dataset": "spread_folds",
+      "y_dataset": "spread_folds",
+      "cross_dataset": false,
+      "kind": "value",
+      "method": "mean",
+      "claimed": 0.0,
+      "claimed_range": null,
+      "evidence": {
+        "source": "KNOWN ANSWER. With zero between-replicate variance the weights are the baseline, so the change is exactly 0. A zero-width interval is the point here, as for a column compared against a copy of itself."
+      },
+      "x_unit": "1",
+      "y_unit": "1",
+      "resampling_unit": "fold",
+      "level": "reference",
+      "n_rows": 3,
+      "dropped": 0,
+      "estimate": 0.0,
+      "ci_lo": 0.0,
+      "ci_hi": 0.0,
+      "ci_level": 0.95,
+      "n_units": 3,
+      "ci_width": 0.0,
+      "r_squared": null,
+      "p_value": null,
+      "p_method": "not applicable to a value claim",
+      "verdict": "agrees",
+      "why": "claimed 0.0 lies within the 95% CI [0, 0] for mean = 0, resampling 3 fold(s)",
+      "status": "measured"
+    },
+    {
+      "id": "K2_baseline_reproduces_document_spearman_KNOWN_ANSWER",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "known_answer.abs_diff_to_document",
+      "y": "known_answer.abs_diff_to_document",
+      "x_dataset": "known_answer",
+      "y_dataset": "known_answer",
+      "cross_dataset": false,
+      "kind": "value",
+      "method": "mean",
+      "claimed": null,
+      "claimed_range": [
+        0.0,
+        0.001
+      ],
+      "evidence": {
+        "source": "KNOWN ANSWER. The baseline fit of each held-out replicate is the document's own fit, 0.696, -0.061, 0.042 to three decimals; twice the rounding is 0.001. Refuted would mean the baseline is not the fit the document describes."
+      },
+      "x_unit": "1",
+      "y_unit": "1",
+      "resampling_unit": "fold",
+      "level": "reference",
+      "n_rows": 3,
+      "dropped": 0,
+      "estimate": 0.000186,
+      "ci_lo": 0.00015,
+      "ci_hi": 0.000252,
+      "ci_level": 0.95,
+      "n_units": 3,
+      "ci_width": 0.000103,
+      "r_squared": null,
+      "p_value": null,
+      "p_method": "not applicable to a value claim",
+      "verdict": "agrees",
+      "why": "the 95% CI [0.0001496, 0.0002522] for mean = 0.0001857, resampling 3 fold(s) lies within the claimed range [0, 0.001]",
+      "status": "measured"
+    },
+    {
+      "id": "X1_degenerate_constant_column_resolves_nothing",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "spread_folds.const_one",
+      "y": "spread_folds.delta_spearman",
+      "x_dataset": "spread_folds",
+      "y_dataset": "spread_folds",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 1.0,
+      "claimed_range": null,
+      "evidence": {
+        "source": "DEGENERATE CONTROL. A rank correlation against a constant column is undefined and MUST come back unverifiable."
+      },
+      "x_unit": "1",
+      "y_unit": "1",
+      "resampling_unit": "fold",
+      "level": "reference",
+      "n_rows": 3,
+      "dropped": 0,
+      "verdict": "unverifiable",
+      "why": "r is undefined on 3 usable pair(s)",
+      "status": "untested"
+    },
+    {
+      "id": "M1_spread_weights_beat_permuted_weights_on_spearman_EXPLORATORY",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "permutation_draws.beats_spearman",
+      "y": "permutation_draws.beats_spearman",
+      "x_dataset": "permutation_draws",
+      "y_dataset": "permutation_draws",
+      "cross_dataset": false,
+      "kind": "value",
+      "method": "fraction",
+      "claimed": null,
+      "claimed_range": [
+        0.0,
+        0.05
+      ],
+      "evidence": {
+        "source": "EXPLORATORY. The share of 1000 permutations per fold whose shuffled variances change Spearman at least as much as the real ones. At most 0.05 would mean the real spread weights beat 95% of shuffles, an empirical one-sided p. The expectation is that they do if between-replicate spread identifies the unreliable edges, and it is written knowing the hard filter on the same signal failed, so no confidence is attached to it."
+      },
+      "x_unit": "1",
+      "y_unit": "1",
+      "resampling_unit": "draw",
+      "level": "reference",
+      "n_rows": 3000,
+      "dropped": 0,
+      "estimate": 0.562333,
+      "ci_lo": 0.545333,
+      "ci_hi": 0.578,
+      "ci_level": 0.95,
+      "n_units": 1000,
+      "ci_width": 0.032667,
+      "r_squared": null,
+      "p_value": null,
+      "p_method": "not applicable to a value claim",
+      "verdict": "refuted",
+      "why": "the 95% CI [0.5453, 0.578] for fraction = 0.5623, resampling 1000 draw(s) lies OUTSIDE the claimed range [0, 0.05]",
+      "status": "falsified"
+    },
+    {
+      "id": "M2_spread_weights_beat_permuted_weights_on_rmse_EXPLORATORY",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "permutation_draws.beats_rmse",
+      "y": "permutation_draws.beats_rmse",
+      "x_dataset": "permutation_draws",
+      "y_dataset": "permutation_draws",
+      "cross_dataset": false,
+      "kind": "value",
+      "method": "fraction",
+      "claimed": null,
+      "claimed_range": [
+        0.0,
+        0.05
+      ],
+      "evidence": {
+        "source": "EXPLORATORY. The same comparison on mean-centred RMSE, kcal/mol, so a gain in rank that costs error is visible."
+      },
+      "x_unit": "1",
+      "y_unit": "1",
+      "resampling_unit": "draw",
+      "level": "reference",
+      "n_rows": 3000,
+      "dropped": 0,
+      "estimate": 0.204,
+      "ci_lo": 0.192,
+      "ci_hi": 0.215667,
+      "ci_level": 0.95,
+      "n_units": 1000,
+      "ci_width": 0.023667,
+      "r_squared": null,
+      "p_value": null,
+      "p_method": "not applicable to a value claim",
+      "verdict": "refuted",
+      "why": "the 95% CI [0.192, 0.2157] for fraction = 0.204, resampling 1000 draw(s) lies OUTSIDE the claimed range [0, 0.05]",
+      "status": "falsified"
+    },
+    {
+      "id": "M3_spread_weights_improve_spearman_in_every_fold_EXPLORATORY",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "spread_folds.spearman_improved",
+      "y": "spread_folds.spearman_improved",
+      "x_dataset": "spread_folds",
+      "y_dataset": "spread_folds",
+      "cross_dataset": false,
+      "kind": "value",
+      "method": "binomial_count",
+      "claimed": null,
+      "claimed_range": [
+        0.5,
+        1.0
+      ],
+      "evidence": {
+        "source": "EXPLORATORY, AND EXPECTED UNVERIFIABLE. 3 of 3 gives [0.292, 1.0], which straddles 0.5. Registered so 3 improvements out of 3 folds is not read as established."
+      },
+      "x_unit": "1",
+      "y_unit": "1",
+      "resampling_unit": "fold",
+      "level": "reference",
+      "n_rows": 3,
+      "dropped": 0,
+      "n_success": 1,
+      "n_units": 3,
+      "estimate": 0.333333,
+      "ci_lo": 0.008404,
+      "ci_hi": 0.905701,
+      "ci_level": 0.95,
+      "ci_width": 0.897297,
+      "interval": "clopper_pearson",
+      "interval_source": "exact binomial (Clopper and Pearson 1934); assumes the units are independent trials",
+      "p_value": 1.0,
+      "p_null": 0.5,
+      "p_method": "exact two-sided binomial against 0.5 over 3 fold(s)",
+      "r_squared": null,
+      "verdict": "unverifiable",
+      "why": "the exact 95% Clopper-Pearson CI [0.008404, 0.9057] for the share = 0.3333 (1 of 3 fold(s) pass, 0 dropped as missing; exact two-sided binomial p = 1 against 0.5), 3 independent fold(s), nothing resampled straddles a bound of the claimed range [0.5, 1]; the data cannot tell which side the value is on",
+      "status": "untested"
+    },
+    {
+      "id": "M4_spread_weights_lower_rmse_in_every_fold_EXPLORATORY",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "spread_folds.rmse_improved",
+      "y": "spread_folds.rmse_improved",
+      "x_dataset": "spread_folds",
+      "y_dataset": "spread_folds",
+      "cross_dataset": false,
+      "kind": "value",
+      "method": "binomial_count",
+      "claimed": null,
+      "claimed_range": [
+        0.5,
+        1.0
+      ],
+      "evidence": {
+        "source": "EXPLORATORY, AND EXPECTED UNVERIFIABLE for the reason in M3."
+      },
+      "x_unit": "1",
+      "y_unit": "1",
+      "resampling_unit": "fold",
+      "level": "reference",
+      "n_rows": 3,
+      "dropped": 0,
+      "n_success": 2,
+      "n_units": 3,
+      "estimate": 0.666667,
+      "ci_lo": 0.094299,
+      "ci_hi": 0.991596,
+      "ci_level": 0.95,
+      "ci_width": 0.897297,
+      "interval": "clopper_pearson",
+      "interval_source": "exact binomial (Clopper and Pearson 1934); assumes the units are independent trials",
+      "p_value": 1.0,
+      "p_null": 0.5,
+      "p_method": "exact two-sided binomial against 0.5 over 3 fold(s)",
+      "r_squared": null,
+      "verdict": "unverifiable",
+      "why": "the exact 95% Clopper-Pearson CI [0.0943, 0.9916] for the share = 0.6667 (2 of 3 fold(s) pass, 0 dropped as missing; exact two-sided binomial p = 1 against 0.5), 3 independent fold(s), nothing resampled straddles a bound of the claimed range [0.5, 1]; the data cannot tell which side the value is on",
+      "status": "untested"
+    },
+    {
+      "id": "R1_permuted_weights_do_not_improve_spearman_on_average_CONTROL",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "permutation_draws.delta_spearman",
+      "y": "permutation_draws.delta_spearman",
+      "x_dataset": "permutation_draws",
+      "y_dataset": "permutation_draws",
+      "cross_dataset": false,
+      "kind": "value",
+      "method": "mean",
+      "claimed": null,
+      "claimed_range": [
+        -Infinity,
+        0.05
+      ],
+      "evidence": {
+        "source": "RANDOM CONTROL. Shuffling which edge carries which variance should not raise Spearman on average. If refuted, any reweighting helps and M1 and M2 do not measure what the spread knows."
+      },
+      "x_unit": "1",
+      "y_unit": "1",
+      "resampling_unit": "draw",
+      "level": "reference",
+      "n_rows": 3000,
+      "dropped": 0,
+      "estimate": 0.061466,
+      "ci_lo": 0.052083,
+      "ci_hi": 0.070795,
+      "ci_level": 0.95,
+      "n_units": 1000,
+      "ci_width": 0.018713,
+      "r_squared": null,
+      "p_value": null,
+      "p_method": "not applicable to a value claim",
+      "verdict": "refuted",
+      "why": "the 95% CI [0.05208, 0.0708] for mean = 0.06147, resampling 1000 draw(s) lies OUTSIDE the claimed range [-inf, 0.05]",
+      "status": "falsified"
+    }
+  ],
+  "verdicts": {
+    "agrees": 2,
+    "unverifiable": 3,
+    "refuted": 3
+  },
+  "levels": {
+    "reference": {
+      "total": 8,
+      "agrees": 2,
+      "refuted": 3,
+      "unverifiable": 3
+    }
+  },
+  "warnings": [
+    {
+      "claim": "K1_zero_spread_is_the_baseline_KNOWN_ANSWER",
+      "id": "K1_zero_spread_is_the_baseline_KNOWN_ANSWER",
+      "code": "fixed_by_construction",
+      "method": "mean",
+      "verdict": "agrees",
+      "estimate": 0.0,
+      "n_units": 3,
+      "resampling_unit": "fold",
+      "why": "mean = 0 came back with an interval of exactly zero width over 3 fold(s), at a value interior to what mean can produce. The bootstrap draws whole folds, so a zero width means EVERY fold returned the identical value. For a quantity measured from a stochastic run that does not happen, and the estimate is fixed by how it is produced rather than by what was observed: such a claim passes whether or not the thing it is supposed to validate works. Check what could have made this number differ, and if nothing could, the repair is a different experiment rather than a different bound. It IS the point for a column compared against a copy of itself, where the zero width is what proves the resampling is paired.",
+      "detail": "zero-width resampled interval over 2 or more units at an interior value"
+    },
+    {
+      "claim": "R1_permuted_weights_do_not_improve_spearman_on_average_CONTROL",
+      "code": "refuted_control",
+      "method": "mean",
+      "verdict": "refuted",
+      "estimate": 0.061466,
+      "claimed": null,
+      "claimed_range": [
+        -Infinity,
+        0.05
+      ],
+      "why": "this claim calls itself a control, a degenerate case or a known answer, and it is REFUTED: the 95% CI [0.05208, 0.0708] for mean = 0.06147, resampling 1000 draw(s) lies OUTSIDE the claimed range [-inf, 0.05] Either the claimed value was registered the wrong way round for the behaviour the control is meant to show, or the thing every claim beside it rests on has failed. Both need a person; neither is read from the id."
+    }
+  ],
+  "any_refuted": true,
+  "any_unverifiable": true
+}

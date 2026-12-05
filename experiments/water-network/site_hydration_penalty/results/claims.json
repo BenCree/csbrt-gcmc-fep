@@ -1,0 +1,133 @@
+{
+  "project": "site_hydration_penalty",
+  "datasets": {
+    "water_scores": {
+      "origin": "computed",
+      "rows": 490,
+      "digests": {
+        "data/water_scores.csv": "84c2b7ea9876f7d9b6f4e6198e024b555b7dceeed14d53ee3d2bd378e1670372"
+      }
+    }
+  },
+  "joins": [],
+  "rows_read": 490,
+  "claims_without_a_figure": [],
+  "relationships": [
+    {
+      "id": "K1_known_answer_size",
+      "figure": "figures/bridging_vs_dry.png",
+      "figure_exists": true,
+      "x": "water_scores.n_heavy",
+      "y": "water_scores.pkd",
+      "x_dataset": "water_scores",
+      "y_dataset": "water_scores",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 0.535,
+      "evidence": {
+        "source": "Standard heavy-atom baseline must reproduce within [0.147, 0.678]",
+        "locator": "data/water_scores.csv :: n_heavy, pkd"
+      },
+      "x_unit": "count",
+      "y_unit": "pKD",
+      "resampling_unit": "butina_cluster",
+      "n_rows": 490,
+      "dropped": 0,
+      "estimate": 0.535128,
+      "ci_lo": 0.139168,
+      "ci_hi": 0.679194,
+      "ci_level": 0.95,
+      "n_units": 175,
+      "ci_width": 0.540026,
+      "r_squared": 0.286362,
+      "r_squared_is_on": "ranks",
+      "p_value": 0.0005,
+      "p_floor": 0.0005,
+      "p_at_floor": true,
+      "p_method": "two-sided permutation of 175 butina_cluster(s), 2000 draws",
+      "verdict": "agrees",
+      "why": "claimed 0.535 lies within the 95% CI [0.139, 0.679] for r = 0.535, resampling 175 butina_cluster(s)",
+      "status": "measured"
+    },
+    {
+      "id": "R1_random_control",
+      "figure": "figures/bridging_vs_dry.png",
+      "figure_exists": true,
+      "x": "water_scores.random_control",
+      "y": "water_scores.pkd",
+      "x_dataset": "water_scores",
+      "y_dataset": "water_scores",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 0.0,
+      "evidence": {
+        "source": "Random control must be flat",
+        "locator": "data/water_scores.csv :: random_control, pkd"
+      },
+      "x_unit": "1",
+      "y_unit": "pKD",
+      "resampling_unit": "butina_cluster",
+      "n_rows": 490,
+      "dropped": 0,
+      "estimate": 0.006893,
+      "ci_lo": -0.068946,
+      "ci_hi": 0.121769,
+      "ci_level": 0.95,
+      "n_units": 175,
+      "ci_width": 0.190715,
+      "r_squared": 4.8e-05,
+      "r_squared_is_on": "ranks",
+      "p_value": 0.887056,
+      "p_floor": 0.0005,
+      "p_at_floor": false,
+      "p_method": "two-sided permutation of 175 butina_cluster(s), 2000 draws",
+      "verdict": "agrees",
+      "why": "claimed 0.0 lies within the 95% CI [-0.069, 0.122] for r = 0.007, resampling 175 butina_cluster(s)",
+      "status": "measured"
+    },
+    {
+      "id": "H1_bridging_beats_dry",
+      "figure": "figures/bridging_vs_dry.png",
+      "figure_exists": true,
+      "x": "water_scores.bridging_score",
+      "y": "water_scores.pkd",
+      "x_dataset": "water_scores",
+      "y_dataset": "water_scores",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": -0.295,
+      "evidence": {
+        "source": "Bridging term must correlate negatively with pkd and exclude zero",
+        "locator": "data/water_scores.csv :: bridging_score, pkd"
+      },
+      "x_unit": "kcal/mol",
+      "y_unit": "pKD",
+      "resampling_unit": "butina_cluster",
+      "n_rows": 301,
+      "dropped": 189,
+      "estimate": -0.293661,
+      "ci_lo": -0.429841,
+      "ci_hi": -0.087411,
+      "ci_level": 0.95,
+      "n_units": 122,
+      "ci_width": 0.34243,
+      "r_squared": 0.086237,
+      "r_squared_is_on": "ranks",
+      "p_value": 0.01999,
+      "p_floor": 0.0005,
+      "p_at_floor": false,
+      "p_method": "two-sided permutation of 122 butina_cluster(s), 2000 draws",
+      "verdict": "agrees",
+      "why": "claimed -0.295 lies within the 95% CI [-0.430, -0.087] for r = -0.294, resampling 122 butina_cluster(s)",
+      "status": "measured"
+    }
+  ],
+  "verdicts": {
+    "agrees": 3
+  },
+  "any_refuted": false,
+  "any_unverifiable": false
+}

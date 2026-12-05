@@ -1,0 +1,19 @@
+import sys
+sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as CLAIMCHECK_RULES
+
+include: CLAIMCHECK_RULES
+
+rule all:
+    input:
+        "results/claims.json",
+        "results/croissant.json",
+        "results/dcat.ttl",
+        "results/graph.ttl"
+
+rule evaluate:
+    output:
+        data="data/mace_polar_water_scoring.csv",
+        fig="figures/mace_polar_charge_solvation.png"
+    shell:
+        "/home/ben/miniforge3/envs/al_mace/bin/python evaluate_mace_polar_solvation.py"

@@ -1,0 +1,19 @@
+15 PLA15 systems. Reference spans -248 to -67 kcal/mol, a range of 181.
+Resampling unit is the system, and there are only 15, so every interval below is wide by construction.
+
+arm                                   rho             95% CI        p    r^2  R2_cod    RMSE    bias
+  r^2 is Pearson squared; R2_cod is 1 - SSres/SStot, which is what miel reports and which penalises the bias.
+miel OrbMol-v2, fake-neutral       +0.886     [+0.58, +0.99]   0.0002  0.916   0.827    27.5   -17.3
+MACE-OFF23, receptor as supplied   +0.843     [+0.48, +0.97]   0.0004  0.729  -0.180    72.0   +58.7
+MACE-OFF23, our 6 A cut            +0.868     [+0.52, +0.99]   0.0002  0.689  -0.156    71.3   +57.4
+UMA, real formal charges           +0.964     [+0.82, +1.00]   0.0001  0.982   0.921    18.6   -16.3
+UMA, forced neutral                +0.907     [+0.67, +0.98]   0.0001  0.910   0.908    20.1    -1.2
+control                            +0.157     [-0.47, +0.69]   0.5733  0.042     nan     nan    +nan
+
+CHARGE: UMA charged against UMA neutral: rho +0.907 [+0.68, +0.98], median difference -12.0 kcal/mol, largest 57.9
+  All 15 systems are charged, so this is the approximation miel_benchmarking had to make on every one of them.
+
+TRUNCATION: our 6 A cut against the receptor as supplied: rho +0.989 [+0.91, +1.00], median difference -0.8 kcal/mol, largest 9.4
+  These files are already active-site models, so a large difference here is our pipeline cutting something that mattered.
+
+wrote data/arms.csv

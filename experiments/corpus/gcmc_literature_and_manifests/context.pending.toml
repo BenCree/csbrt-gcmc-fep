@@ -1,0 +1,343 @@
+# Pre-registered campaign claims CC-01 through CC-10 from:
+# /home/ben/code/projects/free-energy/csbrt-gcmc-fep/docs/claimcheck_benchmark_and_campaign_plan.md
+#
+# Status: PENDING SLURM campaign execution (submit_large_benchmark_campaign.sh).
+# These claims are NOT yet adjudicated; they await their computed tables and
+# will move to their respective experiment context.toml files as each stage runs.
+# Independent unit of inference is always the seed replica, ligand, or edge,
+# never correlated trajectory frames.
+
+# ---------------------------------------------------------------------------
+# Block A: Engine Parity & Grand Canonical Integration (GCI) Validation
+# ---------------------------------------------------------------------------
+
+[[datasets]]
+id = "cc01_loch_vs_grand_parity"
+origin = "computed"
+level = "reference"
+files = ["data/cc01_loch_vs_grand_parity.csv"]
+title = "CRY1/AN139 Loch GPU GCMC (n >= 6 reps) vs archived grand CPU hydration sites (n = 12 reps) and 9 pocket X-ray crystal waters"
+resampling_unit = "replica_id"
+
+[[variables]]
+dataset = "cc01_loch_vs_grand_parity"
+name = "replica_id"
+unit = "dimensionless"
+description = "Independent Loch GCMC seed replica identifier; resampling unit."
+
+[[variables]]
+dataset = "cc01_loch_vs_grand_parity"
+name = "passes_cc01_xray_and_parity"
+unit = "dimensionless"
+description = "1 when cross-engine nearest-neighbour distance overlaps the within-engine replicate floor and X-ray water recall at 0.15 nm is at least 0.90, else 0."
+
+[[relationships]]
+id = "CC01_loch_gpu_gcmc_reproduces_grand_cpu_hydration_sites"
+x = "cc01_loch_vs_grand_parity.passes_cc01_xray_and_parity"
+y = "cc01_loch_vs_grand_parity.passes_cc01_xray_and_parity"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.60, 1.0]
+p_null = 0.5
+resampling_unit = "replica_id"
+evidence.source = "PENDING SLURM CAMPAIGN (Paper 1, CC-01). Awaits SLURM Loch GPU GCMC runs on CRY1/AN139 (r = 1.0 nm, 10 ns, n >= 6 Loch reps vs n = 12 grand archive, Kabsch C-alpha aligned, ghost-excluded). Supported if cross-engine Tanimoto and nearest-neighbour distance 95% CI overlaps within-engine replicate floor and X-ray recall >= 0.90 at 0.15 nm; refuted if cross-engine offset exceeds replicate 95% CI by > 0.05 nm."
+evidence.locator = "docs/claimcheck_benchmark_and_campaign_plan.md :: CC-01; csbrt/src/csbrt/compare_water_sites.py"
+
+[[datasets]]
+id = "cc02_gci_ross2017_standard_state"
+origin = "computed"
+level = "reference"
+files = ["data/cc02_gci_ross2017_standard_state.csv"]
+title = "Volume-invariant standard-state GCI (Ross 2017) on CRY1/AN139 (r = 0.4 nm, 36 windows) against archived reference dG_bind = -9.40 kcal/mol"
+resampling_unit = "replica_id"
+
+[[variables]]
+dataset = "cc02_gci_ross2017_standard_state"
+name = "replica_id"
+unit = "dimensionless"
+description = "Independent GCI titration replica identifier; resampling unit."
+
+[[variables]]
+dataset = "cc02_gci_ross2017_standard_state"
+name = "abs_dg_error_vs_ref_kcal_mol"
+unit = "kcal/mol"
+description = "Absolute error of Ross 2017 volume-corrected standard-state binding free energy relative to published reference (-9.40 kcal/mol at N* = 2)."
+
+[[relationships]]
+id = "CC02_ross2017_volume_invariant_gci_matches_reference_dg"
+x = "cc02_gci_ross2017_standard_state.abs_dg_error_vs_ref_kcal_mol"
+y = "cc02_gci_ross2017_standard_state.abs_dg_error_vs_ref_kcal_mol"
+kind = "value"
+method = "mean"
+claimed_range = [0.0, 1.2]
+resampling_unit = "replica_id"
+evidence.source = "PENDING SLURM CAMPAIGN (Paper 1, CC-02). Awaits SLURM GCI titration runs on CRY1/AN139 (r = 0.4 nm, 36 windows). Supported if Ross 2017 standard-state formula yields N* = round(<N>(B_equil)) and agrees within 1.2 kcal/mol of archived grand reference; abstain if curve inversions > 10 or CI width > 2.5 kcal/mol."
+evidence.locator = "docs/claimcheck_benchmark_and_campaign_plan.md :: CC-02; csbrt/src/csbrt/benchmark_gci_ross2017.py"
+
+# ---------------------------------------------------------------------------
+# Block B: Relational & Dynamic Hydration Networks vs. Binary Occupancy
+# ---------------------------------------------------------------------------
+
+[[datasets]]
+id = "cc03_relational_vs_binary_ev71"
+origin = "computed"
+level = "reference"
+files = ["data/cc03_relational_vs_binary_ev71.csv"]
+title = "Relational water-network separation (I_ij MI, phi_ij, H-bond wires, TWN polygons) vs 1-body binary occupancy across 32 EV-A71 2A ligands x 6 replicas"
+resampling_unit = "ligand_id"
+
+[[variables]]
+dataset = "cc03_relational_vs_binary_ev71"
+name = "ligand_id"
+unit = "dimensionless"
+description = "EV-A71 2A pyrrolidine ligand identifier (32 ligands); resampling unit."
+
+[[variables]]
+dataset = "cc03_relational_vs_binary_ev71"
+name = "delta_p_between_gt_within"
+unit = "dimensionless"
+description = "Difference in P(between-ligand > within-ligand distance) between relational water-network metrics and 1-body binary occupancy baseline (0.547)."
+
+[[relationships]]
+id = "CC03_relational_metrics_outperform_binary_occupancy"
+x = "cc03_relational_vs_binary_ev71.delta_p_between_gt_within"
+y = "cc03_relational_vs_binary_ev71.delta_p_between_gt_within"
+kind = "value"
+method = "mean"
+claimed_range = [0.02, inf]
+resampling_unit = "ligand_id"
+evidence.source = "PENDING SLURM/POSTPROCESS CAMPAIGN (Paper 1/2, CC-03). Awaits stage b1-ev71-relational execution across 192 audited EV-A71 Loch runs (480k frames). Supported if ligand-bootstrap 95% CI of delta P(between > within) exceeds +0.02 and joint P >= 0.60; refuted if 95% CI < 0."
+evidence.locator = "docs/claimcheck_benchmark_and_campaign_plan.md :: CC-03; csbrt/src/csbrt/relational_hydration_network.py"
+
+[[datasets]]
+id = "cc04_network_cohesion_vs_pkd"
+origin = "computed"
+level = "reference"
+files = ["data/cc04_network_cohesion_vs_pkd.csv"]
+title = "Pocket water-network cohesion vs OpenBind EV-A71 2A experimental pKD across 32 pyrrolidine inhibitors"
+resampling_unit = "ligand_id"
+
+[[variables]]
+dataset = "cc04_network_cohesion_vs_pkd"
+name = "ligand_id"
+unit = "dimensionless"
+description = "EV-A71 2A ligand identifier (n = 32); resampling unit."
+
+[[variables]]
+dataset = "cc04_network_cohesion_vs_pkd"
+name = "network_cohesion_score"
+unit = "dimensionless"
+description = "Total relational mutual information / TWN ring persistence / keystone wire centrality oriented so higher means stronger binding."
+
+[[variables]]
+dataset = "cc04_network_cohesion_vs_pkd"
+name = "expt_pkd"
+unit = "pKD"
+description = "OpenBind EV-A71 2A experimental binding affinity (-log10(K_D / 1 M))."
+
+[[relationships]]
+id = "CC04_water_network_cohesion_correlates_with_expt_pkd"
+x = "cc04_network_cohesion_vs_pkd.network_cohesion_score"
+y = "cc04_network_cohesion_vs_pkd.expt_pkd"
+kind = "correlation"
+method = "spearman"
+claimed_range = [0.35, 1.0]
+resampling_unit = "ligand_id"
+evidence.source = "PENDING SLURM/POSTPROCESS CAMPAIGN (Paper 1/2, CC-04). Awaits stage b1-ev71-relational against OpenBind experimental_affinities.csv (n = 32). Supported if |rho_Spearman| >= 0.35 with permutation p < 0.05 (BH-FDR q < 0.05 for regional tests); refuted if n >= 25, |rho| < 0.15, p > 0.40."
+evidence.locator = "docs/claimcheck_benchmark_and_campaign_plan.md :: CC-04; csbrt/src/csbrt/relational_hydration_network.py"
+
+[[datasets]]
+id = "cc05_occupancy_vs_tau_res"
+origin = "computed"
+level = "reference"
+files = ["data/cc05_occupancy_vs_tau_res.csv"]
+title = "Equilibrium occupancy p_eq vs kinetic water residence time tau_res in post-GCMC ghost-free Newtonian MD (20 ns x 3 reps)"
+resampling_unit = "replica_id"
+
+[[variables]]
+dataset = "cc05_occupancy_vs_tau_res"
+name = "replica_id"
+unit = "dimensionless"
+description = "Independent post-GCMC Newtonian MD replica identifier (n = 3); resampling unit."
+
+[[variables]]
+dataset = "cc05_occupancy_vs_tau_res"
+name = "high_occ_tau_span_ge_10x"
+unit = "dimensionless"
+description = "1 when hydration sites with matched high equilibrium occupancy (p_eq >= 0.80) span at least a 10-fold difference in kinetic residence time tau_res, else 0."
+
+[[relationships]]
+id = "CC05_equilibrium_occupancy_decoupled_from_residence_time"
+x = "cc05_occupancy_vs_tau_res.high_occ_tau_span_ge_10x"
+y = "cc05_occupancy_vs_tau_res.high_occ_tau_span_ge_10x"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.50, 1.0]
+p_null = 0.5
+resampling_unit = "replica_id"
+evidence.source = "PENDING SLURM CAMPAIGN (Paper 1/2, CC-05). Awaits 20 ns x 3 ghost-free Newtonian MD bursts seeded from Loch medoids. Supported if sites with p_eq >= 0.80 span >= 10x in tau_res across 3 MD seeds; refuted if tau_res is monotonic in p_eq (|rho| > 0.90, span < 3x); abstain if buried waters do not exchange within 20 ns."
+evidence.locator = "docs/claimcheck_benchmark_and_campaign_plan.md :: CC-05"
+
+# ---------------------------------------------------------------------------
+# Block C: Mammalian CRY1 Dual-Pocket Hydration Discovery & Validation
+# ---------------------------------------------------------------------------
+
+[[datasets]]
+id = "cc06_cry1_dual_pocket_recovery"
+origin = "computed"
+level = "reference"
+files = ["data/cc06_cry1_dual_pocket_recovery.csv"]
+title = "De novo Loch GCMC recovery of conserved crystallographic water networks in CRY1 Primary (FAD) and Secondary (CLOCK:BMAL1) pockets from dry repaired 7DLI (n = 6 reps)"
+resampling_unit = "replica_id"
+
+[[variables]]
+dataset = "cc06_cry1_dual_pocket_recovery"
+name = "replica_id"
+unit = "dimensionless"
+description = "Independent Loch GCMC replica on dry dual-loop-repaired 7DLI (n = 6); resampling unit."
+
+[[variables]]
+dataset = "cc06_cry1_dual_pocket_recovery"
+name = "dual_pocket_xray_recall"
+unit = "dimensionless"
+description = "Fraction of conserved X-ray water sites recovered within 0.15 nm across Primary FAD wire and Secondary pocket (including blind Chain C C:693 and C:721)."
+
+[[relationships]]
+id = "CC06_de_novo_loch_recovers_cry1_dual_pocket_waters"
+x = "cc06_cry1_dual_pocket_recovery.dual_pocket_xray_recall"
+y = "cc06_cry1_dual_pocket_recovery.dual_pocket_xray_recall"
+kind = "value"
+method = "mean"
+claimed_range = [0.80, 1.0]
+resampling_unit = "replica_id"
+evidence.source = "PENDING SLURM CAMPAIGN (Paper 2, CC-06). Awaits stage b2-cry1-dual-pocket SLURM runs (6 reps x 10 ns from dry WFAGSSN-repaired W399-out 7DLI). Supported if mean recall >= 0.80 within 0.15 nm exceeding random-placement null (p < 0.01); refuted if recall < 0.50 at 0.20 nm; abstain if ghost pool depletes or C-alpha RMSD > 0.25 nm."
+evidence.locator = "docs/claimcheck_benchmark_and_campaign_plan.md :: CC-06"
+
+[[datasets]]
+id = "cc07_cry1_mutation_ligand_rewiring"
+origin = "computed"
+level = "reference"
+files = ["data/cc07_cry1_mutation_ligand_rewiring.csv"]
+title = "CRY1 isoform/clinical mutations (WT vs R293H, CRY2-2M) and selective ligands (KL101 vs TH301, KL201) rewiring pocket hydration thermodynamics (n = 6 reps)"
+resampling_unit = "contrast_rep_id"
+
+[[variables]]
+dataset = "cc07_cry1_mutation_ligand_rewiring"
+name = "contrast_rep_id"
+unit = "dimensionless"
+description = "Independent mutation or ligand contrast replica identifier; resampling unit."
+
+[[variables]]
+dataset = "cc07_cry1_mutation_ligand_rewiring"
+name = "shift_exceeds_noise_floor"
+unit = "dimensionless"
+description = "1 when shift in dG_bind(N*) or wire persistence (HOH 628-689 / HOH 650-688-676) exceeds the Student-t 95% CI across unrestrained-loop replicas, else 0."
+
+[[relationships]]
+id = "CC07_cry1_mutations_and_ligands_rewire_hydration_thermodynamics"
+x = "cc07_cry1_mutation_ligand_rewiring.shift_exceeds_noise_floor"
+y = "cc07_cry1_mutation_ligand_rewiring.shift_exceeds_noise_floor"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.60, 1.0]
+p_null = 0.5
+resampling_unit = "contrast_rep_id"
+evidence.source = "PENDING SLURM CAMPAIGN (Paper 2, CC-07). Awaits stage b2-cry1-dual-pocket SLURM runs across WT CRY1, R293H, CRY2-2M G43A/N46S, KL101, TH301, and KL201. Supported if thermodynamic or wire persistence shift exceeds Student-t 95% CI across n = 6 unrestrained replicas; refuted if within replicate noise on converged monotone GCI curves."
+evidence.locator = "docs/claimcheck_benchmark_and_campaign_plan.md :: CC-07"
+
+# ---------------------------------------------------------------------------
+# Block D: Staged Hamiltonian REX & Water-Aware RBFE Benchmark
+# ---------------------------------------------------------------------------
+
+[[datasets]]
+id = "cc08_hrex_noise_and_overlap"
+origin = "computed"
+level = "reference"
+files = ["data/cc08_hrex_noise_and_overlap.csv"]
+title = "SOMD2 Hamiltonian REX (REX=true, randomise_velocities=true, num_lambda=11 or 16) seed-to-seed ddG spread and minimum overlap on diagnostic EV-A71 edges (n = 3 reps)"
+resampling_unit = "edge_id"
+
+[[variables]]
+dataset = "cc08_hrex_noise_and_overlap"
+name = "edge_id"
+unit = "dimensionless"
+description = "Diagnostic EV-A71 perturbation edge identifier; resampling unit."
+
+[[variables]]
+dataset = "cc08_hrex_noise_and_overlap"
+name = "rep_ddg_range_kcal_mol"
+unit = "kcal/mol"
+description = "Seed-to-seed ddG spread across 3 independent H-REX replicates on the edge."
+
+[[relationships]]
+id = "CC08_hrex_shrinks_seed_noise_and_restores_overlap"
+x = "cc08_hrex_noise_and_overlap.rep_ddg_range_kcal_mol"
+y = "cc08_hrex_noise_and_overlap.rep_ddg_range_kcal_mol"
+kind = "value"
+method = "mean"
+claimed_range = [0.0, 0.25]
+resampling_unit = "edge_id"
+evidence.source = "PENDING SLURM CAMPAIGN (Paper 3, CC-08). Awaits stage b3-fep-sweep SLURM H-REX runs on diagnostic EV-A71 edges (n = 3 reps). Supported if minimum adjacent-window overlap >= 0.10 on all non-x7317a edges and median replicate range < 0.25 kcal/mol; refuted if overlap < 0.03 or replicate range >= 0.33 kcal/mol."
+evidence.locator = "docs/claimcheck_benchmark_and_campaign_plan.md :: CC-08"
+
+[[datasets]]
+id = "cc09_endpoint_placement_vs_inwindow_gcmc"
+origin = "computed"
+level = "reference"
+files = ["data/cc09_endpoint_placement_vs_inwindow_gcmc.csv"]
+title = "Three-arm paired control (fresh_solv vs loch_seeded_nowater vs loch_seeded_gcmc, n = 3 H-REX reps each) against Rowan XTAL ddG"
+resampling_unit = "edge_id"
+
+[[variables]]
+dataset = "cc09_endpoint_placement_vs_inwindow_gcmc"
+name = "edge_id"
+unit = "dimensionless"
+description = "Diagnostic EV-A71 perturbation edge identifier; resampling unit."
+
+[[variables]]
+dataset = "cc09_endpoint_placement_vs_inwindow_gcmc"
+name = "inwindow_gcmc_within_rep_range"
+unit = "dimensionless"
+description = "1 when |ddG(loch_seeded_gcmc) - ddG(loch_seeded_nowater)| <= replicate range on the edge, else 0."
+
+[[relationships]]
+id = "CC09_inwindow_gcmc_matches_loch_endpoint_placement"
+x = "cc09_endpoint_placement_vs_inwindow_gcmc.inwindow_gcmc_within_rep_range"
+y = "cc09_endpoint_placement_vs_inwindow_gcmc.inwindow_gcmc_within_rep_range"
+kind = "value"
+method = "fraction"
+claimed_range = [0.75, 1.0]
+resampling_unit = "edge_id"
+evidence.source = "PENDING SLURM CAMPAIGN (Paper 3, CC-09). Awaits stage b3-fep-sweep 3-arm paired SLURM runs (fresh_solv, loch_seeded_nowater, loch_seeded_gcmc). Supported if Loch endpoint placement reduces error vs Rowan/Expt on water-bridged edges while active in-window GCMC matches loch_seeded_nowater within replicate range on >= 75% of edges; abstain if CC-08 baseline noise > 0.30 kcal/mol."
+evidence.locator = "docs/claimcheck_benchmark_and_campaign_plan.md :: CC-09; csbrt/src/csbrt/summarise_fep_hparam_sweep.py"
+
+[[datasets]]
+id = "cc10_full52_rex_network_accuracy"
+origin = "computed"
+level = "reference"
+files = ["data/cc10_full52_rex_network_accuracy.csv"]
+title = "Full 52-edge EV-A71 REX-SOMD2 network (32 ligands, 21 cycles, n = 3 H-REX reps) vs Rowan XTAL FEP and experimental pKD"
+resampling_unit = "ligand_id"
+
+[[variables]]
+dataset = "cc10_full52_rex_network_accuracy"
+name = "ligand_id"
+unit = "dimensionless"
+description = "EV-A71 2A ligand identifier (n = 32); resampling unit."
+
+[[variables]]
+dataset = "cc10_full52_rex_network_accuracy"
+name = "abs_dg_error_vs_expt_kcal_mol"
+unit = "kcal/mol"
+description = "Absolute error of cycle-closed MBAR ligand binding free energy relative to experimental pKD."
+
+[[relationships]]
+id = "CC10_full52_rex_network_achieves_chemical_accuracy"
+x = "cc10_full52_rex_network_accuracy.abs_dg_error_vs_expt_kcal_mol"
+y = "cc10_full52_rex_network_accuracy.abs_dg_error_vs_expt_kcal_mol"
+kind = "value"
+method = "mean"
+claimed_range = [0.0, 1.15]
+resampling_unit = "ligand_id"
+evidence.source = "PENDING SLURM CAMPAIGN (Paper 3, CC-10). Awaits stage b4-fep-full52 SLURM execution (52 edges x 3 H-REX reps). Supported if all legs pass frame_check (< 1e-7 nm), parquet completeness, and overlap >= 0.05, median cycle closure < 0.60 kcal/mol, and ligand dG RMSE <= 1.15 kcal/mol vs Expt and <= 0.80 kcal/mol vs Rowan; refuted if converged network yields Expt RMSE > 1.50 kcal/mol."
+evidence.locator = "docs/claimcheck_benchmark_and_campaign_plan.md :: CC-10; csbrt/src/csbrt/compare_to_rowan.py"

@@ -1,0 +1,524 @@
+{
+  "project": "ev71_gci_titration_pilot",
+  "n_spec_errors": 0,
+  "spec_errors": [],
+  "relate_sha256": "b25c2aed2a2ccd2a",
+  "context_sha256": "d8bb32f24fbb504b",
+  "datasets": {
+    "blocks": {
+      "origin": "computed",
+      "level": "test_case",
+      "rows": 180,
+      "digests": {
+        "data/blocks.csv": "d8af59c22faf1b12594b80b9e7dbdda0c2faf74dd68f6c2efacc0df7cbf6e236"
+      }
+    },
+    "blocks_low_b": {
+      "origin": "computed",
+      "level": "test_case",
+      "rows": 15,
+      "digests": {
+        "data/blocks_low_b.csv": "f26db90b8f556108ce01b89e7fcd0d60ae025a8808199cd0bdd3e6fba893dbc2"
+      }
+    },
+    "windows": {
+      "origin": "computed",
+      "level": "test_case",
+      "rows": 36,
+      "digests": {
+        "data/windows.csv": "543dbc97aace45a776e93f596f379611330705fbacbdd995bc4ca0bbc7d0c785"
+      }
+    },
+    "pairs": {
+      "origin": "computed",
+      "level": "test_case",
+      "rows": 35,
+      "digests": {
+        "data/pairs.csv": "25dfb003a96ee8ab1e65d928a8c39c5f69ece8e6a75eb71e8533ed7617d3b593"
+      }
+    },
+    "blocks_low_b_seed2": {
+      "origin": "computed",
+      "level": "test_case",
+      "rows": 15,
+      "digests": {
+        "data/seed2/blocks_low_b.csv": "f152f21c2e3158772d3da1c17e1a1e141e00e17ff86c79ad5a0f27033cf28b8f"
+      }
+    },
+    "pairs_seed2": {
+      "origin": "computed",
+      "level": "test_case",
+      "rows": 35,
+      "digests": {
+        "data/seed2/pairs.csv": "f91e73ccccf5da1efef4b5f4753e08c959b12915f7ad0c12ab07a8674cb99481"
+      }
+    },
+    "seed_windows": {
+      "origin": "computed",
+      "level": "test_case",
+      "rows": 36,
+      "digests": {
+        "data/seed_windows.csv": "1ff2e1a8417780824e4db64e096d34344af42881ddad0077c12baba77fbfa7c6"
+      }
+    },
+    "pairs_pooled": {
+      "origin": "computed",
+      "level": "test_case",
+      "rows": 35,
+      "digests": {
+        "data/pairs_pooled.csv": "33b15e87f8464924f2d5ebff689342326db0d45e48377ef148a1779492fb9e3c"
+      }
+    }
+  },
+  "joins": [],
+  "rows_read": 387,
+  "claims_without_a_declared_figure": [
+    "L1_occupancy_vanishes_at_unfavourable_B_LEAK_CHECK",
+    "K1_site_is_occupied_at_Bequil_KNOWN_ANSWER",
+    "M1_titration_curve_does_not_fall_as_B_rises",
+    "X1_degenerate_constant_column_resolves_nothing",
+    "L2_second_seed_occupancy_vanishes_at_unfavourable_B_LEAK_CHECK",
+    "M2_second_seed_curve_does_not_fall_as_B_rises",
+    "M3_pooled_curve_does_not_fall_as_B_rises",
+    "S1_two_seeds_rank_the_windows_alike",
+    "S2_seed_difference_is_centred_on_zero",
+    "C1_shuffled_second_seed_does_not_rank_the_windows_RANDOM_CONTROL",
+    "X2_degenerate_constant_column_resolves_nothing_second_seed"
+  ],
+  "relationships": [
+    {
+      "id": "L1_occupancy_vanishes_at_unfavourable_B_LEAK_CHECK",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "blocks_low_b.mean_n",
+      "y": "blocks_low_b.mean_n",
+      "x_dataset": "blocks_low_b",
+      "y_dataset": "blocks_low_b",
+      "cross_dataset": false,
+      "kind": "value",
+      "method": "mean",
+      "claimed": null,
+      "claimed_range": [
+        -Infinity,
+        0.1
+      ],
+      "evidence": {
+        "source": "THE LEAK CHECK. At B = -30, -28.5 and -27 the GCMC occupancy is about zero, so any water in the 4 A sphere got there by diffusion across the permeable MD boundary. Mean at most 0.1 water means GCMC sets the count and the titration is readable. Refuted means diffusion dominates, as in Ludovic's 7 A sphere (N = 25 against 7 crystal waters), and GCI with GCMC/MD does not work at this radius on this system. Registered before any window ran. The rule writes the three lowest-B windows to their own table because claimcheck has no subset key."
+      },
+      "x_unit": "waters",
+      "y_unit": "waters",
+      "resampling_unit": "block",
+      "level": "test_case",
+      "n_rows": 15,
+      "dropped": 0,
+      "estimate": 0.024,
+      "ci_lo": 0.014,
+      "ci_hi": 0.034667,
+      "ci_level": 0.95,
+      "n_units": 15,
+      "ci_width": 0.020667,
+      "r_squared": null,
+      "p_value": null,
+      "p_method": "not applicable to a value claim",
+      "verdict": "agrees",
+      "why": "the 95% CI [0.014, 0.03467] for mean = 0.024, resampling 15 block(s) lies within the claimed range [-inf, 0.1]",
+      "status": "measured"
+    },
+    {
+      "id": "K1_site_is_occupied_at_Bequil_KNOWN_ANSWER",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "blocks.at_bequil_present",
+      "y": "blocks.at_bequil_present",
+      "x_dataset": "blocks",
+      "y_dataset": "blocks",
+      "cross_dataset": false,
+      "kind": "value",
+      "method": "fraction",
+      "claimed": null,
+      "claimed_range": [
+        0.9,
+        1.0
+      ],
+      "evidence": {
+        "source": "KNOWN ANSWER tied to existing data. HS001 has occupancy 1.000 in the 10 A production run of x7259a at B_equil; the window nearest B_equil (-8.5, 0.46 from -8.04) should therefore hold at least one water in at least 90% of blocks. Refuted means the titration setup does not reproduce the site it is centred on, and no other result here can be trusted."
+      },
+      "x_unit": "1",
+      "y_unit": "1",
+      "resampling_unit": "block",
+      "level": "test_case",
+      "n_rows": 5,
+      "dropped": 175,
+      "estimate": 1.0,
+      "ci_lo": 1.0,
+      "ci_hi": 1.0,
+      "ci_level": 0.95,
+      "n_units": 5,
+      "ci_width": 0.0,
+      "r_squared": null,
+      "p_value": null,
+      "p_method": "not applicable to a value claim",
+      "verdict": "agrees",
+      "why": "the 95% CI [1, 1] for fraction = 1, resampling 5 block(s) lies within the claimed range [0.9, 1]",
+      "status": "measured"
+    },
+    {
+      "id": "M1_titration_curve_does_not_fall_as_B_rises",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "pairs.monotone_ok",
+      "y": "pairs.monotone_ok",
+      "x_dataset": "pairs",
+      "y_dataset": "pairs",
+      "cross_dataset": false,
+      "kind": "value",
+      "method": "fraction",
+      "claimed": null,
+      "claimed_range": [
+        0.9,
+        1.0
+      ],
+      "evidence": {
+        "source": "Occupancy rises with B in a grand canonical ensemble, so at least 90% of the 35 adjacent window pairs should not fall by more than 0.1 water. A noisy window, as in Ludovic's Figure 9 where 10 points were excluded, shows here as pairs that fall."
+      },
+      "x_unit": "1",
+      "y_unit": "1",
+      "resampling_unit": "pair",
+      "level": "test_case",
+      "n_rows": 35,
+      "dropped": 0,
+      "estimate": 0.828571,
+      "ci_lo": 0.714286,
+      "ci_hi": 0.942857,
+      "ci_level": 0.95,
+      "n_units": 35,
+      "ci_width": 0.228571,
+      "r_squared": null,
+      "p_value": null,
+      "p_method": "not applicable to a value claim",
+      "verdict": "unverifiable",
+      "why": "the 95% CI [0.7143, 0.9429] for fraction = 0.8286, resampling 35 pair(s) straddles a bound of the claimed range [0.9, 1]; the data cannot tell which side the value is on",
+      "status": "untested"
+    },
+    {
+      "id": "X1_degenerate_constant_column_resolves_nothing",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "windows.const_one",
+      "y": "windows.tail_mean_n",
+      "x_dataset": "windows",
+      "y_dataset": "windows",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 1.0,
+      "claimed_range": null,
+      "evidence": {
+        "source": "DEGENERATE CONTROL. A rank correlation against a constant column is undefined and MUST come back unverifiable."
+      },
+      "x_unit": "1",
+      "y_unit": "waters",
+      "resampling_unit": "window",
+      "level": "test_case",
+      "n_rows": 36,
+      "dropped": 0,
+      "verdict": "unverifiable",
+      "why": "r is undefined on 36 usable pair(s)",
+      "status": "untested"
+    },
+    {
+      "id": "L2_second_seed_occupancy_vanishes_at_unfavourable_B_LEAK_CHECK",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "blocks_low_b_seed2.mean_n",
+      "y": "blocks_low_b_seed2.mean_n",
+      "x_dataset": "blocks_low_b_seed2",
+      "y_dataset": "blocks_low_b_seed2",
+      "cross_dataset": false,
+      "kind": "value",
+      "method": "mean",
+      "claimed": null,
+      "claimed_range": [
+        -Infinity,
+        0.1
+      ],
+      "evidence": {
+        "source": "L1 again on the second seed, same threshold. Expected to agree because L1 did (0.024 [0.014, 0.035]). Refuted would mean the first seed's clean low-B tail was luck and diffusion through the boundary can set the count at this radius."
+      },
+      "x_unit": "waters",
+      "y_unit": "waters",
+      "resampling_unit": "block",
+      "level": "test_case",
+      "n_rows": 15,
+      "dropped": 0,
+      "estimate": 0.061333,
+      "ci_lo": 0.022,
+      "ci_hi": 0.112667,
+      "ci_level": 0.95,
+      "n_units": 15,
+      "ci_width": 0.090667,
+      "r_squared": null,
+      "p_value": null,
+      "p_method": "not applicable to a value claim",
+      "verdict": "unverifiable",
+      "why": "the 95% CI [0.022, 0.1127] for mean = 0.06133, resampling 15 block(s) straddles a bound of the claimed range [-inf, 0.1]; the data cannot tell which side the value is on",
+      "status": "untested"
+    },
+    {
+      "id": "M2_second_seed_curve_does_not_fall_as_B_rises",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "pairs_seed2.monotone_ok",
+      "y": "pairs_seed2.monotone_ok",
+      "x_dataset": "pairs_seed2",
+      "y_dataset": "pairs_seed2",
+      "cross_dataset": false,
+      "kind": "value",
+      "method": "fraction",
+      "claimed": null,
+      "claimed_range": [
+        0.9,
+        1.0
+      ],
+      "evidence": {
+        "source": "M1 again on the second seed, same threshold and tolerance. M1 was unverifiable at 0.829 [0.714, 0.943] with 6 of 35 pairs falling, so the honest expectation is that this is unverifiable or refuted too: one 5 ns run per window is noisy through the transition."
+      },
+      "x_unit": "1",
+      "y_unit": "1",
+      "resampling_unit": "pair",
+      "level": "test_case",
+      "n_rows": 35,
+      "dropped": 0,
+      "estimate": 0.8,
+      "ci_lo": 0.657143,
+      "ci_hi": 0.914286,
+      "ci_level": 0.95,
+      "n_units": 35,
+      "ci_width": 0.257143,
+      "r_squared": null,
+      "p_value": null,
+      "p_method": "not applicable to a value claim",
+      "verdict": "unverifiable",
+      "why": "the 95% CI [0.6571, 0.9143] for fraction = 0.8, resampling 35 pair(s) straddles a bound of the claimed range [0.9, 1]; the data cannot tell which side the value is on",
+      "status": "untested"
+    },
+    {
+      "id": "M3_pooled_curve_does_not_fall_as_B_rises",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "pairs_pooled.monotone_ok",
+      "y": "pairs_pooled.monotone_ok",
+      "x_dataset": "pairs_pooled",
+      "y_dataset": "pairs_pooled",
+      "cross_dataset": false,
+      "kind": "value",
+      "method": "fraction",
+      "claimed": null,
+      "claimed_range": [
+        0.9,
+        1.0
+      ],
+      "evidence": {
+        "source": "The question the second seed was run for. If the falls in the first seed are seed noise, averaging two seeds should remove some of them and at least 90% of pairs should not fall. If the pooled curve still falls at the same B values, the falls are not noise: a window is trapped in a hydration state for 5 ns, and more seeds of the same length will not fix it."
+      },
+      "x_unit": "1",
+      "y_unit": "1",
+      "resampling_unit": "pair",
+      "level": "test_case",
+      "n_rows": 35,
+      "dropped": 0,
+      "estimate": 0.742857,
+      "ci_lo": 0.6,
+      "ci_hi": 0.885714,
+      "ci_level": 0.95,
+      "n_units": 35,
+      "ci_width": 0.285714,
+      "r_squared": null,
+      "p_value": null,
+      "p_method": "not applicable to a value claim",
+      "verdict": "refuted",
+      "why": "the 95% CI [0.6, 0.8857] for fraction = 0.7429, resampling 35 pair(s) lies OUTSIDE the claimed range [0.9, 1]",
+      "status": "falsified"
+    },
+    {
+      "id": "S1_two_seeds_rank_the_windows_alike",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "seed_windows.tail_mean_n_s1",
+      "y": "seed_windows.tail_mean_n_s2",
+      "x_dataset": "seed_windows",
+      "y_dataset": "seed_windows",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": null,
+      "claimed_range": [
+        0.9,
+        1.0
+      ],
+      "evidence": {
+        "source": "Two seeds of one titration should order the 36 windows almost identically, because the curve spans 0 to about 2 waters and seed noise should be small beside that. Below 0.9 means the per-window occupancy is not reproducible enough to integrate."
+      },
+      "x_unit": "waters",
+      "y_unit": "waters",
+      "resampling_unit": "window",
+      "level": "test_case",
+      "n_rows": 36,
+      "dropped": 0,
+      "estimate": 0.826544,
+      "ci_lo": 0.649576,
+      "ci_hi": 0.920577,
+      "ci_level": 0.95,
+      "n_units": 36,
+      "ci_width": 0.271001,
+      "r_squared": 0.683175,
+      "r_squared_is_on": "ranks",
+      "p_value": 0.0005,
+      "p_floor": 0.0005,
+      "p_at_floor": true,
+      "p_method": "two-sided permutation of 36 window(s), 2000 draws",
+      "verdict": "unverifiable",
+      "why": "the 95% CI [0.650, 0.921] for r = 0.827, resampling 36 window(s) straddles a bound of the claimed range [0.9, 1]; the data cannot tell which side the value is on",
+      "status": "untested"
+    },
+    {
+      "id": "S2_seed_difference_is_centred_on_zero",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "seed_windows.diff_s2_minus_s1",
+      "y": "seed_windows.diff_s2_minus_s1",
+      "x_dataset": "seed_windows",
+      "y_dataset": "seed_windows",
+      "cross_dataset": false,
+      "kind": "value",
+      "method": "mean",
+      "claimed": null,
+      "claimed_range": [
+        -0.1,
+        0.1
+      ],
+      "evidence": {
+        "source": "The two sweeps differ only by seed, so the mean difference over windows should be zero. An interval outside 0.1 water either way would mean something other than the seed differs between the sweeps, and the comparison is not the null it is meant to be."
+      },
+      "x_unit": "waters",
+      "y_unit": "waters",
+      "resampling_unit": "window",
+      "level": "test_case",
+      "n_rows": 36,
+      "dropped": 0,
+      "estimate": -0.040333,
+      "ci_lo": -0.171944,
+      "ci_hi": 0.106222,
+      "ci_level": 0.95,
+      "n_units": 36,
+      "ci_width": 0.278167,
+      "r_squared": null,
+      "p_value": null,
+      "p_method": "not applicable to a value claim",
+      "verdict": "unverifiable",
+      "why": "the 95% CI [-0.1719, 0.1062] for mean = -0.04033, resampling 36 window(s) straddles a bound of the claimed range [-0.1, 0.1]; the data cannot tell which side the value is on",
+      "status": "untested"
+    },
+    {
+      "id": "C1_shuffled_second_seed_does_not_rank_the_windows_RANDOM_CONTROL",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "seed_windows.tail_mean_n_s1",
+      "y": "seed_windows.tail_mean_n_s2_shuffled",
+      "x_dataset": "seed_windows",
+      "y_dataset": "seed_windows",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": null,
+      "claimed_range": [
+        -0.6,
+        0.6
+      ],
+      "evidence": {
+        "source": "RANDOM CONTROL for S1. The second-seed column permuted across windows with a fixed seed keeps its values and tie structure and breaks the pairing, so the correlation should be near zero. The range is wide because a null rank correlation on 36 windows has a bootstrap interval of roughly 0.33 either side. Outside it means S1's agreement could come from the table's construction rather than from the pairing."
+      },
+      "x_unit": "waters",
+      "y_unit": "waters",
+      "resampling_unit": "window",
+      "level": "test_case",
+      "n_rows": 36,
+      "dropped": 0,
+      "estimate": -0.031303,
+      "ci_lo": -0.364977,
+      "ci_hi": 0.318734,
+      "ci_level": 0.95,
+      "n_units": 36,
+      "ci_width": 0.683712,
+      "r_squared": 0.00098,
+      "r_squared_is_on": "ranks",
+      "p_value": 0.848576,
+      "p_floor": 0.0005,
+      "p_at_floor": false,
+      "p_method": "two-sided permutation of 36 window(s), 2000 draws",
+      "verdict": "agrees",
+      "why": "the 95% CI [-0.365, 0.319] for r = -0.031, resampling 36 window(s) lies within the claimed range [-0.6, 0.6]",
+      "status": "measured"
+    },
+    {
+      "id": "X2_degenerate_constant_column_resolves_nothing_second_seed",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "seed_windows.const_one",
+      "y": "seed_windows.tail_mean_n_s2",
+      "x_dataset": "seed_windows",
+      "y_dataset": "seed_windows",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 1.0,
+      "claimed_range": null,
+      "evidence": {
+        "source": "DEGENERATE CONTROL on the two-seed table. MUST come back unverifiable."
+      },
+      "x_unit": "1",
+      "y_unit": "waters",
+      "resampling_unit": "window",
+      "level": "test_case",
+      "n_rows": 36,
+      "dropped": 0,
+      "verdict": "unverifiable",
+      "why": "r is undefined on 36 usable pair(s)",
+      "status": "untested"
+    }
+  ],
+  "verdicts": {
+    "agrees": 3,
+    "unverifiable": 7,
+    "refuted": 1
+  },
+  "levels": {
+    "test_case": {
+      "total": 11,
+      "agrees": 3,
+      "refuted": 1,
+      "unverifiable": 7
+    }
+  },
+  "warnings": [
+    {
+      "claim": "K1_site_is_occupied_at_Bequil_KNOWN_ANSWER",
+      "code": "cannot_fail",
+      "method": "fraction",
+      "verdict": "agrees",
+      "estimate": 1.0,
+      "bound": "the highest value fraction can produce (1)",
+      "dropped": 175,
+      "rows_in": 180,
+      "n_units": 5,
+      "dropped_share": 0.972222,
+      "material": true,
+      "dropped_for_the_measured_property": true,
+      "worst_case_share": 0.027778,
+      "drops_alone_decided_it": true,
+      "why": "fraction = 1.0 sits on the highest value fraction can produce (1) and 175 of the 180 rows that went in were dropped (97.2%, which is material, over 5 block(s)). The claim reads one column (x = y), so every dropped row was dropped for the very property it measures: the rows that could have failed are the rows that are gone. Had every dropped row come back the other way the share would be 0.02778, a point and not an interval, outside the claimed range: the drops alone decided this verdict. A pass that the dropped rows could not have prevented is not evidence that it would have held."
+    }
+  ],
+  "any_refuted": true,
+  "any_unverifiable": true
+}

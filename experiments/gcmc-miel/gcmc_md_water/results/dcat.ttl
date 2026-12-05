@@ -1,0 +1,89 @@
+@prefix cc: <https://w3id.org/claimcheck/ns#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix spdx: <http://spdx.org/rdf/terms#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/dataset/gcmc_md_water> a dcat:Dataset ;
+    dct:description """REGISTERED 2026-09-26, BEFORE ANY RUN. No file in data/ exists. The `claimed`
+values are predictions.
+
+WHY. miel is scored on the GCMC network as a static structure. If ordinary MD,
+started from that network, moves the waters away within nanoseconds, a static
+network is describing one moment of a mobile solvent rather than a structural
+feature of the pocket, and adding it to an interaction energy adds noise. If the
+high-occupancy sites stay occupied, the network is a property of the pocket. So
+this asks the second before any more is built on the first.
+
+PROTOCOL (Ben, 2026-09-26: "GCMC equilibrate C-alpha, miel after nothing, MD
+after nothing"). Per receptor, in one process and one OpenMM context
+(cluster/gcmc_md.sbatch, code/gcmc_apo.py): GCMC with the protein C-alpha
+restrained at 100 kJ/mol/nm^2, 8 A sphere on the ligand site of the APO
+receptor, equilibrated until the water number is flat (Ben, 2026-09-26: "make
+sure water number is equilibrated for gcmc"): at least 500 cycles, then blocks
+of 250 until two successive block means differ by at most 0.5 waters, capped at
+5,000 cycles or 48 h and recorded UNSETTLED if the cap is reached; then 500
+production cycles; then the restraint set
+to zero and the sampler switched off, 10 ns of unrestrained NVT MD (BAOAB, 2 fs,
+300 K), frames every 10 ps. Ghost waters stay non-interacting and are excluded.
+The receptor is apo because every network here was built apo; a holo run is a
+separate question.
+
+DEFINITIONS, all after superposing each MD frame on the protein C-alpha of MD
+frame 0 (which is the last GCMC state), no wrapping needed because molecules
+are written unwrapped:
+  pocket water   a real (non-ghost) water whose oxygen is inside the 8 A sphere
+                 at MD frame 0.
+  bulk water     a real water whose oxygen is 12 to 16 A from the sphere centre
+                 at MD frame 0. THE STANDARD: ordinary water mobility near the
+                 same protein.
+  stay_fraction  per water: fraction of the 1,000 MD frames in which the SAME
+                 molecule's oxygen is within 1.4 A of its frame-0 position.
+  rmsd_A         per water: root mean square displacement of its oxygen from its
+                 frame-0 position over all frames, angstrom.
+  md_occupancy   per GCMC site (occupancy >= 0.2, below is noise): fraction of MD
+                 frames with ANY real water oxygen within 1.4 A of the site.
+  random points  THE RANDOM CONTROL for md_occupancy: as many points as sites,
+                 uniform in the sphere's water-accessible volume (no protein heavy
+                 atom within 2.6 A at frame 0), seeded; their md_occupancy is what
+                 an arbitrary point in the pocket gets from bulk-like water.
+
+PREDICTIONS NOT EXPRESSIBLE AS A CORRELATION, computed in the analysis and
+reported beside the verdicts. Per receptor, the median stay_fraction of pocket
+waters exceeds that of bulk waters in at least 10 of 15 receptors; and the
+median md_occupancy of sites at GCMC occupancy >= 0.5 exceeds that of the
+random points in at least 12 of 15. A receptor whose equilibration reached its
+cap without settling, or whose production count still drifts by more than 0.5
+waters between halves, is quarantined by name.""" ;
+    dct:identifier "gcmc_md_water" ;
+    dct:title "Do GCMC-placed pocket waters stay where GCMC put them in plain, unrestrained MD? 15 PLA15 receptors" ;
+    dcat:distribution <https://w3id.org/claimcheck/distribution/data_md_sites.csv>,
+        <https://w3id.org/claimcheck/distribution/data_md_waters.csv> ;
+    cc:claimsChecked 4 ;
+    cc:claimsRefuted 2 ;
+    cc:claimsUnverifiable 0 .
+
+<https://w3id.org/claimcheck/checksum/data_md_sites.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "82f24972198dad4aa6fcfd074867bb6de970ef12fd4eb071a7e435a65ef71265" .
+
+<https://w3id.org/claimcheck/checksum/data_md_waters.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "98b09f95863e3ce9377d4ae224766b8ec3fc06d22f34ff5bfae589e61b981c7b" .
+
+<https://w3id.org/claimcheck/distribution/data_md_sites.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "md_sites.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_md_sites.csv> ;
+    dcat:byteSize "122405"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/md_sites.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_md_waters.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "md_waters.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_md_waters.csv> ;
+    dcat:byteSize "138390"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/md_waters.csv" ;
+    dcat:mediaType "text/csv" .
+

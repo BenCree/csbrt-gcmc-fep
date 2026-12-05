@@ -1,0 +1,176 @@
+# water_regime_atlas: crystallographic structural-versus-labile buried water
+# classification across the 8 Ross et al. water_set benchmarks (89 OpenFE edges)
+# and EV-A71 2A (52 edges, 32 holo XChem structures), plus OpenFE 2024 (no-GCMC)
+# versus Schrodinger FEP+ 21-4 (active-GCMC) comparison by water regime.
+#
+# Lab book (2026-12-05):
+# - Question: Across the 8 Ross et al. water_set benchmarks (89 OpenFE edges)
+#   and EV-A71 2A (52 edges, 32 holo XChem structures), which targets and edges
+#   carry structural conserved buried waters versus labile sterically displaced
+#   buried waters, and do published no-GCMC OpenFE errors exceed active-GCMC
+#   FEP+ 21-4 errors on buried-water targets and edges?
+# - Files, rows, units: data/waterset_targets.csv (8 rows, resampling unit target);
+#   data/waterset_edges.csv (89 rows, resampling unit target) + data/targets/*.csv;
+#   data/waterset_buried_edges.csv; data/ev71_edges.csv (52 rows, resampling unit
+#   edge_id).
+# - Method: Stage 8 deposited RCSB PDBs into data/rcsb/, Kabsch-superpose C-alpha
+#   onto water_set protein.pdb (and EV-A71 *_complex_ref.pdb onto x7339a template),
+#   apply Decision 3 geometric rule (>= 5 protein heavy atoms within 4.0 A;
+#   within 5.0 A of A or B; displaced if d >= 2.4 A and d_other < 2.0 A;
+#   conserved_structural if both >= 2.4 A; dewet_structural if stripped in input).
+# - Controls: K1 (CA RMSD <= 1.0 A), K2 (self-edge 0 displaced), S1 (heavy-atom
+#   change standard), RC1 (seeded permuted buried-affected count).
+# - Units: kcal/mol (free energies/errors), angstrom (distances/RMSD), 1 (counts).
+# - Cost: CPU seconds only; 7 RCSB PDB fetches + 1 local copy (2ZFF.pdb).
+#
+#   SNAKE=/home/ben/miniforge3/envs/snakemake/bin/snakemake
+#   $SNAKE -n all croissant dcat graph
+#   $SNAKE -c1 all croissant dcat graph
+
+import sys as _sys
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+
+include: _CLAIMCHECK_RULES
+
+IB24 = "/home/ben/code/shared/data/benchmarks/IndustryBenchmarks2024/industry_benchmarks"
+OPENBIND_STRUCT = "/home/ben/code/shared/data/OpenBind_EV-A71_2A/structures"
+ROWAN_REL = "/home/ben/code/shared/data/rowan_openbind_ev_a71_rbfe/openbind_ev71_2a_pyrrolidine_benchmark_release"
+EV71_REP = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/ev71_gcmc_validation_data"
+EV71_WN = "/home/ben/code/projects/water-network/experiments/ev71_water_network/data"
+LOCAL_2ZFF = "/home/ben/code/shared/data/pdb_entries/2ZFF.pdb"
+
+RCSB_CURL_IDS = ["5I88", "2E9V", "3RLP", "2XJJ", "3STD", "5I1Q", "1GJ7"]
+RCSB_ALL_IDS = ["5I88", "2E9V", "3RLP", "2XJJ", "3STD", "5I1Q", "2ZFF", "1GJ7"]
+RCSB_PDBS = [f"data/rcsb/{pid}.pdb" for pid in RCSB_ALL_IDS]
+WATERSET_TARGETS = [
+    "brd4", "chk1", "hsp90_kung", "hsp90_woodhead",
+    "scyt_dehyd", "taf12", "thrombin", "urokinase",
+]
+TARGET_TABLES = [f"data/targets/{t}_edges.csv" for t in WATERSET_TARGETS]
+
+
+rule all:
+    input:
+        CLAIMCHECK_OUTPUTS,
+        "data/rcsb/MANIFEST.sha256",
+        TARGET_TABLES,
+        "figures/openfe_vs_fepplus_by_regime.png",
+        "figures/openfe_vs_fepplus_by_regime.commentary.md",
+        "results/dashboard.html",
+        "results/proposals.json",
+        "results/proposals.md",
+        "results/tests.txt",
+        "logs/grading.txt",
+
+
+rule stage_rcsb:
+    """Copy 2ZFF.pdb from shared/data/pdb_entries and fetch the other 7 deposited
+    RCSB PDBs with curl; record sha256 manifest with host and UTC timestamp."""
+    input:
+        local_2zff=LOCAL_2ZFF,
+    output:
+        pdbs=RCSB_PDBS,
+        manifest="data/rcsb/MANIFEST.sha256",
+    log:
+        "logs/stage_rcsb.log",
+    shell:
+        """
+        mkdir -p data/rcsb logs
+        cp -f {input.local_2zff} data/rcsb/2ZFF.pdb
+        for pid in 5I88 2E9V 3RLP 2XJJ 3STD 5I1Q 1GJ7; do
+            curl -fsSL "https://files.rcsb.org/download/${{pid}}.pdb" -o "data/rcsb/${{pid}}.pdb"
+        done
+        {{
+            echo "# host: $(hostname)"
+            echo "# utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            sha256sum data/rcsb/*.pdb
+        }} > {output.manifest} 2> {log}
+        """
+
+
+rule tests:
+    """Two-sided pytest unit tests for Kabsch superposition, PDB/SDF parsing,
+    Decision 3 water classification, and hydration_z computation."""
+    input:
+        script="scripts/build_water_regime_atlas.py",
+        tests="tests/test_water_regime_atlas.py",
+    output:
+        "results/tests.txt",
+    shell:
+        "{PY} -m pytest -q tests/test_water_regime_atlas.py > {output} 2>&1 || (cat {output}; exit 1); cat {output}"
+
+
+rule build_atlas:
+    """Classify all 8 Ross et al. water_set targets (89 OpenFE edges) and
+    52 EV-A71 2A edges, write derived CSV tables, and render Nature-compliant
+    scatter figure plus commentary."""
+    input:
+        rcsb=RCSB_PDBS,
+        manifest="data/rcsb/MANIFEST.sha256",
+        openfe_edges=ancient(IB24 + "/analysis/processed_results/combined_pymbar3_edge_data.csv"),
+        openfe_dg=ancient(IB24 + "/analysis/processed_results/combined_pymbar3_calculated_dg_data.csv"),
+        fepplus_ddg=ancient(IB24 + "/analysis/schrodinger_21_4_results/combined_schrodinger_ddg.csv"),
+        fepplus_dg=ancient(IB24 + "/analysis/schrodinger_21_4_results/combined_schrodinger_dg.csv"),
+        ev71_subset=ancient(ROWAN_REL + "/subset/pyrrolidine_32_subset.csv"),
+        ev71_edges=ancient(ROWAN_REL + "/results/rowan_results_per_edge_wide.csv"),
+        ev71_template=ancient(ROWAN_REL + "/receptor/ev71_2a_x7339a_template_prepared.pdb"),
+        ev71_means=ancient(EV71_REP + "/replicate_average_report/ligand_mean_profiles.csv"),
+        ev71_sds=ancient(EV71_REP + "/replicate_average_report/ligand_profile_replica_sd.csv"),
+        ev71_sites=ancient(EV71_REP + "/report/site_statistics.csv"),
+        ev71_dyn=ancient(EV71_WN + "/energy_vs_dynamics.csv"),
+        script="scripts/build_water_regime_atlas.py",
+        tests="results/tests.txt",
+    output:
+        targets="data/waterset_targets.csv",
+        edges="data/waterset_edges.csv",
+        buried="data/waterset_buried_edges.csv",
+        ev71="data/ev71_edges.csv",
+        per_target=TARGET_TABLES,
+        fig="figures/openfe_vs_fepplus_by_regime.png",
+        commentary="figures/openfe_vs_fepplus_by_regime.commentary.md",
+    log:
+        "logs/build_atlas.log",
+    shell:
+        "{PY} {input.script} "
+        "--rcsb-dir data/rcsb "
+        "--ib24-dir " + IB24 + " "
+        "--openbind-structures " + OPENBIND_STRUCT + " "
+        "--rowan-dir " + ROWAN_REL + " "
+        "--ev71-report-dir " + EV71_REP + " "
+        "--ev71-wn-csv " + EV71_WN + "/energy_vs_dynamics.csv "
+        "--outdir data "
+        "--fig {output.fig} "
+        "--commentary {output.commentary} "
+        "> {log} 2>&1"
+
+
+rule dashboard_and_proposals:
+    """Track claimcheck.propose and claimcheck.dashboard outputs in Snakemake."""
+    input:
+        claims="results/claims.json",
+    output:
+        dashboard="results/dashboard.html",
+        proposals_json="results/proposals.json",
+        proposals_md="results/proposals.md",
+    shell:
+        "PYTHONPATH=/home/ben/code/claimcheck {PY} -m claimcheck.propose . && "
+        "PYTHONPATH=/home/ben/code/claimcheck {PY} -m claimcheck.dashboard . {output.dashboard}"
+
+
+rule grading:
+    """Verify 100% quotability and corpus graph presence via claimcheck.grading."""
+    input:
+        CLAIMCHECK_OUTPUTS,
+        "results/dashboard.html",
+        "results/proposals.json",
+        "results/proposals.md",
+        "results/tests.txt",
+    output:
+        "logs/grading.txt",
+    shell:
+        "PYTHONPATH=/home/ben/code/claimcheck {PY} -m claimcheck.grading . --check "
+        "> {output} 2>&1 && cat {output}"

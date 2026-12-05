@@ -1,0 +1,157 @@
+# ---------------------------------------------------------------------------
+# GCMC-equilibrated waters on the miel PLA15 benchmark against high-level QM
+# ---------------------------------------------------------------------------
+# Registered before any scoring execution.
+#
+# THE PRIMARY QUESTION
+# --------------------
+# Does placing GCMC-equilibrated waters in the binding pocket improve the
+# interaction energy prediction of MLPs (MACE-OFF23 and UMA) against the
+# high-level CCSD(T)/CBS reference on the 15 PLA15 complexes, compared to
+# dry un-equilibrated structures?
+#
+# THE FOUR ARMS
+# -------------
+#   dry:      Receptor and ligand as supplied, no waters. The baseline.
+#   gcmc:     Top k GCMC water sites from the apo equilibration, non-clashing,
+#             dressed with ghost hydrogens. THE METHOD.
+#   crystal:  The k deposited crystal waters nearest the ligand. THE CEILING.
+#   random:   k randomly placed non-clashing waters. THE CONTROL.
+#
+# k is matched per system to the non-clashing deposited water count.
+
+[project]
+name = "pla15_gcmc_rescore"
+title = "GCMC-equilibrated waters on the miel PLA15 benchmark against high-level CCSD(T)/CBS QM reference"
+context = """
+Fifteen diverse protein-ligand complexes from PLA15. Interaction energy is
+E(complex + waters) - E(receptor + waters) - E(ligand), single point, evaluated
+with MACE-OFF23 and UMA across four matched water conditions.
+"""
+
+[[datasets]]
+id = "scored"
+origin = "computed"
+files = ["data/scored.csv"]
+title = "One row per system: CCSD(T)/CBS QM reference, k waters, and four water arms for MACE and UMA"
+
+[[variables]]
+dataset = "scored"
+name = "system"
+unit = "1"
+description = "PDB code. The resampling unit, 15 systems."
+
+[[variables]]
+dataset = "scored"
+name = "reference_energy_kcal_mol"
+unit = "kcal/mol"
+description = "PLA15 high-level CCSD(T)/CBS QM interaction energy. The ground truth reference."
+
+[[variables]]
+dataset = "scored"
+name = "mace_dry_kcal_mol"
+unit = "kcal/mol"
+description = "MACE-OFF23 interaction energy without waters (dry baseline)."
+
+[[variables]]
+dataset = "scored"
+name = "mace_gcmc_kcal_mol"
+unit = "kcal/mol"
+description = "MACE-OFF23 interaction energy with top k GCMC-equilibrated waters."
+
+[[variables]]
+dataset = "scored"
+name = "mace_crystal_kcal_mol"
+unit = "kcal/mol"
+description = "MACE-OFF23 interaction energy with k deposited crystal waters (ceiling)."
+
+[[variables]]
+dataset = "scored"
+name = "mace_random_kcal_mol"
+unit = "kcal/mol"
+description = "MACE-OFF23 interaction energy with k randomly placed non-clashing waters (control)."
+
+[[variables]]
+dataset = "scored"
+name = "uma_dry_kcal_mol"
+unit = "kcal/mol"
+description = "UMA interaction energy without waters with real formal charges."
+
+[[variables]]
+dataset = "scored"
+name = "uma_gcmc_kcal_mol"
+unit = "kcal/mol"
+description = "UMA interaction energy with top k GCMC-equilibrated waters with real formal charges."
+
+[[variables]]
+dataset = "scored"
+name = "uma_crystal_kcal_mol"
+unit = "kcal/mol"
+description = "UMA interaction energy with k deposited crystal waters with real formal charges."
+
+[[variables]]
+dataset = "scored"
+name = "uma_random_kcal_mol"
+unit = "kcal/mol"
+description = "UMA interaction energy with k randomly placed waters with real formal charges."
+
+[[variables]]
+dataset = "scored"
+name = "random_control"
+unit = "1"
+description = "Seeded uniform random noise against the 15 references."
+
+[[relationships]]
+id = "P0_mace_dry_tracks_qm"
+x = "scored.mace_dry_kcal_mol"
+y = "scored.reference_energy_kcal_mol"
+kind = "correlation"
+method = "spearman"
+claimed = 0.85
+resampling_unit = "system"
+evidence.source = """
+THE KNOWN-ANSWER CONTROL. MACE-OFF23 interaction energy without waters tracks
+the QM reference at rho ~ 0.88 on PLA15. If this does not hold, pairing or scoring
+is broken.
+"""
+evidence.locator = "data/scored.csv :: mace_dry_kcal_mol, reference_energy_kcal_mol"
+
+[[relationships]]
+id = "P1_mace_gcmc_tracks_qm"
+x = "scored.mace_gcmc_kcal_mol"
+y = "scored.reference_energy_kcal_mol"
+kind = "correlation"
+method = "spearman"
+claimed = 0.85
+resampling_unit = "system"
+evidence.source = """
+THE HYPOTHESIS. MACE-OFF23 with GCMC-equilibrated waters tracks the QM reference.
+Adjudicated beside the paired delta RMSE against dry.
+"""
+evidence.locator = "data/scored.csv :: mace_gcmc_kcal_mol, reference_energy_kcal_mol"
+
+[[relationships]]
+id = "P2_mace_crystal_tracks_qm"
+x = "scored.mace_crystal_kcal_mol"
+y = "scored.reference_energy_kcal_mol"
+kind = "correlation"
+method = "spearman"
+claimed = 0.85
+resampling_unit = "system"
+evidence.source = """
+THE CEILING. MACE-OFF23 with true deposited crystal waters tracks the QM reference.
+"""
+evidence.locator = "data/scored.csv :: mace_crystal_kcal_mol, reference_energy_kcal_mol"
+
+[[relationships]]
+id = "P3_random_control"
+x = "scored.random_control"
+y = "scored.reference_energy_kcal_mol"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "system"
+evidence.source = """
+THE RANDOM CONTROL. Seeded noise against the QM reference. Must contain zero.
+"""
+evidence.locator = "data/scored.csv :: random_control, reference_energy_kcal_mol"

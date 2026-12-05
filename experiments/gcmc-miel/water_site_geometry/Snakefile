@@ -1,0 +1,111 @@
+# Do GCMC hydration sites mark where a ligand puts its polar atoms?
+#
+#   snakemake -n all      # ALWAYS first
+#   snakemake -c4 all
+#
+# Nothing here runs GCMC. The maps are cluster campaigns (job 81166 for
+# A71EV2A, job 81132 for PLA15) and these rules read what they produced.
+#
+# Two cohorts, because one of them is the point. A71EV2A is 492 compounds over
+# 176 Butina clusters on ONE target, which is every water result this project
+# holds. PLA15 is 15 unrelated proteins sampled by the same code at the same
+# settings, and whether the relation survives the change of family is what
+# decides if any of this generalises.
+
+import sys
+from pathlib import Path
+
+HERE = Path(workflow.basedir)
+sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as CLAIMCHECK_RULES
+
+PY = "/home/ben/miniforge3/envs/mdcath/bin/python"
+MIEL = HERE.parent / "miel_water_ab"
+
+
+rule all:
+    input:
+        "data/sites.csv",
+        "data/atoms.csv",
+        "data/sites_pla15.csv",
+        "figures/polar_atoms_vs_occupancy.png",
+
+
+rule sites_a71:
+    """Per site and per ligand heavy atom, on the 489 restrained A71EV2A maps.
+
+    The GCMC root and the cohort are those built by `miel_water_ab`, so both
+    experiments read the same networks and a difference between them is a
+    difference of question rather than of input.
+    """
+    input:
+        script=HERE / "site_geometry.py",
+        gcmc=MIEL / "data" / "a71_free",
+        receptors=MIEL / "data" / "a71_full" / "receptors",
+        ligands=MIEL / "data" / "a71_full" / "ligands.sdf",
+        labels=MIEL / "data" / "a71_full" / "labels.csv",
+    output:
+        sites="data/sites.csv",
+        atoms="data/atoms.csv",
+        report="logs/sites_a71.txt",
+    shell:
+        f"{PY} {{input.script}} --gcmc-root {{input.gcmc}} "
+        "--receptors {input.receptors} --ligands {input.ligands} "
+        "--labels {input.labels} --sites-out {output.sites} "
+        "--atoms-out {output.atoms} --report {output.report}"
+
+
+rule pla15_receptors:
+    """One receptor pdb per pocket, from the per-pocket directories as staged.
+
+    A copy rather than a computation, kept as a rule so the layout the analysis
+    depends on is reproducible rather than something somebody did once.
+    """
+    input:
+        staged="data/pla15_receptors",
+    output:
+        directory("data/pla15_rec_flat"),
+    shell:
+        "mkdir -p {output} && for d in {input.staged}/*/; do "
+        "u=$(basename $d); cp $d/receptor.pdb {output}/$u.pdb; done"
+
+
+rule sites_pla15:
+    """The same site table on 15 unrelated proteins.
+
+    No ligand table: these pockets have one reference ligand each and the
+    question asked of this cohort is the burial-against-occupancy validation,
+    not the polar-atom one, so the script writes sites alone.
+    """
+    input:
+        script=HERE / "site_geometry.py",
+        gcmc="data/pla15_free",
+        receptors="data/pla15_rec_flat",
+    output:
+        sites="data/sites_pla15.csv",
+        report="logs/sites_pla15.txt",
+    shell:
+        f"{PY} {{input.script}} --gcmc-root {{input.gcmc}} "
+        "--receptors {input.receptors} --sites-out {output.sites} "
+        "--report {output.report}"
+
+
+rule figure:
+    """The points behind every verdict in this project's context.toml.
+
+    Drawn by the same rule whether the prediction held or not.
+    """
+    input:
+        script=HERE / "figure_sites.py",
+        atoms="data/atoms.csv",
+        sites="data/sites.csv",
+        pla15="data/sites_pla15.csv",
+    output:
+        png="figures/polar_atoms_vs_occupancy.png",
+        report="logs/figure.txt",
+    shell:
+        f"{PY} {{input.script}} --atoms {{input.atoms}} --sites {{input.sites}} "
+        "--sites-second {input.pla15} --out {output.png} --report {output.report}"
+
+
+include: CLAIMCHECK_RULES

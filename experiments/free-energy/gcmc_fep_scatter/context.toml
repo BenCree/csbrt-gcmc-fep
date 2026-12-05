@@ -1,0 +1,769 @@
+# gcmc_fep_scatter: giving FEP_SCATTER_DIAGNOSIS.md a producer.
+#
+# ---------------------------------------------------------------------------
+# THE QUESTION
+# ---------------------------------------------------------------------------
+# /home/ben/code/projects/free-energy/csbrt-gcmc-fep/FEP_SCATTER_DIAGNOSIS.md
+# was written by hand on 2026-09-04. It asserts three things about the EV-A71 2A
+# pyrrolidine relative-FEP campaign, each of them a number or a count somebody
+# could quote:
+#
+#   A  every completed FEP arm is GCMC-seeded, and GCMC is off during the
+#      perturbation itself
+#   B  the three replicates do not vary water placement, so they cannot say
+#      anything about GCMC
+#   C  the between-replicate scatter is a median of 0.33 kcal/mol with five
+#      edges above 2 and a worst edge of 12.18, against an experimental affinity
+#      span of 3.97 kcal/mol over the 32 compounds
+#
+# Nothing produced those numbers that can be run again: no context.toml, no
+# Snakefile, no results directory anywhere beneath that document. This
+# experiment is the producer. It does not ask a new scientific question; it asks
+# whether the document's numbers come back from the run records, and it puts the
+# verdicts in the corpus.
+#
+# ---------------------------------------------------------------------------
+# WHEN EACH CLAIM WAS WRITTEN
+# ---------------------------------------------------------------------------
+# Every `claimed` value below is transcribed from the document, which predates
+# this file by 72 days. That is the only sense in which these claims are prior,
+# and it is the honest one: the measurement exists, the document reports it, and
+# what is being tested is whether a rule reproduces the report.
+#
+# What had been looked at before this file was written, stated exactly, because
+# a pre-registration vague about its own timing is worth nothing:
+#
+#   * the three `_fits` manifests were compared by md5 and are byte-identical
+#     (90391493f3d1d47a51fa186423598b44). So B1 is not blind. It is registered
+#     anyway, because md5 on a file dated the same minute as the network fit is
+#     weak evidence for what the RUNS consumed, and B1 is written against the
+#     per-edge preparation records instead, which had not been compared.
+#   * one bound-leg record was read, giving `signature.gcmc = false` for
+#     fep-runs-rep1/x6738a_to_x7024a. A1 is therefore 1 of the 492 bound legs
+#     seen (the `n_bound_legs_read` column of data/arms.csv sums to 492: 52
+#     edges in each of the nine fep-runs, rex and rex2 arms and 8 in each of the
+#     three rex-lambda21 arms).
+#   * one `stream_sha256` was compared across the three replicates for that one
+#     edge and matched.
+#   * one ddG value was seen in passing while reading a CSV header:
+#     x6738a_to_x7024a rep1, 0.3772 kcal/mol. No other free energy, and no
+#     range, median or count, was looked at before this file was written.
+#
+# ---------------------------------------------------------------------------
+# SIGN AND UNITS, ESTABLISHED FROM THE SCRIPTS AND NOT FROM THE COLUMN NAMES
+# ---------------------------------------------------------------------------
+# `ddg_kcal_mol` in each replicate's
+# `runs/fep-runs-rep{1,2,3}/network_analysis/fep_network_edges.csv` is
+# `numeric(analysis.json["relative_binding_free_energy"][0])`, read by
+# thira:/home/moshe/cry/project_2/scripts/aggregate_fep_network.py:79. That
+# analysis.json is written by scripts/analyse_fep.py, which records its own
+# definition: `delta_delta_g_binding = delta_g_bound - delta_g_free`, from
+# `BSS.FreeEnergy.Relative.difference(pmf_bound, pmf_free)`, in kcal/mol. The
+# network fit states the orientation: "ligand values satisfy
+# G(state_b)-G(state_a)=edge DDG". So a NEGATIVE ddG on edge A to B means B
+# binds more tightly than A. `uncertainty_kcal_mol` is the MBAR uncertainty
+# propagated across the two legs, within one run.
+#
+# The experimental side is pK_D in
+# /home/ben/code/shared/data/rowan_openbind_ev_a71_rbfe/openbind_ev71_2a_pyrrolidine_benchmark_release/subset/pyrrolidine_32_subset.csv
+# (md5 0e9837850495bab0a0f95fabea871c0a, identical to the copy on thira). The
+# conversion to kcal/mol is dG = -RT ln10 * pK_D with RT ln10 = 1.364247
+# kcal/mol at 298.15 K, which is this project's own convention
+# (compare_to_rowan.py:111, `albench.units.RT_LN10_KCAL`). THE TEMPERATURE IS A
+# METHOD CHOICE, not a property of the data: 298.15 K gives a span of 3.97
+# kcal/mol over these 32 compounds and 300 K gives 3.99, so the document's 3.97
+# is only reproducible at 298.15 K.
+#
+# ---------------------------------------------------------------------------
+# WHAT WOULD MAKE THIS WORK WRONG RATHER THAN NEGATIVE
+# ---------------------------------------------------------------------------
+#   * averaging a replicate range over anything. The unit here is the EDGE. A
+#     mean over edges would mix one 12.18 kcal/mol failure into fifty edges that
+#     reproduce to a tenth, which is exactly the reading the document warns
+#     against ("the scatter is four edges, not a general noise level").
+#   * reading the three replicates as independent estimates of a water
+#     ensemble. They are not. B1 is the claim that says so.
+#   * quoting a count of edges without saying that 51 of 52 prepared edges have
+#     an analysis in all three replicates, and that x7317a_to_x7427a has none in
+#     any of them.
+#   * treating a 95% interval over 51 edges as an interval over 51 independent
+#     measurements. The 32 compounds are one congeneric series; the edges share
+#     ligands, and an edge is not independent of the edges that touch it.
+#
+# ---------------------------------------------------------------------------
+# NOT ADJUDICATED HERE
+# ---------------------------------------------------------------------------
+# The document's 90th percentile (1.69), its worst edge (12.18), the 3.97
+# kcal/mol experimental span as a single number, and the largest absolute
+# standardised residual per replicate (48, 68, 57) are maxima, quantiles and
+# spans. `claimcheck.relate.ESTIMATORS` has no estimator for any of them, so
+# they are registered in `context.pending.toml`, computed by this experiment's
+# own rule into `data/pending_values.csv`, and reported as NOT YET ADJUDICATED.
+# C3 and C4 together pin the experimental span exactly without needing a span
+# estimator: C3 says every compound lies inside the document's pK_D bounds and
+# C4 says both bounds are attained.
+
+[project]
+name = "gcmc_fep_scatter"
+title = "Does FEP_SCATTER_DIAGNOSIS.md reproduce? The EV-A71 2A replicate scatter, its GCMC seeding and its fixed water placement, recomputed from the run records"
+version = "0.1.0"
+date_published = "2026-11-15"
+license = "https://creativecommons.org/publicdomain/zero/1.0/"
+citation = """Recomputation of the three assertions of
+/home/ben/code/projects/free-energy/csbrt-gcmc-fep/FEP_SCATTER_DIAGNOSIS.md
+(written 2026-09-04, no producer) from the SOMD2 2026.1.0 relative-FEP run
+records under thira:/home/moshe/cry/project_2/runs, and the experimental
+affinities of the OpenBind EV-A71 2A pyrrolidine 32."""
+
+# ---------------------------------------------------------------------------
+# DATASETS
+# ---------------------------------------------------------------------------
+
+[[datasets]]
+id = "arms"
+origin = "computed"
+level = "real"
+files = ["data/arms.csv"]
+title = "One row per candidate FEP arm: whether its bound legs ran with GCMC off, and whether its bound coordinates came from the GCMC density series"
+resampling_unit = "arm"
+resampling_note = "one row per run directory that could be an arm, the twelve fep-runs/rex/rex2/rex-lambda21 replicates and the _nogcmc_smoke item; arms sharing a protocol are not independent of each other, so a 12-unit interval is a lower bound on the width"
+
+[[datasets]]
+id = "edges"
+origin = "computed"
+level = "real"
+files = ["data/edges.csv"]
+title = "One row per edge of the fep-runs network: the three replicate ddG values, their range, and whether the three replicates started from identical bound coordinates"
+resampling_unit = "edge"
+resampling_note = "one row per edge present in all three fep-runs replicates; edges share ligands, so 51 edges are not 51 independent draws and the interval is a lower bound on the true width"
+
+[[datasets]]
+id = "edge_replicates"
+origin = "computed"
+level = "real"
+files = ["data/edge_replicates.csv"]
+title = "One row per edge and replicate: the ddG, its within-run MBAR uncertainty, the minimum adjacent lambda overlap and the standardised network residual"
+resampling_unit = "edge_replicate"
+resampling_note = "the long form of the same measurement; three rows of one edge are three runs of one perturbation and are not independent"
+
+[[datasets]]
+id = "ligands"
+origin = "computed"
+level = "reference"
+files = ["data/ligands.csv"]
+title = "The 32 compounds with their published experimental pK_D and the dG it implies at 298.15 K"
+resampling_unit = "ligand"
+resampling_note = "the 32 are one congeneric pyrrolidine series on one receptor, so a ligand-level interval treats near-identical compounds as independent draws"
+
+[[datasets]]
+id = "document"
+origin = "manual"
+level = "reference"
+files = ["data/document_edge_values.csv"]
+title = "The five-edge table of FEP_SCATTER_DIAGNOSIS.md lines 36 to 42, transcribed by hand with the editing tool, one row per quoted per-replicate value"
+resampling_unit = "doc_value"
+# A manually imported dataset must say where it came from, when, and what bytes,
+# because Snakemake knows nothing about a file no rule produced and these are
+# the only record there is. This one is a human reading fifteen numbers off a
+# Markdown table, which is the entire reason this experiment exists.
+source = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/FEP_SCATTER_DIAGNOSIS.md lines 36 to 42, the table headed 'Five edges move by more than 2 kcal/mol between replicates of an identical protocol'. That document is sha256 f473edce15028d3b65ee04a24d553df76b7b7c3f2778d7d6070d118fca0ddb7d, written 2026-09-04, and it has no producer; transcribing it is the only way to get its numbers into a file a rule can read."
+retrieved = "2026-11-15"
+sha256 = "576e9f43a6bf3411dfe3b3ee3db44d5d77da68fadf3e14187d7ede2c53369542"
+resampling_note = "fifteen quoted numbers, five edges by three replicates; origin is manual because a human read them off a Markdown table and nothing produced them"
+
+[[datasets]]
+id = "doc_check"
+origin = "computed"
+level = "real"
+files = ["data/doc_check.csv"]
+title = "Each of the document's fifteen quoted per-replicate values beside the value the run records give, with the match indicator and its shuffled-pairing control"
+resampling_unit = "doc_value"
+
+# ---------------------------------------------------------------------------
+# VARIABLES
+# ---------------------------------------------------------------------------
+
+[[variables]]
+dataset = "arms"
+name = "bound_gcmc_off"
+unit = "1"
+description = """1 when EVERY bound leg of the arm records `signature.gcmc = \
+false` in its `bound/fep_leg.complete.json`, 0 when any records true, BLANK \
+when the arm has no bound-leg record at all. Blank is dropped and counted by \
+binomial_count; 0 is a contrary observation and is counted as a failure. The \
+distinction matters: an arm with no record has not been measured, and an arm \
+that ran GCMC during the perturbation contradicts the document."""
+
+[[variables]]
+dataset = "arms"
+name = "seeds_from_density_series"
+unit = "1"
+description = """1 when EVERY prepared edge of the arm records a \
+`bound_input_coordinates` path under `runs/ev71-density-series/` in its \
+`setup/fep_preparation.complete.json`, which is the Loch GCMC production frame \
+the document means; 0 when any edge seeds from elsewhere; BLANK when the arm \
+has no preparation record."""
+
+[[variables]]
+dataset = "arms"
+name = "completed_without_gcmc_seed"
+unit = "1"
+description = """1 when the arm has at least one completed per-edge \
+`analysis.json` AND does not seed every edge from the density series. This is \
+the document's "there is no completed arm without GCMC", written so that the \
+expected count is zero rather than n of n: a claim whose expected answer is \
+zero fails loudly if an arm is missed."""
+
+[[variables]]
+dataset = "arms"
+name = "n_edges_with_analysis"
+unit = "1"
+description = "Number of per-edge analysis.json files in the arm. Description only, not claimed."
+
+[[variables]]
+dataset = "arms"
+name = "const_one"
+unit = "1"
+description = "Constant 1 for every row. The degenerate control column."
+
+[[variables]]
+dataset = "edges"
+name = "ddg_rep1"
+unit = "kcal/mol"
+description = "Relative binding free energy of the edge in fep-runs-rep1, dG_bound - dG_free, oriented G(state_b) - G(state_a). Negative means state_b binds more tightly."
+
+[[variables]]
+dataset = "edges"
+name = "ddg_rep2"
+unit = "kcal/mol"
+description = "The same quantity in fep-runs-rep2."
+
+[[variables]]
+dataset = "edges"
+name = "ddg_rep3"
+unit = "kcal/mol"
+description = "The same quantity in fep-runs-rep3."
+
+[[variables]]
+dataset = "edges"
+name = "range_kcal_mol"
+unit = "kcal/mol"
+description = """max(ddg_rep1, ddg_rep2, ddg_rep3) - min(...), the \
+between-replicate range of one edge under an identical protocol. This is the \
+empirical null for this protocol: the three arms differ only in the \
+unseeded Langevin stream, so the range is what the protocol's own sampling \
+noise produces at a fixed starting structure. An edge with a blank ddG in any \
+replicate has a blank range and is dropped, never averaged over two."""
+
+[[variables]]
+dataset = "edges"
+name = "range_above_2"
+unit = "1"
+description = """1 when range_kcal_mol > 2.0 kcal/mol. The threshold is the \
+document's own ("five edges move by more than 2 kcal/mol"), not ours, and it \
+is applied in the rule that writes this column rather than by the estimator."""
+
+[[variables]]
+dataset = "edges"
+name = "bound_coord_sha_identical"
+unit = "1"
+description = """1 when the three replicates record exactly ONE distinct \
+`bound_input_coordinates_sha256` for this edge in their \
+`setup/fep_preparation.complete.json`. This is the direct evidence for the \
+document's assertion B: identical starting coordinates means water placement is \
+held fixed, so the design contains no variation in the quantity GCMC sets. It \
+is read from the per-edge preparation record and not from the `_fits` \
+manifests, which are dated the same minute as the network fit and so say little \
+about what the runs consumed."""
+
+[[variables]]
+dataset = "edges"
+name = "bound_stream_sha_identical"
+unit = "1"
+description = "1 when the three replicates record one distinct `stream_sha256` for the bound leg, the prepared .bss the engine actually opened."
+
+[[variables]]
+dataset = "edges"
+name = "bound_output_differs"
+unit = "1"
+description = """1 when the three replicates' bound-leg `output_sha256` maps \
+are all different from one another. THE FAILING TWIN of \
+bound_coord_sha_identical: inputs that are identical and outputs that are \
+identical would mean one computation reported three times, and a comparison \
+that read the wrong column would show everything identical. There is no seed \
+column anywhere in this campaign to serve as the twin instead (the audit script \
+records that variation comes from "velocities + the (unseeded) Langevin \
+stream"), so the twin is the output."""
+
+[[variables]]
+dataset = "edges"
+name = "ddg_differs"
+unit = "1"
+description = "1 when the three replicate ddG values are not all equal. The second half of the failing twin, on the number rather than the bytes."
+
+[[variables]]
+dataset = "edges"
+name = "network_matches_analysis"
+unit = "1"
+description = """1 when, in all three replicates, the edge's ddG in \
+`network_analysis/fep_network_edges.csv` equals \
+`analysis.json["relative_binding_free_energy"][0]` to within 1e-4 kcal/mol. \
+A known answer: the two are the same quantity by construction, so a failure \
+means the join, the parse or the file choice is wrong. It also settles whether \
+the choice of authoritative table matters."""
+
+[[variables]]
+dataset = "edges"
+name = "const_one"
+unit = "1"
+description = "Constant 1 for every row. The degenerate control column."
+
+[[variables]]
+dataset = "edge_replicates"
+name = "ddg_kcal_mol"
+unit = "kcal/mol"
+description = "The edge's relative binding free energy in that one replicate, sign and definition as for edges.ddg_rep1."
+
+[[variables]]
+dataset = "edge_replicates"
+name = "uncertainty_kcal_mol"
+unit = "kcal/mol"
+description = """The within-run MBAR uncertainty of that ddG, propagated across \
+the bound and free legs by BioSimSpace. It is a precision within one run and \
+not a reproducibility across runs, which is the document's point about it."""
+
+[[variables]]
+dataset = "edge_replicates"
+name = "min_adjacent_overlap"
+unit = "1"
+description = """min over the lambda schedule of the smaller of the two \
+off-diagonal overlap-matrix entries between adjacent windows, taken as the \
+smaller of the bound and free legs. Written by analyse_fep.py; dimensionless, \
+0 to 1, larger is better mixing."""
+
+[[variables]]
+dataset = "edge_replicates"
+name = "overlap_below_0p03"
+unit = "1"
+description = """1 when min_adjacent_overlap < 0.03. The threshold is the \
+`alchemical` best-practice bound (Mey et al., LiveCoMS 2(1):18378, first \
+off-diagonals at least 0.03) and is also the document's, applied in the rule \
+that writes this column."""
+
+[[variables]]
+dataset = "edge_replicates"
+name = "standardised_residual"
+unit = "1"
+description = "residual_kcal_mol / uncertainty_kcal_mol from the weighted network fit, as written into fep_network_edges.csv. Description only, not claimed here; its maximum is in context.pending.toml."
+
+[[variables]]
+dataset = "ligands"
+name = "experimental_pKD"
+unit = "1"
+description = "Published experimental pK_D of the compound against EV-A71 2A, copied unchanged from pyrrolidine_32_subset.csv. Dimensionless; larger means tighter binding."
+
+[[variables]]
+dataset = "ligands"
+name = "dg_exp_kcal_mol"
+unit = "kcal/mol"
+description = "-1.364247 * experimental_pKD, the binding free energy at 298.15 K. Negative is more tightly bound."
+
+[[variables]]
+dataset = "ligands"
+name = "pkd_within_doc_bounds"
+unit = "1"
+description = """1 when 5.029 <= experimental_pKD <= 7.938, the bounds the \
+document quotes. With pkd_at_doc_bound this pins the span: every compound \
+inside the bounds and both bounds attained means the span IS \
+(7.938 - 5.029) * 1.364247 = 3.97 kcal/mol, without a span estimator."""
+
+[[variables]]
+dataset = "ligands"
+name = "pkd_at_doc_bound"
+unit = "1"
+description = "1 when experimental_pKD is within 1e-9 of 5.029 or of 7.938. Expected to be true for exactly two of the 32 compounds."
+
+[[variables]]
+dataset = "document"
+name = "doc_ddg_kcal_mol"
+unit = "kcal/mol"
+description = "The per-replicate ddG as the document prints it, to two decimal places, transcribed by hand from lines 38 to 42."
+
+[[variables]]
+dataset = "document"
+name = "doc_range_kcal_mol"
+unit = "kcal/mol"
+description = "The range the document prints for that edge, repeated on each of the edge's three rows."
+
+[[variables]]
+dataset = "doc_check"
+name = "computed_ddg_kcal_mol"
+unit = "kcal/mol"
+description = "The ddG the run records give for the same edge and replicate."
+
+[[variables]]
+dataset = "doc_check"
+name = "matches_doc"
+unit = "1"
+description = """1 when |computed_ddg_kcal_mol - doc_ddg_kcal_mol| <= 0.005 \
+kcal/mol, half the last printed digit. THE KNOWN ANSWER for the whole join: \
+the document and the records describe the same fifteen numbers, so a failure \
+means the edge ids, the replicate order or the column choice is wrong. The \
+replicate order rep1, rep2, rep3 is an assumption read off the document's \
+column order and this claim is what tests it."""
+
+[[variables]]
+dataset = "doc_check"
+name = "matches_doc_shuffled"
+unit = "1"
+description = """The same comparison after rotating the computed values by one \
+position within the fifteen rows, a fixed derangement with no RNG. THE RANDOM \
+CONTROL for the join: if a wrong pairing also matched, matches_doc would be \
+measuring the tolerance rather than the join."""
+
+# ---------------------------------------------------------------------------
+# CLAIMS
+#
+# Every binomial_count `claimed` is a SHARE, k / n, not a count. The share is
+# written out beside the count it means. Clopper-Pearson is conservative and
+# collapses to a lower bound well below 1 at n of n, so the claimed_range is
+# chosen knowing what the panel size can show (docs/binomial_count.md):
+# 12 of 12 gives [0.735, 1], 51 of 51 gives [0.930, 1], 32 of 32 gives
+# [0.891, 1], 15 of 15 gives [0.782, 1], 0 of 13 gives [0, 0.247].
+# ---------------------------------------------------------------------------
+
+# --- A. is everything that finished GCMC-seeded, with GCMC off while running?
+
+[[relationships]]
+id = "A1_bound_leg_gcmc_off_in_every_arm"
+x = "arms.bound_gcmc_off"
+y = "arms.bound_gcmc_off"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+resampling_unit = "arm"
+evidence.source = """FEP_SCATTER_DIAGNOSIS.md line 11: "with bound-leg GCMC \
+off during the perturbation itself". Expected 12 of 12 arms, every bound leg \
+recording signature.gcmc = false. A refutation would mean some arm perturbed \
+with GCMC live, in which case its edges are not comparable with the others and \
+the pooled fits in the document's accuracy table mix two protocols."""
+evidence.note = """THE RANGE IS NOT THE DISCRIMINATING PART OF THIS CLAIM, and \
+an earlier draft of this text said it was. [0.5, 1.0] is wide enough that 11 of \
+12 arms would also agree, so the verdict word alone does not distinguish "every \
+arm" from "all but one". What distinguishes them is `n_success` and `n_units` \
+on the row, which are 12 and 12, and those are what a reader should quote. The \
+range is left as written because a `claimed` value is never edited after its \
+data exist; the correction goes here."""
+
+[[relationships]]
+id = "A2_every_arm_seeds_from_gcmc_density_series"
+x = "arms.seeds_from_density_series"
+y = "arms.seeds_from_density_series"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+resampling_unit = "arm"
+evidence.source = """FEP_SCATTER_DIAGNOSIS.md line 10: "All twelve FEP arms \
+seed their bound leg from a Loch GCMC production frame of the 192-run density \
+series". Expected 12 of 12, read from each prepared edge's \
+bound_input_coordinates path. A refutation would mean an arm whose bound \
+coordinates never saw GCMC, which would be the no-GCMC control the document \
+says does not exist, and would change what the campaign can conclude."""
+evidence.note = """As for A1, [0.5, 1.0] would also admit 11 of 12, so quote \
+`n_success` and `n_units` (12 and 12) rather than the verdict word."""
+
+[[relationships]]
+id = "A3_no_completed_arm_without_gcmc_seeding"
+x = "arms.completed_without_gcmc_seed"
+y = "arms.completed_without_gcmc_seed"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.3]
+resampling_unit = "arm"
+evidence.source = """FEP_SCATTER_DIAGNOSIS.md lines 12 to 14: "There is no \
+completed arm without GCMC. The only no-GCMC item, runs/_nogcmc_smoke, is one \
+ligand (x7259a) at --profile smoke, and it failed the equilibration audit and \
+wrote no production output." Expected 0 of 13 candidate directories. Written to \
+expect zero rather than n of n so that missing an arm shows up as a count above \
+zero. Clopper-Pearson gives [0, 0.247] at 0 of 13, so the range agrees at zero \
+and nowhere else."""
+evidence.note = """THIS CLAIM FAILS OPEN AND MUST BE READ WITH THE \
+QUARANTINE. `_nogcmc_smoke` contributes 0 because it has no per-edge directory \
+at all, and an arm that simply failed to stage would contribute 0 the same way, \
+so a 0 here is not by itself evidence that an arm was examined. The quarantine \
+row in data/quarantine.csv names it, and the smoke item was read directly: \
+thira:/home/moshe/cry/project_2/runs/_nogcmc_smoke/smoke.slurm runs one ligand \
+(x7259a) with `--profile smoke` on line 23 and `--no-gcmc` on line 25; the last \
+job, nogcmc-smoke-68193.out, ends in a CalledProcessError from \
+audit_ev71_pipeline.py `--through equilibration`; the only completion markers \
+are preparation and npt, and the `production/` listing at the end of that log \
+is empty. So the document's account of it is confirmed: it failed the \
+equilibration audit and wrote no production output."""
+
+# --- B. do the replicates hold water placement fixed?
+
+[[relationships]]
+id = "B1_bound_coordinates_identical_across_replicates"
+x = "edges.bound_coord_sha_identical"
+y = "edges.bound_coord_sha_identical"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.9, 1.0]
+resampling_unit = "edge"
+evidence.source = """FEP_SCATTER_DIAGNOSIS.md lines 16 to 21, the most \
+consequential assertion in the document: "Every edge starts from the same bound \
+coordinates in all three replicates. Water placement is held fixed and only the \
+random seed changes". Expected 51 of 51. If it holds, the existing design can \
+say NOTHING about GCMC, because it contains no variation in the quantity GCMC \
+exists to set, and the observed scatter is sampling noise at one structure. If \
+it is refuted, some replicates do draw different frames and the scatter is \
+partly conformational, which would change both the diagnosis and what a rerun \
+has to change. Clopper-Pearson gives [0.930, 1] at 51 of 51, so this range \
+agrees only at 51 of 51 and goes unverifiable at 50."""
+evidence.note = """NOT BLIND. The three `_fits` manifests had already been \
+found byte-identical by md5 before this file was written, and one edge's \
+bound-leg stream_sha256 had been compared across the three replicates and \
+matched. This claim is deliberately written against a different and better \
+record, the per-edge `bound_input_coordinates_sha256`, which had not been read \
+for any edge: the `_fits` manifests are dated 2026-08-06 20:01, the same minute \
+as the network fits, while the per-edge setup directories are dated 2026-07-24, \
+so manifest identity is evidence about one file copied three times at fit time \
+and not about what the runs consumed."""
+
+[[relationships]]
+id = "B2_bound_outputs_differ_across_replicates"
+x = "edges.bound_output_differs"
+y = "edges.bound_output_differs"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.9, 1.0]
+resampling_unit = "edge"
+evidence.source = """THE FAILING TWIN of B1, and it must come back the other \
+way round. B1 asserts the inputs are identical; if the outputs were identical \
+too, the three replicates would be one computation reported three times, and a \
+comparison that had read the wrong column would also report everything \
+identical. Expected 51 of 51 edges whose three bound-leg output_sha256 maps all \
+differ. There is no seed column anywhere in this campaign to use as the twin \
+instead: audit_fep_network.py:228 records that variation comes from "velocities \
++ the (unseeded) Langevin stream", so the document's phrase "only the random \
+seed changes" describes an unrecorded seed."""
+evidence.note = """NO RNG SEED IS RECORDED ANYWHERE FOR THESE LEGS, checked \
+four ways on 2026-11-15: run_fep_leg.py takes no seed argument; \
+scripts/somd2_config.yaml has no `seed` line; neither does any leg's own \
+written config.yaml in rep1, rep2 or rep3 (each leg's config.yaml is staged \
+under data/raw so this is checkable from the record); and the manifests have \
+eight columns, none of them a seed. This is a `monte_carlo` best-practice \
+failure in the campaign (every stochastic run records its RNG seed), reported \
+and not fixed from here, and it means these three replicates cannot be \
+reproduced bit for bit by anyone."""
+
+[[relationships]]
+id = "B3_replicate_ddg_values_differ"
+x = "edges.ddg_differs"
+y = "edges.ddg_differs"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.9, 1.0]
+resampling_unit = "edge"
+evidence.source = """The second half of the twin, on the number rather than the \
+bytes: bit-identical ddG across replicates would mean no independent sampling. \
+Expected 51 of 51."""
+
+[[relationships]]
+id = "B4_degenerate_constant_column_resolves_nothing"
+x = "edges.const_one"
+y = "edges.range_kcal_mol"
+kind = "correlation"
+method = "spearman"
+claimed = 1.0
+resampling_unit = "edge"
+evidence.source = """THE DEGENERATE CONTROL. A rank correlation against a \
+constant column is undefined, so this claim MUST come back unverifiable. If it \
+comes back agrees or refuted, the estimator is inventing an ordering out of a \
+column with none, and no other verdict in this file can be trusted. Claimed 1.0 \
+so that a spurious verdict is visible either way."""
+
+# --- C. the scatter, and the experimental span that makes it unphysical
+
+[[relationships]]
+id = "C1_median_edge_range_is_0p33"
+x = "edges.range_kcal_mol"
+y = "edges.range_kcal_mol"
+kind = "value"
+method = "median"
+claimed = 0.33
+resampling_unit = "edge"
+figure = "figures/claims/C1_median_edge_range_is_0p33.png"
+evidence.source = """FEP_SCATTER_DIAGNOSIS.md line 28: median edge range 0.33 \
+kcal/mol across the 51 edges present in all three replicates. The median and \
+not the mean, because the document's own reading is that the scatter is a few \
+edges and not a general noise level, and a mean over edges would carry the \
+12.18 failure into every quotation. The interval is the bootstrap over EDGES. \
+This is the empirical null for this protocol: the three arms differ only in the \
+unseeded Langevin stream at a fixed starting structure, so the range \
+distribution is the protocol's own noise and needs no synthetic null beside \
+it."""
+
+[[relationships]]
+id = "C2_five_of_51_edges_move_more_than_2_kcal"
+x = "edges.range_above_2"
+y = "edges.range_above_2"
+kind = "value"
+method = "binomial_count"
+claimed = 0.09803921568627451
+resampling_unit = "edge"
+evidence.source = """FEP_SCATTER_DIAGNOSIS.md line 34: "Five edges move by \
+more than 2 kcal/mol between replicates of an identical protocol". Claimed as \
+the share 5 / 51 = 0.098039..., because binomial_count estimates k / n. A \
+different count is the substantive result here: six would mean the document \
+missed one and four that it counted one twice."""
+
+[[relationships]]
+id = "C3_every_compound_inside_the_document_pkd_bounds"
+x = "ligands.pkd_within_doc_bounds"
+y = "ligands.pkd_within_doc_bounds"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.85, 1.0]
+resampling_unit = "ligand"
+evidence.source = """FEP_SCATTER_DIAGNOSIS.md lines 44 to 46: "The \
+experimental affinities of all 32 compounds span 3.97 kcal/mol, from pK_D 5.029 \
+to 7.938." Expected 32 of 32 inside those bounds. With C4 this pins the span to \
+(7.938 - 5.029) * 1.364247 = 3.97 kcal/mol without a span estimator. The span \
+is what makes a 12.18 kcal/mol replicate range unphysical rather than merely \
+noisy: a single-substituent change cannot be worth three times the whole \
+measured range of the series. Clopper-Pearson gives [0.891, 1] at 32 of 32, so \
+the range is set at 0.85 and not 0.9."""
+
+[[relationships]]
+id = "C4_document_pkd_bounds_are_attained"
+x = "ligands.pkd_at_doc_bound"
+y = "ligands.pkd_at_doc_bound"
+kind = "value"
+method = "binomial_count"
+claimed = 0.0625
+resampling_unit = "ligand"
+evidence.source = """The other half of C3: the bounds are not merely containing \
+but TIGHT. Claimed as the share 2 / 32 = 0.0625, one compound at pK_D 5.029 and \
+one at 7.938. Without this, C3 would also pass for bounds far too wide and the \
+span would be an upper bound rather than the span."""
+
+[[relationships]]
+id = "C5_document_five_edge_values_reproduce"
+x = "doc_check.matches_doc"
+y = "doc_check.matches_doc"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.75, 1.0]
+resampling_unit = "doc_value"
+evidence.source = """THE KNOWN ANSWER for the whole experiment. The fifteen \
+per-replicate values of FEP_SCATTER_DIAGNOSIS.md lines 38 to 42 are the same \
+numbers as the run records', so all fifteen must match to within 0.005 \
+kcal/mol, half the last printed digit. A failure means the edge ids, the \
+replicate order (rep1, rep2, rep3, assumed from the document's column order) or \
+the choice of table is wrong, and would make every other verdict here suspect \
+rather than merely negative. Clopper-Pearson gives [0.782, 1] at 15 of 15."""
+
+[[relationships]]
+id = "C6_shuffled_pairing_does_not_reproduce"
+x = "doc_check.matches_doc_shuffled"
+y = "doc_check.matches_doc_shuffled"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.3]
+resampling_unit = "doc_value"
+evidence.source = """THE RANDOM CONTROL for C5. The same comparison after \
+rotating the computed values by one position, a fixed derangement with no RNG. \
+If a deliberately wrong pairing also matched, C5 would be measuring the 0.005 \
+tolerance against a narrow spread of values rather than the join. Expected 0 of \
+15; Clopper-Pearson gives [0, 0.218] there."""
+
+[[relationships]]
+id = "C7_network_table_matches_the_raw_analysis"
+x = "edges.network_matches_analysis"
+y = "edges.network_matches_analysis"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.9, 1.0]
+resampling_unit = "edge"
+evidence.source = """A SECOND KNOWN ANSWER, and the one that settles which \
+table is authoritative. `fep_network_edges.csv` takes its ddG straight from \
+`analysis.json["relative_binding_free_energy"][0]` \
+(aggregate_fep_network.py:79), so the two are the same quantity by \
+construction and must agree to 1e-4 kcal/mol in all three replicates for all 51 \
+edges. If they agree, the choice between the two tables cannot change any \
+number in this experiment and the decision is moot. If they do not, the choice \
+is a real decision and belongs with the project owner."""
+
+# --- D. two numbers the document uses to argue that nothing flags the failures
+
+[[relationships]]
+id = "D1_median_mbar_uncertainty_is_0p069"
+x = "edge_replicates.uncertainty_kcal_mol"
+y = "edge_replicates.uncertainty_kcal_mol"
+kind = "value"
+method = "median"
+claimed = 0.069
+resampling_unit = "edge_replicate"
+evidence.source = """FEP_SCATTER_DIAGNOSIS.md lines 50 to 52: "Median per-edge \
+MBAR uncertainty is 0.069 kcal/mol against a median replicate range of 0.33". \
+With C1 this is the document's argument that the formal uncertainty understates \
+reproducibility by about a factor of five at the median. The unit is the \
+edge-replicate because the uncertainty is a property of one run."""
+evidence.note = """THIS INTERVAL RESAMPLES RUNS, NOT EDGES, and three runs of \
+one edge are not three independent draws, so [0.0662, 0.0719] is a LOWER BOUND \
+on the true width. D1b below is the same column with the bootstrap clustered on \
+the edge, and it is the one to quote where independence matters. Both are kept, \
+because declaring one column at two resampling units is how the row-level and \
+the cluster-level answer are made comparable rather than confused."""
+
+[[relationships]]
+id = "D1b_median_mbar_uncertainty_clustered_on_the_edge"
+x = "edge_replicates.uncertainty_kcal_mol"
+y = "edge_replicates.uncertainty_kcal_mol"
+kind = "value"
+method = "median"
+claimed = 0.069
+resampling_unit = "edge"
+evidence.source = """D1 with the bootstrap clustered on the EDGE rather than \
+the run, added 2026-11-15 because the brief for this experiment sets the unit \
+at the edge and never the row. The same 153 values and the same claimed 0.069; \
+only the resampling changes, so the estimate is identical and the interval is \
+the honest one. Where the two differ, this is the width to quote."""
+
+[[relationships]]
+id = "D2_eighteen_of_153_edge_replicates_below_0p03_overlap"
+x = "edge_replicates.overlap_below_0p03"
+y = "edge_replicates.overlap_below_0p03"
+kind = "value"
+method = "binomial_count"
+claimed = 0.11764705882352941
+resampling_unit = "edge_replicate"
+evidence.source = """FEP_SCATTER_DIAGNOSIS.md line 59: "Across the whole set, \
+18 of 153 edge-replicates sit below 0.03 minimum overlap." Claimed as the share \
+18 / 153 = 0.117647..., and 153 is 51 edges by 3 replicates, which is itself a \
+check that the panel is the one the document counted. THE INTERVAL AND THE p \
+TREAT 153 RUNS AS 153 INDEPENDENT TRIALS, AND THEY ARE NOT: they are three runs \
+of each of 51 edges, and an edge with poor overlap tends to have poor overlap in \
+all three, so the width is a LOWER BOUND and the p is optimistic. Unlike D1 this \
+cannot be re-declared at the edge, because `binomial_count` takes one trial per \
+unit and collapsing an edge's three runs to one (any, all, a majority) is a \
+choice about the question and so a decision for the project owner. The count 18 \
+of 153 is reported as the document's own quantity, which IS a count over \
+edge-replicates; it is the interval around it that is undecided. 0.03 is the `alchemical` \
+best-practice bound (Mey et al., LiveCoMS 2(1):18378)."""
+
+# ---------------------------------------------------------------------------
+[belief]
+nodes = [
+  { id = "replicates_fix_water_placement", kind = "condition", label = "B1: every edge of the fep-runs network starts from identical bound coordinates in all three replicates, so the design holds water placement fixed" },
+  { id = "replicate_scatter_is_sampling_noise", kind = "quantity", label = "C1: the between-replicate range of one edge under an identical protocol, median 0.33 kcal/mol over 51 edges" },
+  { id = "mbar_uncertainty_as_reproducibility", kind = "method", label = "D1: the within-run MBAR uncertainty read as a reproducibility, median 0.069 kcal/mol" },
+  { id = "gcmc_seeded_campaign", kind = "condition", label = "A1 and A2: all twelve arms GCMC-seeded with GCMC off during the perturbation, so there is no no-GCMC control" },
+  { id = "gcmc_improves_binding_prediction", kind = "strategy", label = "Goal 1: improve binding prediction with the GCMC water network" },
+]
+claims = [
+  { subject = "replicates_fix_water_placement", predicate = "is_precondition_of", object = "replicate_scatter_is_sampling_noise", status = "measured", evidence = "B1 agrees, 51 of 51 edges, estimate 1.0, 95% Clopper-Pearson [0.930, 1.0] over edges: every edge records one distinct bound_input_coordinates_sha256 across fep-runs-rep1, rep2 and rep3 (results/claims.json). Its failing twins hold the other way, B2 and B3 both 51 of 51 [0.930, 1.0], so the outputs and the ddG values do differ and this is three independent samplings of one structure rather than one computation reported three times.", note = "if the replicates did NOT fix the coordinates, the range would be part conformational and the median would not be a sampling-noise figure" },
+  { subject = "gcmc_seeded_campaign", predicate = "is_precondition_of", object = "gcmc_improves_binding_prediction", status = "measured", evidence = "A1 and A2 both agree, 12 of 12 arms, estimate 1.0, 95% Clopper-Pearson [0.735, 1.0] over arms: every arm's bound legs record signature.gcmc = false and every prepared edge seeds from runs/ev71-density-series. A3 agrees at 0 of 13, [0, 0.247]: no completed arm lacks GCMC seeding (results/claims.json).", note = "a campaign with no no-GCMC arm cannot attribute anything to GCMC; this is the document's fifth recommendation and the reason the existing design answers nothing about goal 1" },
+  { subject = "mbar_uncertainty_as_reproducibility", predicate = "approximates", object = "replicate_scatter_is_sampling_noise", status = "falsified", evidence = "D1 against C1 in results/claims.json: the median within-run MBAR uncertainty is 0.0686 kcal/mol, 95% bootstrap [0.0662, 0.0719] over 153 edge-replicates, against a median between-replicate range of 0.3322 kcal/mol, [0.2477, 0.4107] over 51 edges. The two intervals do not overlap and are a factor of five apart at the median; data/pending_values.csv gives the worst edge at 12.176 kcal/mol against the same 0.069.", note = "so the formal uncertainty is not a reproducibility, and any acceptance step reading it will pass the failures" },
+]

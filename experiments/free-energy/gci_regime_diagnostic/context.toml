@@ -1,0 +1,596 @@
+# gci_regime_diagnostic: GCI Regime Diagnostic across analytical isotherms,
+# 9 archived 5 ns sweeps (EV-A71 2A and CRY1), and 9 independent protein families.
+#
+# ---------------------------------------------------------------------------
+# LAB BOOK (2026-12-05, registered BEFORE any data files exist)
+# ---------------------------------------------------------------------------
+# question  Across 9 independent protein families (3 enclosed single-water cavities:
+#           thrombin 2ZFF, scyt_dehyd 3STD, urokinase 1GJ7; 4 enclosed multi-water
+#           networks: hsp90_kung 3RLP, ev71_2a x7259a, chk1 2E9V, cry1 6KX6; 2
+#           solvent-connected grooves: taf12 5I1Q, brd4 5I88), do sphere enclosure
+#           and boundary open solid angle predict strict GCI diagnostic pass/fail
+#           behavior (leak_ok, ghost_ok, monotone_ok, dg_gap_ok), and do archived
+#           independent 5 ns sweeps consistently fail strict monotonicity?
+# data      Stage A (registered here): data/toy_isotherms.csv (8 analytical
+#           1-site and cooperative 2-site curves on the 36-point B grid,
+#           resampling unit curve_id); data/toy_inverted.csv (8 synthetic curves
+#           with planted inversions > 0.10 waters, resampling unit curve_id);
+#           data/archived_sweeps.csv (9 archived 4.0 A 36-window 5 ns sweeps:
+#           ev71_seed1, ev71_seed2, cry1_an139, cry1_kl101_rep1..6, resampling
+#           unit sweep_id); data/receptor_sites.csv (9 crystallographic pocket
+#           water sites, 1 per receptor family, resampling unit receptor_id).
+# method    Evaluate analytical isotherms on the 36-point Adams B ladder (-30 to
+#           -4) using csbrt/gci_analyse.py compute_df_bind; audit all 9 archived
+#           sweeps read-only for leak_ok (mean occupancy at B = -30,-28.5,-27 <= 0.10),
+#           ghost_ok (minimum_ghost_pool >= 20 out of 100), monotone_ok (share of
+#           35 adjacent pairs not falling > 0.10 waters >= 0.90), strict
+#           monotonicity inversions, and |dg_raw_trapezoid - dg_isotonic|; profile
+#           all 9 crystallographic sites for solute_heavy_atoms_4a, open_solid_angle_frac
+#           (256 Fibonacci rays unobstructed within 6.0 A), and crystal_waters_in_4a.
+# controls  Known answers KA1 (analytical isotherms recover exact dF_bind within
+#           0.05 kcal/mol) and KA2 (planted inverted curves refused by strict GCI);
+#           standard STD1 (solute_heavy_atoms_4a anti-correlates with
+#           open_solid_angle_frac); random control RC1 (seeded random draw vs
+#           solute_heavy_atoms_4a, claimed = 0.0).
+# units     Adams B dimensionless (1); water counts in waters; free energies in
+#           kcal/mol; heavy-atom counts, fractions, indicators in 1; distances
+#           in 0.1 nm (angstrom). Never average across targets; score per unit.
+# cost      Stage A: CPU seconds only, plus staging 6KX6.pdb via curl and reading
+#           archived CRY1 CSV/JSON files from thira. Stage B (pending until launch):
+#           3-receptor 108-window < 2 h GPU validation slice on thira.
+# ---------------------------------------------------------------------------
+
+[project]
+name = "gci_regime_diagnostic"
+title = "GCI Regime Diagnostic: analytical isotherms, archived 5 ns sweeps, and 9-receptor pocket enclosure profiling"
+version = "0.1.0"
+date_published = "2026-12-05"
+license = "https://creativecommons.org/publicdomain/zero/1.0/"
+citation = """Derived from Ross et al. JACS 2015 eq. 19 via csbrt gci_analyse.py,
+archived EV-A71 2A x7259a GCI sweeps (/home/ben/ev71_gci_pilot_runs), archived
+CRY1 AN139 and KL101 GCI sweeps on thira, RCSB crystal structures, OpenBind
+EV-A71 2A x7259a, and IndustryBenchmarks2024 water_set prepared inputs."""
+
+# ---------------------------------------------------------------------------
+# DATASETS (Stage A)
+# ---------------------------------------------------------------------------
+
+[[datasets]]
+id = "toy_isotherms"
+origin = "computed"
+level = "toy"
+files = ["data/toy_isotherms.csv"]
+title = "Eight exact 1-site and cooperative 2-site analytical grand-canonical isotherms evaluated on the 36-point Adams B ladder (-30 to -4) with gci_analyse.compute_df_bind"
+resampling_unit = "curve_id"
+
+[[datasets]]
+id = "toy_inverted"
+origin = "computed"
+level = "toy"
+files = ["data/toy_inverted.csv"]
+title = "Eight synthetic 36-point titration curves with planted inversions exceeding 0.10 waters tested against strict monotonicity refusal"
+resampling_unit = "curve_id"
+
+[[datasets]]
+id = "archived_sweeps"
+origin = "computed"
+level = "test_case"
+files = ["data/archived_sweeps.csv"]
+title = "Audit of 9 completed archived 4.0 A 36-window 5 ns GCI sweeps (ev71_seed1, ev71_seed2, cry1_an139, cry1_kl101_rep1..6)"
+resampling_unit = "sweep_id"
+
+[[datasets]]
+id = "receptor_sites"
+origin = "computed"
+level = "reference"
+files = ["data/receptor_sites.csv"]
+title = "Nine independent protein families profiled at one selected crystallographic pocket water site (4.0 A sphere) for enclosure, open solid angle, and crystal water count"
+resampling_unit = "receptor_id"
+
+[[datasets]]
+id = "paros_hs005_windows"
+origin = "computed"
+level = "test_case"
+files = ["data/paros_hs005_windows.csv"]
+title = "Paros Stage B GPU sweep: 36 1.0 ns GCI windows for EV-A71 2A x7259a ligand-bridging site HS005"
+resampling_unit = "window_uid"
+
+[[datasets]]
+id = "paros_hs005_low_b"
+origin = "computed"
+level = "test_case"
+files = ["data/paros_hs005_low_b.csv"]
+title = "Paros Stage B GPU sweep: three lowest-B windows (-30, -28.5, -27) for EV-A71 2A x7259a HS005"
+resampling_unit = "window_uid"
+
+[[datasets]]
+id = "paros_hs005_pairs"
+origin = "computed"
+level = "test_case"
+files = ["data/paros_hs005_pairs.csv"]
+title = "Paros Stage B GPU sweep: 35 adjacent Adams B window pairs for EV-A71 2A x7259a HS005"
+resampling_unit = "pair"
+
+[[datasets]]
+id = "stage_b_slice"
+origin = "computed"
+level = "reference"
+files = ["data/stage_b_slice.csv"]
+title = "Thira Stage B 3-receptor 1.0 ns/window validation slice (thrombin 2ZFF enclosed N*=1, hsp90_kung 3RLP enclosed N*>=2, taf12 5I1Q open groove)"
+resampling_unit = "receptor_id"
+
+[[datasets]]
+id = "stage_b_windows"
+origin = "computed"
+level = "reference"
+files = ["data/stage_b_windows.csv"]
+title = "Thira Stage B 108 windows across thrombin, hsp90_kung, and taf12 (36 windows per receptor)"
+resampling_unit = "window_uid"
+
+[[datasets]]
+id = "stage_b_low_b"
+origin = "computed"
+level = "reference"
+files = ["data/stage_b_low_b.csv"]
+title = "Thira Stage B 9 lowest-B windows (-30, -28.5, -27 across thrombin, hsp90_kung, taf12)"
+resampling_unit = "window_uid"
+
+[[datasets]]
+id = "rex_vs_indep_pairs"
+origin = "computed"
+level = "test_case"
+files = ["data/rex_vs_indep_pairs.csv"]
+title = "Adjacent-B pair monotonicity comparison between B-exchange (gci_rex.py) and independent 2-seed EV-A71 2A HS001 sweeps (where M3 was refuted at 0.743 [0.600, 0.886])"
+resampling_unit = "pair"
+
+# ---------------------------------------------------------------------------
+# VARIABLES
+# ---------------------------------------------------------------------------
+
+[[variables]]
+dataset = "toy_isotherms"
+name = "curve_id"
+unit = "1"
+description = "Unique analytical isotherm identifier. Resampling unit for toy_isotherms."
+
+[[variables]]
+dataset = "toy_isotherms"
+name = "n_star_true"
+unit = "waters"
+description = "True equilibrium water count N* of the analytical isotherm."
+
+[[variables]]
+dataset = "toy_isotherms"
+name = "dg_exact_kcal"
+unit = "kcal/mol"
+description = "Exact analytical grand-canonical binding free energy dF_bind(N*) in kcal/mol."
+
+[[variables]]
+dataset = "toy_isotherms"
+name = "dg_gci_kcal"
+unit = "kcal/mol"
+description = "Discrete trapezoid GCI estimate from gci_analyse.compute_df_bind on the 36-point B ladder in kcal/mol."
+
+[[variables]]
+dataset = "toy_isotherms"
+name = "abs_err_kcal"
+unit = "kcal/mol"
+description = "Absolute error |dg_gci_kcal - dg_exact_kcal| in kcal/mol."
+
+[[variables]]
+dataset = "toy_isotherms"
+name = "abs_err_le_0p05"
+unit = "1"
+description = "Indicator (1 or 0) that |dg_gci_kcal - dg_exact_kcal| <= 0.05 kcal/mol."
+
+[[variables]]
+dataset = "toy_inverted"
+name = "curve_id"
+unit = "1"
+description = "Unique synthetic inverted curve identifier. Resampling unit for toy_inverted."
+
+[[variables]]
+dataset = "toy_inverted"
+name = "planted_drop_waters"
+unit = "waters"
+description = "Magnitude of the planted drop between adjacent B points in waters."
+
+[[variables]]
+dataset = "toy_inverted"
+name = "strict_refused"
+unit = "1"
+description = "Indicator (1 or 0) that gci_analyse.monotonicity_violations detected an inversion and strict mode refused the curve."
+
+[[variables]]
+dataset = "toy_inverted"
+name = "abs_dg_raw_minus_isotonic_kcal"
+unit = "kcal/mol"
+description = "Absolute difference |dg_raw_trapezoid - dg_isotonic| in kcal/mol at N*."
+
+[[variables]]
+dataset = "archived_sweeps"
+name = "sweep_id"
+unit = "1"
+description = "Unique archived 36-window GCI sweep identifier. Resampling unit for archived_sweeps."
+
+[[variables]]
+dataset = "archived_sweeps"
+name = "low_b_mean_n"
+unit = "waters"
+description = "Mean tail occupancy across the 3 lowest-B windows (-30, -28.5, -27) in waters."
+
+[[variables]]
+dataset = "archived_sweeps"
+name = "leak_ok"
+unit = "1"
+description = "Indicator (1 or 0) that low_b_mean_n <= 0.10 waters."
+
+[[variables]]
+dataset = "archived_sweeps"
+name = "min_ghost_pool"
+unit = "waters"
+description = "Minimum remaining inactive ghost waters across all 36 windows."
+
+[[variables]]
+dataset = "archived_sweeps"
+name = "ghost_ok"
+unit = "1"
+description = "Indicator (1 or 0) that min_ghost_pool >= 20."
+
+[[variables]]
+dataset = "archived_sweeps"
+name = "monotone_pair_frac"
+unit = "1"
+description = "Fraction of 35 adjacent window pairs where occupancy does not fall by > 0.10 waters."
+
+[[variables]]
+dataset = "archived_sweeps"
+name = "monotone_ok"
+unit = "1"
+description = "Indicator (1 or 0) that monotone_pair_frac >= 0.90."
+
+[[variables]]
+dataset = "archived_sweeps"
+name = "has_inversions"
+unit = "1"
+description = "Indicator (1 or 0) that gci_analyse.monotonicity_violations finds at least 1 strict inversion (> 1e-12 waters), causing strict GCI to refuse."
+
+[[variables]]
+dataset = "archived_sweeps"
+name = "abs_dg_raw_minus_isotonic_kcal"
+unit = "kcal/mol"
+description = "Absolute free-energy difference |dg_raw_trapezoid - dg_isotonic| at N* in kcal/mol."
+
+[[variables]]
+dataset = "archived_sweeps"
+name = "dg_gap_ok"
+unit = "1"
+description = "Indicator (1 or 0) that abs_dg_raw_minus_isotonic_kcal <= 0.50 kcal/mol."
+
+[[variables]]
+dataset = "receptor_sites"
+name = "receptor_id"
+unit = "1"
+description = "Independent protein family identifier among the 9 diagnostic targets. Resampling unit for receptor_sites."
+
+[[variables]]
+dataset = "receptor_sites"
+name = "nearest_solute_heavy_A"
+unit = "0.1 nm"
+description = "Distance from sphere centre to nearest solute heavy atom in angstrom (0.1 nm)."
+
+[[variables]]
+dataset = "receptor_sites"
+name = "solute_heavy_atoms_4a"
+unit = "1"
+description = "Count of protein and ligand heavy atoms within 4.0 A of the sphere centre."
+
+[[variables]]
+dataset = "receptor_sites"
+name = "open_solid_angle_frac"
+unit = "1"
+description = "Fraction of 256 uniform Fibonacci sphere directions unobstructed by solute heavy atoms (within 1.5 A ray cylinder) out to 6.0 A."
+
+[[variables]]
+dataset = "receptor_sites"
+name = "crystal_waters_in_4a"
+unit = "waters"
+description = "Number of crystallographic water oxygens within 4.0 A of the chosen sphere centre."
+
+[[variables]]
+dataset = "receptor_sites"
+name = "site_valid_ok"
+unit = "1"
+description = "Indicator (1 or 0) that the mapped site passes solute clearance >= 2.0 A, solute proximity <= 8.0 A, and zero clash."
+
+[[variables]]
+dataset = "receptor_sites"
+name = "rand_score"
+unit = "1"
+description = "Seeded uniform random draw (seed 20261205) per receptor_id for the random control RC1."
+
+[[variables]]
+dataset = "paros_hs005_windows"
+name = "window_uid"
+unit = "1"
+description = "Unique receptor-window identifier for EV-A71 HS005 paros sweep."
+
+[[variables]]
+dataset = "paros_hs005_windows"
+name = "window_valid_ok"
+unit = "1"
+description = "Indicator (1 or 0) that the window completed with zero_interaction_waters == 0, minimum_ghost_pool > 0, and |adams_value_from_loch - target_b| <= 1e-5."
+
+[[variables]]
+dataset = "paros_hs005_low_b"
+name = "window_uid"
+unit = "1"
+description = "Unique receptor-window identifier for low-B windows of EV-A71 HS005 paros sweep."
+
+[[variables]]
+dataset = "paros_hs005_low_b"
+name = "mean_n"
+unit = "waters"
+description = "Tail-half mean sphere water count in waters."
+
+[[variables]]
+dataset = "paros_hs005_pairs"
+name = "pair"
+unit = "1"
+description = "Adjacent Adams B window pair identifier."
+
+[[variables]]
+dataset = "paros_hs005_pairs"
+name = "monotone_ok"
+unit = "1"
+description = "Indicator (1 or 0) that occupancy does not fall by > 0.10 waters between adjacent B windows."
+
+[[variables]]
+dataset = "stage_b_slice"
+name = "receptor_id"
+unit = "1"
+description = "Receptor identifier in the 3-receptor Stage B slice (thrombin, hsp90_kung, taf12)."
+
+[[variables]]
+dataset = "stage_b_slice"
+name = "all_36_valid_ok"
+unit = "1"
+description = "Indicator (1 or 0) that all 36 windows of the receptor passed handoff, ghost pool, and Adams-B match."
+
+[[variables]]
+dataset = "stage_b_windows"
+name = "window_uid"
+unit = "1"
+description = "Unique receptor-window identifier across the 108 Stage B thira windows."
+
+[[variables]]
+dataset = "stage_b_windows"
+name = "window_valid_ok"
+unit = "1"
+description = "Indicator (1 or 0) that the Stage B window passed handoff, ghost pool, and Adams-B match."
+
+[[variables]]
+dataset = "stage_b_low_b"
+name = "window_uid"
+unit = "1"
+description = "Unique receptor-window identifier for low-B windows of the Stage B thira slice."
+
+[[variables]]
+dataset = "stage_b_low_b"
+name = "is_open_groove"
+unit = "1"
+description = "Indicator (1 for taf12 open groove, 0 for enclosed thrombin and hsp90_kung)."
+
+[[variables]]
+dataset = "stage_b_low_b"
+name = "mean_n"
+unit = "waters"
+description = "Tail-half mean sphere water count in waters."
+
+[[variables]]
+dataset = "rex_vs_indep_pairs"
+name = "pair"
+unit = "1"
+description = "Adjacent Adams B pair index (0..34). Resampling unit for rex_vs_indep_pairs."
+
+[[variables]]
+dataset = "rex_vs_indep_pairs"
+name = "rex_monotone_ok"
+unit = "1"
+description = "Indicator (1 or 0) that gci_rex occupancy does not fall by > 0.10 waters between adjacent B windows."
+
+# ---------------------------------------------------------------------------
+# RELATIONSHIPS (Stage A Claims)
+# ---------------------------------------------------------------------------
+
+[[relationships]]
+id = "KA1_analytical_isotherms_recover_exact_dg_KNOWN_ANSWER"
+x = "toy_isotherms.abs_err_le_0p05"
+y = "toy_isotherms.abs_err_le_0p05"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.6, 1.0]
+resampling_unit = "curve_id"
+evidence.source = """KNOWN ANSWER. Eight exact 1-site and cooperative 2-site
+analytical grand-canonical isotherms evaluated on the 36-point B ladder (-30 to -4)
+with gci_analyse.compute_df_bind must recover exact dF_bind(N*) within 0.05 kcal/mol
+for all 8 curves (Clopper-Pearson [0.631, 1.0] inside [0.6, 1.0])."""
+
+[[relationships]]
+id = "KA2_inverted_isotherms_refused_by_strict_gci_KNOWN_ANSWER"
+x = "toy_inverted.strict_refused"
+y = "toy_inverted.strict_refused"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.6, 1.0]
+resampling_unit = "curve_id"
+evidence.source = """KNOWN ANSWER. Eight synthetic 36-point curves with planted
+adjacent-window drops > 0.10 waters must all be detected and refused by
+gci_analyse.monotonicity_violations (8/8 gives Clopper-Pearson [0.631, 1.0])."""
+
+[[relationships]]
+id = "A1_archived_independent_sweeps_fail_strict_monotonicity"
+x = "archived_sweeps.has_inversions"
+y = "archived_sweeps.has_inversions"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.65, 1.0]
+resampling_unit = "sweep_id"
+evidence.source = """Audit of all 9 completed archived 4.0 A 36-window 5 ns GCI
+sweeps (ev71_seed1, ev71_seed2, cry1_an139, cry1_kl101_rep1..6). Tests whether
+independent 5 ns sweeps on multi-water CRY1 and EV-A71 pockets consistently suffer
+strict monotonicity inversions (at n = 9, 9/9 gives Clopper-Pearson [0.664, 1.0])."""
+
+[[relationships]]
+id = "A2_isotonic_vs_raw_dg_shift_exceeds_noise_on_inverted_sweeps"
+x = "archived_sweeps.abs_dg_raw_minus_isotonic_kcal"
+y = "archived_sweeps.abs_dg_raw_minus_isotonic_kcal"
+kind = "value"
+method = "mean"
+claimed_range = [0.05, inf]
+resampling_unit = "sweep_id"
+evidence.source = """Tests whether the free-energy shift |dg_raw_trapezoid - dg_isotonic|
+across the 9 archived 5 ns sweeps exceeds 0.05 kcal/mol on average, quantifying the
+integration distortion introduced by non-monotonic independent windows."""
+
+[[relationships]]
+id = "P1_all_9_receptors_mapped_with_zero_solute_clash"
+x = "receptor_sites.site_valid_ok"
+y = "receptor_sites.site_valid_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.65, 1.0]
+resampling_unit = "receptor_id"
+evidence.source = """All 9 independent protein families (3 enclosed single-water
+cavities, 4 enclosed multi-water networks, 2 solvent-connected grooves) yield a valid
+crystallographic pocket water sphere (4.0 A) with solute clearance >= 2.0 A and
+zero solute clash (9/9 gives Clopper-Pearson [0.664, 1.0])."""
+
+[[relationships]]
+id = "STD1_enclosure_anti_correlates_with_open_solid_angle_STANDARD"
+x = "receptor_sites.solute_heavy_atoms_4a"
+y = "receptor_sites.open_solid_angle_frac"
+kind = "correlation"
+method = "spearman"
+claimed_range = [-1.0, -0.2]
+resampling_unit = "receptor_id"
+evidence.source = """STANDARD geometric comparator. Across the 9 receptor sites,
+the count of solute heavy atoms inside the 4.0 A sphere anti-correlates with the
+unobstructed boundary solid-angle fraction out to 6.0 A."""
+
+[[relationships]]
+id = "RC1_permuted_receptor_does_not_track_enclosure_RANDOM_CONTROL"
+x = "receptor_sites.rand_score"
+y = "receptor_sites.solute_heavy_atoms_4a"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "receptor_id"
+evidence.source = """RANDOM CONTROL. A seeded uniform random draw per receptor
+(seed 20261205) must show zero rank correlation with solute_heavy_atoms_4a across
+the 9 receptors."""
+
+# ---------------------------------------------------------------------------
+# RELATIONSHIPS (Stage B Claims — pre-registered BEFORE any GPU runs start)
+# ---------------------------------------------------------------------------
+
+[[relationships]]
+id = "HS005_B1_all_36_windows_valid"
+x = "paros_hs005_windows.window_valid_ok"
+y = "paros_hs005_windows.window_valid_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.85, 1.0]
+resampling_unit = "window_uid"
+evidence.source = """Stage B paros GPU sweep on EV-A71 2A x7259a ligand-bridging site
+HS005 (36 x 1.0 ns OpenCL windows, num_ghosts=100): all 36 windows must pass
+zero-interaction handoff, positive ghost pool, and Adams-B verification (36/36 gives
+Clopper-Pearson [0.903, 1.0])."""
+
+[[relationships]]
+id = "HS005_L1_low_b_leak_check"
+x = "paros_hs005_low_b.mean_n"
+y = "paros_hs005_low_b.mean_n"
+kind = "value"
+method = "mean"
+claimed_range = [-inf, 0.1]
+resampling_unit = "window_uid"
+evidence.source = """Stage B paros leak check on EV-A71 2A x7259a ligand-bridging site
+HS005: mean occupancy across the three lowest-B windows (-30, -28.5, -27) at 4.0 A
+stays at most 0.10 waters if boundary diffusion does not dominate."""
+
+[[relationships]]
+id = "HS005_M1_adjacent_pair_monotonicity"
+x = "paros_hs005_pairs.monotone_ok"
+y = "paros_hs005_pairs.monotone_ok"
+kind = "value"
+method = "fraction"
+claimed_range = [0.9, 1.0]
+resampling_unit = "pair"
+evidence.source = """Stage B paros monotonicity check on EV-A71 2A x7259a HS005:
+tests whether 1.0 ns independent windows achieve >= 0.90 adjacent pairs without
+falling > 0.10 waters (expected to be refuted/unverifiable on independent 1.0 ns
+windows if multi-state trapping persists)."""
+
+[[relationships]]
+id = "B1_stage_b_slice_all_3_receptors_complete_cleanly"
+x = "stage_b_slice.all_36_valid_ok"
+y = "stage_b_slice.all_36_valid_ok"
+kind = "value"
+method = "fraction"
+claimed_range = [0.9, 1.0]
+resampling_unit = "receptor_id"
+evidence.source = """Stage B thira 3-receptor slice (thrombin 2ZFF, hsp90_kung 3RLP,
+taf12 5I1Q): all 3 receptors must complete 36/36 valid windows with zero handoff errors."""
+
+[[relationships]]
+id = "B2_stage_b_all_108_windows_pass_handoff_and_ghost_pool"
+x = "stage_b_windows.window_valid_ok"
+y = "stage_b_windows.window_valid_ok"
+kind = "value"
+method = "fraction"
+claimed_range = [0.9, 1.0]
+resampling_unit = "window_uid"
+evidence.source = """Stage B thira 108-window slice: >= 90% (target 108/108) of windows
+pass zero-interaction handoff, positive ghost pool, and Adams-B verification."""
+
+[[relationships]]
+id = "B3_open_groove_taf12_leaks_more_than_enclosed_cavities"
+x = "stage_b_low_b.is_open_groove"
+y = "stage_b_low_b.mean_n"
+kind = "value"
+method = "mean_diff"
+claimed_range = [0.05, inf]
+resampling_unit = "window_uid"
+evidence.source = """Stage B thira physical test: open solvent-connected groove taf12
+(open_solid_angle_frac = 0.750) exhibits higher low-B water occupancy via boundary MD
+diffusion than enclosed cavities thrombin and hsp90_kung."""
+
+[[relationships]]
+id = "REX1_b_exchange_achieves_0p90_monotonic_pairs"
+x = "rex_vs_indep_pairs.rex_monotone_ok"
+y = "rex_vs_indep_pairs.rex_monotone_ok"
+kind = "value"
+method = "fraction"
+claimed_range = [0.9, 1.0]
+resampling_unit = "pair"
+evidence.source = """Adjacent-B replica exchange (gci_rex.py) on EV-A71 2A HS001
+eliminates hydration-state trapping across the transition, achieving >= 0.90
+monotonic adjacent pairs where independent 2-seed M3 was refuted at 0.743 [0.600, 0.886]."""
+
+# ---------------------------------------------------------------------------
+# BELIEF GRAPH
+# ---------------------------------------------------------------------------
+
+[belief]
+nodes = [
+  { id = "gci_integrator", kind = "method", label = "Discrete Grand Canonical Integration in csbrt gci_analyse" },
+  { id = "gci_monotonicity_check", kind = "method", label = "Strict monotonicity refusal check in csbrt gci_analyse" },
+  { id = "archived_non_monotonicity", kind = "quantity", label = "Non-monotonicity and raw-vs-isotonic free-energy drift in archived 5 ns independent sweeps" },
+  { id = "pocket_enclosure_geometry", kind = "quantity", label = "Pocket solute enclosure and open boundary solid-angle geometry across 9 protein families" },
+]
+claims = [
+  { subject = "archived_non_monotonicity", predicate = "depends_on", object = "gci_integrator", tested_by = "KA1_analytical_isotherms_recover_exact_dg_KNOWN_ANSWER" },
+  { subject = "archived_non_monotonicity", predicate = "depends_on", object = "gci_monotonicity_check", tested_by = "KA2_inverted_isotherms_refused_by_strict_gci_KNOWN_ANSWER" },
+  { subject = "pocket_enclosure_geometry", predicate = "depends_on", object = "gci_integrator", tested_by = "P1_all_9_receptors_mapped_with_zero_solute_clash" },
+]

@@ -1,0 +1,130 @@
+# How large was the water intervention per compound, and does its size track
+# anything?
+#
+#   snakemake -n all          # ALWAYS first
+#   snakemake -c4 all
+#
+# The A71EV2A water A/B has been scored and only its correlation with pK_D has
+# been read. That asks whether water improved the ranking. This asks how big
+# the intervention was, which is a different question from the same files.
+#
+# NOTHING IS RE-SCORED HERE. Every energy comes from `miel_water_ab`, read-only
+# and by absolute path so Snakemake treats it as a given rather than trying to
+# rebuild another project's outputs. What this workflow computes is the
+# difference between two columns that were already there, its magnitude, and
+# what that magnitude tracks.
+#
+# The 13 claims in `context.toml` were written on 2026-09-23 before
+# `effect_size.py` had been run once.
+
+from pathlib import Path
+import sys
+
+HERE = Path(workflow.basedir)
+SOURCE = HERE.parent / "miel_water_ab" / "data"
+
+sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as CLAIMCHECK_RULES
+
+#: One interpreter for the analysis and for the emitters. It carries numpy,
+#: matplotlib, rdflib and mlcroissant; the environment running Snakemake
+#: carries none of the last two, and the failure would land three rules later.
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+
+#: Read-only inputs, by absolute path. Listing them individually rather than
+#: the directory is what puts each file's sha256 into Snakemake's metadata
+#: store, so the verdicts record which bytes they were computed from.
+SOURCES = [str(SOURCE / name) for name in (
+    "a71_joined.csv",
+    "a71_scored.csv",
+    "water_networks_a71.csv",
+    "a71_quarantine.csv",
+    "rowan_joined.csv",
+    "rowan_scored_frozen.csv",
+    "rowan_scored_free.csv",
+    "water_networks_rowan_frozen.csv",
+    "water_networks_rowan_free.csv",
+)]
+
+
+rule all:
+    input:
+        "results/claims.json",
+        "results/croissant.json",
+        "results/graph.ttl",
+        "results/dcat.ttl",
+        "figures/a71_arm_vs_dry.png",
+        "figures/a71_change_vs_size.png",
+        "figures/rowan_arm_vs_dry.png",
+        "figures/rowan_change_vs_size.png",
+        "figures/effect_size_by_arm.png",
+
+
+rule selftest:
+    """Two-sided fixtures for every estimator, before any verdict is computed.
+
+    A one-sided test passes on a function that always returns the same sign, so
+    each fixture here also has to fail on a known-bad implementation: Spearman
+    on a decreasing pair as well as an increasing one; a curved monotone pair
+    where Pearson is NOT 1.0, which is the defect claimcheck shipped in its own
+    core; a cluster bootstrap that must come out wider than a row bootstrap on
+    clustered data; a water count that must be the molecule count from the
+    network table and not the atom count the scored table calls `n_waters`; and
+    an arm ranking that must use the magnitude of the change, so an arm moving
+    every compound by -5 kcal/mol leads rather than trails.
+
+    A dependency of the analysis, not a separate target, because a test nobody
+    runs before the number is not a test.
+    """
+    input:
+        script=HERE / "effect_size.py",
+    output:
+        report="logs/selftest.txt",
+    shell:
+        f"{PY} {{input.script}} --selftest --report {{output.report}}"
+
+
+rule effect_size:
+    """The per-compound change, the per-arm summary, the quarantine and the
+    figures, in one rule because the figure is an output of the same rule as
+    the CSV and never drawn afterwards.
+
+    delta = E_int(arm) - E_int(dry) in kcal/mol, one number per compound per
+    arm. The waters join the RECEPTOR side upstream, so the ligand self-energy
+    cancels exactly and delta is the part of the interaction mediated by water.
+
+    Resampling unit: the Butina cluster for the 490 A71EV2A compounds, 175 of
+    them; the LIGAND for the Rowan 32, which are one cluster, where the cluster
+    bootstrap cannot run and the interval that returns is optimistic.
+
+    COST. Ten CSV reads, 4000 bootstrap draws for each of about sixty summary
+    entries, five figures. Seconds of one CPU core.
+    """
+    input:
+        script=HERE / "effect_size.py",
+        selftest="logs/selftest.txt",
+        sources=SOURCES,
+    output:
+        a71="data/delta_a71.csv",
+        a71_long="data/delta_a71_long.csv",
+        rowan="data/delta_rowan.csv",
+        rowan_long="data/delta_rowan_long.csv",
+        summary="data/arm_effect_summary.csv",
+        quarantine="data/quarantine.csv",
+        f1="figures/a71_arm_vs_dry.png",
+        f2="figures/a71_change_vs_size.png",
+        f3="figures/rowan_arm_vs_dry.png",
+        f4="figures/rowan_change_vs_size.png",
+        f5="figures/effect_size_by_arm.png",
+        report="logs/effect_size.txt",
+    shell:
+        f"{PY} {{input.script}} --source {SOURCE} "
+        "--out-dir data --fig-dir figures --report {output.report}"
+
+
+import sys as _sys
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+
+include: _CLAIMCHECK_RULES

@@ -1,0 +1,70 @@
+# fep_spread_weighted_fit_exploratory: weighting the EV-A71 network fit by between-replicate spread
+#
+# Lab book (written before the first run; exploratory replacement for the refuted
+# fep_edge_filter_retrospective, chosen after seeing that result):
+#   question  Holding each replicate out, does edge variance sigma^2 + d^2/2 (d
+#             the difference of the other two replicates) raise Spearman against
+#             experiment compared with the same variances permuted across edges?
+#   data      /home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data/
+#             {edges,edge_replicates,ligands}.csv: 51 edges, 32 ligands, 3
+#             replicates. Resolving unit: the permutation draw (1000 per fold).
+#   method    weighted least squares, mean-centred, all 32 ligands, no edge
+#             removed, no free parameter. Held-out replicate supplies ddG and
+#             sigma; the other two supply only the spread.
+#   controls  K1 zero spread equals baseline exactly; K2 baseline reproduces the
+#             document's Spearman; X1 constant column unverifiable; R1 permuted
+#             weights do not help on average; M1 and M2 are the permutation test.
+#   units     Spearman dimensionless; RMSE kcal/mol; ddG = G(b) - G(a).
+#   cost      CPU seconds, no GPU, no cluster.
+#
+#   SNAKE=/home/ben/miniforge3/envs/snakemake/bin/snakemake
+#   $SNAKE -n all     # ALWAYS first
+
+import sys as _sys
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+SCATTER = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data"
+
+
+include: _CLAIMCHECK_RULES
+
+
+rule all:
+    input:
+        CLAIMCHECK_OUTPUTS,
+        "results/grading.txt",
+
+
+rule spread_fit:
+    """Fit each held-out replicate with and without spread-inflated variances
+    and against permuted variances. CPU only, seconds."""
+    input:
+        edges=SCATTER + "/edges.csv",
+        edge_replicates=SCATTER + "/edge_replicates.csv",
+        ligands=SCATTER + "/ligands.csv",
+        script="scripts/spread_fit.py",
+    output:
+        "data/spread_folds.csv",
+        "data/permutation_draws.csv",
+        "data/known_answer.csv",
+        "data/quarantine.csv",
+        "data/receipt.json",
+    log:
+        "logs/spread_fit.log",
+    shell:
+        "{PY} {input.script} --scatter-data {SCATTER} --outdir data > {log} 2>&1"
+
+
+rule grading:
+    input:
+        claims="results/claims.json",
+        croissant="results/croissant.json",
+        graph="results/graph.ttl",
+    output:
+        "results/grading.txt",
+    shell:
+        "PYTHONPATH=/home/ben/code/claimcheck {PY} -m claimcheck.grading . "
+        "> {output} 2>&1 || true; cat {output}"

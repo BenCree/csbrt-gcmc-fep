@@ -1,0 +1,625 @@
+[project]
+name = "gcmc_docking_waters"
+title = "Waters placed per ligand by GCMC, against the transplanted crystal waters that cost rigid docking 7.6 points"
+context = """
+FINDINGS section 66, job 67952: adding a receptor's own deposited crystal waters
+to the rigid receptor made gnina docking WORSE by 7.6 pp top-1 under 2 A, CI
+[-11.3, -4.2] resampling 200 ligands, 593 of 2,200 cells discordant.
+Self-docking barely moved, 89.5% to 89.0%, so the damage sits off-diagonal:
+waters whose positions were fixed by ONE ligand obstruct a DIFFERENT ligand.
+
+That mechanism names its own repair. If the harm comes from waters belonging to
+the wrong ligand, then waters chosen for THIS ligand should not do it. This
+project tests that, on the whole 5,423-cell cross-dock, with the two published
+arms carried across as baselines rather than rerun.
+
+THE PROTOCOL, AND WHY IT IS TWO-STAGE. Grand canonical Monte Carlo runs in the
+LIGAND-FREE receptor, once per receptor, with the protein frozen so the waters
+equilibrate in exactly the geometry gnina docks into. Each cell then displaces
+the sites its own DRY top-1 pose from job 66901 overlaps, and redocks. No
+crystal pose is read at any point in the method arm. Placing waters with the
+query ligand's crystal pose present, while the metric is RMSD to that same pose,
+would put the answer in the input; that arrangement exists here only as an
+ORACLE, labelled one, and is never quoted as a method.
+
+FIVE ARMS. `dry` is job 66901, no waters, 5,423 cells, the STANDARD BASELINE.
+`deposited` is job 67952, 2,200 cells, the arm that lost 7.6 pp. `gcmc_self` is
+the method. `gcmc_perm` is the RANDOM CONTROL: the same receptor's sites,
+count-matched, displaced by a DIFFERENT ligand's dry pose in that receptor.
+`gcmc_oracle` is the ceiling. The three GCMC arms differ in exactly one thing,
+which pose defines the displacement: same receptor, same sites, same count.
+
+Section 66 records that a matched-count decoy could not be built from the
+deposited waters at all, the far-water pool being empty, 5,989 near waters
+against 40 far. GCMC makes its own waters, so the control that was impossible
+there exists here.
+
+COUNT MATCHING. Every GCMC arm keeps exactly `k_waters` waters, the number of
+deposited waters that receptor contributed in job 67952, median 12 over 493
+receptors. So a comparison against the deposited arm compares PLACEMENT RULES
+and not how much water was added.
+
+THE DESIGN WAS CHECKED FOR CONTRAST BEFORE ANY DOCKING WAS AUTHORISED. If the
+selection rule handed the method and the control nearly the same waters, 16,269
+dockings would compare two identical receptors whatever they returned. Measured
+on the first four receptors, 32 cells, with no docking involved
+(`data/selection_design.csv`): under the declared rule, top `k_waters` survivors
+at a 2.6 A displacement cutoff, the two arms keep DIFFERENT water sets on 93.8%
+of cells, Jaccard overlap 0.598, and the method leaves 0.72 waters within 2.0 A
+of the crystal ligand against the control's 0.94. The contrast exists and runs
+in the predicted direction.
+
+That check also corrected a defect in the diagnostic rather than in the design,
+and then corrected the correction. Obstruction was first counted at the
+displacement cutoff itself. The ORACLE displaces everything within that distance
+of the crystal pose, so every water it keeps is at least that far away and its
+count is zero at any counting distance at or below the cutoff, by construction
+and not as a result. That number is reported as a property of the design and
+never quoted as a finding.
+
+The cutoff is now 2.0 A, a genuine steric overlap, because at 2.6 A the count
+also includes waters at hydrogen-bonding distance from the ligand, which are not
+obstructing it. It is NOT changed because it altered a conclusion: counting both
+distances on the same 40 cells, the method leads its control 0.57 to 0.80 at
+2.0 A and 1.27 to 1.48 at 2.6 A, the same direction either way. An earlier
+reading on nine cells of one receptor put the method behind at 1.556 against
+1.444, and that was sampling noise rather than the cutoff. ERRORS #311.
+
+THE DISPLACEMENT CUTOFF IS A FREE PARAMETER AND IS TREATED AS ONE. 2.6 A
+decides which waters survive for each cell and the whole method arm turns on it.
+The selection is recomputed at 2.4 and 3.0 A on every receptor, which costs
+nothing because it is geometry, and the resulting arms are docked on a subset so
+the sensitivity is measured in the units the headline is measured in rather than
+in water counts. It is NOT chosen to maximise the contrast between the arms: a
+water 3.0 A from a ligand heavy atom is hydrogen bonded to it rather than
+displaced by it, and raising the cutoff until the arms differ would be choosing
+physics to manufacture a difference. The headline stays at 2.6 A, declared here before any docking.
+
+BOUNDARY CLAIMS, AND WHY SIX OF THESE ARE REGISTERED AT 1.0 ANYWAY. ERRORS #310
+records that a relationship registered at exactly 1.0 can return a verdict
+measuring the bootstrap's resolution rather than the science, because a
+resampled correlation reaches exactly 1.0 only when some resamples are perfectly
+monotone. Five of the six here (K2, H1, C1, O1, M2) are registered in the
+direction that is SAFE under that failure: each claims the arms are identical
+and each is predicted to be refuted, so an unreachable upper bound cannot
+manufacture the expected answer. K1 is the one registered expecting agreement,
+and it is safe for a different reason: a perfect recomputation gives a
+degenerate interval at 1.0, and with 5,423 cells a single discordant cell still
+leaves about 37% of resamples clean and so an upper bound of exactly 1.0, while
+a broadly broken join leaves none and refutes. Which case it landed in is
+reported with the estimate and the interval beside the verdict, never as a
+verdict alone.
+
+R2 IS REFUTED AND ITS `claimed` VALUE IS NOT BEING EDITED. Measured on 145
+receptors before any docking ran: rho = -0.047, 95% CI [-0.067, -0.026],
+p = 3.0e-07, R squared 0.002, n = 12,105 sites, against a registered -0.30. The
+interval excludes zero so the sign is real, and two thousandths of the variance
+is not what -0.30 predicted. Editing the claim now that the data exists is the
+failure ERRORS #310 warns about, so it stands as written and refuted.
+
+WHY IT WAS REFUTED IS A DEFECT IN THE CLAIM, NOT A NULL IN THE PHYSICS, AND THE
+EVIDENCE FOR THAT IS A DESCRIPTION RATHER THAN A PREDICTION. R2 asks of every
+GCMC site whether a crystal water is near it. There are a median 82 sites in the
+sphere against a median 12 deposited waters inside it, so at most about 15% of
+sites can have a near comparator however good the map is, and the measured
+figure is 14.9%. The correlation is dominated by sites with nothing to be near.
+
+Computed AFTER seeing that, and labelled a description: for each DEPOSITED
+crystal water inside the sphere, n = 1,360 over 145 receptors, the nearest GCMC
+site is a median 0.70 A away, 72.4% within 1.0 A and 93.7% within 1.5 A. And the
+occupancy trend R2 was reaching for is there and monotone to 0.9: the fraction
+of sites within 1.5 A of a crystal water rises 9.1, 9.3, 11.5, 15.4, 22.7, 26.2%
+across occupancy bins from 0 to 0.9. The top bin, occupancy above 0.9, is
+bimodal, 24.7% within 1.5 A but a median distance of 3.84 A, so it holds both
+the best-resolved crystallographic waters and density the crystallographer
+modelled nothing at.
+
+The map therefore recovers the deposited waters, and the registered test was the
+wrong way round. A better-specified version is registered for the next
+experiment rather than swapped in here. The mis-specification was foreseeable
+before the data: 82 against 12 is a ratio anyone could have divided, and that
+lesson is worth more than the number.
+
+AND RECOVERING THE DEPOSITED WATERS WAS NEVER EVIDENCE THE METHOD WILL WORK.
+Section 66 measured that those same deposited waters make rigid docking WORSE by
+7.6 pp. A hydration map that reproduced them exactly would therefore predict the
+same harm, not a gain. The whole value of per-ligand placement is that it
+DIFFERS from one transplanted set, so R2 is a physics check on whether the map
+is sensible and never a predictor of the outcome. Reading a good recovery number
+as encouragement about the docking would be reading it backwards.
+
+THE REFUSAL THRESHOLD WAS IN THE WRONG PLACE, AND THE DISTRIBUTION SAYS SO.
+`select_waters.py` refuses a cell whose mapped crystal pose centroid lies more
+than 20 A from the sphere centre. Five cells tripped it at 20.3 to 20.9 A, which
+is five failures at nearly one distance and therefore a population rather than
+five accidents. Measured over all 5,423 cells with no docking in it
+(`data/pose_envelope.csv`, `figures/pose_envelope.png`): 5,316 cells sit
+entirely inside the 8 A sphere, exactly ONE lies between 8 and 15 A, and 56 lie
+between 14.5 and 21.1 A. The distribution is bimodal with a real gap, but the
+20 A cut sits INSIDE the far population rather than in the gap beside it.
+
+Counted properly: 57 cells have NO crystal heavy atom inside the sphere at all,
+and the threshold refuses 24 of them while letting 33 through. Those 33 would be
+docked against a water map computed around a different piece of the protein, the
+docking would succeed, an RMSD would come back, and nothing in the output would
+say so. That is the same shape as ERRORS #311, a check that catches the extreme
+case and hides the rest.
+
+It is a different binding site and not a failed superposition. The 57 cells'
+CA residual after superposition is a median 0.829 A with a maximum of 1.002 A,
+against a maximum of 1.762 A across all 5,423, so the frames agree and the
+ligand genuinely binds elsewhere. None of the 57 is a diagonal cell, they span
+29 ligands and 32 receptors, and 31 fall in the headline subset.
+
+THE FIX IS APPLIED IN THE MANIFEST AND NOT IN THE SELECTION, and the criterion
+is no longer a distance: a cell is excluded when NO heavy atom of its crystal
+pose lies inside the sphere. `select_waters.py` is frozen because batch 1 is
+already docked against it, and editing it would make the early and late batches
+irreproducible from one manifest. Nothing is deleted. The 33 cells that batch 1
+already docked keep their rows, which is what makes the sensitivity measurable
+rather than assumed, and the analysis reports every contrast on the full cohort,
+on the in-sphere cohort and on the quarantine-excluded cohort.
+
+THE RUNS THAT ARE A DIFFERENT METHOD FROM THE REST are flagged in the data and
+not only in the report, in `data/gcmc_quarantine.csv`, one row per receptor with
+a reason. Two reasons, declared before the campaign finished: a run that
+accepted ZERO candidate moves is molecular dynamics with a grand canonical move
+that never fired rather than a low-acceptance grand canonical simulation, and a
+run whose sphere gains more than 2 waters between the halves of production had
+not equilibrated, which biases low every site that filled late. Measured at 146
+receptors: 6 quarantined, 3 of each kind, 4.1%. Nothing is dropped. The analysis
+reports every contrast with and without those receptors' cells, and the
+difference between the two numbers is what gets stated.
+
+THE PREDICTIONS, WRITTEN BEFORE ANY DOCKING EXISTS. Against the dry baseline,
+paired cell by cell, resampling ligands: `gcmc_self` +1.5 pp, `gcmc_perm` -5 pp,
+`gcmc_oracle` +4 pp, and `gcmc_self` minus `gcmc_perm` about +4 pp. The
+experiment's prediction is falsified if `gcmc_self` does not beat `gcmc_perm`
+with an interval excluding zero, and separately if `gcmc_self` does not beat the
+dry baseline. Those are two different failures and the second is the one that
+decides whether the water leg of a screening tool is worth funding.
+
+WHAT IS BEING TESTED, NAMED EXACTLY. This is APO PLACEMENT WITH PER-LIGAND
+DISPLACEMENT. It is not per-ligand placement. The grand canonical simulation
+never sees a ligand; the ligand only removes sites it overlaps. Waters can be
+displaced by the ligand but cannot reorganise around it.
+
+THAT MAKES THE RESULT ASYMMETRIC, AND THE ASYMMETRY IS WRITTEN HERE RATHER THAN
+ARGUED AFTERWARDS. A positive result establishes that per-ligand water handling
+helps, and the holo version, where the grand canonical run itself sees the pose,
+can only do better than this approximation. A NULL RESULT DOES NOT CLOSE THE
+QUESTION. Holo grand canonical placement lets waters reorganise around the
+ligand and this cannot, so if the arms come back flat the honest sentence is
+that the cheap approximation to per-ligand placement did not help and the
+385 GPU-hour holo version remains untested. Without this written in advance a
+null here would be read as closing the water leg of the screening tool, which it
+would not.
+
+WHAT THE PLACEMENT DOES AND DOES NOT DO. Apo placement means the waters can be
+displaced by the ligand but cannot reorganise around it. That is the cost of one
+simulation per receptor rather than one per cell, and it is also the only form a
+library of 10^5 compounds could use. Measured on the pilot: candidate insertion
+and deletion moves are accepted 0.04% to 0.12% of the time, 3 and 10 of 8,000 on
+the first two receptors, so the total water count is set largely by the initial
+solvation and the 120 ps of molecular dynamics rather than by the grand
+canonical moves. Count matching makes the arms insensitive to that total, since
+each keeps the top `k_waters` sites by occupancy, but the acceptance rate is
+reported rather than buried, and R2 below is what decides whether the placement
+carries information about where water actually sits.
+
+THE EQUILIBRATION WAS SET BY A MEASUREMENT AND NOT BY A DEFAULT. At 40 ps of
+relaxation, one of the first two receptors was still filling: its sphere held
+19.1 waters in the first half of production and 23.0 in the second, so its
+occupancies would have been biased low for every site that filled late. At
+120 ps the same receptor drifts by +0.8 and the other by -0.7. The drift between
+halves is recorded per receptor and a receptor exceeding it is quarantined
+rather than averaged in.
+"""
+
+[[datasets]]
+id = "cells"
+origin = "computed"
+files = ["data/cells_scored.csv"]
+title = "One row per cell: the top-1 RMSD of every arm, and the dry RMSD recomputed from its own pose"
+
+[[datasets]]
+id = "per_ligand"
+origin = "computed"
+files = ["data/per_ligand.csv"]
+title = "One row per ligand: the fraction of its cells each arm docked within 2 A"
+
+[[datasets]]
+id = "waters"
+origin = "computed"
+files = ["data/waters_all.csv"]
+title = "One row per cell and arm: how many hydration sites were kept, displaced, topped up, and how many of the kept ones sit where the crystal ligand has to go"
+
+[[datasets]]
+id = "pose_envelope"
+origin = "computed"
+files = ["data/pose_envelope.csv"]
+title = "One row per cell: how far its crystal ligand and its docked pose sit from the centre of the sphere its waters came from, and how much of each lies inside it"
+
+[[datasets]]
+id = "gcmc_quarantine"
+origin = "computed"
+files = ["data/gcmc_quarantine.csv"]
+title = "One row per receptor: whether its grand canonical run is a different method from the rest, and why"
+
+[[datasets]]
+id = "waters_mc"
+origin = "computed"
+files = ["data/waters_method_control.csv"]
+title = "The water rows for the METHOD and CONTROL arms only, with the oracle excluded, because the oracle's obstruction count is zero by construction"
+
+[[datasets]]
+id = "gcmc_runs"
+origin = "computed"
+files = ["data/gcmc_runs.csv"]
+title = "One row per receptor: what its grand canonical run did, including how many candidate moves were accepted"
+
+[[datasets]]
+id = "sites_vs_deposited"
+origin = "computed"
+files = ["data/sites_vs_deposited.csv"]
+title = "One row per hydration site: its occupancy, and how far it is from the nearest deposited crystal water of that receptor"
+
+[[datasets]]
+id = "sites_repro"
+origin = "computed"
+files = ["data/site_reproducibility.csv"]
+title = "One row per matched hydration site on the receptors run twice: its occupancy under each seed"
+
+[[variables]]
+dataset = "cells"
+name = "rmsd_dry"
+unit = "angstrom"
+description = "Job 66901's top-1 pose RMSD to the crystal ligand, after superposing the receptor onto the ligand's own receptor on the 138 CA positions common to all 493. Carried across, not recomputed."
+
+[[variables]]
+dataset = "cells"
+name = "rmsd_dry_recomputed"
+unit = "angstrom"
+description = "The same quantity recomputed here from job 66901's own stored pose, through the same pocket_ca and kabsch. It checks this project's geometry stack against the accepted one, and it is the transform the oracle arm inverts."
+
+[[variables]]
+dataset = "cells"
+name = "rmsd_deposited"
+unit = "angstrom"
+description = "Job 67952's top-1 pose RMSD, the arm carrying the receptor's own deposited crystal waters. Present on the 2,200 headline cells and empty elsewhere."
+
+[[variables]]
+dataset = "cells"
+name = "rmsd_gcmc_self"
+unit = "angstrom"
+description = "Top-1 pose RMSD with waters kept by this cell's own dry top-1 pose. THE METHOD."
+
+[[variables]]
+dataset = "cells"
+name = "rmsd_gcmc_perm"
+unit = "angstrom"
+description = "Top-1 pose RMSD with waters kept by a DIFFERENT ligand's dry pose in the same receptor, count-matched. THE RANDOM CONTROL."
+
+[[variables]]
+dataset = "cells"
+name = "rmsd_gcmc_oracle"
+unit = "angstrom"
+description = "Top-1 pose RMSD with waters kept by this cell's CRYSTAL pose. AN ORACLE: it reads the answer the metric scores against."
+
+[[variables]]
+dataset = "per_ligand"
+name = "succ_dry"
+unit = "1"
+description = "Fraction of that ligand's cells whose dry top-1 pose is within 2 A of the crystal ligand. The resampling unit is the ligand because cells sharing a ligand are not independent."
+
+[[variables]]
+dataset = "per_ligand"
+name = "succ_deposited"
+unit = "1"
+description = "The same fraction for job 67952's deposited-water arm, on the ligands that have one."
+
+[[variables]]
+dataset = "per_ligand"
+name = "succ_gcmc_self"
+unit = "1"
+description = "The same fraction for the method arm."
+
+[[variables]]
+dataset = "per_ligand"
+name = "succ_gcmc_perm"
+unit = "1"
+description = "The same fraction for the ligand-permuted control arm."
+
+[[variables]]
+dataset = "per_ligand"
+name = "succ_gcmc_oracle"
+unit = "1"
+description = "The same fraction for the oracle arm."
+
+[[variables]]
+dataset = "waters"
+name = "n_obstructing"
+unit = "1"
+description = "How many of the waters actually placed in this arm's receptor lie within 2.0 A of a heavy atom of the cell's crystal ligand, that is, sit where the right answer has to go. A diagnostic: it enters no selection rule. 2.0 A and NOT the 2.6 A displacement cutoff, because at the displacement cutoff the oracle arm returns exactly zero on every cell by construction and the diagnostic cannot fail."
+
+[[variables]]
+dataset = "waters"
+name = "n_obstructing_self"
+unit = "1"
+description = "n_obstructing for the method arm, on one row per cell, so it can be compared with the control's."
+
+[[variables]]
+dataset = "waters"
+name = "n_obstructing_perm"
+unit = "1"
+description = "n_obstructing for the ligand-permuted control arm, on the same row as the method's."
+
+[[variables]]
+dataset = "waters"
+name = "rmsd_top1"
+unit = "angstrom"
+description = "The top-1 RMSD of the arm this row describes, joined on (cell, arm), so obstruction and outcome sit in one table."
+
+[[variables]]
+dataset = "waters"
+name = "n_retained"
+unit = "1"
+description = "Waters written into this arm's receptor file. Equal to k_waters by construction unless the receptor had fewer hydration sites than that."
+
+[[variables]]
+dataset = "pose_envelope"
+name = "crystal_frac_in_sphere"
+unit = "1"
+description = "Fraction of the cell's crystal ligand heavy atoms lying inside the 8 A GCMC sphere, after mapping the pose from the ligand's own crystal frame into this receptor's. Zero means the waters describe a different piece of the protein; 57 of 5,423 cells are zero and they are excluded from the manifests."
+
+[[variables]]
+dataset = "pose_envelope"
+name = "ca_rmsd_after_superposition"
+unit = "angstrom"
+description = "Residual of the 138-CA superposition taking this receptor onto the ligand's own receptor. It separates a ligand that genuinely binds elsewhere, small residual, from a mapping failure, large residual. Median 0.332 A over all cells and 0.829 A over the 57 excluded ones, so those are different sites rather than broken mappings."
+
+[[variables]]
+dataset = "gcmc_quarantine"
+name = "gcmc_moves_accepted"
+unit = "1"
+description = "Accepted candidate insertions and deletions out of 8,000 attempted. Median 5 across the campaign; a run at 0 produced its map by molecular dynamics alone and is quarantined with that reason."
+
+[[variables]]
+dataset = "gcmc_quarantine"
+name = "drift_waters"
+unit = "1"
+description = "Mean waters in the sphere over the second half of production minus the first half. Beyond 2.0 the run had not equilibrated and every late-filling site's occupancy is biased low."
+
+[[variables]]
+dataset = "waters_mc"
+name = "n_obstructing"
+unit = "1"
+description = "Waters placed in this arm's receptor that lie within 2.0 A of a heavy atom of the cell's crystal ligand. Method and control rows only: the oracle displaces by the crystal pose itself, so every water it keeps is at least the 2.6 A displacement cutoff from that ligand and its count is zero at any counting distance at or below it, by construction rather than as a result."
+
+[[variables]]
+dataset = "waters_mc"
+name = "rmsd_top1"
+unit = "angstrom"
+description = "The top-1 RMSD of the arm this row describes, joined on (cell, arm)."
+
+[[variables]]
+dataset = "gcmc_runs"
+name = "acceptance_rate"
+unit = "1"
+description = "Accepted candidate insertions and deletions divided by attempted. Measured at 0.0004 to 0.0012 on the pilot, so the water count is set largely by the dynamics; it is a declared variable and not a log line because it is what says whether the grand canonical exchange operated."
+
+[[variables]]
+dataset = "gcmc_runs"
+name = "mean_waters_second_half"
+unit = "1"
+description = "Mean waters in the sphere over the second half of production. Its difference from the first half is the equilibration check that can fail: at 40 ps one pilot receptor rose from 19.1 to 23.0 and would have had every late-filling site biased low."
+
+[[variables]]
+dataset = "sites_vs_deposited"
+name = "occupancy"
+unit = "1"
+description = "Fraction of production samples in which the grand canonical site held a water."
+
+[[variables]]
+dataset = "sites_vs_deposited"
+name = "dist_to_nearest_deposited"
+unit = "angstrom"
+description = "Distance from the site centre to the nearest deposited water oxygen in that receptor's own _complex_ref.pdb, in the same frame with no transform. Sites in receptors with no deposited water within the sphere are absent rather than given a large number."
+
+[[variables]]
+dataset = "sites_repro"
+name = "occupancy_seed_a"
+unit = "1"
+description = "Fraction of production samples in which the site held a water, first seed."
+
+[[variables]]
+dataset = "sites_repro"
+name = "occupancy_seed_b"
+unit = "1"
+description = "The same site's occupancy from an independent grand canonical run of the same receptor under a second seed, matched to the first by nearest centre within 1.5 A."
+
+[[relationships]]
+id = "K1_dry_rmsd_reproduces_job66901"
+x = "cells.rmsd_dry_recomputed"
+y = "cells.rmsd_dry"
+kind = "correlation"
+method = "pearson"
+claimed = 1.0
+resampling_unit = "cell"
+evidence.source = """KNOWN ANSWER, and it must agree. The same pose, the same
+frame correction, the same RMSD call as job 66901, so anything below 1.0 means
+this project's geometry stack differs from the accepted one, and the oracle arm
+inverts exactly that transform. Section 64 ran the equivalent check and
+reproduced job 66901 at max |dRMSD| 7.55e-15 with 0 disagreements on the 2 A
+call. A refutation here is a defect in this project and not a result."""
+evidence.locator = "data/cells_scored.csv :: rmsd_dry_recomputed, rmsd_dry"
+
+[[relationships]]
+id = "K2_deposited_waters_change_the_answer"
+x = "per_ligand.succ_dry"
+y = "per_ligand.succ_deposited"
+kind = "correlation"
+method = "pearson"
+claimed = 1.0
+resampling_unit = "ligand"
+evidence.source = """KNOWN ANSWER, and it must be REFUTED. Job 67952 measured
+-7.6 pp, CI [-11.3, -4.2] over 200 ligands, on exactly these rows. A claim of
+perfect agreement between the dry and deposited arms therefore has to fail. If
+it does not, the join between this project's cells and the published arms is
+wrong, and every other verdict here is describing the wrong rows."""
+evidence.locator = "data/per_ligand.csv :: succ_dry, succ_deposited"
+
+[[relationships]]
+id = "H1_gcmc_self_changes_the_answer"
+x = "per_ligand.succ_dry"
+y = "per_ligand.succ_gcmc_self"
+kind = "correlation"
+method = "pearson"
+claimed = 1.0
+resampling_unit = "ligand"
+evidence.source = """THE METHOD. Claiming 1.0 claims the waters change nothing.
+It is expected to be refuted, and the direction is the point: the paired
+difference is predicted at +1.5 pp and is computed with its own bootstrap in the
+analysis, since relate returns correlations and not differences. An agreement
+verdict here would say per-ligand GCMC placement is inert, which closes the
+water leg of the screening tool as firmly as a negative would."""
+evidence.locator = "data/per_ligand.csv :: succ_dry, succ_gcmc_self"
+
+[[relationships]]
+id = "C1_permuted_waters_change_the_answer"
+x = "per_ligand.succ_dry"
+y = "per_ligand.succ_gcmc_perm"
+kind = "correlation"
+method = "pearson"
+claimed = 1.0
+resampling_unit = "ligand"
+evidence.source = """THE RANDOM CONTROL. The same waters, the same count, the
+same receptor, displaced by the wrong ligand. Predicted refuted and predicted to
+be worse than the method: about -5 pp against the dry baseline, reproducing
+section 66's mechanism under GCMC physics rather than deposited waters. If this
+control behaves the same as the method arm, per-ligand placement is doing
+nothing and any apparent gain is added excluded volume."""
+evidence.locator = "data/per_ligand.csv :: succ_dry, succ_gcmc_perm"
+
+[[relationships]]
+id = "O1_oracle_waters_change_the_answer"
+x = "per_ligand.succ_dry"
+y = "per_ligand.succ_gcmc_oracle"
+kind = "correlation"
+method = "pearson"
+claimed = 1.0
+resampling_unit = "ligand"
+evidence.source = """AN ORACLE, never a method. Waters displaced by the crystal
+pose, which is the pose the metric scores against. It measures the ceiling that
+perfect displacement would reach and it bounds how much of any gain in the
+method arm could have come from better displacement. Predicted refuted, at about
++4 pp."""
+evidence.locator = "data/per_ligand.csv :: succ_dry, succ_gcmc_oracle"
+
+[[relationships]]
+id = "M1_obstructing_waters_hurt_the_pose"
+x = "waters_mc.n_obstructing"
+y = "waters_mc.rmsd_top1"
+kind = "correlation"
+method = "spearman"
+claimed = 0.20
+resampling_unit = "ligand"
+evidence.source = """THE MECHANISM section 66 inferred and never measured
+directly. If waters sitting where the ligand has to go are what damages a
+docking, then across cells the count of such waters should rise with the top-1
+RMSD. Predicted positive and modest, +0.20. A correlation at zero would say the
+obstruction picture is wrong and that whatever the waters do to docking, they do
+it some other way.
+
+SCOPED TO THE METHOD AND CONTROL ARMS, and the oracle is excluded rather than
+pooled in. The oracle displaces every site within 2.6 A of the crystal pose, so
+every water it keeps is at least that far from the ligand the count is taken
+against, and its obstruction is zero at any counting distance at or below the
+displacement cutoff. Measured: 0.00 at both 2.0 and 2.6 A under the declared
+rule, and 1.23 only when the displacement cutoff is dropped to 2.4 A and the
+counting distance raised above it. Pooling a structurally constant arm into this
+correlation would make the estimate describe the design rather than the physics,
+and it is the same failure as ERRORS #311 one level up. The oracle's own
+obstruction is reported as a design property beside the table, never in it."""
+evidence.locator = "data/waters_method_control.csv :: n_obstructing, rmsd_top1"
+
+[[relationships]]
+id = "M2_self_displacement_beats_permuted_displacement"
+x = "waters.n_obstructing_self"
+y = "waters.n_obstructing_perm"
+kind = "correlation"
+method = "pearson"
+claimed = 1.0
+resampling_unit = "ligand"
+evidence.source = """The mechanism test that does not involve docking at all.
+Claiming 1.0 claims that displacing by this ligand's own pose leaves exactly as
+many waters in its way as displacing by another ligand's. Predicted refuted,
+with the method arm lower. If it is NOT refuted, the two arms are placing the
+same waters, the experiment has no contrast to measure, and no docking result
+from it can mean anything."""
+evidence.locator = "data/waters_all.csv :: n_obstructing_self, n_obstructing_perm"
+
+[[relationships]]
+id = "R1_hydration_sites_reproduce_under_a_second_seed"
+x = "sites_repro.occupancy_seed_a"
+y = "sites_repro.occupancy_seed_b"
+kind = "correlation"
+method = "spearman"
+claimed = 0.90
+resampling_unit = "receptor"
+evidence.source = """Are the sites real or is this noise with coordinates? An
+independent grand canonical run of the same receptor under a second seed, sites
+matched by nearest centre within 1.5 A. Predicted 0.90. Candidate moves are
+accepted 0.08% of the time here, so the map rests on the molecular dynamics
+sampling as much as on the grand canonical part, and that makes this check the
+one that says whether the placement is worth anything. A low value would make
+every arm below it uninterpretable."""
+evidence.locator = "data/site_reproducibility.csv :: occupancy_seed_a, occupancy_seed_b"
+
+[[relationships]]
+id = "R2_gcmc_sites_recover_deposited_waters"
+x = "sites_vs_deposited.occupancy"
+y = "sites_vs_deposited.dist_to_nearest_deposited"
+kind = "correlation"
+method = "spearman"
+claimed = -0.30
+resampling_unit = "receptor"
+evidence.source = """The only check here measured against EXPERIMENT rather than
+against another calculation. A crystallographer resolved water oxygens in these
+structures; if the grand canonical map is placing water where water is, its
+high-occupancy sites should sit close to those oxygens and its low-occupancy
+ones further away, so occupancy and distance should be negatively correlated.
+Predicted -0.30, modest because the deposited set is curated to the pocket while
+the sphere also covers bulk-facing space where no crystallographic water was
+modelled. A value at zero would say the map's occupancies carry no information
+about where water actually sits, and the arms below it would be placing
+arbitrary spheres. Registered before any docking exists, added after the two
+pilot receptors and before the campaign."""
+evidence.locator = "data/sites_vs_deposited.csv :: occupancy, dist_to_nearest_deposited"
+
+[belief]
+nodes = [
+  { id = "deposited_crystal_waters", kind = "representation", status = "falsified" },
+  { id = "gcmc_apo_hydration_map", kind = "method", status = "untested" },
+  { id = "per_ligand_displacement", kind = "strategy", status = "untested" },
+  { id = "permuted_ligand_displacement", kind = "strategy", status = "by_construction" },
+  { id = "crystal_pose_displacement", kind = "strategy", status = "by_construction" },
+  { id = "rigid_receptor_docking", kind = "method", status = "measured" },
+  { id = "water_obstruction", kind = "quantity", status = "assumed" },
+  { id = "frozen_protein", kind = "condition", status = "assumed" },
+  { id = "count_matched_to_deposited", kind = "parameter", status = "by_construction" },
+  { id = "findings_66", kind = "reference", status = "published" },
+  { id = "deposited_water_positions", kind = "quantity", status = "published" },
+]
+edges = [
+  { subject = "deposited_crystal_waters", predicate = "is_validated_against", object = "findings_66" },
+  { subject = "per_ligand_displacement", predicate = "depends_on", object = "gcmc_apo_hydration_map" },
+  { subject = "per_ligand_displacement", predicate = "supersedes", object = "deposited_crystal_waters" },
+  { subject = "permuted_ligand_displacement", predicate = "is_validated_against", object = "per_ligand_displacement" },
+  { subject = "crystal_pose_displacement", predicate = "is_validated_against", object = "per_ligand_displacement" },
+  { subject = "per_ligand_displacement", predicate = "depends_on", object = "water_obstruction" },
+  { subject = "gcmc_apo_hydration_map", predicate = "depends_on", object = "frozen_protein" },
+  { subject = "per_ligand_displacement", predicate = "depends_on", object = "count_matched_to_deposited" },
+  { subject = "per_ligand_displacement", predicate = "is_validated_against", object = "rigid_receptor_docking" },
+  { subject = "gcmc_apo_hydration_map", predicate = "is_validated_against", object = "deposited_water_positions" },
+]

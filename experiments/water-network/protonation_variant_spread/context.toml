@@ -1,0 +1,259 @@
+# Protonation variant spread across the A71EV2A cohort.
+# Claims registered before Snakemake generates data/ or results/.
+
+[project]
+name = "protonation_variant_spread"
+title = "Do the five protonation treatments of the A71EV2A cohort assign different residue states and net charges?"
+license = "CC-BY-4.0"
+context = """
+Five directories under /home/ben/code/shared/data (protonated, protonated_ionpair,
+protonated_ph50, protonated_ph80, protonated_propka) hold 925 A71EV2A crystal
+structures each. Before scoring across protonation treatments, this experiment tests
+whether the recorded residue state assignments and formal charges actually differ
+between treatments. The independent resampling unit is `structure`.
+"""
+
+[[datasets]]
+id = "by_structure"
+origin = "computed"
+level = "reference"
+files = ["data/by_structure.csv"]
+title = "One row per paired A71EV2A structure: state and charge differences of four treatments against the pH 7.0 neutral-dyad baseline (`protonated`), plus self-comparison and random control columns"
+
+[[datasets]]
+id = "pairs"
+origin = "computed"
+level = "reference"
+files = ["data/pairs.csv"]
+title = "One row per (structure, treatment pair): shared residue count, differing residue count, net charge difference, and charge-state consistency indicator"
+
+[[datasets]]
+id = "structures"
+origin = "computed"
+level = "reference"
+files = ["data/structures.csv"]
+title = "One row per (structure, treatment): recorded pH, dyad mode, status, net charge components, and residue state count"
+
+[[variables]]
+dataset = "by_structure"
+name = "structure"
+unit = "identifier"
+description = "A71EV2A crystal structure identifier. The independent resampling unit."
+
+[[variables]]
+dataset = "by_structure"
+name = "self_any_state_differs"
+unit = "dimensionless"
+description = "Binary indicator (0 or 1) whether `protonated` differs in any residue state when compared against itself. Known answer: must be 0 across all structures."
+
+[[variables]]
+dataset = "by_structure"
+name = "ph80_any_state_differs"
+unit = "dimensionless"
+description = "Binary indicator (0 or 1) whether `protonated_ph80` differs in any residue state from `protonated`."
+
+[[variables]]
+dataset = "by_structure"
+name = "ph50_any_state_differs"
+unit = "dimensionless"
+description = "Binary indicator (0 or 1) whether `protonated_ph50` differs in any residue state from `protonated`."
+
+[[variables]]
+dataset = "by_structure"
+name = "ionpair_any_state_differs"
+unit = "dimensionless"
+description = "Binary indicator (0 or 1) whether `protonated_ionpair` differs in any residue state from `protonated`."
+
+[[variables]]
+dataset = "by_structure"
+name = "propka_any_state_differs"
+unit = "dimensionless"
+description = "Binary indicator (0 or 1) whether `protonated_propka` differs in any residue state from `protonated`."
+
+[[variables]]
+dataset = "by_structure"
+name = "ph50_n_states_differing"
+unit = "residues"
+description = "Count of shared residues whose assigned state differs between `protonated_ph50` and `protonated`."
+
+[[variables]]
+dataset = "by_structure"
+name = "ph50_net_charge_diff"
+unit = "elementary_charge"
+description = "Signed net formal charge shift: net_charge(protonated_ph50) minus net_charge(protonated). Positive means more positive at pH 5.0."
+
+[[variables]]
+dataset = "by_structure"
+name = "ph50_parts_charge_diff"
+unit = "elementary_charge"
+description = "Signed net formal charge shift computed independently from (net_charge_sidechains + net_charge_termini) between `protonated_ph50` and `protonated`."
+
+[[variables]]
+dataset = "by_structure"
+name = "random_control"
+unit = "dimensionless"
+description = "Seeded standard normal draw per structure (seed 20261205) for the random control."
+
+[[variables]]
+dataset = "pairs"
+name = "structure"
+unit = "identifier"
+description = "A71EV2A crystal structure identifier."
+
+[[variables]]
+dataset = "pairs"
+name = "n_states_differing"
+unit = "residues"
+description = "Count of shared residues differing between treatment_a and treatment_b."
+
+[[variables]]
+dataset = "pairs"
+name = "net_charge_difference"
+unit = "elementary_charge"
+description = "Signed formal charge difference: net_charge_b minus net_charge_a."
+
+[[variables]]
+dataset = "structures"
+name = "structure"
+unit = "identifier"
+description = "A71EV2A crystal structure identifier."
+
+[[variables]]
+dataset = "structures"
+name = "net_charge"
+unit = "elementary_charge"
+description = "Recorded net formal charge of the prepared protein structure."
+
+[[relationships]]
+id = "KA1_charge_parts_agree_KNOWN_ANSWER"
+x = "by_structure.ph50_net_charge_diff"
+y = "by_structure.ph50_parts_charge_diff"
+kind = "correlation"
+method = "spearman"
+claimed = 1.0
+tie_tol = 1e-12
+resampling_unit = "structure"
+evidence.source = """
+KNOWN ANSWER. The pH 5.0 minus pH 7.0 formal charge shift computed from total
+`net_charge` must rank-correlate at 1.0 with the same shift computed from
+`net_charge_sidechains + net_charge_termini`. A refutation or unverifiable result
+indicates a broken parser, inconsistent charge fields, or a broken join.
+"""
+evidence.locator = "data/by_structure.csv :: ph50_net_charge_diff, ph50_parts_charge_diff"
+
+[[relationships]]
+id = "KA2_self_comparison_is_zero_KNOWN_ANSWER"
+x = "by_structure.self_any_state_differs"
+y = "by_structure.self_any_state_differs"
+kind = "value"
+method = "fraction"
+claimed = 0.0
+resampling_unit = "structure"
+evidence.source = """
+KNOWN ANSWER. Comparing the `protonated` treatment receipt against itself must yield
+zero differing residue states on every paired structure (fraction = 0.0). Any non-zero
+fraction would indicate a bug in residue key matching or state comparison.
+"""
+evidence.locator = "data/by_structure.csv :: self_any_state_differs"
+
+[[relationships]]
+id = "RC1_random_control_is_flat_CONTROL"
+x = "by_structure.random_control"
+y = "by_structure.ph50_net_charge_diff"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "structure"
+evidence.source = """
+RANDOM CONTROL. A seeded standard Gaussian draw per structure correlated against the
+pH 5.0 formal charge shift must remain near zero. Its 95% confidence interval measures
+the noise floor of the cohort size.
+"""
+evidence.locator = "data/by_structure.csv :: random_control, ph50_net_charge_diff"
+
+[[relationships]]
+id = "S1_ph80_differs_from_ph70"
+x = "by_structure.ph80_any_state_differs"
+y = "by_structure.ph80_any_state_differs"
+kind = "value"
+method = "fraction"
+claimed_range = [0.05, 1.0]
+resampling_unit = "structure"
+evidence.source = """
+Tests whether `protonated_ph80` (pH 8.0) produces distinct residue protonation states
+from `protonated` (pH 7.0) in at least 5% of structures. Refutation at 0.0 establishes
+that pH 8.0 assigns the same states as pH 7.0 across the cohort and provides no treatment axis.
+"""
+evidence.locator = "data/by_structure.csv :: ph80_any_state_differs"
+
+[[relationships]]
+id = "S2_ph50_differs_from_ph70"
+x = "by_structure.ph50_any_state_differs"
+y = "by_structure.ph50_any_state_differs"
+kind = "value"
+method = "fraction"
+claimed_range = [0.5, 1.0]
+resampling_unit = "structure"
+evidence.source = """
+Tests whether `protonated_ph50` (pH 5.0) alters residue protonation states relative to
+`protonated` (pH 7.0) in at least half of the structures.
+"""
+evidence.locator = "data/by_structure.csv :: ph50_any_state_differs"
+
+[[relationships]]
+id = "S3_ionpair_differs_from_neutral"
+x = "by_structure.ionpair_any_state_differs"
+y = "by_structure.ionpair_any_state_differs"
+kind = "value"
+method = "fraction"
+claimed_range = [0.5, 1.0]
+resampling_unit = "structure"
+evidence.source = """
+Tests whether switching dyad mode from neutral (`protonated`) to ion-pair
+(`protonated_ionpair`) alters at least one residue state in at least half of structures.
+"""
+evidence.locator = "data/by_structure.csv :: ionpair_any_state_differs"
+
+[[relationships]]
+id = "S4_propka_differs_from_ph70"
+x = "by_structure.propka_any_state_differs"
+y = "by_structure.propka_any_state_differs"
+kind = "value"
+method = "fraction"
+claimed_range = [0.05, 1.0]
+resampling_unit = "structure"
+evidence.source = """
+Tests whether `protonated_propka` assigns distinct residue states from `protonated`
+in at least 5% of structures. Refutation near 0.0 indicates both treatments produced
+identical state assignments.
+"""
+evidence.locator = "data/by_structure.csv :: propka_any_state_differs"
+
+[[relationships]]
+id = "S5_ph50_charge_shift_mean"
+x = "by_structure.ph50_net_charge_diff"
+y = "by_structure.ph50_net_charge_diff"
+kind = "value"
+method = "mean"
+claimed_range = [0.5, 10.0]
+resampling_unit = "structure"
+evidence.source = """
+Quantifies the mean net formal charge shift (in elementary charge units) between pH 5.0
+and pH 7.0 across paired structures. Lowering pH to 5.0 is expected to protonate basic
+and acidic groups and shift net charge positively by at least +0.5 e.
+"""
+evidence.locator = "data/by_structure.csv :: ph50_net_charge_diff"
+
+[[relationships]]
+id = "S6_ph50_states_drive_charge"
+x = "by_structure.ph50_n_states_differing"
+y = "by_structure.ph50_net_charge_diff"
+kind = "correlation"
+method = "spearman"
+claimed_range = [0.3, 1.0]
+resampling_unit = "structure"
+evidence.source = """
+Tests whether structures with more differing residue states at pH 5.0 vs pH 7.0 also
+exhibit larger positive net formal charge shifts.
+"""
+evidence.locator = "data/by_structure.csv :: ph50_n_states_differing, ph50_net_charge_diff"

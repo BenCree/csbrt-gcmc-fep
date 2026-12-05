@@ -1,0 +1,509 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "siap_water_ddg",
+  "description": "Can a water term recover the 4.4 kcal/mol that one expelled water costs SiaP?",
+  "https://w3id.org/claimcheck/ns#context": "Darby et al., J. Am. Chem. Soc. 141(40):15818-15826 (2019), doi\n10.1021/jacs.9b06275, measured by isothermal titration calorimetry that an\nalanine-to-asparagine mutation at SiaP residue 11, which makes NO contact with\nthe ligand, costs 1400-fold in Kd: 0.030 uM to 42 uM, ddH +12.4 and -TddS -8.0\nkcal/mol at 298 K, an observed loss of 4.4 kcal/mol. Protein and ligand\npositions are unchanged to RMSD below 0.1 A. The effect is attributed to the\nexpulsion of a single water molecule.\n\nThis is a known-answer test with a documented margin. A molecular mechanics\ninteraction energy WITHOUT water scores the same change at about 1 kcal/mol, and\nits sign depends on how the asparagine amide is oriented, so a water-blind\nmethod is expected to fail here in a specific and stated way rather than merely\nto do worse than a water-aware one.\n\nTHE COHORT. Seven deposited structures, three of them matched WT/A11N pairs on\nthe same ligand and at the same collection temperature: Neu5Ac at room\ntemperature (6H76 against 6H75), Neu5Gc cryo (2WYK against 2WX9) and KDN cryo\n(2V4C against 2WYP). 2XA5 is A11N with Neu5Ac at cryo and 1.09 A, kept as a\ntemperature control rather than as a primary comparison, because cryo structures\nsystematically model more ordered water: 2XA5 carries 1172 water records against\n6H76's 355, so a WT-cryo against mutant-RT comparison would confound the\nmutation with the temperature.\n\nTHE PAPER'S OWN ACCESSION LIST IS WRONG ABOUT ONE ENTRY. It annotates 6H75 as\nA11N with Neu5Gc; the deposition title reads \"SIAP A11N IN COMPLEX WITH NEU5AC\n(RT)\" and the coordinates carry SLB. The deposition is taken as authoritative,\nwhich is what makes the temperature-matched Neu5Ac pair available at all.\n\nTHREE ligand pairs is not a cohort that can carry a bootstrap. The paired\ndifferences are reported as three numbers beside the measured 4.4 kcal/mol, and\nthe registered relationships below are the ones this design CAN resolve: whether\ntwo independent potentials agree about which waters are strongly bound, and\nwhether the per-water energy reads the geometry at all.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "waters_csv",
+      "name": "waters_csv",
+      "contentUrl": "../data/waters.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "c538022270e3c17c2cfbf5fc4fbe40b68ae2dd827df9ced5aa7b9c24be04bde8",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "mechanism_csv",
+      "name": "mechanism_csv",
+      "contentUrl": "../data/mechanism.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "c13b97b39aef9219e4ad84f4f59cda5050b5375f2c6da046d05fa022e287a14d",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "mechanism_cells_csv",
+      "name": "mechanism_cells_csv",
+      "contentUrl": "../data/mechanism_cells.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "0d3657c2826ff69c1fe41fb530f7aa8a51fe0e905f5ca51d55b34807a8481975",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "route_contacts_csv",
+      "name": "route_contacts_csv",
+      "contentUrl": "../data/route_contacts.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "1fd6c60602a46b4c0542c084718c83f40d30e7072db947298c917dc19aec3432",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "method_agreement_csv",
+      "name": "method_agreement_csv",
+      "contentUrl": "../data/method_agreement.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "6889b2220aa3123135ece23bf452f719d6b28e7e0288a90c49360474ebde1981",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "random_control_csv",
+      "name": "random_control_csv",
+      "contentUrl": "../data/random_control.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "89390e35500285084c3490ba5e2ab4981a61e7ca40d6d042f47c30fe20196b96",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "waters_csv_records",
+      "name": "waters_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "waters",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "waters_csv_records/e_int_uma",
+          "name": "e_int_uma",
+          "description": "Interaction energy of one water with the pocket and ligand, E(pocket+ligand+water) - E(pocket+ligand) - E(water), computed with UMA uma-s-1p1 on the omol task.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "waters_csv"
+            },
+            "extract": {
+              "column": "e_int_uma"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "waters_csv_records/e_int_mace_off",
+          "name": "e_int_mace_off",
+          "description": "The same quantity computed with MACE-OFF23 medium in float64. MACE-OFF takes no charge; UMA is charge conditioned.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "waters_csv"
+            },
+            "extract": {
+              "column": "e_int_mace_off"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "waters_csv_records/d_to_ligand_A",
+          "name": "d_to_ligand_A",
+          "description": "Shortest distance from any atom of this water to any ligand atom.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "waters_csv"
+            },
+            "extract": {
+              "column": "d_to_ligand_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "angstrom",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per pocket water per structure per potential: its interaction with the rest of the complex, and its distances to the ligand and to residue 11"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "mechanism_csv_records",
+      "name": "mechanism_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "mechanism",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "mechanism_csv_records/swing_total",
+          "name": "swing_total",
+          "description": "E_WL(pdbfixer) - E_WL(pdb2pqr) for one structure and one potential, each route on its own selection of pocket and waters. This is the quantity whose sign flip is under investigation.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "mechanism_csv"
+            },
+            "extract": {
+              "column": "swing_total"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "mechanism_csv_records/swing_geometry",
+          "name": "swing_geometry",
+          "description": "The part of swing_total measured on matched atoms: E_WL(pdbfixer intersection) - E_WL(pdb2pqr intersection), where both conditions carry identical heavy atoms at identical positions and identical water oxygens, and differ only in invented hydrogen positions.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "mechanism_csv"
+            },
+            "extract": {
+              "column": "swing_geometry"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "mechanism_csv_records/swing_set",
+          "name": "swing_set",
+          "description": "The part of swing_total attributable to the two routes keeping different waters and selecting different pocket residues, as the sum of four measured steps. swing_total = swing_set + swing_geometry exactly, and the residual is written to the table so that identity can be checked rather than trusted.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "mechanism_csv"
+            },
+            "extract": {
+              "column": "swing_set"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "mechanism_csv_records/geo_waterH",
+          "name": "geo_waterH",
+          "description": "The part of swing_geometry due to the invented WATER hydrogens alone: the intersection pocket and water oxygens held at pdb2pqr, with each water's two hydrogens replaced by pdbfixer's, the molecule translated rigidly so the oxygen coincides.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "mechanism_csv"
+            },
+            "extract": {
+              "column": "geo_waterH"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "mechanism_csv_records/d_n_waters",
+          "name": "d_n_waters",
+          "description": "Waters kept by pdbfixer minus waters kept by pdb2pqr for this structure, both by the same 6.0 angstrom cutoff to the ligand applied to every atom of the water.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "mechanism_csv"
+            },
+            "extract": {
+              "column": "d_n_waters"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "count",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per structure per potential: the route-to-route swing in the water term, split into set membership and geometry on matched atoms"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "route_contacts_csv_records",
+      "name": "route_contacts_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "route_contacts",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "route_contacts_csv_records/min_wH_ligany_A",
+          "name": "min_wH_ligany_A",
+          "description": "Closest approach of any INVENTED water hydrogen to any ligand atom, under this preparation route. No deposition contains these positions: crystal waters are modelled as oxygen only.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "route_contacts_csv"
+            },
+            "extract": {
+              "column": "min_wH_ligany_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "angstrom",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "route_contacts_csv_records/e_wl_kcal",
+          "name": "e_wl_kcal",
+          "description": "E_WL = E_PWL - E_PW - E_PL + E_P for this structure, preparation route and potential, on that route's own selection. Positive means the ligand-water interaction in the protein field is net repulsive.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "route_contacts_csv"
+            },
+            "extract": {
+              "column": "e_wl_kcal"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per structure, preparation route and potential: that route's water term beside the closest approach of its invented water hydrogens to the ligand"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "method_agreement_csv_records",
+      "name": "method_agreement_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "method_agreement",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "method_agreement_csv_records/swing_uma",
+          "name": "swing_uma",
+          "description": "swing_total measured with UMA uma-s-1p1 on the omol task.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "method_agreement_csv"
+            },
+            "extract": {
+              "column": "swing_uma"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "method_agreement_csv_records/swing_mace_off",
+          "name": "swing_mace_off",
+          "description": "swing_total measured with MACE-OFF23 medium in float64, on the identical geometries. MACE-OFF takes no charge; UMA is charge conditioned.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "method_agreement_csv"
+            },
+            "extract": {
+              "column": "swing_mace_off"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per structure: the route-to-route swing measured by UMA and by MACE-OFF23 on the identical geometries"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "waters.e_int_uma",
+      "y": "waters.e_int_mace_off",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 1.0,
+      "estimate": 0.954933,
+      "ciLow": 0.939294,
+      "ciHigh": 0.968263,
+      "nUnits": 7,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 1.0 lies OUTSIDE the 95% CI [0.939, 0.968] for r = 0.955, resampling 7 pdb(s)",
+      "evidenceSource": "S1. THE METHOD CONTROL, registered before either potential was run on this\ncohort. UMA and MACE-OFF23 are independent potentials trained on different data.\nIf the per-water interaction energy is a physical quantity they should order the\nwaters of a pocket the same way, so this is claimed at 1.0.\n\nA LOW VALUE IS THE INFORMATIVE OUTCOME. It would mean the per-water term is\nmethod dependent, and neither potential's ranking of waters could then be used\nto say which water matters, which is precisely what this project would want to\ndo with it. This project has already measured that a MACE water interaction term\ncan be large, real and useless: mean -4.86 kcal/mol with sd 6.63 and Wilcoxon\np = 2.5e-49 that it is nonzero, while hits@25 moved +1 with CI [-3, +5]\n(FINDINGS 2.16). S1 asks whether two potentials at least agree with each other,\nwhich is a weaker and more basic question than whether either is right.\n",
+      "evidenceLocator": "data/waters.csv :: e_int_uma, e_int_mace_off",
+      "extractedBy": null
+    },
+    {
+      "x": "waters.e_int_uma",
+      "y": "waters.d_to_ligand_A",
+      "xUnit": "kcal/mol",
+      "yUnit": "angstrom",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "estimate": -0.121718,
+      "ciLow": -0.243257,
+      "ciHigh": -0.011935,
+      "nUnits": 7,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 0.0 lies OUTSIDE the 95% CI [-0.243, -0.012] for r = -0.122, resampling 7 pdb(s)",
+      "evidenceSource": "S2. THE KNOWN-ANSWER CHECK ON THE PIPELINE, registered at 0.0 and PREDICTED TO\nBE REFUTED. A water further from the ligand should interact with the complex\nless strongly, so a positive correlation between the interaction energy, which is\nnegative for a bound water, and the distance is what a working pipeline must\nproduce. A value near zero would mean the per-water energies do not depend on\nwhere the water is, which would indicate a broken join between the geometry and\nthe energy rather than a discovery about water.\n\nThis is the cheap check that the join is right, in the same role the oracle and\ninverted controls play elsewhere in this project. It cannot be passed by a\npipeline that shuffles its rows.\n",
+      "evidenceLocator": "data/waters.csv :: e_int_uma, d_to_ligand_A",
+      "extractedBy": null
+    },
+    {
+      "x": "mechanism.swing_total",
+      "y": "mechanism.swing_geometry",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "pearson",
+      "claimed": 1.0,
+      "estimate": 0.999783,
+      "ciLow": 0.99095,
+      "ciHigh": 0.999849,
+      "nUnits": 7,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 1.0 lies OUTSIDE the 95% CI [0.991, 1.000] for r = 1.000, resampling 7 pdb(s)",
+      "evidenceSource": "W1. THE DECISIVE CLAIM, and the reason the intersection sets were built.\nClaimed at 1.0: the prediction is that the route-to-route swing survives when\nthe two routes are matched heavy atom for heavy atom, which would make it\nINVENTED HYDROGEN GEOMETRY and not set membership.\n\nA REFUTATION IS AS INFORMATIVE AS AGREEMENT and would mean the opposite: that\nthe swing is carried by which waters and which pocket residues each route\nhappened to keep, so E_WL under the two routes is a different quantity rather\nthan a different answer to the same question. Pearson rather than Spearman\nbecause the magnitudes are the point: a rank agreement between two components\nof a sum is nearly guaranteed and would say nothing.\n\nNote the construction, so the number is read correctly: swing_total is the sum\nof swing_geometry and swing_set, so this correlation is near 1 exactly when the\nvariance of the geometry part dominates. That IS the question, and the variance\nshares and the per-structure numbers are reported beside it rather than left\nimplicit.\n",
+      "evidenceLocator": "data/mechanism.csv :: swing_total, swing_geometry",
+      "extractedBy": null
+    },
+    {
+      "x": "mechanism.swing_total",
+      "y": "mechanism.swing_set",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "pearson",
+      "claimed": 0.0,
+      "estimate": -0.138295,
+      "ciLow": -0.409531,
+      "ciHigh": 0.584588,
+      "nUnits": 7,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.410, 0.585] for r = -0.138, resampling 7 pdb(s)",
+      "evidenceSource": "W2. THE COMPLEMENT OF W1, registered separately so that neither can be read\nwithout the other. Claimed at 0.0: the prediction is that what each route\nhappened to keep does not track the swing.\n\nW1 and W2 cannot both agree and cannot both be refuted, because their two y\ncolumns sum to the shared x. Registering both is what stops a single high\ncorrelation being reported as though the alternative had been tested.\n",
+      "evidenceLocator": "data/mechanism.csv :: swing_total, swing_set",
+      "extractedBy": null
+    },
+    {
+      "x": "mechanism.d_n_waters",
+      "y": "mechanism.swing_total",
+      "xUnit": "count",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "estimate": 0.408486,
+      "ciLow": -0.307217,
+      "ciHigh": 0.9012,
+      "nUnits": 7,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "claimed 0.0 lies within the 95% CI [-0.307, 0.901] for r = 0.408, resampling 7 pdb(s) \u2014 but that interval is 1.208 wide, over the 1.0 at which it stops discriminating. The data cannot tell, which is not the same as the claim holding",
+      "evidenceSource": "W3. THE STANDARD CONTROL, and it is the INCUMBENT account's own prediction.\nThe existing reading of `data/pairs_wetdry.csv` holds that the water count\ncontributes nothing, on the argument that several conditions have identical\ncounts either side and swing anyway. Claimed at 0.0 because that is what the\nincumbent predicts, so an interval excluding zero refutes it and an interval\ncontaining zero leaves it unresolved rather than confirmed.\n\nThe WET/DRY decomposition is supposed to make this true by construction, since\nevery water enters both terms of the wet arm and the protein-water interaction\ncancels. Whether it does is a measurement, not an assumption, which is why it is\nregistered.\n",
+      "evidenceLocator": "data/mechanism.csv :: d_n_waters, swing_total",
+      "extractedBy": null
+    },
+    {
+      "x": "route_contacts.min_wH_ligany_A",
+      "y": "route_contacts.e_wl_kcal",
+      "xUnit": "angstrom",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "estimate": -0.826983,
+      "ciLow": -0.9721,
+      "ciHigh": -0.588835,
+      "nUnits": 7,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 0.0 lies OUTSIDE the 95% CI [-0.972, -0.589] for r = -0.827, resampling 7 pdb(s)",
+      "evidenceSource": "W4. THE MECHANISM CHECK, registered at 0.0 and PREDICTED TO BE REFUTED with a\nNEGATIVE estimate. If candidate B is right, a water hydrogen pointing into the\nligand at close range gives a repulsion that appears in E_PWL and has no\ncounterpart in E_PW, so it does not cancel; the closer the closest invented\nhydrogen sits to the ligand, the higher E_WL should be, which is a negative\ncorrelation between distance and energy.\n\nA value near zero would mean the water term does not depend on where the\ninvented hydrogens are, which would refute candidate B directly and leave set\nmembership as the remaining explanation. The relation is not monotone over all\ndistances, since a hydrogen at 1.8 angstrom is a hydrogen bond and one at 1.2 is\na clash, so this is registered as the marker it is rather than as a law.\n",
+      "evidenceLocator": "data/route_contacts.csv :: min_wH_ligany_A, e_wl_kcal",
+      "extractedBy": null
+    },
+    {
+      "x": "method_agreement.swing_uma",
+      "y": "method_agreement.swing_mace_off",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 1.0,
+      "estimate": 0.892857,
+      "ciLow": 0.4,
+      "ciHigh": 1.0,
+      "nUnits": 7,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 1.0 lies within the 95% CI [0.400, 1.000] for r = 0.893, resampling 7 pdb(s)",
+      "evidenceSource": "W5. THE METHOD CONTROL. UMA and MACE-OFF23 are independent potentials trained\non different data and given identical geometries here. A swing caused by a\ngeometric artefact must appear in both; a swing caused by one model\nextrapolating badly at short range need not. Claimed at 1.0.\n\nThis is stronger than S1, which asked whether the two potentials rank a pocket's\nwaters the same way. Here they are asked whether they agree about a DIFFERENCE\nbetween two preparations, which is the quantity actually being reported.\n",
+      "evidenceLocator": "data/method_agreement.csv :: swing_uma, swing_mace_off",
+      "extractedBy": null
+    },
+    {
+      "x": "mechanism.swing_geometry",
+      "y": "mechanism.geo_waterH",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "pearson",
+      "claimed": 1.0,
+      "estimate": 0.999592,
+      "ciLow": 0.897765,
+      "ciHigh": 0.999927,
+      "nUnits": 7,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 1.0 lies OUTSIDE the 95% CI [0.898, 1.000] for r = 1.000, resampling 7 pdb(s)",
+      "evidenceSource": "W6. WHICH hydrogens, given that geometry carries it. Claimed at 1.0: the\nprediction is that the two invented WATER hydrogens alone account for the part\nmeasured on matched atoms, with the pocket's own hydrogens contributing little.\n\nA refutation would mean the pocket's hydrogen placement, the histidine tautomers\nand hydroxyl rotamers PROPKA assigns and PDBFixer does not, is doing the work\ninstead. That is a different repair: the water hydrogens can be sampled, while\na tautomer assignment has to be chosen.\n",
+      "evidenceLocator": "data/mechanism.csv :: swing_geometry, geo_waterH",
+      "extractedBy": null
+    }
+  ]
+}

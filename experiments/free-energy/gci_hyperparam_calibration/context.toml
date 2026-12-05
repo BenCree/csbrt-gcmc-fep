@@ -1,0 +1,614 @@
+# gci_hyperparam_calibration: Physical Known-Good Bulk TIP3P Sphere & EV-A71 2A HS001
+# Hyperparameter and Bidirectional Switching Calibration.
+#
+# ---------------------------------------------------------------------------
+# APPROVED LAB-BOOK ENTRY (registered BEFORE any data or SLURM outputs exist)
+# ---------------------------------------------------------------------------
+# 1. Question: Does Loch Grand Canonical Integration recover the exact physical
+#    ground truth on an impermeable 4.0 A bulk TIP3P water sphere
+#    (<N(B_equil)> = 8.834 waters, N* = 9, net transfer dG_bind(N*) ~ 0.0 kcal/mol
+#    relative to bulk TIP3P, whereas removing the boundary wall causes low-B
+#    diffusion leak), and which combination of MD interval (0.5 ps vs 8.0 ps),
+#    GCMC attempts (400 vs 2,000), equilibration truncation, and forward-versus-reverse
+#    B(t) switching eliminates hysteresis on EV-A71 2A HS001?
+# 2. Data and independent units: Pure TIP3P water sphere sweeps
+#    (data/bulk_known_good.csv, 8 independent seeded sweeps across restrained-wall
+#    and permeable-boundary spheres, resampling_unit = "seed_id") and EV-A71 2A
+#    HS001 hyperparameter and bidirectional switching runs (data/hyperparam_sweeps.csv,
+#    8 seeded runs per protocol, resampling_unit = "seed_id"; and
+#    data/hysteresis_windows.csv, 36 windows, resampling_unit = "window").
+# 3. Method and choices: OpenMM + Loch GCI (300 K, TIP3P mu'_sol = -6.09 kcal/mol,
+#    V_0 = 30.345 A^3, 100 ghosts) comparing a flat-bottom outer boundary restraint
+#    keeping bulk MD waters outside r < 4.0 A against an unrestrained permeable
+#    boundary, alongside a 2 x 2 (0.5 ps vs 8.0 ps MD interval x 400 vs 2,000 GCMC
+#    attempts) schedule across 8 transition windows, Chodera detect_equilibration
+#    truncation, and continuous forward (-30 -> -4) versus reverse (-4 -> -30) B(t)
+#    ramps (fast 5 cycles/rung vs slow 25 cycles/rung).
+# 4. Controls: Physical known-good bulk TIP3P sphere (KA1, restrained sphere
+#    recovers |dG_bind(N*)| <= 1.5 kcal/mol, low-B leak <= 0.10 waters, and
+#    <N(B_equil)> in [7.5, 10.2] waters across 8/8 seeds; KA2, unrestrained bulk
+#    sphere exceeds 0.50 waters at low B across 8/8 seeds), Ludovic's 400-attempt /
+#    8.0 ps schedule as the standard baseline (STD1), and seeded window-order
+#    permutation (RC1), plus degenerate constant-column controls (X1, X2).
+# 5. Physical units: Free energies in kcal/mol, water counts and hysteresis gaps
+#    in waters, equilibration times in ps, distances in A, and pass indicators
+#    dimensionless (1).
+# 6. Budgeted cost: < 1.5 hours wall clock on thira via jobreg.py submit and
+#    claimcheck.launchcheck.
+# ---------------------------------------------------------------------------
+
+[project]
+name = "gci_hyperparam_calibration"
+title = "GCI Physical Known-Good Bulk TIP3P Sphere and EV-A71 2A HS001 Hyperparameter and Bidirectional Switching Calibration"
+version = "0.1.0"
+date_published = "2026-12-05"
+license = "https://creativecommons.org/publicdomain/zero/1.0/"
+citation = """Loch 2026.1.0 + OpenMM 8.4.0 CUDA GCI calibration on a 30 A bulk TIP3P
+water box and equilibrated EV-A71 2A x7259a HS001 (ev71_2a_x7259a_uvt2), integrating
+via Ross et al. JACS 2015 eq. 19 in csbrt gci_analyse.py."""
+
+# ---------------------------------------------------------------------------
+# DATASETS
+# ---------------------------------------------------------------------------
+
+[[datasets]]
+id = "bulk_known_good"
+origin = "computed"
+level = "test_case"
+files = ["data/bulk_known_good.csv"]
+title = "Eight independent seeded 36-window GCI sweeps on a 4.0 A sphere in a 30 A bulk TIP3P water box comparing impermeable restrained walls against an unrestrained permeable boundary"
+resampling_unit = "seed_id"
+
+[[datasets]]
+id = "hyperparam_sweeps"
+origin = "computed"
+level = "test_case"
+files = ["data/hyperparam_sweeps.csv"]
+title = "Eight independent seeded runs per protocol on EV-A71 2A HS001 across the 2 x 2 (0.5 ps vs 8.0 ps MD x 400 vs 2,000 GCMC attempts) schedule, Chodera equilibration truncation, and fast vs slow bidirectional B(t) switching"
+resampling_unit = "seed_id"
+
+[[datasets]]
+id = "hysteresis_windows"
+origin = "computed"
+level = "test_case"
+files = ["data/hysteresis_windows.csv"]
+title = "Per-window forward (-30 -> -4) and reverse (-4 -> -30) occupancy and hysteresis gaps across 36 Adams B rungs on EV-A71 2A HS001 averaged over 8 seeds for fast (5 cycles/rung) and slow (25 cycles/rung) ramps"
+resampling_unit = "window"
+
+# ---------------------------------------------------------------------------
+# VARIABLES: bulk_known_good
+# ---------------------------------------------------------------------------
+
+[[variables]]
+dataset = "bulk_known_good"
+name = "seed_id"
+unit = "1"
+description = "Independent random seed identifier (seed_00 to seed_07). Resampling unit for bulk_known_good."
+
+[[variables]]
+dataset = "bulk_known_good"
+name = "restrained_dg_bind_kcal"
+unit = "kcal/mol"
+description = "Discrete GCI net transfer free energy dG_bind(N*) on the impermeable 4.0 A bulk TIP3P sphere in kcal/mol."
+
+[[variables]]
+dataset = "bulk_known_good"
+name = "restrained_dg_copy_kcal"
+unit = "kcal/mol"
+description = "Exact copy of restrained_dg_bind_kcal for the self-identity known-answer check."
+
+[[variables]]
+dataset = "bulk_known_good"
+name = "restrained_abs_dg_le_1p5"
+unit = "1"
+description = "Indicator (1 or 0) that |restrained_dg_bind_kcal| <= 1.5 kcal/mol."
+
+[[variables]]
+dataset = "bulk_known_good"
+name = "restrained_low_b_mean_n"
+unit = "waters"
+description = "Mean occupancy across the three lowest-B windows (-30, -28.5, -27) on the impermeable 4.0 A bulk TIP3P sphere in waters."
+
+[[variables]]
+dataset = "bulk_known_good"
+name = "restrained_leak_le_0p10"
+unit = "1"
+description = "Indicator (1 or 0) that restrained_low_b_mean_n <= 0.10 waters."
+
+[[variables]]
+dataset = "bulk_known_good"
+name = "restrained_n_at_bequil"
+unit = "waters"
+description = "Interpolated occupancy <N(B_equil)> at B_equil = -8.037 on the impermeable 4.0 A bulk TIP3P sphere in waters."
+
+[[variables]]
+dataset = "bulk_known_good"
+name = "restrained_nequil_in_band"
+unit = "1"
+description = "Indicator (1 or 0) that 7.5 <= restrained_n_at_bequil <= 10.2 waters."
+
+[[variables]]
+dataset = "bulk_known_good"
+name = "restrained_n_star"
+unit = "waters"
+description = "Optimal integer water count N* minimizing dG_bind(N) on the impermeable 4.0 A bulk TIP3P sphere."
+
+[[variables]]
+dataset = "bulk_known_good"
+name = "permeable_low_b_mean_n"
+unit = "waters"
+description = "Mean occupancy across the three lowest-B windows (-30, -28.5, -27) on the unrestrained permeable 4.0 A bulk TIP3P sphere in waters."
+
+[[variables]]
+dataset = "bulk_known_good"
+name = "permeable_leak_gt_0p50"
+unit = "1"
+description = "Indicator (1 or 0) that permeable_low_b_mean_n > 0.50 waters."
+
+[[variables]]
+dataset = "bulk_known_good"
+name = "permeable_minus_restrained_low_b"
+unit = "waters"
+description = "Paired low-B occupancy excess (permeable_low_b_mean_n - restrained_low_b_mean_n) in waters."
+
+[[variables]]
+dataset = "bulk_known_good"
+name = "const_one"
+unit = "1"
+description = "Constant column equal to 1 for the degenerate control X1."
+
+# ---------------------------------------------------------------------------
+# VARIABLES: hyperparam_sweeps
+# ---------------------------------------------------------------------------
+
+[[variables]]
+dataset = "hyperparam_sweeps"
+name = "seed_id"
+unit = "1"
+description = "Independent random seed identifier (seed_00 to seed_07). Resampling unit for hyperparam_sweeps."
+
+[[variables]]
+dataset = "hyperparam_sweeps"
+name = "c05_400_monotone_frac"
+unit = "1"
+description = "Fraction of 7 adjacent transition pairs not falling by > 0.10 waters for 0.5 ps MD and 400 GCMC attempts."
+
+[[variables]]
+dataset = "hyperparam_sweeps"
+name = "c05_2000_monotone_frac"
+unit = "1"
+description = "Fraction of 7 adjacent transition pairs not falling by > 0.10 waters for 0.5 ps MD and 2,000 GCMC attempts."
+
+[[variables]]
+dataset = "hyperparam_sweeps"
+name = "c80_400_monotone_frac"
+unit = "1"
+description = "Fraction of 7 adjacent transition pairs not falling by > 0.10 waters for Ludovic baseline 8.0 ps MD and 400 GCMC attempts."
+
+[[variables]]
+dataset = "hyperparam_sweeps"
+name = "c80_2000_monotone_frac"
+unit = "1"
+description = "Fraction of 7 adjacent transition pairs not falling by > 0.10 waters for 8.0 ps MD and 2,000 GCMC attempts."
+
+[[variables]]
+dataset = "hyperparam_sweeps"
+name = "c05_400_neff_mean"
+unit = "1"
+description = "Mean Chodera effective sample size Neff across the 8 transition windows for 0.5 ps MD and 400 GCMC attempts."
+
+[[variables]]
+dataset = "hyperparam_sweeps"
+name = "c05_2000_neff_mean"
+unit = "1"
+description = "Mean Chodera effective sample size Neff across the 8 transition windows for 0.5 ps MD and 2,000 GCMC attempts."
+
+[[variables]]
+dataset = "hyperparam_sweeps"
+name = "c80_400_neff_mean"
+unit = "1"
+description = "Mean Chodera effective sample size Neff across the 8 transition windows for 8.0 ps MD and 400 GCMC attempts."
+
+[[variables]]
+dataset = "hyperparam_sweeps"
+name = "c80_2000_neff_mean"
+unit = "1"
+description = "Mean Chodera effective sample size Neff across the 8 transition windows for 8.0 ps MD and 2,000 GCMC attempts."
+
+[[variables]]
+dataset = "hyperparam_sweeps"
+name = "c80_400_t0_ps_mean"
+unit = "ps"
+description = "Mean Chodera detect_equilibration burn-in time t0 in ps across the 8 transition windows for 8.0 ps MD and 400 GCMC attempts."
+
+[[variables]]
+dataset = "hyperparam_sweeps"
+name = "c80_2000_t0_ps_mean"
+unit = "ps"
+description = "Mean Chodera detect_equilibration burn-in time t0 in ps across the 8 transition windows for 8.0 ps MD and 2,000 GCMC attempts."
+
+[[variables]]
+dataset = "hyperparam_sweeps"
+name = "c80_400_minus_c05_400_neff"
+unit = "1"
+description = "Paired Chodera Neff gain from lengthening MD interval from 0.5 ps to 8.0 ps at fixed 400 GCMC attempts."
+
+[[variables]]
+dataset = "hyperparam_sweeps"
+name = "c80_2000_minus_c80_400_neff"
+unit = "1"
+description = "Paired Chodera Neff gain from increasing GCMC attempts from 400 to 2,000 at fixed 8.0 ps MD interval."
+
+[[variables]]
+dataset = "hyperparam_sweeps"
+name = "c80_2000_minus_c05_400_neff"
+unit = "1"
+description = "Paired Chodera Neff gain from moving from 0.5 ps / 400 attempts to 8.0 ps / 2,000 attempts."
+
+[[variables]]
+dataset = "hyperparam_sweeps"
+name = "c80_400_trunc_shift_waters"
+unit = "waters"
+description = "Mean absolute occupancy shift |mean_full - mean_chodera_trunc| across the 8 transition windows for 8.0 ps MD and 400 attempts in waters."
+
+[[variables]]
+dataset = "hyperparam_sweeps"
+name = "neq_fast_hyst_area"
+unit = "waters"
+description = "Integrated bidirectional hysteresis area (trapezoid over B) for fast B(t) switching (5 cycles/rung) in waters."
+
+[[variables]]
+dataset = "hyperparam_sweeps"
+name = "neq_slow_hyst_area"
+unit = "waters"
+description = "Integrated bidirectional hysteresis area (trapezoid over B) for slow B(t) switching (25 cycles/rung) in waters."
+
+[[variables]]
+dataset = "hyperparam_sweeps"
+name = "neq_fast_minus_slow_area"
+unit = "waters"
+description = "Paired hysteresis area reduction (neq_fast_hyst_area - neq_slow_hyst_area) in waters."
+
+[[variables]]
+dataset = "hyperparam_sweeps"
+name = "neq_slow_lt_fast"
+unit = "1"
+description = "Indicator (1 or 0) that neq_slow_hyst_area < neq_fast_hyst_area for that seed."
+
+[[variables]]
+dataset = "hyperparam_sweeps"
+name = "neq_fast_mean_gap"
+unit = "waters"
+description = "Mean per-window |N_fwd(B) - N_rev(B)| across 36 rungs for fast switching in waters."
+
+[[variables]]
+dataset = "hyperparam_sweeps"
+name = "neq_slow_mean_gap"
+unit = "waters"
+description = "Mean per-window |N_fwd(B) - N_rev(B)| across 36 rungs for slow switching in waters."
+
+[[variables]]
+dataset = "hyperparam_sweeps"
+name = "neq_slow_max_gap"
+unit = "waters"
+description = "Maximum per-window |N_fwd(B) - N_rev(B)| across 36 rungs for slow switching in waters."
+
+# ---------------------------------------------------------------------------
+# VARIABLES: hysteresis_windows
+# ---------------------------------------------------------------------------
+
+[[variables]]
+dataset = "hysteresis_windows"
+name = "window"
+unit = "1"
+description = "Adams B window index (00 to 35). Resampling unit for hysteresis_windows."
+
+[[variables]]
+dataset = "hysteresis_windows"
+name = "target_b"
+unit = "1"
+description = "Adams parameter B at this rung."
+
+[[variables]]
+dataset = "hysteresis_windows"
+name = "fast_fwd_mean_n"
+unit = "waters"
+description = "Seed-mean occupancy during fast forward B(t) ramp (-30 -> -4, 5 cycles/rung) in waters."
+
+[[variables]]
+dataset = "hysteresis_windows"
+name = "fast_rev_mean_n"
+unit = "waters"
+description = "Seed-mean occupancy during fast reverse B(t) ramp (-4 -> -30, 5 cycles/rung) in waters."
+
+[[variables]]
+dataset = "hysteresis_windows"
+name = "fast_abs_gap_n"
+unit = "waters"
+description = "Absolute forward-minus-reverse occupancy gap |fast_fwd_mean_n - fast_rev_mean_n| in waters."
+
+[[variables]]
+dataset = "hysteresis_windows"
+name = "slow_fwd_mean_n"
+unit = "waters"
+description = "Seed-mean occupancy during slow forward B(t) ramp (-30 -> -4, 25 cycles/rung) in waters."
+
+[[variables]]
+dataset = "hysteresis_windows"
+name = "slow_rev_mean_n"
+unit = "waters"
+description = "Seed-mean occupancy during slow reverse B(t) ramp (-4 -> -30, 25 cycles/rung) in waters."
+
+[[variables]]
+dataset = "hysteresis_windows"
+name = "slow_abs_gap_n"
+unit = "waters"
+description = "Absolute forward-minus-reverse occupancy gap |slow_fwd_mean_n - slow_rev_mean_n| in waters."
+
+[[variables]]
+dataset = "hysteresis_windows"
+name = "fast_minus_slow_gap_n"
+unit = "waters"
+description = "Per-window hysteresis gap reduction (fast_abs_gap_n - slow_abs_gap_n) in waters."
+
+[[variables]]
+dataset = "hysteresis_windows"
+name = "slow_lt_fast_gap"
+unit = "1"
+description = "Indicator (1 or 0) that slow_abs_gap_n < fast_abs_gap_n at this window."
+
+[[variables]]
+dataset = "hysteresis_windows"
+name = "shuffled_fast_fwd_n"
+unit = "waters"
+description = "Fast forward occupancy permuted across windows with fixed seed 20261205 for the random control RC1."
+
+[[variables]]
+dataset = "hysteresis_windows"
+name = "const_one"
+unit = "1"
+description = "Constant column equal to 1 for the degenerate control X2."
+
+# ---------------------------------------------------------------------------
+# RELATIONSHIPS: Bulk TIP3P Physical Known-Good (KA1 vs KA2)
+# ---------------------------------------------------------------------------
+
+[[relationships]]
+id = "KA1_bulk_restrained_recovers_dg_zero_KNOWN_ANSWER"
+x = "bulk_known_good.restrained_abs_dg_le_1p5"
+y = "bulk_known_good.restrained_abs_dg_le_1p5"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.6, 1.0]
+resampling_unit = "seed_id"
+evidence.source = """PHYSICAL KNOWN ANSWER KA1. On an impermeable 4.0 A sphere in a
+30 A bulk TIP3P water box (outer wall excluding bulk MD waters from r < 4.0 A, inner
+wall confining GCMC pool waters inside r <= 4.0 A), transferring waters from bulk
+TIP3P into bulk-solvated TIP3P must yield net transfer |dG_bind(N*)| <= 1.5 kcal/mol
+across 8/8 independent seeds (Clopper-Pearson [0.631, 1.0] inside [0.6, 1.0])."""
+
+[[relationships]]
+id = "KA1b_bulk_restrained_zero_low_b_leak_KNOWN_ANSWER"
+x = "bulk_known_good.restrained_leak_le_0p10"
+y = "bulk_known_good.restrained_leak_le_0p10"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.6, 1.0]
+resampling_unit = "seed_id"
+evidence.source = """PHYSICAL KNOWN ANSWER KA1 (leak check). The impermeable boundary
+wall prevents bulk MD diffusion into r < 4.0 A, so low-B mean occupancy (-30, -28.5,
+-27) remains <= 0.10 waters across 8/8 independent seeds."""
+
+[[relationships]]
+id = "KA1c_bulk_restrained_matches_tip3p_density_KNOWN_ANSWER"
+x = "bulk_known_good.restrained_nequil_in_band"
+y = "bulk_known_good.restrained_nequil_in_band"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.6, 1.0]
+resampling_unit = "seed_id"
+evidence.source = """PHYSICAL KNOWN ANSWER KA1 (bulk density). At B_equil = -8.037 for
+4.0 A TIP3P (V_sphere / V_0 = 268.08 / 30.345 = 8.834 waters), the impermeable
+bulk TIP3P sphere must yield <N(B_equil)> in [7.5, 10.2] waters across 8/8 seeds."""
+
+[[relationships]]
+id = "KA2_bulk_unrestrained_leaks_at_low_b_KNOWN_ANSWER"
+x = "bulk_known_good.permeable_leak_gt_0p50"
+y = "bulk_known_good.permeable_leak_gt_0p50"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.6, 1.0]
+resampling_unit = "seed_id"
+evidence.source = """PHYSICAL KNOWN ANSWER KA2 (permeable boundary leak). Removing the
+boundary wall on the same 4.0 A bulk TIP3P sphere allows surrounding MD waters to
+diffuse back into the sphere immediately after deletion, driving low-B occupancy
+above 0.50 waters across 8/8 independent seeds."""
+
+[[relationships]]
+id = "KA2b_permeable_exceeds_restrained_low_b_occupancy"
+x = "bulk_known_good.permeable_minus_restrained_low_b"
+y = "bulk_known_good.permeable_minus_restrained_low_b"
+kind = "value"
+method = "mean"
+claimed_range = [1.0, inf]
+resampling_unit = "seed_id"
+evidence.source = """Paired low-B occupancy excess (unrestrained permeable minus
+restrained impermeable) across 8 seeds exceeds 1.0 water, quantifying boundary
+diffusion contamination when no wall separates GCMC and bulk MD solvent."""
+
+[[relationships]]
+id = "KA3_self_identity_dg_correlation_KNOWN_ANSWER"
+x = "bulk_known_good.restrained_dg_bind_kcal"
+y = "bulk_known_good.restrained_dg_copy_kcal"
+kind = "correlation"
+method = "pearson"
+claimed = 1.0
+resampling_unit = "seed_id"
+evidence.source = """KNOWN ANSWER identity control: restrained_dg_bind_kcal against
+an exact copy of itself must yield Pearson r = 1.0."""
+
+[[relationships]]
+id = "X1_degenerate_constant_column_bulk"
+x = "bulk_known_good.const_one"
+y = "bulk_known_good.restrained_dg_bind_kcal"
+kind = "correlation"
+method = "spearman"
+claimed = 1.0
+resampling_unit = "seed_id"
+evidence.source = """DEGENERATE CONTROL: rank correlation against a constant column
+is undefined and MUST return unverifiable."""
+
+# ---------------------------------------------------------------------------
+# RELATIONSHIPS: Bidirectional Non-Equilibrium B(t) Switching on EV-A71 HS001
+# ---------------------------------------------------------------------------
+
+[[relationships]]
+id = "H_neq_slow_shrinks_hysteresis_vs_fast"
+x = "hyperparam_sweeps.neq_slow_lt_fast"
+y = "hyperparam_sweeps.neq_slow_lt_fast"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.6, 1.0]
+resampling_unit = "seed_id"
+evidence.source = """Slow continuous B(t) switching (25 cycles/rung) shrinks the
+integrated forward-versus-reverse hysteresis area relative to fast switching
+(5 cycles/rung) on EV-A71 2A HS001 across 8/8 independent seeds."""
+
+[[relationships]]
+id = "H_neq_hysteresis_area_reduction_positive"
+x = "hyperparam_sweeps.neq_fast_minus_slow_area"
+y = "hyperparam_sweeps.neq_fast_minus_slow_area"
+kind = "value"
+method = "mean"
+claimed_range = [0.5, inf]
+resampling_unit = "seed_id"
+evidence.source = """Mean bidirectional hysteresis area reduction (fast minus slow)
+across 8 seeds exceeds 0.5 waters on EV-A71 2A HS001."""
+
+[[relationships]]
+id = "H_neq_window_gap_positive_for_fast_ramp"
+x = "hysteresis_windows.fast_abs_gap_n"
+y = "hysteresis_windows.fast_abs_gap_n"
+kind = "value"
+method = "mean"
+claimed_range = [0.05, inf]
+resampling_unit = "window"
+evidence.source = """Fast B(t) switching (5 cycles/rung) leaves a measurable mean
+forward-versus-reverse occupancy gap >= 0.05 waters across the 36 B rungs."""
+
+[[relationships]]
+id = "H_neq_slow_reduces_window_gap"
+x = "hysteresis_windows.fast_minus_slow_gap_n"
+y = "hysteresis_windows.fast_minus_slow_gap_n"
+kind = "value"
+method = "mean"
+claimed_range = [0.02, inf]
+resampling_unit = "window"
+evidence.source = """Slow B(t) switching (25 cycles/rung) reduces mean per-window
+hysteresis gap relative to fast switching by at least 0.02 waters across the 36 rungs."""
+
+# ---------------------------------------------------------------------------
+# RELATIONSHIPS: 2 x 2 Hyperparameter Grid & Chodera Truncation on EV-A71 HS001
+# ---------------------------------------------------------------------------
+
+[[relationships]]
+id = "H_cadence_8ps_beats_0p5ps_neff"
+x = "hyperparam_sweeps.c80_400_minus_c05_400_neff"
+y = "hyperparam_sweeps.c80_400_minus_c05_400_neff"
+kind = "value"
+method = "mean"
+claimed_range = [1.0, inf]
+resampling_unit = "seed_id"
+evidence.source = """At fixed 400 GCMC attempts/cycle, lengthening the MD interval
+from 0.5 ps (250 steps) to 8.0 ps (4,000 steps) increases mean Chodera Neff across
+the 8 transition windows of EV-A71 2A HS001 by at least 1.0 effective sample."""
+
+[[relationships]]
+id = "H_attempts_2000_beats_400_neff_at_8ps"
+x = "hyperparam_sweeps.c80_2000_minus_c80_400_neff"
+y = "hyperparam_sweeps.c80_2000_minus_c80_400_neff"
+kind = "value"
+method = "mean"
+claimed_range = [1.0, inf]
+resampling_unit = "seed_id"
+evidence.source = """At fixed 8.0 ps MD interval, increasing GCMC attempts/cycle from
+400 (Ludovic STD1) to 2,000 tests whether extra GCMC moves further raise Chodera
+Neff across the 8 transition windows by at least 1.0 effective sample (if protein
+relaxation rather than GCMC attempts is rate-limiting, this will be refuted)."""
+
+[[relationships]]
+id = "H_chodera_truncation_shifts_transition_occupancy"
+x = "hyperparam_sweeps.c80_400_trunc_shift_waters"
+y = "hyperparam_sweeps.c80_400_trunc_shift_waters"
+kind = "value"
+method = "mean"
+claimed_range = [0.01, inf]
+resampling_unit = "seed_id"
+evidence.source = """Applying Chodera detect_equilibration burn-in truncation shifts
+mean transition-window occupancy relative to un-truncated averaging by at least
+0.01 waters under Ludovic's 8.0 ps / 400-attempt schedule."""
+
+[[relationships]]
+id = "STD1_ludovic_400_8ps_monotonicity_baseline"
+x = "hyperparam_sweeps.c80_400_monotone_frac"
+y = "hyperparam_sweeps.c80_400_monotone_frac"
+kind = "value"
+method = "mean"
+claimed_range = [0.7, 1.0]
+resampling_unit = "seed_id"
+evidence.source = """STANDARD BASELINE STD1: Ludovic's 400-attempt / 8.0 ps schedule
+across the 8 transition windows of EV-A71 2A HS001 (100 cycles/window) achieves
+mean adjacent-pair monotonicity fraction in [0.7, 1.0]."""
+
+[[relationships]]
+id = "H_2000_8ps_monotone_frac"
+x = "hyperparam_sweeps.c80_2000_monotone_frac"
+y = "hyperparam_sweeps.c80_2000_monotone_frac"
+kind = "value"
+method = "mean"
+claimed_range = [0.75, 1.0]
+resampling_unit = "seed_id"
+evidence.source = """High-attempt schedule (2,000 GCMC attempts / 8.0 ps MD, 100
+cycles/window) achieves mean adjacent-pair monotonicity fraction in [0.75, 1.0]
+across the 8 transition windows of EV-A71 2A HS001."""
+
+[[relationships]]
+id = "RC1_shuffled_window_order_breaks_hysteresis_correlation_RANDOM_CONTROL"
+x = "hysteresis_windows.fast_fwd_mean_n"
+y = "hysteresis_windows.shuffled_fast_fwd_n"
+kind = "correlation"
+method = "spearman"
+claimed_range = [-0.5, 0.5]
+resampling_unit = "window"
+evidence.source = """RANDOM CONTROL RC1: permuting the fast forward titration curve
+across the 36 Adams B windows with a fixed seed (20261205) preserves marginals
+and tie structure while breaking window ordering, yielding null rank correlation
+inside [-0.5, 0.5]."""
+
+[[relationships]]
+id = "X2_degenerate_constant_column_hysteresis"
+x = "hysteresis_windows.const_one"
+y = "hysteresis_windows.fast_abs_gap_n"
+kind = "correlation"
+method = "spearman"
+claimed = 1.0
+resampling_unit = "window"
+evidence.source = """DEGENERATE CONTROL: rank correlation against a constant column
+is undefined and MUST return unverifiable."""
+
+# ---------------------------------------------------------------------------
+# BELIEF GRAPH
+# ---------------------------------------------------------------------------
+
+[belief]
+nodes = [
+  { id = "bulk_tip3p_known_good", kind = "method", label = "Impermeable 4.0 A bulk TIP3P water sphere GCI validation" },
+  { id = "bulk_boundary_leak", kind = "quantity", label = "Low-B MD diffusion leak across an unrestrained permeable 4.0 A bulk boundary" },
+  { id = "hs001_hysteresis", kind = "quantity", label = "Forward-versus-reverse B(t) switching hysteresis on EV-A71 2A HS001" },
+  { id = "hs001_cadence_neff", kind = "quantity", label = "Effective sample size and monotonicity across the 2 x 2 MD-cadence by GCMC-attempt grid on EV-A71 2A HS001" },
+]
+claims = [
+  { subject = "bulk_boundary_leak", predicate = "depends_on", object = "bulk_tip3p_known_good", tested_by = "KA1_bulk_restrained_recovers_dg_zero_KNOWN_ANSWER" },
+  { subject = "hs001_hysteresis", predicate = "depends_on", object = "bulk_tip3p_known_good", tested_by = "H_neq_slow_shrinks_hysteresis_vs_fast" },
+  { subject = "hs001_cadence_neff", predicate = "depends_on", object = "bulk_tip3p_known_good", tested_by = "H_cadence_8ps_beats_0p5ps_neff" },
+]

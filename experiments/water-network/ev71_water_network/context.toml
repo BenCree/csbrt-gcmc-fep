@@ -1,0 +1,514 @@
+[project]
+name = "ev71_water_network"
+title = "Two kinds of hydration site, one occupancy, and whether an MLP can tell them apart"
+context = """
+The EV71 2A GCMC series ran 32 ligands by 6 replicates against a shared catalogue
+of 33 hydration sites, 2500 frames each. The per-frame arrays record not only
+whether a site is occupied but WHICH water molecule occupies it, and that turns
+occupancy into two measurable populations that occupancy itself cannot separate.
+
+MEASURED HERE. HS009 and HS004 hold about one molecule each, 1.19 and 0.99
+distinct waters, for a median 699 and 494 frames. Twenty-six of the 33 sites see
+more than a hundred distinct molecules and a median residence of one to two
+frames: they are bulk solvent passing through a density maximum. HS025 is wet 49%
+of the time by 490 different molecules; HS004 is wet 82% of the time by one. A
+method that reports occupancy alone cannot distinguish those.
+
+There is also no coupled network to model. The mean phi coefficient between the
+occupancies of every pair of sites is +0.001, and only 8 of 528 pairs exceed
+|phi| = 0.3, with the tail negative because sites too close together cannot both
+be occupied. The 33 sites behave independently.
+
+THE HONEST STATUS OF THE RELATIONSHIPS BELOW. They were registered AFTER the
+numbers existed, on one ligand, so they are DESCRIPTIONS and not predictions, and
+they are labelled as such. The predictive test is stated inside each one: the
+same quantity on the remaining 31 ligands, which have not been scored. A claim
+written knowing the answer is a description, and calling it anything else would
+be the failure this project exists to avoid.
+
+A DEFECT FOUND AND FIXED, recorded because it produced a plausible wrong answer
+rather than an error. The first attempt assigned each site its nearest water by
+distance, but the site catalogue is expressed in the density analysis's aligned
+frame while the restart file is in the raw simulation frame. Every assigned water
+sat a median 24.3 A from the ligand, every energy came back near +0.16 kcal/mol,
+and the result was a tidy null: structural and bulk identical to two decimals.
+With 4681 waters in the box, any arbitrary point has one within 3 A, so the 1.4 A
+assignment check could not fail in the way that mattered. Waters are now selected
+by the residue index the pipeline itself recorded, which involves no coordinate
+transform, and the check that replaced it refuses any water further than 8 A from
+the pocket.
+"""
+
+[[datasets]]
+id = "sites"
+origin = "computed"
+files = ["data/energy_vs_dynamics.csv"]
+title = "One row per hydration site: its interaction energy from single frames, beside how many distinct waters visit it and how long they stay"
+
+[[variables]]
+dataset = "sites"
+name = "mean_e_int_kcal"
+unit = "kcal/mol"
+description = "Interaction energy of the site's water with the pocket and ligand, E(pocket+ligand+water) - E(pocket+ligand) - E(water), computed with UMA uma-s-1p1 and averaged over the replicates in which that site is occupied."
+
+[[variables]]
+dataset = "sites"
+name = "n_distinct_waters"
+unit = "1"
+description = "How many different water molecules occupy the site across 2500 frames. One means a structural water; several hundred means bulk solvent passing through."
+
+[[variables]]
+dataset = "sites"
+name = "median_residence_frames"
+unit = "1"
+description = "Median run length in frames over which the SAME molecule stays in the site. The frame interval is not recorded in these arrays, so this is in frames and not in time."
+
+[[variables]]
+dataset = "sites"
+name = "mean_occupancy"
+unit = "1"
+description = "Fraction of frames in which the site holds any water. The quantity every hydration-site method reports, and the one that conflates the two populations."
+
+[[variables]]
+dataset = "sites"
+name = "bridge_fraction"
+unit = "1"
+description = "Fraction of frames in which the site's water bridges the ligand and the protein by the geometric criterion in ev71_density_sites.py."
+
+[[relationships]]
+id = "E1_energy_tracks_residence"
+x = "sites.mean_e_int_kcal"
+y = "sites.median_residence_frames"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "site_id"
+evidence.source = """
+E1. A DESCRIPTION, not a prediction: written after the numbers existed, on one
+ligand. Claimed at 0.0, the null that a single-frame energy carries no
+information about how long a water stays, and expected to be refuted.
+
+SUPERSEDED, AND THE COMPUTATION WAS WRONG. This reported rho = -0.613 over 28
+sites, and two things about it were faulty. It joined ONE ligand's energies to
+dynamics POOLED OVER ALL 192 RUNS rather than to that ligand's own, so it was
+never a per-ligand quantity. And x6738a is atypical: against its own dynamics it
+gives -0.745 where the held-out median is -0.455. The held-out test on the other
+31 ligands returned -0.447 CI [-0.483, -0.407], which refutes -0.613 while
+confirming the direction, and it is recorded as P1 in the same file. The original
+figure below is kept as written because a description is not improved by editing
+it once the answer is known; it is marked wrong instead.
+
+MEASURED (as computed, and superseded): rho = -0.613 over 28 sites. A more negative interaction energy goes
+with a longer residence, which is the direction physics requires. The two sites
+holding one molecule each, HS009 at -19.37 and HS004 at -18.12 kcal/mol, rank 1
+and 2 of 28, against a bulk mean of -6.14, a separation of 12.61 kcal/mol.
+
+THE PREDICTIVE TEST, which has not been run: the same correlation on the
+remaining 31 ligands of the series, scored the same way. If it holds there, a
+single-frame energy identifies kinetically trapped water without running
+dynamics, and the trajectory is needed only to establish the ground truth once.
+If it does not, this is one pocket's coincidence.
+"""
+evidence.locator = "data/energy_vs_dynamics.csv :: mean_e_int_kcal, median_residence_frames"
+
+[[relationships]]
+id = "E2_occupancy_is_the_weaker_measure"
+x = "sites.mean_e_int_kcal"
+y = "sites.mean_occupancy"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "site_id"
+evidence.source = """
+E2. THE COMPARISON THAT MATTERS, and also a description rather than a prediction.
+Registered beside E1 so the two are read together: occupancy and residence are
+different quantities and the point is which one the energy tracks better.
+
+MEASURED: rho = -0.414 for occupancy against -0.613 for residence, on the same 28
+sites and the same energies. Occupancy is the weaker of the two because it counts
+a site wet by 490 different molecules the same way as a site wet by one, and that
+is the quantitative form of the whole finding.
+"""
+evidence.locator = "data/energy_vs_dynamics.csv :: mean_e_int_kcal, mean_occupancy"
+
+[[relationships]]
+id = "E3_the_bridge_criterion_finds_nothing"
+x = "sites.mean_e_int_kcal"
+y = "sites.bridge_fraction"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "site_id"
+evidence.source = """
+E3. THE CONTROL, and the one place the null is expected to HOLD. If the geometric
+water-bridge criterion identified energetically important water, the energy would
+track it as it tracks residence.
+
+MEASURED: rho = -0.025, which is nothing. Across the whole 33-site catalogue the
+median bridge fraction is 0.0006 and exactly one site exceeds 0.10, so the
+criterion is close to constant and can carry almost no information. That single
+site is HS009, which is also the strongest by energy, so the criterion is not
+wrong where it fires; it simply almost never fires.
+"""
+evidence.locator = "data/energy_vs_dynamics.csv :: mean_e_int_kcal, bridge_fraction"
+
+#
+# ============================================================================
+# THE PREDICTIVE TEST, REGISTERED BEFORE THE DATA EXISTS
+# ============================================================================
+#
+# Everything above this line is a DESCRIPTION of one ligand. Everything below is
+# a PREDICTION about 31 ligands whose interaction energies had not been computed
+# when these blocks were written, and whose restart files had only just finished
+# copying. The ordering is on the record: the sha256 of this file and the UTC
+# time were appended to ledger/SESSION_LOG.jsonl before the scoring rule ran.
+#
+# THE QUESTION. Does a single-frame MLP interaction energy identify kinetically
+# trapped water in the EV71 2A pocket, on ligands that were not used to form the
+# claim? An interval excluding zero on the held-out 31, with the burial partial
+# also excluding zero, says the energy finds structural water without running
+# dynamics. An interval spanning zero says x6738a was one ligand's coincidence.
+#
+# THE UNIT OF ANALYSIS IS THE LIGAND, NOT THE SITE. The description above joined
+# x6738a's energies to dynamics pooled over all 192 runs, so it had 28 sites and
+# one ligand. Averaging 32 ligands into the same 33-row table would give a
+# better-estimated energy and still n = 33 sites: the same claim with less noise,
+# not a predictive test. Every row below carries its own ligand, each ligand is
+# joined to ITS OWN dynamics, and `resampling_unit = "ligand"` throughout.
+#
+# WHY BURIAL IS THE CONTROL THAT DECIDES IT. A buried water has more neighbouring
+# atoms, so it has both a larger magnitude interaction energy AND a longer
+# residence, and neither fact needs an MLP. Burial is the count of non-hydrogen
+# atoms of the pocket and ligand within 5.0 A of the site water's oxygen, over
+# exactly the atom set the MLP was given, so it counts the atoms the energy was
+# computed from. The radius was fixed at 5.0 A in this file before any held-out
+# energy existed; 3.5, 4.5 and 6.0 A travel in the table as sensitivity.
+#
+# WHAT COULD MAKE THE WHOLE ANSWER WRONG, and is therefore measured. The
+# residence variable is near-degenerate: 26 of 33 sites sit at a median 1 to 5
+# frames and two sit at 494 and 699, so a correlation over sites is close to a
+# two-point test of whether HS009 and HS004 rank first by energy. P1b removes
+# those two sites and asks the same question of the remaining ones, and the two
+# verdicts are only meaningful read together.
+#
+# DECISIONS FIXED HERE RATHER THAN AFTER THE FACT. A ligand contributes rows only
+# if at least 6 of its sites carry an energy; it contributes a per-ligand rho and
+# a sign-test vote only if at least 8 do, and below that returns `unverifiable`
+# rather than a number. Per-ligand correlations are UNWEIGHTED: a ligand is one
+# independent unit, and weighting by how many sites happened to be occupied in
+# frame 0 would let frame-0 occupancy decide how much a ligand counts.
+#
+
+[[datasets]]
+id = "heldout"
+origin = "computed"
+files = ["data/heldout_31.csv"]
+title = "One row per ligand and hydration site, 31 held-out ligands: the single-frame MLP interaction energy of that site's water beside that ligand's own residence, occupancy, bridge fraction and burial"
+
+[[variables]]
+dataset = "heldout"
+name = "mean_e_int_kcal"
+unit = "kcal/mol"
+description = "E(pocket + ligand + water) - E(pocket + ligand) - E(water), computed with UMA uma-s-1p1 on frame 0 of each replicate, averaged over the replicates of this ligand in which this site was occupied and scored. More negative is more strongly bound."
+
+[[variables]]
+dataset = "heldout"
+name = "median_residence_frames"
+unit = "1"
+description = "Median over this ligand's six replicates of the per-replicate median run length, in FRAMES, over which the same water molecule stays in this site. The frame interval is not recorded in these arrays, so this is not a time."
+
+[[variables]]
+dataset = "heldout"
+name = "mean_occupancy"
+unit = "1"
+description = "Fraction of frames in which this site holds any water, averaged over this ligand's replicates. The quantity every hydration-site method reports, and the one that counts a site wet by 490 different molecules the same way as a site wet by one."
+
+[[variables]]
+dataset = "heldout"
+name = "bridge_fraction"
+unit = "1"
+description = "Fraction of frames in which this site's water bridges the ligand and the protein by the geometric criterion in ev71_density_sites.py, averaged over this ligand's replicates."
+
+[[variables]]
+dataset = "heldout"
+name = "burial_5A"
+unit = "1"
+description = "THE STANDARD CONTROL. Count of non-hydrogen atoms of the pocket and the ligand within 5.0 A of this site water's oxygen, averaged over exactly the replicates that contributed an energy. The cheap counting rule that needs no MLP, computed over the same atom set the MLP was given."
+
+[[variables]]
+dataset = "heldout"
+name = "e_int_permuted_within_ligand"
+unit = "kcal/mol"
+description = "THE RANDOM CONTROL. The same energies permuted among the sites of the same ligand, seed 20260910, so the per-ligand distribution and the tie structure are preserved exactly and only the pairing with a site is destroyed."
+
+[[variables]]
+dataset = "heldout"
+name = "rank_resid_energy_given_burial"
+unit = "1"
+description = "Within-ligand rank of the energy, less its least-squares fit on the within-ligand rank of burial_5A. A partial correlation is not a correlation between two columns, so it is MADE into two columns here rather than computed in the head of whoever reads the table."
+
+[[variables]]
+dataset = "heldout"
+name = "rank_resid_residence_given_burial"
+unit = "1"
+description = "Within-ligand rank of median_residence_frames, less its least-squares fit on the within-ligand rank of burial_5A."
+
+[[variables]]
+dataset = "heldout"
+name = "rank_resid_permuted_given_burial"
+unit = "1"
+description = "The random control carried through the partial: the within-ligand rank of e_int_permuted_within_ligand, less its fit on the within-ligand rank of burial_5A. If the residual construction itself induces a correlation, this is where it shows."
+
+[[datasets]]
+id = "heldout_nopersist"
+origin = "computed"
+files = ["data/heldout_31_no_persistent.csv"]
+title = "The held-out table with HS009 and HS004 removed, the two sites that hold one water molecule for hundreds of frames, with every rank residual and the permutation recomputed on the reduced set"
+
+[[variables]]
+dataset = "heldout_nopersist"
+name = "mean_e_int_kcal"
+unit = "kcal/mol"
+description = "As heldout.mean_e_int_kcal, over the sites that are not HS009 or HS004."
+
+[[variables]]
+dataset = "heldout_nopersist"
+name = "median_residence_frames"
+unit = "1"
+description = "As heldout.median_residence_frames, over the sites that are not HS009 or HS004. Across the catalogue these run 1 to 5 frames, so this column is where the residence variable is at its most degenerate and the correlation at its hardest to establish."
+
+[[relationships]]
+id = "P1_energy_tracks_residence_heldout"
+x = "heldout.mean_e_int_kcal"
+y = "heldout.median_residence_frames"
+kind = "correlation"
+method = "spearman"
+claimed = -0.613
+resampling_unit = "ligand"
+evidence.source = """
+P1. THE PREDICTION. Not a null: the claimed value is -0.613, the number measured
+on x6738a alone against pooled dynamics, and the prediction is that the 31
+held-out ligands reproduce it. Registered before any held-out energy existed.
+
+EXPECTED DIRECTION. Negative. A more negative interaction energy should go with a
+longer residence, which is the direction physics requires: a water bound harder
+leaves more slowly.
+
+WHAT A REFUTATION MEANS. If the interval excludes -0.613 the description did not
+transfer, and the honest reading depends on where the interval sits. An interval
+excluding both -0.613 and zero says the effect is real and smaller than one
+ligand suggested, which is the ordinary fate of a number measured once. An
+interval containing zero says this design cannot tell the correlation from zero,
+which is UNRESOLVED and not the same as absent. Only an interval excluding zero
+on the positive side would contradict the physics.
+
+READ IT WITH P1b AND P6. P1 alone cannot separate "the energy ranks sites" from
+"the energy ranks the two sites holding a trapped water first", because 26 of 33
+sites are tied near a residence of 1 to 5 frames. P1b removes those two sites and
+P6 removes burial; a P1 that survives neither is the two-site result.
+"""
+evidence.locator = "data/heldout_31.csv :: mean_e_int_kcal, median_residence_frames"
+
+[[relationships]]
+id = "P2_energy_vs_occupancy_heldout"
+x = "heldout.mean_e_int_kcal"
+y = "heldout.mean_occupancy"
+kind = "correlation"
+method = "spearman"
+claimed = -0.414
+resampling_unit = "ligand"
+evidence.source = """
+P2. THE COMPARISON THAT MATTERS, registered as a prediction at the value measured
+on x6738a. Occupancy and residence are different quantities and the point is
+which one a single-frame energy tracks better.
+
+EXPECTED DIRECTION. Negative, and weaker in magnitude than P1. The quantitative
+form of the whole finding is |rho(P2)| < |rho(P1)|, because occupancy counts a
+site wet by 490 different molecules the same way as a site wet by one.
+
+WHAT A REFUTATION MEANS. If occupancy tracks the energy as well as residence does
+on the held-out ligands, the distinction this project rests on is not there, and
+occupancy alone would be the cheaper measurement to keep.
+"""
+evidence.locator = "data/heldout_31.csv :: mean_e_int_kcal, mean_occupancy"
+
+[[relationships]]
+id = "P3_bridge_control_heldout"
+x = "heldout.mean_e_int_kcal"
+y = "heldout.bridge_fraction"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "ligand"
+evidence.source = """
+P3. A CONTROL, and one of the two places the null is expected to HOLD. If the
+geometric water-bridge criterion identified energetically important water, the
+energy would track it as it tracks residence.
+
+EXPECTED DIRECTION. None. Across the catalogue the median bridge fraction is
+0.0006 and exactly one site exceeds 0.10, so the criterion is close to constant
+and can carry almost no information whichever way the physics runs.
+
+WHAT A REFUTATION MEANS. A bridge fraction that does track the energy on 31
+ligands would say the criterion is measuring something after all, and that the
+single site it fires on in x6738a was undersampling rather than a dead variable.
+"""
+evidence.locator = "data/heldout_31.csv :: mean_e_int_kcal, bridge_fraction"
+
+[[relationships]]
+id = "P4_random_control_heldout"
+x = "heldout.e_int_permuted_within_ligand"
+y = "heldout.median_residence_frames"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "ligand"
+evidence.source = """
+P4. THE RANDOM CONTROL, and the one verdict that can invalidate every other row
+of the table. The energies are permuted among the sites of the same ligand, so
+the per-ligand distribution and the tie structure are preserved exactly and only
+the pairing with a site is destroyed.
+
+EXPECTED DIRECTION. None. This must come back at zero.
+
+WHAT A REFUTATION MEANS. That the design cannot resolve anything: a correlation
+between a shuffled column and residence is produced by the joining, the
+aggregation or the bootstrap rather than by the physics, and no other verdict in
+this file means anything until it is found. If P4 is refuted the correct action
+is to stop and report that, not to interpret P1.
+
+ONE DRAW IS NOT A NULL. This column is a single seeded permutation, because
+`relate` correlates two columns of one file. The 2000-draw envelope is computed
+in the analysis rule and reported beside this verdict; a single draw landing near
+zero is necessary and not sufficient.
+"""
+evidence.locator = "data/heldout_31.csv :: e_int_permuted_within_ligand, median_residence_frames"
+
+[[relationships]]
+id = "P5_burial_standard_heldout"
+x = "heldout.burial_5A"
+y = "heldout.median_residence_frames"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "ligand"
+evidence.source = """
+P5. THE STANDARD CONTROL, and the null here is expected to be REFUTED. Burial is
+a count of non-hydrogen pocket and ligand atoms within 5.0 A of the site water's
+oxygen: no MLP, no potential, no GPU.
+
+EXPECTED DIRECTION. Positive. A water with more atoms around it plausibly stays
+longer, and if it does then a counting rule already predicts residence and the
+interesting question is not whether the energy works but whether it adds
+anything.
+
+WHAT A REFUTATION OF THIS NULL MEANS. That the cheap baseline works, which is the
+expected outcome and raises rather than lowers the bar for the method. If instead
+P5 AGREES, burial carries no information about residence, and P6 then reduces to
+P1 with extra steps rather than being the number that decides anything.
+"""
+evidence.locator = "data/heldout_31.csv :: burial_5A, median_residence_frames"
+
+[[relationships]]
+id = "P6_energy_beyond_burial_heldout"
+x = "heldout.rank_resid_energy_given_burial"
+y = "heldout.rank_resid_residence_given_burial"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "ligand"
+evidence.source = """
+P6. THE NUMBER THAT DECIDES WHETHER THE MLP IS DOING ANYTHING A COUNTING RULE
+COULD NOT. Both columns are within-ligand rank residuals after removing burial,
+so the correlation between them is the partial correlation of energy with
+residence at fixed burial, and the within-ligand centring removes each ligand's
+offset at the same time.
+
+EXPECTED DIRECTION. Negative if the MLP earns its place, since the sign of P1
+survives the removal of the confound.
+
+WHAT A REFUTATION OF THIS NULL MEANS. That a single-frame MLP energy carries
+information about how long a water stays that is not explained by how many atoms
+are near it. That is the result worth having.
+
+WHAT AN AGREEMENT MEANS. That the whole of P1 is burial, and the honest sentence
+is that counting neighbouring atoms predicts residence and the potential adds
+nothing measurable on top. This project has been caught by exactly this shape
+before: a desolvation term correlating +0.422 with affinity was a size proxy, and
+it was obvious the moment it was plotted against heavy-atom count.
+
+AN INTERVAL CONTAINING ZERO IS UNRESOLVED. It is not evidence that the MLP adds
+nothing; it is evidence that 31 ligands could not tell.
+"""
+evidence.locator = "data/heldout_31.csv :: rank_resid_energy_given_burial, rank_resid_residence_given_burial"
+
+[[relationships]]
+id = "P1b_energy_tracks_residence_without_persistent_sites"
+x = "heldout_nopersist.mean_e_int_kcal"
+y = "heldout_nopersist.median_residence_frames"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "ligand"
+evidence.source = """
+P1b. ADDED HERE, BECAUSE P1 IS CLOSE TO A TWO-POINT TEST. Twenty-six of the 33
+sites have a median residence of 1 to 5 frames and two have 494 and 699, so a
+rank correlation over sites is largely a test of whether HS009 and HS004 hold the
+two lowest energies, which is n = 2 dressed as n = 28. This removes those two
+sites and recomputes every rank residual and the permutation on what is left.
+
+EXPECTED DIRECTION. Unknown, which is why it is worth registering. Claimed at the
+null.
+
+WHAT AN AGREEMENT MEANS. That the energy ranks the two persistent-water sites
+first and says nothing about the ordering of the bulk sites. That is a real and
+useful result, it is what a hydration-site method is usually asked to do, and it
+rests on two sites; the 31 ligands are what give it any power at all.
+
+WHAT A REFUTATION MEANS. That the ordering is graded across ordinary sites too,
+which is the stronger claim and the one that would make the energy a general
+measure of residence rather than a detector for trapped water.
+"""
+evidence.locator = "data/heldout_31_no_persistent.csv :: mean_e_int_kcal, median_residence_frames"
+
+[[relationships]]
+id = "P4b_random_control_beyond_burial"
+x = "heldout.rank_resid_permuted_given_burial"
+y = "heldout.rank_resid_residence_given_burial"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "ligand"
+evidence.source = """
+P4b. ADDED HERE, BECAUSE P6 NEEDS ITS OWN RANDOM CONTROL. P4 shows that the raw
+join does not manufacture a correlation. It does not show that the rank-residual
+construction fails to manufacture one, and a residual regressed on a shared
+covariate is exactly the kind of derived quantity that can. So the permuted
+energy is carried through the identical residual machinery.
+
+EXPECTED DIRECTION. None. This must come back at zero.
+
+WHAT A REFUTATION MEANS. That the partial in P6 is an artefact of how the
+residuals are built rather than a fact about the energy, and P6 must be discarded
+whichever way it came out.
+"""
+evidence.locator = "data/heldout_31.csv :: rank_resid_permuted_given_burial, rank_resid_residence_given_burial"
+
+[belief]
+nodes = [
+  { id = "site_occupancy", kind = "quantity", status = "contested" },
+  { id = "water_residence", kind = "quantity", status = "measured" },
+  { id = "mlp_water_eint", kind = "method", status = "measured" },
+  { id = "geometric_bridge", kind = "method", status = "contested" },
+  { id = "burial_count", kind = "method", status = "untested" },
+  { id = "single_frame_geometry", kind = "representation", status = "assumed" },
+  { id = "heldout_31_ligands", kind = "condition", status = "untested" },
+]
+edges = [
+  { subject = "mlp_water_eint", predicate = "is_cheaper_surrogate_for", object = "water_residence" },
+  { subject = "site_occupancy", predicate = "depends_on", object = "water_residence" },
+  { subject = "geometric_bridge", predicate = "is_validated_against", object = "mlp_water_eint" },
+  { subject = "burial_count", predicate = "is_cheaper_surrogate_for", object = "mlp_water_eint" },
+  { subject = "mlp_water_eint", predicate = "depends_on", object = "single_frame_geometry" },
+  { subject = "mlp_water_eint", predicate = "is_validated_against", object = "heldout_31_ligands" },
+]

@@ -1,0 +1,31 @@
+# Predictions that are registered but NOT YET ADJUDICATED, and why each is waiting. Nothing here
+# is a result, and nothing here may be reported as held or falsified. A claim moves into
+# context.toml when the rule that produces its column does.
+
+# ---------------------------------------------------------------------------------------------
+# THE OCCUPANCY-WEIGHTED RETENTION SCORE (project owner, 2026-11-13: "a water at occupancy 0.5 is
+# half a water. An agreement score should be occupancy-weighted").
+#
+# WHY IT IS WAITING, and it is not waiting on claimcheck. The estimator is expressible: an
+# occupancy-weighted mean is `sum(w_i x_i) / sum(w_i)`, and claimcheck's `mean` over a column
+# that the rule has already weighted gives the same number when the weights are equal. It is
+# waiting because EVERY deposited water inside the 8 A site of all three prepared targets carries
+# occupancy exactly 1.00, so the weighted and the unweighted scores are the same number and a
+# claim on the weighted one would be a claim about nothing. C2 in context.toml is the claim that
+# asks whether any PLBenchmark target has partially occupied site water at all. If C2 agrees,
+# this moves into context.toml with the targets that carry the variation named; if C2 is refuted,
+# the occupancy dimension cannot be exercised on this benchmark and the structure source is the
+# thing to change, which is the project owner's decision and not this experiment's.
+#
+# WHAT IT WILL SAY WHEN IT MOVES, written now so it is not written knowing the answer:
+#   id      "R5_<target>_retention_weighted_by_occupancy"
+#   x = y   "retention_<target>.retained_weight", the per-water retention share multiplied by the
+#           deposited occupancy, with the claim reading `mean` over waters and the denominator
+#           carried as its own column so the weighting is visible rather than folded in.
+#   the prediction is the same range as the unweighted claim it sits beside, because the point of
+#   the weighting is that a half-occupied water should not count as a whole one, not that the
+#   method is expected to do better or worse on it.
+#
+# A SECOND THING WAITING ON THE SAME COUNT: a claim that the weighted and the unweighted scores
+# DIFFER is the only way to show the weighting did any work. It cannot be written until there is
+# a cohort in which they can differ.

@@ -1,0 +1,1275 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "ev71_gcmc_consistency",
+  "description": "Do multi-replica GCMC simulations yield reproducible hydration-site occupancies and ligand-sensitive pocket regions in EV-A71 2A protease and CRY1 AN139?",
+  "https://w3id.org/claimcheck/ns#context": "Two GCMC hydration-site validation datasets are brought into claimcheck and scored\nstrictly per target without cross-target pooling: (1) EV-A71 2A protease across 32\nligands x 6 replicas (192 full-protocol GCMC runs, 33 common sites, 17 supported\nnon-overlapping neighborhoods) from ev71_gcmc_validation_data/, and (2) CRY1 AN139\nacross 16 replicas (12 GRAND, 4 LOCH) and 222 multi-replica consensus water sites\n(min_replicas = 2) from handover/nb04_outputs/.",
+  "license": "CC-BY-4.0",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_ev71_run_summary_csv",
+      "name": "data_ev71_run_summary_csv",
+      "contentUrl": "../data/ev71_run_summary.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "f040bdeb7b836ba9c3824d1bc349c1e3abbec51250b4dbb2fee5b8d82a76cc01",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_ev71_ligand_summary_csv",
+      "name": "data_ev71_ligand_summary_csv",
+      "contentUrl": "../data/ev71_ligand_summary.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "387f9edbf2d812b3d563abb33b122d6c19db1dc8973c41d9c87668d0115e10fa",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_ev71_site_summary_csv",
+      "name": "data_ev71_site_summary_csv",
+      "contentUrl": "../data/ev71_site_summary.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "c26d789c58ae3ba672045b91ddad54ed4c87d15d057d128d6766d494f8ff462c",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_ev71_neighborhood_summary_csv",
+      "name": "data_ev71_neighborhood_summary_csv",
+      "contentUrl": "../data/ev71_neighborhood_summary.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "d44e7499de1e94ecc64e58eedcfcbc6ab52b0aac6a7bea1ed41e714988a3ec38",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_cry1_replica_summary_csv",
+      "name": "data_cry1_replica_summary_csv",
+      "contentUrl": "../data/cry1_replica_summary.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "e7416fc2c1e66f6882c6f4c10b3575f00016dbd09895f320d271bf6f50057e45",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_cry1_common_sites_csv",
+      "name": "data_cry1_common_sites_csv",
+      "contentUrl": "../data/cry1_common_sites.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "fc8594cc5857d86274f63a6c0d68f3171fe710ddd9ff5f0ae8aca9a104a6e1f1",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_ev71_run_summary_csv_records",
+      "name": "data_ev71_run_summary_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "ev71_run_summary",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_ev71_run_summary_csv_records/ligand",
+          "name": "ligand",
+          "description": "EV-A71 ligand identifier (32 ligands). Independent resampling unit and replicate group.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_ev71_run_summary_csv"
+            },
+            "extract": {
+              "column": "ligand"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ev71_run_summary_csv_records/total_site_occupancy",
+          "name": "total_site_occupancy",
+          "description": "Sum of fractional occupancies across the 33 EV-A71 common hydration sites in one replica run.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ev71_run_summary_csv"
+            },
+            "extract": {
+              "column": "total_site_occupancy"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "EV-A71 per-run GCMC summary (192 runs across 32 ligands x 6 replicas)"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_ev71_ligand_summary_csv_records",
+      "name": "data_ev71_ligand_summary_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "ev71_ligand_summary",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_ev71_ligand_summary_csv_records/ligand",
+          "name": "ligand",
+          "description": "EV-A71 ligand identifier (32 ligands). Independent resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_ev71_ligand_summary_csv"
+            },
+            "extract": {
+              "column": "ligand"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ev71_ligand_summary_csv_records/recomputed_mean_total_occupancy",
+          "name": "recomputed_mean_total_occupancy",
+          "description": "Six-replica mean of total common-site occupancy recomputed directly from all_run_site_metrics.csv.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ev71_ligand_summary_csv"
+            },
+            "extract": {
+              "column": "recomputed_mean_total_occupancy"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ev71_ligand_summary_csv_records/reported_mean_total_occupancy",
+          "name": "reported_mean_total_occupancy",
+          "description": "Six-replica mean of total common-site occupancy recorded in ligand_statistics.csv.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ev71_ligand_summary_csv"
+            },
+            "extract": {
+              "column": "reported_mean_total_occupancy"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ev71_ligand_summary_csv_records/median_within_ligand_spearman",
+          "name": "median_within_ligand_spearman",
+          "description": "Median Spearman rank correlation of 33-site occupancy vectors across the 15 within-ligand replica pairs.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ev71_ligand_summary_csv"
+            },
+            "extract": {
+              "column": "median_within_ligand_spearman"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ev71_ligand_summary_csv_records/split_half_spearman",
+          "name": "split_half_spearman",
+          "description": "Spearman rank correlation across 33 common sites between three-replica half-averages (replicas 1-3 vs 4-6).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ev71_ligand_summary_csv"
+            },
+            "extract": {
+              "column": "split_half_spearman"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ev71_ligand_summary_csv_records/loo_accuracy",
+          "name": "loo_accuracy",
+          "description": "Fraction of a ligand's six replicas whose nearest other-ligand centroid is the true ligand.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ev71_ligand_summary_csv"
+            },
+            "extract": {
+              "column": "loo_accuracy"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ev71_ligand_summary_csv_records/loo_beats_chance",
+          "name": "loo_beats_chance",
+          "description": "Binary indicator (1 if loo_accuracy > 1/32, else 0) whether leave-one-replica-out accuracy exceeds uniform chance.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_ev71_ligand_summary_csv"
+            },
+            "extract": {
+              "column": "loo_beats_chance"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ev71_ligand_summary_csv_records/audit_all_passed",
+          "name": "audit_all_passed",
+          "description": "Binary indicator (1 if all six replicas passed schedule and ghost-topology checks, else 0).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_ev71_ligand_summary_csv"
+            },
+            "extract": {
+              "column": "audit_all_passed"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ev71_ligand_summary_csv_records/experimental_pKD",
+          "name": "experimental_pKD",
+          "description": "Experimental EV-A71 2A protease binding affinity (-log10(K_D / 1 M)).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ev71_ligand_summary_csv"
+            },
+            "extract": {
+              "column": "experimental_pKD"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "pKD",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ev71_ligand_summary_csv_records/random_control",
+          "name": "random_control",
+          "description": "Seeded standard normal draw per ligand (seed 20261205) for random permutation control.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ev71_ligand_summary_csv"
+            },
+            "extract": {
+              "column": "random_control"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "EV-A71 per-ligand consistency summary across 32 pyrrolidine ligands"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_ev71_site_summary_csv_records",
+      "name": "data_ev71_site_summary_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "ev71_site_summary",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_ev71_site_summary_csv_records/site_id",
+          "name": "site_id",
+          "description": "EV-A71 common hydration site identifier (HS001 to HS033). Independent resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_ev71_site_summary_csv"
+            },
+            "extract": {
+              "column": "site_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ev71_site_summary_csv_records/recomputed_mean_occupancy",
+          "name": "recomputed_mean_occupancy",
+          "description": "Mean site occupancy across all 192 runs recomputed directly from all_run_site_metrics.csv.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ev71_site_summary_csv"
+            },
+            "extract": {
+              "column": "recomputed_mean_occupancy"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ev71_site_summary_csv_records/reported_mean_occupancy",
+          "name": "reported_mean_occupancy",
+          "description": "Mean site occupancy across all 192 runs recorded in site_statistics.csv.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ev71_site_summary_csv"
+            },
+            "extract": {
+              "column": "reported_mean_occupancy"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ev71_site_summary_csv_records/icc_1_1",
+          "name": "icc_1_1",
+          "description": "One-way random-effects intraclass correlation ICC(1,1) measuring between-ligand variance share across 32 ligands x 6 replicas.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ev71_site_summary_csv"
+            },
+            "extract": {
+              "column": "icc_1_1"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ev71_site_summary_csv_records/mean_ligand_overlap_fraction",
+          "name": "mean_ligand_overlap_fraction",
+          "description": "Mean fraction of production frames where a ligand heavy atom overlaps the hydration site radius.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ev71_site_summary_csv"
+            },
+            "extract": {
+              "column": "mean_ligand_overlap_fraction"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ev71_site_summary_csv_records/catalog_fraction",
+          "name": "catalog_fraction",
+          "description": "Fraction of the 192 GCMC runs in which the common hydration site was independently discovered.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ev71_site_summary_csv"
+            },
+            "extract": {
+              "column": "catalog_fraction"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ev71_site_summary_csv_records/random_control",
+          "name": "random_control",
+          "description": "Seeded standard normal draw per site (seed 20261206) for random permutation control.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ev71_site_summary_csv"
+            },
+            "extract": {
+              "column": "random_control"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "EV-A71 per-site hydration occupancy and sensitivity summary across 33 common sites"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_ev71_neighborhood_summary_csv_records",
+      "name": "data_ev71_neighborhood_summary_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "ev71_neighborhood_summary",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_ev71_neighborhood_summary_csv_records/neighborhood_id",
+          "name": "neighborhood_id",
+          "description": "EV-A71 non-overlapping hydration neighborhood identifier (17 supported neighborhoods). Independent resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_ev71_neighborhood_summary_csv"
+            },
+            "extract": {
+              "column": "neighborhood_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ev71_neighborhood_summary_csv_records/informative_ligand_difference",
+          "name": "informative_ligand_difference",
+          "description": "Binary indicator (1 if BH-adjusted ANOVA q < 0.05, ICC > 0.25, and between-ligand range exceeds median within-ligand range).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_ev71_neighborhood_summary_csv"
+            },
+            "extract": {
+              "column": "informative_ligand_difference"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ev71_neighborhood_summary_csv_records/between_range_over_within_range",
+          "name": "between_range_over_within_range",
+          "description": "Ratio of 32-ligand mean occupancy range to median six-replica range within a ligand.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ev71_neighborhood_summary_csv"
+            },
+            "extract": {
+              "column": "between_range_over_within_range"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ev71_neighborhood_summary_csv_records/random_control",
+          "name": "random_control",
+          "description": "Seeded standard normal draw per neighborhood (seed 20261207).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ev71_neighborhood_summary_csv"
+            },
+            "extract": {
+              "column": "random_control"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "EV-A71 non-overlapping spatial neighborhood summary across 17 supported pocket regions"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_cry1_replica_summary_csv_records",
+      "name": "data_cry1_replica_summary_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "cry1_replica_summary",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry1_replica_summary_csv_records/replica",
+          "name": "replica",
+          "description": "CRY1 AN139 replica identifier (12 GRAND, 4 LOCH). Independent resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry1_replica_summary_csv"
+            },
+            "extract": {
+              "column": "replica"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry1_replica_summary_csv_records/f1_1_5",
+          "name": "f1_1_5",
+          "description": "Reported F1 score of GCMC water clusters against 9 CRY1 crystal waters at 1.5 angstrom threshold.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry1_replica_summary_csv"
+            },
+            "extract": {
+              "column": "f1_1_5"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry1_replica_summary_csv_records/f1_1_5_recomputed",
+          "name": "f1_1_5_recomputed",
+          "description": "F1 score at 1.5 angstrom recomputed from matched count, 9 crystal waters, and sphere cluster count.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry1_replica_summary_csv"
+            },
+            "extract": {
+              "column": "f1_1_5_recomputed"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry1_replica_summary_csv_records/precision_1_5",
+          "name": "precision_1_5",
+          "description": "Fraction of predicted GCMC water clusters within 1.5 angstrom of a CRY1 crystal water.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry1_replica_summary_csv"
+            },
+            "extract": {
+              "column": "precision_1_5"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry1_replica_summary_csv_records/recall_1_5_ge_0_85",
+          "name": "recall_1_5_ge_0_85",
+          "description": "Binary indicator (1 if crystal-water recall at 1.5 angstrom is at least 0.85, else 0).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry1_replica_summary_csv"
+            },
+            "extract": {
+              "column": "recall_1_5_ge_0_85"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry1_replica_summary_csv_records/random_control",
+          "name": "random_control",
+          "description": "Seeded standard normal draw per replica (seed 20261208).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry1_replica_summary_csv"
+            },
+            "extract": {
+              "column": "random_control"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "CRY1 AN139 per-replica crystal-water recovery summary across 16 replicas (12 GRAND, 4 LOCH)"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_cry1_common_sites_csv_records",
+      "name": "data_cry1_common_sites_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "cry1_common_sites",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry1_common_sites_csv_records/site_uid",
+          "name": "site_uid",
+          "description": "Unique CRY1 AN139 multi-replica consensus site identifier (min_replicas = 2). Independent resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry1_common_sites_csv"
+            },
+            "extract": {
+              "column": "site_uid"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry1_common_sites_csv_records/is_loch",
+          "name": "is_loch",
+          "description": "Binary engine indicator (1 for LOCH, 0 for GRAND).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry1_common_sites_csv"
+            },
+            "extract": {
+              "column": "is_loch"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry1_common_sites_csv_records/replica_fraction",
+          "name": "replica_fraction",
+          "description": "Fraction of engine replicas containing the consensus water cluster (n_replicas / 12 for GRAND, n_replicas / 4 for LOCH).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry1_common_sites_csv"
+            },
+            "extract": {
+              "column": "replica_fraction"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry1_common_sites_csv_records/mean_occupancy",
+          "name": "mean_occupancy",
+          "description": "Mean fractional occupancy across member clusters in the CRY1 consensus water site.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry1_common_sites_csv"
+            },
+            "extract": {
+              "column": "mean_occupancy"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry1_common_sites_csv_records/members_ge_replicas",
+          "name": "members_ge_replicas",
+          "description": "Binary indicator (1 if n_members >= n_replicas, else 0). Known-answer consistency check.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry1_common_sites_csv"
+            },
+            "extract": {
+              "column": "members_ge_replicas"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry1_common_sites_csv_records/random_control",
+          "name": "random_control",
+          "description": "Seeded standard normal draw per CRY1 consensus site (seed 20261209) for random control.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry1_common_sites_csv"
+            },
+            "extract": {
+              "column": "random_control"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "CRY1 AN139 multi-replica consensus water clusters (min_replicas = 2; 124 GRAND, 98 LOCH)"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "ev71_ligand_summary.recomputed_mean_total_occupancy",
+      "y": "ev71_ligand_summary.reported_mean_total_occupancy",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 1.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 32,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 1.0 lies within the 95% CI [1.000, 1.000] for r = 1.000, resampling 32 ligand(s)",
+      "evidenceSource": "KNOWN ANSWER. Recomputing six-replica mean total common-site occupancy per ligand\nfrom all_run_site_metrics.csv must rank-correlate at 1.0 with ligand_statistics.csv.\nAny deviation indicates a broken aggregation, join, or missing runs.\n",
+      "evidenceLocator": "data/ev71_ligand_summary.csv :: recomputed_mean_total_occupancy, reported_mean_total_occupancy",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ev71_site_summary.recomputed_mean_occupancy",
+      "y": "ev71_site_summary.reported_mean_occupancy",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 1.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 33,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 1.0 lies within the 95% CI [1.000, 1.000] for r = 1.000, resampling 33 site_id(s)",
+      "evidenceSource": "KNOWN ANSWER. Recomputing mean occupancy per hydration site across all 192 runs\nfrom all_run_site_metrics.csv must rank-correlate at 1.0 with site_statistics.csv.\n",
+      "evidenceLocator": "data/ev71_site_summary.csv :: recomputed_mean_occupancy, reported_mean_occupancy",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "cry1_replica_summary.f1_1_5",
+      "y": "cry1_replica_summary.f1_1_5_recomputed",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": null,
+      "claimedRange": [
+        0.95,
+        1.0
+      ],
+      "claimedLow": 0.95,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 16,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [1.000, 1.000] for r = 1.000, resampling 16 replica(s) lies within the claimed range [0.95, 1]",
+      "evidenceSource": "KNOWN ANSWER. CRY1 AN139 F1 score at 1.5 angstrom reported in replica_metrics.csv\n(rounded to 4 decimal places) must rank-correlate in [0.95, 1.0] with F1 recomputed\nfrom 2 * matched / (crystal_waters + clusters_in_sphere).\n",
+      "evidenceLocator": "data/cry1_replica_summary.csv :: f1_1_5, f1_1_5_recomputed",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "cry1_common_sites.members_ge_replicas",
+      "y": "cry1_common_sites.members_ge_replicas",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": 1.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 222,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 1.0 lies within the 95% CI [1, 1] for fraction = 1, resampling 222 site_uid(s)",
+      "evidenceSource": "KNOWN ANSWER. Every multi-replica consensus water site spanning n_replicas distinct\nreplicas must contain at least n_replicas member clusters (fraction = 1.0).\n",
+      "evidenceLocator": "data/cry1_common_sites.csv :: members_ge_replicas",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ev71_ligand_summary.random_control",
+      "y": "ev71_ligand_summary.median_within_ligand_spearman",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": -0.12429,
+      "ciLow": -0.460787,
+      "ciHigh": 0.232023,
+      "nUnits": 32,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.461, 0.232] for r = -0.124, resampling 32 ligand(s)",
+      "evidenceSource": "RANDOM CONTROL. A seeded standard Gaussian draw per EV-A71 ligand correlated against\nwithin-ligand rank reproducibility must remain indistinguishable from 0.0 across 32 ligands.\n",
+      "evidenceLocator": "data/ev71_ligand_summary.csv :: random_control, median_within_ligand_spearman",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ev71_site_summary.random_control",
+      "y": "ev71_site_summary.icc_1_1",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.063837,
+      "ciLow": -0.300436,
+      "ciHigh": 0.425493,
+      "nUnits": 33,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.300, 0.425] for r = 0.064, resampling 33 site_id(s)",
+      "evidenceSource": "RANDOM CONTROL. A seeded standard Gaussian draw per EV-A71 hydration site correlated against\nsite intraclass correlation ICC(1,1) must remain near 0.0 across 33 sites.\n",
+      "evidenceLocator": "data/ev71_site_summary.csv :: random_control, icc_1_1",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "cry1_common_sites.random_control",
+      "y": "cry1_common_sites.mean_occupancy",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.025968,
+      "ciLow": -0.101266,
+      "ciHigh": 0.163023,
+      "nUnits": 222,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.101, 0.163] for r = 0.026, resampling 222 site_uid(s)",
+      "evidenceSource": "RANDOM CONTROL. A seeded standard Gaussian draw per CRY1 consensus water site correlated\nagainst mean site occupancy must remain near 0.0 across 222 sites.\n",
+      "evidenceLocator": "data/cry1_common_sites.csv :: random_control, mean_occupancy",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ev71_ligand_summary.audit_all_passed",
+      "y": "ev71_ligand_summary.audit_all_passed",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.85,
+        1.0
+      ],
+      "claimedLow": 0.85,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.891119,
+      "ciHigh": 1.0,
+      "nUnits": 32,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.8911, 1] for the share = 1 (32 of 32 ligand(s) pass, 0 dropped as missing; exact two-sided binomial p = 4.66e-10 against 0.5), 32 independent ligand(s), nothing resampled lies within the claimed range [0.85, 1]",
+      "evidenceSource": "Verifies that all 32 EV-A71 ligands pass full-protocol schedule and ghost-topology\naudits across their six replicas (Clopper-Pearson interval over 32 ligands inside [0.85, 1.0]).\n",
+      "evidenceLocator": "data/ev71_ligand_summary.csv :: audit_all_passed",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ev71_ligand_summary.median_within_ligand_spearman",
+      "y": "ev71_ligand_summary.median_within_ligand_spearman",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.65,
+        1.0
+      ],
+      "claimedLow": 0.65,
+      "claimedHigh": 1.0,
+      "estimate": 0.727446,
+      "ciLow": 0.688185,
+      "ciHigh": 0.764114,
+      "nUnits": 32,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.6882, 0.7641] for mean = 0.7274, resampling 32 ligand(s) lies within the claimed range [0.65, 1]",
+      "evidenceSource": "Tests whether pairwise replicas of the same EV-A71 ligand preserve the rank ordering\nof the 33 pocket hydration sites with mean Spearman rho >= 0.65 across 32 ligands.\n",
+      "evidenceLocator": "data/ev71_ligand_summary.csv :: median_within_ligand_spearman",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ev71_ligand_summary.split_half_spearman",
+      "y": "ev71_ligand_summary.split_half_spearman",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.75,
+        1.0
+      ],
+      "claimedLow": 0.75,
+      "claimedHigh": 1.0,
+      "estimate": 0.862239,
+      "ciLow": 0.838659,
+      "ciHigh": 0.885673,
+      "nUnits": 32,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.8387, 0.8857] for mean = 0.8622, resampling 32 ligand(s) lies within the claimed range [0.75, 1]",
+      "evidenceSource": "Tests whether averaging three independent replicas per half-cohort (replicas 1-3 vs 4-6)\nyields mean split-half site-rank Spearman rho >= 0.75 across 32 ligands.\n",
+      "evidenceLocator": "data/ev71_ligand_summary.csv :: split_half_spearman",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ev71_run_summary.total_site_occupancy",
+      "y": "ev71_run_summary.total_site_occupancy",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "pooled_sd",
+      "claimed": null,
+      "claimedRange": [
+        0.4,
+        2.0
+      ],
+      "claimedLow": 0.4,
+      "claimedHigh": 2.0,
+      "estimate": 0.808825,
+      "ciLow": 0.72908,
+      "ciHigh": 0.908312,
+      "nUnits": 32,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% chi2 CI [0.7291, 0.9083] for pooled_sd = 0.8088 (pooled over 32 ligand(s) on 160 degrees of freedom, 0 dropped for a single value; the chi2 interval decides (default: 32 groups, below 35); the bootstrap interval is [0.7135, 0.9037]; the trigger rule says pooling is justified; not computed: protocol), 32 ligand(s) lies within the claimed range [0.4, 2]",
+      "evidenceSource": "Quantifies the pooled within-ligand replicate standard deviation of total pocket site\noccupancy across 32 ligands x 6 replicas (160 degrees of freedom).\n",
+      "evidenceLocator": "data/ev71_run_summary.csv :: total_site_occupancy (grouped by ligand)",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ev71_ligand_summary.loo_accuracy",
+      "y": "ev71_ligand_summary.loo_accuracy",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 0.125,
+      "ciLow": 0.057292,
+      "ciHigh": 0.192708,
+      "nUnits": 32,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [0.05729, 0.1927] for mean = 0.125, resampling 32 ligand(s) lies OUTSIDE the claimed range [0.5, 1]",
+      "evidenceSource": "Tests the strong whole-pocket fingerprint hypothesis: whether a held-out replica can\nidentify its true ligand by nearest centroid at >= 50% accuracy. Refutation below 0.50\nshows whole-pocket hydration profiles are dominated by conserved sites and replicate noise.\n",
+      "evidenceLocator": "data/ev71_ligand_summary.csv :: loo_accuracy",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ev71_ligand_summary.loo_beats_chance",
+      "y": "ev71_ligand_summary.loo_beats_chance",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "sign_test",
+      "claimed": null,
+      "claimedRange": [
+        0.4,
+        1.0
+      ],
+      "claimedLow": 0.4,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 11,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [1, 1] for sign_test = 1 (11 of 11 ligand(s) are the event, exact two-sided binomial p = 0.000977 against 0.5), resampling 11 ligand(s) lies within the claimed range [0.4, 1]",
+      "evidenceSource": "Tests whether a substantial share of the 32 EV-A71 ligands achieve leave-one-replica-out\ncentroid assignment accuracy above the 1/32 (0.03125) uniform random baseline.\n",
+      "evidenceLocator": "data/ev71_ligand_summary.csv :: loo_beats_chance",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ev71_ligand_summary.loo_beats_chance",
+      "y": "ev71_ligand_summary.loo_beats_chance",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.15,
+        0.65
+      ],
+      "claimedLow": 0.15,
+      "claimedHigh": 0.65,
+      "estimate": 0.34375,
+      "ciLow": 0.185719,
+      "ciHigh": 0.531931,
+      "nUnits": 32,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.1857, 0.5319] for the share = 0.3438 (11 of 32 ligand(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.11 against 0.5), 32 independent ligand(s), nothing resampled lies within the claimed range [0.15, 0.65]",
+      "evidenceSource": "DATED REPLACEMENT (2026-12-05) for E6_ev71_loo_exceeds_chance. Exact binomial count\nof the 32 EV-A71 ligands whose six-replica leave-one-replica-out nearest-centroid\naccuracy exceeds the 1/32 (0.03125) uniform random baseline, expecting an intermediate\nminority (15% to 65%) rather than whole-series dominance.\n",
+      "evidenceLocator": "data/ev71_ligand_summary.csv :: loo_beats_chance",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ev71_site_summary.mean_ligand_overlap_fraction",
+      "y": "ev71_site_summary.icc_1_1",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": null,
+      "claimedRange": [
+        0.2,
+        1.0
+      ],
+      "claimedLow": 0.2,
+      "claimedHigh": 1.0,
+      "estimate": 0.480529,
+      "ciLow": 0.134924,
+      "ciHigh": 0.746873,
+      "nUnits": 33,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the 95% CI [0.135, 0.747] for r = 0.481, resampling 33 site_id(s) straddles a bound of the claimed range [0.2, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "Tests whether EV-A71 hydration sites experiencing stronger ligand heavy-atom steric\noverlap also exhibit higher between-ligand intraclass correlation ICC(1,1) across 33 sites.\n",
+      "evidenceLocator": "data/ev71_site_summary.csv :: mean_ligand_overlap_fraction, icc_1_1",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ev71_neighborhood_summary.informative_ligand_difference",
+      "y": "ev71_neighborhood_summary.informative_ligand_difference",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        0.1,
+        0.7
+      ],
+      "claimedLow": 0.1,
+      "claimedHigh": 0.7,
+      "estimate": 0.294118,
+      "ciLow": 0.117647,
+      "ciHigh": 0.529412,
+      "nUnits": 17,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.1176, 0.5294] for fraction = 0.2941, resampling 17 neighborhood_id(s) lies within the claimed range [0.1, 0.7]",
+      "evidenceSource": "Tests whether a localized subset (10% to 70%) of the 17 supported non-overlapping\nspatial neighborhoods show between-ligand occupancy differences exceeding replicate noise.\n",
+      "evidenceLocator": "data/ev71_neighborhood_summary.csv :: informative_ligand_difference",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "cry1_replica_summary.recall_1_5_ge_0_85",
+      "y": "cry1_replica_summary.recall_1_5_ge_0_85",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.6,
+        1.0
+      ],
+      "claimedLow": 0.6,
+      "claimedHigh": 1.0,
+      "estimate": 0.9375,
+      "ciLow": 0.697679,
+      "ciHigh": 0.998419,
+      "nUnits": 16,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.6977, 0.9984] for the share = 0.9375 (15 of 16 replica(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.000519 against 0.5), 16 independent replica(s), nothing resampled lies within the claimed range [0.6, 1]",
+      "evidenceSource": "Tests whether most CRY1 AN139 GCMC replicas (Clopper-Pearson CI inside [0.6, 1.0] across\n16 independent GRAND and LOCH replicas) recover at least 85% of the 9 crystal waters within 1.5 angstrom.\n",
+      "evidenceLocator": "data/cry1_replica_summary.csv :: recall_1_5_ge_0_85",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "cry1_replica_summary.precision_1_5",
+      "y": "cry1_replica_summary.precision_1_5",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        0.1
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 0.1,
+      "estimate": 0.030994,
+      "ciLow": 0.029463,
+      "ciHigh": 0.032137,
+      "nUnits": 16,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.02946, 0.03214] for mean = 0.03099, resampling 16 replica(s) lies within the claimed range [0, 0.1]",
+      "evidenceSource": "Tests whether CRY1 AN139 sphere water-cluster precision against the 9 crystal waters stays\nbelow 0.10 across all 16 replicas because GCMC proposes ~270 to 301 solvent clusters per sphere.\n",
+      "evidenceLocator": "data/cry1_replica_summary.csv :: precision_1_5",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "cry1_common_sites.replica_fraction",
+      "y": "cry1_common_sites.mean_occupancy",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": null,
+      "claimedRange": [
+        0.15,
+        1.0
+      ],
+      "claimedLow": 0.15,
+      "claimedHigh": 1.0,
+      "estimate": 0.218883,
+      "ciLow": 0.086469,
+      "ciHigh": 0.344501,
+      "nUnits": 222,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the 95% CI [0.086, 0.345] for r = 0.219, resampling 222 site_uid(s) straddles a bound of the claimed range [0.15, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "Tests whether CRY1 AN139 consensus water sites observed in a higher fraction of replicas\nalso exhibit higher mean fractional occupancy across the 222 min_replicas=2 sites.\n",
+      "evidenceLocator": "data/cry1_common_sites.csv :: replica_fraction, mean_occupancy",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "cry1_common_sites.is_loch",
+      "y": "cry1_common_sites.mean_occupancy",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean_diff",
+      "claimed": null,
+      "claimedRange": [
+        -0.08,
+        0.08
+      ],
+      "claimedLow": -0.08,
+      "claimedHigh": 0.08,
+      "estimate": 0.016051,
+      "ciLow": -0.006886,
+      "ciHigh": 0.040352,
+      "nUnits": 222,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [-0.006886, 0.04035] for mean_diff = 0.01605, resampling 222 site_uid(s) lies within the claimed range [-0.08, 0.08]",
+      "evidenceSource": "Tests whether LOCH (98 sites) and GRAND (124 sites) produce consensus water-cluster mean\noccupancies within +/- 0.08 units on CRY1 AN139 at min_replicas = 2. Refutation indicates\nan engine or replica-fraction-threshold offset between the two site catalogs.\n",
+      "evidenceLocator": "data/cry1_common_sites.csv :: is_loch, mean_occupancy",
+      "extractedBy": null,
+      "level": "reference"
+    }
+  ]
+}

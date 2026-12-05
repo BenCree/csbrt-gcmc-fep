@@ -1,0 +1,334 @@
+@prefix cr: <http://mlcommons.org/croissant/> .
+@prefix evi: <https://w3id.org/EVI#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sc: <https://schema.org/> .
+@prefix tl: <https://w3id.org/claimcheck/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/exp/water_site_geometry/verdict/K1_occupancy_is_the_observation_count> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/water_site_geometry/relationship/K1_occupancy_is_the_observation_count> .
+
+<https://w3id.org/claimcheck/exp/water_site_geometry/verdict/V1_burial_predicts_occupancy_at_the_new_protocol> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/water_site_geometry/relationship/V1_burial_predicts_occupancy_at_the_new_protocol> .
+
+<https://w3id.org/claimcheck/exp/water_site_geometry/verdict/V2_burial_predicts_occupancy_in_a_second_family> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/water_site_geometry/relationship/V2_burial_predicts_occupancy_in_a_second_family> .
+
+<https://w3id.org/claimcheck/exp/water_site_geometry/verdict/W1_polar_atoms_sit_on_wetter_sites> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/water_site_geometry/relationship/W1_polar_atoms_sit_on_wetter_sites> .
+
+<https://w3id.org/claimcheck/exp/water_site_geometry/verdict/W3_polar_atoms_sit_nearer_a_site> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/water_site_geometry/relationship/W3_polar_atoms_sit_nearer_a_site> .
+
+<https://w3id.org/claimcheck/graph> a owl:Ontology ;
+    owl:imports <https://w3id.org/EVI> .
+
+<https://w3id.org/claimcheck/node/gcmc_map> a tl:Node ;
+    rdfs:label "gcmc_map" ;
+    tl:nodeKind "representation" .
+
+<https://w3id.org/claimcheck/node/polar_placement> a tl:Node ;
+    rdfs:label "polar_placement" ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/node/pose_selection> a tl:Node ;
+    rdfs:label "pose_selection" ;
+    tl:nodeKind "strategy" .
+
+<https://w3id.org/claimcheck/node/water_energy_term> a tl:Node ;
+    rdfs:label "water_energy_term" ;
+    tl:nodeKind "method" .
+
+<https://w3id.org/claimcheck/exp/water_site_geometry/evidence/K1_occupancy_is_the_observation_count> a evi:Evidence ;
+    rdfs:label """THE KNOWN ANSWER, and a parsing check rather than a scientific one. Occupancy is
+defined as n_obs divided by the number of production samples, which is the same
+500 for every run in this campaign, so the two columns must be monotone in each
+other. Anything below about 0.9 means sites.csv is being read wrongly, or that
+runs of different length have been pooled, and no verdict below it can be
+trusted. Registered at 0.95 rather than 1.0 because a claim at the boundary
+measures the bootstrap's resolution rather than the science (ERRORS #310).
+""" ;
+    sc:identifier "data/sites.csv :: n_obs, occupancy" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/water_site_geometry/relationship/K1_occupancy_is_the_observation_count> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/water_site_geometry/evidence/V1_burial_predicts_occupancy_at_the_new_protocol> a evi:Evidence ;
+    rdfs:label """THE HELD-OUT TEST, registered at the value the earlier campaign measured rather
+than at a round number, because the point is whether that number transfers and
+not whether some correlation exists.
+
++0.551 [+0.522, +0.579] was measured on the 192-run series at 60 cycles, 30
+ghosts, protein frozen. This asks the same question on 489 receptors at 500
+cycles, 200 ghosts, C-alpha restrained. Agreement says the relation is a
+property of hydration rather than of one sampling protocol, and that a site's
+occupancy can be predicted from geometry alone before any GCMC is run, which is
+what a screening tool would need. A value well below it says the earlier number
+was partly an artefact of a short run against a low ceiling: at 30 ghosts a
+buried site cannot be filled once the sphere is at its cap, which would inflate
+the apparent dependence on burial.
+""" ;
+    sc:identifier "data/sites.csv :: burial_5A, occupancy" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/water_site_geometry/relationship/V1_burial_predicts_occupancy_at_the_new_protocol> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/water_site_geometry/evidence/V2_burial_predicts_occupancy_in_a_second_family> a evi:Evidence ;
+    rdfs:label """THE SAME CLAIM ON UNRELATED PROTEINS, which is the part that decides whether any
+of this generalises. A71EV2A is one target and every water result in this
+project rests on it. PLA15 is 15 proteins with no relation to it or to each
+other, sampled by the same code at the same settings.
+
+A refutation here with V1 agreeing is the more informative outcome of the two:
+it would say the relation is a property of this pocket and not of hydration, and
+that the whole line of work has been measuring one protein. The interval will be
+wide at 15 systems and an interval containing the claim is UNRESOLVED rather
+than confirmation.
+""" ;
+    sc:identifier "data/sites_pla15.csv :: burial_5A, occupancy" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/water_site_geometry/relationship/V2_burial_predicts_occupancy_in_a_second_family> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/water_site_geometry/evidence/W1_polar_atoms_sit_on_wetter_sites> a evi:Evidence ;
+    rdfs:label """THE QUESTION. Positive means a nitrogen or oxygen sits on a site the pocket
+keeps wet, while a carbon sits where water is transient or absent, which is what
+a map that knows where polar contacts belong would give.
+
++0.20 rather than something larger because the effect has to survive the pocket
+being dense with sites, and because every previous water result on this cohort
+has been small or negative. A value near zero means the map does not
+discriminate polar from apolar positions, and then no pose-selection method
+built on it can work, which is worth knowing before any is built. A value beyond
++0.45 should be read as a bug, most likely the ligand having been used to define
+the sphere and thereby the sites, before it is read as a result.
+""" ;
+    sc:identifier "data/atoms.csv :: is_polar, occ_nearest" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/water_site_geometry/relationship/W1_polar_atoms_sit_on_wetter_sites> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/water_site_geometry/evidence/W2_the_rotated_control_finds_nothing> a evi:Evidence ;
+    rdfs:label """THE RANDOM CONTROL, and the number that says what W1 is worth. The rotated
+ligand keeps its centroid, its shape, its size and its atom composition, so
+anything W1 measures that is really about the pocket's overall shape rather than
+the specific placement appears here too.
+
+If this comes back at the same value as W1, the effect is the ligand being in
+the pocket at all and not where its atoms point. Its interval is also the width
+below which W1 is not a result.
+""" ;
+    sc:identifier "data/atoms.csv :: is_polar, occ_nearest_rotated" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/water_site_geometry/relationship/W2_the_rotated_control_finds_nothing> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/water_site_geometry/evidence/W3_polar_atoms_sit_nearer_a_site> a evi:Evidence ;
+    rdfs:label """THE WEAKER FORM OF THE SAME QUESTION, kept because it fails differently. Sites
+are dense, so distance to the nearest one is a poor discriminator and this is
+expected to be small. Registered so that a case where distance separates the
+elements but occupancy does not, or the reverse, is visible rather than hidden
+inside one number.
+
+Negative means polar atoms sit closer to a site than carbons do.
+""" ;
+    sc:identifier "data/atoms.csv :: is_polar, d_site_A" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/water_site_geometry/relationship/W3_polar_atoms_sit_nearer_a_site> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/water_site_geometry/records/atoms.d_site_A> a cr:Field ;
+    rdfs:comment "Distance from this atom to the centre of the nearest hydration site, in angstrom." ;
+    sc:name "d_site_A" ;
+    tl:inDataset "atoms" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_site_geometry/file/atoms_csv> ;
+    tl:unit "0.1 nm" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_site_geometry/records/atoms.occ_nearest> a cr:Field ;
+    rdfs:comment "Occupancy of the hydration site nearest this atom, the fraction of production samples that site held a water. 1.0 means a water was there every time it was looked at." ;
+    sc:name "occ_nearest" ;
+    tl:inDataset "atoms" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_site_geometry/file/atoms_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_site_geometry/records/atoms.occ_nearest_rotated> a cr:Field ;
+    rdfs:comment "The same quantity after the whole ligand is rigidly rotated about its centroid by a seeded random rotation. Same molecule, same centroid, same atom composition, orientation destroyed." ;
+    sc:name "occ_nearest_rotated" ;
+    tl:inDataset "atoms" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_site_geometry/file/atoms_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_site_geometry/records/sites.burial_5A> a cr:Field ;
+    rdfs:comment "Receptor heavy atoms within 5 angstrom of the site centre. The measure ev71_water_network found predicts occupancy better than any energy tested." ;
+    sc:name "burial_5A" ;
+    tl:inDataset "sites" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_site_geometry/file/sites_csv> ;
+    tl:unit "count" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_site_geometry/records/sites.n_obs> a cr:Field ;
+    rdfs:comment "Production samples in which a water was assigned to this cluster." ;
+    sc:name "n_obs" ;
+    tl:inDataset "sites" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_site_geometry/file/sites_csv> ;
+    tl:unit "count" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_site_geometry/records/sites_pla15.burial_5A> a cr:Field ;
+    rdfs:comment "As above, on the PLA15 proteins." ;
+    sc:name "burial_5A" ;
+    tl:inDataset "sites_pla15" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_site_geometry/file/sites_pla15_csv> ;
+    tl:unit "count" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_site_geometry/records/sites_pla15.occupancy> a cr:Field ;
+    rdfs:comment "Fraction of production samples in which this cluster held a water." ;
+    sc:name "occupancy" ;
+    tl:inDataset "sites_pla15" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_site_geometry/file/sites_pla15_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_site_geometry/relationship/W2_the_rotated_control_finds_nothing> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.013, 0.032] for r = 0.007, resampling 176 butina_cluster(s)" ;
+    tl:ciHigh 3.2046e-02 ;
+    tl:ciLow -1.2693e-02 ;
+    tl:claimId "W2_the_rotated_control_finds_nothing" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 7.011e-03 ;
+    tl:inProject <https://w3id.org/claimcheck/project/water_site_geometry> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "butina_cluster" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/water_site_geometry/evidence/W2_the_rotated_control_finds_nothing> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/water_site_geometry/records/atoms.is_polar> ;
+    tl:y <https://w3id.org/claimcheck/exp/water_site_geometry/records/atoms.occ_nearest_rotated> .
+
+<https://w3id.org/claimcheck/exp/water_site_geometry/records/sites.occupancy> a cr:Field ;
+    rdfs:comment "Fraction of production samples in which this cluster held a water." ;
+    sc:name "occupancy" ;
+    tl:inDataset "sites" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_site_geometry/file/sites_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_site_geometry/relationship/K1_occupancy_is_the_observation_count> a tl:Relationship ;
+    rdfs:comment "claimed 0.95 lies OUTSIDE the 95% CI [1.000, 1.000] for r = 1.000, resampling 489 system(s)" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 1e+00 ;
+    tl:claimId "K1_occupancy_is_the_observation_count" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 9.5e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/water_site_geometry> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "system" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/water_site_geometry/evidence/K1_occupancy_is_the_observation_count> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/water_site_geometry/records/sites.n_obs> ;
+    tl:y <https://w3id.org/claimcheck/exp/water_site_geometry/records/sites.occupancy> .
+
+<https://w3id.org/claimcheck/exp/water_site_geometry/relationship/V1_burial_predicts_occupancy_at_the_new_protocol> a tl:Relationship ;
+    rdfs:comment "claimed 0.55 lies OUTSIDE the 95% CI [0.251, 0.265] for r = 0.258, resampling 489 system(s)" ;
+    tl:ciHigh 2.64933e-01 ;
+    tl:ciLow 2.51397e-01 ;
+    tl:claimId "V1_burial_predicts_occupancy_at_the_new_protocol" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 5.5e-01 ;
+    tl:estimate 2.58156e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/water_site_geometry> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "system" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/water_site_geometry/evidence/V1_burial_predicts_occupancy_at_the_new_protocol> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/water_site_geometry/records/sites.burial_5A> ;
+    tl:y <https://w3id.org/claimcheck/exp/water_site_geometry/records/sites.occupancy> .
+
+<https://w3id.org/claimcheck/exp/water_site_geometry/relationship/V2_burial_predicts_occupancy_in_a_second_family> a tl:Relationship ;
+    rdfs:comment "claimed 0.55 lies OUTSIDE the 95% CI [0.094, 0.256] for r = 0.183, resampling 15 system(s)" ;
+    tl:ciHigh 2.55868e-01 ;
+    tl:ciLow 9.4291e-02 ;
+    tl:claimId "V2_burial_predicts_occupancy_in_a_second_family" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 5.5e-01 ;
+    tl:estimate 1.83106e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/water_site_geometry> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "system" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/water_site_geometry/evidence/V2_burial_predicts_occupancy_in_a_second_family> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/water_site_geometry/records/sites_pla15.burial_5A> ;
+    tl:y <https://w3id.org/claimcheck/exp/water_site_geometry/records/sites_pla15.occupancy> .
+
+<https://w3id.org/claimcheck/exp/water_site_geometry/relationship/W1_polar_atoms_sit_on_wetter_sites> a tl:Relationship ;
+    rdfs:comment "claimed 0.2 lies OUTSIDE the 95% CI [0.091, 0.131] for r = 0.112, resampling 176 butina_cluster(s)" ;
+    tl:ciHigh 1.31253e-01 ;
+    tl:ciLow 9.0641e-02 ;
+    tl:claimId "W1_polar_atoms_sit_on_wetter_sites" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 2e-01 ;
+    tl:estimate 1.11517e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/water_site_geometry> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "butina_cluster" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/water_site_geometry/evidence/W1_polar_atoms_sit_on_wetter_sites> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/water_site_geometry/records/atoms.is_polar> ;
+    tl:y <https://w3id.org/claimcheck/exp/water_site_geometry/records/atoms.occ_nearest> .
+
+<https://w3id.org/claimcheck/exp/water_site_geometry/relationship/W3_polar_atoms_sit_nearer_a_site> a tl:Relationship ;
+    rdfs:comment "claimed -0.1 lies OUTSIDE the 95% CI [0.145, 0.200] for r = 0.170, resampling 176 butina_cluster(s)" ;
+    tl:ciHigh 2.00406e-01 ;
+    tl:ciLow 1.44882e-01 ;
+    tl:claimId "W3_polar_atoms_sit_nearer_a_site" ;
+    tl:claimIdDeclared true ;
+    tl:claimed -1e-01 ;
+    tl:estimate 1.69822e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/water_site_geometry> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "butina_cluster" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/water_site_geometry/evidence/W3_polar_atoms_sit_nearer_a_site> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/water_site_geometry/records/atoms.is_polar> ;
+    tl:y <https://w3id.org/claimcheck/exp/water_site_geometry/records/atoms.d_site_A> .
+
+<https://w3id.org/claimcheck/exp/water_site_geometry/file/sites_pla15_csv> a cr:FileObject ;
+    sc:name "sites_pla15_csv" ;
+    sc:sha256 "655f4a3f89ba7ebe4a453366b0b2817b318ffea102c06f2ea69f85e852855f6f" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/water_site_geometry/records/atoms.is_polar> a cr:Field ;
+    rdfs:comment "1 if the heavy atom is nitrogen or oxygen, 0 if carbon. Sulfur and halogens are excluded from this column and reported separately, because whether they want a water is the question rather than an assumption." ;
+    sc:name "is_polar" ;
+    tl:inDataset "atoms" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_site_geometry/file/atoms_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_site_geometry/file/sites_csv> a cr:FileObject ;
+    sc:name "sites_csv" ;
+    sc:sha256 "b1209848e9acdf7f61dfa8a5f0cbcedaa70144698f926c4f3ec0e2b2c2fb643f" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/water_site_geometry/file/atoms_csv> a cr:FileObject ;
+    sc:name "atoms_csv" ;
+    sc:sha256 "b1d9115ff1f367143daba909c04bbbc262bb5e4b785e21bb1d75c4365c8d8cec" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/project/water_site_geometry> a sc:Dataset ;
+    sc:distribution <https://w3id.org/claimcheck/exp/water_site_geometry/file/atoms_csv>,
+        <https://w3id.org/claimcheck/exp/water_site_geometry/file/sites_csv>,
+        <https://w3id.org/claimcheck/exp/water_site_geometry/file/sites_pla15_csv> ;
+    sc:name "water_site_geometry" .
+

@@ -1,0 +1,45 @@
+@prefix cc: <https://w3id.org/claimcheck/ns#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix spdx: <http://spdx.org/rdf/terms#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/dataset/gcmc_conformation> a dcat:Dataset ;
+    dct:description """Per-residue backbone fluctuation and pocket side-chain rotamer occupancy from
+the bound-leg trajectories of `gcmc_ab`, comparing the sampler on against the
+sampler off on the three edges both arms share, with the three off replicates
+supplying a seed-only null. No new simulation. The question is whether the
+sampler changes the protein, and whether the change is local to the sphere it
+samples in.""" ;
+    dct:identifier "gcmc_conformation" ;
+    dct:title "What Loch's GCMC sampler does to the protein, on three EV-A71 2A edges already run" ;
+    dcat:distribution <https://w3id.org/claimcheck/distribution/data_pocket.csv>,
+        <https://w3id.org/claimcheck/distribution/data_residues.csv> ;
+    cc:claimsChecked 6 ;
+    cc:claimsRefuted 2 ;
+    cc:claimsUnverifiable 0 .
+
+<https://w3id.org/claimcheck/checksum/data_pocket.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "df53bb4a7f83240e46a0f75ed745d155d52fce82960889d2fc47c3785c583e99" .
+
+<https://w3id.org/claimcheck/checksum/data_residues.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "7fcaba90cf8f1b66966db4728d2e08c66f2d09ccb79c464c74ae38e844cba68d" .
+
+<https://w3id.org/claimcheck/distribution/data_pocket.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "pocket.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_pocket.csv> ;
+    dcat:byteSize "13165"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/pocket.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_residues.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "residues.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_residues.csv> ;
+    dcat:byteSize "70143"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/residues.csv" ;
+    dcat:mediaType "text/csv" .
+

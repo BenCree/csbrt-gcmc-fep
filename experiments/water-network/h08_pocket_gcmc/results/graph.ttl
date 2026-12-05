@@ -1,0 +1,490 @@
+@prefix cr: <http://mlcommons.org/croissant/> .
+@prefix evi: <https://w3id.org/EVI#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sc: <https://schema.org/> .
+@prefix tl: <https://w3id.org/claimcheck/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/halves_ev71.pair_index> a cr:Field ;
+    rdfs:comment "Which pair of lag-separated blocks this row is, 0 upwards." ;
+    sc:name "pair_index" ;
+    tl:inDataset "halves_ev71" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/file/halves_ev71_x7259a_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/known_ev71.occupancy_published> a cr:Field ;
+    rdfs:comment "Fraction of production frames this site held a water, as the campaign published it in its -site-metrics.csv. 0 to 1." ;
+    sc:name "occupancy_published" ;
+    tl:inDataset "known_ev71" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/file/known_answer_ev71_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/known_ev71.occupancy_recomputed> a cr:Field ;
+    rdfs:comment "The same fraction, recomputed as the mean over frames of the per-frame occupancy array. Must equal occupancy_published to floating-point precision, because that is its definition." ;
+    sc:name "occupancy_recomputed" ;
+    tl:inDataset "known_ev71" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/file/known_answer_ev71_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/trace_ev71.n_site_changes> a cr:Field ;
+    rdfs:comment "How many site occupancies differ from the previous frame, counting a site emptying or filling as a change. A count, declared dimensionless. Zero at every frame means the population is frozen however flat n_sites is." ;
+    sc:name "n_site_changes" ;
+    tl:inDataset "trace_ev71" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/file/trace_ev71_x7259a_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/trace_ev71.n_site_identity_swaps> a cr:Field ;
+    rdfs:comment "How many sites were occupied at both this frame and the previous one but by a different water molecule. A count, declared dimensionless. Zero at every frame means no water was ever replaced by another, however much the count fluctuated." ;
+    sc:name "n_site_identity_swaps" ;
+    tl:inDataset "trace_ev71" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/file/trace_ev71_x7259a_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/trace_ev71.n_sites> a cr:Field ;
+    rdfs:comment "How many of the 7 discovered hydration sites hold a water at that frame, 0 to 7. A count of water molecules, declared dimensionless because the unit table carries no count. THIS IS THE WATER NETWORK AND NOT THE SPHERE WATER COUNT: the sphere count, which the campaign published as minimum 41, mean 53.4728, maximum 66, was discarded per frame and is not recoverable. Higher means more of the network is present." ;
+    sc:name "n_sites" ;
+    tl:inDataset "trace_ev71" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/file/trace_ev71_x7259a_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/trace_ev71.time_ps> a cr:Field ;
+    rdfs:comment "Picoseconds of molecular dynamics from the first production frame. 4.0 ps per frame, from the protocol in ev71_loch_common.py: PRODUCTION_MD_STEPS 2000 at TIMESTEP_FS 2.0, one report per cycle." ;
+    sc:name "time_ps" ;
+    tl:inDataset "trace_ev71" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/file/trace_ev71_x7259a_csv> ;
+    tl:unit "ps" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/graph> a owl:Ontology ;
+    owl:imports <https://w3id.org/EVI> .
+
+<https://w3id.org/claimcheck/node/drift_criterion_alone> a tl:Node ;
+    rdfs:label "drift_criterion_alone" ;
+    tl:nodeKind "condition" .
+
+<https://w3id.org/claimcheck/node/fep_bound_frames> a tl:Node ;
+    rdfs:label "fep_bound_frames" ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/node/loch_gcmc> a tl:Node ;
+    rdfs:label "loch_gcmc" ;
+    tl:nodeKind "method" .
+
+<https://w3id.org/claimcheck/node/pocket_n_of_t> a tl:Node ;
+    rdfs:label "pocket_n_of_t" ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/node/population_turnover> a tl:Node ;
+    rdfs:label "population_turnover" ;
+    tl:nodeKind "condition" .
+
+<https://w3id.org/claimcheck/node/stationary_count> a tl:Node ;
+    rdfs:label "stationary_count" ;
+    tl:nodeKind "condition" .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/evidence/E1_the_site_water_count_does_not_drift_across_production> a evi:Evidence ;
+    rdfs:label """THE HEADLINE CLAIM FOR THE EV-A71 ARM. If the pocket has equilibrated, the mean water count of
+a block does not depend on when in the production period that block sits, so the rank
+correlation between block position and block mean is zero.
+
+Registered at zero because the run it reads is a finished production run that a free-energy
+campaign has already been seeded from: the campaign's own protocol assumes this. A clearly
+positive value says the pocket was STILL FILLING through production, which would mean the
+bound-leg starting frames of every arm of
+/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter were taken from a transient.
+A clearly negative value says it was draining, which would be stranger and is worth reading as
+a defect before a result.
+
+What a refutation would mean, concretely: the 192-run density series would have to be rerun
+longer before its waters could be used, and the published occupancies would be occupancies of a
+transient.
+
+THIS CLAIM ALONE IS NOT SUFFICIENT AND IS NOT REPORTED ALONE. A frozen sampler also gives zero
+here. It is read together with E3, which asks whether the population moved at all.
+""" ;
+    sc:identifier "data/blocks_ev71_x7259a.csv :: block_index, n_mean" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/relationship/E1_the_site_water_count_does_not_drift_across_production> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/evidence/E2_the_count_does_not_move_over_half_the_production_period> a evi:Evidence ;
+    rdfs:label """THE OWNER'S BEFORE-AND-AFTER, INSIDE ONE RUN. The mean change in the pocket water count over
+half a production period, averaged over the starting points it can be measured from, with the
+interval resampling those starting points.
+
+The half-water bound is not invented here. It is this lab's own existing criterion, from the
+docstring of
+/home/ben/code/projects/water-network/gcmc-miel/gcmc_md_water/code/gcmc_apo.py: "THE
+EQUILIBRATION CHECK THAT CAN FAIL. `mean_waters_first_half` against `mean_waters_second_half`
+in the timing file: a pocket still filling shows a rising count between the halves of
+production". Half a water is the tolerance that campaign used. REUSING IT IS A DECISION AND IT
+IS THE PROJECT OWNER'S: on a site count bounded at 7 it is a loose bound, and on a sphere count
+near 53 it is a tight one, so the same number means different things on the two arms and the
+report says so rather than hiding it in a threshold.
+
+Refuted means the count moves by more than half a water over half a run, which is drift. A wide
+interval straddling a bound is unverifiable and means this run cannot resolve half a water,
+which is itself worth knowing before anyone quotes a mean from it.
+""" ;
+    sc:identifier "data/halves_ev71_x7259a.csv :: half_delta" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/relationship/E2_the_count_does_not_move_over_half_the_production_period> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/evidence/E3_the_water_population_turns_over_while_the_count_is_flat> a evi:Evidence ;
+    rdfs:label """THE CLAIM THAT MAKES E1 AND E2 MEAN ANYTHING, and the one most likely to be skipped.
+
+/home/ben/code/projects/water-network/gcmc-miel/gcmc_sampler_acceptance/context.toml records the
+half-to-half drift criterion as falsified, because across 489 receptors the sampler accepted a
+median of 13 exchanges in 35,000 attempts and "a water count that is flat because almost
+nothing is being exchanged is indistinguishable from one that is flat because the pocket has
+equilibrated". This claim closes that hole from the other side: it asks whether the waters
+occupying the sites actually changed.
+
+0.05 site occupancy changes per frame is one change every 20 frames, which at 4.0 ps per frame
+is one every 80 ps. THE THRESHOLD IS A DECISION AND IT IS THE PROJECT OWNER'S. It is set to be
+weak on purpose: it is meant to separate a moving population from a frozen one, not to certify
+that the exchange is fast enough for any particular purpose. An estimate near zero means the
+run is reporting the residence of a fixed set of molecules under dynamics, and E1 and E2 then
+say nothing whatever about equilibration.
+
+Note what this does and does not measure. It counts changes in which water occupies a site,
+which includes exchange by diffusion as well as by accepted GCMC insertion and deletion. It is
+therefore an upper bound on grand-canonical exchange and a direct measure of population
+turnover, which is the quantity E1 needs. The accepted-move counters are the H08 arm's version
+of this claim and are registered separately in context.pending.toml.
+""" ;
+    sc:identifier "data/blocks_ev71_x7259a.csv :: change_rate" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/relationship/E3_the_water_population_turns_over_while_the_count_is_flat> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/evidence/E4_known_answer_the_published_occupancy_recomputes_from_the_per_frame_array> a evi:Evidence ;
+    rdfs:label """THE KNOWN ANSWER: the same quantity computed two ways, which must agree exactly.
+
+A site's occupancy is by definition the fraction of production frames in which it held a water.
+The campaign published that number per site; this experiment recomputes it by averaging the
+per-frame occupancy array over frames. The two are the same arithmetic on the same data, so the
+absolute difference must be zero to floating-point precision.
+
+Without this claim, a transposed array, a site-order mismatch or a wrong axis would not raise
+anything: it would produce a trace of plausible numbers and every other claim in this file would
+come back looking like an honest result. The release README asserts that "every common-site
+output reconstructs exactly from its per-frame occupancy arrays"; this makes that assertion a
+verdict rather than something to take on trust.
+
+Refuted means the join is broken and no other verdict on the EV-A71 arm should be read.
+""" ;
+    sc:identifier "data/known_answer_ev71.csv :: absolute_difference" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/relationship/E4_known_answer_the_published_occupancy_recomputes_from_the_per_frame_array> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/evidence/E5_random_control_shuffling_the_frames_removes_the_drift> a evi:Evidence ;
+    rdfs:label """THE RANDOM CONTROL, structurally matched: the same frames, the same values, the same number of
+blocks of the same length, in a random order.
+
+Shuffling destroys any time ordering while leaving the marginal distribution of the water count
+exactly as it was. The drift estimator must therefore come back agreeing with zero here. If it
+does not, the estimator is finding structure in the block index itself and no verdict on E1 can
+be read, whichever way E1 came out.
+
+It also demonstrates the opposite thing on purpose: a shuffled trace has no autocorrelation, so
+its block interval is narrow where the real trace's is wide. The two widths are side by side in
+data/equilibration_ev71_x7259a.csv, which is why this experiment resamples blocks.
+""" ;
+    sc:identifier "data/control_shuffled_ev71_x7259a.csv :: block_index, n_mean" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/relationship/E5_random_control_shuffling_the_frames_removes_the_drift> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/evidence/E6_degenerate_control_a_constant_trace_cannot_be_adjudicated> a evi:Evidence ;
+    rdfs:label """THE DEGENERATE CONTROL, WHICH MUST COME BACK `unverifiable` AND NOT `agrees`.
+
+Every frame is set to the production mean, so the block mean is a constant column and a rank
+correlation against it is undefined. `relate` returns `unverifiable` for a constant column, and
+that is the expected verdict.
+
+It is registered at 0.0 deliberately, which is the value a careless implementation would
+"confirm": a constant column could be read as perfect agreement with no drift, and an
+`agrees` verdict here would mean the pipeline cannot tell a measured null from an absent
+measurement. Without this control, a broken join and an honest null look the same in every
+other row of this file.
+""" ;
+    sc:identifier "data/control_constant_ev71_x7259a.csv :: block_index, n_mean" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/relationship/E6_degenerate_control_a_constant_trace_cannot_be_adjudicated> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/evidence/E7_a_water_in_a_site_is_replaced_by_a_different_water> a evi:Evidence ;
+    rdfs:label """REGISTERED 2026-11-16 AS THE DATED REPLACEMENT FOR E3, BEFORE ITS COLUMN EXISTED. When this
+claim was written `swap_rate` was not in any file on disk: the column was added to
+scripts/ev71_site_trace.py in the same change and no table carrying it had been built.
+
+THE TURNOVER CLAIM, in the form E3 should have taken. It counts only the sites that were
+occupied at two consecutive frames BY DIFFERENT WATER MOLECULES, so one molecule has actually
+been replaced by another. A fixed population jittering across the site boundary scores zero on
+it; a frozen trajectory scores zero on it. Either of those passes E3.
+
+This is what makes E1 and E2 readable. A stationary water count over a population that never
+changes is a statement about one set of molecules sitting still, not about a pocket having
+equilibrated, and
+/home/ben/code/projects/water-network/gcmc-miel/gcmc_sampler_acceptance/context.toml records the
+drift criterion as falsified for precisely that reason.
+
+0.01 swaps per frame is one replacement every 100 frames, which at 4.0 ps per frame is one every
+400 ps, across the whole site network. THE THRESHOLD IS A DECISION AND IT IS THE PROJECT
+OWNER'S, and it is set low deliberately: the question it is meant to answer is whether the
+population changes at all, not whether it changes fast enough for any particular purpose.
+
+WHAT IT STILL DOES NOT DO. It does not separate exchange by accepted grand-canonical insertion
+and deletion from exchange by ordinary diffusion across the sphere boundary. That separation is
+what the Monte Carlo best-practice checklist asks for in mc-05 (Hatch et al., LiveCoMS 6(1):3289,
+Sec. 7.2), which is currently failing across this tree, and it needs the sampler's own accepted
+insertion and deletion counters. Those exist in Loch and are registered on the H08 arm in
+context.pending.toml. mc-05 is NOT closed by this claim.
+""" ;
+    sc:identifier "data/blocks_ev71_x7259a.csv :: swap_rate" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/relationship/E7_a_water_in_a_site_is_replaced_by_a_different_water> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/blocks_ev71.block_index> a cr:Field ;
+    rdfs:comment "Position of this block in the production period, 0 upwards. The x of the drift claim: a positive rank correlation against n_mean means the count was still rising." ;
+    sc:name "block_index" ;
+    tl:inDataset "blocks_ev71" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/file/blocks_ev71_x7259a_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/blocks_ev71.n_mean> a cr:Field ;
+    rdfs:comment "Mean of n_sites over this block's frames, in water molecules. Declared dimensionless because the unit table carries no count." ;
+    sc:name "n_mean" ;
+    tl:inDataset "blocks_ev71" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/file/blocks_ev71_x7259a_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/constant_ev71.block_index> a cr:Field ;
+    rdfs:comment "Position of this block, 0 upwards." ;
+    sc:name "block_index" ;
+    tl:inDataset "constant_ev71" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/file/control_constant_ev71_x7259a_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/constant_ev71.n_mean> a cr:Field ;
+    rdfs:comment "Mean water count over this block of the constant series. A constant column by construction." ;
+    sc:name "n_mean" ;
+    tl:inDataset "constant_ev71" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/file/control_constant_ev71_x7259a_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/shuffled_ev71.block_index> a cr:Field ;
+    rdfs:comment "Position of this block in the shuffled series, 0 upwards." ;
+    sc:name "block_index" ;
+    tl:inDataset "shuffled_ev71" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/file/control_shuffled_ev71_x7259a_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/shuffled_ev71.n_mean> a cr:Field ;
+    rdfs:comment "Mean water count over this block of the frame-shuffled production series, in water molecules." ;
+    sc:name "n_mean" ;
+    tl:inDataset "shuffled_ev71" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/file/control_shuffled_ev71_x7259a_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/relationship/E1_the_site_water_count_does_not_drift_across_production> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.290, 0.593] for r = 0.195, resampling 20 block(s)" ;
+    tl:ciHigh 5.93014e-01 ;
+    tl:ciLow -2.90359e-01 ;
+    tl:claimId "E1_the_site_water_count_does_not_drift_across_production" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 1.94883e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/h08_pocket_gcmc> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "block" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/evidence/E1_the_site_water_count_does_not_drift_across_production> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/blocks_ev71.block_index> ;
+    tl:y <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/blocks_ev71.n_mean> .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/relationship/E2_the_count_does_not_move_over_half_the_production_period> a tl:Relationship ;
+    rdfs:comment "the 95% CI [-0.02131, 0.2303] for mean = 0.09262, resampling 10 pair(s) lies within the claimed range [-0.5, 0.5]" ;
+    tl:ciHigh 2.30328e-01 ;
+    tl:ciLow -2.1311e-02 ;
+    tl:claimId "E2_the_count_does_not_move_over_half_the_production_period" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 5e-01 ;
+    tl:claimedLow -5e-01 ;
+    tl:estimate 9.2623e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/h08_pocket_gcmc> ;
+    tl:method "mean" ;
+    tl:resamplingUnit "pair" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/evidence/E2_the_count_does_not_move_over_half_the_production_period> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/halves_ev71.half_delta> ;
+    tl:y <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/halves_ev71.half_delta> .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/relationship/E3_the_water_population_turns_over_while_the_count_is_flat> a tl:Relationship ;
+    rdfs:comment "the 95% CI [1.962, 2.104] for mean = 2.032, resampling 20 block(s) lies within the claimed range [0.05, inf]" ;
+    tl:ciHigh 2.104098e+00 ;
+    tl:ciLow 1.961885e+00 ;
+    tl:claimId "E3_the_water_population_turns_over_while_the_count_is_flat" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh "INF"^^xsd:double ;
+    tl:claimedLow 5e-02 ;
+    tl:estimate 2.031967e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/h08_pocket_gcmc> ;
+    tl:method "mean" ;
+    tl:resamplingUnit "block" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/evidence/E3_the_water_population_turns_over_while_the_count_is_flat> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/blocks_ev71.change_rate> ;
+    tl:y <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/blocks_ev71.change_rate> .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/relationship/E4_known_answer_the_published_occupancy_recomputes_from_the_per_frame_array> a tl:Relationship ;
+    rdfs:comment "the 95% CI [0, 0] for mean = 0, resampling 7 site(s) lies within the claimed range [0, 1e-06]" ;
+    tl:ciHigh 0e+00 ;
+    tl:ciLow 0e+00 ;
+    tl:claimId "E4_known_answer_the_published_occupancy_recomputes_from_the_per_frame_array" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e-06 ;
+    tl:claimedLow 0e+00 ;
+    tl:estimate 0e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/h08_pocket_gcmc> ;
+    tl:method "mean" ;
+    tl:resamplingUnit "site" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/evidence/E4_known_answer_the_published_occupancy_recomputes_from_the_per_frame_array> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/known_ev71.absolute_difference> ;
+    tl:y <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/known_ev71.absolute_difference> .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/relationship/E5_random_control_shuffling_the_frames_removes_the_drift> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.482, 0.614] for r = 0.081, resampling 20 block(s) — but that interval is 1.096 wide, over the 1.0 at which it stops discriminating. The data cannot tell, which is not the same as the claim holding" ;
+    tl:ciHigh 6.13638e-01 ;
+    tl:ciLow -4.82107e-01 ;
+    tl:claimId "E5_random_control_shuffling_the_frames_removes_the_drift" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 8.1418e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/h08_pocket_gcmc> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "block" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/evidence/E5_random_control_shuffling_the_frames_removes_the_drift> ;
+    tl:status "untested" ;
+    tl:verdict "unverifiable" ;
+    tl:x <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/shuffled_ev71.block_index> ;
+    tl:y <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/shuffled_ev71.n_mean> .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/relationship/E6_degenerate_control_a_constant_trace_cannot_be_adjudicated> a tl:Relationship ;
+    rdfs:comment "r is undefined on 20 usable pair(s)" ;
+    tl:claimId "E6_degenerate_control_a_constant_trace_cannot_be_adjudicated" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/h08_pocket_gcmc> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "block" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/evidence/E6_degenerate_control_a_constant_trace_cannot_be_adjudicated> ;
+    tl:status "untested" ;
+    tl:verdict "unverifiable" ;
+    tl:x <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/constant_ev71.block_index> ;
+    tl:y <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/constant_ev71.n_mean> .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/relationship/E7_a_water_in_a_site_is_replaced_by_a_different_water> a tl:Relationship ;
+    rdfs:comment "the 95% CI [0.3643, 0.4307] for mean = 0.3967, resampling 20 block(s) lies within the claimed range [0.01, inf]" ;
+    tl:ciHigh 4.30738e-01 ;
+    tl:ciLow 3.64344e-01 ;
+    tl:claimId "E7_a_water_in_a_site_is_replaced_by_a_different_water" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh "INF"^^xsd:double ;
+    tl:claimedLow 1e-02 ;
+    tl:estimate 3.96721e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/h08_pocket_gcmc> ;
+    tl:method "mean" ;
+    tl:resamplingUnit "block" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/evidence/E7_a_water_in_a_site_is_replaced_by_a_different_water> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/blocks_ev71.swap_rate> ;
+    tl:y <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/blocks_ev71.swap_rate> .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/blocks_ev71.change_rate> a cr:Field ;
+    rdfs:comment "Mean of n_site_changes over this block's frames: site occupancy changes per frame. The turnover rate. At 4.0 ps per frame, 0.05 is one change every 80 ps." ;
+    sc:name "change_rate" ;
+    tl:inDataset "blocks_ev71" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/file/blocks_ev71_x7259a_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/blocks_ev71.swap_rate> a cr:Field ;
+    rdfs:comment "Mean of n_site_identity_swaps over this block's frames: per frame, how many sites held one water molecule and then a DIFFERENT one, both frames occupied. The strict turnover rate. Jitter across the site assignment radius cannot produce it, which is the respect in which it differs from change_rate." ;
+    sc:name "swap_rate" ;
+    tl:inDataset "blocks_ev71" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/file/blocks_ev71_x7259a_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/halves_ev71.half_delta> a cr:Field ;
+    rdfs:comment "The later block's mean water count less the earlier one's, for two blocks separated by half the production period. In water molecules, declared dimensionless. Positive means the count rose over that half-run; the sign convention is later minus earlier." ;
+    sc:name "half_delta" ;
+    tl:inDataset "halves_ev71" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/file/halves_ev71_x7259a_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/records/known_ev71.absolute_difference> a cr:Field ;
+    rdfs:comment "|occupancy_published - occupancy_recomputed|. Zero when the two agree; large when the site order, the array axis or the join is wrong. Non-negative by construction." ;
+    sc:name "absolute_difference" ;
+    tl:inDataset "known_ev71" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/file/known_answer_ev71_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/file/control_constant_ev71_x7259a_csv> a cr:FileObject ;
+    sc:name "control_constant_ev71_x7259a_csv" ;
+    sc:sha256 "e0b8bee927a95ebf7cee2df033e6ba49896958dfed1dd78459ad43b1b455be30" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/file/control_shuffled_ev71_x7259a_csv> a cr:FileObject ;
+    sc:name "control_shuffled_ev71_x7259a_csv" ;
+    sc:sha256 "dfb3dd2b9f42be0b21038858062c5c0273b164f6b0820b5ca155624db4d05ec4" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/file/halves_ev71_x7259a_csv> a cr:FileObject ;
+    sc:name "halves_ev71_x7259a_csv" ;
+    sc:sha256 "1aa5d66316cef6fa26469849a46ac262379cc6ec992f96e4ac47e14be2383130" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/file/known_answer_ev71_csv> a cr:FileObject ;
+    sc:name "known_answer_ev71_csv" ;
+    sc:sha256 "036d49772dfe0b3bfb3a2dbaec8087fc0b6ddaaa1feed230fb2f8d1d5fe12844" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/file/blocks_ev71_x7259a_csv> a cr:FileObject ;
+    sc:name "blocks_ev71_x7259a_csv" ;
+    sc:sha256 "bd3f9157b5150e531b2b94a4b811df007b81e12e0c46ebda61f3a9f6a053913b" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/h08_pocket_gcmc/file/trace_ev71_x7259a_csv> a cr:FileObject ;
+    sc:name "trace_ev71_x7259a_csv" ;
+    sc:sha256 "075122fefc2f1f229934e2afb7b1f7bb2c0e709ceeddfedf9d7df14fd92d45dc" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/project/h08_pocket_gcmc> a sc:Dataset ;
+    sc:distribution <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/file/blocks_ev71_x7259a_csv>,
+        <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/file/control_constant_ev71_x7259a_csv>,
+        <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/file/control_shuffled_ev71_x7259a_csv>,
+        <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/file/halves_ev71_x7259a_csv>,
+        <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/file/known_answer_ev71_csv>,
+        <https://w3id.org/claimcheck/exp/h08_pocket_gcmc/file/trace_ev71_x7259a_csv> ;
+    sc:name "h08_pocket_gcmc" .
+

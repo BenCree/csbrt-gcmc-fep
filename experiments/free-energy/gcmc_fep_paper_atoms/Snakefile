@@ -1,0 +1,110 @@
+# gcmc_fep_paper_atoms: the EV-A71 2A GCMC-FEP campaign reduced to atoms, one per scientific point, with numbers merged from claims.json.
+# Lab book in context.toml (registered 2026-11-29). Publishing experiment: it adjudicates document integrity, never science (PUB-PIPE-2).
+# Shared code is referenced by absolute path and never copied: /home/ben/code/shared/lib/publishing.
+#
+#   SNAKE=/home/ben/miniforge3/envs/snakemake/bin/snakemake
+#   cd /home/ben/code/projects/free-energy/experiments/gcmc_fep_paper_atoms
+#   $SNAKE -n all croissant graph dcat      ALWAYS first
+#   $SNAKE -c1 all croissant graph dcat     writes results/atoms.tsv, atom_claims.tsv, atoms.md, budget.md, problems.tsv, check.ok,
+#                                           claims.json, graph.ttl, logs/upstream_sha256.txt and logs/pytest.log
+# Cost: one CPU thread, seconds. No GPU, no cluster job.
+
+import sys as _sys
+import tomllib as _tomllib
+from pathlib import Path as _Path
+
+PY = "/home/ben/miniforge3/envs/flow-windows/bin/python"
+PUB = "/home/ben/code/shared/lib/publishing"
+CLAIMCHECK = "/home/ben/code/claimcheck"
+
+with open("config/atoms.toml", "rb") as _fh:
+    _ATOMS = _tomllib.load(_fh)["atom"]
+
+_FILES = sorted({c["file"] for a in _ATOMS for c in a.get("claims", [])})
+_PENDING = sorted({a["pending_claims_file"] for a in _ATOMS if a.get("pending_claims_file")})
+_CLAIMS = [p for p in _FILES + _PENDING if _Path(p).exists()]
+_PENDING_STATE = {p: _Path(p).exists() for p in _PENDING}
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+include: _CLAIMCHECK_RULES
+
+
+rule all:
+    input:
+        "results/check.ok",
+        "results/claims.json",
+        "results/dashboard.html",
+        "results/proposals.json",
+        "results/proposals.md",
+        "logs/pytest.log",
+        "logs/upstream_sha256.txt",
+
+
+rule tests:
+    input: "tests/conftest.py", "tests/test_atoms_config.py", "config/atoms.toml", "config/budget.toml", "config/typed_ok.toml",
+           PUB + "/atomlib.py", PUB + "/build_atoms.py"
+    output: "logs/pytest.log"
+    shell: "PYTHONDONTWRITEBYTECODE=1 " + PY + " -m pytest tests -q -p no:cacheprovider > {output} 2>&1"
+
+
+rule upstream_digests:
+    """sha256 of every upstream claims.json read by this build, so a rebuild after new results can be compared with this one."""
+    input: _CLAIMS
+    output: "logs/upstream_sha256.txt"
+    shell: "sha256sum {input} > {output}"
+
+
+rule atoms:
+    input:
+        script = PUB + "/build_atoms.py",
+        lib = PUB + "/atomlib.py",
+        atoms = "config/atoms.toml",
+        budget = "config/budget.toml",
+        typed_ok = "config/typed_ok.toml",
+        claims = _CLAIMS,
+        tests_ok = "logs/pytest.log",
+    params:
+        pending = _PENDING_STATE,
+    output:
+        "results/atoms.tsv", "results/atom_claims.tsv", "results/atoms.md", "results/budget.md",
+        "results/problems.tsv", "data/claim_refs.csv", "data/sections.csv", "data/closing.csv",
+    log: "logs/atoms.log"
+    shell:
+        PY + " {input.script} atoms --work-dir . --atoms {input.atoms} --budget {input.budget} --typed-ok {input.typed_ok} > {log} 2>&1"
+
+
+rule planted_bad:
+    input:
+        script = PUB + "/build_atoms.py",
+        lib = PUB + "/atomlib.py",
+        planted = "config/planted_bad.toml",
+    output:
+        "data/planted_bad_refs.csv",
+    shell: PY + " {input.script} planted --planted {input.planted} --out {output}"
+
+
+rule planted_clean:
+    input:
+        script = PUB + "/build_atoms.py",
+        lib = PUB + "/atomlib.py",
+        planted = "config/planted_clean.toml",
+    output:
+        "data/planted_clean_refs.csv",
+    shell: PY + " {input.script} planted --planted {input.planted} --out {output}"
+
+
+rule check:
+    """Refuses when results/problems.tsv holds any row (unresolved id, typed number, budget, closing on a non-agreeing claim, pending now present)."""
+    input: "results/problems.tsv"
+    output: "results/check.ok"
+    shell: "test $(wc -l < {input}) -eq 1 && echo ok > {output} || (cat {input}; exit 1)"
+
+
+rule dashboard_and_proposals:
+    """Declare the dashboard and proposal outputs so claimcheck.grading records every file in results/."""
+    input: "results/claims.json"
+    output: "results/dashboard.html", "results/proposals.json", "results/proposals.md"
+    shell:
+        "PYTHONPATH=" + CLAIMCHECK + " " + PY + " -m claimcheck.propose . && "
+        "PYTHONPATH=" + CLAIMCHECK + " " + PY + " -m claimcheck.dashboard . results/dashboard.html"

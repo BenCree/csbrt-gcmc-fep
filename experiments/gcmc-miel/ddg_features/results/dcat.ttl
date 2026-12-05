@@ -1,0 +1,80 @@
+@prefix cc: <https://w3id.org/claimcheck/ns#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix spdx: <http://spdx.org/rdf/terms#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/dataset/ddg_features> a dcat:Dataset ;
+    dct:description """REGISTERED 2026-09-26, BEFORE ANY FEATURE WAS COMPUTED. The `claimed` values
+are predictions. Ben, 2026-09-26: water network features (per-water MACE
+features, MD RMSD, water-ligand interaction graph), ligand dihedrals with
+espaloma, ECIF / ECIFGraph contacts, symbolic regression; random forest and
+XGBoost; feature importance for dG; "baseline ml model".
+
+THE COHORT. A71EV2A: 490 compounds with pKD over 175 Butina clusters, one
+receptor (miel_water_ab data/a71_joined.csv, the cohort gcmc_water_rescore
+built). Each compound has its deposited receptor, ligand and a C-alpha
+restrained GCMC hydration map (job 81166). The label is pKD; the unit of
+resampling and of cross-validation is the Butina cluster, so every prediction
+used below is OUT OF FOLD for its cluster (GroupKFold, 5 folds by cluster,
+repeated with 5 seeds, predictions averaged per compound).
+
+THE FEATURE BLOCKS (each a block, so its contribution is measured by removing
+it; nothing is selected by looking at pKD):
+  size      heavy-atom count. THE STANDARD. On this cohort it ranks pKD at
+            +0.535 [0.139, 0.679] over 175 clusters (miel_water_ab A1).
+  ecfp      ECFP4 2048-bit on the ligand alone. THE BASELINE ML MODEL: what a
+            standard ligand-only learner gets with no structure.
+  ecif      ECIF contact counts (Sanchez-Cruz et al. 2021): ligand-protein
+            atom-type pair counts within 6 A.
+  mace      MACE-OFF23 (float64, miel's scorer) ligand-pocket interaction
+            energy, dry, and its per-residue split over pocket residues.
+  strain    espaloma (0.4) torsion energy of the bound pose minus that of the
+            relaxed ligand, per rotatable torsion and summed.
+  water     from the GCMC map: sites the ligand displaces at occupancy >= 0.2
+            and >= 0.5, their summed occupancy, water-ligand hydrogen-bond
+            count and geometry to retained sites, and the MACE-OFF
+            water-ligand interaction energy of the retained network.
+            HydraMap is not installed; the GCMC map is the hydration map.
+            Per-water MD RMSD is NOT in this first version: it needs holo MD
+            per complex (about 500 to 1,000 GPU hours) and is a later block.
+  random    a dimension-matched Gaussian block, same width as the full set.
+            THE RANDOM CONTROL.
+
+THE MODELS. XGBoost and random forest, hyperparameters fixed in advance
+(no tuning on pKD): XGBoost 400 trees, depth 4, learning rate 0.05, subsample
+0.8; random forest 500 trees, min leaf 3. The full model uses every block but
+random; the ablations drop one block at a time.
+
+WHAT IS REPORTED, BESIDE THE VERDICTS: permutation importance per block with
+cluster-bootstrap intervals, SHAP and MDI+ (imodels) per feature. These are
+ATTRIBUTIONS OF THE MODEL, not a decomposition of the binding free energy:
+free energy has no unique per-term split (Mark and van Gunsteren 1994), and
+correlated features share attribution arbitrarily. So no SHAP value is quoted
+as "kcal/mol gained by displacing a water". Recursive feature elimination and
+symbolic regression (PySR) run only after the verdicts, as description.
+
+THE PREDICTION, stated because every earlier attempt here says it: nothing
+beats counting atoms by much. Interaction energies out of fold have trailed
+heavy-atom count on three cohorts, a desolvation term made ranking worse (exp7),
+and the GCMC network did not beat dry on this cohort (miel_water_ab A4). The
+water block is predicted to add a small size-free signal, not to lead.""" ;
+    dct:identifier "ddg_features" ;
+    dct:title "Which physical features carry affinity on A71EV2A beyond counting atoms? Water network, MACE-OFF interaction, espaloma strain and ECIF contacts in gradient-boosted trees, against a standard ML baseline" ;
+    dcat:distribution <https://w3id.org/claimcheck/distribution/data_oof.csv> ;
+    cc:claimsChecked 6 ;
+    cc:claimsRefuted 0 ;
+    cc:claimsUnverifiable 0 .
+
+<https://w3id.org/claimcheck/checksum/data_oof.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "76dbcb1e4ba5f7a8176ee3e9cf5117b6eeea3b47a72e34546c36fd6039398298" .
+
+<https://w3id.org/claimcheck/distribution/data_oof.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "oof.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_oof.csv> ;
+    dcat:byteSize "183783"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/oof.csv" ;
+    dcat:mediaType "text/csv" .
+

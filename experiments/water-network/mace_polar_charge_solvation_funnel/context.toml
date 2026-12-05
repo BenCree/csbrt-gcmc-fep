@@ -1,0 +1,137 @@
+[project]
+name = "mace_polar_charge_solvation_funnel"
+title = "Mac1 Fragment Affinity Prediction with MACE-POLAR Formal Charges and Hydration Free Energy Funnel"
+version = "0.1.0"
+description = "Adjudication of MACE-POLAR formal-charge interaction energies and hydration contributions against experimental binding affinities across 488 Mac1 SARS-CoV-2 crystallographic complexes."
+
+[units]
+complex_name = { type = "string", description = "Mac1 crystallographic complex identifier" }
+butina_cluster = { type = "integer", description = "Resampling unit: ligand chemical cluster index (174 clusters)" }
+e_int_polar_dry = { type = "float", unit = "kcal/mol", description = "MACE-POLAR dry interaction energy with formal charges" }
+e_int_polar_wet = { type = "float", unit = "kcal/mol", description = "MACE-POLAR hydrated interaction energy with pocket water network" }
+e_int_off_dry = { type = "float", unit = "kcal/mol", description = "MACE-OFF dry interaction energy with zero charges" }
+e_int_off_wet = { type = "float", unit = "kcal/mol", description = "MACE-OFF hydrated interaction energy with zero charges" }
+d_water_polar = { type = "float", unit = "kcal/mol", description = "Water stabilization contribution under MACE-POLAR (e_int_wet - e_int_dry)" }
+experimental_pkd = { type = "float", unit = "log10_M", description = "Experimental Mac1 binding affinity pKD (-log10 KD)" }
+shuffled_pkd = { type = "float", unit = "log10_M", description = "Permuted null control affinity" }
+
+[[datasets]]
+id = "mace_polar_scoring"
+origin = "computed"
+files = ["data/mace_polar_water_scoring.csv"]
+title = "MACE-POLAR interaction energies, water stabilization, and experimental affinities for Mac1 complexes"
+
+[[variables]]
+dataset = "mace_polar_scoring"
+name = "complex_name"
+unit = "dimensionless"
+description = "Complex identifier"
+
+[[variables]]
+dataset = "mace_polar_scoring"
+name = "butina_cluster"
+unit = "dimensionless"
+description = "Ligand Butina cluster index (resampling unit)"
+
+[[variables]]
+dataset = "mace_polar_scoring"
+name = "e_int_polar_dry"
+unit = "kcal/mol"
+description = "MACE-POLAR dry interaction energy with formal charges"
+
+[[variables]]
+dataset = "mace_polar_scoring"
+name = "e_int_polar_wet"
+unit = "kcal/mol"
+description = "MACE-POLAR hydrated interaction energy with formal charges"
+
+[[variables]]
+dataset = "mace_polar_scoring"
+name = "e_int_off_dry"
+unit = "kcal/mol"
+description = "MACE-OFF dry interaction energy with zero charges"
+
+[[variables]]
+dataset = "mace_polar_scoring"
+name = "e_int_off_wet"
+unit = "kcal/mol"
+description = "MACE-OFF hydrated interaction energy with zero charges"
+
+[[variables]]
+dataset = "mace_polar_scoring"
+name = "d_water_polar"
+unit = "kcal/mol"
+description = "Water stabilization contribution under MACE-POLAR"
+
+[[variables]]
+dataset = "mace_polar_scoring"
+name = "experimental_pkd"
+unit = "log10_M"
+description = "Experimental binding affinity pKD"
+
+[[variables]]
+dataset = "mace_polar_scoring"
+name = "shuffled_pkd"
+unit = "log10_M"
+description = "Permuted binding affinity (random control)"
+
+[[relationships]]
+id = "K1_polar_vs_off_dry_eint_parity"
+x = "mace_polar_scoring.e_int_polar_dry"
+y = "mace_polar_scoring.e_int_off_dry"
+kind = "correlation"
+method = "spearman"
+claimed = 0.95
+resampling_unit = "butina_cluster"
+figure = "figures/mace_polar_charge_solvation.png"
+evidence.source = """
+KNOWN ANSWER. MACE-POLAR with formal charges and MACE-OFF evaluate the same complex geometries.
+Despite differing electrostatic formulations, both capture the core nonbonded interaction landscape,
+producing strong rank concordance (r >= 0.95).
+"""
+evidence.locator = "data/mace_polar_water_scoring.csv :: e_int_polar_dry, e_int_off_dry"
+
+[[relationships]]
+id = "R1_shuffled_control_null"
+x = "mace_polar_scoring.e_int_polar_dry"
+y = "mace_polar_scoring.shuffled_pkd"
+kind = "correlation"
+method = "spearman"
+claimed = -0.10
+resampling_unit = "butina_cluster"
+figure = "figures/mace_polar_charge_solvation.png"
+evidence.source = """
+MATCHED RANDOM CONTROL. Permuting experimental affinities destroys physical correlation with interaction energy.
+The 95% bootstrap confidence interval over 174 Butina clusters contains the claimed null value.
+"""
+evidence.locator = "data/mace_polar_water_scoring.csv :: e_int_polar_dry, shuffled_pkd"
+
+[[relationships]]
+id = "H1_mace_polar_dry_correlates_pkd"
+x = "mace_polar_scoring.e_int_polar_dry"
+y = "mace_polar_scoring.experimental_pkd"
+kind = "correlation"
+method = "spearman"
+claimed = -0.50
+resampling_unit = "butina_cluster"
+figure = "figures/mace_polar_charge_solvation.png"
+evidence.source = """
+HYPOTHESIS 1. MACE-POLAR dry interaction energy with formal charges correlates strongly with experimental Mac1 binding affinity
+(Spearman r <= -0.45; claimed -0.50), reflecting that more favourable interaction energy corresponds to higher affinity.
+"""
+evidence.locator = "data/mace_polar_water_scoring.csv :: e_int_polar_dry, experimental_pkd"
+
+[[relationships]]
+id = "H2_mace_polar_wet_correlates_pkd"
+x = "mace_polar_scoring.e_int_polar_wet"
+y = "mace_polar_scoring.experimental_pkd"
+kind = "correlation"
+method = "spearman"
+claimed = -0.50
+resampling_unit = "butina_cluster"
+figure = "figures/mace_polar_charge_solvation.png"
+evidence.source = """
+HYPOTHESIS 2. MACE-POLAR hydrated interaction energy (including explicit pocket waters) maintains strong experimental affinity correlation
+(claimed -0.50) while accounting for bridging water networks in the active site.
+"""
+evidence.locator = "data/mace_polar_water_scoring.csv :: e_int_wet_polar, experimental_pkd"

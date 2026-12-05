@@ -1,0 +1,310 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "gcmc_md_water",
+  "description": "Do GCMC-placed pocket waters stay where GCMC put them in plain, unrestrained MD? 15 PLA15 receptors",
+  "https://w3id.org/claimcheck/ns#context": "REGISTERED 2026-09-26, BEFORE ANY RUN. No file in data/ exists. The `claimed`\nvalues are predictions.\n\nWHY. miel is scored on the GCMC network as a static structure. If ordinary MD,\nstarted from that network, moves the waters away within nanoseconds, a static\nnetwork is describing one moment of a mobile solvent rather than a structural\nfeature of the pocket, and adding it to an interaction energy adds noise. If the\nhigh-occupancy sites stay occupied, the network is a property of the pocket. So\nthis asks the second before any more is built on the first.\n\nPROTOCOL (Ben, 2026-09-26: \"GCMC equilibrate C-alpha, miel after nothing, MD\nafter nothing\"). Per receptor, in one process and one OpenMM context\n(cluster/gcmc_md.sbatch, code/gcmc_apo.py): GCMC with the protein C-alpha\nrestrained at 100 kJ/mol/nm^2, 8 A sphere on the ligand site of the APO\nreceptor, equilibrated until the water number is flat (Ben, 2026-09-26: \"make\nsure water number is equilibrated for gcmc\"): at least 500 cycles, then blocks\nof 250 until two successive block means differ by at most 0.5 waters, capped at\n5,000 cycles or 48 h and recorded UNSETTLED if the cap is reached; then 500\nproduction cycles; then the restraint set\nto zero and the sampler switched off, 10 ns of unrestrained NVT MD (BAOAB, 2 fs,\n300 K), frames every 10 ps. Ghost waters stay non-interacting and are excluded.\nThe receptor is apo because every network here was built apo; a holo run is a\nseparate question.\n\nDEFINITIONS, all after superposing each MD frame on the protein C-alpha of MD\nframe 0 (which is the last GCMC state), no wrapping needed because molecules\nare written unwrapped:\n  pocket water   a real (non-ghost) water whose oxygen is inside the 8 A sphere\n                 at MD frame 0.\n  bulk water     a real water whose oxygen is 12 to 16 A from the sphere centre\n                 at MD frame 0. THE STANDARD: ordinary water mobility near the\n                 same protein.\n  stay_fraction  per water: fraction of the 1,000 MD frames in which the SAME\n                 molecule's oxygen is within 1.4 A of its frame-0 position.\n  rmsd_A         per water: root mean square displacement of its oxygen from its\n                 frame-0 position over all frames, angstrom.\n  md_occupancy   per GCMC site (occupancy >= 0.2, below is noise): fraction of MD\n                 frames with ANY real water oxygen within 1.4 A of the site.\n  random points  THE RANDOM CONTROL for md_occupancy: as many points as sites,\n                 uniform in the sphere's water-accessible volume (no protein heavy\n                 atom within 2.6 A at frame 0), seeded; their md_occupancy is what\n                 an arbitrary point in the pocket gets from bulk-like water.\n\nPREDICTIONS NOT EXPRESSIBLE AS A CORRELATION, computed in the analysis and\nreported beside the verdicts. Per receptor, the median stay_fraction of pocket\nwaters exceeds that of bulk waters in at least 10 of 15 receptors; and the\nmedian md_occupancy of sites at GCMC occupancy >= 0.5 exceeds that of the\nrandom points in at least 12 of 15. A receptor whose equilibration reached its\ncap without settling, or whose production count still drifts by more than 0.5\nwaters between halves, is quarantined by name.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_md_sites_csv",
+      "name": "data_md_sites_csv",
+      "contentUrl": "../data/md_sites.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "82f24972198dad4aa6fcfd074867bb6de970ef12fd4eb071a7e435a65ef71265",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_md_waters_csv",
+      "name": "data_md_waters_csv",
+      "contentUrl": "../data/md_waters.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "98b09f95863e3ce9377d4ae224766b8ec3fc06d22f34ff5bfae589e61b981c7b",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_md_sites_csv_records",
+      "name": "data_md_sites_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "sites",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_md_sites_csv_records/gcmc_occupancy",
+          "name": "gcmc_occupancy",
+          "description": "Fraction of the 500 GCMC production samples with a water on the site; empty for random points.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_md_sites_csv"
+            },
+            "extract": {
+              "column": "gcmc_occupancy"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_md_sites_csv_records/md_occupancy",
+          "name": "md_occupancy",
+          "description": "Fraction of the 1,000 MD frames with any real water oxygen within 1.4 A of the site.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_md_sites_csv"
+            },
+            "extract": {
+              "column": "md_occupancy"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_md_sites_csv_records/random_u",
+          "name": "random_u",
+          "description": "One standard Gaussian draw per GCMC site, seeded; the dimension-matched random control for gcmc_occupancy.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_md_sites_csv"
+            },
+            "extract": {
+              "column": "random_u"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per GCMC site at occupancy >= 0.2 and per random point: its GCMC occupancy and how often plain MD keeps a water on it"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_md_waters_csv_records",
+      "name": "data_md_waters_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "waters",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_md_waters_csv_records/n_buried",
+          "name": "n_buried",
+          "description": "Protein heavy atoms within 4.5 A of the water oxygen at MD frame 0 (a count, declared dimensionless).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_md_waters_csv"
+            },
+            "extract": {
+              "column": "n_buried"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_md_waters_csv_records/stay_fraction",
+          "name": "stay_fraction",
+          "description": "Fraction of MD frames with the same molecule's oxygen within 1.4 A of its frame-0 position.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_md_waters_csv"
+            },
+            "extract": {
+              "column": "stay_fraction"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_md_waters_csv_records/rmsd_A",
+          "name": "rmsd_A",
+          "description": "RMS displacement of the oxygen from its frame-0 position over the MD, angstrom.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_md_waters_csv"
+            },
+            "extract": {
+              "column": "rmsd_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "0.1 nm",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_md_waters_csv_records/random_u",
+          "name": "random_u",
+          "description": "One standard Gaussian draw per water, seeded; the random control for n_buried.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_md_waters_csv"
+            },
+            "extract": {
+              "column": "random_u"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per real pocket or bulk water at the start of the MD: how far it moves and how long it stays"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "sites.gcmc_occupancy",
+      "y": "sites.md_occupancy",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.5,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": -0.014091,
+      "ciLow": -0.139913,
+      "ciHigh": 0.119161,
+      "nUnits": 15,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 0.5 lies OUTSIDE the 95% CI [-0.140, 0.119] for r = -0.014, resampling 15 receptor(s)",
+      "evidenceSource": "THE QUESTION, per site. Positive means the sites GCMC fills most often are the\nones plain MD keeps filled, so the network is a property of the pocket. Near\nzero means MD redistributes the water regardless of where GCMC put it. +0.5\nbecause GCMC occupancy is itself an MD-plus-exchange average in the same\npocket, but under a restraint and over 0.4 ns, against 10 ns unrestrained.\n",
+      "evidenceLocator": "data/md_sites.csv :: gcmc_occupancy, md_occupancy",
+      "extractedBy": null,
+      "level": null
+    },
+    {
+      "x": "sites.random_u",
+      "y": "sites.md_occupancy",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": -0.021154,
+      "ciLow": -0.077606,
+      "ciHigh": 0.038175,
+      "nUnits": 15,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.078, 0.038] for r = -0.021, resampling 15 receptor(s)",
+      "evidenceSource": "The random control for M1: same rows, a Gaussian in place of the GCMC occupancy.",
+      "evidenceLocator": "data/md_sites.csv :: random_u, md_occupancy",
+      "extractedBy": null,
+      "level": null
+    },
+    {
+      "x": "waters.n_buried",
+      "y": "waters.stay_fraction",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.4,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.541024,
+      "ciLow": 0.470972,
+      "ciHigh": 0.604635,
+      "nUnits": 15,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 0.4 lies OUTSIDE the 95% CI [0.471, 0.605] for r = 0.541, resampling 15 receptor(s)",
+      "evidenceSource": "Waters with more protein around them should stay longer. Over pocket and bulk\nwaters together, so it spans exposed to buried. Near zero would mean burial at\nthe start says nothing about residence over 10 ns.\n",
+      "evidenceLocator": "data/md_waters.csv :: n_buried, stay_fraction",
+      "extractedBy": null,
+      "level": null
+    },
+    {
+      "x": "waters.random_u",
+      "y": "waters.stay_fraction",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.026646,
+      "ciLow": -0.014665,
+      "ciHigh": 0.075365,
+      "nUnits": 15,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.015, 0.075] for r = 0.027, resampling 15 receptor(s)",
+      "evidenceSource": "The random control for M2.",
+      "evidenceLocator": "data/md_waters.csv :: random_u, stay_fraction",
+      "extractedBy": null,
+      "level": null
+    }
+  ]
+}

@@ -1,0 +1,855 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "ev71_standard_accuracy",
+  "description": "Does the audited EV-A71 2A standard relative free-energy series (fep-runs) match experimental affinities as closely as Rowan docking_am1bcc_0local and beat heavy-atom count?",
+  "https://w3id.org/claimcheck/ns#context": "",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "version": "0.1.0",
+  "datePublished": "2026-12-05",
+  "citation": "Audited EV-A71 2A standard RBFE (fep-runs-rep1/2/3, 5 ns/window, no replica exchange) solved by weighted least squares against experimental binding free energies and compared against Rowan Scientific's released docking_am1bcc_0local benchmark and heavy-atom count.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_ligands_csv",
+      "name": "data_ligands_csv",
+      "contentUrl": "../data/ligands.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "5d16c8c3524bd4ae354a12b0a582c58c3413540f1ca0cc8fb53969c94b718d27",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_ligands_csv_records",
+      "name": "data_ligands_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "ligands",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_ligands_csv_records/ligand",
+          "name": "ligand",
+          "description": "Ligand identifier (32 EV-A71 2A pyrrolidines). The resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_ligands_csv"
+            },
+            "extract": {
+              "column": "ligand"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ligands_csv_records/dg_exp_kcal_mol",
+          "name": "dg_exp_kcal_mol",
+          "description": "Experimental binding free energy (-R * T * ln(10) * pKD at 298.15 K) from rowan_results_per_compound_wide.csv.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ligands_csv"
+            },
+            "extract": {
+              "column": "dg_exp_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ligands_csv_records/fep_pooled_dg_kcal_mol",
+          "name": "fep_pooled_dg_kcal_mol",
+          "description": "WLS network solve of the inverse-variance pooled 51-edge fep-runs network (weights 1/sigma_mbar^2), mean-centred to experimental dG_exp.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ligands_csv"
+            },
+            "extract": {
+              "column": "fep_pooled_dg_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ligands_csv_records/fep_pooled_copy_dg_kcal_mol",
+          "name": "fep_pooled_copy_dg_kcal_mol",
+          "description": "Exact copy of fep_pooled_dg_kcal_mol for the KA1 self-copy known answer.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ligands_csv"
+            },
+            "extract": {
+              "column": "fep_pooled_copy_dg_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ligands_csv_records/fep_rep1_dg_kcal_mol",
+          "name": "fep_rep1_dg_kcal_mol",
+          "description": "WLS network solve of fep-runs-rep1 (weights 1/sigma_mbar^2), mean-centred to experimental dG_exp.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ligands_csv"
+            },
+            "extract": {
+              "column": "fep_rep1_dg_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ligands_csv_records/fep_rep2_dg_kcal_mol",
+          "name": "fep_rep2_dg_kcal_mol",
+          "description": "WLS network solve of fep-runs-rep2 (weights 1/sigma_mbar^2), mean-centred to experimental dG_exp.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ligands_csv"
+            },
+            "extract": {
+              "column": "fep_rep2_dg_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ligands_csv_records/fep_rep3_dg_kcal_mol",
+          "name": "fep_rep3_dg_kcal_mol",
+          "description": "WLS network solve of fep-runs-rep3 (weights 1/sigma_mbar^2), mean-centred to experimental dG_exp.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ligands_csv"
+            },
+            "extract": {
+              "column": "fep_rep3_dg_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ligands_csv_records/rowan_docking_am1bcc_0local_dg_kcal_mol",
+          "name": "rowan_docking_am1bcc_0local_dg_kcal_mol",
+          "description": "Rowan published docking_am1bcc_0local shifted predicted dG from rowan_results_per_compound_wide.csv.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ligands_csv"
+            },
+            "extract": {
+              "column": "rowan_docking_am1bcc_0local_dg_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ligands_csv_records/neg_heavy_atoms",
+          "name": "neg_heavy_atoms",
+          "description": "Negated heavy-atom count (-n_heavy) computed from SMILES, oriented so more negative predicts tighter binding.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ligands_csv"
+            },
+            "extract": {
+              "column": "neg_heavy_atoms"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ligands_csv_records/resid_dg_exp_given_size",
+          "name": "resid_dg_exp_given_size",
+          "description": "OLS residual of mid-ranked dg_exp_kcal_mol regressed on mid-ranked neg_heavy_atoms.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ligands_csv"
+            },
+            "extract": {
+              "column": "resid_dg_exp_given_size"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ligands_csv_records/resid_fep_pooled_given_size",
+          "name": "resid_fep_pooled_given_size",
+          "description": "OLS residual of mid-ranked fep_pooled_dg_kcal_mol regressed on mid-ranked neg_heavy_atoms.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ligands_csv"
+            },
+            "extract": {
+              "column": "resid_fep_pooled_given_size"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ligands_csv_records/resid_rowan_given_size",
+          "name": "resid_rowan_given_size",
+          "description": "OLS residual of mid-ranked rowan_docking_am1bcc_0local_dg_kcal_mol regressed on mid-ranked neg_heavy_atoms.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ligands_csv"
+            },
+            "extract": {
+              "column": "resid_rowan_given_size"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ligands_csv_records/dg_exp_permuted_kcal_mol",
+          "name": "dg_exp_permuted_kcal_mol",
+          "description": "Seeded permutation of dg_exp_kcal_mol across the 32 ligands for random control RC1.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ligands_csv"
+            },
+            "extract": {
+              "column": "dg_exp_permuted_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Per-ligand WLS solved dG (pooled and rep1/2/3), Rowan docking_am1bcc_0local, heavy-atom count, and size-controlled rank residuals across 32 EV-A71 2A pyrrolidines"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "ligands.dg_exp_kcal_mol",
+      "y": "ligands.fep_pooled_dg_kcal_mol",
+      "xUnit": "kcal/mol",
+      "baseline": "ligands.fep_pooled_copy_dg_kcal_mol",
+      "baselineUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "mae_difference",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.0,
+      "ciLow": 0.0,
+      "ciHigh": 0.0,
+      "nUnits": 32,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [0.000, 0.000] for mae_difference = 0.000, resampling 32 ligand(s)",
+      "evidenceSource": "KNOWN ANSWER. Self-copy comparison of fep_pooled_dg_kcal_mol against fep_pooled_copy_dg_kcal_mol under mae_difference must return 0.0 with zero-width CI [0, 0].",
+      "evidenceLocator": "data/ligands.csv :: dg_exp_kcal_mol, fep_pooled_dg_kcal_mol, fep_pooled_copy_dg_kcal_mol",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ligands.dg_exp_kcal_mol",
+      "y": "ligands.fep_rep1_dg_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.696,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.695748,
+      "ciLow": 0.432303,
+      "ciHigh": 0.85972,
+      "nUnits": 32,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.696 lies within the 95% CI [0.432, 0.860] for r = 0.696, resampling 32 ligand(s)",
+      "evidenceSource": "KNOWN ANSWER. WLS network solve of fep-runs-rep1 reproduces the documented Spearman correlation against experiment in the [0.68, 0.71] band (0.696 in FEP_SCATTER_DIAGNOSIS.md).",
+      "evidenceLocator": "data/ligands.csv :: dg_exp_kcal_mol, fep_rep1_dg_kcal_mol",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ligands.dg_exp_permuted_kcal_mol",
+      "y": "ligands.fep_pooled_dg_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": -0.05132,
+      "ciLow": -0.41432,
+      "ciHigh": 0.332231,
+      "nUnits": 32,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.414, 0.332] for r = -0.051, resampling 32 ligand(s)",
+      "evidenceSource": "RANDOM CONTROL. Seeded permutation of dg_exp_kcal_mol against fep_pooled_dg_kcal_mol should hold around 0.0 and display the 32-ligand resolution floor.",
+      "evidenceLocator": "data/ligands.csv :: dg_exp_permuted_kcal_mol, fep_pooled_dg_kcal_mol",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ligands.dg_exp_kcal_mol",
+      "y": "ligands.neg_heavy_atoms",
+      "xUnit": "kcal/mol",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": -0.066284,
+      "ciLow": -0.398937,
+      "ciHigh": 0.308685,
+      "nUnits": 32,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.399, 0.309] for r = -0.066, resampling 32 ligand(s)",
+      "evidenceSource": "Standard size baseline: negated heavy-atom count vs dg_exp_kcal_mol (Spearman) on the 32 EV-A71 2A compounds.",
+      "evidenceLocator": "data/ligands.csv :: dg_exp_kcal_mol, neg_heavy_atoms",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ligands.dg_exp_kcal_mol",
+      "y": "ligands.neg_heavy_atoms",
+      "xUnit": "kcal/mol",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "pearson",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": -0.066361,
+      "ciLow": -0.381189,
+      "ciHigh": 0.286821,
+      "nUnits": 32,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.381, 0.287] for r = -0.066, resampling 32 ligand(s)",
+      "evidenceSource": "Standard size baseline: negated heavy-atom count vs dg_exp_kcal_mol (Pearson) on the 32 EV-A71 2A compounds.",
+      "evidenceLocator": "data/ligands.csv :: dg_exp_kcal_mol, neg_heavy_atoms",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ligands.dg_exp_kcal_mol",
+      "y": "ligands.rowan_docking_am1bcc_0local_dg_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.665,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.664589,
+      "ciLow": 0.344606,
+      "ciHigh": 0.861459,
+      "nUnits": 32,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.665 lies within the 95% CI [0.345, 0.861] for r = 0.665, resampling 32 ligand(s)",
+      "evidenceSource": "Published Rowan reference (docking_am1bcc_0local) Spearman vs dg_exp_kcal_mol (0.6646 in rowan_results_overall_by_run.csv).",
+      "evidenceLocator": "data/ligands.csv :: dg_exp_kcal_mol, rowan_docking_am1bcc_0local_dg_kcal_mol",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ligands.dg_exp_kcal_mol",
+      "y": "ligands.rowan_docking_am1bcc_0local_dg_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "pearson",
+      "claimed": 0.639,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.638886,
+      "ciLow": 0.40404,
+      "ciHigh": 0.808407,
+      "nUnits": 32,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.639 lies within the 95% CI [0.404, 0.808] for r = 0.639, resampling 32 ligand(s)",
+      "evidenceSource": "Published Rowan reference (docking_am1bcc_0local) Pearson vs dg_exp_kcal_mol (0.6389 in rowan_results_overall_by_run.csv).",
+      "evidenceLocator": "data/ligands.csv :: dg_exp_kcal_mol, rowan_docking_am1bcc_0local_dg_kcal_mol",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ligands.dg_exp_kcal_mol",
+      "y": "ligands.fep_pooled_dg_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "pearson",
+      "claimed": null,
+      "claimedRange": [
+        0.4,
+        1.0
+      ],
+      "claimedLow": 0.4,
+      "claimedHigh": 1.0,
+      "estimate": 0.523515,
+      "ciLow": 0.258713,
+      "ciHigh": 0.707673,
+      "nUnits": 32,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the 95% CI [0.259, 0.708] for r = 0.524, resampling 32 ligand(s) straddles a bound of the claimed range [0.4, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "Inverse-variance pooled fep-runs WLS solve vs dg_exp_kcal_mol (Pearson).",
+      "evidenceLocator": "data/ligands.csv :: dg_exp_kcal_mol, fep_pooled_dg_kcal_mol",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ligands.dg_exp_kcal_mol",
+      "y": "ligands.fep_pooled_dg_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": null,
+      "claimedRange": [
+        0.4,
+        1.0
+      ],
+      "claimedLow": 0.4,
+      "claimedHigh": 1.0,
+      "estimate": 0.535191,
+      "ciLow": 0.199411,
+      "ciHigh": 0.773855,
+      "nUnits": 32,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the 95% CI [0.199, 0.774] for r = 0.535, resampling 32 ligand(s) straddles a bound of the claimed range [0.4, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "Inverse-variance pooled fep-runs WLS solve vs dg_exp_kcal_mol (Spearman).",
+      "evidenceLocator": "data/ligands.csv :: dg_exp_kcal_mol, fep_pooled_dg_kcal_mol",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ligands.dg_exp_kcal_mol",
+      "y": "ligands.fep_rep1_dg_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "pearson",
+      "claimed": null,
+      "claimedRange": [
+        0.4,
+        1.0
+      ],
+      "claimedLow": 0.4,
+      "claimedHigh": 1.0,
+      "estimate": 0.685583,
+      "ciLow": 0.483283,
+      "ciHigh": 0.836035,
+      "nUnits": 32,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.483, 0.836] for r = 0.686, resampling 32 ligand(s) lies within the claimed range [0.4, 1]",
+      "evidenceSource": "fep-runs-rep1 WLS solve vs dg_exp_kcal_mol (Pearson).",
+      "evidenceLocator": "data/ligands.csv :: dg_exp_kcal_mol, fep_rep1_dg_kcal_mol",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ligands.dg_exp_kcal_mol",
+      "y": "ligands.fep_rep1_dg_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": null,
+      "claimedRange": [
+        0.4,
+        1.0
+      ],
+      "claimedLow": 0.4,
+      "claimedHigh": 1.0,
+      "estimate": 0.695748,
+      "ciLow": 0.432303,
+      "ciHigh": 0.85972,
+      "nUnits": 32,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.432, 0.860] for r = 0.696, resampling 32 ligand(s) lies within the claimed range [0.4, 1]",
+      "evidenceSource": "fep-runs-rep1 WLS solve vs dg_exp_kcal_mol (Spearman).",
+      "evidenceLocator": "data/ligands.csv :: dg_exp_kcal_mol, fep_rep1_dg_kcal_mol",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ligands.dg_exp_kcal_mol",
+      "y": "ligands.fep_rep2_dg_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "pearson",
+      "claimed": null,
+      "claimedRange": [
+        0.4,
+        1.0
+      ],
+      "claimedLow": 0.4,
+      "claimedHigh": 1.0,
+      "estimate": 0.082778,
+      "ciLow": -0.42403,
+      "ciHigh": 0.449357,
+      "nUnits": 32,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the 95% CI [-0.424, 0.449] for r = 0.083, resampling 32 ligand(s) straddles a bound of the claimed range [0.4, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "fep-runs-rep2 WLS solve vs dg_exp_kcal_mol (Pearson).",
+      "evidenceLocator": "data/ligands.csv :: dg_exp_kcal_mol, fep_rep2_dg_kcal_mol",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ligands.dg_exp_kcal_mol",
+      "y": "ligands.fep_rep2_dg_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": null,
+      "claimedRange": [
+        0.4,
+        1.0
+      ],
+      "claimedLow": 0.4,
+      "claimedHigh": 1.0,
+      "estimate": -0.06085,
+      "ciLow": -0.453576,
+      "ciHigh": 0.344141,
+      "nUnits": 32,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [-0.454, 0.344] for r = -0.061, resampling 32 ligand(s) lies OUTSIDE the claimed range [0.4, 1]",
+      "evidenceSource": "fep-runs-rep2 WLS solve vs dg_exp_kcal_mol (Spearman).",
+      "evidenceLocator": "data/ligands.csv :: dg_exp_kcal_mol, fep_rep2_dg_kcal_mol",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ligands.dg_exp_kcal_mol",
+      "y": "ligands.fep_rep3_dg_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "pearson",
+      "claimed": null,
+      "claimedRange": [
+        0.4,
+        1.0
+      ],
+      "claimedLow": 0.4,
+      "claimedHigh": 1.0,
+      "estimate": 0.178254,
+      "ciLow": -0.218403,
+      "ciHigh": 0.488401,
+      "nUnits": 32,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the 95% CI [-0.218, 0.488] for r = 0.178, resampling 32 ligand(s) straddles a bound of the claimed range [0.4, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "fep-runs-rep3 WLS solve vs dg_exp_kcal_mol (Pearson).",
+      "evidenceLocator": "data/ligands.csv :: dg_exp_kcal_mol, fep_rep3_dg_kcal_mol",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ligands.dg_exp_kcal_mol",
+      "y": "ligands.fep_rep3_dg_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": null,
+      "claimedRange": [
+        0.4,
+        1.0
+      ],
+      "claimedLow": 0.4,
+      "claimedHigh": 1.0,
+      "estimate": 0.042155,
+      "ciLow": -0.353506,
+      "ciHigh": 0.422745,
+      "nUnits": 32,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the 95% CI [-0.354, 0.423] for r = 0.042, resampling 32 ligand(s) straddles a bound of the claimed range [0.4, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "fep-runs-rep3 WLS solve vs dg_exp_kcal_mol (Spearman).",
+      "evidenceLocator": "data/ligands.csv :: dg_exp_kcal_mol, fep_rep3_dg_kcal_mol",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ligands.resid_dg_exp_given_size",
+      "y": "ligands.resid_fep_pooled_given_size",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "pearson",
+      "claimed": null,
+      "claimedRange": [
+        0.3,
+        1.0
+      ],
+      "claimedLow": 0.3,
+      "claimedHigh": 1.0,
+      "estimate": 0.538195,
+      "ciLow": 0.226262,
+      "ciHigh": 0.767293,
+      "nUnits": 32,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the 95% CI [0.226, 0.767] for r = 0.538, resampling 32 ligand(s) straddles a bound of the claimed range [0.3, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "Size-controlled partial Spearman correlation between fep_pooled_dg_kcal_mol and dg_exp_kcal_mol holding heavy-atom count fixed via rank residuals.",
+      "evidenceLocator": "data/ligands.csv :: resid_dg_exp_given_size, resid_fep_pooled_given_size",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ligands.resid_dg_exp_given_size",
+      "y": "ligands.resid_rowan_given_size",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "pearson",
+      "claimed": null,
+      "claimedRange": [
+        0.3,
+        1.0
+      ],
+      "claimedLow": 0.3,
+      "claimedHigh": 1.0,
+      "estimate": 0.66379,
+      "ciLow": 0.374936,
+      "ciHigh": 0.873255,
+      "nUnits": 32,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.375, 0.873] for r = 0.664, resampling 32 ligand(s) lies within the claimed range [0.3, 1]",
+      "evidenceSource": "Size-controlled partial Spearman correlation between rowan_docking_am1bcc_0local_dg_kcal_mol and dg_exp_kcal_mol holding heavy-atom count fixed via rank residuals.",
+      "evidenceLocator": "data/ligands.csv :: resid_dg_exp_given_size, resid_rowan_given_size",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ligands.dg_exp_kcal_mol",
+      "y": "ligands.fep_pooled_dg_kcal_mol",
+      "xUnit": "kcal/mol",
+      "baseline": "ligands.rowan_docking_am1bcc_0local_dg_kcal_mol",
+      "baselineUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "pearson_difference",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": -0.115371,
+      "ciLow": -0.388418,
+      "ciHigh": 0.122031,
+      "nUnits": 32,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.388, 0.122] for r = -0.115, resampling 32 ligand(s)",
+      "evidenceSource": "Paired Pearson correlation difference against experiment: fep_pooled minus Rowan docking_am1bcc_0local on identical 32 ligands.",
+      "evidenceLocator": "data/ligands.csv :: dg_exp_kcal_mol, fep_pooled_dg_kcal_mol, rowan_docking_am1bcc_0local_dg_kcal_mol",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ligands.dg_exp_kcal_mol",
+      "y": "ligands.fep_pooled_dg_kcal_mol",
+      "xUnit": "kcal/mol",
+      "baseline": "ligands.rowan_docking_am1bcc_0local_dg_kcal_mol",
+      "baselineUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman_difference",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": -0.129399,
+      "ciLow": -0.403238,
+      "ciHigh": 0.10127,
+      "nUnits": 32,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.403, 0.101] for r = -0.129, resampling 32 ligand(s)",
+      "evidenceSource": "Paired Spearman rank correlation difference against experiment: fep_pooled minus Rowan docking_am1bcc_0local on identical 32 ligands.",
+      "evidenceLocator": "data/ligands.csv :: dg_exp_kcal_mol, fep_pooled_dg_kcal_mol, rowan_docking_am1bcc_0local_dg_kcal_mol",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ligands.dg_exp_kcal_mol",
+      "y": "ligands.fep_pooled_dg_kcal_mol",
+      "xUnit": "kcal/mol",
+      "baseline": "ligands.rowan_docking_am1bcc_0local_dg_kcal_mol",
+      "baselineUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "mae_difference",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.184733,
+      "ciLow": -0.003364,
+      "ciHigh": 0.376588,
+      "nUnits": 32,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.003, 0.377] for mae_difference = 0.185, resampling 32 ligand(s)",
+      "evidenceSource": "Paired MAE difference against experiment in kcal/mol: fep_pooled minus Rowan docking_am1bcc_0local (negative means fep_pooled has lower error).",
+      "evidenceLocator": "data/ligands.csv :: dg_exp_kcal_mol, fep_pooled_dg_kcal_mol, rowan_docking_am1bcc_0local_dg_kcal_mol",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ligands.dg_exp_kcal_mol",
+      "y": "ligands.fep_pooled_dg_kcal_mol",
+      "xUnit": "kcal/mol",
+      "baseline": "ligands.neg_heavy_atoms",
+      "baselineUnit": "1",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "pearson_difference",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.589876,
+      "ciLow": 0.112652,
+      "ciHigh": 1.005562,
+      "nUnits": 32,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 0.0 lies OUTSIDE the 95% CI [0.113, 1.006] for r = 0.590, resampling 32 ligand(s)",
+      "evidenceSource": "Paired Pearson correlation difference against experiment: fep_pooled minus negated heavy-atom count on identical 32 ligands.",
+      "evidenceLocator": "data/ligands.csv :: dg_exp_kcal_mol, fep_pooled_dg_kcal_mol, neg_heavy_atoms",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ligands.dg_exp_kcal_mol",
+      "y": "ligands.fep_pooled_dg_kcal_mol",
+      "xUnit": "kcal/mol",
+      "baseline": "ligands.neg_heavy_atoms",
+      "baselineUnit": "1",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman_difference",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.601475,
+      "ciLow": 0.040443,
+      "ciHigh": 1.049741,
+      "nUnits": 32,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 0.0 lies OUTSIDE the 95% CI [0.040, 1.050] for r = 0.601, resampling 32 ligand(s)",
+      "evidenceSource": "Paired Spearman rank correlation difference against experiment: fep_pooled minus negated heavy-atom count on identical 32 ligands.",
+      "evidenceLocator": "data/ligands.csv :: dg_exp_kcal_mol, fep_pooled_dg_kcal_mol, neg_heavy_atoms",
+      "extractedBy": null,
+      "level": "reference"
+    }
+  ]
+}

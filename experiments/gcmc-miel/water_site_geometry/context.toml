@@ -1,0 +1,283 @@
+[project]
+name = "water_site_geometry"
+title = "Do GCMC hydration sites mark where a ligand puts its polar atoms?"
+context = """
+REGISTERED 2026-09-23, BEFORE ANY DISTANCE WAS COMPUTED. No file in data/
+exists at registration. The `claimed` values are predictions.
+
+WHY THIS QUESTION AND NOT THE ENERGY ONE. Every attempt in this project to make
+water help by adding it to an energy has failed. A PM6/COSMO desolvation term
+made ranking worse on this same cohort, median change in Spearman -0.148 with
+all ten variants inside [-0.381, -0.031]. GCMC-placed waters made rigid docking
+worse by -4.89 percentage points [-7.12, -2.72] over 476 ligands. And on the 15
+PLA15 proteins, adding the CRYSTALLOGRAPHER'S OWN waters made UMA's error
+against CCSD(T)/CBS worse, 26.52 against 18.58 kcal/mol dry, while random water
+positions gave 16.80, the best of all four arms.
+
+That last result is the reason this experiment exists. If knowing where the
+water really is makes the energy worse, the fault is more likely in how the
+potential treats explicit water than in where GCMC put it. A GEOMETRIC test
+avoids the potential entirely: it asks only whether the map and the ligand agree
+about which parts of the pocket want a polar atom.
+
+THE HYPOTHESIS. A site the pocket holds water in at high occupancy is a place
+that rewards a hydrogen-bonding partner. A ligand binding there should put a
+nitrogen or an oxygen in it, displacing the water and making the same contacts,
+while its carbons should sit where water is absent or transient. So polar ligand
+atoms should sit on HIGHER-occupancy sites than carbons do.
+
+WHAT MAKES THIS HARD TO FAKE. The pocket is dense with sites: receptor
+A71EV2A-x2458a alone has 215 clusters, of which 23 clear occupancy 0.3 and 1
+clears 0.9. Every ligand atom is therefore near SOME site, so distance alone
+proves nothing and the discriminating quantity is the OCCUPANCY of the site an
+atom sits on.
+
+THE CONTROLS. Two, because they fail differently. The ligand's own carbons are
+the within-ligand control and cancel anything about where the ligand sits as a
+whole. The rigidly rotated ligand is the random control: same molecule, same
+centroid, same shape and size, same atom composition, an orientation drawn at
+random, so it preserves everything except the specific placement being tested.
+
+FRAME CHECK. This project has scored a ligand sitting in a different coordinate
+frame from its receptor without anything crashing. The analysis therefore
+reports the distance from each ligand's centroid to its own site cloud's
+centroid before any verdict, and quarantines any system where the two disagree.
+That number is reported beside the verdicts rather than registered as a
+correlation, because it is not one.
+"""
+
+[[datasets]]
+id = "atoms"
+origin = "computed"
+files = ["data/atoms.csv"]
+title = "One row per ligand heavy atom: its element, the nearest hydration site and that site's occupancy, for the crystal placement and for a rigidly rotated control"
+
+[[datasets]]
+id = "sites"
+origin = "computed"
+files = ["data/sites.csv"]
+title = "One row per hydration site: its occupancy, the samples it was observed in, and its distance to the nearest ligand heavy atom"
+
+[[variables]]
+dataset = "atoms"
+name = "is_polar"
+unit = "1"
+description = "1 if the heavy atom is nitrogen or oxygen, 0 if carbon. Sulfur and halogens are excluded from this column and reported separately, because whether they want a water is the question rather than an assumption."
+
+[[variables]]
+dataset = "atoms"
+name = "occ_nearest"
+unit = "1"
+description = "Occupancy of the hydration site nearest this atom, the fraction of production samples that site held a water. 1.0 means a water was there every time it was looked at."
+
+[[variables]]
+dataset = "atoms"
+name = "occ_nearest_rotated"
+unit = "1"
+description = "The same quantity after the whole ligand is rigidly rotated about its centroid by a seeded random rotation. Same molecule, same centroid, same atom composition, orientation destroyed."
+
+[[variables]]
+dataset = "atoms"
+name = "d_site_A"
+unit = "0.1 nm"
+description = "Distance from this atom to the centre of the nearest hydration site, in angstrom."
+
+[[variables]]
+dataset = "sites"
+name = "occupancy"
+unit = "1"
+description = "Fraction of production samples in which this cluster held a water."
+
+[[variables]]
+dataset = "sites"
+name = "n_obs"
+unit = "count"
+description = "Production samples in which a water was assigned to this cluster."
+
+[[relationships]]
+id = "K1_occupancy_is_the_observation_count"
+x = "sites.n_obs"
+y = "sites.occupancy"
+kind = "correlation"
+method = "spearman"
+claimed = 0.95
+resampling_unit = "system"
+evidence.source = """
+THE KNOWN ANSWER, and a parsing check rather than a scientific one. Occupancy is
+defined as n_obs divided by the number of production samples, which is the same
+500 for every run in this campaign, so the two columns must be monotone in each
+other. Anything below about 0.9 means sites.csv is being read wrongly, or that
+runs of different length have been pooled, and no verdict below it can be
+trusted. Registered at 0.95 rather than 1.0 because a claim at the boundary
+measures the bootstrap's resolution rather than the science (ERRORS #310).
+"""
+evidence.locator = "data/sites.csv :: n_obs, occupancy"
+
+[[relationships]]
+id = "W1_polar_atoms_sit_on_wetter_sites"
+x = "atoms.is_polar"
+y = "atoms.occ_nearest"
+kind = "correlation"
+method = "spearman"
+claimed = 0.20
+resampling_unit = "butina_cluster"
+evidence.source = """
+THE QUESTION. Positive means a nitrogen or oxygen sits on a site the pocket
+keeps wet, while a carbon sits where water is transient or absent, which is what
+a map that knows where polar contacts belong would give.
+
++0.20 rather than something larger because the effect has to survive the pocket
+being dense with sites, and because every previous water result on this cohort
+has been small or negative. A value near zero means the map does not
+discriminate polar from apolar positions, and then no pose-selection method
+built on it can work, which is worth knowing before any is built. A value beyond
++0.45 should be read as a bug, most likely the ligand having been used to define
+the sphere and thereby the sites, before it is read as a result.
+"""
+evidence.locator = "data/atoms.csv :: is_polar, occ_nearest"
+
+[[relationships]]
+id = "W2_the_rotated_control_finds_nothing"
+x = "atoms.is_polar"
+y = "atoms.occ_nearest_rotated"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "butina_cluster"
+evidence.source = """
+THE RANDOM CONTROL, and the number that says what W1 is worth. The rotated
+ligand keeps its centroid, its shape, its size and its atom composition, so
+anything W1 measures that is really about the pocket's overall shape rather than
+the specific placement appears here too.
+
+If this comes back at the same value as W1, the effect is the ligand being in
+the pocket at all and not where its atoms point. Its interval is also the width
+below which W1 is not a result.
+"""
+evidence.locator = "data/atoms.csv :: is_polar, occ_nearest_rotated"
+
+[[relationships]]
+id = "W3_polar_atoms_sit_nearer_a_site"
+x = "atoms.is_polar"
+y = "atoms.d_site_A"
+kind = "correlation"
+method = "spearman"
+claimed = -0.10
+resampling_unit = "butina_cluster"
+evidence.source = """
+THE WEAKER FORM OF THE SAME QUESTION, kept because it fails differently. Sites
+are dense, so distance to the nearest one is a poor discriminator and this is
+expected to be small. Registered so that a case where distance separates the
+elements but occupancy does not, or the reverse, is visible rather than hidden
+inside one number.
+
+Negative means polar atoms sit closer to a site than carbons do.
+"""
+evidence.locator = "data/atoms.csv :: is_polar, d_site_A"
+
+[belief]
+nodes = [
+  { id = "gcmc_map", kind = "representation", status = "measured", note = "GCMC hydration sites with per-site occupancy, 500 production samples, C-alpha restrained pocket, job 81166" },
+  { id = "water_energy_term", kind = "method", status = "falsified", note = "adding a water or desolvation term to an interaction energy; fep_value exp7 and gcmc_docking_waters both negative" },
+  { id = "polar_placement", kind = "quantity", status = "untested", note = "whether the map marks where a ligand puts nitrogen and oxygen" },
+  { id = "pose_selection", kind = "strategy", status = "untested", note = "ranking docked poses by agreement with the map" },
+]
+edges = [
+  { subject = "polar_placement", predicate = "depends_on", object = "gcmc_map" },
+  { subject = "pose_selection", predicate = "depends_on", object = "polar_placement" },
+  { subject = "polar_placement", predicate = "is_cheaper_surrogate_for", object = "pose_selection" },
+]
+
+# ---------------------------------------------------------------------------
+# HELD-OUT VALIDATION OF THE ONE POSITIVE WATER RESULT, REGISTERED 2026-09-23
+# BEFORE ANY BURIAL WAS COMPUTED.
+#
+# `ev71_water_network` measured, on the 192-run EV71 series at 60 equilibration
+# cycles with 30 ghosts and the protein frozen, that burial alone predicts
+# hydration site occupancy at +0.551 [+0.522, +0.579], and that a single-frame
+# UMA interaction energy per water predicts residence at -0.447 [-0.483, -0.407]
+# on 31 held-out ligands, -0.189 [-0.234, -0.144] once burial is held fixed,
+# against a permuted control of -0.019 [-0.080, +0.042].
+#
+# Everything about the sampling has since changed: 500 equilibration and 500
+# production cycles rather than 60, 200 ghosts rather than 30, and the pocket
+# C-alpha restrained rather than the protein frozen. Whether the relation
+# survives that is a question about the quantity rather than about one campaign,
+# and it has never been asked. It is asked here at the SAME value, on two
+# cohorts, one of which is a different protein family entirely.
+#
+# The energy half needs an MLP and a topology the GCMC runs do not write, so it
+# is not registered here. This is the geometric half, which needs only the
+# receptor and the site file.
+# ---------------------------------------------------------------------------
+
+[[datasets]]
+id = "sites_pla15"
+origin = "computed"
+files = ["data/sites_pla15.csv"]
+title = "The same per-site table for the 15 PLA15 proteins, a different protein family sampled by the same GCMC protocol"
+
+[[variables]]
+dataset = "sites"
+name = "burial_5A"
+unit = "count"
+description = "Receptor heavy atoms within 5 angstrom of the site centre. The measure ev71_water_network found predicts occupancy better than any energy tested."
+
+[[variables]]
+dataset = "sites_pla15"
+name = "burial_5A"
+unit = "count"
+description = "As above, on the PLA15 proteins."
+
+[[variables]]
+dataset = "sites_pla15"
+name = "occupancy"
+unit = "1"
+description = "Fraction of production samples in which this cluster held a water."
+
+[[relationships]]
+id = "V1_burial_predicts_occupancy_at_the_new_protocol"
+x = "sites.burial_5A"
+y = "sites.occupancy"
+kind = "correlation"
+method = "spearman"
+claimed = 0.55
+resampling_unit = "system"
+evidence.source = """
+THE HELD-OUT TEST, registered at the value the earlier campaign measured rather
+than at a round number, because the point is whether that number transfers and
+not whether some correlation exists.
+
++0.551 [+0.522, +0.579] was measured on the 192-run series at 60 cycles, 30
+ghosts, protein frozen. This asks the same question on 489 receptors at 500
+cycles, 200 ghosts, C-alpha restrained. Agreement says the relation is a
+property of hydration rather than of one sampling protocol, and that a site's
+occupancy can be predicted from geometry alone before any GCMC is run, which is
+what a screening tool would need. A value well below it says the earlier number
+was partly an artefact of a short run against a low ceiling: at 30 ghosts a
+buried site cannot be filled once the sphere is at its cap, which would inflate
+the apparent dependence on burial.
+"""
+evidence.locator = "data/sites.csv :: burial_5A, occupancy"
+
+[[relationships]]
+id = "V2_burial_predicts_occupancy_in_a_second_family"
+x = "sites_pla15.burial_5A"
+y = "sites_pla15.occupancy"
+kind = "correlation"
+method = "spearman"
+claimed = 0.55
+resampling_unit = "system"
+evidence.source = """
+THE SAME CLAIM ON UNRELATED PROTEINS, which is the part that decides whether any
+of this generalises. A71EV2A is one target and every water result in this
+project rests on it. PLA15 is 15 proteins with no relation to it or to each
+other, sampled by the same code at the same settings.
+
+A refutation here with V1 agreeing is the more informative outcome of the two:
+it would say the relation is a property of this pocket and not of hydration, and
+that the whole line of work has been measuring one protein. The interval will be
+wide at 15 systems and an interval containing the claim is UNRESOLVED rather
+than confirmation.
+"""
+evidence.locator = "data/sites_pla15.csv :: burial_5A, occupancy"

@@ -1,0 +1,537 @@
+# gcmc_literature_and_manifests: published-artifact, manifest, environment, and literature integrity verification
+#
+# ---------------------------------------------------------------------------
+# LAB BOOK, written 2026-12-05 before any data files or scripts were created
+# ---------------------------------------------------------------------------
+# question  Does every GCMC literature document, BibTeX entry, conda environment
+#           lockfile pair, shared dataset manifest, cluster checksum manifest,
+#           and extracted research atom pass structural and cryptographic
+#           verification, while 12 planted corruptions are rejected?
+# data      literature/literature_manifest.tsv (83 docs, unit doc_id),
+#           literature/gcmc_references_master.bib (45 entries, unit entry_key),
+#           envs/ (22 lockfiles across 11 environments, unit env_name),
+#           manifests/shared_datasets_manifest.tsv (17 datasets, unit dataset_id),
+#           23 checksum manifests (unit manifest_id),
+#           docs/research/atoms/atoms.jsonl (637 atoms, unit atom_id),
+#           and 12 planted corruptions (unit twin_id).
+# method    On-disk stat and SHA-256 recomputation, BibTeX field and brace
+#           parsing, YAML and @EXPLICIT MD5 lockfile validation, TSV schema and
+#           holdings-summary reconciliation, JSONL schema audit, and identical
+#           verifier evaluation on 12 planted corruptions.
+# controls  KA1 (Spearman 1.0 between declared and measured bytes across 83 docs),
+#           RC1 (Spearman 0.0 between measured bytes and seeded Gaussian draw),
+#           FT1/FT2 (0 of 12 planted corruptions pass the verifier).
+# units     Pass indicators dimensionless; sizes in bytes; counts in files.
+# cost      One CPU thread, seconds of local disk I/O; no GPU, no cluster.
+# ---------------------------------------------------------------------------
+
+[project]
+name = "gcmc_literature_and_manifests"
+title = "Verification of GCMC literature documents, BibTeX references, environment lockfiles, shared datasets, checksum manifests, research atoms, and planted failing twins"
+version = "0.1.0"
+date_published = "2026-12-05"
+license = "https://creativecommons.org/publicdomain/zero/1.0/"
+citation = """Published-artifact integrity verification for /home/ben/code/projects/free-energy/csbrt-gcmc-fep
+covering literature, BibTeX, conda environments, shared datasets, cluster manifests, and research atoms."""
+
+[[datasets]]
+id = "literature_docs"
+origin = "computed"
+level = "reference"
+files = ["data/literature_docs.csv"]
+title = "One row per document in literature_manifest.tsv: on-disk existence, byte size, SHA-256 verification, and seeded Gaussian control"
+resampling_unit = "doc_id"
+
+[[datasets]]
+id = "bibtex_entries"
+origin = "computed"
+level = "reference"
+files = ["data/bibtex_entries.csv"]
+title = "One row per BibTeX entry in gcmc_references_master.bib: brace balance, required bibliographic fields, identifier presence, and key uniqueness"
+resampling_unit = "entry_key"
+
+[[datasets]]
+id = "envs"
+origin = "computed"
+level = "reference"
+files = ["data/envs.csv"]
+title = "One row per environment in envs/: paired YAML and @EXPLICIT MD5 lockfile validation across 11 environments (22 files)"
+resampling_unit = "env_name"
+
+[[datasets]]
+id = "shared_datasets"
+origin = "computed"
+level = "reference"
+files = ["data/shared_datasets.csv"]
+title = "One row per shared dataset in manifests/shared_datasets_manifest.tsv: directory presence and MANIFEST.sha256 digest verification"
+resampling_unit = "dataset_id"
+
+[[datasets]]
+id = "manifests"
+origin = "computed"
+level = "reference"
+files = ["data/manifests.csv"]
+title = "One row per checksum manifest (21 .sha256.tsv files, paros_gitignored_experiment_data.sha256.tsv, and experiments/gcmc-miel/DATA_MANIFEST.tsv): schema and holdings-summary reconciliation"
+resampling_unit = "manifest_id"
+
+[[datasets]]
+id = "research_atoms"
+origin = "computed"
+level = "reference"
+files = ["data/research_atoms_audit.csv"]
+title = "One row per extracted research atom in docs/research/atoms/atoms.jsonl: JSON schema, locator, citation, and evidence-check audit"
+resampling_unit = "atom_id"
+
+[[datasets]]
+id = "planted_corruptions"
+origin = "computed"
+level = "toy"
+files = ["data/planted_corruptions.csv"]
+title = "Twelve deterministic planted corruptions across all six artifact classes evaluated by the production verifier functions"
+resampling_unit = "twin_id"
+
+# --- Variables: literature_docs ---
+[[variables]]
+dataset = "literature_docs"
+name = "doc_id"
+unit = "dimensionless"
+description = "Document identifier from literature_manifest.tsv; resampling unit."
+
+[[variables]]
+dataset = "literature_docs"
+name = "kind"
+unit = "dimensionless"
+description = "Document category (pdf, markdown, report)."
+
+[[variables]]
+dataset = "literature_docs"
+name = "declared_bytes"
+unit = "bytes"
+description = "Byte count declared in literature_manifest.tsv."
+
+[[variables]]
+dataset = "literature_docs"
+name = "actual_bytes"
+unit = "bytes"
+description = "On-disk st_size measured by stat()."
+
+[[variables]]
+dataset = "literature_docs"
+name = "exists"
+unit = "dimensionless"
+description = "1 if abs_path exists as a regular file on disk, else 0."
+
+[[variables]]
+dataset = "literature_docs"
+name = "bytes_match"
+unit = "dimensionless"
+description = "1 if actual_bytes equals declared_bytes, else 0."
+
+[[variables]]
+dataset = "literature_docs"
+name = "sha256_match"
+unit = "dimensionless"
+description = "1 if recomputed SHA-256 equals declared sha256, else 0."
+
+[[variables]]
+dataset = "literature_docs"
+name = "doc_ok"
+unit = "dimensionless"
+description = "1 if exists, bytes_match, and sha256_match all hold, else 0."
+
+[[variables]]
+dataset = "literature_docs"
+name = "random_gaussian"
+unit = "dimensionless"
+description = "Seeded standard Gaussian draw per document (default_rng(20261205))."
+
+# --- Variables: bibtex_entries ---
+[[variables]]
+dataset = "bibtex_entries"
+name = "entry_key"
+unit = "dimensionless"
+description = "BibTeX citation key; resampling unit."
+
+[[variables]]
+dataset = "bibtex_entries"
+name = "entry_type"
+unit = "dimensionless"
+description = "BibTeX entry type (article, misc, etc.)."
+
+[[variables]]
+dataset = "bibtex_entries"
+name = "year"
+unit = "dimensionless"
+description = "Declared four-digit publication year."
+
+[[variables]]
+dataset = "bibtex_entries"
+name = "has_required_fields"
+unit = "dimensionless"
+description = "1 if title, author, and four-digit year are non-empty, else 0."
+
+[[variables]]
+dataset = "bibtex_entries"
+name = "has_identifier"
+unit = "dimensionless"
+description = "1 if doi, eprint, or url field is non-empty, else 0."
+
+[[variables]]
+dataset = "bibtex_entries"
+name = "braces_balanced"
+unit = "dimensionless"
+description = "1 if entry braces balance cleanly, else 0."
+
+[[variables]]
+dataset = "bibtex_entries"
+name = "unique_key"
+unit = "dimensionless"
+description = "1 if entry_key appears once in gcmc_references_master.bib, else 0."
+
+[[variables]]
+dataset = "bibtex_entries"
+name = "entry_ok"
+unit = "dimensionless"
+description = "1 if unique_key, braces_balanced, has_required_fields, and has_identifier all hold, else 0."
+
+# --- Variables: envs ---
+[[variables]]
+dataset = "envs"
+name = "env_name"
+unit = "dimensionless"
+description = "Environment name matching <env>.yml and <env>.explicit.txt; resampling unit."
+
+[[variables]]
+dataset = "envs"
+name = "yml_bytes"
+unit = "bytes"
+description = "Byte size of <env>.yml."
+
+[[variables]]
+dataset = "envs"
+name = "explicit_bytes"
+unit = "bytes"
+description = "Byte size of <env>.explicit.txt."
+
+[[variables]]
+dataset = "envs"
+name = "yml_valid"
+unit = "dimensionless"
+description = "1 if <env>.yml parses as YAML with matching name and non-empty dependencies, else 0."
+
+[[variables]]
+dataset = "envs"
+name = "explicit_valid"
+unit = "dimensionless"
+description = "1 if <env>.explicit.txt carries @EXPLICIT and valid package URLs with 32-hex MD5 suffixes, else 0."
+
+[[variables]]
+dataset = "envs"
+name = "n_explicit_urls"
+unit = "files"
+description = "Number of explicit package archive URLs in <env>.explicit.txt."
+
+[[variables]]
+dataset = "envs"
+name = "env_ok"
+unit = "dimensionless"
+description = "1 if both yml_valid and explicit_valid hold, else 0."
+
+# --- Variables: shared_datasets ---
+[[variables]]
+dataset = "shared_datasets"
+name = "dataset_id"
+unit = "dimensionless"
+description = "Dataset identifier from shared_datasets_manifest.tsv; resampling unit."
+
+[[variables]]
+dataset = "shared_datasets"
+name = "declared_files"
+unit = "files"
+description = "Declared file_count in shared_datasets_manifest.tsv."
+
+[[variables]]
+dataset = "shared_datasets"
+name = "declared_bytes"
+unit = "bytes"
+description = "Declared total_bytes in shared_datasets_manifest.tsv."
+
+[[variables]]
+dataset = "shared_datasets"
+name = "dir_exists"
+unit = "dimensionless"
+description = "1 if abs_path exists as a directory on disk, else 0."
+
+[[variables]]
+dataset = "shared_datasets"
+name = "manifest_ok"
+unit = "dimensionless"
+description = "1 if MANIFEST.sha256 verifies against manifest_own_sha256 (or none is declared with non-empty directory), else 0."
+
+[[variables]]
+dataset = "shared_datasets"
+name = "dataset_ok"
+unit = "dimensionless"
+description = "1 if dir_exists and manifest_ok both hold, else 0."
+
+# --- Variables: manifests ---
+[[variables]]
+dataset = "manifests"
+name = "manifest_id"
+unit = "dimensionless"
+description = "Manifest identifier; resampling unit."
+
+[[variables]]
+dataset = "manifests"
+name = "n_records"
+unit = "files"
+description = "Number of file rows in the checksum manifest."
+
+[[variables]]
+dataset = "manifests"
+name = "total_bytes"
+unit = "bytes"
+description = "Sum of declared byte sizes across all rows in the checksum manifest."
+
+[[variables]]
+dataset = "manifests"
+name = "schema_ok"
+unit = "dimensionless"
+description = "1 if TSV header, integer byte counts, and SHA-256 / size_mtime_only format verify on every row, else 0."
+
+[[variables]]
+dataset = "manifests"
+name = "summary_match"
+unit = "dimensionless"
+description = "1 if row counts and total bytes match thira_gcmc_holdings_summary.tsv (or manifest is outside that summary table), else 0."
+
+[[variables]]
+dataset = "manifests"
+name = "manifest_ok"
+unit = "dimensionless"
+description = "1 if schema_ok and summary_match both hold, else 0."
+
+# --- Variables: research_atoms ---
+[[variables]]
+dataset = "research_atoms"
+name = "atom_id"
+unit = "dimensionless"
+description = "Atom identifier from docs/research/atoms/atoms.jsonl; resampling unit."
+
+[[variables]]
+dataset = "research_atoms"
+name = "kind"
+unit = "dimensionless"
+description = "Atom kind (measured, method, hypothesis, recommendation, etc.)."
+
+[[variables]]
+dataset = "research_atoms"
+name = "source_cited"
+unit = "dimensionless"
+description = "1 if source_cited is true in atoms.jsonl, else 0."
+
+[[variables]]
+dataset = "research_atoms"
+name = "has_evidence"
+unit = "dimensionless"
+description = "1 if evidence is non-empty and not NONE, else 0."
+
+[[variables]]
+dataset = "research_atoms"
+name = "evidence_verbatim"
+unit = "dimensionless"
+description = "1 if evidence_check equals verbatim, else 0."
+
+[[variables]]
+dataset = "research_atoms"
+name = "has_paper_check"
+unit = "dimensionless"
+description = "1 if paper_check metadata is attached, else 0."
+
+[[variables]]
+dataset = "research_atoms"
+name = "has_locator"
+unit = "dimensionless"
+description = "1 if locator string is non-empty, else 0."
+
+[[variables]]
+dataset = "research_atoms"
+name = "atom_ok"
+unit = "dimensionless"
+description = "1 if JSON object parses cleanly with unique id, non-empty claim, kind, locator, and valid evidence_check, else 0."
+
+# --- Variables: planted_corruptions ---
+[[variables]]
+dataset = "planted_corruptions"
+name = "twin_id"
+unit = "dimensionless"
+description = "Planted corruption twin identifier; resampling unit."
+
+[[variables]]
+dataset = "planted_corruptions"
+name = "artifact_class"
+unit = "dimensionless"
+description = "Artifact class tested (literature, bibtex, env, shared_dataset, manifest, research_atom)."
+
+[[variables]]
+dataset = "planted_corruptions"
+name = "corruption_kind"
+unit = "dimensionless"
+description = "Specific defect injected into the planted twin."
+
+[[variables]]
+dataset = "planted_corruptions"
+name = "passed_verifier"
+unit = "dimensionless"
+description = "1 if the verifier accepted the corrupted artifact (must be 0), else 0."
+
+[[variables]]
+dataset = "planted_corruptions"
+name = "rejected_as_expected"
+unit = "dimensionless"
+description = "1 if the verifier rejected the corrupted artifact for its planted defect, else 0."
+
+# --- Relationships / Claims ---
+[[relationships]]
+id = "L1_all_literature_docs_verify_sha256"
+x = "literature_docs.doc_ok"
+y = "literature_docs.doc_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.90, 1.0]
+p_null = 0.5
+resampling_unit = "doc_id"
+evidence.source = "PREDICTION. Every document declared in literature_manifest.tsv exists on disk with exact byte size and recomputed SHA-256 digest (83 of 83 yields Clopper-Pearson [0.957, 1.0])."
+evidence.locator = "data/literature_docs.csv :: doc_ok"
+
+[[relationships]]
+id = "KA1_literature_declared_bytes_match_disk_KNOWN_ANSWER"
+x = "literature_docs.declared_bytes"
+y = "literature_docs.actual_bytes"
+kind = "correlation"
+method = "spearman"
+claimed = 1.0
+tie_tol = 1e-9
+resampling_unit = "doc_id"
+evidence.source = "KNOWN ANSWER. Declared byte counts in literature_manifest.tsv match measured on-disk st_size across all 83 documents with Spearman rho = 1.0."
+evidence.locator = "data/literature_docs.csv :: declared_bytes, actual_bytes"
+
+[[relationships]]
+id = "RC1_random_draw_does_not_track_doc_bytes_RANDOM_CONTROL"
+x = "literature_docs.random_gaussian"
+y = "literature_docs.actual_bytes"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "doc_id"
+evidence.source = "RANDOM CONTROL. A seeded standard Gaussian draw does not correlate with measured document byte sizes across the 83 literature documents."
+evidence.locator = "data/literature_docs.csv :: random_gaussian, actual_bytes"
+
+[[relationships]]
+id = "B1_all_bibtex_entries_well_formed"
+x = "bibtex_entries.entry_ok"
+y = "bibtex_entries.entry_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.85, 1.0]
+p_null = 0.5
+resampling_unit = "entry_key"
+evidence.source = "PREDICTION. Every entry in gcmc_references_master.bib has a unique key, balanced braces, non-empty title/author/year, and a DOI, eprint, or URL (45 of 45 yields Clopper-Pearson [0.921, 1.0])."
+evidence.locator = "data/bibtex_entries.csv :: entry_ok"
+
+[[relationships]]
+id = "E1_all_environment_lockfiles_valid"
+x = "envs.env_ok"
+y = "envs.env_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.65, 1.0]
+p_null = 0.5
+resampling_unit = "env_name"
+evidence.source = "PREDICTION. All 11 conda/mamba environments have paired valid YAML specs and @EXPLICIT MD5 lockfiles across 22 files (11 of 11 yields Clopper-Pearson [0.715, 1.0])."
+evidence.locator = "data/envs.csv :: env_ok"
+
+[[relationships]]
+id = "D1_all_shared_datasets_present_and_manifest_verified"
+x = "shared_datasets.dataset_ok"
+y = "shared_datasets.dataset_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.75, 1.0]
+p_null = 0.5
+resampling_unit = "dataset_id"
+evidence.source = "PREDICTION. All 17 shared datasets in shared_datasets_manifest.tsv exist on disk and pass MANIFEST.sha256 self-digest verification where declared (17 of 17 yields Clopper-Pearson [0.805, 1.0])."
+evidence.locator = "data/shared_datasets.csv :: dataset_ok"
+
+[[relationships]]
+id = "M1_all_checksum_manifests_well_formed_and_reconciled"
+x = "manifests.manifest_ok"
+y = "manifests.manifest_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.80, 1.0]
+p_null = 0.5
+resampling_unit = "manifest_id"
+evidence.source = "PREDICTION. All 23 checksum manifests pass TSV schema, byte-count, and digest-format checks and reconcile exactly with thira_gcmc_holdings_summary.tsv (23 of 23 yields Clopper-Pearson [0.852, 1.0])."
+evidence.locator = "data/manifests.csv :: manifest_ok"
+
+[[relationships]]
+id = "A1_all_research_atoms_schema_and_locator_valid"
+x = "research_atoms.atom_ok"
+y = "research_atoms.atom_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.95, 1.0]
+p_null = 0.5
+resampling_unit = "atom_id"
+evidence.source = "PREDICTION. All 637 atomic claims in docs/research/atoms/atoms.jsonl parse cleanly with unique IDs, non-empty claims, locators, and valid evidence_check statuses."
+evidence.locator = "data/research_atoms_audit.csv :: atom_ok"
+
+[[relationships]]
+id = "A2_most_research_atoms_carry_extracted_evidence"
+x = "research_atoms.has_evidence"
+y = "research_atoms.has_evidence"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.90, 0.98]
+p_null = 0.5
+resampling_unit = "atom_id"
+evidence.source = "PREDICTION. Between 90% and 98% of extracted research atoms in atoms.jsonl carry non-empty supporting evidence text (38 of 637 are flagged as no_evidence_given in EVIDENCE_REPORT.md)."
+evidence.locator = "data/research_atoms_audit.csv :: has_evidence"
+
+[[relationships]]
+id = "FT1_planted_corruptions_are_rejected"
+x = "planted_corruptions.passed_verifier"
+y = "planted_corruptions.passed_verifier"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.30]
+p_null = 0.5
+resampling_unit = "twin_id"
+evidence.source = "PLANTED FAILING TWIN. Zero of 12 planted-corruption artifacts pass the production verifier functions (0 of 12 gives Clopper-Pearson [0.0, 0.265], confirming the verifier never rubber-stamps invalid inputs)."
+evidence.locator = "data/planted_corruptions.csv :: passed_verifier"
+
+[[relationships]]
+id = "FT2_planted_corruptions_caught_by_verifier"
+x = "planted_corruptions.rejected_as_expected"
+y = "planted_corruptions.rejected_as_expected"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.70, 1.0]
+p_null = 0.5
+resampling_unit = "twin_id"
+evidence.source = "PLANTED FAILING TWIN. All 12 planted corruptions are caught for the specific defect injected (12 of 12 gives Clopper-Pearson [0.735, 1.0])."
+evidence.locator = "data/planted_corruptions.csv :: rejected_as_expected"
+
+[belief]
+nodes = [
+  { id = "verifier_sensitivity", kind = "condition", label = "FT1/FT2: production verifier rejects all 12 planted corruptions" },
+  { id = "literature_and_bib_integrity", kind = "quantity", label = "L1/KA1/B1: all 83 literature documents and 45 BibTeX entries verify" },
+  { id = "envs_and_manifests_integrity", kind = "quantity", label = "E1/D1/M1: all 11 environments, 17 shared datasets, and 23 manifests verify" },
+  { id = "research_atoms_integrity", kind = "quantity", label = "A1/A2: all 637 research atoms parse cleanly with 599 carrying extracted evidence" },
+]
+claims = [
+  { subject = "verifier_sensitivity", predicate = "is_precondition_of", object = "literature_and_bib_integrity", status = "untested", note = "a verifier that cannot fail planted corruptions cannot certify real files" },
+  { subject = "verifier_sensitivity", predicate = "is_precondition_of", object = "envs_and_manifests_integrity", status = "untested", note = "lockfile, dataset, and manifest verifiers must reject planted defects" },
+  { subject = "verifier_sensitivity", predicate = "is_precondition_of", object = "research_atoms_integrity", status = "untested", note = "JSONL atom verifier must reject missing locators and malformed rows" },
+]

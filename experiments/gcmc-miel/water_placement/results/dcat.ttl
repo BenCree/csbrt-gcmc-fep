@@ -1,0 +1,100 @@
+@prefix cc: <https://w3id.org/claimcheck/ns#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix spdx: <http://spdx.org/rdf/terms#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/dataset/water_placement> a dcat:Dataset ;
+    dct:description """REGISTERED 2026-09-26, BEFORE ANY DISTANCE WAS COMPUTED. No file in data/
+exists at registration. The `claimed` values are predictions.
+
+WHY. miel_water_ab found that adding our GCMC network to miel's receptor does
+not change the ranking on A71EV2A (rho -0.251 with the network, -0.253 dry, 175
+Butina clusters). Before reading that as "water carries no information", the
+placements themselves have to be shown sound: a network that puts water in the
+wrong places would give the same null for a different reason. This asks the
+geometric question only, with no potential involved.
+
+WHAT IS COMPARED. Per receptor, the GCMC hydration sites (cluster centres of
+real waters over 500 production samples, occupancy = fraction of samples) from
+two runs of one protocol: `free`, C-alpha restrained at 100 kJ/mol/nm^2 (job
+81132, 15 of 15), and `frozen`, protein held rigid (jobs 81052 and 84026, 8 of
+15 at registration). Against: the deposited crystal water oxygens inside the
+same 8 A sphere, 73 over 15 receptors, 0 in 3G0W.
+
+ONE ASYMMETRY TO READ THE RESULT BY. GCMC ran on the APO receptor, so it fills
+the ligand's volume with water, and the deposited waters come from the HOLO
+structure, where no water can sit in the ligand's volume. Sites inside the
+ligand volume therefore cannot match a crystal water however good the map is.
+They are kept in every table (d_ligand says which they are) and the primary
+analysis does not remove them; removing them is a choice made knowing it helps.
+
+THE MEASURE. Recall: the fraction of a receptor's deposited waters with a site of
+occupancy >= 0.5 within 1.4 A. 1.4 A is about half an O-O hydrogen bond and the
+cutoff most water-placement benchmarks use. 0.5 is the occupancy rung
+miel_water_ab registered its arm on. Both fixed here, before the data.
+
+THE CONTROLS. Random: the same number of points as there are sites at >= 0.5,
+uniform in the sphere's water-accessible volume (no protein heavy atom within
+2.6 A), 200 draws. Standard: the same number of points placed greedily at the
+grid positions making the most 2.5 to 3.3 A contacts with protein N and O, 2.6 A
+apart, the rule any crystallographer would try first. Known answer: occupancy
+must be monotone in the observed fraction.
+
+AMENDMENT 1, 2026-09-26, STILL BEFORE ANY DISTANCE WAS COMPUTED. Ben: "we only
+want high occupancy waters, anything less than 0.2 is noise". Sites below
+occupancy 0.2 are dropped from every per-site table, figure and viewer, and
+counted in the report. Recall stays registered at the 0.5 rung; recall at 0.2 is
+reported beside it. Every site PDB this project writes carries the occupancy in
+its B-factor column.
+
+PREDICTIONS NOT EXPRESSIBLE AS A CORRELATION, stated here and computed in the
+analysis rule beside the verdicts: on the free run, GCMC recall exceeds the
+random control's mean in at least 10 of the 14 receptors that have deposited
+waters; and GCMC recall is at least the standard's in more than half of them.
+A tie counts as neither.""" ;
+    dct:identifier "water_placement" ;
+    dct:title "Do our GCMC hydration sites sit where the crystallographer deposited water, in the 15 PLA15 pockets?" ;
+    dcat:distribution <https://w3id.org/claimcheck/distribution/data_recall.csv>,
+        <https://w3id.org/claimcheck/distribution/data_sites_free.csv>,
+        <https://w3id.org/claimcheck/distribution/data_sites_frozen.csv> ;
+    cc:claimsChecked 5 ;
+    cc:claimsRefuted 3 ;
+    cc:claimsUnverifiable 0 .
+
+<https://w3id.org/claimcheck/checksum/data_recall.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "d6cb8a1a90adbd1c78b41d8120c06d1c049e5487eb4a5e3dbf8bb5b4052731d5" .
+
+<https://w3id.org/claimcheck/checksum/data_sites_free.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "12d04377ddeb7095ecb0cc462c3da3ad45cd896559b6777a51b9e5f27483e33f" .
+
+<https://w3id.org/claimcheck/checksum/data_sites_frozen.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "39fcab85bea4dee059a0942e937780b3205eea30d8e205c7f13ecddebee72119" .
+
+<https://w3id.org/claimcheck/distribution/data_recall.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "recall.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_recall.csv> ;
+    dcat:byteSize "2258"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/recall.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_sites_free.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "sites_free.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_sites_free.csv> ;
+    dcat:byteSize "87894"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/sites_free.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_sites_frozen.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "sites_frozen.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_sites_frozen.csv> ;
+    dcat:byteSize "34586"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/sites_frozen.csv" ;
+    dcat:mediaType "text/csv" .
+

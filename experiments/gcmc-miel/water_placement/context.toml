@@ -1,0 +1,201 @@
+[project]
+name = "water_placement"
+title = "Do our GCMC hydration sites sit where the crystallographer deposited water, in the 15 PLA15 pockets?"
+context = """
+REGISTERED 2026-09-26, BEFORE ANY DISTANCE WAS COMPUTED. No file in data/
+exists at registration. The `claimed` values are predictions.
+
+WHY. miel_water_ab found that adding our GCMC network to miel's receptor does
+not change the ranking on A71EV2A (rho -0.251 with the network, -0.253 dry, 175
+Butina clusters). Before reading that as "water carries no information", the
+placements themselves have to be shown sound: a network that puts water in the
+wrong places would give the same null for a different reason. This asks the
+geometric question only, with no potential involved.
+
+WHAT IS COMPARED. Per receptor, the GCMC hydration sites (cluster centres of
+real waters over 500 production samples, occupancy = fraction of samples) from
+two runs of one protocol: `free`, C-alpha restrained at 100 kJ/mol/nm^2 (job
+81132, 15 of 15), and `frozen`, protein held rigid (jobs 81052 and 84026, 8 of
+15 at registration). Against: the deposited crystal water oxygens inside the
+same 8 A sphere, 73 over 15 receptors, 0 in 3G0W.
+
+ONE ASYMMETRY TO READ THE RESULT BY. GCMC ran on the APO receptor, so it fills
+the ligand's volume with water, and the deposited waters come from the HOLO
+structure, where no water can sit in the ligand's volume. Sites inside the
+ligand volume therefore cannot match a crystal water however good the map is.
+They are kept in every table (d_ligand says which they are) and the primary
+analysis does not remove them; removing them is a choice made knowing it helps.
+
+THE MEASURE. Recall: the fraction of a receptor's deposited waters with a site of
+occupancy >= 0.5 within 1.4 A. 1.4 A is about half an O-O hydrogen bond and the
+cutoff most water-placement benchmarks use. 0.5 is the occupancy rung
+miel_water_ab registered its arm on. Both fixed here, before the data.
+
+THE CONTROLS. Random: the same number of points as there are sites at >= 0.5,
+uniform in the sphere's water-accessible volume (no protein heavy atom within
+2.6 A), 200 draws. Standard: the same number of points placed greedily at the
+grid positions making the most 2.5 to 3.3 A contacts with protein N and O, 2.6 A
+apart, the rule any crystallographer would try first. Known answer: occupancy
+must be monotone in the observed fraction.
+
+AMENDMENT 1, 2026-09-26, STILL BEFORE ANY DISTANCE WAS COMPUTED. Ben: "we only
+want high occupancy waters, anything less than 0.2 is noise". Sites below
+occupancy 0.2 are dropped from every per-site table, figure and viewer, and
+counted in the report. Recall stays registered at the 0.5 rung; recall at 0.2 is
+reported beside it. Every site PDB this project writes carries the occupancy in
+its B-factor column.
+
+PREDICTIONS NOT EXPRESSIBLE AS A CORRELATION, stated here and computed in the
+analysis rule beside the verdicts: on the free run, GCMC recall exceeds the
+random control's mean in at least 10 of the 14 receptors that have deposited
+waters; and GCMC recall is at least the standard's in more than half of them.
+A tie counts as neither.
+"""
+
+[[datasets]]
+id = "sites_free"
+origin = "computed"
+files = ["data/sites_free.csv"]
+title = "One row per GCMC hydration site at occupancy >= 0.2, C-alpha restrained run: occupancy and distance to the nearest deposited water"
+
+[[datasets]]
+id = "sites_frozen"
+origin = "computed"
+files = ["data/sites_frozen.csv"]
+title = "One row per GCMC hydration site at occupancy >= 0.2, frozen-protein run: occupancy and distance to the nearest deposited water"
+
+[[datasets]]
+id = "recall"
+origin = "computed"
+files = ["data/recall.csv"]
+title = "One row per receptor and run: deposited waters recovered by GCMC, by the polar-contact standard and by the random control"
+
+[[variables]]
+dataset = "sites_free"
+name = "occupancy"
+unit = "1"
+description = "Fraction of the 500 production samples in which a real water was assigned to this site."
+
+[[variables]]
+dataset = "sites_free"
+name = "n_obs_frac"
+unit = "1"
+description = "n_obs / 500, recomputed from the count sites.csv records. Must be monotone in occupancy."
+
+[[variables]]
+dataset = "sites_free"
+name = "d_crystal"
+unit = "0.1 nm"
+description = "Distance in angstrom from the site to the nearest deposited water oxygen in the 8 A sphere. Empty where the receptor has none (3G0W)."
+
+[[variables]]
+dataset = "sites_free"
+name = "random_u"
+unit = "1"
+description = "One standard Gaussian draw per site, seeded 20260926. The dimension-matched random control for the occupancy column."
+
+[[variables]]
+dataset = "sites_frozen"
+name = "occupancy"
+unit = "1"
+description = "As for sites_free."
+
+[[variables]]
+dataset = "sites_frozen"
+name = "d_crystal"
+unit = "0.1 nm"
+description = "As for sites_free."
+
+[[variables]]
+dataset = "sites_frozen"
+name = "random_u"
+unit = "1"
+description = "As for sites_free."
+
+[[relationships]]
+id = "K1_occupancy_is_the_observed_fraction"
+x = "sites_free.n_obs_frac"
+y = "sites_free.occupancy"
+kind = "correlation"
+method = "spearman"
+claimed = 0.95
+resampling_unit = "receptor"
+evidence.source = """
+THE KNOWN ANSWER, a parsing check. Occupancy is n_obs over 500 production
+samples by definition. Below about 0.9 means sites.csv is being read wrongly and
+no verdict below can be trusted. Registered at 0.95 rather than 1.0 so the claim
+is not at the boundary of what a bootstrap can return.
+"""
+evidence.locator = "data/sites_free.csv :: n_obs_frac, occupancy"
+
+[[relationships]]
+id = "P1_free_occupied_sites_sit_on_crystal_waters"
+x = "sites_free.occupancy"
+y = "sites_free.d_crystal"
+kind = "correlation"
+method = "spearman"
+claimed = -0.25
+resampling_unit = "receptor"
+evidence.source = """
+THE QUESTION, per site. Negative means the sites the pocket keeps wet are the
+ones nearest a deposited water. -0.25 rather than larger because most sites have
+no crystal water near them at all: 73 deposited waters against well over a
+thousand sites, many of them in the ligand's volume (see context), so even a map
+that places every crystal water correctly shows a modest per-site correlation.
+Near zero means occupancy does not know where the crystallographer saw water.
+"""
+evidence.locator = "data/sites_free.csv :: occupancy, d_crystal"
+
+[[relationships]]
+id = "R1_free_random_control_is_flat"
+x = "sites_free.random_u"
+y = "sites_free.d_crystal"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "receptor"
+evidence.source = """
+THE RANDOM CONTROL. Same rows, same tie structure in d_crystal, a Gaussian in
+place of occupancy. Its interval is the width below which P1 is not a result.
+"""
+evidence.locator = "data/sites_free.csv :: random_u, d_crystal"
+
+[[relationships]]
+id = "P2_frozen_occupied_sites_sit_on_crystal_waters"
+x = "sites_frozen.occupancy"
+y = "sites_frozen.d_crystal"
+kind = "correlation"
+method = "spearman"
+claimed = -0.25
+resampling_unit = "receptor"
+evidence.source = """
+P1 on the frozen-protein run. The same prediction, because a rigid crystal
+pocket is if anything closer to the frame the deposited waters were refined in.
+8 of 15 receptors at registration; the verdict is recomputed when job 84026
+completes the other 6, and is expected to be unverifiable until then.
+"""
+evidence.locator = "data/sites_frozen.csv :: occupancy, d_crystal"
+
+[[relationships]]
+id = "R2_frozen_random_control_is_flat"
+x = "sites_frozen.random_u"
+y = "sites_frozen.d_crystal"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "receptor"
+evidence.source = "The random control for P2."
+evidence.locator = "data/sites_frozen.csv :: random_u, d_crystal"
+
+[belief]
+nodes = [
+  { id = "gcmc_sites", kind = "representation", status = "measured", note = "GCMC hydration sites with occupancy, 500 production samples, jobs 81132, 81052, 84026" },
+  { id = "crystal_waters", kind = "reference", status = "published", note = "deposited water oxygens inside the 8 A sphere of each PLA15 entry" },
+  { id = "placement_recall", kind = "quantity", status = "untested", note = "fraction of deposited waters with an occupied GCMC site within 1.4 A" },
+  { id = "water_improves_miel", kind = "strategy", status = "untested", note = "adding the network to miel's receptor improves what it predicts; miel_water_ab A4" },
+]
+edges = [
+  { subject = "placement_recall", predicate = "is_validated_against", object = "crystal_waters" },
+  { subject = "placement_recall", predicate = "depends_on", object = "gcmc_sites" },
+  { subject = "water_improves_miel", predicate = "depends_on", object = "placement_recall" },
+]

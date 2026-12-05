@@ -1,0 +1,483 @@
+@prefix cr: <http://mlcommons.org/croissant/> .
+@prefix evi: <https://w3id.org/EVI#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sc: <https://schema.org/> .
+@prefix tl: <https://w3id.org/claimcheck/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/claim/10> a evi:Claim ;
+    rdfs:comment "The Rowan 32 is ONE Butina cluster at the project's 0.4 cutoff. Every interval in this project is therefore reported with resampling_unit = ligand and n_effective_clusters = 1, and the interval is TOO NARROW by construction. There is no wider unit available inside one target, one series and one cluster -- the honest response is to say so, not to invent one." ;
+    evi:supports <https://w3id.org/claimcheck/node/alchemical_ceiling> ;
+    tl:object <https://w3id.org/claimcheck/node/congeneric_single_cluster> ;
+    tl:predicate "depends_on" ;
+    tl:status "by_construction" ;
+    tl:subject <https://w3id.org/claimcheck/node/alchemical_ceiling> .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/claim/11> a evi:Claim ;
+    evi:supports <https://w3id.org/claimcheck/node/measured_affinity> ;
+    tl:object <https://w3id.org/claimcheck/node/binding_free_energy> ;
+    tl:predicate "approximates" ;
+    tl:status "assumed" ;
+    tl:subject <https://w3id.org/claimcheck/node/measured_affinity> .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/claim/12> a evi:Claim ;
+    evi:supports <https://w3id.org/claimcheck/node/alchemical_ceiling> ;
+    tl:object <https://w3id.org/claimcheck/node/network_convergence> ;
+    tl:predicate "depends_on" ;
+    tl:status "by_construction" ;
+    tl:subject <https://w3id.org/claimcheck/node/alchemical_ceiling> .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/claim/13> a evi:Claim ;
+    evi:supports <https://w3id.org/claimcheck/node/md_descriptor> ;
+    tl:object <https://w3id.org/claimcheck/node/alchemical_ceiling> ;
+    tl:predicate "is_cheaper_surrogate_for" ;
+    tl:status "assumed" ;
+    tl:subject <https://w3id.org/claimcheck/node/md_descriptor> .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/claim/7> a evi:Claim ;
+    rdfs:comment "PRE-REGISTERED and CONFIRMED. Around the independent cycle basis the DDGs must sum to zero, so the residual is pure internal error needing no experimental reference. Median absolute closure is 0.49-2.89 kcal/mol depending on arm and the maximum is 21.7 kcal/mol, against expected closures of order 0.1-0.5 kcal/mol from the edges' own MBAR uncertainties in quadrature -- a median observed/expected of 1.2x to 11.2x. results/paros/rowanfep/cycles_summary.csv, 14-21 independent cycles per arm." ;
+    evi:supports <https://w3id.org/claimcheck/node/cycle_closure>,
+        <https://w3id.org/claimcheck/node/mbar_uncertainty> ;
+    tl:object <https://w3id.org/claimcheck/node/mbar_uncertainty> ;
+    tl:predicate "dominates_error_of" ;
+    tl:status "measured" ;
+    tl:subject <https://w3id.org/claimcheck/node/cycle_closure> .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/claim/8> a evi:Claim ;
+    rdfs:comment "PRE-REGISTERED and CONFIRMED. The seed-to-seed envelope is non-zero at every level: median per-edge SD 0.18-0.27 kcal/mol with a p90 of 0.57-1.33 and a maximum of 6.09, and median per-ligand dG SD 0.38-0.67 kcal/mol. On the plain `fep-runs` arm that SD is 2.18x the MBAR uncertainty printed for the same edge. Any method-vs-method difference on this set below the envelope is not a difference. results/paros/rowanfep/replicate_envelope.csv, resampled over edges within one config hash." ;
+    evi:supports <https://w3id.org/claimcheck/node/mbar_uncertainty>,
+        <https://w3id.org/claimcheck/node/replicate_envelope> ;
+    tl:object <https://w3id.org/claimcheck/node/mbar_uncertainty> ;
+    tl:predicate "dominates_error_of" ;
+    tl:status "measured" ;
+    tl:subject <https://w3id.org/claimcheck/node/replicate_envelope> .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/claim/9> a evi:Claim ;
+    rdfs:comment "THE HEADLINE, and it was not predicted in this form. Pearson r against the same 32 experimental numbers moves from +0.686 to +0.083 across three replicates of ONE protocol under ONE config hash (`fep-runs`), a spread of 0.603 -- and the 0.686 replicate is the one the shipped `rowan_comparison` summary was computed on. The three-replicate mean is +0.516. Spreads for the other families are 0.377 (`rex`), 0.315 (`rex2`) and 0.237 (`rex-lambda21`). results/paros/rowanfep/correlation.csv and report.md section 6." ;
+    evi:supports <https://w3id.org/claimcheck/node/alchemical_ceiling> ;
+    tl:object <https://w3id.org/claimcheck/node/replicate_envelope> ;
+    tl:predicate "depends_on" ;
+    tl:status "measured" ;
+    tl:subject <https://w3id.org/claimcheck/node/alchemical_ceiling> .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/records/arms.chi2_reduced> a cr:Field ;
+    rdfs:comment "Reduced chi-square of the weighted network solve. 1 means the edge error bars explain the disagreement between overlapping edges. Larger means they do not, by the square of the factor." ;
+    sc:name "chi2_reduced" ;
+    tl:inDataset "arms" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/paros_rowanfep/file/arms_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/records/arms.median_abs_cycle_closure_kcal_mol> a cr:Field ;
+    rdfs:comment "The experiment-blind criterion the headline arm was chosen on, recorded so the choice is auditable rather than asserted." ;
+    sc:name "median_abs_cycle_closure_kcal_mol" ;
+    tl:inDataset "arms" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/paros_rowanfep/file/arms_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/records/arms.pearson_vs_experiment> a cr:Field ;
+    rdfs:comment "Pearson r between this arm's network dG and dG_exp, on the ligands the arm covers. Positive means skill (both are dG, same sign)." ;
+    sc:name "pearson_vs_experiment" ;
+    tl:inDataset "arms" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/paros_rowanfep/file/arms_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/records/ligands.fep_dg_replicate_sd_kcal_mol> a cr:Field ;
+    rdfs:comment "THE FLOOR, and it is measured rather than assumed: the sample SD of this ligand's network-solved dG across the headline family's three same-config replicates. Any method-vs-method difference smaller than this is not a difference." ;
+    sc:name "fep_dg_replicate_sd_kcal_mol" ;
+    tl:inDataset "ligands" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/paros_rowanfep/file/ligands_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/verdict/unnamed-3d4fae0157d0> a evi:Method ;
+    rdfs:label "recomputed pearson from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/paros_rowanfep/relationship/unnamed-3d4fae0157d0> .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/verdict/unnamed-c333001abea0> a evi:Method ;
+    rdfs:label "recomputed pearson from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/paros_rowanfep/relationship/unnamed-c333001abea0> .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/verdict/unnamed-c65c86b9ded4> a evi:Method ;
+    rdfs:label "recomputed pearson from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/paros_rowanfep/relationship/unnamed-c65c86b9ded4> .
+
+<https://w3id.org/claimcheck/graph> a owl:Ontology ;
+    owl:imports <https://w3id.org/EVI> .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/claim/1> a evi:Claim ;
+    rdfs:comment "claimed 0.761 lies OUTSIDE the 95% CI [0.170, 0.646] for r = 0.439, resampling 32 ligand(s)" ;
+    evi:supports <https://w3id.org/claimcheck/node/alchemical_ceiling> ;
+    tl:object <https://w3id.org/claimcheck/node/measured_affinity> ;
+    tl:predicate "approximates" ;
+    tl:status "falsified" ;
+    tl:subject <https://w3id.org/claimcheck/node/alchemical_ceiling> .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/claim/2> a evi:Claim ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.284, 0.383] for r = 0.066, resampling 32 ligand(s)" ;
+    evi:supports <https://w3id.org/claimcheck/node/ligand_size> ;
+    tl:object <https://w3id.org/claimcheck/node/measured_affinity> ;
+    tl:predicate "preserves_ordering_of" ;
+    tl:status "measured" ;
+    tl:subject <https://w3id.org/claimcheck/node/ligand_size> .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/claim/3> a evi:Claim ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.334, 0.407] for r = -0.056, resampling 32 ligand(s)" ;
+    evi:supports <https://w3id.org/claimcheck/node/alchemical_ceiling>,
+        <https://w3id.org/claimcheck/node/ligand_size> ;
+    tl:object <https://w3id.org/claimcheck/node/ligand_size> ;
+    tl:predicate "shares_approximation_with" ;
+    tl:status "measured" ;
+    tl:subject <https://w3id.org/claimcheck/node/alchemical_ceiling> .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/claim/4> a evi:Claim ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.039, 0.275] for r = 0.079, resampling 52 edge(s)" ;
+    evi:supports <https://w3id.org/claimcheck/node/mbar_uncertainty> ;
+    tl:object <https://w3id.org/claimcheck/node/replicate_envelope> ;
+    tl:predicate "approximates" ;
+    tl:status "measured" ;
+    tl:subject <https://w3id.org/claimcheck/node/mbar_uncertainty> .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/claim/5> a evi:Claim ;
+    rdfs:comment "claimed 0.0 lies OUTSIDE the 95% CI [-0.414, -0.185] for r = -0.271, resampling 52 edge(s)" ;
+    evi:supports <https://w3id.org/claimcheck/node/replicate_envelope> ;
+    tl:object <https://w3id.org/claimcheck/node/network_convergence> ;
+    tl:predicate "depends_on" ;
+    tl:status "falsified" ;
+    tl:subject <https://w3id.org/claimcheck/node/replicate_envelope> .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/claim/6> a evi:Claim ;
+    rdfs:comment "claimed 0.0 lies OUTSIDE the 95% CI [0.030, 0.392] for r = 0.260, resampling 28 cycle(s)" ;
+    evi:supports <https://w3id.org/claimcheck/node/mbar_uncertainty> ;
+    tl:object <https://w3id.org/claimcheck/node/cycle_closure> ;
+    tl:predicate "approximates" ;
+    tl:status "falsified" ;
+    tl:subject <https://w3id.org/claimcheck/node/mbar_uncertainty> .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/evidence/unnamed-3bab94976556> a evi:Evidence ;
+    rdfs:label "the confound this repo has measured before and found real elsewhere: md_vs_affinity found MACE interaction energy tracking ligand size (-0.589) MORE tightly than affinity (-0.450). Stated as a null because an alchemical DDG has no size term by construction, unlike an interaction energy." ;
+    sc:identifier "context.toml#relationship-3" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/paros_rowanfep/relationship/unnamed-3bab94976556> ;
+    tl:extractedBy "human" .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/evidence/unnamed-3d4fae0157d0> a evi:Evidence ;
+    rdfs:label "genuinely open, and written down as open. Low adjacent overlap SHOULD mean a poorly-determined PMF, but the receipts' minimum-over-windows statistic may be dominated by the two end windows where the perturbation is largest and the estimator is least sensitive." ;
+    sc:identifier "context.toml#relationship-5" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/paros_rowanfep/relationship/unnamed-3d4fae0157d0> ;
+    tl:extractedBy "human" .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/evidence/unnamed-7c87c580b260> a evi:Evidence ;
+    rdfs:label "heavy-atom count on the Rowan 32 was measured at r = +0.066 [-0.308, +0.399] against affinity -- consistent with zero. This project's standing bar is n_heavy (workflow/rules/paros/CONVENTIONS.md); on the fepbench corpus it reaches Spearman -0.379 [-0.600, -0.087], so its flatness HERE is a property of this congeneric series and not of the baseline." ;
+    sc:identifier "context.toml#relationship-2" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/paros_rowanfep/relationship/unnamed-7c87c580b260> ;
+    tl:extractedBy "human" .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/evidence/unnamed-94421833fe11> a evi:Evidence ;
+    rdfs:label "the null a stated uncertainty must beat to be worth printing. Standard result in alchemical free-energy practice that single-run MBAR errors underestimate run-to-run variance; here it is measurable directly because the same edges were run three times under one config hash." ;
+    sc:identifier "context.toml#relationship-4" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/paros_rowanfep/relationship/unnamed-94421833fe11> ;
+    tl:extractedBy "human" .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/evidence/unnamed-c333001abea0> a evi:Evidence ;
+    rdfs:label "the weakest possible test of a published error bar: not that it is the right SIZE, only that it is monotone in the error it is supposed to describe. A null result here means the printed uncertainties carry no information about the errors, not merely the wrong scale." ;
+    sc:identifier "context.toml#relationship-6" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/paros_rowanfep/relationship/unnamed-c333001abea0> ;
+    tl:extractedBy "human" .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/evidence/unnamed-c65c86b9ded4> a evi:Evidence ;
+    rdfs:label "published RBFE vs experiment on the fepbench corpus, r = 0.761 [0.631, 0.828] over 15 targets (Schindler et al. 2020, doi:10.1021/acs.jcim.0c00900, as adjudicated in datasets/claimcheck/fepbench_v1). Deliberately NOT 0.90: that value was pre-registered in fepbench_v1 and refuted, and a ceiling claimed at a level the method does not reach anywhere is not a ceiling." ;
+    sc:identifier "context.toml#relationship-1" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/paros_rowanfep/relationship/unnamed-c65c86b9ded4> ;
+    tl:extractedBy "human" .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/file/quarantine_csv> a cr:FileObject ;
+    sc:name "quarantine_csv" ;
+    sc:sha256 "fc793df00e670062d7022cbb06754aaaa3477fcade78a12b1f541be0974115b5" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/records/cycles.abs_closure_kcal_mol> a cr:Field ;
+    rdfs:comment "|sum of DDG around one independent cycle|. Must be zero for a state function, so it is pure error, and it needs no experimental reference -- the one diagnostic here the calculation cannot excuse." ;
+    sc:name "abs_closure_kcal_mol" ;
+    tl:inDataset "cycles" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/paros_rowanfep/file/cycles_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/records/cycles.expected_closure_kcal_mol> a cr:Field ;
+    rdfs:comment "The closure the edges' own stated uncertainties predict, in quadrature around the same cycle. The ratio of observed to this is a unit-free measure of how much the published error bars understate the error." ;
+    sc:name "expected_closure_kcal_mol" ;
+    tl:inDataset "cycles" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/paros_rowanfep/file/cycles_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/records/edges.mbar_uncertainty_kcal_mol> a cr:Field ;
+    rdfs:comment "What the receipt CLAIMS the uncertainty is: the quadrature sum of the two legs' MBAR statistical errors. Whether it predicts the column above is relationship 4, and it is the most consequential test in this file -- every published error bar on these edges is this number." ;
+    sc:name "mbar_uncertainty_kcal_mol" ;
+    tl:inDataset "edges" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/paros_rowanfep/file/edges_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/records/edges.min_adjacent_overlap> a cr:Field ;
+    rdfs:comment "Smallest adjacent-lambda overlap over both legs and all replicates of this edge. The minimum, not the mean: one bad neighbour pair breaks the whole PMF. NO THRESHOLD IS APPLIED anywhere in this project -- the receipts declare none and inventing one after seeing the distribution would be choosing a pass mark." ;
+    sc:name "min_adjacent_overlap" ;
+    tl:inDataset "edges" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/paros_rowanfep/file/edges_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/relationship/unnamed-3bab94976556> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.334, 0.407] for r = -0.056, resampling 32 ligand(s)" ;
+    evi:supports <https://w3id.org/claimcheck/exp/paros_rowanfep/claim/3> ;
+    tl:ciHigh 4.07319e-01 ;
+    tl:ciLow -3.34277e-01 ;
+    tl:claimId "unnamed-3bab94976556" ;
+    tl:claimIdDeclared false ;
+    tl:claimed 0e+00 ;
+    tl:estimate -5.6018e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/paros_rowanfep> ;
+    tl:method "pearson" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/paros_rowanfep/evidence/unnamed-3bab94976556> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/paros_rowanfep/records/ligands.n_heavy> ;
+    tl:y <https://w3id.org/claimcheck/exp/paros_rowanfep/records/ligands.fep_dg_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/relationship/unnamed-7c87c580b260> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.284, 0.383] for r = 0.066, resampling 32 ligand(s)" ;
+    evi:supports <https://w3id.org/claimcheck/exp/paros_rowanfep/claim/2> ;
+    tl:ciHigh 3.82711e-01 ;
+    tl:ciLow -2.84133e-01 ;
+    tl:claimId "unnamed-7c87c580b260" ;
+    tl:claimIdDeclared false ;
+    tl:claimed 0e+00 ;
+    tl:estimate 6.6367e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/paros_rowanfep> ;
+    tl:method "pearson" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/paros_rowanfep/evidence/unnamed-7c87c580b260> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/paros_rowanfep/records/ligands.n_heavy> ;
+    tl:y <https://w3id.org/claimcheck/exp/paros_rowanfep/records/ligands.dg_exp_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/relationship/unnamed-94421833fe11> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.039, 0.275] for r = 0.079, resampling 52 edge(s)" ;
+    evi:supports <https://w3id.org/claimcheck/exp/paros_rowanfep/claim/4> ;
+    tl:ciHigh 2.74936e-01 ;
+    tl:ciLow -3.883e-02 ;
+    tl:claimId "unnamed-94421833fe11" ;
+    tl:claimIdDeclared false ;
+    tl:claimed 0e+00 ;
+    tl:estimate 7.9434e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/paros_rowanfep> ;
+    tl:method "pearson" ;
+    tl:resamplingUnit "edge" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/paros_rowanfep/evidence/unnamed-94421833fe11> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/paros_rowanfep/records/edges.mbar_uncertainty_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/paros_rowanfep/records/edges.replicate_sd_kcal_mol> .
+
+<https://w3id.org/claimcheck/node/binding_free_energy> a tl:Node ;
+    rdfs:label "The free energy of binding itself" ;
+    evi:supports <https://w3id.org/claimcheck/artefact/arms>,
+        <https://w3id.org/claimcheck/artefact/ligands>,
+        <https://w3id.org/claimcheck/node/measured_affinity> ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/node/congeneric_single_cluster> a tl:Node ;
+    rdfs:label "That 32 ligands in ONE Butina cluster are 32 independent draws -- they are not" ;
+    evi:supports <https://w3id.org/claimcheck/artefact/ligands>,
+        <https://w3id.org/claimcheck/node/alchemical_ceiling> ;
+    tl:nodeKind "representation" .
+
+<https://w3id.org/claimcheck/artefact/quarantine> a tl:Artefact ;
+    sc:name "quarantine" .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/records/edges.replicate_sd_kcal_mol> a cr:Field ;
+    rdfs:comment "Seed-to-seed SD of DDG for one edge across replicates that share a config hash. The empirical reproducibility of the protocol, free, because the replicates already exist." ;
+    sc:name "replicate_sd_kcal_mol" ;
+    tl:inDataset "edges" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/paros_rowanfep/file/edges_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/records/ligands.dg_exp_kcal_mol> a cr:Field ;
+    rdfs:comment "-RT ln10 * pK_D using `albench.units.RT_LN10_KCAL` = 1.364247 kcal/mol, the project's own constant, re-derived from SI defining constants by `tests/known_answer/test_units.py` rather than typed. NOT truth: one assay, no repeats, so the experimental noise floor on this set is undeclared and bounds nothing." ;
+    sc:name "dg_exp_kcal_mol" ;
+    tl:inDataset "ligands" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/paros_rowanfep/file/ligands_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/records/ligands.fep_dg_kcal_mol> a cr:Field ;
+    rdfs:comment "THE CEILING. Per-ligand free energy from a weighted least-squares solve of the headline arm's DDG network, gauge = component mean zero. More negative is tighter. Relative only: there is no absolute zero and the gauge is arbitrary, which is why every error metric here mean-centres both series first." ;
+    sc:name "fep_dg_kcal_mol" ;
+    tl:inDataset "ligands" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/paros_rowanfep/file/ligands_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/records/ligands.n_heavy> a cr:Field ;
+    rdfs:comment "THE BAR. Heavy-atom count, one parse, free. Sign fixed a priori (bigger binds tighter). On this set it is FLAT -- previously measured at r = +0.066 [-0.308, +0.399] -- which is why a ceiling matters more here than on a set where size already explains the ranking." ;
+    sc:name "n_heavy" ;
+    tl:inDataset "ligands" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/paros_rowanfep/file/ligands_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/relationship/unnamed-3d4fae0157d0> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies OUTSIDE the 95% CI [-0.414, -0.185] for r = -0.271, resampling 52 edge(s)" ;
+    evi:supports <https://w3id.org/claimcheck/exp/paros_rowanfep/claim/5> ;
+    tl:ciHigh -1.85016e-01 ;
+    tl:ciLow -4.13628e-01 ;
+    tl:claimId "unnamed-3d4fae0157d0" ;
+    tl:claimIdDeclared false ;
+    tl:claimed 0e+00 ;
+    tl:estimate -2.71428e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/paros_rowanfep> ;
+    tl:method "pearson" ;
+    tl:resamplingUnit "edge" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/paros_rowanfep/evidence/unnamed-3d4fae0157d0> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/paros_rowanfep/records/edges.min_adjacent_overlap> ;
+    tl:y <https://w3id.org/claimcheck/exp/paros_rowanfep/records/edges.replicate_sd_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/relationship/unnamed-c333001abea0> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies OUTSIDE the 95% CI [0.030, 0.392] for r = 0.260, resampling 28 cycle(s)" ;
+    evi:supports <https://w3id.org/claimcheck/exp/paros_rowanfep/claim/6> ;
+    tl:ciHigh 3.91964e-01 ;
+    tl:ciLow 3.0493e-02 ;
+    tl:claimId "unnamed-c333001abea0" ;
+    tl:claimIdDeclared false ;
+    tl:claimed 0e+00 ;
+    tl:estimate 2.60225e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/paros_rowanfep> ;
+    tl:method "pearson" ;
+    tl:resamplingUnit "cycle" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/paros_rowanfep/evidence/unnamed-c333001abea0> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/paros_rowanfep/records/cycles.expected_closure_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/paros_rowanfep/records/cycles.abs_closure_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/relationship/unnamed-c65c86b9ded4> a tl:Relationship ;
+    rdfs:comment "claimed 0.761 lies OUTSIDE the 95% CI [0.170, 0.646] for r = 0.439, resampling 32 ligand(s)" ;
+    evi:supports <https://w3id.org/claimcheck/exp/paros_rowanfep/claim/1> ;
+    tl:ciHigh 6.45698e-01 ;
+    tl:ciLow 1.69744e-01 ;
+    tl:claimId "unnamed-c65c86b9ded4" ;
+    tl:claimIdDeclared false ;
+    tl:claimed 7.61e-01 ;
+    tl:estimate 4.38886e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/paros_rowanfep> ;
+    tl:method "pearson" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/paros_rowanfep/evidence/unnamed-c65c86b9ded4> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/paros_rowanfep/records/ligands.dg_exp_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/paros_rowanfep/records/ligands.fep_dg_kcal_mol> .
+
+<https://w3id.org/claimcheck/node/network_convergence> a tl:Node ;
+    rdfs:label "That the DDG network is converged enough for its per-ligand dG to be a ceiling" ;
+    evi:supports <https://w3id.org/claimcheck/artefact/arms>,
+        <https://w3id.org/claimcheck/artefact/cycles>,
+        <https://w3id.org/claimcheck/artefact/quarantine>,
+        <https://w3id.org/claimcheck/node/alchemical_ceiling>,
+        <https://w3id.org/claimcheck/node/replicate_envelope> ;
+    tl:nodeKind "representation" .
+
+<https://w3id.org/claimcheck/artefact/cycles> a tl:Artefact ;
+    sc:name "cycles" .
+
+<https://w3id.org/claimcheck/artefact/edges> a tl:Artefact ;
+    sc:name "edges" .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/file/cycles_csv> a cr:FileObject ;
+    sc:name "cycles_csv" ;
+    sc:sha256 "b99463b317d471c4fbf19e6a72c147264c6b73b5c96b5f3a6e4477878e51bfa8" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/node/cycle_closure> a tl:Node ;
+    rdfs:label "Closure of the independent cycle basis -- internal error, no reference needed" ;
+    evi:supports <https://w3id.org/claimcheck/artefact/cycles>,
+        <https://w3id.org/claimcheck/node/mbar_uncertainty> ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/node/md_descriptor> a tl:Node ;
+    rdfs:label "The MD descriptors already measured on these same 32 ligands, equilibration discarded" ;
+    tl:nodeKind "method" .
+
+<https://w3id.org/claimcheck/artefact/arms> a tl:Artefact ;
+    sc:name "arms" .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/file/arms_csv> a cr:FileObject ;
+    sc:name "arms_csv" ;
+    sc:sha256 "c60c1d3841b4138c2e7cc78d79d6d10afd183dd4349cc2a4a871002172332f49" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/file/edges_csv> a cr:FileObject ;
+    sc:name "edges_csv" ;
+    sc:sha256 "2adfcf1c0a99822a6a5a04d6b5636f8332b381c78c1cdfcd201aab83a2ba978a" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/paros_rowanfep/file/ligands_csv> a cr:FileObject ;
+    sc:name "ligands_csv" ;
+    sc:sha256 "ed4d0959bf30a9b0d0e5b55000759b17226940b07482bee53f6d469d327ac12e" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/node/ligand_size> a tl:Node ;
+    rdfs:label "Heavy-atom count -- the free bar every method here is measured against" ;
+    evi:supports <https://w3id.org/claimcheck/artefact/ligands> ;
+    tl:nodeKind "method" .
+
+<https://w3id.org/claimcheck/node/measured_affinity> a tl:Node ;
+    rdfs:label "Experimental pK_D, 5.029-7.938, one assay, no repeats" ;
+    evi:supports <https://w3id.org/claimcheck/artefact/arms>,
+        <https://w3id.org/claimcheck/artefact/ligands>,
+        <https://w3id.org/claimcheck/node/alchemical_ceiling>,
+        <https://w3id.org/claimcheck/node/ligand_size> ;
+    tl:nodeKind "reference" .
+
+<https://w3id.org/claimcheck/artefact/ligands> a tl:Artefact ;
+    sc:name "ligands" .
+
+<https://w3id.org/claimcheck/project/paros_rowanfep> a sc:Dataset ;
+    sc:distribution <https://w3id.org/claimcheck/exp/paros_rowanfep/file/arms_csv>,
+        <https://w3id.org/claimcheck/exp/paros_rowanfep/file/cycles_csv>,
+        <https://w3id.org/claimcheck/exp/paros_rowanfep/file/edges_csv>,
+        <https://w3id.org/claimcheck/exp/paros_rowanfep/file/ligands_csv>,
+        <https://w3id.org/claimcheck/exp/paros_rowanfep/file/quarantine_csv> ;
+    sc:name "paros_rowanfep" .
+
+<https://w3id.org/claimcheck/node/replicate_envelope> a tl:Node ;
+    rdfs:label "Seed-to-seed spread across same-config replicates -- the empirical noise floor" ;
+    evi:supports <https://w3id.org/claimcheck/artefact/edges>,
+        <https://w3id.org/claimcheck/artefact/ligands>,
+        <https://w3id.org/claimcheck/node/alchemical_ceiling>,
+        <https://w3id.org/claimcheck/node/mbar_uncertainty> ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/node/mbar_uncertainty> a tl:Node ;
+    rdfs:label "The MBAR statistical error, which is every published error bar on these edges" ;
+    evi:supports <https://w3id.org/claimcheck/artefact/edges> ;
+    tl:nodeKind "representation" .
+
+<https://w3id.org/claimcheck/node/alchemical_ceiling> a tl:Node ;
+    rdfs:label "SOMD2 relative binding free energy, 11 or 21 lambda windows, 5 ns per window" ;
+    evi:supports <https://w3id.org/claimcheck/artefact/arms>,
+        <https://w3id.org/claimcheck/artefact/cycles>,
+        <https://w3id.org/claimcheck/artefact/edges>,
+        <https://w3id.org/claimcheck/artefact/ligands>,
+        <https://w3id.org/claimcheck/artefact/quarantine>,
+        <https://w3id.org/claimcheck/node/md_descriptor> ;
+    tl:nodeKind "method" .
+

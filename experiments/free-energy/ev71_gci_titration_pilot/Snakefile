@@ -1,0 +1,313 @@
+# ev71_gci_titration_pilot: a GCI titration of one 4 A sphere round HS001 of EV-A71 2A x7259a.
+#
+# Lab book (written before the first window ran):
+#   question  Does the occupancy of a 4 A sphere round HS001 fall to about zero
+#             at unfavourable B (no diffusion leak through the GCMC/MD boundary)
+#             and hold HS001's water at B_equil? Either answer is the result.
+#   data      replica 1 uvt2 restart of x7259a, copied from
+#             /home/moshe/cry/project_2/runs/ev71-density-series/x7259a/rep1/equilibration/
+#             to inputs/ (sha256 in inputs/MANIFEST.sha256). Site HS001 from
+#             /home/ben/code/projects/free-energy/csbrt-gcmc-fep/ev71_gcmc_validation_data/
+#             single_ligand_density_example/x7259a-common-catalog/ev71_2a_x7259a-site-metrics.csv,
+#             in the frame of the alignment reference below.
+#   method    gci_map_centre.py maps the site into the uvt2 frame (C-alpha
+#             superposition, transform kept) and runs the environment guard;
+#             gci_window.py runs one window per Adams value, 36 values from
+#             -30 to -4. 5 ns per window (625 x (400 GCMC + 4000 MD steps)).
+#   choices   site HS001, radius 4 A, ladder unchanged from the CRY1 study,
+#             first 20% of cycles discarded and 5 blocks of 100 (in the table
+#             rule), all ours and recorded in context.toml.
+#   controls  L1 leak check, K1 known answer, M1 monotonicity, X1 degenerate,
+#             all in context.toml and registered before any window ran.
+#   units     B dimensionless; waters counted; dF in kcal/mol.
+#   cost      measured from the smoke window and the receipts, not estimated.
+#
+#   Runs are launched on paros (1 x RTX 4000 Ada, 20 GB): `gpu` is a declared
+#   resource, so `snakemake --resources gpu=N` sets how many windows share it.
+#
+#   SNAKE=/home/ben/miniforge3/envs/snakemake/bin/snakemake
+#   $SNAKE -n all     # ALWAYS first
+
+import sys as _sys
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+#: Sire, OpenMM and mdtraj; the interpreter for every rule here that simulates.
+LOCH = "/home/ben/miniforge3/envs/loch-gcmc/bin/python"
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+
+REFERENCE = ("/home/ben/code/shared/data/rowan_openbind_ev_a71_rbfe/"
+             "openbind_ev71_2a_pyrrolidine_benchmark_release/receptor/"
+             "ev71_2a_x7339a_template_prepared.pdb")
+#: HS001 in the frame of REFERENCE, from ev71_2a_x7259a-site-metrics.csv.
+SITE = ("HS001", 7.239813, 20.149172, 19.344786)
+RADIUS = 4.0
+PREFIX = "ev71x7259a"
+RUNS = "/home/ben/ev71_gci_pilot_runs"
+
+#: Ludovic's ladder, unchanged (run_gci_sweep.sh in the CRY1 handoff).
+LADDER = [-30, -28.5, -27, -25.5, -24, -22.5, -22, -21.5, -21, -20.5, -20, -19.5,
+          -19, -18.5, -18, -17.75, -17.5, -17.25, -17.125, -17, -16.75, -16.5,
+          -16.25, -16, -15.5, -15, -14.5, -14, -13.5, -13, -11.5, -10, -8.5, -7,
+          -5.5, -4]
+WINDOWS = {f"{i:02d}": b for i, b in enumerate(LADDER)}
+
+SMOKE_WINDOW = "19"   # B = -17, mid-transition
+
+#: OpenCL for both GCMC and MD. paros has driver 550.127 (CUDA 12.4); the
+#: loch-gcmc environment carries a CUDA 12.9 toolchain, and on the CUDA platform
+#: context creation fails with CUDA_ERROR_UNSUPPORTED_PTX_VERSION (2026-11-28,
+#: logs/smoke_19.log). OpenCL runs on the same card. A platform difference is a
+#: method difference and is recorded here, and in the claims' evidence.
+PLATFORM = "--gcmc-platform opencl --md-platform opencl"
+
+
+include: _CLAIMCHECK_RULES
+
+
+rule map_centre:
+    """Carry HS001 from the density-analysis frame into the uvt2 frame and run
+    the environment guard that gci_window.py applies. Records the transform."""
+    input:
+        prmtop="inputs/ev71_2a_x7259a_uvt2.prmtop",
+        rst7="inputs/ev71_2a_x7259a_uvt2.rst7",
+        reference=REFERENCE,
+        script="scripts/gci/gci_map_centre.py",
+    output:
+        "data/mapped_centre.json",
+    log:
+        "logs/map_centre.log",
+    shell:
+        "cd scripts/gci && {LOCH} gci_map_centre.py "
+        "--reference-structure {REFERENCE} "
+        "--target-prmtop ../../{input.prmtop} --target-rst7 ../../{input.rst7} "
+        "--site {SITE[0]} {SITE[1]} {SITE[2]} {SITE[3]} 4.0 "
+        "--output ../../{output} > ../../{log} 2>&1"
+
+
+import json as _json
+
+
+def _centre(wildcards=None):
+    """Mapped centre and suggested ghosts of HS001, read from the rule's own
+    output. Workflow plumbing: no result is computed here."""
+    site = _json.load(open("data/mapped_centre.json"))["sites"][0]
+    c = site["mapped_centre"]
+    return f"{c[0]} {c[1]} {c[2]}", site["suggested_num_ghosts"]
+
+
+#: One window, the real schedule (the script's defaults, 625 x (400 GCMC + 4000 MD
+#: steps) = 5 ns). `gpu` is a declared resource; `--resources gpu=N` sets how many
+#: windows share the one card. The 20 GB Ada card qualifies on memory.
+rule window:
+    input:
+        prmtop="inputs/ev71_2a_x7259a_uvt2.prmtop",
+        rst7="inputs/ev71_2a_x7259a_uvt2.rst7",
+        centre="data/mapped_centre.json",
+        script="scripts/gci/gci_window.py",
+    output:
+        RUNS + "/window_{idx}/gci_window.complete.json",
+    params:
+        outdir=RUNS + "/window_{idx}",
+        b=lambda w: WINDOWS[w.idx],
+        centre=lambda w: _centre()[0],
+        ghosts=lambda w: _centre()[1],
+    resources:
+        gpu=1,
+    threads: 2
+    log:
+        "logs/window_{idx}.log",
+    shell:
+        "export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2; "
+        "mkdir -p {params.outdir} && cd scripts/gci && {LOCH} -u gci_window.py "
+        "--prmtop ../../{input.prmtop} --rst7 ../../{input.rst7} "
+        "--output-dir {params.outdir} --prefix {PREFIX} --window-index {wildcards.idx} "
+        "--sphere-centre {params.centre} --sphere-radius {RADIUS} "
+        "--num-ghosts {params.ghosts} --target-b {params.b} {PLATFORM} "
+        "> ../../{log} 2>&1"
+
+
+rule sweep:
+    """All 36 windows of the ladder. Launch detached with
+    `snakemake sweep -c12 --resources gpu=6 --keep-going`."""
+    input:
+        expand(RUNS + "/window_{idx}/gci_window.complete.json", idx=sorted(WINDOWS)),
+
+
+#: Second seed (2026-12-04). The same 36 windows from the same restart, centre,
+#: radius, ladder, schedule and platform; ONLY the seed differs. The first sweep
+#: used the script's default, 20260814 + window index; this one is explicit.
+SEED2_BASE = 20261204
+RUNS2 = RUNS + "/seed2"
+
+
+rule window_seed2:
+    input:
+        prmtop="inputs/ev71_2a_x7259a_uvt2.prmtop",
+        rst7="inputs/ev71_2a_x7259a_uvt2.rst7",
+        centre="data/mapped_centre.json",
+        script="scripts/gci/gci_window.py",
+    output:
+        RUNS2 + "/window_{idx}/gci_window.complete.json",
+    wildcard_constraints:
+        idx=r"\d\d",
+    params:
+        outdir=RUNS2 + "/window_{idx}",
+        b=lambda w: WINDOWS[w.idx],
+        seed=lambda w: SEED2_BASE + int(w.idx),
+        centre=lambda w: _centre()[0],
+        ghosts=lambda w: _centre()[1],
+    resources:
+        gpu=1,
+    threads: 2
+    log:
+        "logs/seed2_window_{idx}.log",
+    shell:
+        "export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2; "
+        "mkdir -p {params.outdir} && cd scripts/gci && {LOCH} -u gci_window.py "
+        "--prmtop ../../{input.prmtop} --rst7 ../../{input.rst7} "
+        "--output-dir {params.outdir} --prefix {PREFIX} --window-index {wildcards.idx} "
+        "--sphere-centre {params.centre} --sphere-radius {RADIUS} "
+        "--num-ghosts {params.ghosts} --target-b {params.b} --seed {params.seed} {PLATFORM} "
+        "> ../../{log} 2>&1"
+
+
+rule sweep_seed2:
+    """All 36 windows, second seed. Launch detached with
+    `snakemake sweep_seed2 -c12 --resources gpu=6 --keep-going`."""
+    input:
+        expand(RUNS2 + "/window_{idx}/gci_window.complete.json", idx=sorted(WINDOWS)),
+
+
+rule tables_seed2:
+    """The same four tables and titration figure, from the second seed's windows."""
+    input:
+        script="scripts/build_tables.py",
+        tests_ok="logs/pytest.log",
+        windows=expand(RUNS2 + "/window_{idx}/gci_window.complete.json", idx=sorted(WINDOWS)),
+    output:
+        blocks="data/seed2/blocks.csv",
+        blocks_low_b="data/seed2/blocks_low_b.csv",
+        windows="data/seed2/windows.csv",
+        pairs="data/seed2/pairs.csv",
+        fig="figures/gci_titration_seed2.png",
+        commentary="figures/gci_titration_seed2.commentary.md",
+    log:
+        "logs/tables_seed2.log",
+    shell:
+        "{PY} {input.script} --runs-dir " + RUNS2 + " --prefix " + PREFIX + " "
+        "--blocks-out {output.blocks} --blocks-low-b-out {output.blocks_low_b} "
+        "--windows-out {output.windows} --pairs-out {output.pairs} "
+        "--fig-out {output.fig} --commentary-out {output.commentary} > {log} 2>&1"
+
+
+rule compare_seeds:
+    """Both seeds window by window, the pooled curve's adjacent pairs, and the
+    seed-against-seed scatter with y = x."""
+    input:
+        script="scripts/compare_seeds.py",
+        tests_ok="logs/pytest.log",
+        seed1="data/windows.csv",
+        seed2="data/seed2/windows.csv",
+    output:
+        windows="data/seed_windows.csv",
+        pairs="data/pairs_pooled.csv",
+        fig="figures/seed_agreement.png",
+        commentary="figures/seed_agreement.commentary.md",
+    log:
+        "logs/compare_seeds.log",
+    shell:
+        "{PY} {input.script} --seed1 {input.seed1} --seed2 {input.seed2} "
+        "--windows-out {output.windows} --pairs-out {output.pairs} "
+        "--fig-out {output.fig} --commentary-out {output.commentary} > {log} 2>&1"
+
+
+rule tests:
+    input:
+        "scripts/build_tables.py",
+        "tests/test_build_tables.py",
+        "scripts/compare_seeds.py",
+        "tests/test_compare_seeds.py",
+    output:
+        "logs/pytest.log",
+    shell:
+        "PYTHONDONTWRITEBYTECODE=1 /home/ben/miniforge3/envs/flow-windows/bin/python -m pytest tests -q -p no:cacheprovider > {output} 2>&1"
+
+
+rule tables:
+    """Build claimcheck CSV tables and the titration figure from the 36 completed windows."""
+    input:
+        script="scripts/build_tables.py",
+        tests_ok="logs/pytest.log",
+        windows=expand(RUNS + "/window_{idx}/gci_window.complete.json", idx=sorted(WINDOWS)),
+    output:
+        blocks="data/blocks.csv",
+        blocks_low_b="data/blocks_low_b.csv",
+        windows="data/windows.csv",
+        pairs="data/pairs.csv",
+        fig="figures/gci_titration.png",
+        commentary="figures/gci_titration.commentary.md",
+    log:
+        "logs/tables.log",
+    shell:
+        "{PY} {input.script} --runs-dir " + RUNS + " --prefix " + PREFIX + " "
+        "--blocks-out {output.blocks} --blocks-low-b-out {output.blocks_low_b} "
+        "--windows-out {output.windows} --pairs-out {output.pairs} "
+        "--fig-out {output.fig} --commentary-out {output.commentary} > {log} 2>&1"
+
+
+rule proposals_and_dashboard:
+    """Emit proposals and local HTML dashboard under Snakemake provenance."""
+    input:
+        claims="results/claims.json",
+    output:
+        proposals_json="results/proposals.json",
+        proposals_md="results/proposals.md",
+        dashboard="results/dashboard.html",
+    shell:
+        "PYTHONPATH=/home/ben/code/claimcheck {PY} -m claimcheck.propose . && "
+        "PYTHONPATH=/home/ben/code/claimcheck {PY} -m claimcheck.dashboard . {output.dashboard}"
+
+
+rule all:
+    input:
+        "results/claims.json",
+        "results/proposals.json",
+        "results/proposals.md",
+        "results/dashboard.html",
+        "figures/gci_titration.png",
+        "figures/gci_titration_seed2.png",
+        "figures/seed_agreement.png",
+        "logs/pytest.log",
+
+
+#: The smoke window: 10 cycles, about a minute. Tests the environment, the mapped
+#: centre and the ghost count before 36 windows are queued.
+rule smoke:
+    input:
+        prmtop="inputs/ev71_2a_x7259a_uvt2.prmtop",
+        rst7="inputs/ev71_2a_x7259a_uvt2.rst7",
+        centre="data/mapped_centre.json",
+        script="scripts/gci/gci_window.py",
+    output:
+        RUNS + "/smoke_{idx}/gci_window.complete.json",
+    params:
+        outdir=RUNS + "/smoke_{idx}",
+        b=lambda w: WINDOWS[w.idx],
+        centre=lambda w: _centre()[0],
+        ghosts=lambda w: _centre()[1],
+    resources:
+        gpu=1,
+    threads: 2
+    log:
+        "logs/smoke_{idx}.log",
+    shell:
+        "export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2; "
+        "mkdir -p {params.outdir} && cd scripts/gci && {LOCH} -u gci_window.py "
+        "--prmtop ../../{input.prmtop} --rst7 ../../{input.rst7} "
+        "--output-dir {params.outdir} --prefix {PREFIX} --window-index {wildcards.idx} "
+        "--sphere-centre {params.centre} --sphere-radius {RADIUS} "
+        "--num-ghosts {params.ghosts} --target-b {params.b} {PLATFORM} "
+        "--cycles 10 --attempts 400 --md-steps 200 --report-interval 100 "
+        "> ../../{log} 2>&1"

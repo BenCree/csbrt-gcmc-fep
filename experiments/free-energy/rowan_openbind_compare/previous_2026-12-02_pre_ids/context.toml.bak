@@ -1,0 +1,436 @@
+# Layer 2: what the columns MEAN, and what was claimed about them BEFORE our
+# numbers existed.
+#
+# ---------------------------------------------------------------------------
+# THE QUESTION
+# ---------------------------------------------------------------------------
+# Rowan Scientific published two posts on the OpenBind EV-A71 2A release and a
+# data repository behind them. This project has carried three numbers from the
+# second post since 2026-08-02 -- Pearson 0.426, Spearman 0.464, RMSE 1.026,
+# hard-coded at `benchmark.py:65` as ROWAN_REFERENCE -- and quoted them beside
+# every MD-descriptor result on the Rowan 32. They were transcribed off a web
+# page. Nothing checked them and nothing could.
+#
+# The repository makes a check possible, and more than a check:
+#
+#   * the 32 ligands are OUR 32 ligands -- names identical, pK_D identical to
+#     1e-9, enforced in `arena.py` rather than inspected;
+#   * their `xtal_nagl` 52-edge graph is OUR `rex2` graph EDGE FOR EDGE, 52 of
+#     52, nothing on either side the other lacks;
+#   * both orient DDG(A->B) as DG(B) - DG(A), verified from each side's own
+#     per-ligand values.
+#
+# So this is not a benchmark comparison in the loose sense. It is two alchemical
+# engines on one graph, one pose set and one set of measurements.
+#
+# ---------------------------------------------------------------------------
+# WHEN EACH CLAIM WAS WRITTEN, STATED EXACTLY
+# ---------------------------------------------------------------------------
+# Pre-registration is worth nothing if it is vague about its own timing, and
+# this project is NOT pre-registered in the usual sense: our side of every
+# comparison below was computed by `workflow/rules/paros/rowancmp.smk` before
+# this file was written. Saying otherwise would be the exact defect the package
+# exists to refuse. So:
+#
+#   GENUINELY PRIOR, because they are somebody else's published numbers and
+#   predate our measurement by three months:
+#     * claim 1  -- Rowan's headline Pearson 0.426 (post 2, Table 2, run 13)
+#     * claim 2  -- the same target applied to our own arm
+#     * claim 3  -- the bar being flat here, from
+#                   `datasets/provenance/rowan_xtal_32.md` gotcha 5, written
+#                   2026-08-02
+#
+#   PRIOR BY CONSTRUCTION, because the claimed value comes from the two engines'
+#   OWN reported uncertainties and not from the agreement it is used to test:
+#     * claim 4  -- edge-level agreement between engines
+#     * claim 5  -- ligand-level agreement between engines
+#   Rowan report a median per-edge uncertainty of 0.0895 kcal/mol and we report
+#   0.1176 on the same 52 edges. Two engines each converged to that, on one
+#   graph, must agree to about 0.15 kcal/mol; against a DDG spread of 0.58
+#   (theirs) and 1.21 (ours) kcal/mol that is a Pearson well above 0.9. The
+#   claimed value is therefore derived from the uncertainties both sides
+#   published, before either side's agreement was looked at.
+#
+#   NOT A CLAIM AT ALL, and carried as description only:
+#     * every row of `runs.csv` and `published.csv`. Those tables report what
+#       was published and what reproduces; they are the evidence, not a bet.
+#
+# ---------------------------------------------------------------------------
+# WHAT WOULD MAKE THIS WORK WRONG RATHER THAN NEGATIVE
+# ---------------------------------------------------------------------------
+#   * a ligand-level interval quoted without the sentence that the Rowan 32 are
+#     ONE Butina cluster at 0.4, so 32 rows are not 32 independent draws
+#   * an RMSE computed without mean-centring both series -- a relative free
+#     energy has no absolute zero and the gauge would be reported as error
+#   * comparing our arm against a Rowan run that used different poses or a
+#     different graph and calling it like-for-like. `xtal_nagl` is the only
+#     released run that matches on both, and it is the one the claims use
+#   * treating post 2's Table 2 as reproducible. It is not: the repository
+#     predates that post by 8 days and the per-compound predictions behind those
+#     eight runs are not public. Any row of `runs.csv` with
+#     `interval_computable = no` is a printed number and nothing more
+#   * reading a refuted engine-agreement claim as "Rowan is wrong". On network
+#     self-consistency -- rms edge residual against their own per-ligand solve,
+#     which never touches experiment -- theirs is 0.1681 kcal/mol against our
+#     0.7674. Their calculations are the better converged ones
+
+[project]
+name = "rowan_openbind_compare"
+title = "Two alchemical engines on one 52-edge graph: our SOMD2 Rowan-32 network against Rowan Scientific's published and released RBFE results"
+version = "0.1.0"
+date_published = "2026-08-19"
+license = "https://creativecommons.org/licenses/by/4.0/"
+citation = """Comparison of SOMD2 2026.1.0 relative binding free energies on the \
+OpenBind EV-A71 2A pyrrolidine 32 against Rowan Scientific's released RBFE \
+results (github.com/rowansci/openbind_ev_a71_rbfe @ b0a786cc, MIT; upstream \
+OpenBind data CC0, zenodo.org/records/20026661) and the two blog posts \
+rowansci.com/blog/testing-rowan-on-openbind (2026-05-13) and \
+rowansci.com/blog/improving-rowan-on-openbind (2026-05-20). Produced by \
+workflow/rules/paros/rowancmp.smk."""
+
+# ---------------------------------------------------------------------------
+[[datasets]]
+id = "ligands"
+origin = "computed"
+files = ["data/ligands.csv"]
+title = "Per-ligand mean-centred dG: experiment, our headline arm, Rowan's matched run and Rowan's best released run, on the same 32 ligands"
+resampling_unit = "ligand"
+resampling_note = "the Rowan 32 are ONE Butina cluster at 0.4 with a 25-heavy-atom common core (86%), so a ligand-level interval treats 32 near-identical compounds as 32 independent draws and is a LOWER BOUND on the true width"
+
+[[datasets]]
+id = "edges"
+origin = "computed"
+files = ["data/edges.csv"]
+title = "The 52 edges both engines computed: our ddG, Rowan's ddG, and the uncertainty each side reported for it"
+resampling_unit = "edge"
+resampling_note = "one row per edge of the shared graph; 52 of 52 shared, none on either side the other lacks"
+
+[[datasets]]
+id = "runs"
+origin = "computed"
+files = ["data/runs.csv"]
+title = "Every Rowan run (released and printed-only) and every arm of ours on one axis, with the interval where one is computable and an explicit no where it is not"
+resampling_unit = "run"
+
+[[datasets]]
+id = "published"
+origin = "computed"
+files = ["data/published.csv"]
+title = "Every number printed in the two blog posts, beside a recomputation from the released bytes, with a per-field verdict"
+resampling_unit = "published_field"
+
+# ---------------------------------------------------------------------------
+[[variables]]
+dataset = "ligands"
+name = "dg_exp_kcal_mol"
+unit = "kcal/mol"
+description = """-RT ln10 * pK_D at 298.15 K using `albench.units.RT_LN10_KCAL` \
+= 1.364247, then mean-centred. Rowan derive the same quantity with the same \
+convention and the two agree to 5e-5 kcal/mol, which is the constant's last \
+digit; `arena.py` refuses to run if the underlying pK_D differ at all."""
+
+[[variables]]
+dataset = "ligands"
+name = "our_dg_kcal_mol"
+unit = "kcal/mol"
+description = """Per-ligand dG from a weighted least-squares solve of our \
+`_fits/rex2-pooled-final` 52-edge network, gauge = component mean, then \
+mean-centred. THE HEADLINE ARM IS INHERITED, not re-chosen: it is the arm \
+pre-registered in `datasets/claimcheck/paros_rowanfep/context.toml` on median \
+absolute cycle closure, an experiment-blind criterion."""
+
+[[variables]]
+dataset = "ligands"
+name = "rowan_xtal_dg_kcal_mol"
+unit = "kcal/mol"
+description = """Rowan's `xtal_nagl` per-compound prediction, mean-shifted to \
+the experimental mean by them and mean-centred again here. THE MATCHED RUN: it \
+is the only released run that shares our crystal poses AND our 52-edge graph, \
+so it is selected by matching rather than by score."""
+
+[[variables]]
+dataset = "ligands"
+name = "rowan_best_dg_kcal_mol"
+unit = "kcal/mol"
+description = """Rowan's `docking_am1bcc_0local` prediction. Their best \
+released run on these 32 -- and the statistic that SELECTED this 32-compound \
+subset, which post 2 quotes in prose as Spearman 0.67 and which recomputes from \
+the release as 0.6646. Every one of the eight runs post 2 then reported on the \
+selected subset scored below it."""
+
+[[variables]]
+dataset = "ligands"
+name = "n_heavy"
+unit = "1"
+description = """THE BAR. Heavy-atom count, one parse, free, sign fixed a \
+priori. Flat on this set: r = -0.0664 [-0.3907, +0.2913], statistically \
+indistinguishable from a permutation control at -0.003 [-0.344, +0.324]."""
+
+[[variables]]
+dataset = "edges"
+name = "our_ddg_kcal_mol"
+unit = "kcal/mol"
+description = """DDG(A->B) = DG(B) - DG(A) for the bound minus free legs, mean \
+over the three `rex2` replicates. Orientation verified against our own \
+per-ligand solve in `orientation.csv`, not assumed."""
+
+[[variables]]
+dataset = "edges"
+name = "rowan_ddg_kcal_mol"
+unit = "kcal/mol"
+description = """Rowan's `xtal_nagl` ddG for the same edge, sign-aligned to our \
+orientation where the released pair is written the other way round. Same \
+convention on both sides, verified the same way."""
+
+[[variables]]
+dataset = "edges"
+name = "our_unc_kcal_mol"
+unit = "kcal/mol"
+description = """The uncertainty our pipeline reports for this edge. Median \
+0.1176 kcal/mol over the 52; the largest is 3.4745, which is a failed edge \
+declaring itself."""
+
+[[variables]]
+dataset = "edges"
+name = "rowan_err_kcal_mol"
+unit = "kcal/mol"
+description = """The uncertainty Rowan report for the same edge. Median 0.0895, \
+maximum 0.115 -- a much tighter and much flatter distribution than ours. \
+Together with ours this is where claims 4 and 5 get their claimed value."""
+
+[[variables]]
+dataset = "runs"
+name = "interval_computable"
+unit = "1"
+description = """`no` marks a run that exists only as a printed row in post 2 \
+Table 2. The per-compound predictions behind those eight runs are not in the \
+release, which predates the post by 8 days, so no interval can be put on them \
+and none is invented. This column exists so that a blank CI is never read as a \
+narrow one."""
+
+[[variables]]
+dataset = "published"
+name = "verdict"
+unit = "1"
+description = """MATCH: the published number is within half a unit in its last \
+printed place of a recomputation from the released per-compound data. DIFFERS: \
+it is not, and the two R-squared rows are the only cases -- post 1 prints the \
+squared Pearson of a fitted line while the release also carries the \
+coefficient of determination, which is -1.164 and -0.482 for those two runs. \
+NOT_IN_RELEASE: post 2 Table 2, for which no released data exists."""
+
+# ---------------------------------------------------------------------------
+# CLAIM 1 -- CAN A REPRODUCIBLE ROWAN RUN REACH ROWAN'S PUBLISHED HEADLINE?
+# The claimed value is theirs, published 2026-05-20, three months before any
+# number on our side existed.
+[[relationships]]
+x = "ligands.dg_exp_kcal_mol"
+y = "ligands.rowan_best_dg_kcal_mol"
+kind = "correlation"
+method = "pearson"
+claimed = 0.426
+[relationships.evidence]
+source = "Rowan Scientific, 'Improving Rowan's Performance on the OpenBind EV-A71 Release', 2026-05-20, Table 2 row 13 (crystal poses, rigorous/AM1-BCC, 20.06 h): Pearson 0.426, Spearman 0.464, RMSE 1.026 kcal/mol. Carried in this repository since 2026-08-02 as ROWAN_REFERENCE at benchmark.py:65. The run itself is NOT in the released repository."
+locator = "https://www.rowansci.com/blog/improving-rowan-on-openbind#table-2-row-13"
+extracted_by = "human"
+
+# CLAIM 2 -- DOES OUR ARM REACH THE SAME TARGET? Same claimed value, same
+# source, applied to our headline arm so the two are judged against one bar
+# rather than each against its own.
+[[relationships]]
+x = "ligands.dg_exp_kcal_mol"
+y = "ligands.our_dg_kcal_mol"
+kind = "correlation"
+method = "pearson"
+claimed = 0.426
+[relationships.evidence]
+source = "the same published headline as claim 1, used as a common target. Our arm is `_fits/rex2-pooled-final`, the headline pre-registered in datasets/claimcheck/paros_rowanfep on an experiment-blind cycle-closure criterion."
+locator = "https://www.rowansci.com/blog/improving-rowan-on-openbind#table-2-row-13"
+extracted_by = "human"
+
+# CLAIM 3 -- IS THE BAR FLAT HERE? Re-measured on exactly the ligands both
+# engines cover, so the comparison is matched rather than quoted from elsewhere.
+[[relationships]]
+x = "ligands.dg_exp_kcal_mol"
+y = "ligands.n_heavy"
+kind = "correlation"
+method = "pearson"
+claimed = 0.066
+[relationships.evidence]
+source = "datasets/provenance/rowan_xtal_32.md, written 2026-08-02: heavy-atom count on the Rowan 32 reads r = +0.066 [-0.308, +0.399], and 'every scorer's Spearman CI on this set spans zero'. Sign convention differs between that record and this table's oriented column; the magnitude is the claim."
+locator = "datasets/provenance/rowan_xtal_32.md#gotcha-5"
+extracted_by = "human"
+
+# CLAIM 4 -- DO TWO ENGINES ON ONE GRAPH AGREE AT THE LEVEL THEY BOTH CLAIM?
+# THE SUBSTANTIVE CLAIM OF THIS PROJECT. The claimed value is derived from the
+# uncertainties both sides published, not from the agreement it tests.
+[[relationships]]
+x = "edges.rowan_ddg_kcal_mol"
+y = "edges.our_ddg_kcal_mol"
+kind = "correlation"
+method = "pearson"
+claimed = 0.90
+[relationships.evidence]
+source = "each engine's own reported per-edge uncertainty: Rowan median 0.0895 kcal/mol (max 0.115), ours median 0.1176, over the same 52 edges. Two engines converged to that, on one graph with one pose set, must agree to about 0.15 kcal/mol; against a ddG spread of 0.582 (theirs) and 1.211 (ours) kcal/mol that is a Pearson above 0.9. If this is refuted then at least one side's uncertainties do not describe its own error, and the released numbers say which side."
+locator = "results/paros/rowancmp/network_quality.csv"
+extracted_by = "human"
+
+# CLAIM 5 -- THE SAME QUESTION ONE LEVEL UP, after the network solve, where
+# per-edge noise has been averaged and agreement should be BETTER, not worse.
+[[relationships]]
+x = "ligands.rowan_xtal_dg_kcal_mol"
+y = "ligands.our_dg_kcal_mol"
+kind = "correlation"
+method = "pearson"
+claimed = 0.90
+[relationships.evidence]
+source = "the same reported uncertainties as claim 4, propagated through a 52-edge weighted least-squares solve over 32 ligands with 21 independent cycles. A network solve averages per-edge noise, so ligand-level agreement between two engines on one graph should exceed edge-level agreement. Stating the same claimed value at both levels is deliberate: if claim 4 fails and claim 5 passes, the disagreement is edge noise; if both fail, it is systematic."
+locator = "results/paros/rowancmp/network_quality.csv"
+extracted_by = "human"
+
+# ── THE BELIEF GRAPH ─────────────────────────────────────────────────────────
+# What rests on what, so that a refuted claim propagates instead of sitting in
+# a table nobody re-reads. `shares_approximation_with` is the predicate the
+# argument turns on here: it casts doubt BOTH WAYS, which is the honest direction when
+# two independent engines disagree and neither is the reference.
+
+# Which belief node(s) each table rests on. WITHOUT THIS TABLE THE CLAIMS BELOW
+# REACH NOBODY: `caveats_on()` returns nothing for every artefact, which reads
+# exactly like "nothing in doubt" — 1 claims here carry a caveat and before
+# this table existed 0 of them were delivered. A list, because one table
+# commonly rests on several nodes.
+[belief.rests_on]
+ligands = ["our_engine", "rowan_engine", "measured_affinity", "binding_free_energy", "ligand_size", "selected_subset", "congeneric_single_cluster"]
+edges = ["our_engine", "rowan_engine", "shared_graph", "reported_edge_uncertainty"]
+runs = ["our_engine", "rowan_engine", "replicate_envelope", "selected_subset"]
+published = ["rowan_engine", "published_headline", "selected_subset"]
+
+[[belief.nodes]]
+id = "rowan_engine"
+kind = "method"
+label = "Rowan's RBFE workflow -- TMD, OpenFF, NAGL or AM1BCC charges, 2 ns per window"
+
+[[belief.nodes]]
+id = "our_engine"
+kind = "method"
+label = "SOMD2 2026.1.0 / sire, 11 lambda windows with replica exchange, three seeds"
+
+[[belief.nodes]]
+id = "ligand_size"
+kind = "method"
+label = "Heavy-atom count -- the free bar every method here is measured against"
+
+[[belief.nodes]]
+id = "measured_affinity"
+kind = "reference"
+label = "Experimental pK_D, 5.029-7.938, one assay, no repeats, identical on both sides"
+
+[[belief.nodes]]
+id = "binding_free_energy"
+kind = "quantity"
+label = "The free energy of binding itself"
+
+[[belief.nodes]]
+id = "shared_graph"
+kind = "condition"
+label = "That both engines ran the SAME 52-edge graph on the SAME crystal poses -- 52 of 52 edges shared, orientation verified from each side's own solve"
+
+[[belief.nodes]]
+id = "reported_edge_uncertainty"
+kind = "representation"
+label = "The per-edge error bars both engines publish: theirs median 0.0895, ours 0.1176 kcal/mol"
+
+[[belief.nodes]]
+id = "published_headline"
+kind = "representation"
+label = "post 2 Table 2 run 13 -- Pearson 0.426 / Spearman 0.464 / RMSE 1.026, carried at benchmark.py:65, with no released per-compound data behind it"
+
+[[belief.nodes]]
+id = "selected_subset"
+kind = "condition"
+label = "That the 32 pyrrolidines are a fair test set -- they were chosen BECAUSE a run scored 0.665 on them"
+
+[[belief.nodes]]
+id = "congeneric_single_cluster"
+kind = "representation"
+label = "That 32 ligands in ONE Butina cluster at 0.4 are 32 independent draws -- they are not"
+
+[[belief.nodes]]
+id = "replicate_envelope"
+kind = "quantity"
+label = "Seed-to-seed spread across same-config replicates: 0.757 in Spearman, wider than Rowan's whole eight-run protocol sweep"
+
+# THE MACHINE-CHECKED CLAIMS. Each `tested_by` names a RELATIONSHIP above.
+[[belief.claims]]
+subject = "rowan_engine"
+predicate = "approximates"
+object = "measured_affinity"
+tested_by = "ligands.dg_exp_kcal_mol ~ ligands.rowan_best_dg_kcal_mol"
+
+[[belief.claims]]
+subject = "our_engine"
+predicate = "approximates"
+object = "measured_affinity"
+tested_by = "ligands.dg_exp_kcal_mol ~ ligands.our_dg_kcal_mol"
+
+[[belief.claims]]
+subject = "ligand_size"
+predicate = "preserves_ordering_of"
+object = "measured_affinity"
+tested_by = "ligands.dg_exp_kcal_mol ~ ligands.n_heavy"
+
+# BOTH WAYS, deliberately. When two engines on one graph disagree at the edge
+# level, neither is the reference and the doubt belongs to both.
+[[belief.claims]]
+subject = "rowan_engine"
+predicate = "shares_approximation_with"
+object = "our_engine"
+tested_by = "edges.rowan_ddg_kcal_mol ~ edges.our_ddg_kcal_mol"
+
+[[belief.claims]]
+subject = "our_engine"
+predicate = "shares_approximation_with"
+object = "rowan_engine"
+tested_by = "ligands.rowan_xtal_dg_kcal_mol ~ ligands.our_dg_kcal_mol"
+
+# ── CLAIMS THAT ARE NOT MACHINE-CHECKED, AND SAY SO ──────────────────────────
+# `tested_by` is absent, so no estimator adjudicates these. Each carries the
+# vocabulary `status` that says WHY it is not machine-checked -- `contested`
+# where two measured claims put it in doubt, `published` where the assertion is
+# somebody else's and the data to check it is not public, `by_construction`
+# where it is a property of how the set was built. Writing them down is the
+# point: they are the assumptions a reader would otherwise have to reconstruct.
+[[belief.claims]]
+subject = "reported_edge_uncertainty"
+predicate = "approximates"
+object = "binding_free_energy"
+status = "contested"
+evidence = "NOT TESTED HERE, and claims 4 and 5 make it doubtful: two engines whose error bars are 0.09 and 0.12 kcal/mol disagree by a mean unsigned 0.626 kcal/mol on the same 52 edges, which is 3.0x our own seed-to-seed edge SD. At least one side's published uncertainty does not describe its own error."
+
+[[belief.claims]]
+subject = "published_headline"
+predicate = "is_validated_against"
+object = "measured_affinity"
+status = "published"
+evidence = "PUBLISHED AND UNCHECKABLE. post 2 Table 2 run 13 has no released per-compound predictions; the repository predates the post by 8 days. Its Pearson 0.426 sits inside the interval of every released run that reaches a comparable value, and no interval can be computed for it."
+
+[[belief.claims]]
+subject = "selected_subset"
+predicate = "is_precondition_of"
+object = "published_headline"
+status = "by_construction"
+evidence = "The 32 were selected because docking_am1bcc_0local restricted to them scored Spearman 0.6646, quoted in post 2 as 0.67. All eight subsequent runs scored below it; the same protocol re-run gave 0.361. The headline is a post-selection measurement and inherits that shrinkage."
+
+[[belief.claims]]
+subject = "congeneric_single_cluster"
+predicate = "is_invalidated_by"
+object = "measured_affinity"
+status = "by_construction"
+evidence = "Every interval in this project resamples ligands, and the Rowan 32 are one Butina cluster at 0.4 with an 86% common core. Each interval is therefore a LOWER BOUND on its true width -- including the ones that support our own conclusions."
+
+[[belief.claims]]
+subject = "replicate_envelope"
+predicate = "dominates_error_of"
+object = "published_headline"
+status = "measured"
+evidence = "Three seeds of one config on one graph move Spearman by 0.757 (fep-runs: +0.696, -0.061, +0.042). Rowan's eight-run protocol sweep spans 0.474 in total with one seed each. The seed term is larger than every protocol effect the sweep reports, so Table 2 cannot resolve the comparisons it is used to make. This is asserted rather than tested because it compares a spread to a spread, which no correlation estimator adjudicates."

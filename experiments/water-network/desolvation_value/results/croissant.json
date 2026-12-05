@@ -1,0 +1,342 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "desolvation_value",
+  "description": "PM6/COSMO desolvation added to an MLP interaction energy, on 494 A71EV2A complexes",
+  "https://w3id.org/claimcheck/ns#context": "For each complex, a PM6-D3H4X/MOZYME single point in vacuum and in COSMO water\n(eps 78.4) for the capped pocket, the ligand and the complex, giving\nddG_solv = dG_solv(complex) - dG_solv(pocket) - dG_solv(ligand), positive when\nburying the pair costs solvation. The question is whether adding it to the\ngas-phase interaction energy improves the ranking of measured affinity, scored\nwithin one receptor and resampled over Butina clusters.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "mopac_desolvation_csv",
+      "name": "mopac_desolvation_csv",
+      "contentUrl": "../data/mopac_desolvation.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "2022d36116ab3cb127a391bf9c1d1d71b1b53911ec004baafe80a4bf40e83038",
+      "https://w3id.org/claimcheck/ns#origin": "manual",
+      "https://w3id.org/claimcheck/ns#level": "reference",
+      "https://w3id.org/claimcheck/ns#manualSource": "al_mace results/mopac_desolvation.csv, written by the root script mopac_desolvation.py",
+      "https://w3id.org/claimcheck/ns#retrieved": "2026-09-07",
+      "https://w3id.org/claimcheck/ns#pinnedSha256": "2022d36116ab3cb127a391bf9c1d1d71b1b53911ec004baafe80a4bf40e83038"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "eint_labels_csv",
+      "name": "eint_labels_csv",
+      "contentUrl": "../data/eint_labels.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "869b3f3b67fde22a2e41741f060ffecc1608a767ebceb6b5dc26d15983c4f50d",
+      "https://w3id.org/claimcheck/ns#origin": "manual",
+      "https://w3id.org/claimcheck/ns#level": "reference",
+      "https://w3id.org/claimcheck/ns#manualSource": "al_mace datasets/claimcheck/prefilter_audit/data/eint.csv",
+      "https://w3id.org/claimcheck/ns#retrieved": "2026-09-07",
+      "https://w3id.org/claimcheck/ns#pinnedSha256": "869b3f3b67fde22a2e41741f060ffecc1608a767ebceb6b5dc26d15983c4f50d"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "scored_csv",
+      "name": "scored_csv",
+      "contentUrl": "../data/scored.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "e5bd39a7e731bba9997cce5504fcd7563949d491a7ba67fabb6413d3fa0605a7",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "scored_csv_records",
+      "name": "scored_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "scored",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "scored_csv_records/butina_cluster",
+          "name": "butina_cluster",
+          "description": "Butina cluster id. THE RESAMPLING UNIT: 494 congeneric ligands are not 494 independent observations.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "scored_csv"
+            },
+            "extract": {
+              "column": "butina_cluster"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "scored_csv_records/experimental_pKD",
+          "name": "experimental_pKD",
+          "description": "Measured affinity as pK_D, larger is tighter binding. The label.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "scored_csv"
+            },
+            "extract": {
+              "column": "experimental_pKD"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "scored_csv_records/e_int_gas_kcal",
+          "name": "e_int_gas_kcal",
+          "description": "PM6-D3H4X interaction energy in vacuum, E(complex) minus E(pocket) minus E(ligand), on the capped 6 A pocket. More negative is stronger.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "scored_csv"
+            },
+            "extract": {
+              "column": "e_int_gas_kcal"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "scored_csv_records/ddG_solv_kcal",
+          "name": "ddG_solv_kcal",
+          "description": "Desolvation penalty on binding, dG_solv(complex) minus dG_solv(pocket) minus dG_solv(ligand). Positive when burying the pair costs solvation.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "scored_csv"
+            },
+            "extract": {
+              "column": "ddG_solv_kcal"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "scored_csv_records/e_int_solv_kcal",
+          "name": "e_int_solv_kcal",
+          "description": "The sum, e_int_gas_kcal plus ddG_solv_kcal. The quantity miel calls dG_score.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "scored_csv"
+            },
+            "extract": {
+              "column": "e_int_solv_kcal"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "scored_csv_records/n_heavy",
+          "name": "n_heavy",
+          "description": "Ligand heavy-atom count. The standard baseline, and the strongest single predictor of affinity in every cohort this project has measured.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "scored_csv"
+            },
+            "extract": {
+              "column": "n_heavy"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "scored_csv_records/random_control",
+          "name": "random_control",
+          "description": "A seeded uniform draw. The control that says what interval this design buys.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "scored_csv"
+            },
+            "extract": {
+              "column": "random_control"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per complex: the gas and solvated interaction energies, the desolvation term, heavy-atom count, a random control and the measured pK_D"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "scored.n_heavy",
+      "y": "scored.experimental_pKD",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.532591,
+      "ciLow": 0.135674,
+      "ciHigh": 0.674733,
+      "nUnits": 175,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 0.0 lies OUTSIDE the 95% CI [0.136, 0.675] for r = 0.533, resampling 175 butina_cluster(s)",
+      "evidenceSource": "D0. Registered at 0.0 and EXPECTED TO BE REFUTED, positively: bigger ligands\nbind more tightly and heavy-atom count has been the strongest single predictor\nin every cohort measured here. This is the KNOWN-ANSWER check. If it is not\nrefuted, the join between the MOPAC table and the labels is wrong and no other\nverdict in this project can be read.\n",
+      "evidenceLocator": "data/scored.csv :: n_heavy, experimental_pKD",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "scored.e_int_gas_kcal",
+      "y": "scored.experimental_pKD",
+      "xUnit": "kcal/mol",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": -0.511094,
+      "ciLow": -0.641288,
+      "ciHigh": -0.117629,
+      "nUnits": 175,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 0.0 lies OUTSIDE the 95% CI [-0.641, -0.118] for r = -0.511, resampling 175 butina_cluster(s)",
+      "evidenceSource": "D1. Registered at 0.0. The gas-phase interaction energy alone, which is what\nevery scorer in this project currently computes. A more negative energy should\nmean tighter binding, so a refutation should come out NEGATIVE. Registered\nwithout a prediction of the sign because the same quantity on the ceiling cohort\ngave a median within-system Spearman of only +0.086 on supplied poses, and on\nthis cohort it has never been adjudicated.\n",
+      "evidenceLocator": "data/scored.csv :: e_int_gas_kcal, experimental_pKD",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "scored.e_int_solv_kcal",
+      "y": "scored.experimental_pKD",
+      "xUnit": "kcal/mol",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": -0.41185,
+      "ciLow": -0.592012,
+      "ciHigh": -0.020947,
+      "nUnits": 175,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 0.0 lies OUTSIDE the 95% CI [-0.592, -0.021] for r = -0.412, resampling 175 butina_cluster(s)",
+      "evidenceSource": "D2. THE EXPERIMENT. Registered at 0.0. e_int_solv is the gas-phase interaction\nenergy plus the desolvation term, which is what miel computes as dG_score and\nwhat SQM2.20 scores with. Read it BESIDE D1 and not alone: the question is not\nwhether this correlates but whether it correlates MORE than D1 does, and the\npaired per-cluster difference between the two, with its own interval, is\ncomputed in `analyse.py` and reported next to these verdicts. A term that costs\nsix semi-empirical single points per complex and does not move the ranking is a\nterm this project should stop planning to add.\n",
+      "evidenceLocator": "data/scored.csv :: e_int_solv_kcal, experimental_pKD",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "scored.ddG_solv_kcal",
+      "y": "scored.experimental_pKD",
+      "xUnit": "kcal/mol",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.423741,
+      "ciLow": 0.171768,
+      "ciHigh": 0.532399,
+      "nUnits": 175,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 0.0 lies OUTSIDE the 95% CI [0.172, 0.532] for r = 0.424, resampling 175 butina_cluster(s)",
+      "evidenceSource": "D3. Registered at 0.0. The desolvation term on its own. This separates two ways\nD2 could improve on D1: the term carries affinity information, or it merely\nrescales an energy that already did. A refutation here says the first; a null\nhere with a D2 gain says the second. It also has a known failure mode worth\nwatching, since desolvation scales with buried surface and therefore with ligand\nsize, so a refutation must be read against D0 rather than as a discovery.\n",
+      "evidenceLocator": "data/scored.csv :: ddG_solv_kcal, experimental_pKD",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "scored.random_control",
+      "y": "scored.experimental_pKD",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": -0.029065,
+      "ciLow": -0.137344,
+      "ciHigh": 0.063101,
+      "nUnits": 175,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.137, 0.063] for r = -0.029, resampling 175 butina_cluster(s)",
+      "evidenceSource": "D4. Registered at 0.0 and REQUIRED TO HOLD. A seeded uniform draw over the same\nrows and the same clusters. If it is refuted the construction is broken and\nevery verdict above is unreadable. Its interval width is also the honest\nstatement of the smallest correlation this cohort can tell from nothing.\n",
+      "evidenceLocator": "data/scored.csv :: random_control, experimental_pKD",
+      "extractedBy": null,
+      "level": "reference"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+"""desolvation_value: does PM6/COSMO desolvation added to the gas interaction energy improve ranking of pK_D?
+
+Claims D0 to D4: context.toml (registered 2026-09-07, before data/scored.csv existed).
+Rules written 2026-10-30 around the existing scripts; no calculation is rerun, the MOPAC table is a pinned manual input.
+Cost: seconds, CPU.
+"""
+import sys as _sys
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+include: _CLAIMCHECK_RULES
+
+
+rule all:
+    input: "results/claims.json", "results/arms.csv"
+
+
+rule join_and_score:
+    input:
+        desolvation="data/mopac_desolvation.csv",
+        labels="data/eint_labels.csv",
+        script="join_and_score.py",
+    output:
+        scored="data/scored.csv",
+        report="logs/join_and_score.txt",
+        quarantine="data/quarantine.csv",
+    shell:
+        "{PY} {input.script} --desolvation {input.desolvation} --labels {input.labels} "
+        "--out {output.scored} --report {output.report} --quarantine {output.quarantine} --seed 0"
+
+
+rule analyse:
+    input:
+        scored="data/scored.csv",
+        script="analyse.py",
+    output:
+        arms="results/arms.csv",
+        report="logs/analyse.txt",
+    shell:
+        "{PY} {input.script} --scored {input.scored} --arms {output.arms} --report {output.report}"
+
+
+rule data_figures:
+    """Series against pK_D, per-series ranks, rho dot plot of D0 to D4 and the quarantined rows, from existing tables (2026-10-31)."""
+    input:
+        scored="data/scored.csv", quarantine="data/quarantine.csv", claims="results/claims.json", arms="results/arms.csv",
+        script="figures_data.py",
+    output:
+        table="data/series_ranks.csv", scatter="figures/data/series_vs_pKD.png", dot="figures/data/rho_dot.png",
+        quarantined="figures/data/quarantined_rows.png", commentary="figures/data/series_vs_pKD.commentary.md",
+    shell:
+        "{PY} {input.script} --scored {input.scored} --quarantine {input.quarantine} --claims {input.claims} --arms {input.arms} "
+        "--table {output.table} --out-dir figures/data"

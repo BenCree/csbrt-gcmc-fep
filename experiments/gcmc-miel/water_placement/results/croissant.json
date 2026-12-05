@@ -1,0 +1,342 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "water_placement",
+  "description": "Do our GCMC hydration sites sit where the crystallographer deposited water, in the 15 PLA15 pockets?",
+  "https://w3id.org/claimcheck/ns#context": "REGISTERED 2026-09-26, BEFORE ANY DISTANCE WAS COMPUTED. No file in data/\nexists at registration. The `claimed` values are predictions.\n\nWHY. miel_water_ab found that adding our GCMC network to miel's receptor does\nnot change the ranking on A71EV2A (rho -0.251 with the network, -0.253 dry, 175\nButina clusters). Before reading that as \"water carries no information\", the\nplacements themselves have to be shown sound: a network that puts water in the\nwrong places would give the same null for a different reason. This asks the\ngeometric question only, with no potential involved.\n\nWHAT IS COMPARED. Per receptor, the GCMC hydration sites (cluster centres of\nreal waters over 500 production samples, occupancy = fraction of samples) from\ntwo runs of one protocol: `free`, C-alpha restrained at 100 kJ/mol/nm^2 (job\n81132, 15 of 15), and `frozen`, protein held rigid (jobs 81052 and 84026, 8 of\n15 at registration). Against: the deposited crystal water oxygens inside the\nsame 8 A sphere, 73 over 15 receptors, 0 in 3G0W.\n\nONE ASYMMETRY TO READ THE RESULT BY. GCMC ran on the APO receptor, so it fills\nthe ligand's volume with water, and the deposited waters come from the HOLO\nstructure, where no water can sit in the ligand's volume. Sites inside the\nligand volume therefore cannot match a crystal water however good the map is.\nThey are kept in every table (d_ligand says which they are) and the primary\nanalysis does not remove them; removing them is a choice made knowing it helps.\n\nTHE MEASURE. Recall: the fraction of a receptor's deposited waters with a site of\noccupancy >= 0.5 within 1.4 A. 1.4 A is about half an O-O hydrogen bond and the\ncutoff most water-placement benchmarks use. 0.5 is the occupancy rung\nmiel_water_ab registered its arm on. Both fixed here, before the data.\n\nTHE CONTROLS. Random: the same number of points as there are sites at >= 0.5,\nuniform in the sphere's water-accessible volume (no protein heavy atom within\n2.6 A), 200 draws. Standard: the same number of points placed greedily at the\ngrid positions making the most 2.5 to 3.3 A contacts with protein N and O, 2.6 A\napart, the rule any crystallographer would try first. Known answer: occupancy\nmust be monotone in the observed fraction.\n\nAMENDMENT 1, 2026-09-26, STILL BEFORE ANY DISTANCE WAS COMPUTED. Ben: \"we only\nwant high occupancy waters, anything less than 0.2 is noise\". Sites below\noccupancy 0.2 are dropped from every per-site table, figure and viewer, and\ncounted in the report. Recall stays registered at the 0.5 rung; recall at 0.2 is\nreported beside it. Every site PDB this project writes carries the occupancy in\nits B-factor column.\n\nPREDICTIONS NOT EXPRESSIBLE AS A CORRELATION, stated here and computed in the\nanalysis rule beside the verdicts: on the free run, GCMC recall exceeds the\nrandom control's mean in at least 10 of the 14 receptors that have deposited\nwaters; and GCMC recall is at least the standard's in more than half of them.\nA tie counts as neither.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_sites_free_csv",
+      "name": "data_sites_free_csv",
+      "contentUrl": "../data/sites_free.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "12d04377ddeb7095ecb0cc462c3da3ad45cd896559b6777a51b9e5f27483e33f",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_sites_frozen_csv",
+      "name": "data_sites_frozen_csv",
+      "contentUrl": "../data/sites_frozen.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "39fcab85bea4dee059a0942e937780b3205eea30d8e205c7f13ecddebee72119",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_recall_csv",
+      "name": "data_recall_csv",
+      "contentUrl": "../data/recall.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "d6cb8a1a90adbd1c78b41d8120c06d1c049e5487eb4a5e3dbf8bb5b4052731d5",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_sites_free_csv_records",
+      "name": "data_sites_free_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "sites_free",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_sites_free_csv_records/occupancy",
+          "name": "occupancy",
+          "description": "Fraction of the 500 production samples in which a real water was assigned to this site.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_sites_free_csv"
+            },
+            "extract": {
+              "column": "occupancy"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_sites_free_csv_records/n_obs_frac",
+          "name": "n_obs_frac",
+          "description": "n_obs / 500, recomputed from the count sites.csv records. Must be monotone in occupancy.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_sites_free_csv"
+            },
+            "extract": {
+              "column": "n_obs_frac"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_sites_free_csv_records/d_crystal",
+          "name": "d_crystal",
+          "description": "Distance in angstrom from the site to the nearest deposited water oxygen in the 8 A sphere. Empty where the receptor has none (3G0W).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_sites_free_csv"
+            },
+            "extract": {
+              "column": "d_crystal"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "0.1 nm",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_sites_free_csv_records/random_u",
+          "name": "random_u",
+          "description": "One standard Gaussian draw per site, seeded 20260926. The dimension-matched random control for the occupancy column.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_sites_free_csv"
+            },
+            "extract": {
+              "column": "random_u"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per GCMC hydration site at occupancy >= 0.2, C-alpha restrained run: occupancy and distance to the nearest deposited water"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_sites_frozen_csv_records",
+      "name": "data_sites_frozen_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "sites_frozen",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_sites_frozen_csv_records/occupancy",
+          "name": "occupancy",
+          "description": "As for sites_free.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_sites_frozen_csv"
+            },
+            "extract": {
+              "column": "occupancy"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_sites_frozen_csv_records/d_crystal",
+          "name": "d_crystal",
+          "description": "As for sites_free.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_sites_frozen_csv"
+            },
+            "extract": {
+              "column": "d_crystal"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "0.1 nm",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_sites_frozen_csv_records/random_u",
+          "name": "random_u",
+          "description": "As for sites_free.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_sites_frozen_csv"
+            },
+            "extract": {
+              "column": "random_u"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per GCMC hydration site at occupancy >= 0.2, frozen-protein run: occupancy and distance to the nearest deposited water"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "sites_free.n_obs_frac",
+      "y": "sites_free.occupancy",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.95,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 15,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 0.95 lies OUTSIDE the 95% CI [1.000, 1.000] for r = 1.000, resampling 15 receptor(s)",
+      "evidenceSource": "THE KNOWN ANSWER, a parsing check. Occupancy is n_obs over 500 production\nsamples by definition. Below about 0.9 means sites.csv is being read wrongly and\nno verdict below can be trusted. Registered at 0.95 rather than 1.0 so the claim\nis not at the boundary of what a bootstrap can return.\n",
+      "evidenceLocator": "data/sites_free.csv :: n_obs_frac, occupancy",
+      "extractedBy": null,
+      "level": null
+    },
+    {
+      "x": "sites_free.occupancy",
+      "y": "sites_free.d_crystal",
+      "xUnit": "1",
+      "yUnit": "0.1 nm",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": -0.25,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.05064,
+      "ciLow": -0.053115,
+      "ciHigh": 0.150916,
+      "nUnits": 14,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed -0.25 lies OUTSIDE the 95% CI [-0.053, 0.151] for r = 0.051, resampling 14 receptor(s)",
+      "evidenceSource": "THE QUESTION, per site. Negative means the sites the pocket keeps wet are the\nones nearest a deposited water. -0.25 rather than larger because most sites have\nno crystal water near them at all: 73 deposited waters against well over a\nthousand sites, many of them in the ligand's volume (see context), so even a map\nthat places every crystal water correctly shows a modest per-site correlation.\nNear zero means occupancy does not know where the crystallographer saw water.\n",
+      "evidenceLocator": "data/sites_free.csv :: occupancy, d_crystal",
+      "extractedBy": null,
+      "level": null
+    },
+    {
+      "x": "sites_free.random_u",
+      "y": "sites_free.d_crystal",
+      "xUnit": "1",
+      "yUnit": "0.1 nm",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.004492,
+      "ciLow": -0.056142,
+      "ciHigh": 0.06572,
+      "nUnits": 14,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.056, 0.066] for r = 0.004, resampling 14 receptor(s)",
+      "evidenceSource": "THE RANDOM CONTROL. Same rows, same tie structure in d_crystal, a Gaussian in\nplace of occupancy. Its interval is the width below which P1 is not a result.\n",
+      "evidenceLocator": "data/sites_free.csv :: random_u, d_crystal",
+      "extractedBy": null,
+      "level": null
+    },
+    {
+      "x": "sites_frozen.occupancy",
+      "y": "sites_frozen.d_crystal",
+      "xUnit": "1",
+      "yUnit": "0.1 nm",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": -0.25,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.063144,
+      "ciLow": -0.09059,
+      "ciHigh": 0.222163,
+      "nUnits": 7,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed -0.25 lies OUTSIDE the 95% CI [-0.091, 0.222] for r = 0.063, resampling 7 receptor(s)",
+      "evidenceSource": "P1 on the frozen-protein run. The same prediction, because a rigid crystal\npocket is if anything closer to the frame the deposited waters were refined in.\n8 of 15 receptors at registration; the verdict is recomputed when job 84026\ncompletes the other 6, and is expected to be unverifiable until then.\n",
+      "evidenceLocator": "data/sites_frozen.csv :: occupancy, d_crystal",
+      "extractedBy": null,
+      "level": null
+    },
+    {
+      "x": "sites_frozen.random_u",
+      "y": "sites_frozen.d_crystal",
+      "xUnit": "1",
+      "yUnit": "0.1 nm",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": -0.049873,
+      "ciLow": -0.154411,
+      "ciHigh": 0.056254,
+      "nUnits": 7,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.154, 0.056] for r = -0.050, resampling 7 receptor(s)",
+      "evidenceSource": "The random control for P2.",
+      "evidenceLocator": "data/sites_frozen.csv :: random_u, d_crystal",
+      "extractedBy": null,
+      "level": null
+    }
+  ]
+}

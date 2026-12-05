@@ -1,0 +1,323 @@
+# water-network water_count_vs_affinity: does crystallographic water near the ligand predict affinity WITHIN a target, once
+# ligand size and crystallographic resolution are held fixed?
+#
+# 1. QUESTION. The lab's first goal is that the water network carries information no interaction energy sees. Two prior
+#    positives motivate this and neither is controlled: on the A71EV2A cohort, crystallographic water OCCUPANCY predicts
+#    affinity at rho +0.359 and water COUNT at +0.403. Against it: a PM6/COSMO desolvation term made ranking WORSE on 490
+#    complexes over 175 Butina clusters (median change in Spearman -0.15, all ten arms in [-0.38, -0.03]), a fitted weight did
+#    not rescue it (+0.422 in-sample, +0.011 [-0.237, +0.379] out of fold), and the GCMC network in miel's score changed
+#    nothing (rho -0.251 against -0.253 dry). So the question is open and the honest version of it has never been asked.
+#
+# 2. WHY THE TWO CONFOUNDS DECIDE THE ANSWER. A larger ligand touches more waters by being larger. A better-resolved structure
+#    has more waters MODELLED, not more waters present. Both track affinity for reasons unconnected to the water network, and
+#    both prior positives were measured with neither held fixed. HiQBind records `Resolution` and `Ligand NumHeavyAtoms` per
+#    entry, so this experiment holds them fixed instead of arguing about them. W4 and W5 MEASURE the confounds rather than
+#    assuming they are small, and they are registered as findings in their own right: if water count is strongly tied to heavy
+#    atoms within target, then the partial is the only interpretable number and the raw correlation must never be quoted.
+#
+# 3. FILES, ROWS, UNITS. /home/ben/code/shared/data/benchmarks/hiqbind/raw_data_hiq_sm (161,375 PDB files over 18,166
+#    directories) with /home/ben/code/shared/data/hiqbind/hiqbind_sm_metadata.csv (31,572 rows). Waters from
+#    `<entry>_hetatm.pdb`, which carries HOH; `<entry>_protein.pdb` is WATER-FREE, so reading it would give zero waters
+#    everywhere and a perfect null that looked like a result. Ligand from `<entry>_ligand.pdb`.
+#    THE RESAMPLING UNIT IS `uniprot`, the target. 683 targets carry 10 or more entries and 22,086 entries sit in them;
+#    within one assay type that is roughly 200 to 250 targets, which is a strong sign-test cohort. Per-entry rows exist in
+#    data/entries.csv and are NEVER the unit for a cross-target claim: entries of one receptor are not independent.
+#
+# 4. ONE ASSAY TYPE AT A TIME. HiQBind records the assay per entry: ic50 11,592, ki 9,891, kd 9,653, ec50 436. The standing
+#    rule is never to pool Kd, Ki and IC50 and the bioactivity_curation checklist's first criterion is the same, so the
+#    per-target tables are built per assay and no claim below mixes them. 30,664 of 31,572 rows carry an exact "=" relation;
+#    the ~820 censored or approximate rows are carried with their sign and excluded from the correlations, counted in and out.
+#
+# 5. METHOD AND WHAT COULD HAVE GONE OTHERWISE. Water classes were chosen before any data were read: counts in 4.0, 5.0 and
+#    6.0 A shells of any ligand heavy atom, so no answer rests on one arbitrary shell; `n_bridging` within 3.5 A of a ligand
+#    polar atom AND a protein polar atom, the mechanistically interesting class; `n_ligand_only`; `n_buried`, in the 5 A shell
+#    with at least 12 protein heavy atoms within 4.5 A. Distances are plain Euclidean: these are crystal structures in one
+#    asymmetric unit, not a periodic box, so a minimum-image convention does not apply and applying one would be wrong.
+#    Hydrogens are dropped because structures at these resolutions do not place them. Choices that could have gone otherwise:
+#    the three shell radii, the 3.5 A hydrogen bond, the 12-neighbour burial rule, the 10-entry floor per target, Spearman
+#    rather than Kendall, and excluding rather than modelling the censored rows.
+#
+# 6. CONTROLS, NAMED.
+#    W3  THE STANDARD: heavy-atom count against affinity within target. It is carried as an arm because heavy-atom count
+#        out-predicts every interaction energy tested here, and a water result that does not beat it is not a result.
+#    W6  THE RANDOM CONTROL: water counts permuted WITHIN target, keeping each target's size and count distribution and
+#        changing only which ligand each count belongs to. If it reads like W1, the design resolves nothing.
+#    W7  THE KNOWN ANSWER: the scan run twice on the same entries must agree exactly.
+#    W4, W5  the confound measurements, reported whatever they say.
+#
+# 7. SIGN CONVENTIONS. `log_affinity` is HiQBind's Log Binding Affinity; LARGER IS TIGHTER BINDING. Water counts are counts,
+#    never negative. `resolution` is in angstrom and SMALLER IS BETTER, which is the opposite direction to most columns here
+#    and is the reason W5 is registered with its sign stated rather than left to a reader.
+#
+# 8. COST. One pass over 18,166 directories, CPU only, about 30 to 40 minutes on one core from the measured 300-entry slice
+#    (297 kept, 3 quarantined, median 4 waters in the 5 A shell, median 1 bridging). No GPU, nothing on thira.
+#
+# 9. WHAT IS NOT CLAIMED. This is crystallographic water, which is what a deposited structure modelled, not the thermodynamic
+#    water network: a water absent from a model may be present and disordered. GCMC occupancy is a different quantity and is
+#    not measured here. Nothing here says whether adding a water term to a score helps; it says whether the information is
+#    there to be added.
+
+[project]
+name = "water_count_vs_affinity"
+title = "Crystallographic water near the ligand against binding affinity, within target, with ligand size and resolution held fixed"
+licence = "CC-BY-4.0"
+
+[[datasets]]
+id = "entries"
+origin = "computed"
+level = "reference"
+files = ["data/entries.csv"]
+title = "One row per HiQBind small-molecule entry: water counts and classes near the ligand, the affinity, the assay, the resolution and the ligand heavy-atom count"
+
+[[variables]]
+dataset = "entries"
+name = "uniprot"
+unit = "identifier"
+note = "the target; THE resampling unit for every claim here. Entries of one receptor are not independent."
+
+[[variables]]
+dataset = "entries"
+name = "log_affinity"
+unit = "log10 units"
+note = "HiQBind Log Binding Affinity. LARGER IS TIGHTER BINDING."
+
+[[variables]]
+dataset = "entries"
+name = "n_shell_5.0"
+unit = "waters"
+note = "HOH oxygens within 5.0 A of any ligand heavy atom"
+
+[[variables]]
+dataset = "entries"
+name = "n_bridging"
+unit = "waters"
+note = "HOH within 3.5 A of a ligand polar atom AND of a protein polar atom: a water mediating a protein-ligand hydrogen bond"
+
+[[variables]]
+dataset = "entries"
+name = "n_buried"
+unit = "waters"
+note = "in the 5 A shell with at least 12 protein heavy atoms within 4.5 A"
+
+[[variables]]
+dataset = "entries"
+name = "heavy_atoms"
+unit = "atoms"
+note = "ligand heavy atoms from the metadata; CONFOUND ONE, because a larger ligand touches more waters by being larger"
+
+[[variables]]
+dataset = "entries"
+name = "resolution"
+unit = "angstrom"
+note = "crystallographic resolution; CONFOUND TWO. SMALLER IS BETTER, the opposite direction to the other columns here, and a better-resolved structure has more waters MODELLED rather than more waters present."
+
+[[variables]]
+dataset = "entries"
+name = "assay"
+unit = "category"
+note = "ic50, ki, kd or ec50, recorded per entry. Never pooled: every claim below is built per assay."
+
+# The per-target tables and the claims that read them are registered in context.pending.toml until the scan has run and the
+# per-assay target tables exist, because a claim whose resampling unit is a column of a table that does not yet exist cannot be
+# adjudicated and would come back unverifiable with a null estimate. That is the first registration guard, and the scan is the
+# step that makes those columns real. This file declares the per-entry table and its variables, which the scan writes.
+
+# ------------------------------------------------------------------ what the correlation looks like, with its interval
+# Registered 2026-11-22 after the scan, which is why these were in context.pending.toml until now: the resampling unit
+# `uniprot` is a column of tables the scan had to write first, and a claim naming a column that does not exist comes back
+# unverifiable with a null estimate.
+
+[[datasets]]
+id = "residuals"
+origin = "computed"
+level = "reference"
+files = ["data/residuals.csv"]
+title = "One row per entry of a tierable target (21,346): the within-target rank residual of the water count after ligand heavy-atom count is regressed out, the matching residual of affinity, and the same for a within-target permutation"
+
+[[variables]]
+dataset = "residuals"
+name = "uniprot"
+unit = "identifier"
+note = "the target; THE resampling unit. Entries of one receptor are not independent."
+
+[[variables]]
+dataset = "residuals"
+name = "water_resid"
+unit = "rank"
+note = "within-target rank residual of the bridging-plus-buried water count after the heavy-atom rank is regressed out. Formed within target, so no cross-target offset enters."
+
+[[variables]]
+dataset = "residuals"
+name = "affinity_resid"
+unit = "rank"
+note = "the matching residual of log affinity. LARGER IS TIGHTER BINDING, so a positive correlation means more water goes with tighter binding."
+
+[[variables]]
+dataset = "residuals"
+name = "water_resid_permuted"
+unit = "rank"
+note = "the same residual after the water counts are permuted WITHIN target: the random control"
+
+[[datasets]]
+id = "tierable"
+origin = "computed"
+level = "reference"
+files = ["data/targets_tierable.csv"]
+title = "One row per target with a computable partial (750): the partial, the permuted partial, and whether each reaches 0.3"
+
+[[variables]]
+dataset = "tierable"
+name = "uniprot"
+unit = "identifier"
+
+[[variables]]
+dataset = "tierable"
+name = "reaches_0_3"
+unit = "indicator"
+note = "1 where the within-target partial reaches |0.3|"
+
+[[variables]]
+dataset = "tierable"
+name = "reaches_0_3_permuted"
+unit = "indicator"
+note = "the same on the permuted counts: how often 0.3 is cleared by chance at these cohort sizes"
+
+[[relationships]]
+id = "W1_more_water_near_the_ligand_goes_with_tighter_binding_within_target"
+x = "residuals.water_resid"
+y = "residuals.affinity_resid"
+kind = "correlation"
+method = "spearman"
+claimed_range = [0.05, 1.0]
+resampling_unit = "uniprot"
+max_ci_width = 0.3
+evidence.source = "THE QUESTION, with ligand size held fixed and pooled over targets only AFTER the residual is formed within each one. PREDICTION [agrees, 45 percent]: a weak positive. The prior positives this tests are uncontrolled (crystallographic occupancy rho +0.359 and water count +0.403 on A71EV2A, neither with heavy-atom count or resolution held fixed), and the standing evidence against a water term is strong (a desolvation term made ranking worse on 490 complexes, median change in Spearman -0.15). A refutation below 0.05 says crystallographic water near the ligand carries no size-free ranking information across 750 targets, which would close this route and is worth more than the two uncontrolled positives it replaces. The interval is over TARGETS, not entries, because entries of one receptor are not independent."
+evidence.locator = "data/residuals.csv :: water_resid, affinity_resid"
+
+[[relationships]]
+id = "W2_the_permuted_water_counts_carry_nothing_RANDOM_CONTROL"
+x = "residuals.water_resid_permuted"
+y = "residuals.affinity_resid"
+kind = "correlation"
+method = "spearman"
+claimed_range = [-0.05, 0.05]
+resampling_unit = "uniprot"
+max_ci_width = 0.3
+evidence.source = "THE RANDOM CONTROL. Water counts permuted WITHIN target, so each target keeps its own count distribution, its ligand count and its missing pattern, and only the pairing of count to ligand changes. It must sit at zero. If it does not, the residualising or the pooling is manufacturing a correlation and W1 means nothing; if W1's interval overlaps this one, the design cannot resolve the effect it was built for."
+evidence.locator = "data/residuals.csv :: water_resid_permuted, affinity_resid"
+
+[[relationships]]
+id = "W3_the_share_of_targets_whose_partial_reaches_point_three"
+x = "tierable.reaches_0_3"
+y = "tierable.reaches_0_3"
+kind = "value"
+method = "fraction"
+claimed_range = [0.0, 1.0]
+resampling_unit = "uniprot"
+max_ci_width = 0.2
+evidence.source = "REPORTED, AND MEANINGLESS ALONE, which is why it is registered beside W4 and with a range that cannot fail. At 10 ligands the 95 percent critical Spearman is about 0.63 and at 30 about 0.36, so a 0.3 threshold is cleared by chance on a large share of small targets. This number is only interpretable as the difference from W4, and quoting it on its own would be the error this pair exists to prevent. The open range is deliberate and is flagged rather than hidden: claimcheck.scrutiny will mark it cannot_fail, and that is correct."
+evidence.locator = "data/targets_tierable.csv :: reaches_0_3"
+
+[[relationships]]
+id = "W4_the_share_reaching_point_three_by_chance_RANDOM_CONTROL"
+x = "tierable.reaches_0_3_permuted"
+y = "tierable.reaches_0_3_permuted"
+kind = "value"
+method = "fraction"
+claimed_range = [0.0, 1.0]
+resampling_unit = "uniprot"
+max_ci_width = 0.2
+evidence.source = "THE RANDOM CONTROL FOR W3, and the number that gives W3 its meaning. The same |0.3| test on the permuted counts. If this sits near W3, then the 321 targets tiered as correlated are the chance rate and the tier means nothing; if it sits well below, the excess is real and its size is the finding. Same open range as W3 and for the same reason."
+evidence.locator = "data/targets_tierable.csv :: reaches_0_3_permuted"
+
+# ------------------------------------------------------------------ is there a geometric signature?
+
+[[datasets]]
+id = "geometry"
+origin = "computed"
+level = "reference"
+files = ["data/target_geometry.csv"]
+title = "One row per target (750): its within-target partial and the median geometry of its pocket waters"
+
+[[variables]]
+dataset = "geometry"
+name = "uniprot"
+unit = "identifier"
+
+[[variables]]
+dataset = "geometry"
+name = "partial"
+unit = "dimensionless"
+note = "the target's within-target partial Spearman of water count against affinity, ligand size held fixed. POSITIVE means more water goes with tighter binding on that receptor."
+
+[[variables]]
+dataset = "geometry"
+name = "median_burial_4_5"
+unit = "atoms"
+note = "median over the target's pocket waters of the protein heavy atoms within 4.5 A of the water. LARGER IS MORE BURIED."
+
+[[variables]]
+dataset = "geometry"
+name = "median_d_protein_polar"
+unit = "angstrom"
+note = "median distance from a pocket water to the nearest protein N, O, S or F. SMALLER means better hydrogen bonded to the protein."
+
+[[variables]]
+dataset = "geometry"
+name = "median_resolution"
+unit = "angstrom"
+note = "median crystallographic resolution of the target's structures. SMALLER IS BETTER, the opposite direction to the other columns, and it is here as the confound rather than as a feature."
+
+[[variables]]
+dataset = "geometry"
+name = "partial_permuted"
+unit = "dimensionless"
+note = "the same partial on within-target permuted water counts: the random control"
+
+[[relationships]]
+id = "GE1_buried_waters_make_a_target_positively_correlated"
+x = "geometry.median_burial_4_5"
+y = "geometry.partial"
+kind = "correlation"
+method = "spearman"
+claimed_range = [0.1, 1.0]
+resampling_unit = "uniprot"
+max_ci_width = 0.3
+evidence.source = "PREDICTION [agrees, 40 percent], and it is the mechanism made falsifiable. If a target's waters are buried, retaining them should help and that target's partial should be POSITIVE; if they are loose and surface-exposed, displacing them should help and it should be NEGATIVE. A refutation says the sign of a target's water effect is not predicted by how buried its waters are, which would mean the per-target effect has no geometric signature at this level of description and the useful summary is not a median over a target's waters."
+evidence.locator = "data/target_geometry.csv :: median_burial_4_5, partial"
+
+[[relationships]]
+id = "GE2_waters_bonded_to_the_protein_make_a_target_positively_correlated"
+x = "geometry.median_d_protein_polar"
+y = "geometry.partial"
+kind = "correlation"
+method = "spearman"
+claimed_range = [-1.0, -0.1]
+resampling_unit = "uniprot"
+max_ci_width = 0.3
+evidence.source = "PREDICTION [agrees, 40 percent]. The claimed range is NEGATIVE on purpose and the sign is the content: a SMALLER distance to the nearest protein polar atom means a better hydrogen-bonded water, which should go with a POSITIVE partial, so the correlation between the distance and the partial should be negative. Registering it with the sign stated stops a positive result being read as agreement."
+evidence.locator = "data/target_geometry.csv :: median_d_protein_polar, partial"
+
+[[relationships]]
+id = "GE3_resolution_does_not_drive_the_per_target_partial_CONFOUND_CHECK"
+x = "geometry.median_resolution"
+y = "geometry.partial"
+kind = "correlation"
+method = "spearman"
+claimed_range = [-0.1, 0.1]
+resampling_unit = "uniprot"
+max_ci_width = 0.3
+evidence.source = "THE CONFOUND CHECK, and the one claim here whose agreement is load-bearing for everything else in this experiment. A better-resolved structure models more waters, so resolution could produce a per-target partial with no water physics in it. This asks whether it does. AGREEMENT here means the partial is not a crystallography artefact; a REFUTATION would mean the whole per-target result is about how well each target's structures were solved, and would invalidate W1, W3 and the tiering rather than merely qualifying them."
+evidence.locator = "data/target_geometry.csv :: median_resolution, partial"
+
+[[relationships]]
+id = "GE4_geometry_against_the_permuted_partial_RANDOM_CONTROL"
+x = "geometry.median_burial_4_5"
+y = "geometry.partial_permuted"
+kind = "correlation"
+method = "spearman"
+claimed_range = [-0.1, 0.1]
+resampling_unit = "uniprot"
+max_ci_width = 0.3
+evidence.source = "THE RANDOM CONTROL for GE1: the same feature against the partial computed on permuted water counts. It must sit at zero. If GE1 is refuted and this also sits at zero, the design resolved and found nothing, which is a result; if this is non-zero, the feature and the outcome share something structural and GE1 could not have meant anything either way."
+evidence.locator = "data/target_geometry.csv :: median_burial_4_5, partial_permuted"

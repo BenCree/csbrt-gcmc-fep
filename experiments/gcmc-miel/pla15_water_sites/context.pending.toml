@@ -1,0 +1,44 @@
+# HELD BACK, NOT WITHDRAWN. Claims whose rule does not yet write what they read.
+#
+# MOVED FROM context.toml ON 2026-11-26, unchanged. Both resample `structure`, which is in no
+# declared dataset, so `relate` returned a null estimate and `unverifiable` for each: the same
+# observable as a design that could not resolve, so they read as asked and answered when they had
+# never been evaluated. Found by `claimcheck.validate`, category `absent_everywhere`. Paste back
+# when a rule writes a structure identifier into the tables these read.
+[[relationships]]
+id = "P1_bigger_pockets_hold_more_deposited_water"
+x = "structures.n_receptor_atoms"
+y = "structures.n_waters_in_sphere"
+kind = "correlation"
+method = "spearman"
+claimed = 0.3
+resampling_unit = "structure"
+evidence.source = """
+THE KNOWN ANSWER, and it is here to catch a broken preparation rather than to be
+interesting. A larger deposited structure was generally solved at a resolution
+that resolves more water, so the count inside a fixed 8 A sphere should rise
+weakly with size. A value near zero or negative would say the water extraction
+or the sphere placement is wrong, and no other verdict in this project could
+then be read. Claimed weakly positive because the sphere is a FIXED volume, so
+this is a resolution effect and not a volume effect.
+"""
+evidence.locator = "data/structures.csv :: n_receptor_atoms, n_waters_in_sphere"
+
+[[relationships]]
+id = "P2_the_geometric_ligand_match_is_not_a_coincidence"
+x = "structures.ligand_match_A"
+y = "structures.n_receptor_atoms"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "structure"
+evidence.source = """
+A CONTROL ON THE JOIN, not on the science. The ligand in each entry is found as
+the heterogen nearest PLA15's own ligand centroid, and a structure with more
+heterogens to choose from has more chances to match the wrong one. If the match
+quality degrades with structure size, the identification is being driven by how
+crowded the entry is rather than by the ligand being where PLA15 says it is.
+Claimed zero, and a refutation here invalidates every sphere placement.
+"""
+evidence.locator = "data/structures.csv :: ligand_match_A, n_receptor_atoms"
+

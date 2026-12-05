@@ -1,0 +1,408 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "water_site_geometry",
+  "description": "Do GCMC hydration sites mark where a ligand puts its polar atoms?",
+  "https://w3id.org/claimcheck/ns#context": "REGISTERED 2026-09-23, BEFORE ANY DISTANCE WAS COMPUTED. No file in data/\nexists at registration. The `claimed` values are predictions.\n\nWHY THIS QUESTION AND NOT THE ENERGY ONE. Every attempt in this project to make\nwater help by adding it to an energy has failed. A PM6/COSMO desolvation term\nmade ranking worse on this same cohort, median change in Spearman -0.148 with\nall ten variants inside [-0.381, -0.031]. GCMC-placed waters made rigid docking\nworse by -4.89 percentage points [-7.12, -2.72] over 476 ligands. And on the 15\nPLA15 proteins, adding the CRYSTALLOGRAPHER'S OWN waters made UMA's error\nagainst CCSD(T)/CBS worse, 26.52 against 18.58 kcal/mol dry, while random water\npositions gave 16.80, the best of all four arms.\n\nThat last result is the reason this experiment exists. If knowing where the\nwater really is makes the energy worse, the fault is more likely in how the\npotential treats explicit water than in where GCMC put it. A GEOMETRIC test\navoids the potential entirely: it asks only whether the map and the ligand agree\nabout which parts of the pocket want a polar atom.\n\nTHE HYPOTHESIS. A site the pocket holds water in at high occupancy is a place\nthat rewards a hydrogen-bonding partner. A ligand binding there should put a\nnitrogen or an oxygen in it, displacing the water and making the same contacts,\nwhile its carbons should sit where water is absent or transient. So polar ligand\natoms should sit on HIGHER-occupancy sites than carbons do.\n\nWHAT MAKES THIS HARD TO FAKE. The pocket is dense with sites: receptor\nA71EV2A-x2458a alone has 215 clusters, of which 23 clear occupancy 0.3 and 1\nclears 0.9. Every ligand atom is therefore near SOME site, so distance alone\nproves nothing and the discriminating quantity is the OCCUPANCY of the site an\natom sits on.\n\nTHE CONTROLS. Two, because they fail differently. The ligand's own carbons are\nthe within-ligand control and cancel anything about where the ligand sits as a\nwhole. The rigidly rotated ligand is the random control: same molecule, same\ncentroid, same shape and size, same atom composition, an orientation drawn at\nrandom, so it preserves everything except the specific placement being tested.\n\nFRAME CHECK. This project has scored a ligand sitting in a different coordinate\nframe from its receptor without anything crashing. The analysis therefore\nreports the distance from each ligand's centroid to its own site cloud's\ncentroid before any verdict, and quarantines any system where the two disagree.\nThat number is reported beside the verdicts rather than registered as a\ncorrelation, because it is not one.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "atoms_csv",
+      "name": "atoms_csv",
+      "contentUrl": "../data/atoms.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "b1d9115ff1f367143daba909c04bbbc262bb5e4b785e21bb1d75c4365c8d8cec",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "sites_csv",
+      "name": "sites_csv",
+      "contentUrl": "../data/sites.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "b1209848e9acdf7f61dfa8a5f0cbcedaa70144698f926c4f3ec0e2b2c2fb643f",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "sites_pla15_csv",
+      "name": "sites_pla15_csv",
+      "contentUrl": "../data/sites_pla15.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "655f4a3f89ba7ebe4a453366b0b2817b318ffea102c06f2ea69f85e852855f6f",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "atoms_csv_records",
+      "name": "atoms_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "atoms",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "atoms_csv_records/is_polar",
+          "name": "is_polar",
+          "description": "1 if the heavy atom is nitrogen or oxygen, 0 if carbon. Sulfur and halogens are excluded from this column and reported separately, because whether they want a water is the question rather than an assumption.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "atoms_csv"
+            },
+            "extract": {
+              "column": "is_polar"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "atoms_csv_records/occ_nearest",
+          "name": "occ_nearest",
+          "description": "Occupancy of the hydration site nearest this atom, the fraction of production samples that site held a water. 1.0 means a water was there every time it was looked at.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "atoms_csv"
+            },
+            "extract": {
+              "column": "occ_nearest"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "atoms_csv_records/occ_nearest_rotated",
+          "name": "occ_nearest_rotated",
+          "description": "The same quantity after the whole ligand is rigidly rotated about its centroid by a seeded random rotation. Same molecule, same centroid, same atom composition, orientation destroyed.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "atoms_csv"
+            },
+            "extract": {
+              "column": "occ_nearest_rotated"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "atoms_csv_records/d_site_A",
+          "name": "d_site_A",
+          "description": "Distance from this atom to the centre of the nearest hydration site, in angstrom.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "atoms_csv"
+            },
+            "extract": {
+              "column": "d_site_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "0.1 nm",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per ligand heavy atom: its element, the nearest hydration site and that site's occupancy, for the crystal placement and for a rigidly rotated control"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "sites_csv_records",
+      "name": "sites_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "sites",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "sites_csv_records/occupancy",
+          "name": "occupancy",
+          "description": "Fraction of production samples in which this cluster held a water.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "sites_csv"
+            },
+            "extract": {
+              "column": "occupancy"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "sites_csv_records/n_obs",
+          "name": "n_obs",
+          "description": "Production samples in which a water was assigned to this cluster.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "sites_csv"
+            },
+            "extract": {
+              "column": "n_obs"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "count",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "sites_csv_records/burial_5A",
+          "name": "burial_5A",
+          "description": "Receptor heavy atoms within 5 angstrom of the site centre. The measure ev71_water_network found predicts occupancy better than any energy tested.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "sites_csv"
+            },
+            "extract": {
+              "column": "burial_5A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "count",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per hydration site: its occupancy, the samples it was observed in, and its distance to the nearest ligand heavy atom"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "sites_pla15_csv_records",
+      "name": "sites_pla15_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "sites_pla15",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "sites_pla15_csv_records/burial_5A",
+          "name": "burial_5A",
+          "description": "As above, on the PLA15 proteins.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "sites_pla15_csv"
+            },
+            "extract": {
+              "column": "burial_5A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "count",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "sites_pla15_csv_records/occupancy",
+          "name": "occupancy",
+          "description": "Fraction of production samples in which this cluster held a water.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "sites_pla15_csv"
+            },
+            "extract": {
+              "column": "occupancy"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "The same per-site table for the 15 PLA15 proteins, a different protein family sampled by the same GCMC protocol"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "sites.n_obs",
+      "y": "sites.occupancy",
+      "xUnit": "count",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.95,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 489,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 0.95 lies OUTSIDE the 95% CI [1.000, 1.000] for r = 1.000, resampling 489 system(s)",
+      "evidenceSource": "THE KNOWN ANSWER, and a parsing check rather than a scientific one. Occupancy is\ndefined as n_obs divided by the number of production samples, which is the same\n500 for every run in this campaign, so the two columns must be monotone in each\nother. Anything below about 0.9 means sites.csv is being read wrongly, or that\nruns of different length have been pooled, and no verdict below it can be\ntrusted. Registered at 0.95 rather than 1.0 because a claim at the boundary\nmeasures the bootstrap's resolution rather than the science (ERRORS #310).\n",
+      "evidenceLocator": "data/sites.csv :: n_obs, occupancy",
+      "extractedBy": null,
+      "level": null
+    },
+    {
+      "x": "atoms.is_polar",
+      "y": "atoms.occ_nearest",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.2,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.111517,
+      "ciLow": 0.090641,
+      "ciHigh": 0.131253,
+      "nUnits": 176,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 0.2 lies OUTSIDE the 95% CI [0.091, 0.131] for r = 0.112, resampling 176 butina_cluster(s)",
+      "evidenceSource": "THE QUESTION. Positive means a nitrogen or oxygen sits on a site the pocket\nkeeps wet, while a carbon sits where water is transient or absent, which is what\na map that knows where polar contacts belong would give.\n\n+0.20 rather than something larger because the effect has to survive the pocket\nbeing dense with sites, and because every previous water result on this cohort\nhas been small or negative. A value near zero means the map does not\ndiscriminate polar from apolar positions, and then no pose-selection method\nbuilt on it can work, which is worth knowing before any is built. A value beyond\n+0.45 should be read as a bug, most likely the ligand having been used to define\nthe sphere and thereby the sites, before it is read as a result.\n",
+      "evidenceLocator": "data/atoms.csv :: is_polar, occ_nearest",
+      "extractedBy": null,
+      "level": null
+    },
+    {
+      "x": "atoms.is_polar",
+      "y": "atoms.occ_nearest_rotated",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.007011,
+      "ciLow": -0.012693,
+      "ciHigh": 0.032046,
+      "nUnits": 176,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.013, 0.032] for r = 0.007, resampling 176 butina_cluster(s)",
+      "evidenceSource": "THE RANDOM CONTROL, and the number that says what W1 is worth. The rotated\nligand keeps its centroid, its shape, its size and its atom composition, so\nanything W1 measures that is really about the pocket's overall shape rather than\nthe specific placement appears here too.\n\nIf this comes back at the same value as W1, the effect is the ligand being in\nthe pocket at all and not where its atoms point. Its interval is also the width\nbelow which W1 is not a result.\n",
+      "evidenceLocator": "data/atoms.csv :: is_polar, occ_nearest_rotated",
+      "extractedBy": null,
+      "level": null
+    },
+    {
+      "x": "atoms.is_polar",
+      "y": "atoms.d_site_A",
+      "xUnit": "1",
+      "yUnit": "0.1 nm",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": -0.1,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.169822,
+      "ciLow": 0.144882,
+      "ciHigh": 0.200406,
+      "nUnits": 176,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed -0.1 lies OUTSIDE the 95% CI [0.145, 0.200] for r = 0.170, resampling 176 butina_cluster(s)",
+      "evidenceSource": "THE WEAKER FORM OF THE SAME QUESTION, kept because it fails differently. Sites\nare dense, so distance to the nearest one is a poor discriminator and this is\nexpected to be small. Registered so that a case where distance separates the\nelements but occupancy does not, or the reverse, is visible rather than hidden\ninside one number.\n\nNegative means polar atoms sit closer to a site than carbons do.\n",
+      "evidenceLocator": "data/atoms.csv :: is_polar, d_site_A",
+      "extractedBy": null,
+      "level": null
+    },
+    {
+      "x": "sites.burial_5A",
+      "y": "sites.occupancy",
+      "xUnit": "count",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.55,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.258156,
+      "ciLow": 0.251397,
+      "ciHigh": 0.264933,
+      "nUnits": 489,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 0.55 lies OUTSIDE the 95% CI [0.251, 0.265] for r = 0.258, resampling 489 system(s)",
+      "evidenceSource": "THE HELD-OUT TEST, registered at the value the earlier campaign measured rather\nthan at a round number, because the point is whether that number transfers and\nnot whether some correlation exists.\n\n+0.551 [+0.522, +0.579] was measured on the 192-run series at 60 cycles, 30\nghosts, protein frozen. This asks the same question on 489 receptors at 500\ncycles, 200 ghosts, C-alpha restrained. Agreement says the relation is a\nproperty of hydration rather than of one sampling protocol, and that a site's\noccupancy can be predicted from geometry alone before any GCMC is run, which is\nwhat a screening tool would need. A value well below it says the earlier number\nwas partly an artefact of a short run against a low ceiling: at 30 ghosts a\nburied site cannot be filled once the sphere is at its cap, which would inflate\nthe apparent dependence on burial.\n",
+      "evidenceLocator": "data/sites.csv :: burial_5A, occupancy",
+      "extractedBy": null,
+      "level": null
+    },
+    {
+      "x": "sites_pla15.burial_5A",
+      "y": "sites_pla15.occupancy",
+      "xUnit": "count",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.55,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.183106,
+      "ciLow": 0.094291,
+      "ciHigh": 0.255868,
+      "nUnits": 15,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 0.55 lies OUTSIDE the 95% CI [0.094, 0.256] for r = 0.183, resampling 15 system(s)",
+      "evidenceSource": "THE SAME CLAIM ON UNRELATED PROTEINS, which is the part that decides whether any\nof this generalises. A71EV2A is one target and every water result in this\nproject rests on it. PLA15 is 15 proteins with no relation to it or to each\nother, sampled by the same code at the same settings.\n\nA refutation here with V1 agreeing is the more informative outcome of the two:\nit would say the relation is a property of this pocket and not of hydration, and\nthat the whole line of work has been measuring one protein. The interval will be\nwide at 15 systems and an interval containing the claim is UNRESOLVED rather\nthan confirmation.\n",
+      "evidenceLocator": "data/sites_pla15.csv :: burial_5A, occupancy",
+      "extractedBy": null,
+      "level": null
+    }
+  ]
+}

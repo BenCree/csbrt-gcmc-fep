@@ -1,0 +1,97 @@
+# gcmc_placement_f1: does GCMC water placement classify deposited crystal waters better than a
+# random control and a polar-contact standard, scored as F1? Claims in ./context.toml (registered
+# 2026-10-21, sha256 in LOG.md); the lab-book entry is in ./LOG.md and was written before any file
+# of this directory existed.
+#
+#   SNAKE=/home/ben/miniforge3/envs/snakemake/bin/snakemake
+#   $SNAKE -n          # always first
+#   $SNAKE -c2         # CPU only, seconds; no GPU, no thira
+#
+# The inputs are water_placement's own tables, declared here by absolute path and never copied:
+# data lives once. The registered placement code is imported from there too.
+
+import sys
+from pathlib import Path
+
+HERE = Path(workflow.basedir)
+sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as CLAIMCHECK_RULES, interpreter
+
+PY = "/home/ben/miniforge3/envs/flow-windows/bin/python"
+WP = "/home/ben/code/projects/water-network/gcmc-miel/water_placement"
+
+
+rule all:
+    input:
+        "data/f1_free.csv",
+        "data/f1_frozen.csv",
+        "data/f1_excluded.csv",
+        "data/burial_waters_free.csv",
+        "data/burial_waters_frozen.csv",
+        "data/burial_sites_free.csv",
+        "data/burial_sites_frozen.csv",
+        "data/f1_sweep_free.csv",
+        "data/f1_sweep_frozen.csv",
+        "figures/f1_scatter.png",
+        "figures/f1_counts.png",
+        "figures/burial.png",
+        "results/claims.json",
+
+
+rule compute_f1:
+    """TP, FP, FN and F1 per receptor for GCMC, the polar standard and 200 random draws."""
+    input:
+        script=HERE / "scripts" / "compute_f1.py",
+        viewer=f"{WP}/data/viewer.json",
+        recall=f"{WP}/data/recall.csv",
+        placement=f"{WP}/placement.py",
+        prepared=f"{WP}/data/raw/prepared",
+    output:
+        free="data/f1_free.csv",
+        frozen="data/f1_frozen.csv",
+        excluded="data/f1_excluded.csv",
+    log:
+        "logs/compute_f1.log",
+    shell:
+        f"{PY} {{input.script}} --viewer {{input.viewer}} --prepared {{input.prepared}} "
+        "--out data > {log} 2>&1"
+
+
+rule compute_burial:
+    """Burial of deposited waters and GCMC sites, and F1 against the occupancy threshold (amendment 1)."""
+    input:
+        script=HERE / "scripts" / "compute_burial.py",
+        base=HERE / "scripts" / "compute_f1.py",
+        viewer=f"{WP}/data/viewer.json",
+        placement=f"{WP}/placement.py",
+        prepared=f"{WP}/data/raw/prepared",
+        free="data/f1_free.csv",
+        frozen="data/f1_frozen.csv",
+    output:
+        bw_free="data/burial_waters_free.csv",
+        bw_frozen="data/burial_waters_frozen.csv",
+        bs_free="data/burial_sites_free.csv",
+        bs_frozen="data/burial_sites_frozen.csv",
+        sw_free="data/f1_sweep_free.csv",
+        sw_frozen="data/f1_sweep_frozen.csv",
+    log:
+        "logs/compute_burial.log",
+    shell:
+        f"{PY} {{input.script}} --viewer {{input.viewer}} --prepared {{input.prepared}} --stage1 data --out data > {{log}} 2>&1"
+
+
+rule figures:
+    """The scatter, the TP/FP/FN bars and the burial plot, drawn with the tables."""
+    input:
+        script=HERE / "scripts" / "figure_f1.py",
+        tables=expand("data/f1_{run}.csv", run=["free", "frozen"]),
+        burial=expand("data/burial_{k}_{run}.csv", k=["waters", "sites"], run=["free", "frozen"]),
+    output:
+        "figures/f1_scatter.png",
+        "figures/f1_counts.png",
+        "figures/burial.png",
+    shell:
+        f"{PY} {{input.script}} --data data --out figures"
+
+
+include: CLAIMCHECK_RULES

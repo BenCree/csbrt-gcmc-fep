@@ -1,0 +1,60 @@
+# Which physical features carry affinity on A71EV2A beyond counting atoms?
+# Claims registered in context.toml before any feature was computed.
+#
+#   snakemake -n all && snakemake -c8 all
+
+import sys as _sys
+from pathlib import Path
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+HERE = Path(workflow.basedir)
+PY = "/home/ben/miniforge3/envs/ddgfeat/bin/python"
+COHORT = "/home/ben/code/gcmc-miel/gcmc_water_rescore/data/cohort.csv"
+JOINED = "/home/ben/code/gcmc-miel/miel_water_ab/data/a71_joined.csv"
+
+
+rule tests:
+    input:
+        HERE / "code" / "features.py", HERE / "code" / "model.py", tests=HERE / "tests" / "test_ddg.py",
+    output:
+        "logs/tests.txt",
+    shell:
+        f"{PY} -m pytest -q {{input.tests}} > {{output}} 2>&1 || (cat {{output}}; exit 1)"
+
+
+rule features:
+    """Every feature block but strain, one row per compound. COST: minutes, CPU."""
+    input:
+        script=HERE / "code" / "features.py", cohort=COHORT, joined=JOINED, tests="logs/tests.txt",
+    output:
+        table="data/features.csv", quarantine="data/features_quarantine.csv",
+    log:
+        "logs/features.txt",
+    shell:
+        f"{PY} {{input.script}} --cohort {{input.cohort}} --joined {{input.joined}} "
+        "--out {output.table} --quarantine {output.quarantine} > {log} 2>&1"
+
+
+rule model:
+    """Out-of-fold XGBoost and random forest, block ablations, SHAP and MDI+.
+    COST: tens of minutes, CPU."""
+    input:
+        script=HERE / "code" / "model.py", features="data/features.csv",
+    output:
+        oof="data/oof.csv", ablation="data/ablation.csv", shap="data/shap.csv",
+        fig_oof="figures/01_oof.png", fig_blocks="figures/02_blocks.png", report="logs/model.txt",
+    threads: 8
+    shell:
+        f"{PY} {{input.script}} --features {{input.features}} --oof {{output.oof}} "
+        "--ablation {output.ablation} --shap {output.shap} --fig-oof {output.fig_oof} "
+        "--fig-blocks {output.fig_blocks} --report {output.report}"
+
+
+rule all:
+    input:
+        "results/claims.json", "results/belief.json", "logs/model.txt",
+
+
+include: _CLAIMCHECK_RULES

@@ -1,0 +1,196 @@
+@prefix cc: <https://w3id.org/claimcheck/ns#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix spdx: <http://spdx.org/rdf/terms#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/dataset/water_known_answers> a dcat:Dataset ;
+    dct:description """THE QUESTION. On SiaP, a paired water term computed from crystallographic waters
+returns +28.81 to +31.64 kcal/mol against an ITC-measured 4.4 kcal/mol, a factor
+of about seven. Is that factor constant across systems, and therefore a
+calibration, or specific to SiaP? Answering it needs more than one system with a
+known answer. This project does not compute a water term and does not fit a
+factor. It asks what cohort could answer the question, assembles it, declares it,
+and states in advance what interval a cohort of that size can produce.
+
+WHAT A KNOWN-ANSWER PAIR HAS TO BE. Six admission criteria, numbered so that
+every exclusion can name the one it failed, all declared before any structure was
+downloaded.
+
+  A1  Same UniProt accession, same ligand chemical component, equal sequence
+      length, and exactly one differing residue: a point mutant against its
+      wild type, with the ligand held fixed. Holding the ligand fixed is what
+      separates this design from a water-displacement ligand series, where the
+      measured difference contains the new substituent's own interaction and
+      the water term is not identified.
+  A2  A measured binding free energy for both variants with that ligand, from
+      one publication, one assay type and one temperature. Kd, Ki and IC50 are
+      never pooled, because they are not the same quantity.
+  A3  The mutated residue makes no polar contact with the ligand in either
+      structure: no nitrogen or oxygen of the mutated residue within 3.5 A of
+      any nitrogen or oxygen of the ligand. This is Darby et al.'s criterion,
+      "a single mutation without direct ligand contacts", made computable.
+  A4  Ligand heavy-atom RMSD below 0.5 A after superposition of the common
+      C-alpha atoms, and C-alpha RMSD below 1.0 A. Darby et al. report below
+      0.1 A for SiaP and Fox et al. 0.21 to 0.23 A over the protein and 0.10 to
+      0.16 A in the active site, so 0.5 A is permissive and still excludes a
+      different pose.
+  A5  Both structures collected within 20 K of each other, and at least five
+      ordered water oxygens within 5.0 A of the ligand in each. Cryogenic
+      structures model systematically more water than room-temperature ones:
+      2XA5 carries 1172 water records against 6H76's 355, and Seffernick and
+      Fischer (Nat Methods 22:1476-1485, 2025) report that 95 per cent of
+      deposited structures are cryogenic and that water networks change with
+      temperature. A cryo-against-room-temperature pair confounds the mutation
+      with the collection temperature.
+  A6  The publication attributes the change in affinity to ordered water and
+      says how many waters, rather than to a change in direct contact.
+  A7  The ordered waters at the site have SAMPLED hydrogen orientations, not one
+      placed geometry. Added on 2026-09-10 after the diagnosis in
+      `siap_water_ddg` returned, and it currently excludes every pair in the
+      world, SiaP included.
+
+WHY A7 EXISTS, AND WHY IT EXCLUDES EVERYTHING. Crystallographic waters are
+deposited as oxygens alone and a preparation tool invents the hydrogens. On the
+SiaP structures, swapping ONLY those invented hydrogens, holding every heavy atom
+and every water oxygen fixed, reproduces a median 91.2 per cent of the whole
+preparation swing: `swing_total` against `swing_geometry` gives r = +0.9998 and
+R squared = 0.9996 over seven structures, while which waters each route keeps
+gives r = -0.138 with an interval spanning zero. On 28 of 28 conditions the
+closest water-to-ligand contact runs through an invented hydrogen and never
+through the crystal oxygen, at 0.770 to 1.747 A, and on three structures below
+0.96 A, which is shorter than a covalent O-H bond. The per-structure artifact is
++15.58 kcal/mol on 6H76 and +17.15 on 6H75 under UMA, three to four times the
+entire 4.4 kcal/mol effect being measured.
+
+THE FOUR-CONDITION AGREEMENT IS A CANCELLATION, NOT A CORROBORATION. Those two
+artifacts nearly cancel in the paired difference, leaving it to move by only
+-1.57 kcal/mol, which is why the four conditions on Neu5Ac agreed to
+2.83 kcal/mol. Agreement produced by two large errors subtracting is not evidence
+that either is small, and this project's power statement is written in terms of
+the per-structure artifact rather than the paired spread for that reason.
+
+MACE-OFF23 IS NOT A SECOND OPINION ON THESE STRUCTURES. On 2XA5 it returns
+-413.72 kcal/mol where UMA returns -30.48 on identical coordinates, and the same
+hydrogen swap moves it by 384 kcal/mol (`ledger/ERRORS.md` #308). Two potentials
+agreeing is evidence only when both are inside their training domain, and a
+0.64 A contact is not. So a pair cannot be rescued by scoring it twice.
+
+THE CENSUS. Criteria A1, A3, A4 and A5 are structural and were applied to the
+whole Protein Data Bank rather than to a reading list, so the count that comes
+back is a census and not an anecdote. The universe is every X-ray polymer entity
+at 2.0 A or better, with at least one non-polymer ligand, more than 50 deposited
+solvent atoms and a UniProt mapping: 95,511 entities on 2026-09-10, of which
+23,342 carry a mutation annotation. Every WT/point-mutant pair sharing a ligand
+is enumerated from that universe, and the geometry of each is measured from
+coordinates rather than from any annotation.
+
+WHY THE GEOMETRY IS MEASURED AND NOT READ. RCSB publishes a `rcsb_ligand_neighbors`
+annotation giving residue-to-ligand distances. On 5JES it reports a histidine atom
+0.248 A from the ligand, which is not a distance any real structure contains, so
+the annotation is used only to decide which pairs are worth downloading and every
+number that enters a verdict is computed from the deposited coordinates.
+
+WHAT THE INDEPENDENT UNIT IS. A system, meaning one protein measured by one lab in
+one publication with one assay, not a pair. Nine mutants of carbonic anhydrase
+measured in Fox et al. are nine pairs and one system: they share a construct, a
+crystallisation condition, a calorimeter and an operator. A question about whether
+a factor is constant ACROSS systems is resolved by the number of systems, and the
+power statement in `data/power.csv` is written in those units.""" ;
+    dct:identifier "water_known_answers" ;
+    dct:title "How many known-answer pairs exist for calibrating a water term, and can that number tell a constant factor from a system-specific one?" ;
+    dcat:distribution <https://w3id.org/claimcheck/distribution/data_candidate_table.csv>,
+        <https://w3id.org/claimcheck/distribution/data_cohort.csv>,
+        <https://w3id.org/claimcheck/distribution/data_literature_ddg.csv>,
+        <https://w3id.org/claimcheck/distribution/data_pair_geometry.csv>,
+        <https://w3id.org/claimcheck/distribution/data_pdb_entities.csv>,
+        <https://w3id.org/claimcheck/distribution/data_power.csv>,
+        <https://w3id.org/claimcheck/distribution/data_siap_pairs_wetdry_snapshot.csv> ;
+    cc:claimsChecked 5 ;
+    cc:claimsRefuted 2 ;
+    cc:claimsUnverifiable 2 .
+
+<https://w3id.org/claimcheck/checksum/data_candidate_table.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "9bf6fab643a1b0e751452ca8b3be884e54e5f0b761ef0e1ef94fe849c6090b86" .
+
+<https://w3id.org/claimcheck/checksum/data_cohort.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "f20527a1f1ad63bfa8e7734267c1e810748a37092190a3fd8b26fbf6641650f1" .
+
+<https://w3id.org/claimcheck/checksum/data_literature_ddg.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "ebf1aaaa7a816d2c5884bbedb816a7d2c488a2a42b16b9de9da0835af23bf862" .
+
+<https://w3id.org/claimcheck/checksum/data_pair_geometry.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "5807fd5136a02b8de5b6b41e9eda92e902e188e442e257554aa2c4fc6c73fc2e" .
+
+<https://w3id.org/claimcheck/checksum/data_pdb_entities.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "7f62a73c5adfe2a68f56697c0becc0690d1219f16224408ff7ae51fa3083c215" .
+
+<https://w3id.org/claimcheck/checksum/data_power.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "576c4a706e177f797f1a3f44bd2d3a25d2f9c67990f5e616d409adcad552ede5" .
+
+<https://w3id.org/claimcheck/checksum/data_siap_pairs_wetdry_snapshot.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "ad3f966f6b112ce4aef56dfd867ab21158b1b0fd8f7bace2d548f35514d74477" .
+
+<https://w3id.org/claimcheck/distribution/data_candidate_table.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "candidate_table.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_candidate_table.csv> ;
+    dcat:byteSize "428309"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/candidate_table.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_cohort.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "cohort.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_cohort.csv> ;
+    dcat:byteSize "843"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/cohort.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_literature_ddg.csv> a dcat:Distribution ;
+    dct:provenance "Manually imported. Source: Transcribed by hand on 2026-09-10 from the publications named in the `doi` column. A blank `measured_ddg_kcal` means the number was not retrieved from a source that could be cited, not that no number exists; the reason is in `note`.. Retrieved: 2026-09-10." ;
+    dct:title "literature_ddg.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_literature_ddg.csv> ;
+    dcat:byteSize "9483"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/literature_ddg.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_pair_geometry.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "pair_geometry.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_pair_geometry.csv> ;
+    dcat:byteSize "502378"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/pair_geometry.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_pdb_entities.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "pdb_entities.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_pdb_entities.csv> ;
+    dcat:byteSize "10106157"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/pdb_entities.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_power.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "power.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_power.csv> ;
+    dcat:byteSize "1213"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/power.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_siap_pairs_wetdry_snapshot.csv> a dcat:Distribution ;
+    dct:provenance "Manually imported. Source: Copied from datasets/claimcheck/siap_water_ddg/data/pairs_wetdry.csv, sha256 ad3f966f6b112ce4aef56dfd867ab21158b1b0fd8f7bace2d548f35514d74477, produced by that project's `wetdry` rule. It is the term whose calibration is in question, and the spread within it is the noise floor the power statement uses.. Retrieved: 2026-09-10." ;
+    dct:title "siap_pairs_wetdry_snapshot.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_siap_pairs_wetdry_snapshot.csv> ;
+    dcat:byteSize "871"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/siap_pairs_wetdry_snapshot.csv" ;
+    dcat:mediaType "text/csv" .
+

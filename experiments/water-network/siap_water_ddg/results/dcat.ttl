@@ -1,0 +1,124 @@
+@prefix cc: <https://w3id.org/claimcheck/ns#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix spdx: <http://spdx.org/rdf/terms#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/dataset/siap_water_ddg> a dcat:Dataset ;
+    dct:description """Darby et al., J. Am. Chem. Soc. 141(40):15818-15826 (2019), doi
+10.1021/jacs.9b06275, measured by isothermal titration calorimetry that an
+alanine-to-asparagine mutation at SiaP residue 11, which makes NO contact with
+the ligand, costs 1400-fold in Kd: 0.030 uM to 42 uM, ddH +12.4 and -TddS -8.0
+kcal/mol at 298 K, an observed loss of 4.4 kcal/mol. Protein and ligand
+positions are unchanged to RMSD below 0.1 A. The effect is attributed to the
+expulsion of a single water molecule.
+
+This is a known-answer test with a documented margin. A molecular mechanics
+interaction energy WITHOUT water scores the same change at about 1 kcal/mol, and
+its sign depends on how the asparagine amide is oriented, so a water-blind
+method is expected to fail here in a specific and stated way rather than merely
+to do worse than a water-aware one.
+
+THE COHORT. Seven deposited structures, three of them matched WT/A11N pairs on
+the same ligand and at the same collection temperature: Neu5Ac at room
+temperature (6H76 against 6H75), Neu5Gc cryo (2WYK against 2WX9) and KDN cryo
+(2V4C against 2WYP). 2XA5 is A11N with Neu5Ac at cryo and 1.09 A, kept as a
+temperature control rather than as a primary comparison, because cryo structures
+systematically model more ordered water: 2XA5 carries 1172 water records against
+6H76's 355, so a WT-cryo against mutant-RT comparison would confound the
+mutation with the temperature.
+
+THE PAPER'S OWN ACCESSION LIST IS WRONG ABOUT ONE ENTRY. It annotates 6H75 as
+A11N with Neu5Gc; the deposition title reads "SIAP A11N IN COMPLEX WITH NEU5AC
+(RT)" and the coordinates carry SLB. The deposition is taken as authoritative,
+which is what makes the temperature-matched Neu5Ac pair available at all.
+
+THREE ligand pairs is not a cohort that can carry a bootstrap. The paired
+differences are reported as three numbers beside the measured 4.4 kcal/mol, and
+the registered relationships below are the ones this design CAN resolve: whether
+two independent potentials agree about which waters are strongly bound, and
+whether the per-water energy reads the geometry at all.""" ;
+    dct:identifier "siap_water_ddg" ;
+    dct:title "Can a water term recover the 4.4 kcal/mol that one expelled water costs SiaP?" ;
+    dcat:distribution <https://w3id.org/claimcheck/distribution/data_mechanism.csv>,
+        <https://w3id.org/claimcheck/distribution/data_mechanism_cells.csv>,
+        <https://w3id.org/claimcheck/distribution/data_method_agreement.csv>,
+        <https://w3id.org/claimcheck/distribution/data_random_control.csv>,
+        <https://w3id.org/claimcheck/distribution/data_route_contacts.csv>,
+        <https://w3id.org/claimcheck/distribution/data_waters.csv> ;
+    cc:claimsChecked 8 ;
+    cc:claimsRefuted 5 ;
+    cc:claimsUnverifiable 1 .
+
+<https://w3id.org/claimcheck/checksum/data_mechanism.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "c13b97b39aef9219e4ad84f4f59cda5050b5375f2c6da046d05fa022e287a14d" .
+
+<https://w3id.org/claimcheck/checksum/data_mechanism_cells.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "0d3657c2826ff69c1fe41fb530f7aa8a51fe0e905f5ca51d55b34807a8481975" .
+
+<https://w3id.org/claimcheck/checksum/data_method_agreement.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "6889b2220aa3123135ece23bf452f719d6b28e7e0288a90c49360474ebde1981" .
+
+<https://w3id.org/claimcheck/checksum/data_random_control.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "89390e35500285084c3490ba5e2ab4981a61e7ca40d6d042f47c30fe20196b96" .
+
+<https://w3id.org/claimcheck/checksum/data_route_contacts.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "1fd6c60602a46b4c0542c084718c83f40d30e7072db947298c917dc19aec3432" .
+
+<https://w3id.org/claimcheck/checksum/data_waters.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "c538022270e3c17c2cfbf5fc4fbe40b68ae2dd827df9ced5aa7b9c24be04bde8" .
+
+<https://w3id.org/claimcheck/distribution/data_mechanism.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "mechanism.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_mechanism.csv> ;
+    dcat:byteSize "3204"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/mechanism.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_mechanism_cells.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "mechanism_cells.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_mechanism_cells.csv> ;
+    dcat:byteSize "31535"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/mechanism_cells.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_method_agreement.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "method_agreement.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_method_agreement.csv> ;
+    dcat:byteSize "494"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/method_agreement.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_random_control.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "random_control.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_random_control.csv> ;
+    dcat:byteSize "560"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/random_control.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_route_contacts.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "route_contacts.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_route_contacts.csv> ;
+    dcat:byteSize "2781"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/route_contacts.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_waters.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "waters.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_waters.csv> ;
+    dcat:byteSize "33311"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/waters.csv" ;
+    dcat:mediaType "text/csv" .
+

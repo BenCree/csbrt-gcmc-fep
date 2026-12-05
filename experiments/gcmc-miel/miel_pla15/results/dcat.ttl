@@ -1,0 +1,56 @@
+@prefix cc: <https://w3id.org/claimcheck/ns#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix spdx: <http://spdx.org/rdf/terms#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/dataset/miel_pla15> a dcat:Dataset ;
+    dct:description """REGISTERED 2026-09-26, BEFORE ANY RUN HERE. The `claimed` values are predictions.
+
+WHAT IS RUN. miel itself (cole-group/miel at b55469e, the commit the published
+run records, pixi environment `runtime`), with the configuration and inputs of
+cole-group/miel_benchmarking at 3299e49, benchmarks/pla15: OrbMol-v2,
+float32-high, CUDA, complex, receptor and ligand all treated as neutral, the
+receptors exactly as supplied (truncated active-site models). ONE CHANGE to the
+published config, needed to run at all: receptor.unknown_residue_policy:
+zero_with_warning. miel b55469e refuses residues absent from its charge table
+(the bbn truncation caps) by default; the published run of 2026-08-24 predates
+that default (its version string ends .d20260824, an uncommitted tree we do not
+have), and miel documents zero_with_warning as restoring the old behaviour. The
+caps are neutral groups and all_neutral ignores charges, so K1 tests whether the
+energies are nonetheless identical. E_int =
+E(complex) - E(receptor) - E(ligand), kcal/mol, one single point per system.
+
+FIRST, THE KNOWN ANSWER. The same code on the same inputs must return the
+published energies (miel_benchmarking's own per-system JSONs; its summary gives
+Spearman 0.886 and RMSE 27.54 kcal/mol against CCSD(T)/CBS over 15 systems).
+Nothing below is read until K1 agrees.
+
+THEN THE WATER. The wet arm adds the GCMC network from gcmc_md_water (C-alpha
+restrained GCMC, equilibrated until pymser calls the water number stationary)
+to each receptor, through miel_water_ab/build_waters.py at the registered
+occupancy rung 0.5, and runs the same miel configuration. Its claims are
+registered in this file before those networks exist. PLA15's reference is a
+DRY interaction energy, so this cannot reward water; W1 measures how far the
+water moves miel's ranking, which is the question miel_water_ab asked.
+
+UNITS AND UNIT OF RESAMPLING. kcal/mol; the system (15), one number each.""" ;
+    dct:identifier "miel_pla15" ;
+    dct:title "miel's own PLA15 benchmark, run as published (OrbMol-v2, all neutral), then with our GCMC-equilibrated water networks" ;
+    dcat:distribution <https://w3id.org/claimcheck/distribution/data_dry.csv> ;
+    cc:claimsChecked 3 ;
+    cc:claimsRefuted 1 ;
+    cc:claimsUnverifiable 0 .
+
+<https://w3id.org/claimcheck/checksum/data_dry.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "44246b80204f64f393729b329148cc10f79e6df8ec16bd44d069cba5510987a5" .
+
+<https://w3id.org/claimcheck/distribution/data_dry.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "dry.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_dry.csv> ;
+    dcat:byteSize "1479"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/dry.csv" ;
+    dcat:mediaType "text/csv" .
+

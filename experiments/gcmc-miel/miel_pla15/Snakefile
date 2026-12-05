@@ -1,0 +1,45 @@
+# miel's own PLA15 benchmark, run as published, then with GCMC water networks.
+# Claims in context.toml, registered before any run.
+#
+#   snakemake -n dry && snakemake -c4 dry --resources gpu=1
+
+import sys as _sys
+from pathlib import Path
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+HERE = Path(workflow.basedir)
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+PIXI = "/home/ben/.pixi/bin/pixi run --manifest-path /home/ben/code/miel/pixi.toml -e runtime"
+BENCH = "/home/ben/code/miel_benchmarking/benchmarks/pla15"
+
+
+rule dry_run:
+    """miel run with miel_benchmarking's own config and inputs (work/dry holds a
+    copy of input/ and the config with output_dir set to out). One GPU."""
+    input:
+        config="work/dry/miel.pla15.orb-v2.yaml",
+    output:
+        done="work/dry/out/.done",
+    resources:
+        gpu=1,
+    log:
+        "logs/dry_run.log",
+    shell:
+        f"cd work/dry && {PIXI} miel run --config miel.pla15.orb-v2.yaml --cores 4 --gpus 1 "
+        "> ../../{log} 2>&1 && touch out/.done"
+
+
+rule dry:
+    input:
+        script=HERE / "code" / "dry_table.py", done="work/dry/out/.done",
+    output:
+        table="data/dry.csv", figure="figures/01_dry.png", report="logs/dry_table.txt",
+    shell:
+        f"{PY} {{input.script}} --ours work/dry/out --published {BENCH}/pla15_orbmol_v2_fake_neutral_fp32 "
+        f"--reference {BENCH}/PLA15_source/reference_energies.txt --out {{output.table}} "
+        "--figure {output.figure} --report {output.report}"
+
+
+include: _CLAIMCHECK_RULES

@@ -1,0 +1,466 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "paros_rowanfep",
+  "description": "A free-energy ceiling for the Rowan 32, and the integrity check that has to pass before it means anything",
+  "https://w3id.org/claimcheck/ns#context": "",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "version": "0.1.0-preregistered",
+  "datePublished": "2026-08-19",
+  "citation": "Alchemical free energies computed with SOMD2 2026.1.0 / sire 2026.1.0 / BioSimSpace 2026.1.0 on the EV-A71 2A protease crystal series (`datasets/croissant/rowan_xtal_32.json`), staged read-only from thira:/home/ben/_json_export. The simulations and their receipts are the upstream pipeline's; the integrity checks, the cycle-space closure analysis, the weighted network solve, the replicate envelope and the matched baselines are ours.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "ligands_csv",
+      "name": "ligands_csv",
+      "contentUrl": "../data/ligands.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "ed4d0959bf30a9b0d0e5b55000759b17226940b07482bee53f6d469d327ac12e",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "edges_csv",
+      "name": "edges_csv",
+      "contentUrl": "../data/edges.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "2adfcf1c0a99822a6a5a04d6b5636f8332b381c78c1cdfcd201aab83a2ba978a",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "cycles_csv",
+      "name": "cycles_csv",
+      "contentUrl": "../data/cycles.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "b99463b317d471c4fbf19e6a72c147264c6b73b5c96b5f3a6e4477878e51bfa8",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "arms_csv",
+      "name": "arms_csv",
+      "contentUrl": "../data/arms.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "c60c1d3841b4138c2e7cc78d79d6d10afd183dd4349cc2a4a871002172332f49",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "quarantine_csv",
+      "name": "quarantine_csv",
+      "contentUrl": "../data/quarantine.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "fc793df00e670062d7022cbb06754aaaa3477fcade78a12b1f541be0974115b5",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "ligands_csv_records",
+      "name": "ligands_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "ligands",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "ligands_csv_records/fep_dg_kcal_mol",
+          "name": "fep_dg_kcal_mol",
+          "description": "THE CEILING. Per-ligand free energy from a weighted least-squares solve of the headline arm's DDG network, gauge = component mean zero. More negative is tighter. Relative only: there is no absolute zero and the gauge is arbitrary, which is why every error metric here mean-centres both series first.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "ligands_csv"
+            },
+            "extract": {
+              "column": "fep_dg_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "ligands_csv_records/dg_exp_kcal_mol",
+          "name": "dg_exp_kcal_mol",
+          "description": "-RT ln10 * pK_D using `albench.units.RT_LN10_KCAL` = 1.364247 kcal/mol, the project's own constant, re-derived from SI defining constants by `tests/known_answer/test_units.py` rather than typed. NOT truth: one assay, no repeats, so the experimental noise floor on this set is undeclared and bounds nothing.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "ligands_csv"
+            },
+            "extract": {
+              "column": "dg_exp_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "ligands_csv_records/n_heavy",
+          "name": "n_heavy",
+          "description": "THE BAR. Heavy-atom count, one parse, free. Sign fixed a priori (bigger binds tighter). On this set it is FLAT -- previously measured at r = +0.066 [-0.308, +0.399] -- which is why a ceiling matters more here than on a set where size already explains the ranking.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "ligands_csv"
+            },
+            "extract": {
+              "column": "n_heavy"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "ligands_csv_records/fep_dg_replicate_sd_kcal_mol",
+          "name": "fep_dg_replicate_sd_kcal_mol",
+          "description": "THE FLOOR, and it is measured rather than assumed: the sample SD of this ligand's network-solved dG across the headline family's three same-config replicates. Any method-vs-method difference smaller than this is not a difference.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "ligands_csv"
+            },
+            "extract": {
+              "column": "fep_dg_replicate_sd_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Per-ligand FEP dG from the headline arm beside experimental dG, the free heavy-atom baseline and the replicate spread"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "edges_csv_records",
+      "name": "edges_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "edges",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "edges_csv_records/replicate_sd_kcal_mol",
+          "name": "replicate_sd_kcal_mol",
+          "description": "Seed-to-seed SD of DDG for one edge across replicates that share a config hash. The empirical reproducibility of the protocol, free, because the replicates already exist.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "edges_csv"
+            },
+            "extract": {
+              "column": "replicate_sd_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "edges_csv_records/mbar_uncertainty_kcal_mol",
+          "name": "mbar_uncertainty_kcal_mol",
+          "description": "What the receipt CLAIMS the uncertainty is: the quadrature sum of the two legs' MBAR statistical errors. Whether it predicts the column above is relationship 4, and it is the most consequential test in this file -- every published error bar on these edges is this number.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "edges_csv"
+            },
+            "extract": {
+              "column": "mbar_uncertainty_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "edges_csv_records/min_adjacent_overlap",
+          "name": "min_adjacent_overlap",
+          "description": "Smallest adjacent-lambda overlap over both legs and all replicates of this edge. The minimum, not the mean: one bad neighbour pair breaks the whole PMF. NO THRESHOLD IS APPLIED anywhere in this project -- the receipts declare none and inventing one after seeing the distribution would be choosing a pass mark.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "edges_csv"
+            },
+            "extract": {
+              "column": "min_adjacent_overlap"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Every edge computed more than once: the replicate mean, the seed-to-seed SD, the MBAR uncertainty that was claimed for it, and its worst adjacent-lambda overlap"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "cycles_csv_records",
+      "name": "cycles_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "cycles",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "cycles_csv_records/abs_closure_kcal_mol",
+          "name": "abs_closure_kcal_mol",
+          "description": "|sum of DDG around one independent cycle|. Must be zero for a state function, so it is pure error, and it needs no experimental reference -- the one diagnostic here the calculation cannot excuse.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "cycles_csv"
+            },
+            "extract": {
+              "column": "abs_closure_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "cycles_csv_records/expected_closure_kcal_mol",
+          "name": "expected_closure_kcal_mol",
+          "description": "The closure the edges' own stated uncertainties predict, in quadrature around the same cycle. The ratio of observed to this is a unit-free measure of how much the published error bars understate the error.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "cycles_csv"
+            },
+            "extract": {
+              "column": "expected_closure_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Cycle-space basis closure: E-V+C independent cycles per arm, each with its residual and the residual its own error bars predicted"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "arms_csv_records",
+      "name": "arms_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "arms",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "arms_csv_records/chi2_reduced",
+          "name": "chi2_reduced",
+          "description": "Reduced chi-square of the weighted network solve. 1 means the edge error bars explain the disagreement between overlapping edges. Larger means they do not, by the square of the factor.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "arms_csv"
+            },
+            "extract": {
+              "column": "chi2_reduced"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "arms_csv_records/pearson_vs_experiment",
+          "name": "pearson_vs_experiment",
+          "description": "Pearson r between this arm's network dG and dG_exp, on the ligands the arm covers. Positive means skill (both are dG, same sign).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "arms_csv"
+            },
+            "extract": {
+              "column": "pearson_vs_experiment"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "arms_csv_records/median_abs_cycle_closure_kcal_mol",
+          "name": "median_abs_cycle_closure_kcal_mol",
+          "description": "The experiment-blind criterion the headline arm was chosen on, recorded so the choice is auditable rather than asserted.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "arms_csv"
+            },
+            "extract": {
+              "column": "median_abs_cycle_closure_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Per-arm protocol, completeness, network-fit chi-square and agreement with experiment"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "ligands.dg_exp_kcal_mol",
+      "y": "ligands.fep_dg_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "pearson",
+      "claimed": 0.761,
+      "estimate": 0.438886,
+      "ciLow": 0.169744,
+      "ciHigh": 0.645698,
+      "nUnits": 32,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 0.761 lies OUTSIDE the 95% CI [0.170, 0.646] for r = 0.439, resampling 32 ligand(s)",
+      "evidenceSource": "published RBFE vs experiment on the fepbench corpus, r = 0.761 [0.631, 0.828] over 15 targets (Schindler et al. 2020, doi:10.1021/acs.jcim.0c00900, as adjudicated in datasets/claimcheck/fepbench_v1). Deliberately NOT 0.90: that value was pre-registered in fepbench_v1 and refuted, and a ceiling claimed at a level the method does not reach anywhere is not a ceiling.",
+      "evidenceLocator": "context.toml#relationship-1",
+      "extractedBy": "human"
+    },
+    {
+      "x": "ligands.n_heavy",
+      "y": "ligands.dg_exp_kcal_mol",
+      "xUnit": "1",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "pearson",
+      "claimed": 0.0,
+      "estimate": 0.066367,
+      "ciLow": -0.284133,
+      "ciHigh": 0.382711,
+      "nUnits": 32,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.284, 0.383] for r = 0.066, resampling 32 ligand(s)",
+      "evidenceSource": "heavy-atom count on the Rowan 32 was measured at r = +0.066 [-0.308, +0.399] against affinity -- consistent with zero. This project's standing bar is n_heavy (workflow/rules/paros/CONVENTIONS.md); on the fepbench corpus it reaches Spearman -0.379 [-0.600, -0.087], so its flatness HERE is a property of this congeneric series and not of the baseline.",
+      "evidenceLocator": "context.toml#relationship-2",
+      "extractedBy": "human"
+    },
+    {
+      "x": "ligands.n_heavy",
+      "y": "ligands.fep_dg_kcal_mol",
+      "xUnit": "1",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "pearson",
+      "claimed": 0.0,
+      "estimate": -0.056018,
+      "ciLow": -0.334277,
+      "ciHigh": 0.407319,
+      "nUnits": 32,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.334, 0.407] for r = -0.056, resampling 32 ligand(s)",
+      "evidenceSource": "the confound this repo has measured before and found real elsewhere: md_vs_affinity found MACE interaction energy tracking ligand size (-0.589) MORE tightly than affinity (-0.450). Stated as a null because an alchemical DDG has no size term by construction, unlike an interaction energy.",
+      "evidenceLocator": "context.toml#relationship-3",
+      "extractedBy": "human"
+    },
+    {
+      "x": "edges.mbar_uncertainty_kcal_mol",
+      "y": "edges.replicate_sd_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "pearson",
+      "claimed": 0.0,
+      "estimate": 0.079434,
+      "ciLow": -0.03883,
+      "ciHigh": 0.274936,
+      "nUnits": 52,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.039, 0.275] for r = 0.079, resampling 52 edge(s)",
+      "evidenceSource": "the null a stated uncertainty must beat to be worth printing. Standard result in alchemical free-energy practice that single-run MBAR errors underestimate run-to-run variance; here it is measurable directly because the same edges were run three times under one config hash.",
+      "evidenceLocator": "context.toml#relationship-4",
+      "extractedBy": "human"
+    },
+    {
+      "x": "edges.min_adjacent_overlap",
+      "y": "edges.replicate_sd_kcal_mol",
+      "xUnit": "1",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "pearson",
+      "claimed": 0.0,
+      "estimate": -0.271428,
+      "ciLow": -0.413628,
+      "ciHigh": -0.185016,
+      "nUnits": 52,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 0.0 lies OUTSIDE the 95% CI [-0.414, -0.185] for r = -0.271, resampling 52 edge(s)",
+      "evidenceSource": "genuinely open, and written down as open. Low adjacent overlap SHOULD mean a poorly-determined PMF, but the receipts' minimum-over-windows statistic may be dominated by the two end windows where the perturbation is largest and the estimator is least sensitive.",
+      "evidenceLocator": "context.toml#relationship-5",
+      "extractedBy": "human"
+    },
+    {
+      "x": "cycles.expected_closure_kcal_mol",
+      "y": "cycles.abs_closure_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "pearson",
+      "claimed": 0.0,
+      "estimate": 0.260225,
+      "ciLow": 0.030493,
+      "ciHigh": 0.391964,
+      "nUnits": 28,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 0.0 lies OUTSIDE the 95% CI [0.030, 0.392] for r = 0.260, resampling 28 cycle(s)",
+      "evidenceSource": "the weakest possible test of a published error bar: not that it is the right SIZE, only that it is monotone in the error it is supposed to describe. A null result here means the printed uncertainties carry no information about the errors, not merely the wrong scale.",
+      "evidenceLocator": "context.toml#relationship-6",
+      "extractedBy": "human"
+    }
+  ]
+}

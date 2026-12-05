@@ -1,0 +1,602 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>claimcheck :: miel_water_ab</title><style>:root{
+--bg:#050a06;--fg:#d8ffe4;--mut:#84b895;--line:#144926;--card:#07140b;--panel:#040c06;
+--ok:#2be86b;--bad:#ff4d4d;--unv:#fab219;--unv-mut:#8aa894;--accent:#3bff6e;--warn:#fab219;
+--ctl:#7b9387;--glow:0 0 8px rgba(59,255,110,.28);color-scheme:dark;}
+*{box-sizing:border-box;border-radius:0}
+body{margin:0;background:var(--bg);color:var(--fg);
+font:14px/1.58 "JetBrains Mono","Share Tech Mono","Liberation Mono","Courier New",ui-monospace,monospace;
+font-variant-numeric:tabular-nums}
+.wrap{max-width:1520px;margin:0 auto;padding:22px 18px 80px}
+h1{font-family:"VT323","Share Tech Mono",ui-monospace,monospace;
+font-size:32px;margin:0 0 4px;font-weight:400;letter-spacing:.06em;
+text-transform:uppercase;color:var(--accent);text-shadow:var(--glow);line-height:1.1}
+h1::before{content:"> "}
+h2{font-family:"VT323","Share Tech Mono",ui-monospace,monospace;
+font-size:22px;margin:28px 0 10px;font-weight:400;letter-spacing:.09em;
+text-transform:uppercase;color:var(--accent);
+border-bottom:1px solid var(--line);padding-bottom:4px}
+h2::before{content:"// "}
+.sub{color:var(--mut);font-size:13px;margin:2px 0 10px}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 18px;font-size:12.5px;color:var(--mut)}
+.meta span{border:1px solid var(--line);padding:4px 10px;background:var(--card);font-weight:600}
+.banner-live{border:1px solid var(--warn);background:#1b1404;color:#ffe29a;padding:10px 14px;
+margin:0 0 16px;font-weight:700;letter-spacing:.04em}
+.card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin-bottom:16px}
+.card-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;
+border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.card-title-wrap{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;min-width:0;flex:1}
+.status-dot{display:inline-block;font-size:15px;line-height:1;flex-shrink:0}
+.dot-agrees{color:var(--ok);text-shadow:0 0 8px rgba(43,232,107,.6)}
+.dot-refuted{color:var(--bad);text-shadow:0 0 8px rgba(255,77,77,.6)}
+.dot-unverifiable{color:var(--unv);text-shadow:0 0 6px rgba(250,178,25,.45)}
+.dot-ctl{color:var(--ctl)}
+.cid{font-size:15px;font-weight:700;color:var(--accent);letter-spacing:.02em}
+.claim-stmt{color:var(--fg);font-size:13.5px}
+.badge{display:inline-block;padding:3px 9px;font-size:12px;font-weight:700;letter-spacing:.08em;
+text-transform:uppercase;border:1px solid currentColor;background:var(--panel);white-space:nowrap}
+.v-agrees{color:var(--ok)}
+.v-refuted{color:var(--bad)}
+.v-unverifiable{color:var(--unv)}
+.v-ctl{color:var(--ctl)}
+.card-grid{display:grid;grid-template-columns:minmax(340px,1fr) minmax(360px,1.08fr);gap:16px;align-items:stretch}
+@media(max-width:960px){.card-grid{grid-template-columns:1fr}}
+.fig-panel,.ci-panel{background:var(--panel);border:1px solid var(--line);padding:10px 12px;
+display:flex;flex-direction:column;gap:8px}
+.panel-kicker{display:flex;justify-content:space-between;align-items:center;gap:8px;
+font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);
+border-bottom:1px solid var(--line);padding-bottom:5px}
+.figbox{background:#ffffff;border:1px solid var(--line);padding:6px}
+.figbox img{display:block;width:100%;height:auto}
+.nofig{border:1px dashed var(--line);padding:18px;color:var(--mut);font-size:13px;background:#030804}
+.ci-svg-wrap{background:#030804;border:1px solid var(--line);padding:6px 8px}
+.ci-svg{display:block;width:100%;height:auto}
+.ci-ruling{border-left:3px solid var(--accent);background:#061209;padding:6px 10px;
+font-size:12.5px;color:var(--fg)}
+.ci-ruling-agrees{border-left-color:var(--ok)}
+.ci-ruling-refuted{border-left-color:var(--bad)}
+.ci-ruling-unverifiable{border-left-color:var(--unv)}
+.ci-ruling-ctl{border-left-color:var(--ctl)}
+.ci-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:640px){.ci-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ci-metric{border:1px solid var(--line);background:#050e08;padding:6px 8px}
+.ci-metric-k{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin-bottom:2px}
+.ci-metric-v{font-size:12.5px;font-weight:700;color:var(--fg);word-break:break-word}
+.ci-details{border-top:1px solid var(--line);padding-top:6px;margin-top:auto;font-size:12.5px}
+.ci-details summary{cursor:pointer;color:var(--mut);font-size:12px;user-select:none}
+.ci-details summary:hover{color:var(--accent)}
+.commentary{margin-top:4px;padding-top:6px;border-top:1px solid var(--line);color:var(--mut);
+font-size:12px;line-height:1.5;white-space:pre-wrap}
+.commentary-prov{margin-top:4px;font-size:11.5px;color:#6ca07d}
+.how-grid{display:grid;grid-template-columns:repeat(3,minmax(220px,1fr));gap:12px;margin:8px 0 10px}
+@media(max-width:900px){.how-grid{grid-template-columns:1fr}}
+.how-box{background:var(--panel);border:1px solid var(--line);padding:10px 12px}
+.how-box-title{font-size:12.5px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:7px}
+.table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0 18px}
+.table-wrap table{margin:0}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0 18px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:middle}
+th{color:var(--mut);text-transform:uppercase;font-size:11px;letter-spacing:.08em;background:var(--panel)}
+.mini-ci-svg{display:block;width:180px;height:28px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.tut-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;margin:0 0 14px;
+background:var(--card);border:1px solid var(--line);font-size:12.5px}
+.tut-link{padding:3px 9px;border:1px solid var(--line);background:var(--panel);color:var(--fg);white-space:nowrap}
+.tut-link:hover{border-color:var(--accent);text-decoration:none}
+.tut-active{border-color:var(--accent);color:var(--accent);font-weight:700;box-shadow:var(--glow)}
+.kv{display:grid;grid-template-columns:135px 1fr;gap:4px 10px;font-size:12.5px;margin:6px 0 4px}
+@media(max-width:640px){.kv{grid-template-columns:1fr}}
+.kv dt{color:var(--mut)}
+.kv dd{margin:0;word-break:break-word;color:var(--fg)}
+.llm-grid{display:grid;grid-template-columns:repeat(4,minmax(160px,1fr));gap:10px;margin:8px 0}
+@media(max-width:900px){.llm-grid{grid-template-columns:1fr}}
+input,select,textarea,button{font:inherit;background:#030704;color:var(--fg);border:1px solid var(--line);padding:6px 8px;width:100%}
+button{cursor:pointer;width:auto;padding:6px 14px;border-color:var(--accent);color:var(--accent);
+font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+button:hover{background:#0b2413}
+label{display:block;font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}</style></head><body><div class='wrap'><h1>claimcheck :: miel_water_ab</h1><div class='sub'>Directory: /home/ben/code/projects/water-network/gcmc-miel/miel_water_ab</div><div class='sub'>HOST: paros.r-ccs27.riken.jp | GPU (1): NVIDIA RTX 4000 Ada Generation, 592 MiB, 19195 MiB, 0 %</div><div class='meta'><span>CLAIMS: 5</span><span class='v-agrees'>AGREES: 4</span><span class='v-refuted'>REFUTED: 1</span><span class='v-unverifiable'>UNVERIFIABLE: 0</span><span>SPEC ERRORS: 0</span><span>OPEN QUESTIONS: 2</span><span>RELATE: 34b19117227b60b0</span><span>CONTEXT: dd32f3884171aed1</span></div><h2 id='sec-mcp'>MCP Operator Loop (Click Any Step)</h2><section class='card'><div style='display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px'><button type='button' id='btn-step-1'>1. CONNECT YOUR LLM VIA MCP</button><span>-&gt;</span><button type='button' id='btn-step-2'>2. ALLOWED PROCEDURES</button><span>-&gt;</span><button type='button' id='btn-step-3'>3. REGISTER CLAIMS &amp; RUN SNAKEMAKE</button><span>-&gt;</span><button type='button' id='btn-step-4'>4. VIEW CLAIMS, FIGURES &amp; GRAPH</button><button type='button' id='btn-refresh' style='margin-left:auto'>[REFRESH DASHBOARD]</button></div><div id='step-feedback' class='sub' style='margin-bottom:8px'>Click a step above to copy the MCP config, inspect allowed procedures, or jump to the LLM advisor.</div><div id='panel-step-1'><div class='sub'><strong>Claude Code (project-local MCP registration — run in your terminal):</strong></div><pre id='claude-cmd-block' style='margin:4px 0 8px;white-space:pre-wrap;font-size:12px;background:#030704;border:1px solid var(--line);padding:6px 8px'>claude mcp add -s local claimcheck --env PYTHONPATH=/home/ben/code/claimcheck -- /home/ben/miniforge3/envs/croissant/bin/python -m claimcheck.mcp_server /home/ben/code/projects/water-network/gcmc-miel/miel_water_ab</pre><div class='sub'><strong>Antigravity CLI (or paste JSON below into Claude Desktop / Cursor):</strong></div><pre id='agy-cmd-block' style='margin:4px 0 8px;white-space:pre-wrap;font-size:12px;background:#030704;border:1px solid var(--line);padding:6px 8px'>agy mcp add claimcheck -- env PYTHONPATH=/home/ben/code/claimcheck /home/ben/miniforge3/envs/croissant/bin/python -m claimcheck.mcp_server /home/ben/code/projects/water-network/gcmc-miel/miel_water_ab</pre><pre id='mcp-json-block' style='margin:6px 0;white-space:pre-wrap;font-size:12px;background:#030704;border:1px solid var(--line);padding:8px'>{
+  &quot;mcpServers&quot;: {
+    &quot;claimcheck&quot;: {
+      &quot;command&quot;: &quot;/home/ben/miniforge3/envs/croissant/bin/python&quot;,
+      &quot;args&quot;: [
+        &quot;-m&quot;,
+        &quot;claimcheck.mcp_server&quot;,
+        &quot;/home/ben/code/projects/water-network/gcmc-miel/miel_water_ab&quot;
+      ],
+      &quot;env&quot;: {
+        &quot;PYTHONPATH&quot;: &quot;/home/ben/code/claimcheck&quot;
+      }
+    }
+  }
+}</pre><div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px'><button type='button' id='btn-auto-mcp'>[AUTO-CONNECT CLAUDE MCP]</button><button type='button' id='btn-copy-claude'>[COPY CLAUDE MCP CMD]</button><button type='button' id='btn-copy-agy'>[COPY AGY MCP CMD]</button><button type='button' id='btn-copy-mcp'>[COPY MCP JSON]</button></div></div></section><h2 id='sec-claims'>All Claims Overview (Confidence Intervals at a Glance)</h2><div class='table-wrap'><table><thead><tr><th>Claim</th><th>Method</th><th>95% CI vs Prediction</th><th>Predicted</th><th>Measured &amp; 95% CI</th><th>Unit (N)</th><th>p</th><th>R2</th><th>Verdict</th></tr></thead><tbody><tr><td><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span> <a href='#claim-A1_size_ranks_the_492'>A1_size_ranks_the_492</a></td><td>spearman</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><line x1='98.9' y1='3' x2='98.9' y2='25' stroke='#9ef5b5' stroke-width='1.3' stroke-dasharray='2,2'/><rect x='31.2' y='8' width='117.6' height='12' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1'/><line x1='31.2' y1='14' x2='148.8' y2='14' stroke='#2be86b' stroke-width='2'/><circle class='mini-dot ci-dot-agrees' cx='117.4' cy='14' r='4' fill='#2be86b'/></svg></td><td>0.450</td><td>0.535 [0.139, 0.679]</td><td>butina_cluster (175)</td><td>0.0005</td><td>0.286</td><td><span class='badge v-agrees'>AGREES</span></td></tr><tr><td><span class='status-dot dot-ctl' title='Control / known-answer claim'>&#9670;</span> <a href='#claim-A2_random_control_is_flat'>A2_random_control_is_flat</a></td><td>spearman</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><line x1='73.7' y1='3' x2='73.7' y2='25' stroke='#9ef5b5' stroke-width='1.3' stroke-dasharray='2,2'/><rect x='31.2' y='8' width='117.6' height='12' fill='rgba(123,147,135,0.22)' stroke='#9ad0b2' stroke-width='1'/><line x1='31.2' y1='14' x2='148.8' y2='14' stroke='#9ad0b2' stroke-width='2'/><circle class='mini-dot ci-dot-ctl' cx='78.0' cy='14' r='4' fill='#9ad0b2'/></svg></td><td>0.000</td><td>0.007 [-0.069, 0.122]</td><td>butina_cluster (175)</td><td>0.887</td><td>4.8e-05</td><td><span class='badge v-ctl'>CONTROL · AGREES</span></td></tr><tr><td><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span> <a href='#claim-A3_dry_energy_ranks'>A3_dry_energy_ranks</a></td><td>spearman</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><line x1='50.5' y1='3' x2='50.5' y2='25' stroke='#9ef5b5' stroke-width='1.3' stroke-dasharray='2,2'/><rect x='31.2' y='8' width='117.6' height='12' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1'/><line x1='31.2' y1='14' x2='148.8' y2='14' stroke='#2be86b' stroke-width='2'/><circle class='mini-dot ci-dot-agrees' cx='79.8' cy='14' r='4' fill='#2be86b'/></svg></td><td>-0.350</td><td>-0.253 [-0.414, -0.026]</td><td>butina_cluster (175)</td><td>0.048</td><td>0.064</td><td><span class='badge v-agrees'>AGREES</span></td></tr><tr><td><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span> <a href='#claim-A4_the_network_does_not_beat_dry'>A4_the_network_does_not_beat_dry</a></td><td>spearman</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><line x1='51.7' y1='3' x2='51.7' y2='25' stroke='#9ef5b5' stroke-width='1.3' stroke-dasharray='2,2'/><rect x='31.2' y='8' width='117.6' height='12' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1'/><line x1='31.2' y1='14' x2='148.8' y2='14' stroke='#2be86b' stroke-width='2'/><circle class='mini-dot ci-dot-agrees' cx='82.0' cy='14' r='4' fill='#2be86b'/></svg></td><td>-0.350</td><td>-0.251 [-0.417, -0.032]</td><td>butina_cluster (164)</td><td>0.044</td><td>0.063</td><td><span class='badge v-agrees'>AGREES</span></td></tr><tr><td><span class='status-dot dot-refuted' title='Refuted by 95% CI'>&#9679;</span> <a href='#claim-A5_the_network_barely_changes_the_ranking'>A5_the_network_barely_changes_the_ranking</a></td><td>spearman</td><td><svg class='mini-ci-svg' viewBox='0 0 180 28' aria-hidden='true'><rect x='2' y='2' width='176' height='24' fill='#040c06' stroke='#144926'/><line x1='10.0' y1='14' x2='170.0' y2='14' stroke='#12381e' stroke-width='1'/><line x1='148.8' y1='3' x2='148.8' y2='25' stroke='#9ef5b5' stroke-width='1.3' stroke-dasharray='2,2'/><rect x='31.2' y='8' width='105.1' height='12' fill='rgba(255,77,77,0.18)' stroke='#ff4d4d' stroke-width='1'/><line x1='31.2' y1='14' x2='136.3' y2='14' stroke='#ff4d4d' stroke-width='2'/><circle class='mini-dot ci-dot-refuted' cx='88.8' cy='14' r='4' fill='#ff4d4d'/></svg></td><td>0.950</td><td>0.920 [0.891, 0.944]</td><td>butina_cluster (164)</td><td>0.0005</td><td>0.846</td><td><span class='badge v-refuted'>REFUTED</span></td></tr></tbody></table></div><h2>Claims: Data Figure &amp; Confidence Interval Verdict</h2><section class='card' id='claim-A1_size_ranks_the_492'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span><span class='cid'>A1_size_ranks_the_492</span><span class='claim-stmt'>THE KNOWN ANSWER. Heavy-atom count correlates with affinity in every cohort this project has measured, at +0.4732 out of fold across three of them, and `gcmc_water_rescore` registered +0.45 for this same cohort on 2026-09-19. If this comes back near zero the join is broken and no other verdict in this block means anything, which is what a known answer is for. A refutation here is a broken join or a mislabelled cohort, not a discovery about chemistry.</span></div><span class='badge v-agrees'>AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/A1_size_ranks_the_492.png</span></div><div class='nofig'>[no figure rendered at figures/claims/A1_size_ranks_the_492.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><line class='ci-target-line' x1='285.3' y1='25' x2='285.3' y2='96' stroke='#9ef5b5' stroke-width='1.7' stroke-dasharray='4,3'/><polygon points='285.3,25 280.8,31 289.8,31' fill='#9ef5b5'/><rect x='226.9' y='5.0' width='116.8' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='285.3' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED: 0.450</text><rect class='ci-box' x='92.4' y='48' width='335.3' height='32' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1.3'/><line class='ci-whisker' x1='92.4' y1='64' x2='427.6' y2='64' stroke='#2be86b' stroke-width='3'/><line x1='92.4' y1='53' x2='92.4' y2='75' stroke='#2be86b' stroke-width='2.2'/><line x1='427.6' y1='53' x2='427.6' y2='75' stroke='#2be86b' stroke-width='2.2'/><circle cx='338.2' cy='64' r='11.5' fill='#2be86b' fill-opacity='0.22'/><circle cx='338.2' cy='64' r='7.5' fill='#050a06' stroke='#2be86b' stroke-width='2'/><circle class='ci-dot ci-dot-agrees' cx='338.2' cy='64' r='4.8' fill='#2be86b'/><rect x='232.5' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#2be86b' stroke-width='1'/><text x='338.2' y='111.3' text-anchor='middle' fill='#2be86b' font-size='10.5' font-weight='700'>MEASURED: 0.535  [0.139, 0.679]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>0.042</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.226</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.409</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.593</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>0.776</text></svg></div><div class='ci-ruling ci-ruling-agrees'>Prediction sits inside 95% CI -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>0.450</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>0.535 [0.139, 0.679]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>butina_cluster (175)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>spearman · p &lt; 0.0005</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>claimed 0.45 lies within the 95% CI [0.139, 0.679] for r = 0.535, resampling 175 butina_cluster(s)</dd><dt>Method</dt><dd>spearman (correlation)</dd><dt>Columns</dt><dd>a71.n_heavy ~ a71.pkd</dd><dt>R squared</dt><dd>0.286 (on ranks)</dd><dt>Evidence</dt><dd>THE KNOWN ANSWER. Heavy-atom count correlates with affinity in every cohort
+this project has measured, at +0.4732 out of fold across three of them, and
+`gcmc_water_rescore` registered +0.45 for this same cohort on 2026-09-19. If
+this comes back near zero the join is broken and no other verdict in this block
+means anything, which is what a known answer is for.
+
+A refutation here is a broken join or a mislabelled cohort, not a discovery
+about chemistry.</dd></dl></details></div></div></section><section class='card' id='claim-A2_random_control_is_flat'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-ctl' title='Control / known-answer claim'>&#9670;</span><span class='cid'>A2_random_control_is_flat</span><span class='claim-stmt'>THE RANDOM CONTROL, and the number that says what this design can resolve. Its interval is the width below which no arm&#x27;s result is a result. On the 32 compound version that width was about 0.8 and nothing could be concluded; over 176 Butina clusters it should fall to about 0.3. A refutation, meaning a control that correlates, would say the bootstrap or the seeding is wrong rather than anything about water.</span></div><span class='badge v-ctl'>CONTROL · AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/A2_random_control_is_flat.png</span></div><div class='nofig'>[no figure rendered at figures/claims/A2_random_control_is_flat.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><line class='ci-target-line' x1='213.6' y1='25' x2='213.6' y2='96' stroke='#9ef5b5' stroke-width='1.7' stroke-dasharray='4,3'/><polygon points='213.6,25 209.1,31 218.1,31' fill='#9ef5b5'/><rect x='155.2' y='5.0' width='116.8' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='213.6' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED: 0.000</text><rect class='ci-box' x='92.4' y='48' width='335.3' height='32' fill='rgba(123,147,135,0.22)' stroke='#9ad0b2' stroke-width='1.3'/><line class='ci-whisker' x1='92.4' y1='64' x2='427.6' y2='64' stroke='#9ad0b2' stroke-width='3'/><line x1='92.4' y1='53' x2='92.4' y2='75' stroke='#9ad0b2' stroke-width='2.2'/><line x1='427.6' y1='53' x2='427.6' y2='75' stroke='#9ad0b2' stroke-width='2.2'/><circle cx='225.7' cy='64' r='11.5' fill='#9ad0b2' fill-opacity='0.22'/><circle cx='225.7' cy='64' r='7.5' fill='#050a06' stroke='#9ad0b2' stroke-width='2'/><circle class='ci-dot ci-dot-ctl' cx='225.7' cy='64' r='4.8' fill='#9ad0b2'/><rect x='116.9' y='98.0' width='217.6' height='19' fill='#040c06' stroke='#9ad0b2' stroke-width='1'/><text x='225.7' y='111.3' text-anchor='middle' fill='#9ad0b2' font-size='10.5' font-weight='700'>MEASURED: 0.007  [-0.069, 0.122]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>-0.103</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>-0.038</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.026</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.091</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>0.156</text></svg></div><div class='ci-ruling ci-ruling-ctl'>Control check: Prediction sits inside 95% CI -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>0.000</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>0.007 [-0.069, 0.122]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>butina_cluster (175)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>spearman · p = 0.887</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>claimed 0.0 lies within the 95% CI [-0.069, 0.122] for r = 0.007, resampling 175 butina_cluster(s)</dd><dt>Method</dt><dd>spearman (correlation)</dd><dt>Columns</dt><dd>a71.random_control ~ a71.pkd</dd><dt>R squared</dt><dd>4.8e-05 (on ranks)</dd><dt>Evidence</dt><dd>THE RANDOM CONTROL, and the number that says what this design can resolve. Its
+interval is the width below which no arm&#x27;s result is a result. On the 32
+compound version that width was about 0.8 and nothing could be concluded; over
+176 Butina clusters it should fall to about 0.3.
+
+A refutation, meaning a control that correlates, would say the bootstrap or the
+seeding is wrong rather than anything about water.</dd></dl></details></div></div></section><section class='card' id='claim-A3_dry_energy_ranks'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span><span class='cid'>A3_dry_energy_ranks</span><span class='claim-stmt'>THE NULL EVERY WET ARM MUST BEAT. A more negative interaction energy should mean tighter binding, so a useful scorer gives a NEGATIVE rho. The sign is stated rather than assumed because this project has shipped it backwards before. -0.35 is the value `gcmc_water_rescore` registered for its own energy arms on this cohort, used here so the two experiments can be read side by side. It is expected to sit below heavy-atom count at +0.45, which is the standing result this whole line of work has to answer.</span></div><span class='badge v-agrees'>AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/A3_dry_energy_ranks.png</span></div><div class='nofig'>[no figure rendered at figures/claims/A3_dry_energy_ranks.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><line class='ci-target-line' x1='147.4' y1='25' x2='147.4' y2='96' stroke='#9ef5b5' stroke-width='1.7' stroke-dasharray='4,3'/><polygon points='147.4,25 142.9,31 151.9,31' fill='#9ef5b5'/><rect x='85.9' y='5.0' width='123.1' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='147.4' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED: -0.350</text><rect class='ci-box' x='92.4' y='48' width='335.3' height='32' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1.3'/><line class='ci-whisker' x1='92.4' y1='64' x2='427.6' y2='64' stroke='#2be86b' stroke-width='3'/><line x1='92.4' y1='53' x2='92.4' y2='75' stroke='#2be86b' stroke-width='2.2'/><line x1='427.6' y1='53' x2='427.6' y2='75' stroke='#2be86b' stroke-width='2.2'/><circle cx='230.9' cy='64' r='11.5' fill='#2be86b' fill-opacity='0.22'/><circle cx='230.9' cy='64' r='7.5' fill='#050a06' stroke='#2be86b' stroke-width='2'/><circle class='ci-dot ci-dot-agrees' cx='230.9' cy='64' r='4.8' fill='#2be86b'/><rect x='115.8' y='98.0' width='230.2' height='19' fill='#040c06' stroke='#2be86b' stroke-width='1'/><text x='230.9' y='111.3' text-anchor='middle' fill='#2be86b' font-size='10.5' font-weight='700'>MEASURED: -0.253  [-0.414, -0.026]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>-0.484</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>-0.352</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>-0.22</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>-0.088</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>0.044</text></svg></div><div class='ci-ruling ci-ruling-agrees'>Prediction sits inside 95% CI -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>-0.350</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>-0.253 [-0.414, -0.026]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>butina_cluster (175)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>spearman · p = 0.048</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>claimed -0.35 lies within the 95% CI [-0.414, -0.026] for r = -0.253, resampling 175 butina_cluster(s)</dd><dt>Method</dt><dd>spearman (correlation)</dd><dt>Columns</dt><dd>a71.dry ~ a71.pkd</dd><dt>R squared</dt><dd>0.064 (on ranks)</dd><dt>Evidence</dt><dd>THE NULL EVERY WET ARM MUST BEAT. A more negative interaction energy should mean
+tighter binding, so a useful scorer gives a NEGATIVE rho. The sign is stated
+rather than assumed because this project has shipped it backwards before.
+
+-0.35 is the value `gcmc_water_rescore` registered for its own energy arms on
+this cohort, used here so the two experiments can be read side by side. It is
+expected to sit below heavy-atom count at +0.45, which is the standing result
+this whole line of work has to answer.</dd></dl></details></div></div></section><section class='card' id='claim-A4_the_network_does_not_beat_dry'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-agrees' title='Agrees with prediction'>&#9679;</span><span class='cid'>A4_the_network_does_not_beat_dry</span><span class='claim-stmt'>THE PREDICTION IS NO CHANGE, registered at the same value as the dry arm because that is what the measured evidence points to. A PM6/COSMO desolvation term made ranking on this same cohort WORSE, median change in Spearman -0.148 with all ten variants inside [-0.381, -0.031] (`fep_value` exp7, 490 complexes over 175 Butina clusters). GCMC-placed waters made cross-docking worse by -4.89 percentage points [-7.12, -2.72] over 476 ligands. And `ev71_water_network` found no coupled network in this pocket to model: the mean phi between site occupancies is +0.001. WHAT WOULD REFUTE IT EITHER WAY. An arm reaching -0.50 or beyond, clear of the dry arm&#x27;s interval, is the first positive water result this project has and would need checking as a bug before being read as one. An arm at -0.20 or weaker, clear of dry the other way, says explicit waters subtract exactly as a bulk penalty did, and goal 1 is in serious trouble. An interval overlapping the dry arm&#x27;s is UNRESOLVED and must be written that way, not as &quot;no effect&quot;.</span></div><span class='badge v-agrees'>AGREES</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/A4_the_network_does_not_beat_dry.png</span></div><div class='nofig'>[no figure rendered at figures/claims/A4_the_network_does_not_beat_dry.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><line class='ci-target-line' x1='150.7' y1='25' x2='150.7' y2='96' stroke='#9ef5b5' stroke-width='1.7' stroke-dasharray='4,3'/><polygon points='150.7,25 146.2,31 155.2,31' fill='#9ef5b5'/><rect x='89.2' y='5.0' width='123.1' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='150.7' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED: -0.350</text><rect class='ci-box' x='92.4' y='48' width='335.3' height='32' fill='rgba(43,232,107,0.18)' stroke='#2be86b' stroke-width='1.3'/><line class='ci-whisker' x1='92.4' y1='64' x2='427.6' y2='64' stroke='#2be86b' stroke-width='3'/><line x1='92.4' y1='53' x2='92.4' y2='75' stroke='#2be86b' stroke-width='2.2'/><line x1='427.6' y1='53' x2='427.6' y2='75' stroke='#2be86b' stroke-width='2.2'/><circle cx='237.1' cy='64' r='11.5' fill='#2be86b' fill-opacity='0.22'/><circle cx='237.1' cy='64' r='7.5' fill='#050a06' stroke='#2be86b' stroke-width='2'/><circle class='ci-dot ci-dot-agrees' cx='237.1' cy='64' r='4.8' fill='#2be86b'/><rect x='122.0' y='98.0' width='230.2' height='19' fill='#040c06' stroke='#2be86b' stroke-width='1'/><text x='237.1' y='111.3' text-anchor='middle' fill='#2be86b' font-size='10.5' font-weight='700'>MEASURED: -0.251  [-0.417, -0.032]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>-0.486</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>-0.355</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>-0.224</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>-0.094</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>0.037</text></svg></div><div class='ci-ruling ci-ruling-agrees'>Prediction sits inside 95% CI -&gt; supported</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>-0.350</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>-0.251 [-0.417, -0.032]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>butina_cluster (164)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>spearman · p = 0.044</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>claimed -0.35 lies within the 95% CI [-0.417, -0.032] for r = -0.251, resampling 164 butina_cluster(s)</dd><dt>Method</dt><dd>spearman (correlation)</dd><dt>Columns</dt><dd>a71.restrained_occ0.5 ~ a71.pkd</dd><dt>R squared</dt><dd>0.063 (on ranks)</dd><dt>Evidence</dt><dd>THE PREDICTION IS NO CHANGE, registered at the same value as the dry arm because
+that is what the measured evidence points to. A PM6/COSMO desolvation term made
+ranking on this same cohort WORSE, median change in Spearman -0.148 with all ten
+variants inside [-0.381, -0.031] (`fep_value` exp7, 490 complexes over 175
+Butina clusters). GCMC-placed waters made cross-docking worse by -4.89
+percentage points [-7.12, -2.72] over 476 ligands. And `ev71_water_network`
+found no coupled network in this pocket to model: the mean phi between site
+occupancies is +0.001.
+
+WHAT WOULD REFUTE IT EITHER WAY. An arm reaching -0.50 or beyond, clear of the
+dry arm&#x27;s interval, is the first positive water result this project has and
+would need checking as a bug before being read as one. An arm at -0.20 or
+weaker, clear of dry the other way, says explicit waters subtract exactly as a
+bulk penalty did, and goal 1 is in serious trouble. An interval overlapping the
+dry arm&#x27;s is UNRESOLVED and must be written that way, not as &quot;no effect&quot;.</dd></dl></details></div></div></section><section class='card' id='claim-A5_the_network_barely_changes_the_ranking'><div class='card-head'><div class='card-title-wrap'><span class='status-dot dot-refuted' title='Refuted by 95% CI'>&#9679;</span><span class='cid'>A5_the_network_barely_changes_the_ranking</span><span class='claim-stmt'>THE MECHANISM CHECK, and the one that distinguishes a null from a broken arm. The waters enter both the complex and the receptor term, so what survives is the ligand&#x27;s interaction with those waters alone, a small term on top of a large one. The two arms should therefore rank the compounds almost identically. A value near 1.0 with A4 unresolved means the water term is real but too small to move the ranking. A value well below 0.9 means the arms differ substantially while ranking no better, which points at placement noise rather than a signal. Registered at 0.95 and not 1.0 because a claim at the boundary measures the bootstrap&#x27;s resolution rather than the science (`ledger/ERRORS.md` #310).</span></div><span class='badge v-refuted'>REFUTED</span></div><div class='card-grid'><div class='fig-panel'><div class='panel-kicker'><span>DATA FIGURE</span><span>figures/claims/A5_the_network_barely_changes_the_ranking.png</span></div><div class='nofig'>[no figure rendered at figures/claims/A5_the_network_barely_changes_the_ranking.png]</div></div><div class='ci-panel'><div class='panel-kicker'><span>CONFIDENCE INTERVAL &amp; REFEREE VERDICT</span><span>95% CI</span></div><div class='ci-svg-wrap'><svg class='ci-svg' viewBox='0 0 520 156' role='img' aria-label='95% confidence interval and predicted target diagram'><line x1='32.0' y1='64' x2='488.0' y2='64' stroke='#12381e' stroke-width='1'/><line class='ci-target-line' x1='427.6' y1='25' x2='427.6' y2='96' stroke='#9ef5b5' stroke-width='1.7' stroke-dasharray='4,3'/><polygon points='427.6,25 423.1,31 432.1,31' fill='#9ef5b5'/><rect x='369.2' y='5.0' width='116.8' height='19' fill='#040c06' stroke='#2b7a44' stroke-width='1'/><text x='427.6' y='18.3' text-anchor='middle' fill='#9ef5b5' font-size='10.5' font-weight='700'>PREDICTED: 0.950</text><rect class='ci-box' x='92.4' y='48' width='299.7' height='32' fill='rgba(255,77,77,0.18)' stroke='#ff4d4d' stroke-width='1.3'/><line class='ci-whisker' x1='92.4' y1='64' x2='392.0' y2='64' stroke='#ff4d4d' stroke-width='3'/><line x1='92.4' y1='53' x2='92.4' y2='75' stroke='#ff4d4d' stroke-width='2.2'/><line x1='392.0' y1='53' x2='392.0' y2='75' stroke='#ff4d4d' stroke-width='2.2'/><circle cx='256.6' cy='64' r='11.5' fill='#ff4d4d' fill-opacity='0.22'/><circle cx='256.6' cy='64' r='7.5' fill='#050a06' stroke='#ff4d4d' stroke-width='2'/><circle class='ci-dot ci-dot-refuted' cx='256.6' cy='64' r='4.8' fill='#ff4d4d'/><rect x='150.9' y='98.0' width='211.3' height='19' fill='#040c06' stroke='#ff4d4d' stroke-width='1'/><text x='256.6' y='111.3' text-anchor='middle' fill='#ff4d4d' font-size='10.5' font-weight='700'>MEASURED: 0.920  [0.891, 0.944]</text><line x1='32.0' y1='126' x2='488.0' y2='126' stroke='#2c6b41' stroke-width='1.2'/><line x1='32.0' y1='126' x2='32.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='32.0' y='146' text-anchor='start' fill='#84b895' font-size='10'>0.88</text><line x1='146.0' y1='126' x2='146.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='146.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.9</text><line x1='260.0' y1='126' x2='260.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='260.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.92</text><line x1='374.0' y1='126' x2='374.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='374.0' y='146' text-anchor='middle' fill='#84b895' font-size='10'>0.94</text><line x1='488.0' y1='126' x2='488.0' y2='132' stroke='#2c6b41' stroke-width='1.2'/><text x='488.0' y='146' text-anchor='end' fill='#84b895' font-size='10'>0.961</text></svg></div><div class='ci-ruling ci-ruling-refuted'>Entire 95% CI misses prediction -&gt; refuted</div><div class='ci-metrics'><div class='ci-metric'><div class='ci-metric-k'>Predicted</div><div class='ci-metric-v'>0.950</div></div><div class='ci-metric'><div class='ci-metric-k'>Measured &amp; 95% CI</div><div class='ci-metric-v'>0.920 [0.891, 0.944]</div></div><div class='ci-metric'><div class='ci-metric-k'>Independent Units</div><div class='ci-metric-v'>butina_cluster (164)</div></div><div class='ci-metric'><div class='ci-metric-k'>Method &amp; p-value</div><div class='ci-metric-v'>spearman · p &lt; 0.0005</div></div></div><details class='ci-details'><summary>Exact Checker Ruling &amp; Provenance</summary><dl class='kv'><dt>Verdict</dt><dd>claimed 0.95 lies OUTSIDE the 95% CI [0.891, 0.944] for r = 0.920, resampling 164 butina_cluster(s)</dd><dt>Method</dt><dd>spearman (correlation)</dd><dt>Columns</dt><dd>a71.dry ~ a71.restrained_occ0.5</dd><dt>R squared</dt><dd>0.846 (on ranks)</dd><dt>Evidence</dt><dd>THE MECHANISM CHECK, and the one that distinguishes a null from a broken arm.
+The waters enter both the complex and the receptor term, so what survives is the
+ligand&#x27;s interaction with those waters alone, a small term on top of a large
+one. The two arms should therefore rank the compounds almost identically.
+
+A value near 1.0 with A4 unresolved means the water term is real but too small
+to move the ranking. A value well below 0.9 means the arms differ substantially
+while ranking no better, which points at placement noise rather than a signal.
+Registered at 0.95 and not 1.0 because a claim at the boundary measures the
+bootstrap&#x27;s resolution rather than the science (`ledger/ERRORS.md` #310).</dd></dl></details></div></div></section><h2>Open Questions and Proposed Experiments</h2><section class='card'><div class='card-head'><span class='cid'>Q_REFUTED_A5_the_network_barely_changes_the_ranking <span class='sub'>[refuted]</span></span><span class='badge v-unverifiable'>open</span></div><div class='card-grid'><div><strong>Question</strong><div>Claim `A5_the_network_barely_changes_the_ranking` (spearman) was refuted: claimed 0.95 lies OUTSIDE the 95% CI [0.891, 0.944] for r = 0.920, resampling 164 butina_cluster(s). What follow-up experiment tests the cause or revised hypothesis?</div></div><div><div style='border-left:2px solid var(--warn);padding-left:10px;margin-bottom:8px'><div><strong>Claimcheck suggestion</strong></div><div>Add a stratified or paired follow-up claim testing why `A5_the_network_barely_changes_the_ranking` deviated from its prediction (observed 0.919674, 95% CI [0.890561, 0.943683]).</div></div><div class='nofig'>Unanswered by operator/LLM. Run <code>python -m claimcheck.propose . --llm</code> or connect an MCP agent via <code>python -m claimcheck.mcp_server .</code> to write an answer beside this question.</div></div></div></section><section class='card'><div class='card-head'><span class='cid'>Q_MISSING_KNOWN_ANSWER <span class='sub'>[missing_known_answer]</span></span><span class='badge v-unverifiable'>open</span></div><div class='card-grid'><div><strong>Question</strong><div>This experiment has no registered known-answer claim. Which deterministic check should be added?</div></div><div><div style='border-left:2px solid var(--warn);padding-left:10px;margin-bottom:8px'><div><strong>Claimcheck suggestion</strong></div><div>Add an exact identity claim (column against a copy of itself, claimed = 1.0 or diff = 0.0, with `KNOWN_ANSWER` in the claim `id`).</div></div><div class='nofig'>Unanswered by operator/LLM. Run <code>python -m claimcheck.propose . --llm</code> or connect an MCP agent via <code>python -m claimcheck.mcp_server .</code> to write an answer beside this question.</div></div></div></section><h2 id='sec-belief'>Belief Propagation (results/belief.json)</h2><section class='card'><div class='meta'><span>NODES: 10</span><span>BELIEF CLAIMS: 0</span><span>CAVEATS: 0</span><span>OPEN ASSUMPTIONS: 0</span></div><details style='margin-top:8px'><summary style='cursor:pointer;color:var(--mut)'>Inspect full results/belief.json</summary><pre style='margin:8px 0 0;white-space:pre-wrap;max-height:420px;overflow:auto;font-size:12px;background:#030704;border:1px solid var(--line);padding:8px'>{
+  &quot;summary&quot;: {
+    &quot;nodes&quot;: 10,
+    &quot;claims&quot;: 0,
+    &quot;artefacts&quot;: 0,
+    &quot;recomputed&quot;: 0,
+    &quot;by_status&quot;: {},
+    &quot;stale_pairs&quot;: 0,
+    &quot;open_questions&quot;: 0,
+    &quot;caveats&quot;: 0,
+    &quot;caveat_deliveries&quot;: 0,
+    &quot;caveats_undeliverable&quot;: 0,
+    &quot;contradictory_triples&quot;: 0,
+    &quot;vocabulary&quot;: {
+      &quot;predicates&quot;: 13,
+      &quot;statuses&quot;: 7,
+      &quot;node_kinds&quot;: 7,
+      &quot;open_question_statuses&quot;: [
+        &quot;assumed&quot;,
+        &quot;contested&quot;,
+        &quot;untested&quot;
+      ],
+      &quot;caveat_statuses&quot;: [
+        &quot;assumed&quot;,
+        &quot;contested&quot;,
+        &quot;falsified&quot;,
+        &quot;untested&quot;
+      ]
+    }
+  },
+  &quot;nodes&quot;: [
+    {
+      &quot;id&quot;: &quot;gcmc_network&quot;,
+      &quot;kind&quot;: &quot;representation&quot;,
+      &quot;label&quot;: &quot;Hydration sites and their occupancies from a grand canonical run&quot;
+    },
+    {
+      &quot;id&quot;: &quot;waters_final&quot;,
+      &quot;kind&quot;: &quot;representation&quot;,
+      &quot;label&quot;: &quot;Real waters inside the sphere at the end of production, hydrogens included&quot;
+    },
+    {
+      &quot;id&quot;: &quot;ghosts_pdb&quot;,
+      &quot;kind&quot;: &quot;representation&quot;,
+      &quot;label&quot;: &quot;ghosts.pdb as a source of the equilibrated water network&quot;
+    },
+    {
+      &quot;id&quot;: &quot;production_only_drift&quot;,
+      &quot;kind&quot;: &quot;method&quot;,
+      &quot;label&quot;: &quot;Half-to-half water count drift computed over production alone&quot;
+    },
+    {
+      &quot;id&quot;: &quot;whole_trace_drift&quot;,
+      &quot;kind&quot;: &quot;method&quot;,
+      &quot;label&quot;: &quot;The same drift computed over equilibration and production together&quot;
+    },
+    {
+      &quot;id&quot;: &quot;ghost_ceiling&quot;,
+      &quot;kind&quot;: &quot;condition&quot;,
+      &quot;label&quot;: &quot;Insertion capped by --n-ghosts, which is flat and reads as converged&quot;
+    },
+    {
+      &quot;id&quot;: &quot;dry_qm_reference&quot;,
+      &quot;kind&quot;: &quot;quantity&quot;,
+      &quot;label&quot;: &quot;The PLA15 QM interaction energy, computed without water&quot;
+    },
+    {
+      &quot;id&quot;: &quot;pkd_endpoint&quot;,
+      &quot;kind&quot;: &quot;quantity&quot;,
+      &quot;label&quot;: &quot;A71EV2A pKD over 492 compounds and 176 Butina clusters&quot;
+    },
+    {
+      &quot;id&quot;: &quot;water_improves_miel&quot;,
+      &quot;kind&quot;: &quot;strategy&quot;,
+      &quot;label&quot;: &quot;Including the hydration network improves what miel predicts&quot;
+    },
+    {
+      &quot;id&quot;: &quot;one_network_per_protein&quot;,
+      &quot;kind&quot;: &quot;condition&quot;,
+      &quot;label&quot;: &quot;492 crystal structures of one protein give one water network&quot;
+    }
+  ],
+  &quot;claims&quot;: [],
+  &quot;rests_on&quot;: {},
+  &quot;open_questions&quot;: [],
+  &quot;caveats&quot;: [],
+  &quot;contradictions&quot;: []
+}</pre></details></section><h2 id='sec-graph'>Ontology &amp; Provenance Graph (results/graph.ttl)</h2><section class='card'><div class='meta'><span>GRAPH.TTL: 305 lines (7 prefixes)</span><span>CROISSANT: 3 recordSet(s), 14 field(s)</span><span>DCAT: 73 lines</span><span>RDF Dataset: 1</span><span>RDF Evidence: 5</span><span>RDF Field: 14</span><span>RDF FileObject: 3</span><span>RDF Method: 1</span><span>RDF Node: 10</span><span>RDF Ontology: 1</span><span>RDF Relationship: 5</span></div><details><summary style='cursor:pointer;color:var(--mut)'>Inspect RDF Turtle triples (results/graph.ttl)</summary><pre style='margin:8px 0 0;white-space:pre-wrap;max-height:420px;overflow:auto;font-size:12px;background:#030704;border:1px solid var(--line);padding:8px'>@prefix cr: &lt;http://mlcommons.org/croissant/&gt; .
+@prefix evi: &lt;https://w3id.org/EVI#&gt; .
+@prefix owl: &lt;http://www.w3.org/2002/07/owl#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix sc: &lt;https://schema.org/&gt; .
+@prefix tl: &lt;https://w3id.org/claimcheck/ns#&gt; .
+@prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.restrained_occ0.3&gt; a cr:Field ;
+    rdfs:comment &quot;As above at occupancy 0.3 or above, the most permissive rung and the one closest to bulk solvent.&quot; ;
+    sc:name &quot;restrained_occ0.3&quot; ;
+    tl:inDataset &quot;a71&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/miel_water_ab/file/data_a71_joined_csv&gt; ;
+    tl:unit &quot;kcal/mol&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.restrained_occ0.7&gt; a cr:Field ;
+    rdfs:comment &quot;As above at occupancy 0.7 or above.&quot; ;
+    sc:name &quot;restrained_occ0.7&quot; ;
+    tl:inDataset &quot;a71&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/miel_water_ab/file/data_a71_joined_csv&gt; ;
+    tl:unit &quot;kcal/mol&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.restrained_occ0.9&gt; a cr:Field ;
+    rdfs:comment &quot;The same energy with the C-alpha-restrained GCMC network present at occupancy 0.9 or above. Waters appear in both the complex and the receptor term, so their internal energy cancels.&quot; ;
+    sc:name &quot;restrained_occ0.9&quot; ;
+    tl:inDataset &quot;a71&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/miel_water_ab/file/data_a71_joined_csv&gt; ;
+    tl:unit &quot;kcal/mol&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/miel_water_ab/records/networks.n_sites_above&gt; a cr:Field ;
+    rdfs:comment &quot;Hydration sites clearing the threshold in sites.csv.&quot; ;
+    sc:name &quot;n_sites_above&quot; ;
+    tl:inDataset &quot;networks&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/miel_water_ab/file/data_water_networks_a71_csv&gt; ;
+    tl:unit &quot;count&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/miel_water_ab/records/networks.n_unmatched&gt; a cr:Field ;
+    rdfs:comment &quot;Sites that cleared the threshold and had no water molecule to take. Their occupancy was partial and the final frame happened to be dry there.&quot; ;
+    sc:name &quot;n_unmatched&quot; ;
+    tl:inDataset &quot;networks&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/miel_water_ab/file/data_water_networks_a71_csv&gt; ;
+    tl:unit &quot;count&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/miel_water_ab/records/networks.n_waters_placed&gt; a cr:Field ;
+    rdfs:comment &quot;Sites for which a real water molecule, hydrogens included, was found within the match distance in waters_final.pdb.&quot; ;
+    sc:name &quot;n_waters_placed&quot; ;
+    tl:inDataset &quot;networks&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/miel_water_ab/file/data_water_networks_a71_csv&gt; ;
+    tl:unit &quot;count&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/miel_water_ab/records/networks.occupancy_threshold&gt; a cr:Field ;
+    rdfs:comment &quot;Fraction of production samples a site must hold a water to enter the network. 0.9, 0.7, 0.5 and 0.3 are emitted so the A/B is a curve.&quot; ;
+    sc:name &quot;occupancy_threshold&quot; ;
+    tl:inDataset &quot;networks&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/miel_water_ab/file/data_water_networks_a71_csv&gt; ;
+    tl:unit &quot;dimensionless&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/miel_water_ab/records/verification.threshold&gt; a cr:Field ;
+    rdfs:comment &quot;The limit this value was judged against, written into the row so a verdict can be re-read against a different one later.&quot; ;
+    sc:name &quot;threshold&quot; ;
+    tl:inDataset &quot;verification&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/miel_water_ab/file/data_verification_csv&gt; ;
+    tl:unit &quot;dimensionless&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/miel_water_ab/records/verification.value&gt; a cr:Field ;
+    rdfs:comment &quot;The number the check measured. Its meaning depends on the check and is stated in the reason column: waters of drift, angstrom of contact or extent, standard deviations of energy shift, or a count.&quot; ;
+    sc:name &quot;value&quot; ;
+    tl:inDataset &quot;verification&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/miel_water_ab/file/data_verification_csv&gt; ;
+    tl:unit &quot;dimensionless&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/miel_water_ab/verdict/A5_the_network_barely_changes_the_ranking&gt; a evi:Method ;
+    rdfs:label &quot;recomputed spearman from the data&quot; ;
+    evi:directlyChallenges &lt;https://w3id.org/claimcheck/exp/miel_water_ab/relationship/A5_the_network_barely_changes_the_ranking&gt; .
+
+&lt;https://w3id.org/claimcheck/graph&gt; a owl:Ontology ;
+    owl:imports &lt;https://w3id.org/EVI&gt; .
+
+&lt;https://w3id.org/claimcheck/node/dry_qm_reference&gt; a tl:Node ;
+    rdfs:label &quot;The PLA15 QM interaction energy, computed without water&quot; ;
+    tl:nodeKind &quot;quantity&quot; .
+
+&lt;https://w3id.org/claimcheck/node/gcmc_network&gt; a tl:Node ;
+    rdfs:label &quot;Hydration sites and their occupancies from a grand canonical run&quot; ;
+    tl:nodeKind &quot;representation&quot; .
+
+&lt;https://w3id.org/claimcheck/node/ghost_ceiling&gt; a tl:Node ;
+    rdfs:label &quot;Insertion capped by --n-ghosts, which is flat and reads as converged&quot; ;
+    tl:nodeKind &quot;condition&quot; .
+
+&lt;https://w3id.org/claimcheck/node/ghosts_pdb&gt; a tl:Node ;
+    rdfs:label &quot;ghosts.pdb as a source of the equilibrated water network&quot; ;
+    tl:nodeKind &quot;representation&quot; .
+
+&lt;https://w3id.org/claimcheck/node/one_network_per_protein&gt; a tl:Node ;
+    rdfs:label &quot;492 crystal structures of one protein give one water network&quot; ;
+    tl:nodeKind &quot;condition&quot; .
+
+&lt;https://w3id.org/claimcheck/node/pkd_endpoint&gt; a tl:Node ;
+    rdfs:label &quot;A71EV2A pKD over 492 compounds and 176 Butina clusters&quot; ;
+    tl:nodeKind &quot;quantity&quot; .
+
+&lt;https://w3id.org/claimcheck/node/production_only_drift&gt; a tl:Node ;
+    rdfs:label &quot;Half-to-half water count drift computed over production alone&quot; ;
+    tl:nodeKind &quot;method&quot; .
+
+&lt;https://w3id.org/claimcheck/node/water_improves_miel&gt; a tl:Node ;
+    rdfs:label &quot;Including the hydration network improves what miel predicts&quot; ;
+    tl:nodeKind &quot;strategy&quot; .
+
+&lt;https://w3id.org/claimcheck/node/waters_final&gt; a tl:Node ;
+    rdfs:label &quot;Real waters inside the sphere at the end of production, hydrogens included&quot; ;
+    tl:nodeKind &quot;representation&quot; .
+
+&lt;https://w3id.org/claimcheck/node/whole_trace_drift&gt; a tl:Node ;
+    rdfs:label &quot;The same drift computed over equilibration and production together&quot; ;
+    tl:nodeKind &quot;method&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/miel_water_ab/evidence/A1_size_ranks_the_492&gt; a evi:Evidence ;
+    rdfs:label &quot;&quot;&quot;THE KNOWN ANSWER. Heavy-atom count correlates with affinity in every cohort
+this project has measured, at +0.4732 out of fold across three of them, and
+`gcmc_water_rescore` registered +0.45 for this same cohort on 2026-09-19. If
+this comes back near zero the join is broken and no other verdict in this block
+means anything, which is what a known answer is for.
+
+A refutation here is a broken join or a mislabelled cohort, not a discovery
+about chemistry.
+&quot;&quot;&quot; ;
+    sc:identifier &quot;data/a71_joined.csv :: n_heavy, pkd&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/miel_water_ab/relationship/A1_size_ranks_the_492&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/miel_water_ab/evidence/A2_random_control_is_flat&gt; a evi:Evidence ;
+    rdfs:label &quot;&quot;&quot;THE RANDOM CONTROL, and the number that says what this design can resolve. Its
+interval is the width below which no arm&#x27;s result is a result. On the 32
+compound version that width was about 0.8 and nothing could be concluded; over
+176 Butina clusters it should fall to about 0.3.
+
+A refutation, meaning a control that correlates, would say the bootstrap or the
+seeding is wrong rather than anything about water.
+&quot;&quot;&quot; ;
+    sc:identifier &quot;data/a71_joined.csv :: random_control, pkd&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/miel_water_ab/relationship/A2_random_control_is_flat&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/miel_water_ab/evidence/A3_dry_energy_ranks&gt; a evi:Evidence ;
+    rdfs:label &quot;&quot;&quot;THE NULL EVERY WET ARM MUST BEAT. A more negative interaction energy should mean
+tighter binding, so a useful scorer gives a NEGATIVE rho. The sign is stated
+rather than assumed because this project has shipped it backwards before.
+
+-0.35 is the value `gcmc_water_rescore` registered for its own energy arms on
+this cohort, used here so the two experiments can be read side by side. It is
+expected to sit below heavy-atom count at +0.45, which is the standing result
+this whole line of work has to answer.
+&quot;&quot;&quot; ;
+    sc:identifier &quot;data/a71_joined.csv :: dry, pkd&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/miel_water_ab/relationship/A3_dry_energy_ranks&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/miel_water_ab/evidence/A4_the_network_does_not_beat_dry&gt; a evi:Evidence ;
+    rdfs:label &quot;&quot;&quot;THE PREDICTION IS NO CHANGE, registered at the same value as the dry arm because
+that is what the measured evidence points to. A PM6/COSMO desolvation term made
+ranking on this same cohort WORSE, median change in Spearman -0.148 with all ten
+variants inside [-0.381, -0.031] (`fep_value` exp7, 490 complexes over 175
+Butina clusters). GCMC-placed waters made cross-docking worse by -4.89
+percentage points [-7.12, -2.72] over 476 ligands. And `ev71_water_network`
+found no coupled network in this pocket to model: the mean phi between site
+occupancies is +0.001.
+
+WHAT WOULD REFUTE IT EITHER WAY. An arm reaching -0.50 or beyond, clear of the
+dry arm&#x27;s interval, is the first positive water result this project has and
+would need checking as a bug before being read as one. An arm at -0.20 or
+weaker, clear of dry the other way, says explicit waters subtract exactly as a
+bulk penalty did, and goal 1 is in serious trouble. An interval overlapping the
+dry arm&#x27;s is UNRESOLVED and must be written that way, not as &quot;no effect&quot;.
+&quot;&quot;&quot; ;
+    sc:identifier &quot;data/a71_joined.csv :: restrained_occ0.5, pkd&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/miel_water_ab/relationship/A4_the_network_does_not_beat_dry&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/miel_water_ab/evidence/A5_the_network_barely_changes_the_ranking&gt; a evi:Evidence ;
+    rdfs:label &quot;&quot;&quot;THE MECHANISM CHECK, and the one that distinguishes a null from a broken arm.
+The waters enter both the complex and the receptor term, so what survives is the
+ligand&#x27;s interaction with those waters alone, a small term on top of a large
+one. The two arms should therefore rank the compounds almost identically.
+
+A value near 1.0 with A4 unresolved means the water term is real but too small
+to move the ranking. A value well below 0.9 means the arms differ substantially
+while ranking no better, which points at placement noise rather than a signal.
+Registered at 0.95 and not 1.0 because a claim at the boundary measures the
+bootstrap&#x27;s resolution rather than the science (`ledger/ERRORS.md` #310).
+&quot;&quot;&quot; ;
+    sc:identifier &quot;data/a71_joined.csv :: dry, restrained_occ0.5&quot; ;
+    evi:directlySupports &lt;https://w3id.org/claimcheck/exp/miel_water_ab/relationship/A5_the_network_barely_changes_the_ranking&gt; ;
+    tl:extractedBy &quot;unknown&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.n_heavy&gt; a cr:Field ;
+    rdfs:comment &quot;Ligand heavy-atom count. The standard this project carries in every ranking comparison, because it out-predicts every interaction energy tested here out of fold.&quot; ;
+    sc:name &quot;n_heavy&quot; ;
+    tl:inDataset &quot;a71&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/miel_water_ab/file/data_a71_joined_csv&gt; ;
+    tl:unit &quot;count&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.random_control&gt; a cr:Field ;
+    rdfs:comment &quot;One draw per compound from a standard Gaussian, seeded. Not shuffled labels: a dimension-matched control that says what this design resolves when there is nothing to find.&quot; ;
+    sc:name &quot;random_control&quot; ;
+    tl:inDataset &quot;a71&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/miel_water_ab/file/data_a71_joined_csv&gt; ;
+    tl:unit &quot;1&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/miel_water_ab/relationship/A1_size_ranks_the_492&gt; a tl:Relationship ;
+    rdfs:comment &quot;claimed 0.45 lies within the 95% CI [0.139, 0.679] for r = 0.535, resampling 175 butina_cluster(s)&quot; ;
+    tl:ciHigh 6.79194e-01 ;
+    tl:ciLow 1.39168e-01 ;
+    tl:claimId &quot;A1_size_ranks_the_492&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimed 4.5e-01 ;
+    tl:estimate 5.35128e-01 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/miel_water_ab&gt; ;
+    tl:method &quot;spearman&quot; ;
+    tl:resamplingUnit &quot;butina_cluster&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/miel_water_ab/evidence/A1_size_ranks_the_492&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.n_heavy&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.pkd&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/miel_water_ab/relationship/A2_random_control_is_flat&gt; a tl:Relationship ;
+    rdfs:comment &quot;claimed 0.0 lies within the 95% CI [-0.069, 0.122] for r = 0.007, resampling 175 butina_cluster(s)&quot; ;
+    tl:ciHigh 1.21769e-01 ;
+    tl:ciLow -6.8946e-02 ;
+    tl:claimId &quot;A2_random_control_is_flat&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 6.893e-03 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/miel_water_ab&gt; ;
+    tl:method &quot;spearman&quot; ;
+    tl:resamplingUnit &quot;butina_cluster&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/miel_water_ab/evidence/A2_random_control_is_flat&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.random_control&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.pkd&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/miel_water_ab/relationship/A3_dry_energy_ranks&gt; a tl:Relationship ;
+    rdfs:comment &quot;claimed -0.35 lies within the 95% CI [-0.414, -0.026] for r = -0.253, resampling 175 butina_cluster(s)&quot; ;
+    tl:ciHigh -2.5744e-02 ;
+    tl:ciLow -4.13692e-01 ;
+    tl:claimId &quot;A3_dry_energy_ranks&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimed -3.5e-01 ;
+    tl:estimate -2.53422e-01 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/miel_water_ab&gt; ;
+    tl:method &quot;spearman&quot; ;
+    tl:resamplingUnit &quot;butina_cluster&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/miel_water_ab/evidence/A3_dry_energy_ranks&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.dry&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.pkd&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/miel_water_ab/relationship/A4_the_network_does_not_beat_dry&gt; a tl:Relationship ;
+    rdfs:comment &quot;claimed -0.35 lies within the 95% CI [-0.417, -0.032] for r = -0.251, resampling 164 butina_cluster(s)&quot; ;
+    tl:ciHigh -3.1926e-02 ;
+    tl:ciLow -4.17039e-01 ;
+    tl:claimId &quot;A4_the_network_does_not_beat_dry&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimed -3.5e-01 ;
+    tl:estimate -2.50741e-01 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/miel_water_ab&gt; ;
+    tl:method &quot;spearman&quot; ;
+    tl:resamplingUnit &quot;butina_cluster&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/miel_water_ab/evidence/A4_the_network_does_not_beat_dry&gt; ;
+    tl:status &quot;measured&quot; ;
+    tl:verdict &quot;agrees&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.restrained_occ0.5&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.pkd&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.dry&gt; a cr:Field ;
+    rdfs:comment &quot;MACE-OFF23 interaction energy against the bare receptor, which is the quantity miel computes. The paired control for every wet arm.&quot; ;
+    sc:name &quot;dry&quot; ;
+    tl:inDataset &quot;a71&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/miel_water_ab/file/data_a71_joined_csv&gt; ;
+    tl:unit &quot;kcal/mol&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.restrained_occ0.5&gt; a cr:Field ;
+    rdfs:comment &quot;As above at occupancy 0.5 or above. The middle of the ladder and the arm the claims below are registered on, chosen before the data because picking the best-performing threshold afterwards would be selection on the answer.&quot; ;
+    sc:name &quot;restrained_occ0.5&quot; ;
+    tl:inDataset &quot;a71&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/miel_water_ab/file/data_a71_joined_csv&gt; ;
+    tl:unit &quot;kcal/mol&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/miel_water_ab/relationship/A5_the_network_barely_changes_the_ranking&gt; a tl:Relationship ;
+    rdfs:comment &quot;claimed 0.95 lies OUTSIDE the 95% CI [0.891, 0.944] for r = 0.920, resampling 164 butina_cluster(s)&quot; ;
+    tl:ciHigh 9.43683e-01 ;
+    tl:ciLow 8.90561e-01 ;
+    tl:claimId &quot;A5_the_network_barely_changes_the_ranking&quot; ;
+    tl:claimIdDeclared true ;
+    tl:claimed 9.5e-01 ;
+    tl:estimate 9.19674e-01 ;
+    tl:inProject &lt;https://w3id.org/claimcheck/project/miel_water_ab&gt; ;
+    tl:method &quot;spearman&quot; ;
+    tl:resamplingUnit &quot;butina_cluster&quot; ;
+    tl:restsOn &lt;https://w3id.org/claimcheck/exp/miel_water_ab/evidence/A5_the_network_barely_changes_the_ranking&gt; ;
+    tl:status &quot;falsified&quot; ;
+    tl:verdict &quot;refuted&quot; ;
+    tl:x &lt;https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.dry&gt; ;
+    tl:y &lt;https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.restrained_occ0.5&gt; .
+
+&lt;https://w3id.org/claimcheck/exp/miel_water_ab/file/data_verification_csv&gt; a cr:FileObject ;
+    sc:name &quot;data_verification_csv&quot; ;
+    sc:sha256 &quot;47ea0c68af2201378be4283d365019283b73671c0e32902caf9a5699f667052e&quot; ;
+    tl:origin &quot;computed&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.pkd&gt; a cr:Field ;
+    rdfs:comment &quot;Experimental affinity from the OpenBind EV-A71 2A set, higher is tighter binding.&quot; ;
+    sc:name &quot;pkd&quot; ;
+    tl:inDataset &quot;a71&quot; ;
+    tl:inFile &lt;https://w3id.org/claimcheck/exp/miel_water_ab/file/data_a71_joined_csv&gt; ;
+    tl:unit &quot;pKD&quot; ;
+    tl:unitSystem &quot;UDUNITS-2&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/miel_water_ab/file/data_water_networks_a71_csv&gt; a cr:FileObject ;
+    sc:name &quot;data_water_networks_a71_csv&quot; ;
+    sc:sha256 &quot;ec4ff9cda31fcf601b2d9241a90ccb977fd53c998395cb35ae02900d053de469&quot; ;
+    tl:origin &quot;computed&quot; .
+
+&lt;https://w3id.org/claimcheck/project/miel_water_ab&gt; a sc:Dataset ;
+    sc:distribution &lt;https://w3id.org/claimcheck/exp/miel_water_ab/file/data_a71_joined_csv&gt;,
+        &lt;https://w3id.org/claimcheck/exp/miel_water_ab/file/data_verification_csv&gt;,
+        &lt;https://w3id.org/claimcheck/exp/miel_water_ab/file/data_water_networks_a71_csv&gt; ;
+    sc:name &quot;miel_water_ab&quot; .
+
+&lt;https://w3id.org/claimcheck/exp/miel_water_ab/file/data_a71_joined_csv&gt; a cr:FileObject ;
+    sc:name &quot;data_a71_joined_csv&quot; ;
+    sc:sha256 &quot;5e886de92fcce8a03d5cffe23d85a31455bedda5025f187b8c26655c42de54df&quot; ;
+    tl:origin &quot;computed&quot; .
+
+</pre></details></section><h2 id='sec-llm'>Connect Your LLM / Experiment Advisor</h2><section class='card'><div class='sub'>Requests from <code>[ASK LLM]</code> route through the local dashboard server (<code>POST /api/ask</code>, no browser CORS errors). Choose <strong>Claude Code CLI</strong> to use your local <code>claude</code> login with no API key, or pick Anthropic / OpenAI / Gemini / Ollama.</div><div class='llm-grid'><div><label for='cc-provider'>Provider</label><select id='cc-provider'><option value='claude-cli' selected>Claude Code CLI (no API key)</option><option value='anthropic'>Anthropic API (Claude)</option><option value='ollama'>Local Ollama (localhost:11434)</option><option value='openai'>OpenAI / Compatible API</option><option value='gemini'>Google Gemini API</option></select></div><div><label for='cc-model'>Model (optional for Claude CLI)</label><input id='cc-model' type='text' value='' placeholder='default'></div><div><label for='cc-url'>Endpoint URL (optional)</label><input id='cc-url' type='text' value='' placeholder='auto'></div><div><label for='cc-key'>API Key (blank for CLI / env var)</label><input id='cc-key' type='password' placeholder='optional (uses env var if blank)'></div></div><div style='margin:8px 0'><label for='cc-prompt'>Ask your LLM to design or explain the next experiment</label><textarea id='cc-prompt' rows='3'>Given the current claimcheck dashboard state, propose the next experiment and the [[relationships]] block to register in context.toml.</textarea></div><div style='display:flex;gap:10px;align-items:center;flex-wrap:wrap'><button id='cc-ask' type='button'>[ASK LLM]</button><span id='cc-status' class='sub'>Ready.</span></div><pre id='cc-reply' style='margin:10px 0 0;white-space:pre-wrap;font-size:12.5px;border-top:1px solid var(--line);padding-top:8px'></pre><details style='margin-top:10px'><summary style='cursor:pointer;color:var(--mut)'>How to connect MCP / Claude CLI / Ollama / Gemini / OpenAI / Anthropic</summary><pre style='margin:8px 0 0;white-space:pre-wrap;font-size:12px;color:var(--mut)'># 1. Live dashboard server (enables [ASK LLM] above without CORS):
+/home/ben/miniforge3/envs/croissant/bin/python -m claimcheck.dashboard /home/ben/code/projects/water-network/gcmc-miel/miel_water_ab --serve --open
+
+# 2. Gemini / OpenAI / Anthropic / Ollama via CLI:
+ANTHROPIC_API_KEY=... python -m claimcheck.propose . --llm
+GEMINI_API_KEY=... python -m claimcheck.propose . --llm
+OPENAI_API_KEY=... python -m claimcheck.propose . --llm
+CLAIMCHECK_LLM_URL=http://localhost:11434/v1 CLAIMCHECK_LLM_MODEL=llama3.2 python -m claimcheck.propose . --llm
+
+# 3. MCP server (Antigravity, Claude Desktop, Claude Code, Cursor):
+{"mcpServers":{"claimcheck":{"command":"/home/ben/miniforge3/envs/croissant/bin/python","args":["-m","claimcheck.mcp_server","/home/ben/code/projects/water-network/gcmc-miel/miel_water_ab"]}}}</pre></details></section><script>const CC_STATE={"project": "miel_water_ab", "active_exp": "", "verdicts": {"agrees": 4, "refuted": 1}, "relationships": [{"id": "A1_size_ranks_the_492", "method": "spearman", "claimed": 0.45, "claimed_range": null, "estimate": 0.535128, "ci_lo": 0.139168, "ci_hi": 0.679194, "verdict": "agrees", "why": "claimed 0.45 lies within the 95% CI [0.139, 0.679] for r = 0.535, resampling 175 butina_cluster(s)"}, {"id": "A2_random_control_is_flat", "method": "spearman", "claimed": 0.0, "claimed_range": null, "estimate": 0.006893, "ci_lo": -0.068946, "ci_hi": 0.121769, "verdict": "agrees", "why": "claimed 0.0 lies within the 95% CI [-0.069, 0.122] for r = 0.007, resampling 175 butina_cluster(s)"}, {"id": "A3_dry_energy_ranks", "method": "spearman", "claimed": -0.35, "claimed_range": null, "estimate": -0.253422, "ci_lo": -0.413692, "ci_hi": -0.025744, "verdict": "agrees", "why": "claimed -0.35 lies within the 95% CI [-0.414, -0.026] for r = -0.253, resampling 175 butina_cluster(s)"}, {"id": "A4_the_network_does_not_beat_dry", "method": "spearman", "claimed": -0.35, "claimed_range": null, "estimate": -0.250741, "ci_lo": -0.417039, "ci_hi": -0.031926, "verdict": "agrees", "why": "claimed -0.35 lies within the 95% CI [-0.417, -0.032] for r = -0.251, resampling 164 butina_cluster(s)"}, {"id": "A5_the_network_barely_changes_the_ranking", "method": "spearman", "claimed": 0.95, "claimed_range": null, "estimate": 0.919674, "ci_lo": 0.890561, "ci_hi": 0.943683, "verdict": "refuted", "why": "claimed 0.95 lies OUTSIDE the 95% CI [0.891, 0.944] for r = 0.920, resampling 164 butina_cluster(s)"}], "open_questions": [{"id": "Q_REFUTED_A5_the_network_barely_changes_the_ranking", "kind": "refuted", "question": "Claim `A5_the_network_barely_changes_the_ranking` (spearman) was refuted: claimed 0.95 lies OUTSIDE the 95% CI [0.891, 0.944] for r = 0.920, resampling 164 butina_cluster(s). What follow-up experiment tests the cause or revised hypothesis?"}, {"id": "Q_MISSING_KNOWN_ANSWER", "kind": "missing_known_answer", "question": "This experiment has no registered known-answer claim. Which deterministic check should be added?"}]};function ccCopy(text,label){const fb=document.getElementById('step-feedback');if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>{fb.textContent='Copied '+label+' to clipboard.';}).catch(()=>{fb.textContent='Select and copy '+label+' below.';});}else{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');fb.textContent='Copied '+label+' to clipboard.';}catch(_){fb.textContent='Select and copy '+label+' below.';}document.body.removeChild(ta);}}document.getElementById('btn-step-1').addEventListener('click',()=>{ccCopy(document.getElementById('mcp-json-block').textContent,'MCP JSON config');document.getElementById('panel-step-1').scrollIntoView({behavior:'smooth'});});document.getElementById('btn-copy-claude').addEventListener('click',()=>{ccCopy(document.getElementById('claude-cmd-block').textContent,'Claude MCP command');});document.getElementById('btn-auto-mcp').addEventListener('click',async()=>{const fb=document.getElementById('step-feedback');if(!location.protocol.startsWith('http')){fb.textContent='Run `python start_tutorial.py` (or `--serve`) for one-click auto-connect.';return;}fb.textContent='Self-testing and registering claimcheck MCP server in Claude Code...';try{const res=await fetch('/api/connect-mcp',{method:'POST'});const d=await res.json();fb.textContent=d.ok?('CONNECTED: '+d.claude+' (restart or reconnect Claude).'):('MCP setup failed: '+(d.error||'unknown error'));}catch(e){fb.textContent='MCP setup failed: '+String(e);}});document.getElementById('btn-copy-mcp').addEventListener('click',()=>{ccCopy(document.getElementById('mcp-json-block').textContent,'MCP JSON config');});document.getElementById('btn-copy-agy').addEventListener('click',()=>{ccCopy(document.getElementById('agy-cmd-block').textContent,'agy mcp add command');});document.getElementById('btn-step-2').addEventListener('click',()=>{const el=document.getElementById('panel-step-2')||document.getElementById('sec-mcp');el.scrollIntoView({behavior:'smooth'});document.getElementById('step-feedback').textContent='Showing allowed experiment procedures.';});document.getElementById('btn-step-3').addEventListener('click',()=>{document.getElementById('sec-llm').scrollIntoView({behavior:'smooth'});const pr=document.getElementById('cc-prompt');pr.focus();document.getElementById('step-feedback').textContent='Jumped to LLM / Experiment Advisor.';});document.getElementById('btn-step-4').addEventListener('click',()=>{const el=document.getElementById('sec-claims')||document.getElementById('sec-empty')||document.getElementById('sec-mcp');el.scrollIntoView({behavior:'smooth'});document.getElementById('step-feedback').textContent='Showing adjudicated claims and figures.';});document.getElementById('btn-refresh').addEventListener('click',()=>{location.reload();});const CC_DEFAULTS={'claude-cli':{m:'',u:''},'anthropic':{m:'claude-sonnet-4-20250514',u:''},'ollama':{m:'llama3.2',u:'http://localhost:11434/v1/chat/completions'},'openai':{m:'gpt-4o-mini',u:'https://api.openai.com/v1/chat/completions'},'gemini':{m:'gemini-2.5-flash',u:''}};document.getElementById('cc-provider').addEventListener('change',(ev)=>{const d=CC_DEFAULTS[ev.target.value]||{m:'',u:''};document.getElementById('cc-model').value=d.m;document.getElementById('cc-url').value=d.u;});document.getElementById('cc-ask').addEventListener('click',async()=>{const st=document.getElementById('cc-status'),out=document.getElementById('cc-reply');const provider=document.getElementById('cc-provider').value;const url=document.getElementById('cc-url').value.trim();const model=document.getElementById('cc-model').value.trim();const key=document.getElementById('cc-key').value.trim();const q=document.getElementById('cc-prompt').value.trim();if(!location.protocol.startsWith('http')){st.textContent='Static file:// mode.';out.textContent='Start the local dashboard server so /api/ask can call your LLM without CORS errors:\n  python start_tutorial.py\nor:\n  python -m claimcheck.dashboard . --serve --open';return;}st.textContent='Sending request via local server ('+provider+')...';out.textContent='';try{const res=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider,model,url,api_key:key,prompt:q})});const data=await res.json();if(!res.ok||!data.ok){st.textContent='Error ('+provider+').';out.textContent=data.error||JSON.stringify(data,null,2);return;}st.textContent='Done ('+(data.by||provider)+').';out.textContent=data.reply||'';}catch(e){st.textContent='Request failed.';out.textContent=String(e);}});</script></div></body></html>

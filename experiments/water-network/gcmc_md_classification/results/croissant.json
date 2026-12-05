@@ -1,0 +1,365 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "gcmc_md_classification",
+  "description": "Treated as a classifier, does a high GCMC site occupancy predict that plain MD keeps a water on the site? 15 PLA15 receptors",
+  "https://w3id.org/claimcheck/ns#context": "REGISTERED 2026-10-21, BEFORE ANY CONFUSION MATRIX WAS COMPUTED. Owner instruction: use F1 (true and false\npositives and negatives), not only correlation.\n\nWHY. gcmc_md_water M1 asked whether GCMC occupancy ranks MD occupancy and found Spearman -0.014\n[-0.140, +0.119] over 15 receptors (refuted at the claimed +0.5). A correlation cannot count placed,\nmissed and invented waters. This scores the same sites as a classification.\n\nWHAT I HAD SEEN BEFORE REGISTERING. The M1 result above. So these claims are NOT blind: they register the\nhypothesis that GCMC predicts MD occupancy, and a refutation is the expected outcome.\n\nDEFINITIONS, FIXED HERE. Universe per receptor: GCMC sites at occupancy >= 0.2 (below that is noise,\nwater_placement amendment 1); rows of kind 'site' in data/md_sites.csv of gcmc_md_water. Predicted\npositive: GCMC occupancy >= 0.5 (the rung used throughout). True positive label: md_occupancy >= 0.5, the\nfraction of 1,000 MD frames with any real water oxygen within 1.4 A of the site. TP, FP, FN, TN follow;\nprecision = TP/(TP+FP), recall = TP/(TP+FN), F1 = 2TP/(2TP+FP+FN), MCC, accuracy. LIMIT: a false negative\nhere is a candidate site GCMC rated 0.2 to 0.5 that MD fills; MD water positions that were never GCMC\ncandidates are not in the universe, so recall is bounded by it.\n\nCONTROLS. Random: 2,000 seeded permutations of the MD labels among a receptor's sites (the null F1 and MCC).\nStandard: predict every candidate site positive, F1 = 2p/(1+p) with p the share of MD-occupied sites.\nKnown answers: the MD labels used as the predictions give F1 = 1; TP+FP+FN+TN equals the number of sites.\nDegenerate: a constant column must return unverifiable.\n\nUNITS. Counts of sites per receptor; F1, MCC, accuracy dimensionless. Resampling unit the receptor (15). A\nreceptor with no predicted-positive site gets F1 = 0 (TP = 0); one with no MD-occupied site has recall\nundefined and F1 = 0 if any site is predicted. Headlines are sign tests over receptors (ties count as\nneither); the one mean (P2) carries its receptor bootstrap interval.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "classification_csv",
+      "name": "classification_csv",
+      "contentUrl": "../data/classification.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "cf3ec11c5e7397e3134fc46d5335f5c5f3082df22b59f412fe0483482edc323c",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "classification_csv_records",
+      "name": "classification_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "cls",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "classification_csv_records/receptor",
+          "name": "receptor",
+          "description": "PDB code; the resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "classification_csv"
+            },
+            "extract": {
+              "column": "receptor"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "classification_csv_records/d_f1_vs_null",
+          "name": "d_f1_vs_null",
+          "description": "F1 of the GCMC predictions minus the mean F1 over 2,000 label permutations.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "classification_csv"
+            },
+            "extract": {
+              "column": "d_f1_vs_null"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "classification_csv_records/d_prec_vs_base",
+          "name": "d_prec_vs_base",
+          "description": "Precision of the GCMC predictions minus the share of MD-occupied sites (the base rate).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "classification_csv"
+            },
+            "extract": {
+              "column": "d_prec_vs_base"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "classification_csv_records/mcc",
+          "name": "mcc",
+          "description": "Matthews correlation coefficient of GCMC prediction against MD occupancy label.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "classification_csv"
+            },
+            "extract": {
+              "column": "mcc"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "classification_csv_records/f1_known",
+          "name": "f1_known",
+          "description": "Known answer: the MD labels used as predictions. Must be 1.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "classification_csv"
+            },
+            "extract": {
+              "column": "f1_known"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "classification_csv_records/cells_sum_ok",
+          "name": "cells_sum_ok",
+          "description": "1 if TP + FP + FN + TN equals the number of candidate sites.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "classification_csv"
+            },
+            "extract": {
+              "column": "cells_sum_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "classification_csv_records/f1_gcmc",
+          "name": "f1_gcmc",
+          "description": "F1 of the GCMC predictions.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "classification_csv"
+            },
+            "extract": {
+              "column": "f1_gcmc"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "classification_csv_records/constant_zero",
+          "name": "constant_zero",
+          "description": "A constant column for the degenerate control.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "classification_csv"
+            },
+            "extract": {
+              "column": "constant_zero"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per receptor: TP, FP, FN, TN, precision, recall, F1 and MCC of GCMC sites (occupancy >= 0.5) against MD-occupied sites (md_occupancy >= 0.5), with the permutation-null F1"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "cls.d_f1_vs_null",
+      "y": "cls.d_f1_vs_null",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "sign_test",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 0.888889,
+      "ciLow": 0.666667,
+      "ciHigh": 1.0,
+      "nUnits": 9,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.6667, 1] for sign_test = 0.8889 (8 of 9 receptor(s) are the event, exact two-sided binomial p = 0.0391 against 0.5), resampling 9 receptor(s) lies within the claimed range [0.5, 1]",
+      "evidenceSource": "HYPOTHESIS (not blind, see context). GCMC F1 exceeds the permutation null's mean F1 in more than half the receptors: high-occupancy GCMC sites are the ones MD keeps occupied. M1 found no rank relation, so a refutation or an unverifiable verdict is the expected outcome; it would show the null of M1 survives a classification score.",
+      "evidenceLocator": "data/classification.csv :: d_f1_vs_null",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "cls.mcc",
+      "y": "cls.mcc",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.1,
+        1.0
+      ],
+      "claimedLow": 0.1,
+      "claimedHigh": 1.0,
+      "estimate": 0.174491,
+      "ciLow": 0.079309,
+      "ciHigh": 0.280164,
+      "nUnits": 15,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the 95% CI [0.07931, 0.2802] for mean = 0.1745, resampling 15 receptor(s) straddles a bound of the claimed range [0.1, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "HYPOTHESIS (not blind). The mean Matthews correlation of the GCMC prediction with the MD label is at least 0.1 over receptors. MCC uses all four cells, so it is the check the owner asked for beyond F1.",
+      "evidenceLocator": "data/classification.csv :: mcc",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "cls.d_prec_vs_base",
+      "y": "cls.d_prec_vs_base",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "sign_test",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 0.888889,
+      "ciLow": 0.666667,
+      "ciHigh": 1.0,
+      "nUnits": 9,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.6667, 1] for sign_test = 0.8889 (8 of 9 receptor(s) are the event, exact two-sided binomial p = 0.0391 against 0.5), resampling 9 receptor(s) lies within the claimed range [0.5, 1]",
+      "evidenceSource": "HYPOTHESIS (not blind). Among sites GCMC rates 0.5 or more, the share that MD keeps occupied exceeds the share among all candidate sites, in more than half the receptors (precision above base rate).",
+      "evidenceLocator": "data/classification.csv :: d_prec_vs_base",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "cls.f1_known",
+      "y": "cls.f1_known",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": 1.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 9,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 1.0 lies within the 95% CI [1, 1] for mean = 1, resampling 9 receptor(s)",
+      "evidenceSource": "KNOWN ANSWER. The scorer applied to the MD labels as predictions must give F1 = 1 in every receptor; otherwise the counting is broken.",
+      "evidenceLocator": "data/classification.csv :: f1_known",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "cls.cells_sum_ok",
+      "y": "cls.cells_sum_ok",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "sign_test",
+      "claimed": 1.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 15,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 1.0 lies within the 95% CI [1, 1] for sign_test = 1 (15 of 15 receptor(s) are the event, exact two-sided binomial p = 6.1e-05 against 0.5), resampling 15 receptor(s)",
+      "evidenceSource": "KNOWN ANSWER by construction: TP + FP + FN + TN equals the candidate-site count in every receptor.",
+      "evidenceLocator": "data/classification.csv :: cells_sum_ok",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "cls.constant_zero",
+      "y": "cls.f1_gcmc",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": null,
+      "ciLow": null,
+      "ciHigh": null,
+      "nUnits": null,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "r is undefined on 15 usable pair(s)",
+      "evidenceSource": "DEGENERATE CONTROL that must come back unverifiable.",
+      "evidenceLocator": "data/classification.csv :: constant_zero against f1_gcmc",
+      "extractedBy": null,
+      "level": "reference"
+    }
+  ]
+}

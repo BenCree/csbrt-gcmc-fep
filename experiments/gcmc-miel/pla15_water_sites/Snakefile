@@ -1,0 +1,108 @@
+"""GCMC hydration sites in the 15 PLA15 proteins, as a second cohort to A71EV2A.
+
+The claims are registered in context.toml before any site was computed.
+"""
+
+import sys as _sys
+from pathlib import Path
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as CLAIMCHECK_RULES
+
+HERE = Path(workflow.basedir)
+AL_MACE = HERE.parents[2]
+DOCKING = AL_MACE / "datasets" / "claimcheck" / "gcmc_docking_waters"
+
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+PY_GCMC = "/home/ben/miniforge3/envs/gcmc/bin/python"
+#: miel's truncation, recovered from commit 6d59ca7^ and used unmodified. It
+#: needs openff-pablo, which ships only from GitHub, so it has its own
+#: environment (envs/mieltrunc.explicit.txt) rather than being added to gcmc.
+MIEL_SRC = "/tmp/claude-1018/-home-ben-code-al-mace/536f7ab4-5152-4f2e-a2b3-e4216224623e/scratchpad/miel_repo/src"
+PY_TRUNC = f"PYTHONPATH={MIEL_SRC} /home/ben/miniforge3/envs/mieltrunc/bin/python"
+
+#: PLA15's own files, read ONLY to learn which residue is the ligand.
+PLA15_SOURCE = Path("/tmp/claude-1018/-home-ben-code-al-mace/"
+                    "536f7ab4-5152-4f2e-a2b3-e4216224623e/scratchpad/"
+                    "miel_benchmarking/benchmarks/pla15/PLA15_source")
+
+#: Identical to `gcmc_docking_waters`, so the two cohorts are comparable. A
+#: different protocol here would confound the cohort with the settings.
+GCMC = dict(sampler="standard", radius=8.0, n_ghosts=30,
+            n_equil=60, equil_moves_per_cycle=50, equil_md_steps_per_cycle=1000,
+            n_prod=250, moves_per_cycle=20, md_steps_per_cycle=400,
+            seed=20260919)
+
+
+rule prepare:
+    """The 15 deposited entries, as whole proteins GCMC can be run in.
+
+    Why the PLA15 files themselves cannot be used, how the ligand is identified
+    geometrically, and what is removed are in `prepare.py`'s docstring. What
+    belongs here: this rule decides the cohort, and its two tables are part of
+    the result. It also departs from `gcmc_docking_waters` in one way that is
+    deliberate, modelling internal loops, and the distance from the nearest
+    modelled residue to the pocket is written out so a structure whose hydration
+    rests on built coordinates can be found rather than assumed absent.
+
+    COST. Under a minute, CPU. No GPU.
+    """
+    input:
+        script=HERE / "prepare.py",
+        rcsb=HERE / "data" / "rcsb",
+    output:
+        table="data/structures.csv",
+        quarantine="data/prepare_quarantine.csv",
+        report="logs/prepare.txt",
+        prepared=directory("data/prepared"),
+    shell:
+        f"{PY_TRUNC} {{input.script}} --rcsb-dir {{input.rcsb}} "
+        f"--pla15-dir {PLA15_SOURCE} --outdir {{output.prepared}} "
+        "--table {output.table} --quarantine {output.quarantine} "
+        "--report {output.report}"
+
+
+rule pull_gcmc:
+    """Bring the cluster's hydration maps and per-sample records back."""
+    input:
+        structures="data/structures.csv",
+    output:
+        directory("data/gcmc"),
+    shell:
+        "rsync -a thira:/work/ben/pla15_water_sites/gcmc/ {output}/"
+
+
+rule water_graph:
+    """The dynamics behind each site, and whether the sites form a network.
+
+    What `sites.csv` cannot answer, the four per-site quantities and the null
+    the edges have to clear are in `water_graph.py`'s docstring. What belongs
+    here: this is the rule that decides whether the phrase "water network" means
+    anything on this cohort. `ev71_water_network` measured a mean inter-site phi
+    of +0.001 over 528 pairs on A71EV2A with the only large values NEGATIVE and
+    explained by steric exclusion, so the registered expectation is no network,
+    and this asks the same question of 15 unrelated proteins.
+
+    The occupancy series are shuffled INDEPENDENTLY per site to build the null,
+    which destroys coupling while preserving each site's own occupancy exactly.
+    A null that shuffled everything together would be too easy to clear.
+
+    COST. Seconds to a minute, CPU, on files already pulled. No GPU.
+    """
+    input:
+        script=HERE / "water_graph.py",
+        gcmc="data/gcmc",
+        structures="data/structures.csv",
+    output:
+        sites="data/site_dynamics.csv",
+        edges="data/site_edges.csv",
+        figure="figures/water_dynamics.png",
+        report="logs/water_graph.txt",
+    shell:
+        f"{PY} {{input.script}} --gcmc-dir {{input.gcmc}} "
+        "--structures {input.structures} --sites-out {output.sites} "
+        "--edges-out {output.edges} --figure {output.figure} "
+        "--report {output.report}"
+
+
+include: CLAIMCHECK_RULES

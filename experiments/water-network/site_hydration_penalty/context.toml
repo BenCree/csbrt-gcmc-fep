@@ -1,0 +1,75 @@
+[project]
+name = "site_hydration_penalty"
+title = "Scoring individual bridging water displacement and retention against experimental affinity"
+
+[[datasets]]
+id = "water_scores"
+origin = "computed"
+files = ["data/water_scores.csv"]
+title = "EV-A71 fragment scores under bridging water models"
+
+[[variables]]
+dataset = "water_scores"
+name = "pkd"
+unit = "pKD"
+description = "Experimental binding affinity"
+
+[[variables]]
+dataset = "water_scores"
+name = "n_heavy"
+unit = "count"
+description = "Ligand heavy-atom count"
+
+[[variables]]
+dataset = "water_scores"
+name = "dry"
+unit = "kcal/mol"
+description = "MACE-OFF23 interaction energy against bare receptor"
+
+[[variables]]
+dataset = "water_scores"
+name = "bridging_score"
+unit = "kcal/mol"
+description = "MACE energy discounted by displaced waters and credited for retained bridges"
+
+[[variables]]
+dataset = "water_scores"
+name = "random_control"
+unit = "1"
+description = "Standard Gaussian draw per compound"
+
+[[relationships]]
+id = "K1_known_answer_size"
+figure = "figures/bridging_vs_dry.png"
+x = "water_scores.n_heavy"
+y = "water_scores.pkd"
+kind = "correlation"
+method = "spearman"
+claimed = 0.535
+resampling_unit = "butina_cluster"
+evidence.source = "Standard heavy-atom baseline must reproduce within [0.147, 0.678]"
+evidence.locator = "data/water_scores.csv :: n_heavy, pkd"
+
+[[relationships]]
+id = "R1_random_control"
+figure = "figures/bridging_vs_dry.png"
+x = "water_scores.random_control"
+y = "water_scores.pkd"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "butina_cluster"
+evidence.source = "Random control must be flat"
+evidence.locator = "data/water_scores.csv :: random_control, pkd"
+
+[[relationships]]
+id = "H1_bridging_beats_dry"
+figure = "figures/bridging_vs_dry.png"
+x = "water_scores.bridging_score"
+y = "water_scores.pkd"
+kind = "correlation"
+method = "spearman"
+claimed = -0.295
+resampling_unit = "butina_cluster"
+evidence.source = "Bridging term must correlate negatively with pkd and exclude zero"
+evidence.locator = "data/water_scores.csv :: bridging_score, pkd"

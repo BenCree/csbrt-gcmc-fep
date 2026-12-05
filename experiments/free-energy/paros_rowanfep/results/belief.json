@@ -1,0 +1,542 @@
+{
+  "summary": {
+    "nodes": 10,
+    "claims": 13,
+    "artefacts": 5,
+    "recomputed": 6,
+    "by_status": {
+      "assumed": 2,
+      "by_construction": 2,
+      "falsified": 3,
+      "measured": 6
+    },
+    "stale_pairs": 18,
+    "open_questions": 2,
+    "caveats": 4,
+    "caveat_deliveries": 16,
+    "caveats_undeliverable": 0,
+    "contradictory_triples": 0,
+    "vocabulary": {
+      "predicates": 13,
+      "statuses": 7,
+      "node_kinds": 7,
+      "open_question_statuses": [
+        "assumed",
+        "contested",
+        "untested"
+      ],
+      "caveat_statuses": [
+        "assumed",
+        "contested",
+        "falsified",
+        "untested"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "alchemical_ceiling",
+      "kind": "method",
+      "label": "SOMD2 relative binding free energy, 11 or 21 lambda windows, 5 ns per window"
+    },
+    {
+      "id": "ligand_size",
+      "kind": "method",
+      "label": "Heavy-atom count -- the free bar every method here is measured against"
+    },
+    {
+      "id": "md_descriptor",
+      "kind": "method",
+      "label": "The MD descriptors already measured on these same 32 ligands, equilibration discarded"
+    },
+    {
+      "id": "measured_affinity",
+      "kind": "reference",
+      "label": "Experimental pK_D, 5.029-7.938, one assay, no repeats"
+    },
+    {
+      "id": "binding_free_energy",
+      "kind": "quantity",
+      "label": "The free energy of binding itself"
+    },
+    {
+      "id": "mbar_uncertainty",
+      "kind": "representation",
+      "label": "The MBAR statistical error, which is every published error bar on these edges"
+    },
+    {
+      "id": "replicate_envelope",
+      "kind": "quantity",
+      "label": "Seed-to-seed spread across same-config replicates -- the empirical noise floor"
+    },
+    {
+      "id": "cycle_closure",
+      "kind": "quantity",
+      "label": "Closure of the independent cycle basis -- internal error, no reference needed"
+    },
+    {
+      "id": "network_convergence",
+      "kind": "representation",
+      "label": "That the DDG network is converged enough for its per-ligand dG to be a ceiling"
+    },
+    {
+      "id": "congeneric_single_cluster",
+      "kind": "representation",
+      "label": "That 32 ligands in ONE Butina cluster are 32 independent draws -- they are not"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "alchemical_ceiling --approximates--> measured_affinity",
+      "subject": "alchemical_ceiling",
+      "predicate": "approximates",
+      "object": "measured_affinity",
+      "status": "falsified",
+      "evidence": "claimed 0.761 lies OUTSIDE the 95% CI [0.170, 0.646] for r = 0.439, resampling 32 ligand(s)",
+      "note": "",
+      "recomputed_from": "ligands.dg_exp_kcal_mol ~ ligands.fep_dg_kcal_mol"
+    },
+    {
+      "claim": "ligand_size --preserves_ordering_of--> measured_affinity",
+      "subject": "ligand_size",
+      "predicate": "preserves_ordering_of",
+      "object": "measured_affinity",
+      "status": "measured",
+      "evidence": "claimed 0.0 lies within the 95% CI [-0.284, 0.383] for r = 0.066, resampling 32 ligand(s)",
+      "note": "",
+      "recomputed_from": "ligands.n_heavy ~ ligands.dg_exp_kcal_mol"
+    },
+    {
+      "claim": "alchemical_ceiling --shares_approximation_with--> ligand_size",
+      "subject": "alchemical_ceiling",
+      "predicate": "shares_approximation_with",
+      "object": "ligand_size",
+      "status": "measured",
+      "evidence": "claimed 0.0 lies within the 95% CI [-0.334, 0.407] for r = -0.056, resampling 32 ligand(s)",
+      "note": "",
+      "recomputed_from": "ligands.n_heavy ~ ligands.fep_dg_kcal_mol"
+    },
+    {
+      "claim": "mbar_uncertainty --approximates--> replicate_envelope",
+      "subject": "mbar_uncertainty",
+      "predicate": "approximates",
+      "object": "replicate_envelope",
+      "status": "measured",
+      "evidence": "claimed 0.0 lies within the 95% CI [-0.039, 0.275] for r = 0.079, resampling 52 edge(s)",
+      "note": "",
+      "recomputed_from": "edges.mbar_uncertainty_kcal_mol ~ edges.replicate_sd_kcal_mol"
+    },
+    {
+      "claim": "replicate_envelope --depends_on--> network_convergence",
+      "subject": "replicate_envelope",
+      "predicate": "depends_on",
+      "object": "network_convergence",
+      "status": "falsified",
+      "evidence": "claimed 0.0 lies OUTSIDE the 95% CI [-0.414, -0.185] for r = -0.271, resampling 52 edge(s)",
+      "note": "",
+      "recomputed_from": "edges.min_adjacent_overlap ~ edges.replicate_sd_kcal_mol"
+    },
+    {
+      "claim": "mbar_uncertainty --approximates--> cycle_closure",
+      "subject": "mbar_uncertainty",
+      "predicate": "approximates",
+      "object": "cycle_closure",
+      "status": "falsified",
+      "evidence": "claimed 0.0 lies OUTSIDE the 95% CI [0.030, 0.392] for r = 0.260, resampling 28 cycle(s)",
+      "note": "",
+      "recomputed_from": "cycles.expected_closure_kcal_mol ~ cycles.abs_closure_kcal_mol"
+    },
+    {
+      "claim": "cycle_closure --dominates_error_of--> mbar_uncertainty",
+      "subject": "cycle_closure",
+      "predicate": "dominates_error_of",
+      "object": "mbar_uncertainty",
+      "status": "measured",
+      "evidence": "PRE-REGISTERED and CONFIRMED. Around the independent cycle basis the DDGs must sum to zero, so the residual is pure internal error needing no experimental reference. Median absolute closure is 0.49-2.89 kcal/mol depending on arm and the maximum is 21.7 kcal/mol, against expected closures of order 0.1-0.5 kcal/mol from the edges' own MBAR uncertainties in quadrature -- a median observed/expected of 1.2x to 11.2x. results/paros/rowanfep/cycles_summary.csv, 14-21 independent cycles per arm.",
+      "note": "",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "replicate_envelope --dominates_error_of--> mbar_uncertainty",
+      "subject": "replicate_envelope",
+      "predicate": "dominates_error_of",
+      "object": "mbar_uncertainty",
+      "status": "measured",
+      "evidence": "PRE-REGISTERED and CONFIRMED. The seed-to-seed envelope is non-zero at every level: median per-edge SD 0.18-0.27 kcal/mol with a p90 of 0.57-1.33 and a maximum of 6.09, and median per-ligand dG SD 0.38-0.67 kcal/mol. On the plain `fep-runs` arm that SD is 2.18x the MBAR uncertainty printed for the same edge. Any method-vs-method difference on this set below the envelope is not a difference. results/paros/rowanfep/replicate_envelope.csv, resampled over edges within one config hash.",
+      "note": "",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "alchemical_ceiling --depends_on--> replicate_envelope",
+      "subject": "alchemical_ceiling",
+      "predicate": "depends_on",
+      "object": "replicate_envelope",
+      "status": "measured",
+      "evidence": "THE HEADLINE, and it was not predicted in this form. Pearson r against the same 32 experimental numbers moves from +0.686 to +0.083 across three replicates of ONE protocol under ONE config hash (`fep-runs`), a spread of 0.603 -- and the 0.686 replicate is the one the shipped `rowan_comparison` summary was computed on. The three-replicate mean is +0.516. Spreads for the other families are 0.377 (`rex`), 0.315 (`rex2`) and 0.237 (`rex-lambda21`). results/paros/rowanfep/correlation.csv and report.md section 6.",
+      "note": "",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "alchemical_ceiling --depends_on--> congeneric_single_cluster",
+      "subject": "alchemical_ceiling",
+      "predicate": "depends_on",
+      "object": "congeneric_single_cluster",
+      "status": "by_construction",
+      "evidence": "The Rowan 32 is ONE Butina cluster at the project's 0.4 cutoff. Every interval in this project is therefore reported with resampling_unit = ligand and n_effective_clusters = 1, and the interval is TOO NARROW by construction. There is no wider unit available inside one target, one series and one cluster -- the honest response is to say so, not to invent one.",
+      "note": "",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "measured_affinity --approximates--> binding_free_energy",
+      "subject": "measured_affinity",
+      "predicate": "approximates",
+      "object": "binding_free_energy",
+      "status": "assumed",
+      "evidence": "",
+      "note": "",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "alchemical_ceiling --depends_on--> network_convergence",
+      "subject": "alchemical_ceiling",
+      "predicate": "depends_on",
+      "object": "network_convergence",
+      "status": "by_construction",
+      "evidence": "",
+      "note": "",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "md_descriptor --is_cheaper_surrogate_for--> alchemical_ceiling",
+      "subject": "md_descriptor",
+      "predicate": "is_cheaper_surrogate_for",
+      "object": "alchemical_ceiling",
+      "status": "assumed",
+      "evidence": "",
+      "note": "",
+      "recomputed_from": ""
+    }
+  ],
+  "rests_on": {
+    "arms": [
+      "alchemical_ceiling",
+      "network_convergence",
+      "measured_affinity",
+      "binding_free_energy"
+    ],
+    "cycles": [
+      "alchemical_ceiling",
+      "cycle_closure",
+      "network_convergence"
+    ],
+    "edges": [
+      "alchemical_ceiling",
+      "mbar_uncertainty",
+      "replicate_envelope"
+    ],
+    "ligands": [
+      "alchemical_ceiling",
+      "measured_affinity",
+      "binding_free_energy",
+      "ligand_size",
+      "congeneric_single_cluster",
+      "replicate_envelope"
+    ],
+    "quarantine": [
+      "alchemical_ceiling",
+      "network_convergence"
+    ]
+  },
+  "open_questions": [
+    {
+      "claim": "measured_affinity --approximates--> binding_free_energy",
+      "status": "assumed",
+      "subject": "measured_affinity",
+      "predicate": "approximates",
+      "object": "binding_free_energy",
+      "predicate_means": "subject is a cheaper or rougher stand-in for object's physics",
+      "why_open": "taken as true, never tested",
+      "note": "",
+      "recomputed_from": "",
+      "defined_in": "paros_objective"
+    },
+    {
+      "claim": "md_descriptor --is_cheaper_surrogate_for--> alchemical_ceiling",
+      "status": "assumed",
+      "subject": "md_descriptor",
+      "predicate": "is_cheaper_surrogate_for",
+      "object": "alchemical_ceiling",
+      "predicate_means": "subject is run instead of object to save time",
+      "why_open": "taken as true, never tested",
+      "note": "",
+      "recomputed_from": "",
+      "defined_in": ""
+    }
+  ],
+  "caveats": [
+    {
+      "artefact": "arms",
+      "rests_on": [
+        "alchemical_ceiling",
+        "measured_affinity"
+      ],
+      "claim": "measured_affinity --approximates--> binding_free_energy",
+      "subject": "measured_affinity",
+      "predicate": "approximates",
+      "object": "binding_free_energy",
+      "status": "assumed",
+      "evidence": "",
+      "note": "",
+      "recomputed_from": "",
+      "open_question": true,
+      "why": "taken as true, never tested"
+    },
+    {
+      "artefact": "arms",
+      "rests_on": [
+        "alchemical_ceiling"
+      ],
+      "claim": "alchemical_ceiling --approximates--> measured_affinity",
+      "subject": "alchemical_ceiling",
+      "predicate": "approximates",
+      "object": "measured_affinity",
+      "status": "falsified",
+      "evidence": "claimed 0.761 lies OUTSIDE the 95% CI [0.170, 0.646] for r = 0.439, resampling 32 ligand(s)",
+      "note": "",
+      "recomputed_from": "ligands.dg_exp_kcal_mol ~ ligands.fep_dg_kcal_mol",
+      "open_question": false,
+      "why": "we tested it and it is false. A RESULT, not a gap \u2014 it raises no open question, and it carries a caveat on every number resting on it."
+    },
+    {
+      "artefact": "arms",
+      "rests_on": [
+        "alchemical_ceiling"
+      ],
+      "claim": "replicate_envelope --depends_on--> network_convergence",
+      "subject": "replicate_envelope",
+      "predicate": "depends_on",
+      "object": "network_convergence",
+      "status": "falsified",
+      "evidence": "claimed 0.0 lies OUTSIDE the 95% CI [-0.414, -0.185] for r = -0.271, resampling 52 edge(s)",
+      "note": "",
+      "recomputed_from": "edges.min_adjacent_overlap ~ edges.replicate_sd_kcal_mol",
+      "open_question": false,
+      "why": "we tested it and it is false. A RESULT, not a gap \u2014 it raises no open question, and it carries a caveat on every number resting on it."
+    },
+    {
+      "artefact": "cycles",
+      "rests_on": [
+        "alchemical_ceiling"
+      ],
+      "claim": "measured_affinity --approximates--> binding_free_energy",
+      "subject": "measured_affinity",
+      "predicate": "approximates",
+      "object": "binding_free_energy",
+      "status": "assumed",
+      "evidence": "",
+      "note": "",
+      "recomputed_from": "",
+      "open_question": true,
+      "why": "taken as true, never tested"
+    },
+    {
+      "artefact": "cycles",
+      "rests_on": [
+        "alchemical_ceiling"
+      ],
+      "claim": "alchemical_ceiling --approximates--> measured_affinity",
+      "subject": "alchemical_ceiling",
+      "predicate": "approximates",
+      "object": "measured_affinity",
+      "status": "falsified",
+      "evidence": "claimed 0.761 lies OUTSIDE the 95% CI [0.170, 0.646] for r = 0.439, resampling 32 ligand(s)",
+      "note": "",
+      "recomputed_from": "ligands.dg_exp_kcal_mol ~ ligands.fep_dg_kcal_mol",
+      "open_question": false,
+      "why": "we tested it and it is false. A RESULT, not a gap \u2014 it raises no open question, and it carries a caveat on every number resting on it."
+    },
+    {
+      "artefact": "cycles",
+      "rests_on": [
+        "alchemical_ceiling"
+      ],
+      "claim": "replicate_envelope --depends_on--> network_convergence",
+      "subject": "replicate_envelope",
+      "predicate": "depends_on",
+      "object": "network_convergence",
+      "status": "falsified",
+      "evidence": "claimed 0.0 lies OUTSIDE the 95% CI [-0.414, -0.185] for r = -0.271, resampling 52 edge(s)",
+      "note": "",
+      "recomputed_from": "edges.min_adjacent_overlap ~ edges.replicate_sd_kcal_mol",
+      "open_question": false,
+      "why": "we tested it and it is false. A RESULT, not a gap \u2014 it raises no open question, and it carries a caveat on every number resting on it."
+    },
+    {
+      "artefact": "edges",
+      "rests_on": [
+        "alchemical_ceiling"
+      ],
+      "claim": "measured_affinity --approximates--> binding_free_energy",
+      "subject": "measured_affinity",
+      "predicate": "approximates",
+      "object": "binding_free_energy",
+      "status": "assumed",
+      "evidence": "",
+      "note": "",
+      "recomputed_from": "",
+      "open_question": true,
+      "why": "taken as true, never tested"
+    },
+    {
+      "artefact": "edges",
+      "rests_on": [
+        "alchemical_ceiling"
+      ],
+      "claim": "alchemical_ceiling --approximates--> measured_affinity",
+      "subject": "alchemical_ceiling",
+      "predicate": "approximates",
+      "object": "measured_affinity",
+      "status": "falsified",
+      "evidence": "claimed 0.761 lies OUTSIDE the 95% CI [0.170, 0.646] for r = 0.439, resampling 32 ligand(s)",
+      "note": "",
+      "recomputed_from": "ligands.dg_exp_kcal_mol ~ ligands.fep_dg_kcal_mol",
+      "open_question": false,
+      "why": "we tested it and it is false. A RESULT, not a gap \u2014 it raises no open question, and it carries a caveat on every number resting on it."
+    },
+    {
+      "artefact": "edges",
+      "rests_on": [
+        "mbar_uncertainty"
+      ],
+      "claim": "mbar_uncertainty --approximates--> cycle_closure",
+      "subject": "mbar_uncertainty",
+      "predicate": "approximates",
+      "object": "cycle_closure",
+      "status": "falsified",
+      "evidence": "claimed 0.0 lies OUTSIDE the 95% CI [0.030, 0.392] for r = 0.260, resampling 28 cycle(s)",
+      "note": "",
+      "recomputed_from": "cycles.expected_closure_kcal_mol ~ cycles.abs_closure_kcal_mol",
+      "open_question": false,
+      "why": "we tested it and it is false. A RESULT, not a gap \u2014 it raises no open question, and it carries a caveat on every number resting on it."
+    },
+    {
+      "artefact": "edges",
+      "rests_on": [
+        "alchemical_ceiling",
+        "mbar_uncertainty",
+        "replicate_envelope"
+      ],
+      "claim": "replicate_envelope --depends_on--> network_convergence",
+      "subject": "replicate_envelope",
+      "predicate": "depends_on",
+      "object": "network_convergence",
+      "status": "falsified",
+      "evidence": "claimed 0.0 lies OUTSIDE the 95% CI [-0.414, -0.185] for r = -0.271, resampling 52 edge(s)",
+      "note": "",
+      "recomputed_from": "edges.min_adjacent_overlap ~ edges.replicate_sd_kcal_mol",
+      "open_question": false,
+      "why": "we tested it and it is false. A RESULT, not a gap \u2014 it raises no open question, and it carries a caveat on every number resting on it."
+    },
+    {
+      "artefact": "ligands",
+      "rests_on": [
+        "alchemical_ceiling",
+        "ligand_size",
+        "measured_affinity"
+      ],
+      "claim": "measured_affinity --approximates--> binding_free_energy",
+      "subject": "measured_affinity",
+      "predicate": "approximates",
+      "object": "binding_free_energy",
+      "status": "assumed",
+      "evidence": "",
+      "note": "",
+      "recomputed_from": "",
+      "open_question": true,
+      "why": "taken as true, never tested"
+    },
+    {
+      "artefact": "ligands",
+      "rests_on": [
+        "alchemical_ceiling",
+        "ligand_size"
+      ],
+      "claim": "alchemical_ceiling --approximates--> measured_affinity",
+      "subject": "alchemical_ceiling",
+      "predicate": "approximates",
+      "object": "measured_affinity",
+      "status": "falsified",
+      "evidence": "claimed 0.761 lies OUTSIDE the 95% CI [0.170, 0.646] for r = 0.439, resampling 32 ligand(s)",
+      "note": "",
+      "recomputed_from": "ligands.dg_exp_kcal_mol ~ ligands.fep_dg_kcal_mol",
+      "open_question": false,
+      "why": "we tested it and it is false. A RESULT, not a gap \u2014 it raises no open question, and it carries a caveat on every number resting on it."
+    },
+    {
+      "artefact": "ligands",
+      "rests_on": [
+        "alchemical_ceiling",
+        "replicate_envelope"
+      ],
+      "claim": "replicate_envelope --depends_on--> network_convergence",
+      "subject": "replicate_envelope",
+      "predicate": "depends_on",
+      "object": "network_convergence",
+      "status": "falsified",
+      "evidence": "claimed 0.0 lies OUTSIDE the 95% CI [-0.414, -0.185] for r = -0.271, resampling 52 edge(s)",
+      "note": "",
+      "recomputed_from": "edges.min_adjacent_overlap ~ edges.replicate_sd_kcal_mol",
+      "open_question": false,
+      "why": "we tested it and it is false. A RESULT, not a gap \u2014 it raises no open question, and it carries a caveat on every number resting on it."
+    },
+    {
+      "artefact": "quarantine",
+      "rests_on": [
+        "alchemical_ceiling"
+      ],
+      "claim": "measured_affinity --approximates--> binding_free_energy",
+      "subject": "measured_affinity",
+      "predicate": "approximates",
+      "object": "binding_free_energy",
+      "status": "assumed",
+      "evidence": "",
+      "note": "",
+      "recomputed_from": "",
+      "open_question": true,
+      "why": "taken as true, never tested"
+    },
+    {
+      "artefact": "quarantine",
+      "rests_on": [
+        "alchemical_ceiling"
+      ],
+      "claim": "alchemical_ceiling --approximates--> measured_affinity",
+      "subject": "alchemical_ceiling",
+      "predicate": "approximates",
+      "object": "measured_affinity",
+      "status": "falsified",
+      "evidence": "claimed 0.761 lies OUTSIDE the 95% CI [0.170, 0.646] for r = 0.439, resampling 32 ligand(s)",
+      "note": "",
+      "recomputed_from": "ligands.dg_exp_kcal_mol ~ ligands.fep_dg_kcal_mol",
+      "open_question": false,
+      "why": "we tested it and it is false. A RESULT, not a gap \u2014 it raises no open question, and it carries a caveat on every number resting on it."
+    },
+    {
+      "artefact": "quarantine",
+      "rests_on": [
+        "alchemical_ceiling"
+      ],
+      "claim": "replicate_envelope --depends_on--> network_convergence",
+      "subject": "replicate_envelope",
+      "predicate": "depends_on",
+      "object": "network_convergence",
+      "status": "falsified",
+      "evidence": "claimed 0.0 lies OUTSIDE the 95% CI [-0.414, -0.185] for r = -0.271, resampling 52 edge(s)",
+      "note": "",
+      "recomputed_from": "edges.min_adjacent_overlap ~ edges.replicate_sd_kcal_mol",
+      "open_question": false,
+      "why": "we tested it and it is false. A RESULT, not a gap \u2014 it raises no open question, and it carries a caveat on every number resting on it."
+    }
+  ],
+  "contradictions": []
+}

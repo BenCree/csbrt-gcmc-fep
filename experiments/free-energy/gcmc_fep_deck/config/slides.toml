@@ -1,0 +1,230 @@
+# Introductory ASD-STE100 PowerPoint deck on the EV-A71 2A GCMC-FEP audit, csbrt v1.0 validation, and water_set atlas.
+# Every number arrives through a token resolved from live claims.json files (keys of ../gcmc_fep_paper/config/claims.toml)
+# or from ../gcmc_fep_paper/config/constants.toml.
+
+[deck]
+template = "/home/ben/code/shared/lib/publishing/templates/riken_widescreen_template.pptx"
+presenter_bold = "Presenter to be decided"
+presenter_rest = ""
+presenter_sub = "EV-A71 2A audit and csbrt v1.0 benchmark, RIKEN R-CCS, draft"
+
+[[slide]]
+id = "s01"
+kind = "title"
+title = "Automated workflow for water preparation for MD/RBFE calculations in drug discovery"
+subtitle = "EV-A71 2A audit, GCI two-seed pilot, OpenFE csbrt v1.0, and 3RLP Stage-1"
+agenda = [
+  "Slide {{snum:s02}}   Audit scope and the consolidated OpenFE csbrt workflow",
+  "Slides {{snum:s03}} to {{snum:s04}}   GCMC seeding and fixed starting bound frames",
+  "Slides {{snum:s05}} to {{snum:s06}}   Outlier scatter and failed post-data remedies",
+  "Slide {{snum:s07}}   Active GCMC inside bound-leg FEP tracks noise",
+  "Slide {{snum:s08}}   Standard-series accuracy against experiment and size",
+  "Slide {{snum:s09}}   Seeded rerun recovers all failing edges",
+  "Slides {{snum:s10}} to {{snum:s12}}   csbrt v1.0, water_set atlas, and 3RLP Stage-1 OpenFE",
+  "Slide {{snum:s13}}   Two-seed GCI titration exposes kinetic trapping",
+]
+notes = "Deck built from /home/ben/code/projects/free-energy/experiments/gcmc_fep_paper_atoms and /home/ben/code/projects/free-energy/experiments/gcmc_fep_paper."
+
+[[slide]]
+id = "s02"
+kind = "content"
+banner = "We audit EV-A71 2A scatter, test GCI trapping, and run OpenFE in csbrt v1.0"
+title = "Scope and consolidated workflow"
+bullets = [
+  "We separate protocol defects from genuine GCMC water effects across adjudicated experiments.",
+  "Completed EV-A71 2A runs show wide replicate scatter from single starting bound frames.",
+  "Standard-series accuracy beats heavy-atom size and matches published docking within error.",
+  "Two-seed GCI titration falsifies monotonicity, exposing kinetic trapping inside single windows.",
+  "Consolidated csbrt runs OpenFE legs across three modes and validates Stage-1 on {{c:RLP_PDB}}.",
+]
+figure = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_paper/results/figs/F1_workflow_deck.png"
+caption = "Completed stages (solid) through water atlas and OpenFE slice, plus pending 3RLP full and unseeded tests (dashed)."
+conclusion = "Every claim is adjudicated in claimcheck and linked to its upstream Snakemake record."
+notes = "Source: /home/ben/code/projects/free-energy/experiments/gcmc_fep_paper/scripts/make_schematic.py."
+
+[[slide]]
+id = "s03"
+kind = "content"
+banner = "Every completed EV-A71 2A arm seeds from GCMC with bound-leg GCMC switched off"
+title = "GCMC seeding without an unseeded control"
+bullets = [
+  "Bound-leg GCMC is switched off during perturbation in {{k:SC_A1}} series ({{v:SC_A1}}).",
+  "Every completed series seeds its bound leg from GCMC density runs ({{k:SC_A2}}, {{v:SC_A2}}).",
+  "No completed series runs without GCMC seeding ({{k:SC_A3}}, {{v:SC_A3}}).",
+  "The single unseeded trial failed equilibration and wrote no free energies.",
+  "Without an unseeded control, completed runs cannot isolate GCMC seeding.",
+]
+figure = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/figures/claims/A1_bound_leg_gcmc_off_in_every_arm.png"
+caption = "Bound-leg GCMC status across {{n:SC_A1}} in the completed EV-A71 2A campaign (verdict {{v:SC_A1}})."
+conclusion = "An unseeded baseline is required before attributing accuracy changes to GCMC seeding."
+notes = "Source: /home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/results/claims.json (A1, A2, A3)."
+
+[[slide]]
+id = "s04"
+kind = "content"
+banner = "Completed replicates start from identical bound coordinates, holding starting water fixed"
+title = "Replicates share one starting frame"
+bullets = [
+  "Bound starting coordinates match identically across replicates in {{k:SC_B1}} edges ({{v:SC_B1}}).",
+  "Despite identical inputs, bound-leg outputs differ across replicates in {{k:SC_B2}} edges ({{v:SC_B2}}).",
+  "Replicate free-energy estimates differ across replicates in {{k:SC_B3}} edges ({{v:SC_B3}}).",
+  "Water still moves during MD, yet no random seed was recorded by the engine.",
+  "Observed scatter measures unseeded MD noise from one starting water placement.",
+]
+figure = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/figures/claims/B1_bound_coordinates_identical_across_replicates.png"
+caption = "Bound input coordinate identity across replicates over {{n:SC_B1}} (verdict {{v:SC_B1}})."
+conclusion = "Replicates must draw distinct GCMC frames and recorded seeds to measure water sensitivity."
+notes = "Source: /home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/results/claims.json (B1, B2, B3)."
+
+[[slide]]
+id = "s05"
+kind = "content"
+banner = "A few outlier edges dominate scatter while formal MBAR errors stay small"
+title = "Outlier edges drive replicate scatter"
+bullets = [
+  "Median replicate range across {{n:SC_C1}} is {{est:SC_C1}} ({{v:SC_C1}}).",
+  "However, {{k:SC_C2}} edges move beyond {{c:RANGE_CUT}} against a {{c:EXP_RANGE}} experimental span.",
+  "Median formal MBAR error is {{est:SC_D1B}} across {{n:SC_D1B}} ({{v:SC_D1B}}).",
+  "Adjacent lambda overlap falls below {{c:OVERLAP_CUT}} in {{k:SC_D2}} edge-replicates ({{v:SC_D2}}).",
+  "Free-leg minimisation failures do not explain the outliers ({{k:OD_O2}}, {{v:OD_O2}}).",
+]
+figure = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/figures/replicate_scatter.png"
+caption = "Replicate range across {{n:SC_C1}} showing tight median spread ({{est:SC_C1}}) and extreme outliers."
+conclusion = "Formal MBAR uncertainties understate replicate scatter on failing edges."
+notes = "Source: /home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/results/claims.json; ev71_outlier_edge_diagnostic."
+
+[[slide]]
+id = "s06"
+kind = "content"
+banner = "Both retrospective edge filtering and spread weighting fail their null controls"
+title = "Network remedies fail their nulls"
+bullets = [
+  "In an evaluation {{ph:EF_M1}}, the edge filter beats random removal in {{est:EF_M1}} ({{v:EF_M1}}).",
+  "Random edge removal degrades Spearman rank correlation by {{est:EF_R1}} ({{v:EF_R1}}).",
+  "Spread weighting beats permuted weights in {{est:SW_M1}} ({{ph:SW_M1}}, {{v:SW_M1}}).",
+  "Permuted weights raise Spearman by {{est:SW_R1}} ({{v:SW_R1}}), making spread comparison unreadable.",
+  "Cycle closure also shows formal MBAR errors rank bad cycles ({{est:AB_C4}}, {{v:AB_C4}}).",
+]
+figure = "/home/ben/code/projects/free-energy/experiments/fep_edge_filter_retrospective/figures/claims/M1_filter_beats_random_removal_on_spearman_POSTHOC.png"
+caption = "Share of random removals beating the filter on Spearman over {{n:EF_M1}} ({{ph:EF_M1}}, {{v:EF_M1}})."
+conclusion = "Post-data filtering and spread weighting cannot rescue failing perturbation edges."
+notes = "Sources: fep_edge_filter_retrospective, fep_spread_weighted_fit_exploratory, gcmc_ab (C4)."
+
+[[slide]]
+id = "s07"
+kind = "content"
+banner = "Active GCMC inside bound-leg FEP tracks replicate noise rather than hydration"
+title = "Paired GCMC A/B tracks noise"
+bullets = [
+  "Active GCMC on-off difference tracks within-arm replicate range ({{est:AB_G3}}, {{v:AB_G3}}).",
+  "Hydration tracking over {{n:AB_G2}} stays unresolved ({{est:AB_G2}}, {{v:AB_G2}}).",
+  "Swapping a standard partner to GCMC gives Spearman difference {{est:AB_D1}} ({{v:AB_D1}}).",
+  "At matched window length, GCMC-on partner swap gives {{est:AB_D2}} ({{v:AB_D2}}).",
+  "The same cycles close badly in both arms ({{est:AB_C2}}, {{v:AB_C2}}).",
+]
+figure = "/home/ben/code/projects/water-network/gcmc-miel/gcmc_ab/figures/claims/G3_effect_is_just_noise.png"
+caption = "On-off difference against replicate range across {{n:AB_G3}} (correlation {{est:AB_G3}}, {{v:AB_G3}})."
+conclusion = "Active GCMC shifts stay inside the replicate-noise floor on EV-A71 2A."
+notes = "Source: /home/ben/code/projects/water-network/gcmc-miel/gcmc_ab/results/claims.json."
+
+[[slide]]
+id = "s08"
+kind = "content"
+banner = "Standard-series pooled fit beats heavy-atom count and matches published docking"
+title = "Standard-series accuracy against experiment"
+bullets = [
+  "Pooled standard fit exceeds heavy-atom count on Pearson difference ({{est:ST_D4}}, {{v:ST_D4}}).",
+  "Pooled fit also exceeds heavy-atom count on Spearman difference ({{est:ST_D5}}, {{v:ST_D5}}).",
+  "Paired differences against published docking stay near zero on Pearson ({{est:ST_D1}}, {{v:ST_D1}}).",
+  "Spearman ({{est:ST_D2}}, {{v:ST_D2}}) and MAE ({{est:ST_D3}}, {{v:ST_D3}}) differences also overlap zero.",
+  "Single replicates vary widely, with replicate two below its bound ({{est:ST_R4}}, {{v:ST_R4}}).",
+]
+figure = "/home/ben/code/projects/free-energy/experiments/ev71_standard_accuracy/figures/standard_vs_exp.png"
+caption = "Pooled standard fit (circles) and published docking (triangles) against measured binding free energy across {{n:ST_P1}}."
+conclusion = "Pooling beats ligand size strongly and matches published docking within uncertainty."
+notes = "Source: /home/ben/code/projects/free-energy/experiments/ev71_standard_accuracy/results/claims.json."
+
+[[slide]]
+id = "s09"
+kind = "content"
+banner = "Seeded reruns with the preparation fix recover every previously failing edge"
+title = "Seeded rerun recovers failing edges"
+bullets = [
+  "Every failing edge gives three accepted seeded replicates in {{k:SR_X1}} edges ({{v:SR_X1}}).",
+  "Free-leg minimisation failures do not recur in {{k:SR_X2}} edges ({{v:SR_X2}}).",
+  "All replicates carry distinct recorded seeds and starting frames ({{k:SR_X3}}, {{v:SR_X3}}).",
+  "Independent starting frames differ by {{est:SR_F6}} on average ({{v:SR_F6}}).",
+  "Measured cost is {{est:SR_K1}} per long run and {{est:SR_K2}} per short run.",
+]
+figure = "/home/ben/code/projects/free-energy/experiments/ev71_seeded_replicates/figures/replicate_range.png"
+caption = "Replicate range across {{n:SR_X1}} recovered edges comparing original and seeded runs ({{v:SR_X1}})."
+conclusion = "The preparation fix and seeded pipeline eliminate the free-leg failure mode."
+notes = "Source: /home/ben/code/projects/free-energy/experiments/ev71_seeded_replicates/results/claims.json."
+
+[[slide]]
+id = "s10"
+kind = "content"
+banner = "Consolidated csbrt v1.0 runs OpenFE across three modes and validates all water_set targets"
+title = "csbrt v1.0 OpenFE adoption"
+bullets = [
+  "Consolidated csbrt ({{c:CSBRT_COMMIT}}) passes validation on {{k:CSBRT_P1}} targets ({{v:CSBRT_P1}}).",
+  "Crystal-retained mode preserves exact PDB water counts in {{k:CSBRT_KA1}} targets ({{v:CSBRT_KA1}}).",
+  "Unseeded dry mode strips every water to {{est:CSBRT_KA2}} ({{v:CSBRT_KA2}}).",
+  "Seed derivation is deterministic and collision-free in {{k:CSBRT_P2}} targets ({{v:CSBRT_P2}}).",
+  "The pipeline runs {{c:OPENFE_VERSION}} across three modes and refuses unmasked active GCMC.",
+]
+figure = "/home/ben/code/projects/free-energy/experiments/csbrt_workflow_adoption/figures/waterset_readiness.png"
+caption = "Retained water counts under crystal_retained (circles) and unseeded_dry (squares) across {{n:CSBRT_P1}} ({{v:CSBRT_P1}})."
+conclusion = "OpenFE csbrt v1.0 is validated across water_set while keeping historical SOMD2 records intact."
+notes = "Source: /home/ben/code/projects/free-energy/experiments/csbrt_workflow_adoption/results/claims.json."
+
+[[slide]]
+id = "s11"
+kind = "content"
+banner = "Active-GCMC FEP+ beats OpenFE on most water_set targets, nominating hsp90_kung 3RLP"
+title = "Water-regime atlas nominates 3RLP"
+bullets = [
+  "Published active-GCMC FEP+ 21-4 lowers ligand RMSE on {{k:WR_P1}} targets ({{v:WR_P1}}).",
+  "Target-resampled edge-error gaps stay unresolved overall ({{est:WR_P2}}, {{v:WR_P2}}).",
+  "Buried labile and dewet edges show {{est:WR_P2B}} ({{v:WR_P2B}}).",
+  "Target hsp90_kung ({{c:RLP_PDB}}) carries {{c:RLP_LABILE}} labile, {{c:RLP_DEWET}} dewet, and {{c:RLP_INTACT}} intact edges.",
+  "Stage-1 OpenFE slice validation passes, and Stage-2 full runs await the window decision.",
+]
+figure = "/home/ben/code/projects/free-energy/experiments/water_regime_atlas/figures/openfe_vs_fepplus_by_regime.png"
+caption = "OpenFE 2024 against FEP+ 21-4 absolute edge errors by water regime across {{n:WR_P1}} ({{v:WR_P1}})."
+conclusion = "Stage-2 hsp90_kung 3RLP will compare three OpenFE hydration modes in one engine."
+notes = "Sources: water_regime_atlas/results/claims.json; WS_SINGLE_TARGET_PENDING."
+
+[[slide]]
+id = "s12"
+kind = "content"
+banner = "Stage-1 OpenFE passes all slice checks on 3RLP and flags one ring-breaking overlap"
+title = "Stage-1 OpenFE validation on 3RLP"
+bullets = [
+  "Consolidated csbrt stages {{k:HO_P1}} edges across three OpenFE modes ({{v:HO_P1}}).",
+  "Calibrated Loch GCMC achieves mean exchange of {{est:HO_W10}} ({{v:HO_W10}}) over {{n:HO_W10}}.",
+  "All slice tasks pass acceptance checks ({{k:HO_S1}}, {{v:HO_S1}}) at {{c:HO_STAGE1_GPUH}} measured cost.",
+  "Adjacent overlap exceeds {{c:OVERLAP_CUT}} on {{k:HO_O1}} tasks ({{v:HO_O1}}), dipping on one seeded ring break.",
+  "Stage-2 ({{c:HO_STAGE2_EST}}) awaits an owner decision on lambda windows for ring-breaking edges.",
+]
+figure = "/home/ben/code/projects/free-energy/experiments/hsp90_3rlp_openfe/figures/openfe_slice_overlaps.png"
+caption = "Minimum adjacent MBAR overlap across {{n:HO_O1}} on 3RLP by hydration mode against {{c:OVERLAP_CUT}}."
+conclusion = "OpenFE staging and S0 exchange pass Stage-1; ring-breaking window counts need a Stage-2 decision."
+notes = "Source: /home/ben/code/projects/free-energy/experiments/hsp90_3rlp_openfe/results/claims.json."
+
+[[slide]]
+id = "s13"
+kind = "content"
+banner = "Pooling two GCI seeds falsifies monotonicity, exposing kinetic trapping inside single windows"
+title = "Two-seed GCI titration exposes trapping"
+bullets = [
+  "Seed one passes the {{c:GCI_LEAK_BOUND}} leak bound at {{est:GCI_L1}} ({{v:GCI_L1}}).",
+  "Seed two leaves the leak bound unresolved at {{est:GCI_L2}} ({{v:GCI_L2}}).",
+  "Single-seed monotonicity shares stay unresolved across adjacent windows ({{est:GCI_M1}}, {{est:GCI_M2}}).",
+  "Pooling both seeds falsifies monotonicity at {{est:GCI_M3}} ({{v:GCI_M3}}) across {{n:GCI_M3}}.",
+  "Seed rank agreement ({{est:GCI_S1}}, {{v:GCI_S1}}) and shuffled control ({{est:GCI_C1}}) stay separated.",
+]
+figure = "/home/ben/code/projects/free-energy/experiments/ev71_gci_titration_pilot/figures/gci_titration.png"
+caption = "HS001 titration occupancy across Adams windows against equilibrium {{c:GCI_BEQUIL}} and leak bound {{c:GCI_LEAK_BOUND}}."
+conclusion = "Falsified pooled monotonicity shows kinetic hydration trapping inside windows rather than pure seed noise."
+notes = "Source: /home/ben/code/projects/free-energy/experiments/ev71_gci_titration_pilot/results/claims.json."

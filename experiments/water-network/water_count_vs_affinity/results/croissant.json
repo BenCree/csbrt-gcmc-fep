@@ -1,0 +1,705 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "water_count_vs_affinity",
+  "description": "Crystallographic water near the ligand against binding affinity, within target, with ligand size and resolution held fixed",
+  "https://w3id.org/claimcheck/ns#context": "",
+  "license": "CC-BY-4.0",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_entries_csv",
+      "name": "data_entries_csv",
+      "contentUrl": "../data/entries.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "1292884acedce9c43b1fe5dbcc195a1c0ddfd1218ea39afd781a48a63d5af504",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_residuals_csv",
+      "name": "data_residuals_csv",
+      "contentUrl": "../data/residuals.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "23159ff40718f81e2821055bb942ba5fa23ca39bd022ca1d3084a7ed247410e8",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_targets_tierable_csv",
+      "name": "data_targets_tierable_csv",
+      "contentUrl": "../data/targets_tierable.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "2607b33ae649b88980889ae7561ffe55e33b89901737b504e53e6632af2ca65c",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_target_geometry_csv",
+      "name": "data_target_geometry_csv",
+      "contentUrl": "../data/target_geometry.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "50e9f053f698e9d4c9bbbe5cb814d6ece5dd4f62b3aed4918ecbadde8531162f",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_entries_csv_records",
+      "name": "data_entries_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "entries",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_entries_csv_records/uniprot",
+          "name": "uniprot",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_entries_csv"
+            },
+            "extract": {
+              "column": "uniprot"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_entries_csv_records/log_affinity",
+          "name": "log_affinity",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_entries_csv"
+            },
+            "extract": {
+              "column": "log_affinity"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "log10 units",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_entries_csv_records/n_shell_5.0",
+          "name": "n_shell_5.0",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_entries_csv"
+            },
+            "extract": {
+              "column": "n_shell_5.0"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_entries_csv_records/n_bridging",
+          "name": "n_bridging",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_entries_csv"
+            },
+            "extract": {
+              "column": "n_bridging"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_entries_csv_records/n_buried",
+          "name": "n_buried",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_entries_csv"
+            },
+            "extract": {
+              "column": "n_buried"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_entries_csv_records/heavy_atoms",
+          "name": "heavy_atoms",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_entries_csv"
+            },
+            "extract": {
+              "column": "heavy_atoms"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "atoms",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_entries_csv_records/resolution",
+          "name": "resolution",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_entries_csv"
+            },
+            "extract": {
+              "column": "resolution"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "angstrom",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_entries_csv_records/assay",
+          "name": "assay",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_entries_csv"
+            },
+            "extract": {
+              "column": "assay"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "category",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per HiQBind small-molecule entry: water counts and classes near the ligand, the affinity, the assay, the resolution and the ligand heavy-atom count"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_residuals_csv_records",
+      "name": "data_residuals_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "residuals",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_residuals_csv_records/uniprot",
+          "name": "uniprot",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_residuals_csv"
+            },
+            "extract": {
+              "column": "uniprot"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_residuals_csv_records/water_resid",
+          "name": "water_resid",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_residuals_csv"
+            },
+            "extract": {
+              "column": "water_resid"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "rank",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_residuals_csv_records/affinity_resid",
+          "name": "affinity_resid",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_residuals_csv"
+            },
+            "extract": {
+              "column": "affinity_resid"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "rank",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_residuals_csv_records/water_resid_permuted",
+          "name": "water_resid_permuted",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_residuals_csv"
+            },
+            "extract": {
+              "column": "water_resid_permuted"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "rank",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per entry of a tierable target (21,346): the within-target rank residual of the water count after ligand heavy-atom count is regressed out, the matching residual of affinity, and the same for a within-target permutation"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_targets_tierable_csv_records",
+      "name": "data_targets_tierable_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "tierable",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_targets_tierable_csv_records/uniprot",
+          "name": "uniprot",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_targets_tierable_csv"
+            },
+            "extract": {
+              "column": "uniprot"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_targets_tierable_csv_records/reaches_0_3",
+          "name": "reaches_0_3",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_targets_tierable_csv"
+            },
+            "extract": {
+              "column": "reaches_0_3"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "indicator",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_targets_tierable_csv_records/reaches_0_3_permuted",
+          "name": "reaches_0_3_permuted",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_targets_tierable_csv"
+            },
+            "extract": {
+              "column": "reaches_0_3_permuted"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "indicator",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per target with a computable partial (750): the partial, the permuted partial, and whether each reaches 0.3"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_target_geometry_csv_records",
+      "name": "data_target_geometry_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "geometry",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_target_geometry_csv_records/uniprot",
+          "name": "uniprot",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_target_geometry_csv"
+            },
+            "extract": {
+              "column": "uniprot"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_target_geometry_csv_records/partial",
+          "name": "partial",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_target_geometry_csv"
+            },
+            "extract": {
+              "column": "partial"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_target_geometry_csv_records/median_burial_4_5",
+          "name": "median_burial_4_5",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_target_geometry_csv"
+            },
+            "extract": {
+              "column": "median_burial_4_5"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "atoms",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_target_geometry_csv_records/median_d_protein_polar",
+          "name": "median_d_protein_polar",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_target_geometry_csv"
+            },
+            "extract": {
+              "column": "median_d_protein_polar"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "angstrom",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_target_geometry_csv_records/median_resolution",
+          "name": "median_resolution",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_target_geometry_csv"
+            },
+            "extract": {
+              "column": "median_resolution"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "angstrom",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_target_geometry_csv_records/partial_permuted",
+          "name": "partial_permuted",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_target_geometry_csv"
+            },
+            "extract": {
+              "column": "partial_permuted"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per target (750): its within-target partial and the median geometry of its pocket waters"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "residuals.water_resid",
+      "y": "residuals.affinity_resid",
+      "xUnit": "rank",
+      "yUnit": "rank",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": null,
+      "claimedRange": [
+        0.05,
+        1.0
+      ],
+      "claimedLow": 0.05,
+      "claimedHigh": 1.0,
+      "estimate": -0.025121,
+      "ciLow": -0.064373,
+      "ciHigh": 0.015605,
+      "nUnits": 801,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [-0.064, 0.016] for r = -0.025, resampling 801 uniprot(s) lies OUTSIDE the claimed range [0.05, 1]",
+      "evidenceSource": "THE QUESTION, with ligand size held fixed and pooled over targets only AFTER the residual is formed within each one. PREDICTION [agrees, 45 percent]: a weak positive. The prior positives this tests are uncontrolled (crystallographic occupancy rho +0.359 and water count +0.403 on A71EV2A, neither with heavy-atom count or resolution held fixed), and the standing evidence against a water term is strong (a desolvation term made ranking worse on 490 complexes, median change in Spearman -0.15). A refutation below 0.05 says crystallographic water near the ligand carries no size-free ranking information across 750 targets, which would close this route and is worth more than the two uncontrolled positives it replaces. The interval is over TARGETS, not entries, because entries of one receptor are not independent.",
+      "evidenceLocator": "data/residuals.csv :: water_resid, affinity_resid",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "residuals.water_resid_permuted",
+      "y": "residuals.affinity_resid",
+      "xUnit": "rank",
+      "yUnit": "rank",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": null,
+      "claimedRange": [
+        -0.05,
+        0.05
+      ],
+      "claimedLow": -0.05,
+      "claimedHigh": 0.05,
+      "estimate": -0.000455,
+      "ciLow": -0.016128,
+      "ciHigh": 0.015135,
+      "nUnits": 801,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [-0.016, 0.015] for r = -0.000, resampling 801 uniprot(s) lies within the claimed range [-0.05, 0.05]",
+      "evidenceSource": "THE RANDOM CONTROL. Water counts permuted WITHIN target, so each target keeps its own count distribution, its ligand count and its missing pattern, and only the pairing of count to ligand changes. It must sit at zero. If it does not, the residualising or the pooling is manufacturing a correlation and W1 means nothing; if W1's interval overlaps this one, the design cannot resolve the effect it was built for.",
+      "evidenceLocator": "data/residuals.csv :: water_resid_permuted, affinity_resid",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "tierable.reaches_0_3",
+      "y": "tierable.reaches_0_3",
+      "xUnit": "indicator",
+      "yUnit": "indicator",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        1.0
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 1.0,
+      "estimate": 0.444,
+      "ciLow": 0.40873,
+      "ciHigh": 0.47962,
+      "nUnits": 580,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.4087, 0.4796] for fraction = 0.444, resampling 580 uniprot(s) lies within the claimed range [0, 1]",
+      "evidenceSource": "REPORTED, AND MEANINGLESS ALONE, which is why it is registered beside W4 and with a range that cannot fail. At 10 ligands the 95 percent critical Spearman is about 0.63 and at 30 about 0.36, so a 0.3 threshold is cleared by chance on a large share of small targets. This number is only interpretable as the difference from W4, and quoting it on its own would be the error this pair exists to prevent. The open range is deliberate and is flagged rather than hidden: claimcheck.scrutiny will mark it cannot_fail, and that is correct.",
+      "evidenceLocator": "data/targets_tierable.csv :: reaches_0_3",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "tierable.reaches_0_3_permuted",
+      "y": "tierable.reaches_0_3_permuted",
+      "xUnit": "indicator",
+      "yUnit": "indicator",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        1.0
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 1.0,
+      "estimate": 0.278667,
+      "ciLow": 0.24767,
+      "ciHigh": 0.311432,
+      "nUnits": 580,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.2477, 0.3114] for fraction = 0.2787, resampling 580 uniprot(s) lies within the claimed range [0, 1]",
+      "evidenceSource": "THE RANDOM CONTROL FOR W3, and the number that gives W3 its meaning. The same |0.3| test on the permuted counts. If this sits near W3, then the 321 targets tiered as correlated are the chance rate and the tier means nothing; if it sits well below, the excess is real and its size is the finding. Same open range as W3 and for the same reason.",
+      "evidenceLocator": "data/targets_tierable.csv :: reaches_0_3_permuted",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "geometry.median_burial_4_5",
+      "y": "geometry.partial",
+      "xUnit": "atoms",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": null,
+      "claimedRange": [
+        0.1,
+        1.0
+      ],
+      "claimedLow": 0.1,
+      "claimedHigh": 1.0,
+      "estimate": 0.001581,
+      "ciLow": -0.071992,
+      "ciHigh": 0.07438,
+      "nUnits": 580,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [-0.072, 0.074] for r = 0.002, resampling 580 uniprot(s) lies OUTSIDE the claimed range [0.1, 1]",
+      "evidenceSource": "PREDICTION [agrees, 40 percent], and it is the mechanism made falsifiable. If a target's waters are buried, retaining them should help and that target's partial should be POSITIVE; if they are loose and surface-exposed, displacing them should help and it should be NEGATIVE. A refutation says the sign of a target's water effect is not predicted by how buried its waters are, which would mean the per-target effect has no geometric signature at this level of description and the useful summary is not a median over a target's waters.",
+      "evidenceLocator": "data/target_geometry.csv :: median_burial_4_5, partial",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "geometry.median_d_protein_polar",
+      "y": "geometry.partial",
+      "xUnit": "angstrom",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": null,
+      "claimedRange": [
+        -1.0,
+        -0.1
+      ],
+      "claimedLow": -1.0,
+      "claimedHigh": -0.1,
+      "estimate": -0.005286,
+      "ciLow": -0.077213,
+      "ciHigh": 0.071469,
+      "nUnits": 580,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [-0.077, 0.071] for r = -0.005, resampling 580 uniprot(s) lies OUTSIDE the claimed range [-1, -0.1]",
+      "evidenceSource": "PREDICTION [agrees, 40 percent]. The claimed range is NEGATIVE on purpose and the sign is the content: a SMALLER distance to the nearest protein polar atom means a better hydrogen-bonded water, which should go with a POSITIVE partial, so the correlation between the distance and the partial should be negative. Registering it with the sign stated stops a positive result being read as agreement.",
+      "evidenceLocator": "data/target_geometry.csv :: median_d_protein_polar, partial",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "geometry.median_resolution",
+      "y": "geometry.partial",
+      "xUnit": "angstrom",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": null,
+      "claimedRange": [
+        -0.1,
+        0.1
+      ],
+      "claimedLow": -0.1,
+      "claimedHigh": 0.1,
+      "estimate": -0.047028,
+      "ciLow": -0.121077,
+      "ciHigh": 0.023141,
+      "nUnits": 580,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the 95% CI [-0.121, 0.023] for r = -0.047, resampling 580 uniprot(s) straddles a bound of the claimed range [-0.1, 0.1]; the data cannot tell which side the value is on",
+      "evidenceSource": "THE CONFOUND CHECK, and the one claim here whose agreement is load-bearing for everything else in this experiment. A better-resolved structure models more waters, so resolution could produce a per-target partial with no water physics in it. This asks whether it does. AGREEMENT here means the partial is not a crystallography artefact; a REFUTATION would mean the whole per-target result is about how well each target's structures were solved, and would invalidate W1, W3 and the tiering rather than merely qualifying them.",
+      "evidenceLocator": "data/target_geometry.csv :: median_resolution, partial",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "geometry.median_burial_4_5",
+      "y": "geometry.partial_permuted",
+      "xUnit": "atoms",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": null,
+      "claimedRange": [
+        -0.1,
+        0.1
+      ],
+      "claimedLow": -0.1,
+      "claimedHigh": 0.1,
+      "estimate": 0.049722,
+      "ciLow": -0.022498,
+      "ciHigh": 0.11898,
+      "nUnits": 580,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the 95% CI [-0.022, 0.119] for r = 0.050, resampling 580 uniprot(s) straddles a bound of the claimed range [-0.1, 0.1]; the data cannot tell which side the value is on",
+      "evidenceSource": "THE RANDOM CONTROL for GE1: the same feature against the partial computed on permuted water counts. It must sit at zero. If GE1 is refuted and this also sits at zero, the design resolved and found nothing, which is a result; if this is non-zero, the feature and the outcome share something structural and GE1 could not have meant anything either way.",
+      "evidenceLocator": "data/target_geometry.csv :: median_burial_4_5, partial_permuted",
+      "extractedBy": null,
+      "level": "reference"
+    }
+  ]
+}

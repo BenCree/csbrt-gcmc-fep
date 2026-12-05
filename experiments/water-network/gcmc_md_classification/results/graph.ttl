@@ -1,0 +1,218 @@
+@prefix cr: <http://mlcommons.org/croissant/> .
+@prefix evi: <https://w3id.org/EVI#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sc: <https://schema.org/> .
+@prefix tl: <https://w3id.org/claimcheck/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_classification/records/cls.receptor> a cr:Field ;
+    rdfs:comment "PDB code; the resampling unit." ;
+    sc:name "receptor" ;
+    tl:inDataset "cls" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_md_classification/file/classification_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_classification/evidence/K1_md_labels_as_predictions_give_f1_one> a evi:Evidence ;
+    rdfs:label "KNOWN ANSWER. The scorer applied to the MD labels as predictions must give F1 = 1 in every receptor; otherwise the counting is broken." ;
+    sc:identifier "data/classification.csv :: f1_known" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_md_classification/relationship/K1_md_labels_as_predictions_give_f1_one> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_classification/evidence/K2_the_four_cells_sum_to_the_number_of_sites> a evi:Evidence ;
+    rdfs:label "KNOWN ANSWER by construction: TP + FP + FN + TN equals the candidate-site count in every receptor." ;
+    sc:identifier "data/classification.csv :: cells_sum_ok" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_md_classification/relationship/K2_the_four_cells_sum_to_the_number_of_sites> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_classification/evidence/P1_gcmc_f1_beats_the_permutation_null> a evi:Evidence ;
+    rdfs:label "HYPOTHESIS (not blind, see context). GCMC F1 exceeds the permutation null's mean F1 in more than half the receptors: high-occupancy GCMC sites are the ones MD keeps occupied. M1 found no rank relation, so a refutation or an unverifiable verdict is the expected outcome; it would show the null of M1 survives a classification score." ;
+    sc:identifier "data/classification.csv :: d_f1_vs_null" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_md_classification/relationship/P1_gcmc_f1_beats_the_permutation_null> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_classification/evidence/P2_mean_mcc_is_positive> a evi:Evidence ;
+    rdfs:label "HYPOTHESIS (not blind). The mean Matthews correlation of the GCMC prediction with the MD label is at least 0.1 over receptors. MCC uses all four cells, so it is the check the owner asked for beyond F1." ;
+    sc:identifier "data/classification.csv :: mcc" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_md_classification/relationship/P2_mean_mcc_is_positive> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_classification/evidence/P3_gcmc_precision_exceeds_the_base_rate> a evi:Evidence ;
+    rdfs:label "HYPOTHESIS (not blind). Among sites GCMC rates 0.5 or more, the share that MD keeps occupied exceeds the share among all candidate sites, in more than half the receptors (precision above base rate)." ;
+    sc:identifier "data/classification.csv :: d_prec_vs_base" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_md_classification/relationship/P3_gcmc_precision_exceeds_the_base_rate> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_classification/evidence/U1_a_constant_column_is_unverifiable> a evi:Evidence ;
+    rdfs:label "DEGENERATE CONTROL that must come back unverifiable." ;
+    sc:identifier "data/classification.csv :: constant_zero against f1_gcmc" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_md_classification/relationship/U1_a_constant_column_is_unverifiable> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_classification/records/cls.constant_zero> a cr:Field ;
+    rdfs:comment "A constant column for the degenerate control." ;
+    sc:name "constant_zero" ;
+    tl:inDataset "cls" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_md_classification/file/classification_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_classification/records/cls.f1_gcmc> a cr:Field ;
+    rdfs:comment "F1 of the GCMC predictions." ;
+    sc:name "f1_gcmc" ;
+    tl:inDataset "cls" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_md_classification/file/classification_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_classification/relationship/K1_md_labels_as_predictions_give_f1_one> a tl:Relationship ;
+    rdfs:comment "claimed 1.0 lies within the 95% CI [1, 1] for mean = 1, resampling 9 receptor(s)" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 1e+00 ;
+    tl:claimId "K1_md_labels_as_predictions_give_f1_one" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 1e+00 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_md_classification> ;
+    tl:method "mean" ;
+    tl:resamplingUnit "receptor" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_md_classification/evidence/K1_md_labels_as_predictions_give_f1_one> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_md_classification/records/cls.f1_known> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_md_classification/records/cls.f1_known> .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_classification/relationship/K2_the_four_cells_sum_to_the_number_of_sites> a tl:Relationship ;
+    rdfs:comment "claimed 1.0 lies within the 95% CI [1, 1] for sign_test = 1 (15 of 15 receptor(s) are the event, exact two-sided binomial p = 6.1e-05 against 0.5), resampling 15 receptor(s)" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 1e+00 ;
+    tl:claimId "K2_the_four_cells_sum_to_the_number_of_sites" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 1e+00 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_md_classification> ;
+    tl:method "sign_test" ;
+    tl:resamplingUnit "receptor" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_md_classification/evidence/K2_the_four_cells_sum_to_the_number_of_sites> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_md_classification/records/cls.cells_sum_ok> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_md_classification/records/cls.cells_sum_ok> .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_classification/relationship/P1_gcmc_f1_beats_the_permutation_null> a tl:Relationship ;
+    rdfs:comment "the 95% CI [0.6667, 1] for sign_test = 0.8889 (8 of 9 receptor(s) are the event, exact two-sided binomial p = 0.0391 against 0.5), resampling 9 receptor(s) lies within the claimed range [0.5, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 6.66667e-01 ;
+    tl:claimId "P1_gcmc_f1_beats_the_permutation_null" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 5e-01 ;
+    tl:estimate 8.88889e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_md_classification> ;
+    tl:method "sign_test" ;
+    tl:resamplingUnit "receptor" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_md_classification/evidence/P1_gcmc_f1_beats_the_permutation_null> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_md_classification/records/cls.d_f1_vs_null> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_md_classification/records/cls.d_f1_vs_null> .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_classification/relationship/P2_mean_mcc_is_positive> a tl:Relationship ;
+    rdfs:comment "the 95% CI [0.07931, 0.2802] for mean = 0.1745, resampling 15 receptor(s) straddles a bound of the claimed range [0.1, 1]; the data cannot tell which side the value is on" ;
+    tl:ciHigh 2.80164e-01 ;
+    tl:ciLow 7.9309e-02 ;
+    tl:claimId "P2_mean_mcc_is_positive" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 1e-01 ;
+    tl:estimate 1.74491e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_md_classification> ;
+    tl:method "mean" ;
+    tl:resamplingUnit "receptor" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_md_classification/evidence/P2_mean_mcc_is_positive> ;
+    tl:status "untested" ;
+    tl:verdict "unverifiable" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_md_classification/records/cls.mcc> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_md_classification/records/cls.mcc> .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_classification/relationship/P3_gcmc_precision_exceeds_the_base_rate> a tl:Relationship ;
+    rdfs:comment "the 95% CI [0.6667, 1] for sign_test = 0.8889 (8 of 9 receptor(s) are the event, exact two-sided binomial p = 0.0391 against 0.5), resampling 9 receptor(s) lies within the claimed range [0.5, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 6.66667e-01 ;
+    tl:claimId "P3_gcmc_precision_exceeds_the_base_rate" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 5e-01 ;
+    tl:estimate 8.88889e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_md_classification> ;
+    tl:method "sign_test" ;
+    tl:resamplingUnit "receptor" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_md_classification/evidence/P3_gcmc_precision_exceeds_the_base_rate> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_md_classification/records/cls.d_prec_vs_base> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_md_classification/records/cls.d_prec_vs_base> .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_classification/relationship/U1_a_constant_column_is_unverifiable> a tl:Relationship ;
+    rdfs:comment "r is undefined on 15 usable pair(s)" ;
+    tl:claimId "U1_a_constant_column_is_unverifiable" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_md_classification> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "receptor" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_md_classification/evidence/U1_a_constant_column_is_unverifiable> ;
+    tl:status "untested" ;
+    tl:verdict "unverifiable" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_md_classification/records/cls.constant_zero> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_md_classification/records/cls.f1_gcmc> .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_classification/records/cls.cells_sum_ok> a cr:Field ;
+    rdfs:comment "1 if TP + FP + FN + TN equals the number of candidate sites." ;
+    sc:name "cells_sum_ok" ;
+    tl:inDataset "cls" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_md_classification/file/classification_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_classification/records/cls.d_f1_vs_null> a cr:Field ;
+    rdfs:comment "F1 of the GCMC predictions minus the mean F1 over 2,000 label permutations." ;
+    sc:name "d_f1_vs_null" ;
+    tl:inDataset "cls" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_md_classification/file/classification_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_classification/records/cls.d_prec_vs_base> a cr:Field ;
+    rdfs:comment "Precision of the GCMC predictions minus the share of MD-occupied sites (the base rate)." ;
+    sc:name "d_prec_vs_base" ;
+    tl:inDataset "cls" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_md_classification/file/classification_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_classification/records/cls.f1_known> a cr:Field ;
+    rdfs:comment "Known answer: the MD labels used as predictions. Must be 1." ;
+    sc:name "f1_known" ;
+    tl:inDataset "cls" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_md_classification/file/classification_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_classification/records/cls.mcc> a cr:Field ;
+    rdfs:comment "Matthews correlation coefficient of GCMC prediction against MD occupancy label." ;
+    sc:name "mcc" ;
+    tl:inDataset "cls" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_md_classification/file/classification_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/project/gcmc_md_classification> a sc:Dataset ;
+    sc:distribution <https://w3id.org/claimcheck/exp/gcmc_md_classification/file/classification_csv> ;
+    sc:name "gcmc_md_classification" .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_classification/file/classification_csv> a cr:FileObject ;
+    sc:name "classification_csv" ;
+    sc:sha256 "cf3ec11c5e7397e3134fc46d5335f5c5f3082df22b59f412fe0483482edc323c" ;
+    tl:origin "computed" .
+

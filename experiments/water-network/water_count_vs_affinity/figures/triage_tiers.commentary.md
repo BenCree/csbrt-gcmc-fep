@@ -1,0 +1,5 @@
+# Why targets are excluded from a GCMC campaign
+
+HiQBind small-molecule set, 4,211 (assay, target) groups from 30,885 entries. One bar is one assay type, split because the standing rule is never to pool Kd, Ki and IC50; a bar's height is the number of targets measured by that assay. Colours are the five triage classes, from the exclusion that costs most targets (grey, fewer than 8 ligands, so no spread can be measured) through to the strongest candidates (green, water varies between the target's own ligands AND the within-target partial correlation with affinity reaches 0.3 with ligand heavy-atom count held fixed). No error bars: these are counts, not estimates.
+
+The point of the figure. Only 22 targets are excluded for being dry, so 'there is no water for GCMC to find' is almost never the reason to skip a target. 3,200 of 4,211 are excluded for having too few ligands. 932 survive as candidates, 321 of them correlated. The decision GCMC spending turns on is therefore about how much data each target has, not about whether its pocket holds water.

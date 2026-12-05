@@ -1,0 +1,266 @@
+@prefix cr: <http://mlcommons.org/croissant/> .
+@prefix evi: <https://w3id.org/EVI#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sc: <https://schema.org/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix tl: <https://w3id.org/claimcheck/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/claim/1> a evi:Claim ;
+    rdfs:comment "M1 in results/claims.json: 0.562 [0.545, 0.578] of 1000 permutations per fold match or beat the real spread weights on Spearman, against a claimed range of at most 0.05; M2 on RMSE is 0.204 [0.192, 0.216], also refuted. Per fold the Spearman change is -0.026, -0.023 and +0.009." ;
+    skos:note "exploratory replacement chosen after the hard filter was refuted; R1 is refuted too, permuted weights raise Spearman by 0.061 [0.052, 0.071] on average, so the baseline fit is not at a reweighting optimum and the control shows reweighting alone moves it" ;
+    evi:supports <https://w3id.org/claimcheck/node/spread_weighted_fit> ;
+    tl:object <https://w3id.org/claimcheck/node/network_fit_quality> ;
+    tl:predicate "rescues_ranking_errors_of" ;
+    tl:status "falsified" ;
+    tl:subject <https://w3id.org/claimcheck/node/spread_weighted_fit> .
+
+<https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/relationship/K1_zero_spread_is_the_baseline_KNOWN_ANSWER> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [0, 0] for mean = 0, resampling 3 fold(s)" ;
+    tl:ciHigh 0e+00 ;
+    tl:ciLow 0e+00 ;
+    tl:claimId "K1_zero_spread_is_the_baseline_KNOWN_ANSWER" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 0e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/fep_spread_weighted_fit_exploratory> ;
+    tl:method "mean" ;
+    tl:resamplingUnit "fold" ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/records/spread_folds.null_delta_spearman> ;
+    tl:y <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/records/spread_folds.null_delta_spearman> .
+
+<https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/relationship/K2_baseline_reproduces_document_spearman_KNOWN_ANSWER> a tl:Relationship ;
+    rdfs:comment "the 95% CI [0.0001496, 0.0002522] for mean = 0.0001857, resampling 3 fold(s) lies within the claimed range [0, 0.001]" ;
+    tl:ciHigh 2.52e-04 ;
+    tl:ciLow 1.5e-04 ;
+    tl:claimId "K2_baseline_reproduces_document_spearman_KNOWN_ANSWER" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e-03 ;
+    tl:claimedLow 0e+00 ;
+    tl:estimate 1.86e-04 ;
+    tl:inProject <https://w3id.org/claimcheck/project/fep_spread_weighted_fit_exploratory> ;
+    tl:method "mean" ;
+    tl:resamplingUnit "fold" ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/records/known_answer.abs_diff_to_document> ;
+    tl:y <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/records/known_answer.abs_diff_to_document> .
+
+<https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/relationship/M3_spread_weights_improve_spearman_in_every_fold_EXPLORATORY> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.008404, 0.9057] for the share = 0.3333 (1 of 3 fold(s) pass, 0 dropped as missing; exact two-sided binomial p = 1 against 0.5), 3 independent fold(s), nothing resampled straddles a bound of the claimed range [0.5, 1]; the data cannot tell which side the value is on" ;
+    tl:ciHigh 9.05701e-01 ;
+    tl:ciLow 8.404e-03 ;
+    tl:claimId "M3_spread_weights_improve_spearman_in_every_fold_EXPLORATORY" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 5e-01 ;
+    tl:estimate 3.33333e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/fep_spread_weighted_fit_exploratory> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "fold" ;
+    tl:status "untested" ;
+    tl:verdict "unverifiable" ;
+    tl:x <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/records/spread_folds.spearman_improved> ;
+    tl:y <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/records/spread_folds.spearman_improved> .
+
+<https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/relationship/M4_spread_weights_lower_rmse_in_every_fold_EXPLORATORY> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.0943, 0.9916] for the share = 0.6667 (2 of 3 fold(s) pass, 0 dropped as missing; exact two-sided binomial p = 1 against 0.5), 3 independent fold(s), nothing resampled straddles a bound of the claimed range [0.5, 1]; the data cannot tell which side the value is on" ;
+    tl:ciHigh 9.91596e-01 ;
+    tl:ciLow 9.4299e-02 ;
+    tl:claimId "M4_spread_weights_lower_rmse_in_every_fold_EXPLORATORY" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 5e-01 ;
+    tl:estimate 6.66667e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/fep_spread_weighted_fit_exploratory> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "fold" ;
+    tl:status "untested" ;
+    tl:verdict "unverifiable" ;
+    tl:x <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/records/spread_folds.rmse_improved> ;
+    tl:y <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/records/spread_folds.rmse_improved> .
+
+<https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/relationship/X1_degenerate_constant_column_resolves_nothing> a tl:Relationship ;
+    rdfs:comment "r is undefined on 3 usable pair(s)" ;
+    tl:claimId "X1_degenerate_constant_column_resolves_nothing" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/fep_spread_weighted_fit_exploratory> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "fold" ;
+    tl:status "untested" ;
+    tl:verdict "unverifiable" ;
+    tl:x <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/records/spread_folds.const_one> ;
+    tl:y <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/records/spread_folds.delta_spearman> .
+
+<https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/verdict/M1_spread_weights_beat_permuted_weights_on_spearman_EXPLORATORY> a evi:Method ;
+    rdfs:label "recomputed fraction from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/relationship/M1_spread_weights_beat_permuted_weights_on_spearman_EXPLORATORY> .
+
+<https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/verdict/M2_spread_weights_beat_permuted_weights_on_rmse_EXPLORATORY> a evi:Method ;
+    rdfs:label "recomputed fraction from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/relationship/M2_spread_weights_beat_permuted_weights_on_rmse_EXPLORATORY> .
+
+<https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/verdict/R1_permuted_weights_do_not_improve_spearman_on_average_CONTROL> a evi:Method ;
+    rdfs:label "recomputed mean from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/relationship/R1_permuted_weights_do_not_improve_spearman_on_average_CONTROL> .
+
+<https://w3id.org/claimcheck/graph> a owl:Ontology ;
+    owl:imports <https://w3id.org/EVI> .
+
+<https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/records/spread_folds.const_one> a cr:Field ;
+    rdfs:comment "A constant column for the degenerate control." ;
+    sc:name "const_one" ;
+    tl:inDataset "spread_folds" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/file/data_spread_folds_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/records/spread_folds.delta_spearman> a cr:Field ;
+    rdfs:comment "Spearman with spread-inflated weights minus Spearman with formal MBAR weights, held-out replicate, 32 ligands, mean-centred dG against experiment. Positive means the spread weights helped." ;
+    sc:name "delta_spearman" ;
+    tl:inDataset "spread_folds" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/file/data_spread_folds_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/relationship/M1_spread_weights_beat_permuted_weights_on_spearman_EXPLORATORY> a tl:Relationship ;
+    rdfs:comment "the 95% CI [0.5453, 0.578] for fraction = 0.5623, resampling 1000 draw(s) lies OUTSIDE the claimed range [0, 0.05]" ;
+    tl:ciHigh 5.78e-01 ;
+    tl:ciLow 5.45333e-01 ;
+    tl:claimId "M1_spread_weights_beat_permuted_weights_on_spearman_EXPLORATORY" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 5e-02 ;
+    tl:claimedLow 0e+00 ;
+    tl:estimate 5.62333e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/fep_spread_weighted_fit_exploratory> ;
+    tl:method "fraction" ;
+    tl:resamplingUnit "draw" ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/records/permutation_draws.beats_spearman> ;
+    tl:y <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/records/permutation_draws.beats_spearman> .
+
+<https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/relationship/M2_spread_weights_beat_permuted_weights_on_rmse_EXPLORATORY> a tl:Relationship ;
+    rdfs:comment "the 95% CI [0.192, 0.2157] for fraction = 0.204, resampling 1000 draw(s) lies OUTSIDE the claimed range [0, 0.05]" ;
+    tl:ciHigh 2.15667e-01 ;
+    tl:ciLow 1.92e-01 ;
+    tl:claimId "M2_spread_weights_beat_permuted_weights_on_rmse_EXPLORATORY" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 5e-02 ;
+    tl:claimedLow 0e+00 ;
+    tl:estimate 2.04e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/fep_spread_weighted_fit_exploratory> ;
+    tl:method "fraction" ;
+    tl:resamplingUnit "draw" ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/records/permutation_draws.beats_rmse> ;
+    tl:y <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/records/permutation_draws.beats_rmse> .
+
+<https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/relationship/R1_permuted_weights_do_not_improve_spearman_on_average_CONTROL> a tl:Relationship ;
+    rdfs:comment "the 95% CI [0.05208, 0.0708] for mean = 0.06147, resampling 1000 draw(s) lies OUTSIDE the claimed range [-inf, 0.05]" ;
+    tl:ciHigh 7.0795e-02 ;
+    tl:ciLow 5.2083e-02 ;
+    tl:claimId "R1_permuted_weights_do_not_improve_spearman_on_average_CONTROL" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 5e-02 ;
+    tl:claimedLow "-INF"^^xsd:double ;
+    tl:estimate 6.1466e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/fep_spread_weighted_fit_exploratory> ;
+    tl:method "mean" ;
+    tl:resamplingUnit "draw" ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/records/permutation_draws.delta_spearman> ;
+    tl:y <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/records/permutation_draws.delta_spearman> .
+
+<https://w3id.org/claimcheck/node/network_fit_quality> a tl:Node ;
+    rdfs:label "Spearman and RMSE of the weighted least-squares network fit against experiment, 32 ligands" ;
+    evi:supports <https://w3id.org/claimcheck/node/spread_weighted_fit> ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/file/data_known_answer_csv> a cr:FileObject ;
+    sc:name "data_known_answer_csv" ;
+    sc:sha256 "6cd8d7eece874bdf1cb31efd8e655131b08afe3724c28be0d4ba718d7985ba28" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/records/known_answer.abs_diff_to_document> a cr:Field ;
+    rdfs:comment "Absolute difference between the baseline Spearman and the value FEP_SCATTER_DIAGNOSIS.md quotes for the same replicate (0.696, -0.061, 0.042)." ;
+    sc:name "abs_diff_to_document" ;
+    tl:inDataset "known_answer" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/file/data_known_answer_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/records/permutation_draws.beats_rmse> a cr:Field ;
+    rdfs:comment "1 when the permuted weights lowered RMSE at least as much as the real spread weights in the same fold." ;
+    sc:name "beats_rmse" ;
+    tl:inDataset "permutation_draws" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/file/data_permutation_draws_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/records/permutation_draws.beats_spearman> a cr:Field ;
+    rdfs:comment "1 when the permuted weights changed Spearman at least as much as the real spread weights in the same fold." ;
+    sc:name "beats_spearman" ;
+    tl:inDataset "permutation_draws" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/file/data_permutation_draws_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/records/permutation_draws.delta_spearman> a cr:Field ;
+    rdfs:comment "Spearman change with the between-replicate variances permuted across edges." ;
+    sc:name "delta_spearman" ;
+    tl:inDataset "permutation_draws" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/file/data_permutation_draws_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/records/spread_folds.null_delta_spearman> a cr:Field ;
+    rdfs:comment "The same difference with zero between-replicate variance, so the weights equal the baseline. Exactly 0 by construction." ;
+    sc:name "null_delta_spearman" ;
+    tl:inDataset "spread_folds" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/file/data_spread_folds_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/records/spread_folds.rmse_improved> a cr:Field ;
+    rdfs:comment "1 when the spread-weighted RMSE is below the baseline in that fold." ;
+    sc:name "rmse_improved" ;
+    tl:inDataset "spread_folds" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/file/data_spread_folds_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/records/spread_folds.spearman_improved> a cr:Field ;
+    rdfs:comment "1 when the spread-weighted Spearman exceeds the baseline in that fold." ;
+    sc:name "spearman_improved" ;
+    tl:inDataset "spread_folds" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/file/data_spread_folds_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/node/spread_weighted_fit> a tl:Node ;
+    rdfs:label "Edge variance sigma^2 + d^2/2 from the two other replicates, no edge removed, held-out replicate fitted" ;
+    tl:nodeKind "method" .
+
+<https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/file/data_permutation_draws_csv> a cr:FileObject ;
+    sc:name "data_permutation_draws_csv" ;
+    sc:sha256 "9544e912585e0acfed215ebb55d2139bc78d807ccc9cf80b5e873268d972d206" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/file/data_spread_folds_csv> a cr:FileObject ;
+    sc:name "data_spread_folds_csv" ;
+    sc:sha256 "f1ba825f37881b032b4cfe95c3d7119f9f9872008dfea3a74d4c0a08412749e9" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/project/fep_spread_weighted_fit_exploratory> a sc:Dataset ;
+    sc:distribution <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/file/data_known_answer_csv>,
+        <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/file/data_permutation_draws_csv>,
+        <https://w3id.org/claimcheck/exp/fep_spread_weighted_fit_exploratory/file/data_spread_folds_csv> ;
+    sc:name "fep_spread_weighted_fit_exploratory" .
+

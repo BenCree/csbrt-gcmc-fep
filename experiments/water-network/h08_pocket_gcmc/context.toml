@@ -1,0 +1,509 @@
+################################################################################################
+# h08_pocket_gcmc
+#
+# EVERY `claimed` VALUE IN THIS FILE WAS WRITTEN ON 2026-11-15 BEFORE ITS DATA EXISTED.
+# When this file was written no table it names was on disk: `ls data/` was empty. What had been
+# looked at beforehand, stated exactly, because a registration vague about its own timing is
+# worth nothing:
+#
+#   * The three numbers the EV-A71 x7259a density analysis published for the GCMC sphere water
+#     count: minimum 41, mean 53.4728, maximum 66 over 2,500 frames, read with `jq` from
+#     /home/ben/code/projects/free-energy/csbrt-gcmc-fep/ev71_gcmc_validation_data/single_ligand_density_example/x7259a-density/ev71_2a_x7259a-density-analysis.json
+#     No per-frame value, no trend, no block mean and no correlation time was seen, because none
+#     of those exists in any published file (see THE GAP below).
+#   * That the same file declares 7 discovered hydration sites and a bulk water number density
+#     of 0.0334 per cubic angstrom.
+#   * No occupancy, no site metric and nothing from the `-frame-site-series.npz` was opened.
+#
+# ---------------------------------------------------------------------------------------------
+# THE QUESTION
+# ---------------------------------------------------------------------------------------------
+# Has the number of waters in the pocket reached a stationary value, and after how long?
+#
+# What would answer it either way. N(t), the water count frame by frame, over a GCMC production
+# run. If N is still rising at the end of the run, the pocket has not equilibrated and every
+# water-derived number taken from that run is a number about a transient. If N is flat AND the
+# water population is being exchanged, it has. If N is flat and nothing is being exchanged, the
+# run says nothing at all, which is the failure mode this experiment is built around.
+#
+# ---------------------------------------------------------------------------------------------
+# THE GAP THIS FILLS, STATED PRECISELY AND CHECKED IN THE SOURCE
+# ---------------------------------------------------------------------------------------------
+# GCMC has been run many times in this lab and the equilibration of the pocket water count has
+# never been shown. The reason is not that nobody counted. It is that the count was computed and
+# discarded.
+#
+# /home/ben/code/projects/free-energy/csbrt-gcmc-fep/loch_fep_pipeline/scripts/ev71_density_sites.py
+# computes `sphere_counts`, the waters in the GCMC sphere at EVERY frame, and writes three
+# numbers from it (lines 749 to 753):
+#
+#     "sphere_water_count": {"minimum": ..., "mean": ..., "maximum": ...}
+#
+# The array itself is never saved, in that run or in any of the 192 runs of the EV-A71 density
+# series. A minimum, a mean and a maximum cannot distinguish a converged pocket from a filling
+# one. Separately,
+# /home/ben/code/projects/free-energy/csbrt-gcmc-fep/loch_fep_pipeline/scripts/pipeline_utils.py
+# reduces the per-frame Loch ghost history to `minimum_state_zero`, `maximum_state_zero` and
+# `final_state_zero`, discarding that trace too.
+#
+# What survives per frame is `occupied` in each run's `-frame-site-series.npz`, a boolean array
+# of frames by hydration sites. Summed along the site axis it is a water count per frame, so an
+# N(t) trace is recoverable from the published files for the site network even though the sphere
+# count is gone. That is the EV-A71 arm here, and it is the only arm that can speak to the
+# frames the free-energy campaign used: /home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter
+# established that every bound leg of that campaign is seeded from a Loch production frame of
+# this series.
+#
+# ---------------------------------------------------------------------------------------------
+# WHY A FLAT TRACE IS NOT ENOUGH, AND WHAT IS REGISTERED BESIDE IT
+# ---------------------------------------------------------------------------------------------
+# /home/ben/code/projects/water-network/gcmc-miel/gcmc_sampler_acceptance/context.toml records
+# the half-to-half water-count drift criterion as FALSIFIED, and it is right: across 489
+# receptors that campaign accepted a median of 13 water exchanges out of 35,000 attempted, a
+# rate of 0.00037, and it declares in terms that "a water count that is flat because almost
+# nothing is being exchanged is indistinguishable from one that is flat because the pocket has
+# equilibrated, so the half-to-half drift criterion every campaign here is accepted on cannot
+# tell them apart."
+#
+# So stationarity is registered as TWO claims that must both hold, never one:
+#
+#   E1, E2   the count does not drift, and does not move over half the run
+#   E3       the water population actually turns over while the count is flat
+#
+# E3 is the claim that makes E1 and E2 mean anything. A frozen sampler passes E1 and E2 and
+# fails E3, and that combination is reported as "says nothing", not as equilibrated.
+#
+# ---------------------------------------------------------------------------------------------
+# THE UNIT, AND WHY IT IS THE BLOCK
+# ---------------------------------------------------------------------------------------------
+# One number is one block of contiguous production frames; `n_mean` is the mean water count over
+# that block. Successive frames of a trajectory are correlated, so an interval that resamples
+# frames measures how often the reporter fired and not how much independent sampling the run
+# holds. Every interval here resamples BLOCKS. `data/equilibration_*.csv` carries both widths
+# side by side so the difference is a number on the record rather than an assertion, and
+# tests/test_trace_lib.py asserts that blocks are wider on a correlated trace and not on
+# independent noise.
+#
+# 20 blocks is declared here, before the data, and is not tuned to the correlation time
+# afterwards. The block length against the correlation time is REPORTED in
+# `data/equilibration_*.csv`: if the blocks come out shorter than the correlation time the
+# interval is too narrow, and that is a finding about the run rather than a reason to change the
+# unit. 20 BLOCKS IS A DECISION AND IT IS THE PROJECT OWNER'S, recorded here as taken at this
+# value and open to being overruled.
+#
+# ---------------------------------------------------------------------------------------------
+# WHAT IS AVERAGED, AND WHAT IS NEVER AVERAGED
+# ---------------------------------------------------------------------------------------------
+# Nothing is averaged across systems. The EV-A71 arm and the H08 arms are reported separately
+# and each carries its own claims; there is no pooled verdict and no mean over receptors.
+#
+# ---------------------------------------------------------------------------------------------
+# WHAT THIS CANNOT ANSWER
+# ---------------------------------------------------------------------------------------------
+# Whether the waters are in the RIGHT places. Every claim here is about a count and its
+# stationarity. A pocket can hold a stationary, well-exchanged count of waters in positions that
+# are wrong, and nothing in this file would notice. Site positions and their agreement with
+# deposited water are a different experiment.
+#
+# Whether GCMC helps docking or free energy. The water arm of the CRY1 campaign has a measured
+# negative result (H08 redocked into a wet receptor gives best-of-ten 4.57 to 5.58 A against
+# 3.54 to 3.68 A dry,
+# /home/ben/code/projects/targets/cry1/experiments/funnel_e2e/data/redock_wet.csv and
+# redock_own.csv). Whether that was the waters or an unequilibrated placement is a question this
+# trace INFORMS and does not settle: showing a count is stationary does not show the placement
+# is useful.
+#
+# Anything about the H08 arms, until their tables exist. Those claims are registered in
+# `context.pending.toml` and are reported as not yet adjudicated.
+####################################################################################################
+
+[project]
+name = "h08_pocket_gcmc"
+title = "Has the pocket water count equilibrated? N against t for GCMC water sampling, with the exchange claim that makes a flat trace mean something"
+license = "CC-BY-4.0"
+level = "reference"
+
+[belief]
+default_status = "asserted"
+nodes = [
+  { id = "pocket_n_of_t", kind = "quantity", status = "untested", note = "the number of waters in the pocket as a function of simulation time; computed and discarded by every GCMC run in this lab before 2026-11-15" },
+  { id = "stationary_count", kind = "condition", status = "untested", note = "N has reached a stationary value over the production period" },
+  { id = "population_turnover", kind = "condition", status = "untested", note = "the water population in the pocket is exchanged during production" },
+  { id = "drift_criterion_alone", kind = "condition", status = "falsified", note = "half-to-half water count drift alone; falsified by gcmc_sampler_acceptance because a frozen population passes it" },
+  { id = "loch_gcmc", kind = "method", status = "asserted", note = "Loch 2025.2 GCMCSampler, 10 A ligand-centred sphere, mu_ex -6.09 kcal/mol, 45 ghosts; seeded, unlike grand" },
+  { id = "fep_bound_frames", kind = "quantity", status = "contested", note = "the Loch production frames every bound leg of the EV-A71 FEP campaign is seeded from; never shown to be equilibrated" },
+]
+edges = [
+  { subject = "stationary_count", predicate = "depends_on", object = "pocket_n_of_t" },
+  { subject = "stationary_count", predicate = "depends_on", object = "population_turnover" },
+  { subject = "drift_criterion_alone", predicate = "is_superseded_by", object = "stationary_count" },
+  { subject = "fep_bound_frames", predicate = "depends_on", object = "stationary_count" },
+  { subject = "pocket_n_of_t", predicate = "is_measured_by", object = "loch_gcmc" },
+]
+
+# ------------------------------------------------------------------------------------ datasets
+
+[[datasets]]
+id = "trace_ev71"
+origin = "computed"
+level = "reference"
+files = ["data/trace_ev71_x7259a.csv"]
+title = "N(t) for the EV-A71 2A pocket of ligand x7259a: one row per production frame, recovered from the per-frame site array the campaign wrote and never used"
+
+[[datasets]]
+id = "blocks_ev71"
+origin = "computed"
+level = "reference"
+files = ["data/blocks_ev71_x7259a.csv"]
+title = "One row per block of contiguous production frames after the Chodera truncation: the mean water count and the turnover rate in that block. The resampling unit of every interval in this experiment"
+
+[[datasets]]
+id = "halves_ev71"
+origin = "computed"
+level = "reference"
+files = ["data/halves_ev71_x7259a.csv"]
+title = "One row per pair of blocks separated by half the production period: the change in the mean water count over that lag. The owner's before-and-after, inside one run"
+
+[[datasets]]
+id = "known_ev71"
+origin = "computed"
+level = "test_case"
+files = ["data/known_answer_ev71.csv"]
+title = "KNOWN ANSWER. One row per hydration site: the occupancy as published by the campaign, and the same quantity recomputed from the per-frame array this experiment reads"
+
+[[datasets]]
+id = "shuffled_ev71"
+origin = "computed"
+level = "test_case"
+files = ["data/control_shuffled_ev71_x7259a.csv"]
+title = "RANDOM CONTROL. The same production frames in a random order, blocked identically: a trace with the same marginal distribution and no trend"
+
+[[datasets]]
+id = "constant_ev71"
+origin = "computed"
+level = "test_case"
+files = ["data/control_constant_ev71_x7259a.csv"]
+title = "DEGENERATE CONTROL. Every frame set to the production mean, so the block mean is a constant column and a rank correlation on it is undefined"
+
+# ----------------------------------------------------------------------------------- variables
+
+[[variables]]
+dataset = "trace_ev71"
+name = "time_ps"
+unit = "ps"
+description = "Picoseconds of molecular dynamics from the first production frame. 4.0 ps per frame, from the protocol in ev71_loch_common.py: PRODUCTION_MD_STEPS 2000 at TIMESTEP_FS 2.0, one report per cycle."
+
+[[variables]]
+dataset = "trace_ev71"
+name = "n_sites"
+unit = "1"
+description = "How many of the 7 discovered hydration sites hold a water at that frame, 0 to 7. A count of water molecules, declared dimensionless because the unit table carries no count. THIS IS THE WATER NETWORK AND NOT THE SPHERE WATER COUNT: the sphere count, which the campaign published as minimum 41, mean 53.4728, maximum 66, was discarded per frame and is not recoverable. Higher means more of the network is present."
+
+[[variables]]
+dataset = "trace_ev71"
+name = "n_site_changes"
+unit = "1"
+description = "How many site occupancies differ from the previous frame, counting a site emptying or filling as a change. A count, declared dimensionless. Zero at every frame means the population is frozen however flat n_sites is."
+
+[[variables]]
+dataset = "blocks_ev71"
+name = "block_index"
+unit = "1"
+description = "Position of this block in the production period, 0 upwards. The x of the drift claim: a positive rank correlation against n_mean means the count was still rising."
+
+[[variables]]
+dataset = "blocks_ev71"
+name = "n_mean"
+unit = "1"
+description = "Mean of n_sites over this block's frames, in water molecules. Declared dimensionless because the unit table carries no count."
+
+[[variables]]
+dataset = "blocks_ev71"
+name = "change_rate"
+unit = "1"
+description = "Mean of n_site_changes over this block's frames: site occupancy changes per frame. The turnover rate. At 4.0 ps per frame, 0.05 is one change every 80 ps."
+
+[[variables]]
+dataset = "blocks_ev71"
+name = "swap_rate"
+unit = "1"
+description = "Mean of n_site_identity_swaps over this block's frames: per frame, how many sites held one water molecule and then a DIFFERENT one, both frames occupied. The strict turnover rate. Jitter across the site assignment radius cannot produce it, which is the respect in which it differs from change_rate."
+
+[[variables]]
+dataset = "trace_ev71"
+name = "n_site_identity_swaps"
+unit = "1"
+description = "How many sites were occupied at both this frame and the previous one but by a different water molecule. A count, declared dimensionless. Zero at every frame means no water was ever replaced by another, however much the count fluctuated."
+
+[[variables]]
+dataset = "halves_ev71"
+name = "pair_index"
+unit = "1"
+description = "Which pair of lag-separated blocks this row is, 0 upwards."
+
+[[variables]]
+dataset = "halves_ev71"
+name = "half_delta"
+unit = "1"
+description = "The later block's mean water count less the earlier one's, for two blocks separated by half the production period. In water molecules, declared dimensionless. Positive means the count rose over that half-run; the sign convention is later minus earlier."
+
+[[variables]]
+dataset = "known_ev71"
+name = "occupancy_published"
+unit = "1"
+description = "Fraction of production frames this site held a water, as the campaign published it in its -site-metrics.csv. 0 to 1."
+
+[[variables]]
+dataset = "known_ev71"
+name = "occupancy_recomputed"
+unit = "1"
+description = "The same fraction, recomputed as the mean over frames of the per-frame occupancy array. Must equal occupancy_published to floating-point precision, because that is its definition."
+
+[[variables]]
+dataset = "known_ev71"
+name = "absolute_difference"
+unit = "1"
+description = "|occupancy_published - occupancy_recomputed|. Zero when the two agree; large when the site order, the array axis or the join is wrong. Non-negative by construction."
+
+[[variables]]
+dataset = "shuffled_ev71"
+name = "block_index"
+unit = "1"
+description = "Position of this block in the shuffled series, 0 upwards."
+
+[[variables]]
+dataset = "shuffled_ev71"
+name = "n_mean"
+unit = "1"
+description = "Mean water count over this block of the frame-shuffled production series, in water molecules."
+
+[[variables]]
+dataset = "constant_ev71"
+name = "block_index"
+unit = "1"
+description = "Position of this block, 0 upwards."
+
+[[variables]]
+dataset = "constant_ev71"
+name = "n_mean"
+unit = "1"
+description = "Mean water count over this block of the constant series. A constant column by construction."
+
+# ------------------------------------------------------------------------------- relationships
+
+[[relationships]]
+id = "E1_the_site_water_count_does_not_drift_across_production"
+x = "blocks_ev71.block_index"
+y = "blocks_ev71.n_mean"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "block"
+evidence.source = """
+THE HEADLINE CLAIM FOR THE EV-A71 ARM. If the pocket has equilibrated, the mean water count of
+a block does not depend on when in the production period that block sits, so the rank
+correlation between block position and block mean is zero.
+
+Registered at zero because the run it reads is a finished production run that a free-energy
+campaign has already been seeded from: the campaign's own protocol assumes this. A clearly
+positive value says the pocket was STILL FILLING through production, which would mean the
+bound-leg starting frames of every arm of
+/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter were taken from a transient.
+A clearly negative value says it was draining, which would be stranger and is worth reading as
+a defect before a result.
+
+What a refutation would mean, concretely: the 192-run density series would have to be rerun
+longer before its waters could be used, and the published occupancies would be occupancies of a
+transient.
+
+THIS CLAIM ALONE IS NOT SUFFICIENT AND IS NOT REPORTED ALONE. A frozen sampler also gives zero
+here. It is read together with E3, which asks whether the population moved at all.
+"""
+evidence.locator = "data/blocks_ev71_x7259a.csv :: block_index, n_mean"
+
+[[relationships]]
+id = "E2_the_count_does_not_move_over_half_the_production_period"
+x = "halves_ev71.half_delta"
+y = "halves_ev71.half_delta"
+kind = "value"
+method = "mean"
+claimed_range = [-0.5, 0.5]
+resampling_unit = "pair"
+evidence.source = """
+THE OWNER'S BEFORE-AND-AFTER, INSIDE ONE RUN. The mean change in the pocket water count over
+half a production period, averaged over the starting points it can be measured from, with the
+interval resampling those starting points.
+
+The half-water bound is not invented here. It is this lab's own existing criterion, from the
+docstring of
+/home/ben/code/projects/water-network/gcmc-miel/gcmc_md_water/code/gcmc_apo.py: "THE
+EQUILIBRATION CHECK THAT CAN FAIL. `mean_waters_first_half` against `mean_waters_second_half`
+in the timing file: a pocket still filling shows a rising count between the halves of
+production". Half a water is the tolerance that campaign used. REUSING IT IS A DECISION AND IT
+IS THE PROJECT OWNER'S: on a site count bounded at 7 it is a loose bound, and on a sphere count
+near 53 it is a tight one, so the same number means different things on the two arms and the
+report says so rather than hiding it in a threshold.
+
+Refuted means the count moves by more than half a water over half a run, which is drift. A wide
+interval straddling a bound is unverifiable and means this run cannot resolve half a water,
+which is itself worth knowing before anyone quotes a mean from it.
+"""
+evidence.locator = "data/halves_ev71_x7259a.csv :: half_delta"
+
+[[relationships]]
+id = "E3_the_water_population_turns_over_while_the_count_is_flat"
+x = "blocks_ev71.change_rate"
+y = "blocks_ev71.change_rate"
+kind = "value"
+method = "mean"
+claimed_range = [0.05, inf]
+resampling_unit = "block"
+evidence.source = """
+THE CLAIM THAT MAKES E1 AND E2 MEAN ANYTHING, and the one most likely to be skipped.
+
+/home/ben/code/projects/water-network/gcmc-miel/gcmc_sampler_acceptance/context.toml records the
+half-to-half drift criterion as falsified, because across 489 receptors the sampler accepted a
+median of 13 exchanges in 35,000 attempts and "a water count that is flat because almost
+nothing is being exchanged is indistinguishable from one that is flat because the pocket has
+equilibrated". This claim closes that hole from the other side: it asks whether the waters
+occupying the sites actually changed.
+
+0.05 site occupancy changes per frame is one change every 20 frames, which at 4.0 ps per frame
+is one every 80 ps. THE THRESHOLD IS A DECISION AND IT IS THE PROJECT OWNER'S. It is set to be
+weak on purpose: it is meant to separate a moving population from a frozen one, not to certify
+that the exchange is fast enough for any particular purpose. An estimate near zero means the
+run is reporting the residence of a fixed set of molecules under dynamics, and E1 and E2 then
+say nothing whatever about equilibration.
+
+Note what this does and does not measure. It counts changes in which water occupies a site,
+which includes exchange by diffusion as well as by accepted GCMC insertion and deletion. It is
+therefore an upper bound on grand-canonical exchange and a direct measure of population
+turnover, which is the quantity E1 needs. The accepted-move counters are the H08 arm's version
+of this claim and are registered separately in context.pending.toml.
+"""
+evidence.note = """
+SUPERSEDED AS THE TURNOVER CLAIM ON 2026-11-16, AND KEPT WITH ITS VERDICT.
+
+This claim is badly designed and the design is not edited, per the claim discipline: a replacement
+is dated and labelled as one, and that replacement is E7 below.
+
+What is wrong with it. `change_rate` counts a site EMPTYING OR REFILLING, so a fixed set of
+water molecules jittering in and out across the site assignment radius scores on it exactly as a
+genuinely exchanging population does. That is the same confusion the claim was registered to
+catch, one level down: it can separate a completely frozen trajectory from a moving one, and it
+cannot separate a moving population from an exchanging one.
+
+The verdict stands as computed and is reported, because it does establish the weaker thing. The
+turnover question is answered by E7.
+"""
+evidence.locator = "data/blocks_ev71_x7259a.csv :: change_rate"
+
+[[relationships]]
+id = "E7_a_water_in_a_site_is_replaced_by_a_different_water"
+x = "blocks_ev71.swap_rate"
+y = "blocks_ev71.swap_rate"
+kind = "value"
+method = "mean"
+claimed_range = [0.01, inf]
+resampling_unit = "block"
+evidence.source = """
+REGISTERED 2026-11-16 AS THE DATED REPLACEMENT FOR E3, BEFORE ITS COLUMN EXISTED. When this
+claim was written `swap_rate` was not in any file on disk: the column was added to
+scripts/ev71_site_trace.py in the same change and no table carrying it had been built.
+
+THE TURNOVER CLAIM, in the form E3 should have taken. It counts only the sites that were
+occupied at two consecutive frames BY DIFFERENT WATER MOLECULES, so one molecule has actually
+been replaced by another. A fixed population jittering across the site boundary scores zero on
+it; a frozen trajectory scores zero on it. Either of those passes E3.
+
+This is what makes E1 and E2 readable. A stationary water count over a population that never
+changes is a statement about one set of molecules sitting still, not about a pocket having
+equilibrated, and
+/home/ben/code/projects/water-network/gcmc-miel/gcmc_sampler_acceptance/context.toml records the
+drift criterion as falsified for precisely that reason.
+
+0.01 swaps per frame is one replacement every 100 frames, which at 4.0 ps per frame is one every
+400 ps, across the whole site network. THE THRESHOLD IS A DECISION AND IT IS THE PROJECT
+OWNER'S, and it is set low deliberately: the question it is meant to answer is whether the
+population changes at all, not whether it changes fast enough for any particular purpose.
+
+WHAT IT STILL DOES NOT DO. It does not separate exchange by accepted grand-canonical insertion
+and deletion from exchange by ordinary diffusion across the sphere boundary. That separation is
+what the Monte Carlo best-practice checklist asks for in mc-05 (Hatch et al., LiveCoMS 6(1):3289,
+Sec. 7.2), which is currently failing across this tree, and it needs the sampler's own accepted
+insertion and deletion counters. Those exist in Loch and are registered on the H08 arm in
+context.pending.toml. mc-05 is NOT closed by this claim.
+"""
+evidence.locator = "data/blocks_ev71_x7259a.csv :: swap_rate"
+
+[[relationships]]
+id = "E4_known_answer_the_published_occupancy_recomputes_from_the_per_frame_array"
+x = "known_ev71.absolute_difference"
+y = "known_ev71.absolute_difference"
+kind = "value"
+method = "mean"
+claimed_range = [0.0, 1e-6]
+resampling_unit = "site"
+evidence.source = """
+THE KNOWN ANSWER: the same quantity computed two ways, which must agree exactly.
+
+A site's occupancy is by definition the fraction of production frames in which it held a water.
+The campaign published that number per site; this experiment recomputes it by averaging the
+per-frame occupancy array over frames. The two are the same arithmetic on the same data, so the
+absolute difference must be zero to floating-point precision.
+
+Without this claim, a transposed array, a site-order mismatch or a wrong axis would not raise
+anything: it would produce a trace of plausible numbers and every other claim in this file would
+come back looking like an honest result. The release README asserts that "every common-site
+output reconstructs exactly from its per-frame occupancy arrays"; this makes that assertion a
+verdict rather than something to take on trust.
+
+Refuted means the join is broken and no other verdict on the EV-A71 arm should be read.
+"""
+evidence.locator = "data/known_answer_ev71.csv :: absolute_difference"
+
+[[relationships]]
+id = "E5_random_control_shuffling_the_frames_removes_the_drift"
+x = "shuffled_ev71.block_index"
+y = "shuffled_ev71.n_mean"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "block"
+evidence.source = """
+THE RANDOM CONTROL, structurally matched: the same frames, the same values, the same number of
+blocks of the same length, in a random order.
+
+Shuffling destroys any time ordering while leaving the marginal distribution of the water count
+exactly as it was. The drift estimator must therefore come back agreeing with zero here. If it
+does not, the estimator is finding structure in the block index itself and no verdict on E1 can
+be read, whichever way E1 came out.
+
+It also demonstrates the opposite thing on purpose: a shuffled trace has no autocorrelation, so
+its block interval is narrow where the real trace's is wide. The two widths are side by side in
+data/equilibration_ev71_x7259a.csv, which is why this experiment resamples blocks.
+"""
+evidence.locator = "data/control_shuffled_ev71_x7259a.csv :: block_index, n_mean"
+
+[[relationships]]
+id = "E6_degenerate_control_a_constant_trace_cannot_be_adjudicated"
+x = "constant_ev71.block_index"
+y = "constant_ev71.n_mean"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "block"
+evidence.source = """
+THE DEGENERATE CONTROL, WHICH MUST COME BACK `unverifiable` AND NOT `agrees`.
+
+Every frame is set to the production mean, so the block mean is a constant column and a rank
+correlation against it is undefined. `relate` returns `unverifiable` for a constant column, and
+that is the expected verdict.
+
+It is registered at 0.0 deliberately, which is the value a careless implementation would
+"confirm": a constant column could be read as perfect agreement with no drift, and an
+`agrees` verdict here would mean the pipeline cannot tell a measured null from an absent
+measurement. Without this control, a broken join and an honest null look the same in every
+other row of this file.
+"""
+evidence.locator = "data/control_constant_ev71_x7259a.csv :: block_index, n_mean"

@@ -1,0 +1,391 @@
+{
+  "summary": {
+    "nodes": 11,
+    "claims": 10,
+    "artefacts": 4,
+    "recomputed": 5,
+    "by_status": {
+      "by_construction": 2,
+      "contested": 1,
+      "falsified": 2,
+      "measured": 4,
+      "published": 1
+    },
+    "stale_pairs": 6,
+    "open_questions": 1,
+    "caveats": 3,
+    "caveat_deliveries": 9,
+    "caveats_undeliverable": 0,
+    "contradictory_triples": 0,
+    "vocabulary": {
+      "predicates": 13,
+      "statuses": 7,
+      "node_kinds": 7,
+      "open_question_statuses": [
+        "assumed",
+        "contested",
+        "untested"
+      ],
+      "caveat_statuses": [
+        "assumed",
+        "contested",
+        "falsified",
+        "untested"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "rowan_engine",
+      "kind": "method",
+      "label": "Rowan's RBFE workflow -- TMD, OpenFF, NAGL or AM1BCC charges, 2 ns per window"
+    },
+    {
+      "id": "our_engine",
+      "kind": "method",
+      "label": "SOMD2 2026.1.0 / sire, 11 lambda windows with replica exchange, three seeds"
+    },
+    {
+      "id": "ligand_size",
+      "kind": "method",
+      "label": "Heavy-atom count -- the free bar every method here is measured against"
+    },
+    {
+      "id": "measured_affinity",
+      "kind": "reference",
+      "label": "Experimental pK_D, 5.029-7.938, one assay, no repeats, identical on both sides"
+    },
+    {
+      "id": "binding_free_energy",
+      "kind": "quantity",
+      "label": "The free energy of binding itself"
+    },
+    {
+      "id": "shared_graph",
+      "kind": "condition",
+      "label": "That both engines ran the SAME 52-edge graph on the SAME crystal poses -- 52 of 52 edges shared, orientation verified from each side's own solve"
+    },
+    {
+      "id": "reported_edge_uncertainty",
+      "kind": "representation",
+      "label": "The per-edge error bars both engines publish: theirs median 0.0895, ours 0.1176 kcal/mol"
+    },
+    {
+      "id": "published_headline",
+      "kind": "representation",
+      "label": "post 2 Table 2 run 13 -- Pearson 0.426 / Spearman 0.464 / RMSE 1.026, carried at benchmark.py:65, with no released per-compound data behind it"
+    },
+    {
+      "id": "selected_subset",
+      "kind": "condition",
+      "label": "That the 32 pyrrolidines are a fair test set -- they were chosen BECAUSE a run scored 0.665 on them"
+    },
+    {
+      "id": "congeneric_single_cluster",
+      "kind": "representation",
+      "label": "That 32 ligands in ONE Butina cluster at 0.4 are 32 independent draws -- they are not"
+    },
+    {
+      "id": "replicate_envelope",
+      "kind": "quantity",
+      "label": "Seed-to-seed spread across same-config replicates: 0.757 in Spearman, wider than Rowan's whole eight-run protocol sweep"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "rowan_engine --approximates--> measured_affinity",
+      "subject": "rowan_engine",
+      "predicate": "approximates",
+      "object": "measured_affinity",
+      "status": "measured",
+      "evidence": "claimed 0.426 lies within the 95% CI [0.404, 0.808] for r = 0.639, resampling 32 ligand(s)",
+      "note": "",
+      "recomputed_from": "ligands.dg_exp_kcal_mol ~ ligands.rowan_best_dg_kcal_mol"
+    },
+    {
+      "claim": "our_engine --approximates--> measured_affinity",
+      "subject": "our_engine",
+      "predicate": "approximates",
+      "object": "measured_affinity",
+      "status": "measured",
+      "evidence": "claimed 0.426 lies within the 95% CI [0.170, 0.646] for r = 0.439, resampling 32 ligand(s)",
+      "note": "",
+      "recomputed_from": "ligands.dg_exp_kcal_mol ~ ligands.our_dg_kcal_mol"
+    },
+    {
+      "claim": "ligand_size --preserves_ordering_of--> measured_affinity",
+      "subject": "ligand_size",
+      "predicate": "preserves_ordering_of",
+      "object": "measured_affinity",
+      "status": "measured",
+      "evidence": "claimed 0.066 lies within the 95% CI [-0.284, 0.383] for r = 0.066, resampling 32 ligand(s)",
+      "note": "",
+      "recomputed_from": "ligands.dg_exp_kcal_mol ~ ligands.n_heavy"
+    },
+    {
+      "claim": "rowan_engine --shares_approximation_with--> our_engine",
+      "subject": "rowan_engine",
+      "predicate": "shares_approximation_with",
+      "object": "our_engine",
+      "status": "falsified",
+      "evidence": "claimed 0.9 lies OUTSIDE the 95% CI [-0.245, 0.587] for r = 0.029, resampling 52 edge(s)",
+      "note": "",
+      "recomputed_from": "edges.rowan_ddg_kcal_mol ~ edges.our_ddg_kcal_mol"
+    },
+    {
+      "claim": "our_engine --shares_approximation_with--> rowan_engine",
+      "subject": "our_engine",
+      "predicate": "shares_approximation_with",
+      "object": "rowan_engine",
+      "status": "falsified",
+      "evidence": "claimed 0.9 lies OUTSIDE the 95% CI [-0.375, 0.724] for r = -0.026, resampling 32 ligand(s)",
+      "note": "",
+      "recomputed_from": "ligands.rowan_xtal_dg_kcal_mol ~ ligands.our_dg_kcal_mol"
+    },
+    {
+      "claim": "reported_edge_uncertainty --approximates--> binding_free_energy",
+      "subject": "reported_edge_uncertainty",
+      "predicate": "approximates",
+      "object": "binding_free_energy",
+      "status": "contested",
+      "evidence": "NOT TESTED HERE, and claims 4 and 5 make it doubtful: two engines whose error bars are 0.09 and 0.12 kcal/mol disagree by a mean unsigned 0.626 kcal/mol on the same 52 edges, which is 3.0x our own seed-to-seed edge SD. At least one side's published uncertainty does not describe its own error.",
+      "note": "",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "published_headline --is_validated_against--> measured_affinity",
+      "subject": "published_headline",
+      "predicate": "is_validated_against",
+      "object": "measured_affinity",
+      "status": "published",
+      "evidence": "PUBLISHED AND UNCHECKABLE. post 2 Table 2 run 13 has no released per-compound predictions; the repository predates the post by 8 days. Its Pearson 0.426 sits inside the interval of every released run that reaches a comparable value, and no interval can be computed for it.",
+      "note": "",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "selected_subset --is_precondition_of--> published_headline",
+      "subject": "selected_subset",
+      "predicate": "is_precondition_of",
+      "object": "published_headline",
+      "status": "by_construction",
+      "evidence": "The 32 were selected because docking_am1bcc_0local restricted to them scored Spearman 0.6646, quoted in post 2 as 0.67. All eight subsequent runs scored below it; the same protocol re-run gave 0.361. The headline is a post-selection measurement and inherits that shrinkage.",
+      "note": "",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "congeneric_single_cluster --is_invalidated_by--> measured_affinity",
+      "subject": "congeneric_single_cluster",
+      "predicate": "is_invalidated_by",
+      "object": "measured_affinity",
+      "status": "by_construction",
+      "evidence": "Every interval in this project resamples ligands, and the Rowan 32 are one Butina cluster at 0.4 with an 86% common core. Each interval is therefore a LOWER BOUND on its true width -- including the ones that support our own conclusions.",
+      "note": "",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "replicate_envelope --dominates_error_of--> published_headline",
+      "subject": "replicate_envelope",
+      "predicate": "dominates_error_of",
+      "object": "published_headline",
+      "status": "measured",
+      "evidence": "Three seeds of one config on one graph move Spearman by 0.757 (fep-runs: +0.696, -0.061, +0.042). Rowan's eight-run protocol sweep spans 0.474 in total with one seed each. The seed term is larger than every protocol effect the sweep reports, so Table 2 cannot resolve the comparisons it is used to make. This is asserted rather than tested because it compares a spread to a spread, which no correlation estimator adjudicates.",
+      "note": "",
+      "recomputed_from": ""
+    }
+  ],
+  "rests_on": {
+    "edges": [
+      "our_engine",
+      "rowan_engine",
+      "shared_graph",
+      "reported_edge_uncertainty"
+    ],
+    "ligands": [
+      "our_engine",
+      "rowan_engine",
+      "measured_affinity",
+      "binding_free_energy",
+      "ligand_size",
+      "selected_subset",
+      "congeneric_single_cluster"
+    ],
+    "published": [
+      "rowan_engine",
+      "published_headline",
+      "selected_subset"
+    ],
+    "runs": [
+      "our_engine",
+      "rowan_engine",
+      "replicate_envelope",
+      "selected_subset"
+    ]
+  },
+  "open_questions": [
+    {
+      "claim": "reported_edge_uncertainty --approximates--> binding_free_energy",
+      "status": "contested",
+      "subject": "reported_edge_uncertainty",
+      "predicate": "approximates",
+      "object": "binding_free_energy",
+      "predicate_means": "subject is a cheaper or rougher stand-in for object's physics",
+      "why_open": "evidence exists on both sides",
+      "note": "",
+      "recomputed_from": "",
+      "defined_in": ""
+    }
+  ],
+  "caveats": [
+    {
+      "artefact": "edges",
+      "rests_on": [
+        "reported_edge_uncertainty"
+      ],
+      "claim": "reported_edge_uncertainty --approximates--> binding_free_energy",
+      "subject": "reported_edge_uncertainty",
+      "predicate": "approximates",
+      "object": "binding_free_energy",
+      "status": "contested",
+      "evidence": "NOT TESTED HERE, and claims 4 and 5 make it doubtful: two engines whose error bars are 0.09 and 0.12 kcal/mol disagree by a mean unsigned 0.626 kcal/mol on the same 52 edges, which is 3.0x our own seed-to-seed edge SD. At least one side's published uncertainty does not describe its own error.",
+      "note": "",
+      "recomputed_from": "",
+      "open_question": true,
+      "why": "evidence exists on both sides"
+    },
+    {
+      "artefact": "edges",
+      "rests_on": [
+        "our_engine",
+        "rowan_engine"
+      ],
+      "claim": "our_engine --shares_approximation_with--> rowan_engine",
+      "subject": "our_engine",
+      "predicate": "shares_approximation_with",
+      "object": "rowan_engine",
+      "status": "falsified",
+      "evidence": "claimed 0.9 lies OUTSIDE the 95% CI [-0.375, 0.724] for r = -0.026, resampling 32 ligand(s)",
+      "note": "",
+      "recomputed_from": "ligands.rowan_xtal_dg_kcal_mol ~ ligands.our_dg_kcal_mol",
+      "open_question": false,
+      "why": "we tested it and it is false. A RESULT, not a gap \u2014 it raises no open question, and it carries a caveat on every number resting on it."
+    },
+    {
+      "artefact": "edges",
+      "rests_on": [
+        "our_engine",
+        "rowan_engine"
+      ],
+      "claim": "rowan_engine --shares_approximation_with--> our_engine",
+      "subject": "rowan_engine",
+      "predicate": "shares_approximation_with",
+      "object": "our_engine",
+      "status": "falsified",
+      "evidence": "claimed 0.9 lies OUTSIDE the 95% CI [-0.245, 0.587] for r = 0.029, resampling 52 edge(s)",
+      "note": "",
+      "recomputed_from": "edges.rowan_ddg_kcal_mol ~ edges.our_ddg_kcal_mol",
+      "open_question": false,
+      "why": "we tested it and it is false. A RESULT, not a gap \u2014 it raises no open question, and it carries a caveat on every number resting on it."
+    },
+    {
+      "artefact": "ligands",
+      "rests_on": [
+        "our_engine",
+        "rowan_engine"
+      ],
+      "claim": "our_engine --shares_approximation_with--> rowan_engine",
+      "subject": "our_engine",
+      "predicate": "shares_approximation_with",
+      "object": "rowan_engine",
+      "status": "falsified",
+      "evidence": "claimed 0.9 lies OUTSIDE the 95% CI [-0.375, 0.724] for r = -0.026, resampling 32 ligand(s)",
+      "note": "",
+      "recomputed_from": "ligands.rowan_xtal_dg_kcal_mol ~ ligands.our_dg_kcal_mol",
+      "open_question": false,
+      "why": "we tested it and it is false. A RESULT, not a gap \u2014 it raises no open question, and it carries a caveat on every number resting on it."
+    },
+    {
+      "artefact": "ligands",
+      "rests_on": [
+        "our_engine",
+        "rowan_engine"
+      ],
+      "claim": "rowan_engine --shares_approximation_with--> our_engine",
+      "subject": "rowan_engine",
+      "predicate": "shares_approximation_with",
+      "object": "our_engine",
+      "status": "falsified",
+      "evidence": "claimed 0.9 lies OUTSIDE the 95% CI [-0.245, 0.587] for r = 0.029, resampling 52 edge(s)",
+      "note": "",
+      "recomputed_from": "edges.rowan_ddg_kcal_mol ~ edges.our_ddg_kcal_mol",
+      "open_question": false,
+      "why": "we tested it and it is false. A RESULT, not a gap \u2014 it raises no open question, and it carries a caveat on every number resting on it."
+    },
+    {
+      "artefact": "published",
+      "rests_on": [
+        "rowan_engine"
+      ],
+      "claim": "our_engine --shares_approximation_with--> rowan_engine",
+      "subject": "our_engine",
+      "predicate": "shares_approximation_with",
+      "object": "rowan_engine",
+      "status": "falsified",
+      "evidence": "claimed 0.9 lies OUTSIDE the 95% CI [-0.375, 0.724] for r = -0.026, resampling 32 ligand(s)",
+      "note": "",
+      "recomputed_from": "ligands.rowan_xtal_dg_kcal_mol ~ ligands.our_dg_kcal_mol",
+      "open_question": false,
+      "why": "we tested it and it is false. A RESULT, not a gap \u2014 it raises no open question, and it carries a caveat on every number resting on it."
+    },
+    {
+      "artefact": "published",
+      "rests_on": [
+        "rowan_engine"
+      ],
+      "claim": "rowan_engine --shares_approximation_with--> our_engine",
+      "subject": "rowan_engine",
+      "predicate": "shares_approximation_with",
+      "object": "our_engine",
+      "status": "falsified",
+      "evidence": "claimed 0.9 lies OUTSIDE the 95% CI [-0.245, 0.587] for r = 0.029, resampling 52 edge(s)",
+      "note": "",
+      "recomputed_from": "edges.rowan_ddg_kcal_mol ~ edges.our_ddg_kcal_mol",
+      "open_question": false,
+      "why": "we tested it and it is false. A RESULT, not a gap \u2014 it raises no open question, and it carries a caveat on every number resting on it."
+    },
+    {
+      "artefact": "runs",
+      "rests_on": [
+        "our_engine",
+        "rowan_engine"
+      ],
+      "claim": "our_engine --shares_approximation_with--> rowan_engine",
+      "subject": "our_engine",
+      "predicate": "shares_approximation_with",
+      "object": "rowan_engine",
+      "status": "falsified",
+      "evidence": "claimed 0.9 lies OUTSIDE the 95% CI [-0.375, 0.724] for r = -0.026, resampling 32 ligand(s)",
+      "note": "",
+      "recomputed_from": "ligands.rowan_xtal_dg_kcal_mol ~ ligands.our_dg_kcal_mol",
+      "open_question": false,
+      "why": "we tested it and it is false. A RESULT, not a gap \u2014 it raises no open question, and it carries a caveat on every number resting on it."
+    },
+    {
+      "artefact": "runs",
+      "rests_on": [
+        "our_engine",
+        "rowan_engine"
+      ],
+      "claim": "rowan_engine --shares_approximation_with--> our_engine",
+      "subject": "rowan_engine",
+      "predicate": "shares_approximation_with",
+      "object": "our_engine",
+      "status": "falsified",
+      "evidence": "claimed 0.9 lies OUTSIDE the 95% CI [-0.245, 0.587] for r = 0.029, resampling 52 edge(s)",
+      "note": "",
+      "recomputed_from": "edges.rowan_ddg_kcal_mol ~ edges.our_ddg_kcal_mol",
+      "open_question": false,
+      "why": "we tested it and it is false. A RESULT, not a gap \u2014 it raises no open question, and it carries a caveat on every number resting on it."
+    }
+  ],
+  "contradictions": []
+}

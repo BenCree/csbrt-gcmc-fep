@@ -1,0 +1,96 @@
+@prefix cc: <https://w3id.org/claimcheck/ns#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix spdx: <http://spdx.org/rdf/terms#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/dataset/gcmc_fep_deck> a dcat:Dataset ;
+    dct:description """REGISTERED 2026-11-29 before the first build of results/gcmc_fep_deck.pptx. Publishing experiment (PUB-PIPE-1 and PUB-PIPE-2 of
+/home/ben/code/shared/lib/publishing/PUBLISHING_RULES.md). It builds a 10-slide introductory deck and its PDF from the atoms of
+/home/ben/code/projects/free-energy/experiments/gcmc_fep_paper_atoms and the claim keys of
+/home/ben/code/projects/free-energy/experiments/gcmc_fep_paper/config, reading every quantitative result at build time from live
+results/claims.json files. It adjudicates document integrity only; the science is adjudicated upstream and is read here, never written.
+
+Lab book.
+1. Question: does every claim key on a slide resolve to one row of atom_claims.tsv and one relationship of its live claims.json, does
+   every digit-bearing word arrive from a token or a listed identifier, and does every slide meet the RIKEN template layout and the
+   ASD-STE100 limit of 25 words per sentence?
+2. Data and units: the shared RIKEN template, gcmc_fep_paper_atoms/results/atom_claims.tsv, the paper's config/*.toml, the live
+   claims.json files and 9 figure files. Independent units are a claim key, a slide (10) and a fixture (8 bad, 8 clean).
+3. Method: scripts of /home/ben/code/shared/lib/publishing build the deck; slide 1 keeps the dark RIKEN theme and content slides carry
+   the seven named shapes of PUB-PPTX-3; PDF and 150 dpi PNGs render headless (PUB-PPTX-6).
+4. Controls: eight planted defective slides as known answer GD_K1; eight clean token-only slides as random control GD_R1.
+5. Units: dimensionless 0/1 indicators.
+6. Cost: one CPU thread, under one minute plus the headless render; no GPU, no cluster job.""" ;
+    dct:identifier "gcmc_fep_deck" ;
+    dct:license "CC-BY-4.0" ;
+    dct:title "Does the PowerPoint deck on the EV-A71 2A GCMC-FEP campaign resolve every claim key once, print every number from a token, and meet the RIKEN template and the 25-word ASD-STE100 rule on every slide?" ;
+    dcat:distribution <https://w3id.org/claimcheck/distribution/data_keys.csv>,
+        <https://w3id.org/claimcheck/distribution/data_numbers.csv>,
+        <https://w3id.org/claimcheck/distribution/data_planted_bad.csv>,
+        <https://w3id.org/claimcheck/distribution/data_planted_clean.csv>,
+        <https://w3id.org/claimcheck/distribution/data_slides.csv> ;
+    cc:claimsChecked 5 ;
+    cc:claimsRefuted 0 ;
+    cc:claimsUnverifiable 0 .
+
+<https://w3id.org/claimcheck/checksum/data_keys.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "67f1c3c28854d7e999334796c90754c004043803634534fef341593844c8188f" .
+
+<https://w3id.org/claimcheck/checksum/data_numbers.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "4724b4b16c9d775cde4085afe5f17b3d83cabc2ab39892ac7113cb11cbe7440d" .
+
+<https://w3id.org/claimcheck/checksum/data_planted_bad.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "34983471f4a8ea2adf4b6751e4d0cef54d7a7bb530c83d3059429710438754cb" .
+
+<https://w3id.org/claimcheck/checksum/data_planted_clean.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "a90b6b197869c9e3eac737457ff3b7db84c2ac15dfcb936049c75d9201e88927" .
+
+<https://w3id.org/claimcheck/checksum/data_slides.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "6bf2102f9d340779371a03175fa2574b7f521de77a208f5371a078d0674ef926" .
+
+<https://w3id.org/claimcheck/distribution/data_keys.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "keys.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_keys.csv> ;
+    dcat:byteSize "2842"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/keys.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_numbers.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "numbers.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_numbers.csv> ;
+    dcat:byteSize "1587"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/numbers.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_planted_bad.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "planted_bad.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_planted_bad.csv> ;
+    dcat:byteSize "294"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/planted_bad.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_planted_clean.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "planted_clean.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_planted_clean.csv> ;
+    dcat:byteSize "96"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/planted_clean.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_slides.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "slides.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_slides.csv> ;
+    dcat:byteSize "105"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/slides.csv" ;
+    dcat:mediaType "text/csv" .
+

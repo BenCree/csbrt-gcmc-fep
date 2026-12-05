@@ -1,0 +1,172 @@
+[project]
+name = "gcmc_fep_paper"
+title = "Does the EV-A71 2A GCMC-FEP draft paper print only numbers that come from tokens, resolve every claim key exactly once, fit 10,000 words and compile with no undefined reference?"
+license = "CC-BY-4.0"
+context = """
+REGISTERED 2026-11-29 before the first build of results/gcmc_fep_paper.md. Publishing experiment (PUB-PIPE-1 and PUB-PIPE-2 of
+/home/ben/code/shared/lib/publishing/PUBLISHING_RULES.md). It builds the draft from the atoms of
+/home/ben/code/projects/free-energy/experiments/gcmc_fep_paper_atoms (results/atoms.tsv, results/atom_claims.tsv), reading every estimate,
+interval, unit count, p, R squared and verdict from the live claims.json file that atom_claims.tsv names for the claim. It adjudicates
+document integrity only; the science is adjudicated in the upstream experiments and is read here, never written.
+
+Lab book.
+1. Question: does every number printed in the paper arrive through a token, does every claim key resolve to one row of atom_claims.tsv
+   and one relationship of its claims.json, does the whole stay within 10,000 words (Abstract within 300), and does the LaTeX build
+   finish with no undefined reference or citation?
+2. Data and units: templates/gcmc_fep_paper.md.tmpl, config/*.toml, the atoms outputs and the upstream claims.json files (read only).
+   Independent units are a claim key, a section and a planted fixture (10 bad, 8 clean).
+3. Method: the renderer wraps every token's output in markers; the checker strips marked spans, HTML comments, image targets, author-year
+   citations and the phrases of config/typed_ok.toml and refuses any remaining word that holds a digit and does not begin with a letter.
+   Choices that could have gone otherwise: protocol constants arrive through config/constants.toml with their source files; a verdict
+   that differs from the pinned one stops the build; the PENDING GCI pilot prints no number.
+4. Controls: ten planted defects that must be refused (known answer GP_K1) and eight clean token-only fixtures that must pass (random
+   control GP_R1).
+5. Units: dimensionless 0/1 indicators; no physical quantity is measured here.
+6. Cost: one CPU thread, under one minute plus the four-pass LaTeX build; no GPU, no cluster job. Digests of every upstream claims.json
+   read are recorded in results/digests.tsv, results/atom_claims.tsv and logs/upstream_sha256.txt.
+"""
+
+[[datasets]]
+id = "keys"
+origin = "computed"
+level = "test_case"
+files = ["data/keys.csv"]
+title = "One row per claim key used by the template: resolves = 1 when it matches one row of atom_claims.tsv and one relationship of its claims.json"
+
+[[variables]]
+dataset = "keys"
+name = "key"
+unit = "dimensionless"
+description = "Claim key of config/claims.toml; the resampling unit."
+
+[[variables]]
+dataset = "keys"
+name = "resolves"
+unit = "dimensionless"
+description = "1 when the key resolves exactly once in atom_claims.tsv and in its claims.json, the claim is of a tier-1 or tier-2 atom, and its verdict equals the pinned one."
+
+[[datasets]]
+id = "numbers"
+origin = "computed"
+level = "test_case"
+files = ["data/numbers.csv"]
+title = "One row per word of the built paper that holds a digit (references and comments excluded): from_token = 1 when a token printed it"
+
+[[variables]]
+dataset = "numbers"
+name = "section"
+unit = "dimensionless"
+description = "Section of the paper; the resampling unit."
+
+[[variables]]
+dataset = "numbers"
+name = "from_token"
+unit = "dimensionless"
+description = "1 when the word lies inside a token's output or is an identifier or listed name, 0 when it was typed."
+
+[[datasets]]
+id = "sections"
+origin = "computed"
+level = "test_case"
+files = ["data/sections.csv"]
+title = "One row per counted section: within = 1 when its words are at most its budget"
+
+[[variables]]
+dataset = "sections"
+name = "section"
+unit = "dimensionless"
+description = "Section name; the resampling unit."
+
+[[variables]]
+dataset = "sections"
+name = "within"
+unit = "dimensionless"
+description = "1 when the section's words are at most its budget."
+
+[[datasets]]
+id = "planted_bad"
+origin = "computed"
+level = "toy"
+files = ["data/planted_bad.csv"]
+title = "Ten planted defective fixtures (config/planted.toml): detected = 1 when the checker returned a problem of the planted kind"
+
+[[variables]]
+dataset = "planted_bad"
+name = "fixture"
+unit = "dimensionless"
+description = "Planted bad fixture id; the resampling unit."
+
+[[variables]]
+dataset = "planted_bad"
+name = "detected"
+unit = "dimensionless"
+description = "1 when the checker detected the planted defect."
+
+[[datasets]]
+id = "planted_clean"
+origin = "computed"
+level = "toy"
+files = ["data/planted_clean.csv"]
+title = "Eight clean token-only fixtures (config/planted.toml): flagged = 1 when the checker falsely refused them"
+
+[[variables]]
+dataset = "planted_clean"
+name = "fixture"
+unit = "dimensionless"
+description = "Planted clean fixture id; the resampling unit."
+
+[[variables]]
+dataset = "planted_clean"
+name = "flagged"
+unit = "dimensionless"
+description = "1 when the checker returned any problem on a clean fixture."
+
+[[relationships]]
+id = "GP_P1_every_claim_key_resolves_exactly_once"
+x = "keys.resolves"
+y = "keys.resolves"
+kind = "value"
+method = "fraction"
+claimed_range = [1.0, 1.0]
+resampling_unit = "key"
+evidence.source = "PREDICTION: every claim key printed by the template resolves to one row of atom_claims.tsv and one relationship of its claims.json with the pinned verdict."
+
+[[relationships]]
+id = "GP_P2_every_number_in_the_paper_came_from_a_token"
+x = "numbers.from_token"
+y = "numbers.from_token"
+kind = "value"
+method = "fraction"
+claimed_range = [1.0, 1.0]
+resampling_unit = "section"
+evidence.source = "PREDICTION: every digit-bearing word of the built paper lies inside a token's output or is a listed identifier."
+
+[[relationships]]
+id = "GP_P3_most_sections_fit_their_budget"
+x = "sections.within"
+y = "sections.within"
+kind = "value"
+method = "fraction"
+claimed_range = [0.75, 1.0]
+resampling_unit = "section"
+evidence.source = "PREDICTION: at least three quarters of the counted sections are within their word budget. Section budgets are warnings; the total of 10,000 and the Abstract of 300 are hard limits checked by the build."
+
+[[relationships]]
+id = "GP_K1_known_answer_planted_defects_are_refused"
+x = "planted_bad.detected"
+y = "planted_bad.detected"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+resampling_unit = "fixture"
+evidence.source = "KNOWN ANSWER: a typed number, a typed decimal, a number word, an unresolved key, a changed verdict, a claim outside the atoms, a typed verdict word, an em dash, a banned word and an over-limit Abstract are each refused. 10 of 10 gives an exact interval clear of 0.5."
+
+[[relationships]]
+id = "GP_R1_random_control_clean_fixtures_pass"
+x = "planted_clean.flagged"
+y = "planted_clean.flagged"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.5]
+resampling_unit = "fixture"
+evidence.source = "RANDOM CONTROL: eight clean token-only fixtures are never refused (exact Clopper-Pearson [0.0, 0.369] at 0 of 8 clears [0.0, 0.5]). Without it a checker that refused everything would pass GP_K1."

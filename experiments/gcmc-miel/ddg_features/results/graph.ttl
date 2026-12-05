@@ -1,0 +1,241 @@
+@prefix cr: <http://mlcommons.org/croissant/> .
+@prefix evi: <https://w3id.org/EVI#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sc: <https://schema.org/> .
+@prefix tl: <https://w3id.org/claimcheck/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/graph> a owl:Ontology ;
+    owl:imports <https://w3id.org/EVI> .
+
+<https://w3id.org/claimcheck/node/physics_feature_model> a tl:Node ;
+    rdfs:label "physics_feature_model" ;
+    tl:nodeKind "method" .
+
+<https://w3id.org/claimcheck/node/size> a tl:Node ;
+    rdfs:label "size" ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/node/water_features> a tl:Node ;
+    rdfs:label "water_features" ;
+    tl:nodeKind "representation" .
+
+<https://w3id.org/claimcheck/exp/ddg_features/evidence/B1_baseline_ml_model> a evi:Evidence ;
+    rdfs:label "The ligand-only baseline ML model across held-out clusters, predicted below size because scaffolds do not transfer across clusters." ;
+    sc:identifier "data/oof.csv :: pred_ecfp, pkd" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ddg_features/relationship/B1_baseline_ml_model> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ddg_features/evidence/F1_full_model_out_of_fold> a evi:Evidence ;
+    rdfs:label """THE QUESTION. Predicted to reach about the size standard and not clearly beyond
+it. A value clearly above 0.535 with an interval excluding it would be the
+first structure-based model here to beat counting atoms out of fold.
+""" ;
+    sc:identifier "data/oof.csv :: pred_full, pkd" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ddg_features/relationship/F1_full_model_out_of_fold> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ddg_features/evidence/R1_random_block_predicts_nothing> a evi:Evidence ;
+    rdfs:label "The random control: its interval is the width below which no model claim here resolves." ;
+    sc:identifier "data/oof.csv :: pred_random, pkd" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ddg_features/relationship/R1_random_block_predicts_nothing> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ddg_features/evidence/R2_random_block_carries_no_size_free_signal> a evi:Evidence ;
+    rdfs:label "The random control for W1." ;
+    sc:identifier "data/oof.csv :: pred_random_resid, pkd_size_resid" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ddg_features/relationship/R2_random_block_carries_no_size_free_signal> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ddg_features/evidence/S1_size_ranks_the_cohort> a evi:Evidence ;
+    rdfs:label "THE KNOWN ANSWER: miel_water_ab A1 on the same 490 rows. A different value means a different join." ;
+    sc:identifier "data/oof.csv :: n_heavy, pkd" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ddg_features/relationship/S1_size_ranks_the_cohort> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ddg_features/evidence/W1_water_carries_size_free_signal> a evi:Evidence ;
+    rdfs:label """THE WATER QUESTION, size removed. Positive means the water block predicts the
+part of pKD that heavy-atom count does not, out of fold. +0.10 because the
+network did not beat dry here (A4) but a displacement signal, not an energy
+term, is a different quantity. An interval containing zero is unresolved.
+""" ;
+    sc:identifier "data/oof.csv :: pred_water_resid, pkd_size_resid" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ddg_features/relationship/W1_water_carries_size_free_signal> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ddg_features/records/oof.n_heavy> a cr:Field ;
+    rdfs:comment "Ligand heavy-atom count (a count, declared dimensionless)." ;
+    sc:name "n_heavy" ;
+    tl:inDataset "oof" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ddg_features/file/data_oof_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ddg_features/records/oof.pred_ecfp> a cr:Field ;
+    rdfs:comment "Out-of-fold XGBoost prediction from ECFP4 alone: the baseline ML model." ;
+    sc:name "pred_ecfp" ;
+    tl:inDataset "oof" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ddg_features/file/data_oof_csv> ;
+    tl:unit "pKD" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ddg_features/records/oof.pred_full> a cr:Field ;
+    rdfs:comment "Out-of-fold XGBoost prediction from every block but random." ;
+    sc:name "pred_full" ;
+    tl:inDataset "oof" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ddg_features/file/data_oof_csv> ;
+    tl:unit "pKD" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ddg_features/records/oof.pred_random> a cr:Field ;
+    rdfs:comment "Out-of-fold XGBoost prediction from the random block alone." ;
+    sc:name "pred_random" ;
+    tl:inDataset "oof" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ddg_features/file/data_oof_csv> ;
+    tl:unit "pKD" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ddg_features/records/oof.pred_random_resid> a cr:Field ;
+    rdfs:comment "The same from the random block alone." ;
+    sc:name "pred_random_resid" ;
+    tl:inDataset "oof" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ddg_features/file/data_oof_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ddg_features/records/oof.pred_water_resid> a cr:Field ;
+    rdfs:comment "Out-of-fold XGBoost prediction of pkd_size_resid from the water block alone." ;
+    sc:name "pred_water_resid" ;
+    tl:inDataset "oof" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ddg_features/file/data_oof_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ddg_features/relationship/B1_baseline_ml_model> a tl:Relationship ;
+    rdfs:comment "claimed 0.45 lies within the 95% CI [0.353, 0.651] for r = 0.557, resampling 175 butina_cluster(s)" ;
+    tl:ciHigh 6.5092e-01 ;
+    tl:ciLow 3.5267e-01 ;
+    tl:claimId "B1_baseline_ml_model" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 4.5e-01 ;
+    tl:estimate 5.57179e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ddg_features> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "butina_cluster" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ddg_features/evidence/B1_baseline_ml_model> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ddg_features/records/oof.pred_ecfp> ;
+    tl:y <https://w3id.org/claimcheck/exp/ddg_features/records/oof.pkd> .
+
+<https://w3id.org/claimcheck/exp/ddg_features/relationship/F1_full_model_out_of_fold> a tl:Relationship ;
+    rdfs:comment "claimed 0.55 lies within the 95% CI [0.322, 0.730] for r = 0.631, resampling 175 butina_cluster(s)" ;
+    tl:ciHigh 7.30493e-01 ;
+    tl:ciLow 3.21735e-01 ;
+    tl:claimId "F1_full_model_out_of_fold" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 5.5e-01 ;
+    tl:estimate 6.3102e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ddg_features> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "butina_cluster" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ddg_features/evidence/F1_full_model_out_of_fold> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ddg_features/records/oof.pred_full> ;
+    tl:y <https://w3id.org/claimcheck/exp/ddg_features/records/oof.pkd> .
+
+<https://w3id.org/claimcheck/exp/ddg_features/relationship/R1_random_block_predicts_nothing> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.439, 0.107] for r = -0.206, resampling 175 butina_cluster(s)" ;
+    tl:ciHigh 1.06776e-01 ;
+    tl:ciLow -4.38545e-01 ;
+    tl:claimId "R1_random_block_predicts_nothing" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -2.05823e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ddg_features> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "butina_cluster" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ddg_features/evidence/R1_random_block_predicts_nothing> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ddg_features/records/oof.pred_random> ;
+    tl:y <https://w3id.org/claimcheck/exp/ddg_features/records/oof.pkd> .
+
+<https://w3id.org/claimcheck/exp/ddg_features/relationship/R2_random_block_carries_no_size_free_signal> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.130, 0.091] for r = -0.031, resampling 175 butina_cluster(s)" ;
+    tl:ciHigh 9.1334e-02 ;
+    tl:ciLow -1.29844e-01 ;
+    tl:claimId "R2_random_block_carries_no_size_free_signal" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -3.1163e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ddg_features> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "butina_cluster" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ddg_features/evidence/R2_random_block_carries_no_size_free_signal> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ddg_features/records/oof.pred_random_resid> ;
+    tl:y <https://w3id.org/claimcheck/exp/ddg_features/records/oof.pkd_size_resid> .
+
+<https://w3id.org/claimcheck/exp/ddg_features/relationship/S1_size_ranks_the_cohort> a tl:Relationship ;
+    rdfs:comment "claimed 0.535 lies within the 95% CI [0.131, 0.678] for r = 0.535, resampling 175 butina_cluster(s)" ;
+    tl:ciHigh 6.7753e-01 ;
+    tl:ciLow 1.30733e-01 ;
+    tl:claimId "S1_size_ranks_the_cohort" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 5.35e-01 ;
+    tl:estimate 5.35128e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ddg_features> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "butina_cluster" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ddg_features/evidence/S1_size_ranks_the_cohort> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ddg_features/records/oof.n_heavy> ;
+    tl:y <https://w3id.org/claimcheck/exp/ddg_features/records/oof.pkd> .
+
+<https://w3id.org/claimcheck/exp/ddg_features/relationship/W1_water_carries_size_free_signal> a tl:Relationship ;
+    rdfs:comment "claimed 0.1 lies within the 95% CI [-0.050, 0.133] for r = 0.020, resampling 175 butina_cluster(s)" ;
+    tl:ciHigh 1.32607e-01 ;
+    tl:ciLow -5.0218e-02 ;
+    tl:claimId "W1_water_carries_size_free_signal" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 1e-01 ;
+    tl:estimate 2.0465e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ddg_features> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "butina_cluster" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ddg_features/evidence/W1_water_carries_size_free_signal> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ddg_features/records/oof.pred_water_resid> ;
+    tl:y <https://w3id.org/claimcheck/exp/ddg_features/records/oof.pkd_size_resid> .
+
+<https://w3id.org/claimcheck/exp/ddg_features/records/oof.pkd_size_resid> a cr:Field ;
+    rdfs:comment "Rank of pKD minus the rank predicted from heavy-atom count (rank residual): the size-free part of the label." ;
+    sc:name "pkd_size_resid" ;
+    tl:inDataset "oof" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ddg_features/file/data_oof_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ddg_features/records/oof.pkd> a cr:Field ;
+    rdfs:comment "Experimental affinity, OpenBind EV-A71 2A." ;
+    sc:name "pkd" ;
+    tl:inDataset "oof" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ddg_features/file/data_oof_csv> ;
+    tl:unit "pKD" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/project/ddg_features> a sc:Dataset ;
+    sc:distribution <https://w3id.org/claimcheck/exp/ddg_features/file/data_oof_csv> ;
+    sc:name "ddg_features" .
+
+<https://w3id.org/claimcheck/exp/ddg_features/file/data_oof_csv> a cr:FileObject ;
+    sc:name "data_oof_csv" ;
+    sc:sha256 "76dbcb1e4ba5f7a8176ee3e9cf5117b6eeea3b47a72e34546c36fd6039398298" ;
+    tl:origin "computed" .
+

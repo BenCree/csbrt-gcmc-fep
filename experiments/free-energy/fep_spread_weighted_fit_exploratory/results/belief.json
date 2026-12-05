@@ -1,0 +1,61 @@
+{
+  "summary": {
+    "nodes": 2,
+    "claims": 1,
+    "artefacts": 0,
+    "recomputed": 0,
+    "by_status": {
+      "falsified": 1
+    },
+    "stale_pairs": 1,
+    "open_questions": 0,
+    "caveats": 0,
+    "caveat_deliveries": 0,
+    "caveats_undeliverable": 1,
+    "contradictory_triples": 0,
+    "vocabulary": {
+      "predicates": 13,
+      "statuses": 7,
+      "node_kinds": 7,
+      "open_question_statuses": [
+        "assumed",
+        "contested",
+        "untested"
+      ],
+      "caveat_statuses": [
+        "assumed",
+        "contested",
+        "falsified",
+        "untested"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "spread_weighted_fit",
+      "kind": "method",
+      "label": "Edge variance sigma^2 + d^2/2 from the two other replicates, no edge removed, held-out replicate fitted"
+    },
+    {
+      "id": "network_fit_quality",
+      "kind": "quantity",
+      "label": "Spearman and RMSE of the weighted least-squares network fit against experiment, 32 ligands"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "spread_weighted_fit --rescues_ranking_errors_of--> network_fit_quality",
+      "subject": "spread_weighted_fit",
+      "predicate": "rescues_ranking_errors_of",
+      "object": "network_fit_quality",
+      "status": "falsified",
+      "evidence": "M1 in results/claims.json: 0.562 [0.545, 0.578] of 1000 permutations per fold match or beat the real spread weights on Spearman, against a claimed range of at most 0.05; M2 on RMSE is 0.204 [0.192, 0.216], also refuted. Per fold the Spearman change is -0.026, -0.023 and +0.009.",
+      "note": "exploratory replacement chosen after the hard filter was refuted; R1 is refuted too, permuted weights raise Spearman by 0.061 [0.052, 0.071] on average, so the baseline fit is not at a reweighting optimum and the control shows reweighting alone moves it",
+      "recomputed_from": ""
+    }
+  ],
+  "rests_on": {},
+  "open_questions": [],
+  "caveats": [],
+  "contradictions": []
+}

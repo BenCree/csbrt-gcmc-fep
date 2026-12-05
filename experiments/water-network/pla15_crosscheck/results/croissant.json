@@ -1,0 +1,344 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "pla15_crosscheck",
+  "description": "MACE-OFF23 and UMA on the PLA15 systems prepared by miel_benchmarking, against the QM reference",
+  "https://w3id.org/claimcheck/ns#context": "Fifteen protein-ligand systems, 283 to 584 atoms, all within MACE-OFF23's\nelement coverage. Interaction energy is E(complex) minus E(receptor) minus\nE(ligand), single point, no relaxation, on the receptor exactly as supplied.\nOne arm additionally applies this project's own 6 A pocket cut, to measure what\nour truncation does to an already-truncated system.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_reference_and_orb_csv",
+      "name": "data_reference_and_orb_csv",
+      "contentUrl": "../data/reference_and_orb.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "9774ca9e2bb25a496bea74706639a9f882e4bdfdff31a39dc070f5c8c969f651",
+      "https://w3id.org/claimcheck/ns#origin": "manual",
+      "https://w3id.org/claimcheck/ns#manualSource": "github.com/cole-group/miel_benchmarking benchmarks/pla15/pla15_orbmol_v2_vs_reference.csv",
+      "https://w3id.org/claimcheck/ns#retrieved": "2026-09-07",
+      "https://w3id.org/claimcheck/ns#pinnedSha256": "9774ca9e2bb25a496bea74706639a9f882e4bdfdff31a39dc070f5c8c969f651"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_scored_csv",
+      "name": "data_scored_csv",
+      "contentUrl": "../data/scored.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "4dc9fe450a495b082e8128c0baaf2b4e1dda5b65ba3c301e7b5e0d0c509dcb3e",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_scored_csv_records",
+      "name": "data_scored_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "scored",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_scored_csv_records/system",
+          "name": "system",
+          "description": "PDB code. The resampling unit, and there are only 15 of them.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_scored_csv"
+            },
+            "extract": {
+              "column": "system"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_scored_csv_records/reference_energy_kcal_mol",
+          "name": "reference_energy_kcal_mol",
+          "description": "PLA15 high-level QM interaction energy. The label. More negative is a stronger interaction.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_scored_csv"
+            },
+            "extract": {
+              "column": "reference_energy_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_scored_csv_records/orb_energy_kcal_mol",
+          "name": "orb_energy_kcal_mol",
+          "description": "miel's OrbMol-v2 value with fake-neutral charge conditioning. The comparator, computed by somebody else on these same files.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_scored_csv"
+            },
+            "extract": {
+              "column": "orb_energy_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_scored_csv_records/mace_asis_kcal_mol",
+          "name": "mace_asis_kcal_mol",
+          "description": "MACE-OFF23 medium, float64, on the receptor exactly as supplied. Charge-agnostic by construction.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_scored_csv"
+            },
+            "extract": {
+              "column": "mace_asis_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_scored_csv_records/mace_cut6_kcal_mol",
+          "name": "mace_cut6_kcal_mol",
+          "description": "MACE-OFF23 after this project's own 6 A pocket cut applied to the supplied receptor. Isolates what our truncation does.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_scored_csv"
+            },
+            "extract": {
+              "column": "mace_cut6_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_scored_csv_records/uma_charged_kcal_mol",
+          "name": "uma_charged_kcal_mol",
+          "description": "UMA with the real formal charges from the PLA15 REMARK metadata on each of complex, receptor and ligand.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_scored_csv"
+            },
+            "extract": {
+              "column": "uma_charged_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_scored_csv_records/uma_neutral_kcal_mol",
+          "name": "uma_neutral_kcal_mol",
+          "description": "UMA with all three systems forced neutral, which is what miel's benchmark had to do. The paired control for the charge arm.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_scored_csv"
+            },
+            "extract": {
+              "column": "uma_neutral_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_scored_csv_records/random_control",
+          "name": "random_control",
+          "description": "A seeded uniform draw. Says what 15 systems can resolve.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_scored_csv"
+            },
+            "extract": {
+              "column": "random_control"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per system: the QM reference, miel's Orb value, and our four arms"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "scored.mace_asis_kcal_mol",
+      "y": "scored.reference_energy_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.842857,
+      "ciLow": 0.489908,
+      "ciHigh": 0.977982,
+      "nUnits": 15,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 0.0 lies OUTSIDE the 95% CI [0.490, 0.978] for r = 0.843, resampling 15 system(s)",
+      "evidenceSource": "P0. Registered at 0.0 and EXPECTED TO BE REFUTED, positively. An MLP trained on\nmolecular energies should track a QM interaction energy on the same geometry.\nThis is the KNOWN-ANSWER check: if it is not refuted, the receptor and ligand\nwere not paired correctly and no other verdict here can be read. It is also the\nfirst time this project has checked its scorer against QM rather than against\nexperiment.\n",
+      "evidenceLocator": "data/scored.csv :: mace_asis_kcal_mol, reference_energy_kcal_mol",
+      "extractedBy": null,
+      "level": null
+    },
+    {
+      "x": "scored.mace_cut6_kcal_mol",
+      "y": "scored.mace_asis_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 1.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.989286,
+      "ciLow": 0.91587,
+      "ciHigh": 1.0,
+      "nUnits": 15,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 1.0 lies within the 95% CI [0.916, 1.000] for r = 0.989, resampling 15 system(s)",
+      "evidenceSource": "P1. Registered at 1.0 and PREDICTED TO HOLD. Our pipeline cuts a 6 A pocket and\nmiel refuses to cut at all, stating that the SQM2.20 active-site cut \"is not in\nthis build\". These systems are already active-site models, so cutting again\nshould change little. A refutation says our truncation reorders systems that\nwere handed to us pre-truncated, which would be a defect in our pipeline visible\nnowhere else, since every other cohort we score is cut by us from a full\nprotein and has no uncut comparator.\n",
+      "evidenceLocator": "data/scored.csv :: mace_cut6_kcal_mol, mace_asis_kcal_mol",
+      "extractedBy": null,
+      "level": null
+    },
+    {
+      "x": "scored.uma_charged_kcal_mol",
+      "y": "scored.uma_neutral_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 1.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.907143,
+      "ciLow": 0.674952,
+      "ciHigh": 0.985455,
+      "nUnits": 15,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 1.0 lies OUTSIDE the 95% CI [0.675, 0.985] for r = 0.907, resampling 15 system(s)",
+      "evidenceSource": "P2. THE NEW ARM. Registered at 1.0 and PREDICTED TO BE REFUTED. Every one of the\n15 systems carries a non-zero formal charge on receptor or ligand, so scoring\nthem as neutral discards a real term in all 15. If the two arms rank identically\nthe approximation is free and miel's benchmark loses its main caveat; if they do\nnot, then a fake-neutral number on a charged set is measuring something else,\nand that applies to their result and to every MACE-OFF number this project has\never computed on a charged system.\n",
+      "evidenceLocator": "data/scored.csv :: uma_charged_kcal_mol, uma_neutral_kcal_mol",
+      "extractedBy": null,
+      "level": null
+    },
+    {
+      "x": "scored.mace_asis_kcal_mol",
+      "y": "scored.orb_energy_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 1.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.946429,
+      "ciLow": 0.735986,
+      "ciHigh": 1.0,
+      "nUnits": 15,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 1.0 lies within the 95% CI [0.736, 1.000] for r = 0.946, resampling 15 system(s)",
+      "evidenceSource": "P3. Registered at 1.0. Two different machine-learned potentials, run by two\ngroups on the same files. Agreement between them is not agreement with the QM\nreference and must not be read as such: two MLPs sharing a training distribution\ncan agree with each other and be wrong together. Read beside P0, which is the\none that compares against the QM.\n",
+      "evidenceLocator": "data/scored.csv :: mace_asis_kcal_mol, orb_energy_kcal_mol",
+      "extractedBy": null,
+      "level": null
+    },
+    {
+      "x": "scored.random_control",
+      "y": "scored.reference_energy_kcal_mol",
+      "xUnit": "1",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.157143,
+      "ciLow": -0.474265,
+      "ciHigh": 0.713761,
+      "nUnits": 15,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "claimed 0.0 lies within the 95% CI [-0.474, 0.714] for r = 0.157, resampling 15 system(s) \u2014 but that interval is 1.188 wide, over the 1.0 at which it stops discriminating. The data cannot tell, which is not the same as the claim holding",
+      "evidenceSource": "P4. Registered at 0.0 and REQUIRED TO HOLD. A seeded uniform draw against the\nsame 15 references. Its interval is the honest statement of what 15 systems buy,\nand every verdict above should be read against that width rather than against\nzero.\n",
+      "evidenceLocator": "data/scored.csv :: random_control, reference_energy_kcal_mol",
+      "extractedBy": null,
+      "level": null
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+[project]
+name = "gcmc_sampler_acceptance"
+title = "Can the GCMC sampler be made to exchange water at all, and does non-equilibrium candidate generation pay for itself?"
+context = """
+REGISTERED 2026-09-23 BEFORE THE RUN WAS SUBMITTED. data/runs.csv does not
+exist. The claimed values are predictions.
+
+WHY. Every run of job 81166 accepted a median of 13 water exchange moves out of
+35,000 attempted, a rate of 0.00037 across all 489 receptors, with no run
+accepting more than 30 and none accepting zero (ERRORS #317, measured from the
+runs' own timing.json files). A GCMC sphere is a region of space rather than a
+container, so bulk water still enters and leaves it by diffusion under molecular
+dynamics and the sphere holds a median of 30.6 waters. What grand-canonical
+sampling adds over plain dynamics is the ability to place a water in a buried
+site that diffusion cannot reach, and that is the channel measured at 13 moves.
+
+Two quantities depend on it. A water count that is flat because almost nothing
+is being exchanged is indistinguishable from one that is flat because the pocket
+has equilibrated, so the half-to-half drift criterion every campaign here is
+accepted on cannot tell them apart. And a site occupancy computed under
+near-zero exchange is how long one molecule sat in one place under dynamics,
+rather than the probability that the site is wet.
+
+WHY THE EXISTING MEASUREMENT DOES NOT SETTLE IT. The sampler was chosen on a
+bench recorded in gcmc_apo.py's docstring: "Twenty NCMC moves accepted none; two
+thousand instantaneous ones accepted eight, 0.4%", with a non-equilibrium
+candidate move costing 0.70 to 4.76 s against 0.013 s for an instantaneous one.
+Taking the campaign's own 0.00037 and its measured wall time, the instantaneous
+sampler delivers about 44 accepted moves per GPU-hour, so a non-equilibrium move
+at 0.70 s needs about 0.9 per cent acceptance to match it and one at 4.76 s
+needs about 6 per cent. Observing zero acceptances in twenty candidate moves has
+probability 0.82 when the true rate is 1 per cent and 0.36 when it is 5 per
+cent. That bench therefore cannot exclude either end of the range that decides
+the comparison, and the campaign then ran at 0.037 per cent, a tenth of the 0.4
+per cent the same bench measured, without anything comparing the two.
+
+WHAT IS VARIED AND WHY. Four non-equilibrium settings hold the molecular
+dynamics per candidate move near 1,000 steps while changing how finely the
+switch is subdivided: 9 perturbation steps of 111 propagation steps each, 24 of
+42, 49 of 20 which is gcmc_apo.py's current default, and 99 of 10. The recorded
+explanation for the cost is grand synchronising the GPU once per perturbation
+step rather than the dynamics itself, which predicts that cost tracks the number
+of perturbation steps and not the total work. Acceptance should move the other
+way, because a more gradual switch is easier to accept. The two effects are
+therefore measured against each other rather than one being assumed.
+
+PAIRED, AND CORRECTED 2026-09-23 BEFORE ANY VERDICT EXISTED. All five arms run
+the same four A71EV2A receptors from the same prepared system and attempt
+exactly 400 candidate moves each, 200 during equilibration and 200 during
+production. The receptors span the campaign's range of site counts, 105 to 163
+sites, at a constant 2,098 protein atoms.
+
+An earlier version of this paragraph said the arms run "at the same seed". That
+is wrong and the correction matters for how the intervals below are read. THE
+MONTE CARLO CHAIN IS NOT SEEDED AT ALL. `gcmc_apo.py:399` passes its --seed only
+to `setVelocitiesToTemperature`, while `grand/samplers.py` draws every Monte
+Carlo decision from the process-global numpy state: which ghost to insert at
+line 902, where to insert it at 910 to 912, which water to delete at 947, the
+insert-or-delete coin at 1093 and the acceptance draws at 1120 and 1153. So the
+arms share a receptor, a prepared system and an initial velocity distribution,
+and they do NOT share a trial sequence. The pairing is therefore on the system
+and not on the chain, every arm carries its own Monte Carlo noise, and the
+resampling unit stays the receptor. This is a general property of every GCMC run
+this project has made, not of this experiment: no run records a seed for its
+chain and none can be reproduced exactly.
+
+WHAT THIS CANNOT DECIDE. Whether the maps already produced are wrong. A site
+found by a diffusing population may still be a real hydration site, and
+ev71_water_network measured that a per-water interaction energy tracks residence
+at rho = -0.447 [-0.483, -0.407] on maps made this way. This decides whether the
+sampler can be made to exchange, and therefore whether 170 GPU-hours of
+restrained campaign should be rerun.
+"""
+
+[[datasets]]
+id = "runs"
+origin = "computed"
+files = ["data/runs.csv"]
+title = "One row per receptor and sampler arm: moves attempted and accepted, wall seconds, and the accepted moves per GPU-hour that follow"
+
+[[variables]]
+dataset = "runs"
+name = "n_pert_steps"
+unit = "count"
+description = "Perturbation steps the water's interactions are switched over in one non-equilibrium candidate move, and therefore the number of times grand synchronises the GPU within that move. 0 for the instantaneous arm."
+
+[[variables]]
+dataset = "runs"
+name = "seconds_per_move"
+unit = "1"
+description = "Wall seconds of equilibration and production divided by candidate moves attempted. Seconds, declared dimensionless because the unit table carries no second and a ratio of a time to a count is what is meant."
+
+[[variables]]
+dataset = "runs"
+name = "acceptance_rate"
+unit = "1"
+description = "Accepted candidate moves divided by attempted, over equilibration and production together, which is how job 81166's 0.00037 was computed so the two are the same quantity."
+
+[[variables]]
+dataset = "runs"
+name = "accepted_per_hour"
+unit = "1"
+description = "Accepted moves per GPU-hour, the endpoint. Per hour rather than per move, because a move that costs 366 times more has to accept 366 times more often to be worth making."
+
+[[relationships]]
+id = "M1_cost_tracks_the_perturbation_count"
+x = "runs.n_pert_steps"
+y = "runs.seconds_per_move"
+kind = "correlation"
+method = "spearman"
+claimed = 0.9
+resampling_unit = "receptor"
+evidence.source = """
+THE MECHANISM CLAIM, and a known answer for the recorded explanation. All four
+non-equilibrium arms do about the same 1,000 steps of dynamics per candidate
+move and differ only in how many perturbation steps that work is divided into.
+If the cost is GPU synchronisation once per perturbation step, as gcmc_apo.py's
+docstring states, cost per move rises steeply with this column.
+
+A value near zero refutes that explanation and says the cost is the dynamics, in
+which case no choice of subdivision makes non-equilibrium moves cheaper and the
+comparison is settled against them on cost alone.
+"""
+evidence.locator = "data/runs.csv :: n_pert_steps, seconds_per_move"
+
+[[relationships]]
+id = "M2_a_gentler_switch_is_accepted_more_often"
+x = "runs.n_pert_steps"
+y = "runs.acceptance_rate"
+kind = "correlation"
+method = "spearman"
+claimed = 0.6
+resampling_unit = "receptor"
+evidence.source = """
+THE PHYSICS. Switching a water's interactions on over more steps does less work
+against the surrounding solvent, so the candidate move should be accepted more
+often. Positive is expected and a flat result would mean the subdivision is not
+reaching the regime where non-equilibrium switching helps, most likely because
+1,000 steps of dynamics is too little however it is divided.
+
+Negative would be a surprise worth reading as a defect before a result.
+"""
+evidence.locator = "data/runs.csv :: n_pert_steps, acceptance_rate"
+
+[[relationships]]
+id = "M3_no_setting_wins_on_accepted_moves_per_hour"
+x = "runs.n_pert_steps"
+y = "runs.accepted_per_hour"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "receptor"
+evidence.source = """
+THE NULL THE EXPERIMENT HAS TO BEAT, and the reason the two claims above are
+registered separately. If cost and acceptance both rise with the perturbation
+count, the endpoint can be flat while both of its parts are strongly ordered,
+and a reader shown only the endpoint would conclude nothing was happening.
+
+Registered at zero because that is the honest prediction: the instantaneous
+sampler was chosen on this trade-off and the measurement so far, however
+underpowered, points that way. A clearly positive result identifies a setting
+worth rerunning the campaign at. The headline comparison against the
+instantaneous arm is a paired difference between arms rather than a correlation,
+so claimcheck.relate cannot express it; it is computed in the analysis and
+reported beside these verdicts, which is stated here so its absence is not read
+as an omission.
+"""
+evidence.locator = "data/runs.csv :: n_pert_steps, accepted_per_hour"
+
+[belief]
+nodes = [
+  { id = "standard_gcmc", kind = "method", status = "contested", note = "StandardGCMCSphereSampler, instantaneous insertion; measured at 0.00037 acceptance over 489 runs of job 81166" },
+  { id = "ncmc_gcmc", kind = "method", status = "untested", note = "NonequilibriumGCMCSphereSampler; rejected on a bench of twenty moves that could not resolve the deciding range" },
+  { id = "site_occupancy", kind = "quantity", status = "contested", note = "fraction of production samples a cluster held a water; under near-zero exchange this is residence under dynamics" },
+  { id = "drift_criterion", kind = "condition", status = "falsified", note = "half-to-half water count drift below 0.5 waters; cannot distinguish equilibrated from not exchanging" },
+]
+edges = [
+  { subject = "site_occupancy", predicate = "depends_on", object = "standard_gcmc" },
+  { subject = "drift_criterion", predicate = "is_validated_against", object = "standard_gcmc" },
+  { subject = "ncmc_gcmc", predicate = "supersedes", object = "standard_gcmc" },
+]

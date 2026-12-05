@@ -1,0 +1,691 @@
+@prefix cr: <http://mlcommons.org/croissant/> .
+@prefix evi: <https://w3id.org/EVI#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sc: <https://schema.org/> .
+@prefix tl: <https://w3id.org/claimcheck/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/claim/1> a evi:Claim ;
+    evi:supports <https://w3id.org/claimcheck/node/fep_standard> ;
+    tl:object <https://w3id.org/claimcheck/node/experimental_affinity> ;
+    tl:predicate "preserves_ordering_of" ;
+    tl:status "untested" ;
+    tl:subject <https://w3id.org/claimcheck/node/fep_standard> .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/claim/2> a evi:Claim ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.403, 0.101] for r = -0.129, resampling 32 ligand(s)" ;
+    evi:supports <https://w3id.org/claimcheck/node/fep_standard> ;
+    tl:object <https://w3id.org/claimcheck/node/rowan_docking_am1bcc_0local> ;
+    tl:predicate "preserves_ordering_of" ;
+    tl:status "measured" ;
+    tl:subject <https://w3id.org/claimcheck/node/fep_standard> .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.ligand> a cr:Field ;
+    rdfs:comment "Ligand identifier (32 EV-A71 2A pyrrolidines). The resampling unit." ;
+    sc:name "ligand" ;
+    tl:inDataset "ligands" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/file/data_ligands_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/verdict/D4_fep_pooled_minus_size_pearson> a evi:Method ;
+    rdfs:label "recomputed pearson_difference from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/D4_fep_pooled_minus_size_pearson> .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/verdict/D5_fep_pooled_minus_size_spearman> a evi:Method ;
+    rdfs:label "recomputed spearman_difference from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/D5_fep_pooled_minus_size_spearman> .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/verdict/R4_fep_rep2_vs_exp_spearman> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/R4_fep_rep2_vs_exp_spearman> .
+
+<https://w3id.org/claimcheck/graph> a owl:Ontology ;
+    owl:imports <https://w3id.org/EVI> .
+
+<https://w3id.org/claimcheck/node/heavy_atom_count> a tl:Node ;
+    rdfs:label "Negated heavy-atom count baseline" ;
+    tl:nodeKind "method" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/C1_heavy_atom_count_vs_exp_spearman> a evi:Evidence ;
+    rdfs:label "Standard size baseline: negated heavy-atom count vs dg_exp_kcal_mol (Spearman) on the 32 EV-A71 2A compounds." ;
+    sc:identifier "data/ligands.csv :: dg_exp_kcal_mol, neg_heavy_atoms" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/C1_heavy_atom_count_vs_exp_spearman> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/C2_heavy_atom_count_vs_exp_pearson> a evi:Evidence ;
+    rdfs:label "Standard size baseline: negated heavy-atom count vs dg_exp_kcal_mol (Pearson) on the 32 EV-A71 2A compounds." ;
+    sc:identifier "data/ligands.csv :: dg_exp_kcal_mol, neg_heavy_atoms" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/C2_heavy_atom_count_vs_exp_pearson> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/C3_rowan_best_vs_exp_spearman> a evi:Evidence ;
+    rdfs:label "Published Rowan reference (docking_am1bcc_0local) Spearman vs dg_exp_kcal_mol (0.6646 in rowan_results_overall_by_run.csv)." ;
+    sc:identifier "data/ligands.csv :: dg_exp_kcal_mol, rowan_docking_am1bcc_0local_dg_kcal_mol" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/C3_rowan_best_vs_exp_spearman> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/C4_rowan_best_vs_exp_pearson> a evi:Evidence ;
+    rdfs:label "Published Rowan reference (docking_am1bcc_0local) Pearson vs dg_exp_kcal_mol (0.6389 in rowan_results_overall_by_run.csv)." ;
+    sc:identifier "data/ligands.csv :: dg_exp_kcal_mol, rowan_docking_am1bcc_0local_dg_kcal_mol" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/C4_rowan_best_vs_exp_pearson> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/D1_fep_pooled_minus_rowan_pearson> a evi:Evidence ;
+    rdfs:label "Paired Pearson correlation difference against experiment: fep_pooled minus Rowan docking_am1bcc_0local on identical 32 ligands." ;
+    sc:identifier "data/ligands.csv :: dg_exp_kcal_mol, fep_pooled_dg_kcal_mol, rowan_docking_am1bcc_0local_dg_kcal_mol" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/D1_fep_pooled_minus_rowan_pearson> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/D2_fep_pooled_minus_rowan_spearman> a evi:Evidence ;
+    rdfs:label "Paired Spearman rank correlation difference against experiment: fep_pooled minus Rowan docking_am1bcc_0local on identical 32 ligands." ;
+    sc:identifier "data/ligands.csv :: dg_exp_kcal_mol, fep_pooled_dg_kcal_mol, rowan_docking_am1bcc_0local_dg_kcal_mol" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/D2_fep_pooled_minus_rowan_spearman> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/D3_fep_pooled_minus_rowan_mae> a evi:Evidence ;
+    rdfs:label "Paired MAE difference against experiment in kcal/mol: fep_pooled minus Rowan docking_am1bcc_0local (negative means fep_pooled has lower error)." ;
+    sc:identifier "data/ligands.csv :: dg_exp_kcal_mol, fep_pooled_dg_kcal_mol, rowan_docking_am1bcc_0local_dg_kcal_mol" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/D3_fep_pooled_minus_rowan_mae> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/D4_fep_pooled_minus_size_pearson> a evi:Evidence ;
+    rdfs:label "Paired Pearson correlation difference against experiment: fep_pooled minus negated heavy-atom count on identical 32 ligands." ;
+    sc:identifier "data/ligands.csv :: dg_exp_kcal_mol, fep_pooled_dg_kcal_mol, neg_heavy_atoms" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/D4_fep_pooled_minus_size_pearson> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/D5_fep_pooled_minus_size_spearman> a evi:Evidence ;
+    rdfs:label "Paired Spearman rank correlation difference against experiment: fep_pooled minus negated heavy-atom count on identical 32 ligands." ;
+    sc:identifier "data/ligands.csv :: dg_exp_kcal_mol, fep_pooled_dg_kcal_mol, neg_heavy_atoms" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/D5_fep_pooled_minus_size_spearman> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/KA1_self_copy_mae_difference_is_zero_KNOWN_ANSWER> a evi:Evidence ;
+    rdfs:label "KNOWN ANSWER. Self-copy comparison of fep_pooled_dg_kcal_mol against fep_pooled_copy_dg_kcal_mol under mae_difference must return 0.0 with zero-width CI [0, 0]." ;
+    sc:identifier "data/ligands.csv :: dg_exp_kcal_mol, fep_pooled_dg_kcal_mol, fep_pooled_copy_dg_kcal_mol" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/KA1_self_copy_mae_difference_is_zero_KNOWN_ANSWER> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/KA2_rep1_spearman_reproduces_0p696_KNOWN_ANSWER> a evi:Evidence ;
+    rdfs:label "KNOWN ANSWER. WLS network solve of fep-runs-rep1 reproduces the documented Spearman correlation against experiment in the [0.68, 0.71] band (0.696 in FEP_SCATTER_DIAGNOSIS.md)." ;
+    sc:identifier "data/ligands.csv :: dg_exp_kcal_mol, fep_rep1_dg_kcal_mol" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/KA2_rep1_spearman_reproduces_0p696_KNOWN_ANSWER> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/P1_fep_pooled_vs_exp_pearson> a evi:Evidence ;
+    rdfs:label "Inverse-variance pooled fep-runs WLS solve vs dg_exp_kcal_mol (Pearson)." ;
+    sc:identifier "data/ligands.csv :: dg_exp_kcal_mol, fep_pooled_dg_kcal_mol" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/P1_fep_pooled_vs_exp_pearson> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/P2_fep_pooled_vs_exp_spearman> a evi:Evidence ;
+    rdfs:label "Inverse-variance pooled fep-runs WLS solve vs dg_exp_kcal_mol (Spearman)." ;
+    sc:identifier "data/ligands.csv :: dg_exp_kcal_mol, fep_pooled_dg_kcal_mol" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/P2_fep_pooled_vs_exp_spearman> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/R1_fep_rep1_vs_exp_pearson> a evi:Evidence ;
+    rdfs:label "fep-runs-rep1 WLS solve vs dg_exp_kcal_mol (Pearson)." ;
+    sc:identifier "data/ligands.csv :: dg_exp_kcal_mol, fep_rep1_dg_kcal_mol" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/R1_fep_rep1_vs_exp_pearson> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/R2_fep_rep1_vs_exp_spearman> a evi:Evidence ;
+    rdfs:label "fep-runs-rep1 WLS solve vs dg_exp_kcal_mol (Spearman)." ;
+    sc:identifier "data/ligands.csv :: dg_exp_kcal_mol, fep_rep1_dg_kcal_mol" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/R2_fep_rep1_vs_exp_spearman> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/R3_fep_rep2_vs_exp_pearson> a evi:Evidence ;
+    rdfs:label "fep-runs-rep2 WLS solve vs dg_exp_kcal_mol (Pearson)." ;
+    sc:identifier "data/ligands.csv :: dg_exp_kcal_mol, fep_rep2_dg_kcal_mol" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/R3_fep_rep2_vs_exp_pearson> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/R4_fep_rep2_vs_exp_spearman> a evi:Evidence ;
+    rdfs:label "fep-runs-rep2 WLS solve vs dg_exp_kcal_mol (Spearman)." ;
+    sc:identifier "data/ligands.csv :: dg_exp_kcal_mol, fep_rep2_dg_kcal_mol" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/R4_fep_rep2_vs_exp_spearman> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/R5_fep_rep3_vs_exp_pearson> a evi:Evidence ;
+    rdfs:label "fep-runs-rep3 WLS solve vs dg_exp_kcal_mol (Pearson)." ;
+    sc:identifier "data/ligands.csv :: dg_exp_kcal_mol, fep_rep3_dg_kcal_mol" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/R5_fep_rep3_vs_exp_pearson> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/R6_fep_rep3_vs_exp_spearman> a evi:Evidence ;
+    rdfs:label "fep-runs-rep3 WLS solve vs dg_exp_kcal_mol (Spearman)." ;
+    sc:identifier "data/ligands.csv :: dg_exp_kcal_mol, fep_rep3_dg_kcal_mol" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/R6_fep_rep3_vs_exp_spearman> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/RC1_permuted_exp_finds_nothing_RANDOM_CONTROL> a evi:Evidence ;
+    rdfs:label "RANDOM CONTROL. Seeded permutation of dg_exp_kcal_mol against fep_pooled_dg_kcal_mol should hold around 0.0 and display the 32-ligand resolution floor." ;
+    sc:identifier "data/ligands.csv :: dg_exp_permuted_kcal_mol, fep_pooled_dg_kcal_mol" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/RC1_permuted_exp_finds_nothing_RANDOM_CONTROL> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/S1_fep_pooled_partial_spearman_given_size> a evi:Evidence ;
+    rdfs:label "Size-controlled partial Spearman correlation between fep_pooled_dg_kcal_mol and dg_exp_kcal_mol holding heavy-atom count fixed via rank residuals." ;
+    sc:identifier "data/ligands.csv :: resid_dg_exp_given_size, resid_fep_pooled_given_size" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/S1_fep_pooled_partial_spearman_given_size> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/S2_rowan_best_partial_spearman_given_size> a evi:Evidence ;
+    rdfs:label "Size-controlled partial Spearman correlation between rowan_docking_am1bcc_0local_dg_kcal_mol and dg_exp_kcal_mol holding heavy-atom count fixed via rank residuals." ;
+    sc:identifier "data/ligands.csv :: resid_dg_exp_given_size, resid_rowan_given_size" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/S2_rowan_best_partial_spearman_given_size> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.dg_exp_permuted_kcal_mol> a cr:Field ;
+    rdfs:comment "Seeded permutation of dg_exp_kcal_mol across the 32 ligands for random control RC1." ;
+    sc:name "dg_exp_permuted_kcal_mol" ;
+    tl:inDataset "ligands" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/file/data_ligands_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.fep_pooled_copy_dg_kcal_mol> a cr:Field ;
+    rdfs:comment "Exact copy of fep_pooled_dg_kcal_mol for the KA1 self-copy known answer." ;
+    sc:name "fep_pooled_copy_dg_kcal_mol" ;
+    tl:inDataset "ligands" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/file/data_ligands_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.resid_fep_pooled_given_size> a cr:Field ;
+    rdfs:comment "OLS residual of mid-ranked fep_pooled_dg_kcal_mol regressed on mid-ranked neg_heavy_atoms." ;
+    sc:name "resid_fep_pooled_given_size" ;
+    tl:inDataset "ligands" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/file/data_ligands_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.resid_rowan_given_size> a cr:Field ;
+    rdfs:comment "OLS residual of mid-ranked rowan_docking_am1bcc_0local_dg_kcal_mol regressed on mid-ranked neg_heavy_atoms." ;
+    sc:name "resid_rowan_given_size" ;
+    tl:inDataset "ligands" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/file/data_ligands_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/C1_heavy_atom_count_vs_exp_spearman> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.399, 0.309] for r = -0.066, resampling 32 ligand(s)" ;
+    tl:ciHigh 3.08685e-01 ;
+    tl:ciLow -3.98937e-01 ;
+    tl:claimId "C1_heavy_atom_count_vs_exp_spearman" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -6.6284e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_standard_accuracy> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/C1_heavy_atom_count_vs_exp_spearman> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.dg_exp_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.neg_heavy_atoms> .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/C2_heavy_atom_count_vs_exp_pearson> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.381, 0.287] for r = -0.066, resampling 32 ligand(s)" ;
+    tl:ciHigh 2.86821e-01 ;
+    tl:ciLow -3.81189e-01 ;
+    tl:claimId "C2_heavy_atom_count_vs_exp_pearson" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -6.6361e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_standard_accuracy> ;
+    tl:method "pearson" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/C2_heavy_atom_count_vs_exp_pearson> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.dg_exp_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.neg_heavy_atoms> .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/C3_rowan_best_vs_exp_spearman> a tl:Relationship ;
+    rdfs:comment "claimed 0.665 lies within the 95% CI [0.345, 0.861] for r = 0.665, resampling 32 ligand(s)" ;
+    tl:ciHigh 8.61459e-01 ;
+    tl:ciLow 3.44606e-01 ;
+    tl:claimId "C3_rowan_best_vs_exp_spearman" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 6.65e-01 ;
+    tl:estimate 6.64589e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_standard_accuracy> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/C3_rowan_best_vs_exp_spearman> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.dg_exp_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.rowan_docking_am1bcc_0local_dg_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/C4_rowan_best_vs_exp_pearson> a tl:Relationship ;
+    rdfs:comment "claimed 0.639 lies within the 95% CI [0.404, 0.808] for r = 0.639, resampling 32 ligand(s)" ;
+    tl:ciHigh 8.08407e-01 ;
+    tl:ciLow 4.0404e-01 ;
+    tl:claimId "C4_rowan_best_vs_exp_pearson" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 6.39e-01 ;
+    tl:estimate 6.38886e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_standard_accuracy> ;
+    tl:method "pearson" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/C4_rowan_best_vs_exp_pearson> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.dg_exp_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.rowan_docking_am1bcc_0local_dg_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/D1_fep_pooled_minus_rowan_pearson> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.388, 0.122] for r = -0.115, resampling 32 ligand(s)" ;
+    tl:baseline <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.rowan_docking_am1bcc_0local_dg_kcal_mol> ;
+    tl:ciHigh 1.22031e-01 ;
+    tl:ciLow -3.88418e-01 ;
+    tl:claimId "D1_fep_pooled_minus_rowan_pearson" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -1.15371e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_standard_accuracy> ;
+    tl:method "pearson_difference" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/D1_fep_pooled_minus_rowan_pearson> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.dg_exp_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.fep_pooled_dg_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/D2_fep_pooled_minus_rowan_spearman> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.403, 0.101] for r = -0.129, resampling 32 ligand(s)" ;
+    tl:baseline <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.rowan_docking_am1bcc_0local_dg_kcal_mol> ;
+    tl:ciHigh 1.0127e-01 ;
+    tl:ciLow -4.03238e-01 ;
+    tl:claimId "D2_fep_pooled_minus_rowan_spearman" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -1.29399e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_standard_accuracy> ;
+    tl:method "spearman_difference" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/D2_fep_pooled_minus_rowan_spearman> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.dg_exp_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.fep_pooled_dg_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/D3_fep_pooled_minus_rowan_mae> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.003, 0.377] for mae_difference = 0.185, resampling 32 ligand(s)" ;
+    tl:baseline <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.rowan_docking_am1bcc_0local_dg_kcal_mol> ;
+    tl:ciHigh 3.76588e-01 ;
+    tl:ciLow -3.364e-03 ;
+    tl:claimId "D3_fep_pooled_minus_rowan_mae" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 1.84733e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_standard_accuracy> ;
+    tl:method "mae_difference" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/D3_fep_pooled_minus_rowan_mae> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.dg_exp_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.fep_pooled_dg_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/KA1_self_copy_mae_difference_is_zero_KNOWN_ANSWER> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [0.000, 0.000] for mae_difference = 0.000, resampling 32 ligand(s)" ;
+    tl:baseline <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.fep_pooled_copy_dg_kcal_mol> ;
+    tl:ciHigh 0e+00 ;
+    tl:ciLow 0e+00 ;
+    tl:claimId "KA1_self_copy_mae_difference_is_zero_KNOWN_ANSWER" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 0e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_standard_accuracy> ;
+    tl:method "mae_difference" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/KA1_self_copy_mae_difference_is_zero_KNOWN_ANSWER> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.dg_exp_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.fep_pooled_dg_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/KA2_rep1_spearman_reproduces_0p696_KNOWN_ANSWER> a tl:Relationship ;
+    rdfs:comment "claimed 0.696 lies within the 95% CI [0.432, 0.860] for r = 0.696, resampling 32 ligand(s)" ;
+    tl:ciHigh 8.5972e-01 ;
+    tl:ciLow 4.32303e-01 ;
+    tl:claimId "KA2_rep1_spearman_reproduces_0p696_KNOWN_ANSWER" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 6.96e-01 ;
+    tl:estimate 6.95748e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_standard_accuracy> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/KA2_rep1_spearman_reproduces_0p696_KNOWN_ANSWER> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.dg_exp_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.fep_rep1_dg_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/P1_fep_pooled_vs_exp_pearson> a tl:Relationship ;
+    rdfs:comment "the 95% CI [0.259, 0.708] for r = 0.524, resampling 32 ligand(s) straddles a bound of the claimed range [0.4, 1]; the data cannot tell which side the value is on" ;
+    tl:ciHigh 7.07673e-01 ;
+    tl:ciLow 2.58713e-01 ;
+    tl:claimId "P1_fep_pooled_vs_exp_pearson" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 4e-01 ;
+    tl:estimate 5.23515e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_standard_accuracy> ;
+    tl:method "pearson" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/P1_fep_pooled_vs_exp_pearson> ;
+    tl:status "untested" ;
+    tl:verdict "unverifiable" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.dg_exp_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.fep_pooled_dg_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/P2_fep_pooled_vs_exp_spearman> a tl:Relationship ;
+    rdfs:comment "the 95% CI [0.199, 0.774] for r = 0.535, resampling 32 ligand(s) straddles a bound of the claimed range [0.4, 1]; the data cannot tell which side the value is on" ;
+    tl:ciHigh 7.73855e-01 ;
+    tl:ciLow 1.99411e-01 ;
+    tl:claimId "P2_fep_pooled_vs_exp_spearman" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 4e-01 ;
+    tl:estimate 5.35191e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_standard_accuracy> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/P2_fep_pooled_vs_exp_spearman> ;
+    tl:status "untested" ;
+    tl:verdict "unverifiable" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.dg_exp_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.fep_pooled_dg_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/R1_fep_rep1_vs_exp_pearson> a tl:Relationship ;
+    rdfs:comment "the 95% CI [0.483, 0.836] for r = 0.686, resampling 32 ligand(s) lies within the claimed range [0.4, 1]" ;
+    tl:ciHigh 8.36035e-01 ;
+    tl:ciLow 4.83283e-01 ;
+    tl:claimId "R1_fep_rep1_vs_exp_pearson" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 4e-01 ;
+    tl:estimate 6.85583e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_standard_accuracy> ;
+    tl:method "pearson" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/R1_fep_rep1_vs_exp_pearson> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.dg_exp_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.fep_rep1_dg_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/R2_fep_rep1_vs_exp_spearman> a tl:Relationship ;
+    rdfs:comment "the 95% CI [0.432, 0.860] for r = 0.696, resampling 32 ligand(s) lies within the claimed range [0.4, 1]" ;
+    tl:ciHigh 8.5972e-01 ;
+    tl:ciLow 4.32303e-01 ;
+    tl:claimId "R2_fep_rep1_vs_exp_spearman" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 4e-01 ;
+    tl:estimate 6.95748e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_standard_accuracy> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/R2_fep_rep1_vs_exp_spearman> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.dg_exp_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.fep_rep1_dg_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/R3_fep_rep2_vs_exp_pearson> a tl:Relationship ;
+    rdfs:comment "the 95% CI [-0.424, 0.449] for r = 0.083, resampling 32 ligand(s) straddles a bound of the claimed range [0.4, 1]; the data cannot tell which side the value is on" ;
+    tl:ciHigh 4.49357e-01 ;
+    tl:ciLow -4.2403e-01 ;
+    tl:claimId "R3_fep_rep2_vs_exp_pearson" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 4e-01 ;
+    tl:estimate 8.2778e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_standard_accuracy> ;
+    tl:method "pearson" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/R3_fep_rep2_vs_exp_pearson> ;
+    tl:status "untested" ;
+    tl:verdict "unverifiable" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.dg_exp_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.fep_rep2_dg_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/R5_fep_rep3_vs_exp_pearson> a tl:Relationship ;
+    rdfs:comment "the 95% CI [-0.218, 0.488] for r = 0.178, resampling 32 ligand(s) straddles a bound of the claimed range [0.4, 1]; the data cannot tell which side the value is on" ;
+    tl:ciHigh 4.88401e-01 ;
+    tl:ciLow -2.18403e-01 ;
+    tl:claimId "R5_fep_rep3_vs_exp_pearson" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 4e-01 ;
+    tl:estimate 1.78254e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_standard_accuracy> ;
+    tl:method "pearson" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/R5_fep_rep3_vs_exp_pearson> ;
+    tl:status "untested" ;
+    tl:verdict "unverifiable" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.dg_exp_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.fep_rep3_dg_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/R6_fep_rep3_vs_exp_spearman> a tl:Relationship ;
+    rdfs:comment "the 95% CI [-0.354, 0.423] for r = 0.042, resampling 32 ligand(s) straddles a bound of the claimed range [0.4, 1]; the data cannot tell which side the value is on" ;
+    tl:ciHigh 4.22745e-01 ;
+    tl:ciLow -3.53506e-01 ;
+    tl:claimId "R6_fep_rep3_vs_exp_spearman" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 4e-01 ;
+    tl:estimate 4.2155e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_standard_accuracy> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/R6_fep_rep3_vs_exp_spearman> ;
+    tl:status "untested" ;
+    tl:verdict "unverifiable" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.dg_exp_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.fep_rep3_dg_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/RC1_permuted_exp_finds_nothing_RANDOM_CONTROL> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.414, 0.332] for r = -0.051, resampling 32 ligand(s)" ;
+    tl:ciHigh 3.32231e-01 ;
+    tl:ciLow -4.1432e-01 ;
+    tl:claimId "RC1_permuted_exp_finds_nothing_RANDOM_CONTROL" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -5.132e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_standard_accuracy> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/RC1_permuted_exp_finds_nothing_RANDOM_CONTROL> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.dg_exp_permuted_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.fep_pooled_dg_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/S1_fep_pooled_partial_spearman_given_size> a tl:Relationship ;
+    rdfs:comment "the 95% CI [0.226, 0.767] for r = 0.538, resampling 32 ligand(s) straddles a bound of the claimed range [0.3, 1]; the data cannot tell which side the value is on" ;
+    tl:ciHigh 7.67293e-01 ;
+    tl:ciLow 2.26262e-01 ;
+    tl:claimId "S1_fep_pooled_partial_spearman_given_size" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 3e-01 ;
+    tl:estimate 5.38195e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_standard_accuracy> ;
+    tl:method "pearson" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/S1_fep_pooled_partial_spearman_given_size> ;
+    tl:status "untested" ;
+    tl:verdict "unverifiable" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.resid_dg_exp_given_size> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.resid_fep_pooled_given_size> .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/S2_rowan_best_partial_spearman_given_size> a tl:Relationship ;
+    rdfs:comment "the 95% CI [0.375, 0.873] for r = 0.664, resampling 32 ligand(s) lies within the claimed range [0.3, 1]" ;
+    tl:ciHigh 8.73255e-01 ;
+    tl:ciLow 3.74936e-01 ;
+    tl:claimId "S2_rowan_best_partial_spearman_given_size" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 3e-01 ;
+    tl:estimate 6.6379e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_standard_accuracy> ;
+    tl:method "pearson" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/S2_rowan_best_partial_spearman_given_size> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.resid_dg_exp_given_size> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.resid_rowan_given_size> .
+
+<https://w3id.org/claimcheck/node/experimental_affinity> a tl:Node ;
+    rdfs:label "Experimental binding free energy (32 EV-A71 2A pyrrolidines)" ;
+    evi:supports <https://w3id.org/claimcheck/node/fep_standard> ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/node/rowan_docking_am1bcc_0local> a tl:Node ;
+    rdfs:label "Rowan published reference docking_am1bcc_0local on EV-A71 2A" ;
+    evi:supports <https://w3id.org/claimcheck/node/fep_standard> ;
+    tl:nodeKind "reference" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.fep_rep2_dg_kcal_mol> a cr:Field ;
+    rdfs:comment "WLS network solve of fep-runs-rep2 (weights 1/sigma_mbar^2), mean-centred to experimental dG_exp." ;
+    sc:name "fep_rep2_dg_kcal_mol" ;
+    tl:inDataset "ligands" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/file/data_ligands_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.fep_rep3_dg_kcal_mol> a cr:Field ;
+    rdfs:comment "WLS network solve of fep-runs-rep3 (weights 1/sigma_mbar^2), mean-centred to experimental dG_exp." ;
+    sc:name "fep_rep3_dg_kcal_mol" ;
+    tl:inDataset "ligands" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/file/data_ligands_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.resid_dg_exp_given_size> a cr:Field ;
+    rdfs:comment "OLS residual of mid-ranked dg_exp_kcal_mol regressed on mid-ranked neg_heavy_atoms." ;
+    sc:name "resid_dg_exp_given_size" ;
+    tl:inDataset "ligands" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/file/data_ligands_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/D4_fep_pooled_minus_size_pearson> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies OUTSIDE the 95% CI [0.113, 1.006] for r = 0.590, resampling 32 ligand(s)" ;
+    tl:baseline <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.neg_heavy_atoms> ;
+    tl:ciHigh 1.005562e+00 ;
+    tl:ciLow 1.12652e-01 ;
+    tl:claimId "D4_fep_pooled_minus_size_pearson" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 5.89876e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_standard_accuracy> ;
+    tl:method "pearson_difference" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/D4_fep_pooled_minus_size_pearson> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.dg_exp_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.fep_pooled_dg_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/D5_fep_pooled_minus_size_spearman> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies OUTSIDE the 95% CI [0.040, 1.050] for r = 0.601, resampling 32 ligand(s)" ;
+    tl:baseline <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.neg_heavy_atoms> ;
+    tl:ciHigh 1.049741e+00 ;
+    tl:ciLow 4.0443e-02 ;
+    tl:claimId "D5_fep_pooled_minus_size_spearman" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 6.01475e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_standard_accuracy> ;
+    tl:method "spearman_difference" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/D5_fep_pooled_minus_size_spearman> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.dg_exp_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.fep_pooled_dg_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/relationship/R4_fep_rep2_vs_exp_spearman> a tl:Relationship ;
+    rdfs:comment "the 95% CI [-0.454, 0.344] for r = -0.061, resampling 32 ligand(s) lies OUTSIDE the claimed range [0.4, 1]" ;
+    tl:ciHigh 3.44141e-01 ;
+    tl:ciLow -4.53576e-01 ;
+    tl:claimId "R4_fep_rep2_vs_exp_spearman" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 4e-01 ;
+    tl:estimate -6.085e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_standard_accuracy> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/evidence/R4_fep_rep2_vs_exp_spearman> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.dg_exp_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.fep_rep2_dg_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.fep_rep1_dg_kcal_mol> a cr:Field ;
+    rdfs:comment "WLS network solve of fep-runs-rep1 (weights 1/sigma_mbar^2), mean-centred to experimental dG_exp." ;
+    sc:name "fep_rep1_dg_kcal_mol" ;
+    tl:inDataset "ligands" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/file/data_ligands_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.neg_heavy_atoms> a cr:Field ;
+    rdfs:comment "Negated heavy-atom count (-n_heavy) computed from SMILES, oriented so more negative predicts tighter binding." ;
+    sc:name "neg_heavy_atoms" ;
+    tl:inDataset "ligands" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/file/data_ligands_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.rowan_docking_am1bcc_0local_dg_kcal_mol> a cr:Field ;
+    rdfs:comment "Rowan published docking_am1bcc_0local shifted predicted dG from rowan_results_per_compound_wide.csv." ;
+    sc:name "rowan_docking_am1bcc_0local_dg_kcal_mol" ;
+    tl:inDataset "ligands" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/file/data_ligands_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/node/fep_standard> a tl:Node ;
+    rdfs:label "Audited EV-A71 2A standard fep-runs (5 ns/window, no replica exchange, 3 replicates)" ;
+    tl:nodeKind "method" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.fep_pooled_dg_kcal_mol> a cr:Field ;
+    rdfs:comment "WLS network solve of the inverse-variance pooled 51-edge fep-runs network (weights 1/sigma_mbar^2), mean-centred to experimental dG_exp." ;
+    sc:name "fep_pooled_dg_kcal_mol" ;
+    tl:inDataset "ligands" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/file/data_ligands_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/file/data_ligands_csv> a cr:FileObject ;
+    sc:name "data_ligands_csv" ;
+    sc:sha256 "5d16c8c3524bd4ae354a12b0a582c58c3413540f1ca0cc8fb53969c94b718d27" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/ev71_standard_accuracy/records/ligands.dg_exp_kcal_mol> a cr:Field ;
+    rdfs:comment "Experimental binding free energy (-R * T * ln(10) * pKD at 298.15 K) from rowan_results_per_compound_wide.csv." ;
+    sc:name "dg_exp_kcal_mol" ;
+    tl:inDataset "ligands" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/file/data_ligands_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/project/ev71_standard_accuracy> a sc:Dataset ;
+    sc:distribution <https://w3id.org/claimcheck/exp/ev71_standard_accuracy/file/data_ligands_csv> ;
+    sc:name "ev71_standard_accuracy" .
+

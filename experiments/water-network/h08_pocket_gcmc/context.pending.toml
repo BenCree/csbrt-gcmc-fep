@@ -1,0 +1,703 @@
+################################################################################################
+# h08_pocket_gcmc: the H08 arms, REGISTERED 2026-11-15 BEFORE ANY OF THEIR DATA EXISTED.
+#
+# These are predictions about a Loch GCMC run on the CRY1 secondary pocket with H08 that had not
+# been started when this file was written. They are here rather than in `context.toml` for one
+# reason only: claimcheck refuses a DAG whose declared files are absent, and the EV-A71 arm can
+# be adjudicated tonight while a GPU run cannot. NOTHING HERE IS A QUANTITY CLAIMCHECK CANNOT
+# EXPRESS. Every claim below uses an estimator already in `relate.ESTIMATORS` and every one of
+# them moves into `context.toml` unchanged, `claimed` values untouched, as soon as its table
+# exists. Until then they are reported as NOT YET ADJUDICATED, never as held or falsified.
+#
+# THE ARMS, AND WHY THE SECOND ONE IS THE FAILING TWIN
+# ----------------------------------------------------
+# `production`  the canonical Loch production schedule: 2,500 cycles of 200 GCMC attempts and
+#               2,000 molecular dynamics steps at 2 fs, so 10 ns and 500,000 insertion and
+#               deletion attempts, reported every cycle. This is the arm the owner asked for.
+# `uvt1`        the FIRST equilibration stage of the same run, which starts from 45 ghost waters
+#               and a pocket that has not been filled. It MUST show drift. It costs nothing
+#               extra: the stage runs anyway and writes its own ghost history and trajectory.
+#
+# The failing twin is therefore the same system, the same sampler and the same seed at an
+# earlier stage, not a separate short job. That is a stronger control than a deliberately
+# truncated run, because a truncated run differs from the real one only in length while this
+# one differs in the thing being claimed: whether the pocket has had time to fill.
+#
+# THE DECISIONS IN THESE CLAIMS, NONE OF WHICH ARE THIS FILE'S TO TAKE
+# ---------------------------------------------------------------------
+# The sphere radius (10 A), the excess chemical potential (-6.09 kcal/mol), the standard volume
+# (30.345 A^3) and the ghost count (45) are the Loch pipeline's own constants, quoted from
+# csbrt-gcmc-fep/loch_fep_pipeline/scripts/ev71_loch_common.py. The run length, the block count
+# (20), the half-water tolerance and the turnover threshold are set to the same values the
+# EV-A71 arm uses so the two arms are comparable. EVERY ONE OF THEM IS THE PROJECT OWNER'S
+# DECISION, taken at these values so the experiment can run, and reported as taken.
+################################################################################################
+
+[[datasets]]
+id = "blocks_h08_drop"
+origin = "computed"
+level = "real"
+files = ["data/blocks_h08_drop.csv"]
+title = "One row per block of H08 production frames: the mean number of waters in the GCMC sphere, and the turnover rate in that block"
+
+[[datasets]]
+id = "halves_h08_drop"
+origin = "computed"
+level = "real"
+files = ["data/halves_h08_drop.csv"]
+title = "One row per pair of H08 production blocks separated by half the production period: the change in the sphere water count over that lag"
+
+[[datasets]]
+id = "blocks_h08_drop_uvt1"
+origin = "computed"
+level = "real"
+files = ["data/blocks_h08_drop_uvt1.csv"]
+title = "THE FAILING TWIN. The same table for the first equilibration stage, which starts from an unfilled pocket and must show drift"
+
+[[variables]]
+dataset = "blocks_h08_drop"
+name = "block_index"
+unit = "1"
+description = "Position of this block in the production period, 0 upwards."
+
+[[variables]]
+dataset = "blocks_h08_drop"
+name = "n_mean"
+unit = "1"
+description = "Mean number of water oxygens inside the 10 A GCMC sphere over this block's frames, with the exact minimum image applied and that frame's inactive ghost residues excluded. A count of water molecules, declared dimensionless because the unit table carries no count."
+
+[[variables]]
+dataset = "blocks_h08_drop"
+name = "change_rate"
+unit = "1"
+description = "Water residues entering or leaving the sphere per frame, averaged over this block. Zero means the pocket population is frozen however flat n_mean is."
+
+[[variables]]
+dataset = "halves_h08_drop"
+name = "half_delta"
+unit = "1"
+description = "The later block's mean sphere water count less the earlier one's, for two blocks separated by half the production period. Positive means the count rose; the sign convention is later minus earlier."
+
+[[variables]]
+dataset = "blocks_h08_drop_uvt1"
+name = "block_index"
+unit = "1"
+description = "Position of this block in the first equilibration stage, 0 upwards."
+
+[[variables]]
+dataset = "blocks_h08_drop_uvt1"
+name = "n_mean"
+unit = "1"
+description = "Mean number of waters in the sphere over this block of the equilibration stage, in water molecules."
+
+[[relationships]]
+id = "H1_drop_the_pocket_water_count_does_not_drift_across_h08_production"
+x = "blocks_h08_drop.block_index"
+y = "blocks_h08_drop.n_mean"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "block"
+evidence.source = """
+THE HEADLINE CLAIM, and the one the owner asked for: has the number of waters in the H08 pocket
+reached a stationary value?
+
+Registered at zero. The protocol runs 10 ns of production after three equilibration stages, and
+if that is not enough to fill a solvent-exposed secondary pocket then no water number taken
+from this campaign means anything. A clearly positive value says the pocket was still filling
+and the run must be longer before any water is used.
+
+NOT SUFFICIENT ALONE, and never reported alone: it is read with H3, because a sampler that
+exchanges nothing also gives zero here.
+
+A NOTE ON WHAT THIS DESIGN CAN RESOLVE, written before the data. The EV-A71 arm measured this
+same claim at 20 blocks and returned a 95% interval 0.88 wide, with its own random control
+coming back `unverifiable` at a width of 1.10. A rank correlation over 20 points is imprecise
+however well each block is sampled, so this claim is expected to be weak and the half-run
+difference H2 is expected to carry the result. That is stated here, before the H08 data exist,
+so a wide interval is read as a known property of the design and not as a disappointment.
+"""
+evidence.locator = "data/blocks_h08_drop.csv :: block_index, n_mean"
+
+[[relationships]]
+id = "H2_drop_the_h08_pocket_count_does_not_move_over_half_the_production_period"
+x = "halves_h08_drop.half_delta"
+y = "halves_h08_drop.half_delta"
+kind = "value"
+method = "mean"
+claimed_range = [-0.5, 0.5]
+resampling_unit = "pair"
+evidence.source = """
+THE OWNER'S BEFORE-AND-AFTER, on the arm he asked for: the mean change in the pocket water
+count over half a production period.
+
+The half-water bound is this lab's own existing criterion, from the docstring of
+/home/ben/code/projects/water-network/gcmc-miel/gcmc_md_water/code/gcmc_apo.py. ON THIS ARM IT
+IS A TIGHT BOUND and that is the point: the sphere holds of order 50 waters, so half a water is
+about one per cent of the population, where on the EV-A71 site arm the same number was about
+seven per cent of a count bounded at 7. The same tolerance therefore asks much more here, and
+the report says so rather than letting one threshold stand for two different demands. WHETHER
+HALF A WATER IS THE RIGHT BOUND FOR A SPHERE COUNT IS THE PROJECT OWNER'S DECISION.
+"""
+evidence.locator = "data/halves_h08_drop.csv :: half_delta"
+
+[[relationships]]
+id = "H3_drop_the_h08_pocket_population_turns_over_during_production"
+x = "blocks_h08_drop.change_rate"
+y = "blocks_h08_drop.change_rate"
+kind = "value"
+method = "mean"
+claimed_range = [0.5, inf]
+resampling_unit = "block"
+evidence.source = """
+THE CLAIM THAT MAKES H1 AND H2 MEAN ANYTHING.
+
+/home/ben/code/projects/water-network/gcmc-miel/gcmc_sampler_acceptance/context.toml records the
+half-to-half drift criterion as falsified because across 489 receptors that sampler accepted a
+median of 13 exchanges in 35,000 attempts, and a frozen population passes any stationarity test
+ever written. This asks whether the waters in the sphere actually changed.
+
+Half a water entering or leaving per frame is one every 8 ps. THE THRESHOLD IS A DECISION AND
+IT IS THE PROJECT OWNER'S. It is deliberately weak: it separates a moving population from a
+frozen one and certifies nothing about whether the exchange is fast enough for any particular
+purpose.
+
+This counts exchange by diffusion as well as by accepted GCMC move, so it is an upper bound on
+grand-canonical exchange and a direct measure of turnover, which is what H1 needs. The accepted
+insertion and deletion counts that Loch's sampler reports are recorded beside it, because the
+Monte Carlo best-practice checklist (Hatch et al., LiveCoMS 6(1):3289) asks for an acceptance
+rate against a tractable limit and this run can supply one where the campaign's grand runs
+could not.
+"""
+evidence.locator = "data/blocks_h08_drop.csv :: change_rate"
+
+[[relationships]]
+id = "H4_failing_twin_the_equilibration_stage_has_not_equilibrated"
+x = "withdrawn_h4.block_index"
+y = "withdrawn_h4.n_mean"
+kind = "correlation"
+method = "spearman"
+claimed_range = [0.3, 1.0]
+resampling_unit = "block"
+evidence.source = """
+WITHDRAWN BEFORE ANY DATA EXISTED, 2026-11-16, AND REPLACED BY H4b. NOT ADJUDICATED.
+
+`x` AND `y` NAME A DATASET THAT DOES NOT EXIST, DELIBERATELY. They were written as
+`blocks_h08_uvt1.block_index` and `.n_mean`, and a bulk rename of the dataset ids on
+2026-11-16 pointed them at H4b's table, which would have let `relate` hand this withdrawn
+claim a verdict off its replacement's data. The locator is `withdrawn_h4`, which nothing
+produces, so it stays unadjudicated whatever is run. **This claim must NOT be moved into
+context.toml with the others**; a declared file that is absent makes claimcheck refuse the DAG,
+which is the correct outcome for a claim that should never be graded. The
+`claimed_range` is untouched, as a withdrawn claim's always is; what was wrong with it is
+below, and the replacement is dated and labelled as one.
+
+THE CLAIM WAS NOT COMPUTABLE AS WRITTEN. Three things, all of them in the pipeline source and
+none of them discovered by running anything:
+
+1. UVT1 WRITES NO TRAJECTORY. `ev71_equilibrate.py` saves a prmtop, an rst7, a pdb, a ghost
+   history and a state CSV for the stage, and no DCD. `n_mean`, declared here as the geometric
+   count of water oxygens inside the sphere with the exact minimum image, has nothing to be
+   computed from.
+2. 10,000 OF THE 110,000 ATTEMPTS LEAVE NO RECORD. `UVT1_INITIAL_ATTEMPTS` is 10,000 and
+   `ev71_equilibrate.py` performs that move BEFORE the cycle loop, so before the first
+   `write_ghost_residues()` and before the first `print_sampler`. The first recorded value is
+   taken after 11,000 attempts. If the pocket fills inside the unrecorded 9.1%, the stage reads
+   flat however far it drifted, and the failing twin passes by construction: a test that cannot
+   return a negative, which is the exact defect this claim exists to prevent.
+3. THE STAGE IS 1.1 PICOSECONDS OF MD. `UVT1_MD_STEPS` is 5 at 2 fs over 110 cycles. Blocks of
+   it are not blocks of a trajectory in any ordinary sense, and the claim's text did not say so.
+
+The first of those makes the claim impossible and the second would have made its verdict
+meaningless. Both were settled from the source before the run was submitted, which is the only
+time either could have been fixed without choosing the answer.
+"""
+evidence.note = """
+Superseded by H4b_failing_twin_the_equilibration_stage_fills_the_pocket, 2026-11-16, before any
+H08 data existed. Kept, never edited, never adjudicated: there is no table for it and there
+will not be one.
+"""
+evidence.locator = "data/blocks_h08_drop_uvt1.csv :: block_index, n_mean (never produced)"
+
+[[relationships]]
+id = "H4b_drop_failing_twin_the_equilibration_stage_fills_the_pocket"
+x = "blocks_h08_drop_uvt1.block_index"
+y = "blocks_h08_drop_uvt1.n_mean"
+kind = "correlation"
+method = "spearman"
+claimed_range = [0.3, 1.0]
+resampling_unit = "block"
+evidence.source = """
+THE FAILING TWIN, dated replacement for H4, registered 2026-11-16 before any H08 data existed.
+The prediction is unchanged, a rank correlation between 0.3 and 1.0: the first equilibration
+stage starts from a pocket that has been emptied and 45 ghost waters waiting, so the water
+count must RISE through it. What changed is what the column is and how the stage is run.
+
+WHAT N IS HERE. `n_mean` is the block mean of `n_sphere_loch`, which is
+`loch.GCMCSampler.num_waters()`, documented at loch/_sampler.py:915 as "the number of waters in
+the GCMC region", reported once per cycle by `ev71_loch_common.print_sampler` to stdout. It is
+the sampler's own count, not a geometric pass over a trajectory, because UVT1 writes no
+trajectory to make a geometric pass over. The production arm measures the same quantity two
+ways and claims they agree (H6), which is what licenses reading this column as a water count.
+
+THE PROTOCOL DEVIATION THAT MAKES IT TESTABLE, AND IT IS A DECISION. UVT1 is run with
+`--initial-attempts 0 --uvt1-cycles 110` in place of the pipeline default of 10,000 initial
+attempts and 100 cycles. The attempt total is identical at 110,000 and every one of them now
+falls inside a reported cycle, where under the default the first 10,000 are performed before
+any report exists. The MD content of the stage changes by 50 steps, 0.1 ps out of 1.1 ps.
+Without the change the claim is untestable in the precise sense that it cannot return a
+negative; with it, a flat result is a result. THE DEVIATION IS THE PROJECT OWNER'S TO ACCEPT OR
+REVERSE and it is recorded in the Snakefile, in cluster/h08_gcmc.sbatch and in the acceptance
+check, which refuses a run whose recorded `initial_attempts` is not 0.
+
+WHY THIS IS THE RIGHT TWIN. The stage runs as part of the protocol whatever happens, so it
+costs no extra GPU time, and it differs from the production arm in exactly the thing being
+claimed rather than in length. If it comes back flat, one of two things is true and both
+matter: the pocket was already full when equilibration began, which would mean the preparation
+does the work and the GCMC stage is not needed, or the sampler is not inserting, which voids H1
+and H2 as well. Either way the production verdict cannot be read until this one is explained.
+
+THE THIRD WAY THIS CLAIM WOULD HAVE BEEN FLAT BY CONSTRUCTION, found 2026-11-16 and fixed
+before any data existed. `blocks_from_trace.py` discards the equilibration period at Chodera's
+point before it blocks anything, which is right for every production arm here and exactly
+wrong for this one: the claim IS that the count rises, and Chodera's rule finds the end of the
+rise and deletes it, leaving the plateau and a flat verdict however hard the pocket filled.
+The twin is now blocked with `--no-truncate` over the whole stage. The discard point is still
+computed and still written to data/equilibration_h08_<arm>_uvt1.csv, so what would have been
+removed is on the record and the sensitivity can be read either way.
+
+WHAT THIS DESIGN CAN RESOLVE. 20 blocks of 5 or 6 cycles each. The EV-A71 arm returned a 95%
+interval 0.88 wide on the same claim form at the same block count, so a correlation near 1.0
+will be resolved and one near 0.3 will not. That is stated before the data.
+"""
+evidence.locator = "data/blocks_h08_drop_uvt1.csv :: block_index, n_mean"
+
+[[relationships]]
+id = "H5_drop_random_control_the_shuffled_production_series_has_no_trend"
+x = "control_shuffled_h08_drop.block_index"
+y = "control_shuffled_h08_drop.n_mean"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "block"
+evidence.source = """
+THE RANDOM CONTROL, which the H08 arm did not have until 2026-11-16 although the EV-A71 arm
+had one from the start. Its absence meant H1 could have been read as stationarity when the
+design cannot resolve a trend at all.
+
+The same production values in a permuted order, permuted with the recorded seed. Any ordering
+signal is destroyed, so the rank correlation against block position is zero in expectation and
+this claim says the estimator reports that. The EV-A71 arm's own shuffled control came back
+`unverifiable` at an interval width of 1.10 over 20 blocks, so THE EXPECTED OUTCOME HERE IS
+ALSO `unverifiable`, and that is the finding: at 20 blocks this design cannot distinguish a
+permuted series from a stationary one, and H1 therefore cannot carry the result on its own.
+H2, the half-run difference, is what carries it.
+"""
+evidence.locator = "data/control_shuffled_h08_drop.csv :: block_index, n_mean"
+
+[[relationships]]
+id = "H6_drop_known_answer_the_two_sphere_counts_are_the_same_quantity"
+x = "paired_counts_h08_drop.n_sphere_geometric"
+y = "paired_counts_h08_drop.n_sphere_loch"
+kind = "correlation"
+method = "spearman"
+claimed = 1.0
+tie_tol = 1.0e-9
+resampling_unit = "block"
+evidence.source = """
+THE KNOWN-ANSWER CLAIM: the same quantity measured two ways, on the same frames, claimed at
+1.0. Without it a broken join and an honest null look the same.
+
+`n_sphere_loch` is `GCMCSampler.num_waters()`, the sampler's own count of waters in the GCMC
+region, written to stdout once per cycle. `n_sphere_geometric` is water oxygens within the
+10 A sphere of the ligand centroid, counted afterwards from the production DCD with
+MDAnalysis's exact minimum image and that frame's inactive ghost residues excluded. The two
+are computed by different code from different files and must agree frame for frame.
+
+WHAT A REFUTATION WOULD MEAN, and the reasons are not interchangeable: the ghost exclusion is
+wrong, so inactive ghosts are being counted as water; or the DCD frames are offset from the
+cycle index, which is the join; or the sphere centre differs, the sampler's reference being
+`resname LIG` and the geometric pass using the ligand centroid; or the protein is split across
+the periodic boundary, which does not raise and which gave 46.64 A against 0.65 A on a
+fepbench ligand. A disagreement here voids every other number in the arm and must be explained
+before any of them is read.
+
+`tie_tol` is 1e-9 because both columns are integer counts and exact ties must rank as ties.
+"""
+evidence.locator = "data/paired_counts_h08_drop.csv :: n_sphere_geometric, n_sphere_loch"
+
+[[relationships]]
+id = "H7_drop_the_sampler_accepts_grand_canonical_moves_during_production"
+x = "blocks_h08_drop.gcmc_exchange_rate"
+y = "blocks_h08_drop.gcmc_exchange_rate"
+kind = "value"
+method = "mean"
+claimed_range = [0.05, inf]
+resampling_unit = "block"
+evidence.source = """
+ACCEPTED GRAND-CANONICAL EXCHANGE PER CYCLE, separated from diffusion, which H3 cannot do.
+
+H3 counts water entering or leaving the sphere, which happens both by an accepted insertion or
+deletion and by a molecule walking across the boundary. This counts only the first: the
+per-cycle rise in `GCMCSampler.num_insertions()` plus `num_deletions()`, both documented as
+ACCEPTED counts (loch/_sampler.py:1033, 1045). The pair is what bestpractices/monte_carlo check
+`mc-05` asks for, "exchange and diffusion separated", and it has been failing in this programme
+for want of these two numbers.
+
+`mc-04` IS NOT CLOSED BY THIS CLAIM. Loch's own acceptance rate, at loch/_sampler.py:1031, is
+`num_accepted_attempts() / (cycles * attempts_per_cycle)`, and `print_sampler` emits
+`num_accepted_moves()` instead, which is a different counter. The column
+`accepted_transitions_per_attempt` in data/sampler_h08_<arm>_production.csv is that different
+counter over the same denominator and is NOT an acceptance rate; the summary beside it records
+`mc_04_acceptance_rate: null` and why. Closing mc-04 needs `num_accepted_attempts()` added to
+`print_sampler`, which is a change to the owner's pipeline and his decision.
+
+THE THRESHOLD IS A DECISION AND IT IS THE PROJECT OWNER'S; it is OUR CHOICE, NO SOURCE. The
+monte_carlo checklist (Hatch et al., LiveCoMS 6(1):3289) asks that an acceptance rate be
+measured and compared to a tractable limit; it sets no number for how much grand-canonical
+exchange a pocket must show, and none of the nine checklists in
+/home/ben/code/al_mace/bestpractices/ does. 0.05 accepted exchanges per cycle is one every 20
+cycles, 80 ps, over a 10 ns run: deliberately weak, enough to separate a sampler that is
+exchanging from one that is not, and certifying nothing about whether the exchange is fast
+enough for any particular purpose. The comparison that gives it meaning is the measured one:
+/home/ben/code/projects/water-network/gcmc-miel/gcmc_sampler_acceptance/context.toml records a
+median of 13 accepted exchanges in 35,000 attempts across 489 receptors with the `grand`
+sampler, and a frozen population passes any stationarity test ever written.
+"""
+evidence.locator = "data/blocks_h08_drop.csv :: gcmc_exchange_rate"
+
+################################################################################################
+# THE DATASETS THE CLAIMS ADDED ON 2026-11-16 READ FROM, and the second arm.
+#
+# TWO ARMS, NEVER POOLED. The project owner decided on 2026-11-16 to run both: `drop` removes
+# all 250 deposited water molecules from recfinal_h08.pdb before solvation, `keep` retains
+# them. Every claim is registered separately for each arm, with the same `claimed` values and
+# the same estimators, and no claim, mean or interval combines them. His stated reason was that
+# `drop` asks whether GCMC finds the deposited water and `keep` whether it retains it, and
+# together they say more than either alone.
+#
+# ONE HALF OF THAT READING DOES NOT SURVIVE THE SOURCE, and this is recorded here because it
+# changes what the keep arm can be quoted for. `ev71_equilibrate.py` calls
+# `sampler.delete_waters(context)` before the minimiser at the start of UVT1, documented at
+# loch/_sampler.py:857 as "Delete any waters within the GCMC sphere. (Convert to ghosts.)".
+# Every water inside the 10 A sphere is therefore removed at the start of UVT1 IN BOTH ARMS.
+# data/pocket_before_h08.json counts 7 of the 250 deposited waters within that radius of the
+# ligand centroid, so `keep` retains 243 waters, all of them outside the sphere, and 0 inside
+# it. The arms differ in the water around the pocket and not in the water in it. NO RUN OF THIS
+# PIPELINE, IN EITHER ARM, CAN ASK WHETHER GCMC RETAINS DEPOSITED POCKET WATER; asking that
+# needs the delete_waters call removed, which is a change to the owner's pipeline and his
+# decision to take. What `keep` does ask, and what it is registered for below, is whether the
+# deposited water OUTSIDE the pocket changes the equilibrium count INSIDE it.
+################################################################################################
+
+[[datasets]]
+id = "control_shuffled_h08_drop"
+origin = "computed"
+level = "real"
+files = ["data/control_shuffled_h08_drop.csv"]
+title = "THE RANDOM CONTROL. The drop arm's block means in a permuted order, seeded, so any trend against block position is destroyed"
+
+[[datasets]]
+id = "paired_counts_h08_drop"
+origin = "computed"
+level = "real"
+files = ["data/paired_counts_h08_drop.csv"]
+title = "THE KNOWN ANSWER. One row per production cycle of the drop arm, carrying the sphere water count measured two independent ways"
+
+[[variables]]
+dataset = "blocks_h08_drop"
+name = "gcmc_exchange_rate"
+unit = "1"
+description = "Accepted grand-canonical insertions plus deletions per cycle, averaged over this block, from loch's num_insertions() and num_deletions(). Counts only water exchanged by an accepted Monte Carlo move, so unlike change_rate it excludes water that diffused across the sphere boundary. Non-negative by construction."
+
+[[variables]]
+dataset = "control_shuffled_h08_drop"
+name = "block_index"
+unit = "1"
+description = "Position in the permuted series, 0 upwards. It carries no time information, which is the point of the control."
+
+[[variables]]
+dataset = "control_shuffled_h08_drop"
+name = "n_mean"
+unit = "1"
+description = "The same block means as blocks_h08_drop.n_mean, in a seeded permuted order, in water molecules."
+
+[[variables]]
+dataset = "paired_counts_h08_drop"
+name = "n_sphere_loch"
+unit = "1"
+description = "Waters in the GCMC region as loch's GCMCSampler.num_waters() reports it, once per production cycle, in water molecules."
+
+[[variables]]
+dataset = "paired_counts_h08_drop"
+name = "n_sphere_geometric"
+unit = "1"
+description = "Water oxygens within 10 A of the ligand centroid in the same frame, counted from the production DCD with the exact minimum image and that frame's inactive ghost residues excluded, in water molecules."
+
+# ----------------------------------------------------------------------------- the keep arm
+#
+# THE KEEP ARM CANNOT BE PREPARED BY THIS PIPELINE. Established 2026-11-16 from a run, not from
+# a reading: job 110439 raised
+#
+#     ValueError: Unsupported receptor residue 'HOH'; only standard amino acids are accepted
+#                 in this EV71 preparation path
+#
+# `prepare_ev71_system.normalize_receptor` rejects every HETATM record and every ATOM record
+# whose residue name is not one of the twenty standard amino acids, so deposited water cannot
+# reach tleap in any form. `moshe/references/porting.md` states the same as the pipeline's
+# intent: "no HETATM | crystallographic waters | drop them; tleap solvates and GCMC re-places
+# pocket waters". And `sampler.delete_waters(context)` empties the GCMC sphere at the start of
+# UVT1 in both arms anyway (loch/_sampler.py:857), with only 7 of the 250 deposited waters
+# inside it.
+#
+# THE CLAIMS BELOW ARE LEFT EXACTLY AS REGISTERED AND NOT ADJUDICATED. No `claimed` value is
+# edited and none is withdrawn: the arm was the project owner's decision, it was built and
+# submitted as registered, and what came back is that the pipeline refuses it. Running it
+# anyway would need `delete_waters` removed and the audit loosened, both of which are changes
+# to the owner's pipeline and his to make. Until then these are reported as NOT ADJUDICATED
+# with the reason above, never as held, falsified or abandoned.
+
+[[datasets]]
+id = "blocks_h08_keep"
+origin = "computed"
+level = "real"
+files = ["data/blocks_h08_keep.csv"]
+title = "One row per block of keep-arm production frames: the mean number of waters in the GCMC sphere, the turnover rate and the accepted grand-canonical exchange rate in that block"
+
+[[datasets]]
+id = "halves_h08_keep"
+origin = "computed"
+level = "real"
+files = ["data/halves_h08_keep.csv"]
+title = "One row per pair of keep-arm production blocks separated by half the production period: the change in the sphere water count over that lag"
+
+[[datasets]]
+id = "blocks_h08_keep_uvt1"
+origin = "computed"
+level = "real"
+files = ["data/blocks_h08_keep_uvt1.csv"]
+title = "THE KEEP ARM'S FAILING TWIN. The same table for its first equilibration stage, which starts from an emptied sphere and must show the pocket filling"
+
+[[datasets]]
+id = "control_shuffled_h08_keep"
+origin = "computed"
+level = "real"
+files = ["data/control_shuffled_h08_keep.csv"]
+title = "THE KEEP ARM'S RANDOM CONTROL. Its block means in a seeded permuted order"
+
+[[datasets]]
+id = "paired_counts_h08_keep"
+origin = "computed"
+level = "real"
+files = ["data/paired_counts_h08_keep.csv"]
+title = "THE KEEP ARM'S KNOWN ANSWER. One row per production cycle carrying the sphere water count measured two independent ways"
+
+[[variables]]
+dataset = "blocks_h08_keep"
+name = "block_index"
+unit = "1"
+description = "Position of this block in the keep arm's production period, 0 upwards."
+
+[[variables]]
+dataset = "blocks_h08_keep"
+name = "n_mean"
+unit = "1"
+description = "Mean number of waters in the 10 A GCMC sphere over this block's frames, in water molecules, from loch's own per-cycle count."
+
+[[variables]]
+dataset = "blocks_h08_keep"
+name = "change_rate"
+unit = "1"
+description = "Water residues entering or leaving the sphere per cycle, averaged over this block. Zero means the pocket population is frozen however flat n_mean is."
+
+[[variables]]
+dataset = "blocks_h08_keep"
+name = "gcmc_exchange_rate"
+unit = "1"
+description = "Accepted grand-canonical insertions plus deletions per cycle, averaged over this block. Excludes water that diffused across the sphere boundary. Non-negative by construction."
+
+[[variables]]
+dataset = "halves_h08_keep"
+name = "half_delta"
+unit = "1"
+description = "The later block's mean sphere water count less the earlier one's, for two blocks separated by half the production period. Positive means the count rose; later minus earlier."
+
+[[variables]]
+dataset = "blocks_h08_keep_uvt1"
+name = "block_index"
+unit = "1"
+description = "Position of this block in the keep arm's first equilibration stage, 0 upwards."
+
+[[variables]]
+dataset = "blocks_h08_keep_uvt1"
+name = "n_mean"
+unit = "1"
+description = "Mean waters in the sphere over this block of the equilibration stage, in water molecules."
+
+[[variables]]
+dataset = "control_shuffled_h08_keep"
+name = "block_index"
+unit = "1"
+description = "Position in the permuted series, 0 upwards. It carries no time information."
+
+[[variables]]
+dataset = "control_shuffled_h08_keep"
+name = "n_mean"
+unit = "1"
+description = "The keep arm's block means in a seeded permuted order, in water molecules."
+
+[[variables]]
+dataset = "paired_counts_h08_keep"
+name = "n_sphere_loch"
+unit = "1"
+description = "Waters in the GCMC region as loch's GCMCSampler.num_waters() reports it, once per production cycle, in water molecules."
+
+[[variables]]
+dataset = "paired_counts_h08_keep"
+name = "n_sphere_geometric"
+unit = "1"
+description = "Water oxygens within 10 A of the ligand centroid in the same frame, counted from the production DCD with the exact minimum image and that frame's inactive ghost residues excluded, in water molecules."
+
+[[relationships]]
+id = "H1_keep_the_pocket_water_count_does_not_drift_across_h08_production"
+x = "blocks_h08_keep.block_index"
+y = "blocks_h08_keep.n_mean"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "block"
+evidence.source = """
+The headline claim on the keep arm. Same prediction, same estimator and the same `claimed`
+value as H1_drop, which carries the reasoning; what differs is the system, and nothing is
+pooled between them.
+
+THE KEEP ARM STARTS WITH 243 DEPOSITED WATER MOLECULES OUTSIDE THE SPHERE and 0 inside it,
+because `sampler.delete_waters` empties the sphere at the start of UVT1 in both arms. The
+question it therefore asks is whether the deposited water around the pocket changes the
+equilibrium count inside it, and NOT whether GCMC retains deposited pocket water, which this
+pipeline cannot ask. Registered at zero for the same reason as the drop arm: if 10 ns of
+production after three equilibration stages does not reach a stationary count, no water number
+from this campaign means anything.
+
+Read with H3_keep, because a sampler that exchanges nothing also gives zero here. Expected to
+be weak: 20 blocks returned an interval 0.88 wide on the EV-A71 arm.
+"""
+evidence.locator = "data/blocks_h08_keep.csv :: block_index, n_mean"
+
+[[relationships]]
+id = "H2_keep_the_h08_pocket_count_does_not_move_over_half_the_production_period"
+x = "halves_h08_keep.half_delta"
+y = "halves_h08_keep.half_delta"
+kind = "value"
+method = "mean"
+claimed_range = [-0.5, 0.5]
+resampling_unit = "pair"
+evidence.source = """
+The before-and-after on the keep arm, with the same half-water bound as H2_drop, which carries
+the reasoning and the source: the docstring of
+/home/ben/code/projects/water-network/gcmc-miel/gcmc_md_water/code/gcmc_apo.py. WHETHER HALF A
+WATER IS THE RIGHT BOUND FOR A SPHERE COUNT OF ORDER 50 IS THE PROJECT OWNER'S DECISION; it is
+about one per cent of the population here and was about seven per cent on the EV-A71 site arm,
+so the same number asks much more of this arm.
+
+This is the claim expected to carry the result on both arms, because the rank correlation at
+20 blocks cannot resolve much.
+"""
+evidence.locator = "data/halves_h08_keep.csv :: half_delta"
+
+[[relationships]]
+id = "H3_keep_the_h08_pocket_population_turns_over_during_production"
+x = "blocks_h08_keep.change_rate"
+y = "blocks_h08_keep.change_rate"
+kind = "value"
+method = "mean"
+claimed_range = [0.5, inf]
+resampling_unit = "block"
+evidence.source = """
+The claim that makes H1_keep and H2_keep mean anything, with the same threshold as H3_drop,
+which carries the reasoning. THE THRESHOLD IS A DECISION AND IT IS THE PROJECT OWNER'S: half a
+water entering or leaving per cycle, deliberately weak, separating a moving population from a
+frozen one and certifying nothing further. A frozen population passes any stationarity test
+ever written, which is what
+/home/ben/code/projects/water-network/gcmc-miel/gcmc_sampler_acceptance/context.toml recorded
+across 489 receptors.
+
+Counts exchange by diffusion as well as by accepted move, so it is an upper bound on
+grand-canonical exchange. H7_keep is the lower bound from the accepted counters.
+"""
+evidence.locator = "data/blocks_h08_keep.csv :: change_rate"
+
+[[relationships]]
+id = "H4b_keep_failing_twin_the_equilibration_stage_fills_the_pocket"
+x = "blocks_h08_keep_uvt1.block_index"
+y = "blocks_h08_keep_uvt1.n_mean"
+kind = "correlation"
+method = "spearman"
+claimed_range = [0.3, 1.0]
+resampling_unit = "block"
+evidence.source = """
+The keep arm's failing twin. Same prediction and same column definition as H4b_drop, which
+carries the reasoning, the three defects in the withdrawn H4 and the protocol deviation
+(`--initial-attempts 0 --uvt1-cycles 110`, the same 110,000 attempts with every one inside a
+reported cycle) that makes a negative result possible at all.
+
+THIS ARM'S TWIN IS THE MORE INFORMATIVE OF THE TWO. `sampler.delete_waters` empties the sphere
+at the start of UVT1 here as well, so the keep arm's pocket also starts empty despite the
+deposited water in the file. If the keep arm's UVT1 does not fill while the drop arm's does, or
+the two fill to different counts, that is a difference the deposited water outside the sphere
+made, measured where it would show.
+"""
+evidence.locator = "data/blocks_h08_keep_uvt1.csv :: block_index, n_mean"
+
+[[relationships]]
+id = "H5_keep_random_control_the_shuffled_production_series_has_no_trend"
+x = "control_shuffled_h08_keep.block_index"
+y = "control_shuffled_h08_keep.n_mean"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "block"
+evidence.source = """
+The keep arm's random control, the same values in a seeded permuted order. See H5_drop for the
+reasoning. THE EXPECTED OUTCOME IS `unverifiable`, not `agrees`: the EV-A71 arm's own shuffled
+control returned an interval 1.10 wide over 20 blocks. That is the finding and it is registered
+before the data: at this block count the design cannot distinguish a permuted series from a
+stationary one, so H1 cannot carry the result on either arm.
+"""
+evidence.locator = "data/control_shuffled_h08_keep.csv :: block_index, n_mean"
+
+[[relationships]]
+id = "H6_keep_known_answer_the_two_sphere_counts_are_the_same_quantity"
+x = "paired_counts_h08_keep.n_sphere_geometric"
+y = "paired_counts_h08_keep.n_sphere_loch"
+kind = "correlation"
+method = "spearman"
+claimed = 1.0
+tie_tol = 1.0e-9
+resampling_unit = "block"
+evidence.source = """
+The keep arm's known answer: the sampler's own count against a geometric count made afterwards
+from its DCD, on the same frames, claimed at 1.0. See H6_drop for what each column is and what
+each kind of refutation would mean. Without it a broken join and an honest null look the same,
+and the keep arm has a join the drop arm does not: its topology carries 243 extra water
+molecules, so a geometric pass that mistakes a deposited water for a ghost, or a ghost for a
+deposited water, shows here and nowhere else.
+"""
+evidence.locator = "data/paired_counts_h08_keep.csv :: n_sphere_geometric, n_sphere_loch"
+
+[[relationships]]
+id = "H7_keep_the_sampler_accepts_grand_canonical_moves_during_production"
+x = "blocks_h08_keep.gcmc_exchange_rate"
+y = "blocks_h08_keep.gcmc_exchange_rate"
+kind = "value"
+method = "mean"
+claimed_range = [0.05, inf]
+resampling_unit = "block"
+evidence.source = """
+Accepted grand-canonical exchange per cycle on the keep arm, separated from diffusion. See
+H7_drop for the counters, for what bestpractices/monte_carlo checks mc-04 and mc-05 ask, and
+for the threshold, which is OUR CHOICE, NO SOURCE: none of the nine checklists in
+/home/ben/code/al_mace/bestpractices/ sets a number for how much grand-canonical exchange a
+pocket must show, and 0.05 per cycle is one every 80 ps over a 10 ns run.
+"""
+evidence.locator = "data/blocks_h08_keep.csv :: gcmc_exchange_rate"

@@ -1,0 +1,174 @@
+[project]
+name = "gcmc_md_water"
+title = "Do GCMC-placed pocket waters stay where GCMC put them in plain, unrestrained MD? 15 PLA15 receptors"
+context = """
+REGISTERED 2026-09-26, BEFORE ANY RUN. No file in data/ exists. The `claimed`
+values are predictions.
+
+WHY. miel is scored on the GCMC network as a static structure. If ordinary MD,
+started from that network, moves the waters away within nanoseconds, a static
+network is describing one moment of a mobile solvent rather than a structural
+feature of the pocket, and adding it to an interaction energy adds noise. If the
+high-occupancy sites stay occupied, the network is a property of the pocket. So
+this asks the second before any more is built on the first.
+
+PROTOCOL (Ben, 2026-09-26: "GCMC equilibrate C-alpha, miel after nothing, MD
+after nothing"). Per receptor, in one process and one OpenMM context
+(cluster/gcmc_md.sbatch, code/gcmc_apo.py): GCMC with the protein C-alpha
+restrained at 100 kJ/mol/nm^2, 8 A sphere on the ligand site of the APO
+receptor, equilibrated until the water number is flat (Ben, 2026-09-26: "make
+sure water number is equilibrated for gcmc"): at least 500 cycles, then blocks
+of 250 until two successive block means differ by at most 0.5 waters, capped at
+5,000 cycles or 48 h and recorded UNSETTLED if the cap is reached; then 500
+production cycles; then the restraint set
+to zero and the sampler switched off, 10 ns of unrestrained NVT MD (BAOAB, 2 fs,
+300 K), frames every 10 ps. Ghost waters stay non-interacting and are excluded.
+The receptor is apo because every network here was built apo; a holo run is a
+separate question.
+
+DEFINITIONS, all after superposing each MD frame on the protein C-alpha of MD
+frame 0 (which is the last GCMC state), no wrapping needed because molecules
+are written unwrapped:
+  pocket water   a real (non-ghost) water whose oxygen is inside the 8 A sphere
+                 at MD frame 0.
+  bulk water     a real water whose oxygen is 12 to 16 A from the sphere centre
+                 at MD frame 0. THE STANDARD: ordinary water mobility near the
+                 same protein.
+  stay_fraction  per water: fraction of the 1,000 MD frames in which the SAME
+                 molecule's oxygen is within 1.4 A of its frame-0 position.
+  rmsd_A         per water: root mean square displacement of its oxygen from its
+                 frame-0 position over all frames, angstrom.
+  md_occupancy   per GCMC site (occupancy >= 0.2, below is noise): fraction of MD
+                 frames with ANY real water oxygen within 1.4 A of the site.
+  random points  THE RANDOM CONTROL for md_occupancy: as many points as sites,
+                 uniform in the sphere's water-accessible volume (no protein heavy
+                 atom within 2.6 A at frame 0), seeded; their md_occupancy is what
+                 an arbitrary point in the pocket gets from bulk-like water.
+
+PREDICTIONS NOT EXPRESSIBLE AS A CORRELATION, computed in the analysis and
+reported beside the verdicts. Per receptor, the median stay_fraction of pocket
+waters exceeds that of bulk waters in at least 10 of 15 receptors; and the
+median md_occupancy of sites at GCMC occupancy >= 0.5 exceeds that of the
+random points in at least 12 of 15. A receptor whose equilibration reached its
+cap without settling, or whose production count still drifts by more than 0.5
+waters between halves, is quarantined by name.
+"""
+
+[[datasets]]
+id = "sites"
+origin = "computed"
+files = ["data/md_sites.csv"]
+title = "One row per GCMC site at occupancy >= 0.2 and per random point: its GCMC occupancy and how often plain MD keeps a water on it"
+
+[[datasets]]
+id = "waters"
+origin = "computed"
+files = ["data/md_waters.csv"]
+title = "One row per real pocket or bulk water at the start of the MD: how far it moves and how long it stays"
+
+[[variables]]
+dataset = "sites"
+name = "gcmc_occupancy"
+unit = "1"
+description = "Fraction of the 500 GCMC production samples with a water on the site; empty for random points."
+
+[[variables]]
+dataset = "sites"
+name = "md_occupancy"
+unit = "1"
+description = "Fraction of the 1,000 MD frames with any real water oxygen within 1.4 A of the site."
+
+[[variables]]
+dataset = "sites"
+name = "random_u"
+unit = "1"
+description = "One standard Gaussian draw per GCMC site, seeded; the dimension-matched random control for gcmc_occupancy."
+
+[[variables]]
+dataset = "waters"
+name = "n_buried"
+unit = "1"
+description = "Protein heavy atoms within 4.5 A of the water oxygen at MD frame 0 (a count, declared dimensionless)."
+
+[[variables]]
+dataset = "waters"
+name = "stay_fraction"
+unit = "1"
+description = "Fraction of MD frames with the same molecule's oxygen within 1.4 A of its frame-0 position."
+
+[[variables]]
+dataset = "waters"
+name = "rmsd_A"
+unit = "0.1 nm"
+description = "RMS displacement of the oxygen from its frame-0 position over the MD, angstrom."
+
+[[variables]]
+dataset = "waters"
+name = "random_u"
+unit = "1"
+description = "One standard Gaussian draw per water, seeded; the random control for n_buried."
+
+[[relationships]]
+id = "M1_gcmc_occupancy_predicts_md_occupancy"
+x = "sites.gcmc_occupancy"
+y = "sites.md_occupancy"
+kind = "correlation"
+method = "spearman"
+claimed = 0.5
+resampling_unit = "receptor"
+evidence.source = """
+THE QUESTION, per site. Positive means the sites GCMC fills most often are the
+ones plain MD keeps filled, so the network is a property of the pocket. Near
+zero means MD redistributes the water regardless of where GCMC put it. +0.5
+because GCMC occupancy is itself an MD-plus-exchange average in the same
+pocket, but under a restraint and over 0.4 ns, against 10 ns unrestrained.
+"""
+evidence.locator = "data/md_sites.csv :: gcmc_occupancy, md_occupancy"
+
+[[relationships]]
+id = "R1_random_draw_predicts_nothing"
+x = "sites.random_u"
+y = "sites.md_occupancy"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "receptor"
+evidence.source = "The random control for M1: same rows, a Gaussian in place of the GCMC occupancy."
+evidence.locator = "data/md_sites.csv :: random_u, md_occupancy"
+
+[[relationships]]
+id = "M2_buried_waters_stay"
+x = "waters.n_buried"
+y = "waters.stay_fraction"
+kind = "correlation"
+method = "spearman"
+claimed = 0.4
+resampling_unit = "receptor"
+evidence.source = """
+Waters with more protein around them should stay longer. Over pocket and bulk
+waters together, so it spans exposed to buried. Near zero would mean burial at
+the start says nothing about residence over 10 ns.
+"""
+evidence.locator = "data/md_waters.csv :: n_buried, stay_fraction"
+
+[[relationships]]
+id = "R2_random_draw_predicts_no_residence"
+x = "waters.random_u"
+y = "waters.stay_fraction"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "receptor"
+evidence.source = "The random control for M2."
+evidence.locator = "data/md_waters.csv :: random_u, stay_fraction"
+
+[belief]
+nodes = [
+  { id = "gcmc_network", kind = "representation", status = "measured", note = "C-alpha restrained GCMC sites with occupancy, PLA15" },
+  { id = "network_persists_in_md", kind = "quantity", status = "untested", note = "whether plain MD keeps GCMC's high-occupancy sites filled" },
+  { id = "static_network_in_miel", kind = "strategy", status = "untested", note = "scoring miel on a static GCMC network" },
+]
+edges = [
+  { subject = "network_persists_in_md", predicate = "depends_on", object = "gcmc_network" },
+  { subject = "static_network_in_miel", predicate = "depends_on", object = "network_persists_in_md" },
+]

@@ -1,0 +1,198 @@
+# Layer 1: Snakemake, and nothing added to it.
+#
+#   snakemake -n                              # always first
+#   snakemake -c1
+#
+# Snakemake already records, per output, the input digests as sha256, the code,
+# the shell command, the environment and the times. `prepare` CONSUMES the
+# parent workflow's tables, and consuming them is what puts their digests into
+# Snakemake's own store -- so the receipt mechanism is delegated, not rebuilt.
+#
+# THIS PROJECT MUST RUN ON ITS OWN. Somebody who has never seen al_mace should
+# be able to `cd` here and `snakemake -c1`. That is why the sources are
+# `ancient()` copies rather than a `module:` import of the parent: importing
+# would make the standalone run stop working the first time a parent path moved.
+#
+# Shape copied deliberately from `datasets/claimcheck/paros_backtest/Snakefile`, itself copied from `fepbench_v1`,
+# including its conformance gate and the reason that gate is written the way it
+# is. Two claimcheck projects that differ in how they gate are two projects
+# whose PASSes mean different things.
+
+from pathlib import Path
+
+HERE = Path(workflow.basedir)
+AL_MACE = HERE.parents[2]
+CLAIMCHECK = "/home/ben/code/claimcheck"
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+ENV = f"PYTHONPATH={CLAIMCHECK}"
+
+RF = AL_MACE / "results" / "paros" / "rowanfep"
+
+
+rule all:
+    input:
+        "results/claims.json",
+        "results/croissant.json",
+        "results/graph.ttl",
+        "results/dcat.ttl",
+        "results/belief.json",
+        "results/conformance.txt",
+        "results/grading.txt",
+
+
+rule prepare:
+    """One row per resampling unit, one unit per table.
+
+    `context.toml` declares `resampling_unit` per dataset; building each table
+    with one row per unit is what makes that declaration true by construction
+    rather than by a column somebody has to set correctly. `data/ligands.csv`
+    is one row per LIGAND, `data/edges.csv` one row per EDGE, `data/cycles.csv`
+    one row per INDEPENDENT CYCLE, `data/arms.csv` one row per ARM.
+
+    Declaring the parent tables as inputs is what puts their sha256 into
+    Snakemake's own metadata store, so the receipt mechanism is DELEGATED to
+    Snakemake rather than rebuilt here.
+    """
+    input:
+        per_ligand=ancient(RF / "per_ligand.csv"),
+        correlation=ancient(RF / "correlation.csv"),
+        replicates=ancient(RF / "replicates.csv"),
+        cycles=ancient(RF / "cycles.csv"),
+        fit=ancient(RF / "network_fit.csv"),
+        arms=ancient(RF / "arms.csv"),
+        quarantine=ancient(RF / "quarantine.csv"),
+        integrity=ancient(RF / "integrity.csv"),
+        verdict=ancient(RF / "verdict.txt"),
+        script=ancient(HERE / "prepare_paros_rowanfep.py"),
+    output:
+        ligands="data/ligands.csv",
+        edges="data/edges.csv",
+        cycles="data/cycles.csv",
+        arms="data/arms.csv",
+        quarantine="data/quarantine.csv",
+    log:
+        "logs/prepare.log",
+    shell:
+        "{PY} {input.script} {RF} {output.ligands} {output.edges} "
+        "{output.cycles} {output.arms} {output.quarantine} 2>&1 | tee {log}"
+
+
+rule check_claims:
+    input:
+        ligands="data/ligands.csv",
+        edges="data/edges.csv",
+        cycles="data/cycles.csv",
+        arms="data/arms.csv",
+        quarantine="data/quarantine.csv",
+        context="context.toml",
+    output:
+        "results/claims.json",
+    shell:
+        "{ENV} {PY} -m claimcheck.relate . {output}"
+
+
+rule belief:
+    """What else is in doubt once a claim has been refuted."""
+    input:
+        claims="results/claims.json",
+        context="context.toml",
+    output:
+        "results/belief.json",
+    shell:
+        "{ENV} {PY} -m claimcheck.belief . {output}"
+
+
+rule croissant:
+    input:
+        ligands="data/ligands.csv",
+        edges="data/edges.csv",
+        cycles="data/cycles.csv",
+        arms="data/arms.csv",
+        quarantine="data/quarantine.csv",
+        claims="results/claims.json",
+        context="context.toml",
+    output:
+        "results/croissant.json",
+    shell:
+        "{ENV} {PY} -m claimcheck.croissant . {output}"
+
+
+rule conformance:
+    """THE CROISSANT MUST LOAD, NOT MERELY VALIDATE -- and that half is GATED.
+
+    A metadata file that passes a schema check and then cannot be read by
+    `mlcroissant` is worse than none: it advertises machine-readability it does
+    not have.
+
+    The rule does not simply propagate conform's exit status, for the reason
+    `fepbench_v1` documents at length: `claimcheck.dcat` writes every
+    `dcat:downloadURL` relative to the PROJECT ROOT while the record is emitted
+    into `results/`, so a consumer holding only the `.ttl` resolves
+    `data/headline.csv` against `results/` and finds nothing. That is a defect
+    in claimcheck's emitter interface (`render(root) -> str` never sees the
+    destination), reported rather than patched from here. So the report is
+    written either way and states the failure in its own bytes, and the
+    CROISSANT half -- the requirement that was actually set -- is asserted
+    separately and DOES fail this rule if it regresses.
+    """
+    input:
+        croissant="results/croissant.json",
+        context="context.toml",
+    output:
+        report="results/conformance.txt",
+    shell:
+        "{ENV} {PY} -m claimcheck.conform . > {output.report} 2>&1 || true; "
+        "cat {output.report}; "
+        "if ! grep -qE '^PASS[[:space:]]+croissant.*reads=PASS' {output.report}; "
+        "then echo 'GATE FAILED: the croissant no longer validates AND loads'; "
+        "exit 1; fi"
+
+
+rule graph:
+    """`--owner-root` ADDED 2026-11-22. This project's `[belief]` table
+    delegates a claim to `paros_objective` with `defined_in`, and
+    `claimcheck.belief` resolved that name against this directory's own siblings
+    and nowhere else. `paros_objective` asks an affinity-scoring question and is
+    filed there, which `shared/LAB.md` requires ("file an experiment by the
+    question its claims answer"), so the name stopped resolving when it was
+    filed correctly and this rule failed with a `BeliefError`. The graph could
+    not be re-emitted at all, and the directory stayed on the pre-2026-11-20 IRI
+    scheme. The root is an ARGUMENT, not an environment variable, so Snakemake's
+    run record says where the owner was resolved from.
+    """
+    input:
+        croissant="results/croissant.json",
+        claims="results/claims.json",
+        context="context.toml",
+    output:
+        "results/graph.ttl",
+    params:
+        owner_root="/home/ben/code/projects/affinity-scoring/experiments",
+    shell:
+        "{ENV} {PY} -m claimcheck.graph . {output} "
+        "--owner-root {params.owner_root}"
+
+
+rule dcat:
+    input:
+        ligands="data/ligands.csv",
+        claims="results/claims.json",
+        context="context.toml",
+    output:
+        "results/dcat.ttl",
+    shell:
+        "{ENV} {PY} -m claimcheck.emit dcat . {output}"
+
+
+rule grading:
+    """Is each artifact quotable? The report, as a file, because a grade nobody
+    ran is a grade nobody has."""
+    input:
+        claims="results/claims.json",
+        croissant="results/croissant.json",
+        context="context.toml",
+    output:
+        "results/grading.txt",
+    shell:
+        "{ENV} {PY} -m claimcheck.grading . > {output} 2>&1 || true; "
+        "cat {output}"

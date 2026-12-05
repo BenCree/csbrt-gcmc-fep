@@ -1,0 +1,158 @@
+{
+  "source_receptor": "/home/ben/code/projects/water-network/experiments/h08_pocket_gcmc/data/h08_reprotonated_ph7p0.pdb",
+  "out_receptor": "/home/ben/code/projects/water-network/experiments/h08_pocket_gcmc/data/h08_cys_fixed_ph7p0.pdb",
+  "source_is_unmodified": true,
+  "owner_decision": "2026-11-16, Ben: add HG to CYS363 and re-prepare. A cysteine whose nearest SG partner is 3.63 A is reduced and should carry HG, so its absence is a bug in the original protonation step rather than an intended state. Minimal change: that one thing, everything else left alone.",
+  "why_it_was_needed": "The untouched original fails to parameterise under ff14SB in exactly the same way, which is the control for this change: OpenMM refuses at ALA362 because CYS363 matches no template, and ALA362 loses its external C-N bond as a knock-on. Verified by running scripts/verify_receptor.py on the original.",
+  "geometry": "HG placed at 1.34 A from SG with a CB-SG-HG angle of 96.0 degrees, in the CA-CB-SG plane on the far side from CA (standard thiol geometry). Residual strain is removed by the minimisation OpenFE runs before sampling.",
+  "disulfide_cutoff_A": 2.5,
+  "disulfide_cutoff_source": "our choice, no source; a real disulfide is about 2.05 A",
+  "what_was_actually_wrong": "NOT a missing atom. Residue C363 was named CYM, the deprotonated thiolate: sulfur with a formal -1 and no HG, deliberately assigned by the protonation step that also wrote HID, HIE and HIP. OpenMM's PDB reader does not carry CYM in its standard residue bonding definitions, so it builds no peptide bonds to it, which is why the template error lands on the PRECEDING residue ALA362 and reads 'the set of atoms matches ALA, but the bonds are different'.",
+  "what_this_change_costs": "The residue's formal charge goes from -1 to 0, so the receptor's total charge rises by 1. That is a modelling decision and not a repair. A thiolate at pH 7 normally means a catalytic cysteine or a metal ligand; this file carries 0 HETATM records and no metal, so if CYM363 was assigned to coordinate one, the metal was stripped before this point. Worth checking against the deposited structure before the numbers are quoted.",
+  "n_cys_examined": 12,
+  "n_changed": 1,
+  "changed": [
+    {
+      "residue": "A363",
+      "resname_in": "CYM",
+      "has_SG": true,
+      "has_HG": false,
+      "nearest_SG_A": 4.659,
+      "nearest_SG_partner": "A412",
+      "action": "added HG",
+      "resname_out": "CYS",
+      "renamed": true,
+      "formal_charge_before": -1,
+      "formal_charge_after": 0,
+      "why": "nearest SG is 4.66 A, beyond the 2.5 A cutoff, so this sulfur is not in a disulfide. It was named CYM, the deprotonated thiolate carrying a formal -1 and no HG; it becomes a neutral reduced CYS with HG. This CHANGES THE RESIDUE'S CHARGE from -1 to 0 and is a modelling decision, not a repair."
+    }
+  ],
+  "all_cys": [
+    {
+      "residue": "A24",
+      "resname_in": "CYS",
+      "has_SG": true,
+      "has_HG": true,
+      "nearest_SG_A": 8.305,
+      "nearest_SG_partner": "A33",
+      "action": "left alone",
+      "why": "already has HG"
+    },
+    {
+      "residue": "A33",
+      "resname_in": "CYS",
+      "has_SG": true,
+      "has_HG": true,
+      "nearest_SG_A": 8.305,
+      "nearest_SG_partner": "A24",
+      "action": "left alone",
+      "why": "already has HG"
+    },
+    {
+      "residue": "A58",
+      "resname_in": "CYS",
+      "has_SG": true,
+      "has_HG": true,
+      "nearest_SG_A": 3.342,
+      "nearest_SG_partner": "A259",
+      "action": "left alone",
+      "why": "already has HG"
+    },
+    {
+      "residue": "A178",
+      "resname_in": "CYS",
+      "has_SG": true,
+      "has_HG": true,
+      "nearest_SG_A": 8.883,
+      "nearest_SG_partner": "A24",
+      "action": "left alone",
+      "why": "already has HG"
+    },
+    {
+      "residue": "A259",
+      "resname_in": "CYS",
+      "has_SG": true,
+      "has_HG": true,
+      "nearest_SG_A": 3.342,
+      "nearest_SG_partner": "A58",
+      "action": "left alone",
+      "why": "already has HG"
+    },
+    {
+      "residue": "A262",
+      "resname_in": "CYS",
+      "has_SG": true,
+      "has_HG": true,
+      "nearest_SG_A": 13.109,
+      "nearest_SG_partner": "A259",
+      "action": "left alone",
+      "why": "already has HG"
+    },
+    {
+      "residue": "A315",
+      "resname_in": "CYS",
+      "has_SG": true,
+      "has_HG": true,
+      "nearest_SG_A": 11.317,
+      "nearest_SG_partner": "A402",
+      "action": "left alone",
+      "why": "already has HG"
+    },
+    {
+      "residue": "A363",
+      "resname_in": "CYM",
+      "has_SG": true,
+      "has_HG": false,
+      "nearest_SG_A": 4.659,
+      "nearest_SG_partner": "A412",
+      "action": "added HG",
+      "resname_out": "CYS",
+      "renamed": true,
+      "formal_charge_before": -1,
+      "formal_charge_after": 0,
+      "why": "nearest SG is 4.66 A, beyond the 2.5 A cutoff, so this sulfur is not in a disulfide. It was named CYM, the deprotonated thiolate carrying a formal -1 and no HG; it becomes a neutral reduced CYS with HG. This CHANGES THE RESIDUE'S CHARGE from -1 to 0 and is a modelling decision, not a repair."
+    },
+    {
+      "residue": "A402",
+      "resname_in": "CYS",
+      "has_SG": true,
+      "has_HG": true,
+      "nearest_SG_A": 7.784,
+      "nearest_SG_partner": "A363",
+      "action": "left alone",
+      "why": "already has HG"
+    },
+    {
+      "residue": "A412",
+      "resname_in": "CYS",
+      "has_SG": true,
+      "has_HG": true,
+      "nearest_SG_A": 4.659,
+      "nearest_SG_partner": "A363",
+      "action": "left alone",
+      "why": "already has HG"
+    },
+    {
+      "residue": "A414",
+      "resname_in": "CYS",
+      "has_SG": true,
+      "has_HG": true,
+      "nearest_SG_A": 8.274,
+      "nearest_SG_partner": "A412",
+      "action": "left alone",
+      "why": "already has HG"
+    },
+    {
+      "residue": "A460",
+      "resname_in": "CYS",
+      "has_SG": true,
+      "has_HG": true,
+      "nearest_SG_A": 20.838,
+      "nearest_SG_partner": "A414",
+      "action": "left alone",
+      "why": "already has HG"
+    }
+  ],
+  "n_atoms_in": 7984,
+  "n_atoms_out": 7985
+}

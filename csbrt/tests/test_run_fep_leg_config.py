@@ -116,6 +116,7 @@ def test_analyse_fep_and_audit_network_two_sided(tmp_path: Path):
 
 def test_run_fep_leg_accepts_gufe_json_list_transformation(tmp_path: Path, monkeypatch):
     """run_fep_leg.main must accept gufe.Transformation.to_json() keyed list format."""
+    pytest.importorskip("openfe")
     tx_path = tmp_path / "complex_transformation.json"
     tx_path.write_text(json.dumps([["Transformation-abc", {"name": "demo"}]]))
     out_dir = tmp_path / "bound"

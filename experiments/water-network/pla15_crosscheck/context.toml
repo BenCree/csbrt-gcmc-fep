@@ -1,0 +1,202 @@
+# Our scorers on their inputs: PLA15, as prepared by miel_benchmarking.
+#
+# ---------------------------------------------------------------------------
+# WHY RUN SOMEBODY ELSE'S BENCHMARK
+# ---------------------------------------------------------------------------
+# This project has only ever compared an MLP interaction energy against
+# EXPERIMENT, which conflates two questions: is the MLP right about the energy,
+# and is the energy the right quantity to rank with. PLA15 separates them,
+# because its label is a high-level QM interaction energy on the same geometry
+# rather than an affinity. We have never checked the first question.
+#
+# The inputs are taken exactly as `miel_benchmarking` prepared them, so the
+# comparison is a difference of scorer and not of preparation. Their own result
+# on these files, OrbMol-v2 with fake-neutral charge conditioning, is
+# r = 0.957, rho = 0.886, RMSE 27.5, bias -17.3 kcal/mol, and it is carried in
+# the same table as the reference so it sits beside ours rather than in prose.
+#
+# ---------------------------------------------------------------------------
+# EVERY SYSTEM IS CHARGED, WHICH IS WHY THE CHARGE ARM EXISTS
+# ---------------------------------------------------------------------------
+# All 15 carry a non-zero formal charge on the receptor or the ligand: 10GS is
+# 0/-1, 2CET is -2/+1, 2P4Y is +1/-1. Their benchmark therefore ran
+# `all_neutral: true` on every system, and miel logs a warning calling that
+# "not physically meaningful". MACE-OFF23 cannot do better, since it takes no
+# charge at all. UMA can, and no committed run in either repository has used
+# the real charges. That is the one arm here that is new rather than a
+# reproduction.
+#
+# ---------------------------------------------------------------------------
+# n = 15, STATED BEFORE THE VERDICTS
+# ---------------------------------------------------------------------------
+# Fifteen systems is few. Measured across this repository, interval width tracks
+# independent units, and 15 units sits in the band where a bootstrap is
+# borderline. The interaction energies span roughly 160 kcal/mol, which makes a
+# correlation easy to obtain and hard to interpret: a high r here is weaker
+# evidence than the same r on a narrow range. Expect wide intervals and read
+# them as the design's power rather than as the method's.
+#
+# Registered 2026-09-07, before any of our scorers had touched these files.
+
+[project]
+name = "pla15_crosscheck"
+title = "MACE-OFF23 and UMA on the PLA15 systems prepared by miel_benchmarking, against the QM reference"
+context = """
+Fifteen protein-ligand systems, 283 to 584 atoms, all within MACE-OFF23's
+element coverage. Interaction energy is E(complex) minus E(receptor) minus
+E(ligand), single point, no relaxation, on the receptor exactly as supplied.
+One arm additionally applies this project's own 6 A pocket cut, to measure what
+our truncation does to an already-truncated system.
+"""
+
+[[datasets]]
+id = "ref"
+origin = "manual"
+files = ["data/reference_and_orb.csv"]
+source = "github.com/cole-group/miel_benchmarking benchmarks/pla15/pla15_orbmol_v2_vs_reference.csv"
+retrieved = "2026-09-07"
+sha256 = "9774ca9e2bb25a496bea74706639a9f882e4bdfdff31a39dc070f5c8c969f651"
+title = "Per system: the PLA15 QM reference interaction energy and miel's OrbMol-v2 value"
+
+[[datasets]]
+id = "scored"
+origin = "computed"
+files = ["data/scored.csv"]
+title = "One row per system: the QM reference, miel's Orb value, and our four arms"
+
+[[variables]]
+dataset = "scored"
+name = "system"
+unit = "1"
+description = "PDB code. The resampling unit, and there are only 15 of them."
+
+[[variables]]
+dataset = "scored"
+name = "reference_energy_kcal_mol"
+unit = "kcal/mol"
+description = "PLA15 high-level QM interaction energy. The label. More negative is a stronger interaction."
+
+[[variables]]
+dataset = "scored"
+name = "orb_energy_kcal_mol"
+unit = "kcal/mol"
+description = "miel's OrbMol-v2 value with fake-neutral charge conditioning. The comparator, computed by somebody else on these same files."
+
+[[variables]]
+dataset = "scored"
+name = "mace_asis_kcal_mol"
+unit = "kcal/mol"
+description = "MACE-OFF23 medium, float64, on the receptor exactly as supplied. Charge-agnostic by construction."
+
+[[variables]]
+dataset = "scored"
+name = "mace_cut6_kcal_mol"
+unit = "kcal/mol"
+description = "MACE-OFF23 after this project's own 6 A pocket cut applied to the supplied receptor. Isolates what our truncation does."
+
+[[variables]]
+dataset = "scored"
+name = "uma_charged_kcal_mol"
+unit = "kcal/mol"
+description = "UMA with the real formal charges from the PLA15 REMARK metadata on each of complex, receptor and ligand."
+
+[[variables]]
+dataset = "scored"
+name = "uma_neutral_kcal_mol"
+unit = "kcal/mol"
+description = "UMA with all three systems forced neutral, which is what miel's benchmark had to do. The paired control for the charge arm."
+
+[[variables]]
+dataset = "scored"
+name = "random_control"
+unit = "1"
+description = "A seeded uniform draw. Says what 15 systems can resolve."
+
+[[relationships]]
+id = "P0_mace_tracks_qm"
+x = "scored.mace_asis_kcal_mol"
+y = "scored.reference_energy_kcal_mol"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "system"
+evidence.source = """
+P0. Registered at 0.0 and EXPECTED TO BE REFUTED, positively. An MLP trained on
+molecular energies should track a QM interaction energy on the same geometry.
+This is the KNOWN-ANSWER check: if it is not refuted, the receptor and ligand
+were not paired correctly and no other verdict here can be read. It is also the
+first time this project has checked its scorer against QM rather than against
+experiment.
+"""
+evidence.locator = "data/scored.csv :: mace_asis_kcal_mol, reference_energy_kcal_mol"
+
+[[relationships]]
+id = "P1_our_truncation_is_harmless"
+x = "scored.mace_cut6_kcal_mol"
+y = "scored.mace_asis_kcal_mol"
+kind = "correlation"
+method = "spearman"
+claimed = 1.0
+resampling_unit = "system"
+evidence.source = """
+P1. Registered at 1.0 and PREDICTED TO HOLD. Our pipeline cuts a 6 A pocket and
+miel refuses to cut at all, stating that the SQM2.20 active-site cut "is not in
+this build". These systems are already active-site models, so cutting again
+should change little. A refutation says our truncation reorders systems that
+were handed to us pre-truncated, which would be a defect in our pipeline visible
+nowhere else, since every other cohort we score is cut by us from a full
+protein and has no uncut comparator.
+"""
+evidence.locator = "data/scored.csv :: mace_cut6_kcal_mol, mace_asis_kcal_mol"
+
+[[relationships]]
+id = "P2_charge_changes_the_answer"
+x = "scored.uma_charged_kcal_mol"
+y = "scored.uma_neutral_kcal_mol"
+kind = "correlation"
+method = "spearman"
+claimed = 1.0
+resampling_unit = "system"
+evidence.source = """
+P2. THE NEW ARM. Registered at 1.0 and PREDICTED TO BE REFUTED. Every one of the
+15 systems carries a non-zero formal charge on receptor or ligand, so scoring
+them as neutral discards a real term in all 15. If the two arms rank identically
+the approximation is free and miel's benchmark loses its main caveat; if they do
+not, then a fake-neutral number on a charged set is measuring something else,
+and that applies to their result and to every MACE-OFF number this project has
+ever computed on a charged system.
+"""
+evidence.locator = "data/scored.csv :: uma_charged_kcal_mol, uma_neutral_kcal_mol"
+
+[[relationships]]
+id = "P3_two_mlps_agree"
+x = "scored.mace_asis_kcal_mol"
+y = "scored.orb_energy_kcal_mol"
+kind = "correlation"
+method = "spearman"
+claimed = 1.0
+resampling_unit = "system"
+evidence.source = """
+P3. Registered at 1.0. Two different machine-learned potentials, run by two
+groups on the same files. Agreement between them is not agreement with the QM
+reference and must not be read as such: two MLPs sharing a training distribution
+can agree with each other and be wrong together. Read beside P0, which is the
+one that compares against the QM.
+"""
+evidence.locator = "data/scored.csv :: mace_asis_kcal_mol, orb_energy_kcal_mol"
+
+[[relationships]]
+id = "P4_control_finds_nothing"
+x = "scored.random_control"
+y = "scored.reference_energy_kcal_mol"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "system"
+evidence.source = """
+P4. Registered at 0.0 and REQUIRED TO HOLD. A seeded uniform draw against the
+same 15 references. Its interval is the honest statement of what 15 systems buy,
+and every verdict above should be read against that width rather than against
+zero.
+"""
+evidence.locator = "data/scored.csv :: random_control, reference_energy_kcal_mol"

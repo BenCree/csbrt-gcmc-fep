@@ -1,0 +1,44 @@
+manifest data/manifest.tsv: 51 edges declared
+  gcmc_off  153 of 153 edge-replicates accepted
+  gcmc_on   153 of 153 edge-replicates accepted
+  51 edges present in all 6 arm-replicates; the cycle basis is built on those and on nothing else
+  32 ligands, 51 edges, 20 independent cycles. THE RESAMPLING UNIT FOR EVERY CLOSURE INTERVAL IS THE CYCLE, so n = 20.
+  RECOVERED: this basis has 51 edges and 20 independent cycles, MORE than the 48 and 18 a replay of the original array lookup reaches. Edges unreachable under ERRORS #307 have been rerun, so the network is now 51 of the 51 planned and the closure design has 20 of 20 cycles. Any number quoted against an 18-cycle basis is superseded.
+wrote data/ab_cycles.csv: 120 cycle-arm-replicates
+wrote data/ab_cycle_pairs.csv: 20 cycles, averaged over 3 replicates within each arm
+wrote data/ab_closure_summary.csv: 8 rows
+wrote data/ab_closure_quarantine.csv: 0 refused runs
+
+==============================================================================
+CYCLE CLOSURE, GCMC ON AGAINST GCMC OFF, 20 INDEPENDENT CYCLES
+==============================================================================
+scope                   obs  cyc  median|res|              IQR      max  chi2_red  obs/exp
+                                   (obs = values summarised; cyc = INDEPENDENT CYCLES, which is what every interval resamples)
+gcmc_off-rep1            20   20        0.768 [ 0.505, 1.854]    4.471      65.3    3.822
+gcmc_off-rep2            20   20        0.895 [ 0.160, 1.350]    9.276     209.9    4.006
+gcmc_off-rep3            20   20        0.498 [ 0.315, 1.487]    6.572      79.5    3.194
+gcmc_on-rep1             20   20        0.593 [ 0.427, 1.709]    7.499     164.0    3.546
+gcmc_on-rep2             20   20        1.163 [ 0.154, 2.016]    7.849     164.9    5.328
+gcmc_on-rep3             20   20        0.714 [ 0.264, 1.238]    7.123     191.6    4.142
+gcmc_off-pooled          60   20        0.712 [ 0.360, 1.727]    9.276     118.2    3.655
+gcmc_on-pooled           60   20        0.673 [ 0.260, 1.879]    7.849     173.5    3.837
+
+PAIRED CLOSURE, |off| minus |on|, positive means GCMC closes better
+  median  -0.0764 kcal/mol  95% CI [-0.2056, +0.1636], resampling unit = cycle, n = 20
+  sign test 9 of 20 cycles favour GCMC, p = 0.8238 (the floor at 20 cycles is 1.91e-06)
+  R squared between the two arms' per-cycle |closure|: 0.9152
+
+THE FREE-LEG NULL. Neither arm runs GCMC in the free leg, so this difference is seed noise by construction.
+  median  -0.1050 kcal/mol  95% CI [-0.5229, +0.1232], sign test 9 of 20, p = 0.8238
+  median |free-leg difference| 0.4068 against median |binding difference| 0.2180 kcal/mol
+
+THE PERMUTATION NULL. Edge free energies dealt onto the same topology in random order, 1000 draws per arm-replicate.
+  gcmc_off  real median |closure| 0.7124 against a permuted 1.2324 kcal/mol, ratio 0.578
+  gcmc_on   real median |closure| 0.6735 against a permuted 1.3234 kcal/mol, ratio 0.509
+  A ratio well below 1 says the network carries real thermodynamic consistency; a ratio near 1 says its cycles close no better than a shuffle of the same numbers.
+
+THE WITHIN-ARM REPLICATE NULL, the same cycles rerun under one protocol.
+  gcmc_off  median within-arm range of |closure| over 3 replicates: 0.7304 kcal/mol
+  gcmc_on   median within-arm range of |closure| over 3 replicates: 0.9168 kcal/mol
+  median |between-arm change| 0.2180 kcal/mol. A between-arm change no larger than the within-arm range is the seed, not the sampler.
+  0 of 20 cycles move MORE between arms than between replicates of one arm

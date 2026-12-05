@@ -1,0 +1,69 @@
+==============================================================================
+THE HELD-OUT TEST: 31 ligands, registered before the energies existed
+==============================================================================
+  heldout                914 rows   31 ligands   33 sites
+  heldout_nopersist      852 rows   31 ligands   31 sites
+
+EVERY REGISTERED RELATIONSHIP, RECOMPUTED. The interval resamples LIGANDS.
+The p value permutes the energy within ligand, which is the random control's own null.
+
+  claim                                                    rho    95% CI over ligands         p     R2  claimed      verdict
+  P1_energy_tracks_residence_heldout                    -0.447 [-0.483, -0.407] over 31   0.00010  0.200   -0.613      refuted
+  P2_energy_vs_occupancy_heldout                        -0.317 [-0.356, -0.279] over 31   0.00010  0.101   -0.414      refuted
+  P3_bridge_control_heldout                             -0.173 [-0.240, -0.114] over 31   0.00010  0.030   +0.000      refuted
+  P4_random_control_heldout                             -0.026 [-0.086, +0.037] over 31   0.42876  0.001   +0.000       agrees
+  P5_burial_standard_heldout                            +0.551 [+0.522, +0.579] over 31   0.00010  0.303   +0.000      refuted
+  P6_energy_beyond_burial_heldout                       -0.189 [-0.234, -0.144] over 31   0.00010  0.036   +0.000      refuted
+  P1b_energy_tracks_residence_without_persistent_sites  -0.281 [-0.329, -0.229] over 31   0.00010  0.079   +0.000      refuted
+  P4b_random_control_beyond_burial                      -0.019 [-0.080, +0.042] over 31   0.58044  0.000   +0.000       agrees
+
+  `excludes_zero` is the column that says whether an effect was resolved at all.
+  An interval containing zero is UNRESOLVED, which is a different fact from no effect.
+
+THE SIGN TEST ACROSS LIGANDS, which is not expressible as a relationship and is
+computed here instead. Each ligand is one independent unit and gets one vote.
+A ligand with fewer than 8 scored sites returns unverifiable rather than a number.
+
+  arm                                  negative   of   exact binomial p  unverifiable
+  energy vs residence                        31   31            0.00000             0
+  burial (STANDARD) vs residence              0   31            0.00000             0
+  permuted (RANDOM) vs residence             16   31            1.00000             0
+
+THE RANK OF THE TWO PERSISTENT-WATER SITES among each ligand's sites by energy,
+1 being the most negative. Under the null a site's rank is uniform on 1..n, so the
+expectation is (n+1)/2 and any value well below it is the energy finding that site.
+
+  site     ligands  mean rank  null (n+1)/2  best of n  p (uniform)
+  HS009         31       1.52         15.24   18/31         0.00005
+  HS004         31       1.87         15.24    9/31         0.00005
+
+WITH AND WITHOUT THE TWO PERSISTENT SITES. 26 of 33 sites sit at a median residence
+of 1 to 5 frames, so a correlation over sites is close to a test of two points.
+  with HS009 and HS004 in          rho = -0.447  95% CI [-0.483, -0.407] over 31 ligands, p = 0.00010, 914 rows
+  with HS009 and HS004 removed     rho = -0.281  95% CI [-0.329, -0.229] over 31 ligands, p = 0.00010, 852 rows
+
+THE RANDOM CONTROL AS A DISTRIBUTION, not one draw. If this envelope does not
+contain zero, the design cannot resolve anything and no other row means anything.
+  energies permuted within ligand, 2000 draws: mean rho -0.002, 95% of draws in [-0.066, +0.062]
+  the single seeded draw that P4 adjudicates: rho = -0.026, which is inside that envelope
+
+THE DESCRIPTION'S LIGAND, x6738a, recomputed against ITS OWN dynamics.
+The -0.613 in context.toml joined this ligand's energies to dynamics pooled over
+all 192 runs, so it is not the same quantity as a per-ligand rho and the difference
+belongs on the record rather than in a footnote.
+  x6738a: 28 sites, rho = -0.745 against the -0.613 that was registered; without the two persistent sites rho = -0.671
+
+HEAD TO HEAD, ligand by ligand: does the energy beat the counting rule on its own
+target? COMPARED ON |rho|, AND THE ABSOLUTE VALUE IS THE WHOLE POINT. The two arms
+predict residence in OPPOSITE directions by construction: a more NEGATIVE energy
+means longer residence, while MORE buried means longer residence. So "the energy's
+rho is more negative than burial's" is true whenever both arms work at all, and it
+says nothing about which predicts better. An earlier version of this rule compared
+the signed values and reported 31 of 31 for the energy, which was true and empty.
+  |rho| is LARGER FOR THE ENERGY on 4 of 31 ligands where both are defined (0 unverifiable), paired sign test p = 0.00003
+  median over ligands: energy -0.455 (|rho| 0.455), burial +0.553 (|rho| 0.553)
+  The counting rule is the stronger predictor of residence wherever that count is
+  below half. P6 is the only place the energy can earn its keep: what it adds AFTER
+  burial has been removed, not how it does against burial head on.
+
+wrote data/heldout_summary.csv and data/per_ligand_rho.csv

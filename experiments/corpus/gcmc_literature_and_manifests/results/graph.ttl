@@ -1,0 +1,754 @@
+@prefix cr: <http://mlcommons.org/croissant/> .
+@prefix evi: <https://w3id.org/EVI#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sc: <https://schema.org/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix tl: <https://w3id.org/claimcheck/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/claim/1> a evi:Claim ;
+    skos:note "a verifier that cannot fail planted corruptions cannot certify real files" ;
+    evi:supports <https://w3id.org/claimcheck/node/literature_and_bib_integrity> ;
+    tl:object <https://w3id.org/claimcheck/node/literature_and_bib_integrity> ;
+    tl:predicate "is_precondition_of" ;
+    tl:status "untested" ;
+    tl:subject <https://w3id.org/claimcheck/node/verifier_sensitivity> .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/claim/2> a evi:Claim ;
+    skos:note "lockfile, dataset, and manifest verifiers must reject planted defects" ;
+    evi:supports <https://w3id.org/claimcheck/node/envs_and_manifests_integrity> ;
+    tl:object <https://w3id.org/claimcheck/node/envs_and_manifests_integrity> ;
+    tl:predicate "is_precondition_of" ;
+    tl:status "untested" ;
+    tl:subject <https://w3id.org/claimcheck/node/verifier_sensitivity> .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/claim/3> a evi:Claim ;
+    skos:note "JSONL atom verifier must reject missing locators and malformed rows" ;
+    evi:supports <https://w3id.org/claimcheck/node/research_atoms_integrity> ;
+    tl:object <https://w3id.org/claimcheck/node/research_atoms_integrity> ;
+    tl:predicate "is_precondition_of" ;
+    tl:status "untested" ;
+    tl:subject <https://w3id.org/claimcheck/node/verifier_sensitivity> .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/bibtex_entries.braces_balanced> a cr:Field ;
+    rdfs:comment "1 if entry braces balance cleanly, else 0." ;
+    sc:name "braces_balanced" ;
+    tl:inDataset "bibtex_entries" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_bibtex_entries_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/bibtex_entries.entry_key> a cr:Field ;
+    rdfs:comment "BibTeX citation key; resampling unit." ;
+    sc:name "entry_key" ;
+    tl:inDataset "bibtex_entries" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_bibtex_entries_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/bibtex_entries.entry_type> a cr:Field ;
+    rdfs:comment "BibTeX entry type (article, misc, etc.)." ;
+    sc:name "entry_type" ;
+    tl:inDataset "bibtex_entries" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_bibtex_entries_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/bibtex_entries.has_identifier> a cr:Field ;
+    rdfs:comment "1 if doi, eprint, or url field is non-empty, else 0." ;
+    sc:name "has_identifier" ;
+    tl:inDataset "bibtex_entries" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_bibtex_entries_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/bibtex_entries.has_required_fields> a cr:Field ;
+    rdfs:comment "1 if title, author, and four-digit year are non-empty, else 0." ;
+    sc:name "has_required_fields" ;
+    tl:inDataset "bibtex_entries" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_bibtex_entries_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/bibtex_entries.unique_key> a cr:Field ;
+    rdfs:comment "1 if entry_key appears once in gcmc_references_master.bib, else 0." ;
+    sc:name "unique_key" ;
+    tl:inDataset "bibtex_entries" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_bibtex_entries_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/bibtex_entries.year> a cr:Field ;
+    rdfs:comment "Declared four-digit publication year." ;
+    sc:name "year" ;
+    tl:inDataset "bibtex_entries" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_bibtex_entries_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/envs.env_name> a cr:Field ;
+    rdfs:comment "Environment name matching <env>.yml and <env>.explicit.txt; resampling unit." ;
+    sc:name "env_name" ;
+    tl:inDataset "envs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_envs_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/envs.explicit_bytes> a cr:Field ;
+    rdfs:comment "Byte size of <env>.explicit.txt." ;
+    sc:name "explicit_bytes" ;
+    tl:inDataset "envs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_envs_csv> ;
+    tl:unit "bytes" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/envs.explicit_valid> a cr:Field ;
+    rdfs:comment "1 if <env>.explicit.txt carries @EXPLICIT and valid package URLs with 32-hex MD5 suffixes, else 0." ;
+    sc:name "explicit_valid" ;
+    tl:inDataset "envs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_envs_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/envs.n_explicit_urls> a cr:Field ;
+    rdfs:comment "Number of explicit package archive URLs in <env>.explicit.txt." ;
+    sc:name "n_explicit_urls" ;
+    tl:inDataset "envs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_envs_csv> ;
+    tl:unit "files" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/envs.yml_bytes> a cr:Field ;
+    rdfs:comment "Byte size of <env>.yml." ;
+    sc:name "yml_bytes" ;
+    tl:inDataset "envs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_envs_csv> ;
+    tl:unit "bytes" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/envs.yml_valid> a cr:Field ;
+    rdfs:comment "1 if <env>.yml parses as YAML with matching name and non-empty dependencies, else 0." ;
+    sc:name "yml_valid" ;
+    tl:inDataset "envs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_envs_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/literature_docs.bytes_match> a cr:Field ;
+    rdfs:comment "1 if actual_bytes equals declared_bytes, else 0." ;
+    sc:name "bytes_match" ;
+    tl:inDataset "literature_docs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_literature_docs_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/literature_docs.doc_id> a cr:Field ;
+    rdfs:comment "Document identifier from literature_manifest.tsv; resampling unit." ;
+    sc:name "doc_id" ;
+    tl:inDataset "literature_docs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_literature_docs_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/literature_docs.exists> a cr:Field ;
+    rdfs:comment "1 if abs_path exists as a regular file on disk, else 0." ;
+    sc:name "exists" ;
+    tl:inDataset "literature_docs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_literature_docs_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/literature_docs.kind> a cr:Field ;
+    rdfs:comment "Document category (pdf, markdown, report)." ;
+    sc:name "kind" ;
+    tl:inDataset "literature_docs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_literature_docs_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/literature_docs.sha256_match> a cr:Field ;
+    rdfs:comment "1 if recomputed SHA-256 equals declared sha256, else 0." ;
+    sc:name "sha256_match" ;
+    tl:inDataset "literature_docs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_literature_docs_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/manifests.manifest_id> a cr:Field ;
+    rdfs:comment "Manifest identifier; resampling unit." ;
+    sc:name "manifest_id" ;
+    tl:inDataset "manifests" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_manifests_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/manifests.n_records> a cr:Field ;
+    rdfs:comment "Number of file rows in the checksum manifest." ;
+    sc:name "n_records" ;
+    tl:inDataset "manifests" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_manifests_csv> ;
+    tl:unit "files" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/manifests.schema_ok> a cr:Field ;
+    rdfs:comment "1 if TSV header, integer byte counts, and SHA-256 / size_mtime_only format verify on every row, else 0." ;
+    sc:name "schema_ok" ;
+    tl:inDataset "manifests" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_manifests_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/manifests.summary_match> a cr:Field ;
+    rdfs:comment "1 if row counts and total bytes match thira_gcmc_holdings_summary.tsv (or manifest is outside that summary table), else 0." ;
+    sc:name "summary_match" ;
+    tl:inDataset "manifests" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_manifests_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/manifests.total_bytes> a cr:Field ;
+    rdfs:comment "Sum of declared byte sizes across all rows in the checksum manifest." ;
+    sc:name "total_bytes" ;
+    tl:inDataset "manifests" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_manifests_csv> ;
+    tl:unit "bytes" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/planted_corruptions.artifact_class> a cr:Field ;
+    rdfs:comment "Artifact class tested (literature, bibtex, env, shared_dataset, manifest, research_atom)." ;
+    sc:name "artifact_class" ;
+    tl:inDataset "planted_corruptions" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_planted_corruptions_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/planted_corruptions.corruption_kind> a cr:Field ;
+    rdfs:comment "Specific defect injected into the planted twin." ;
+    sc:name "corruption_kind" ;
+    tl:inDataset "planted_corruptions" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_planted_corruptions_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/planted_corruptions.twin_id> a cr:Field ;
+    rdfs:comment "Planted corruption twin identifier; resampling unit." ;
+    sc:name "twin_id" ;
+    tl:inDataset "planted_corruptions" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_planted_corruptions_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/research_atoms.atom_id> a cr:Field ;
+    rdfs:comment "Atom identifier from docs/research/atoms/atoms.jsonl; resampling unit." ;
+    sc:name "atom_id" ;
+    tl:inDataset "research_atoms" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_research_atoms_audit_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/research_atoms.evidence_verbatim> a cr:Field ;
+    rdfs:comment "1 if evidence_check equals verbatim, else 0." ;
+    sc:name "evidence_verbatim" ;
+    tl:inDataset "research_atoms" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_research_atoms_audit_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/research_atoms.has_locator> a cr:Field ;
+    rdfs:comment "1 if locator string is non-empty, else 0." ;
+    sc:name "has_locator" ;
+    tl:inDataset "research_atoms" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_research_atoms_audit_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/research_atoms.has_paper_check> a cr:Field ;
+    rdfs:comment "1 if paper_check metadata is attached, else 0." ;
+    sc:name "has_paper_check" ;
+    tl:inDataset "research_atoms" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_research_atoms_audit_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/research_atoms.kind> a cr:Field ;
+    rdfs:comment "Atom kind (measured, method, hypothesis, recommendation, etc.)." ;
+    sc:name "kind" ;
+    tl:inDataset "research_atoms" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_research_atoms_audit_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/research_atoms.source_cited> a cr:Field ;
+    rdfs:comment "1 if source_cited is true in atoms.jsonl, else 0." ;
+    sc:name "source_cited" ;
+    tl:inDataset "research_atoms" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_research_atoms_audit_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/shared_datasets.dataset_id> a cr:Field ;
+    rdfs:comment "Dataset identifier from shared_datasets_manifest.tsv; resampling unit." ;
+    sc:name "dataset_id" ;
+    tl:inDataset "shared_datasets" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_shared_datasets_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/shared_datasets.declared_bytes> a cr:Field ;
+    rdfs:comment "Declared total_bytes in shared_datasets_manifest.tsv." ;
+    sc:name "declared_bytes" ;
+    tl:inDataset "shared_datasets" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_shared_datasets_csv> ;
+    tl:unit "bytes" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/shared_datasets.declared_files> a cr:Field ;
+    rdfs:comment "Declared file_count in shared_datasets_manifest.tsv." ;
+    sc:name "declared_files" ;
+    tl:inDataset "shared_datasets" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_shared_datasets_csv> ;
+    tl:unit "files" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/shared_datasets.dir_exists> a cr:Field ;
+    rdfs:comment "1 if abs_path exists as a directory on disk, else 0." ;
+    sc:name "dir_exists" ;
+    tl:inDataset "shared_datasets" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_shared_datasets_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/shared_datasets.manifest_ok> a cr:Field ;
+    rdfs:comment "1 if MANIFEST.sha256 verifies against manifest_own_sha256 (or none is declared with non-empty directory), else 0." ;
+    sc:name "manifest_ok" ;
+    tl:inDataset "shared_datasets" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_shared_datasets_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/graph> a owl:Ontology ;
+    owl:imports <https://w3id.org/EVI> .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/evidence/A1_all_research_atoms_schema_and_locator_valid> a evi:Evidence ;
+    rdfs:label "PREDICTION. All 637 atomic claims in docs/research/atoms/atoms.jsonl parse cleanly with unique IDs, non-empty claims, locators, and valid evidence_check statuses." ;
+    sc:identifier "data/research_atoms_audit.csv :: atom_ok" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/relationship/A1_all_research_atoms_schema_and_locator_valid> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/evidence/A2_most_research_atoms_carry_extracted_evidence> a evi:Evidence ;
+    rdfs:label "PREDICTION. Between 90% and 98% of extracted research atoms in atoms.jsonl carry non-empty supporting evidence text (38 of 637 are flagged as no_evidence_given in EVIDENCE_REPORT.md)." ;
+    sc:identifier "data/research_atoms_audit.csv :: has_evidence" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/relationship/A2_most_research_atoms_carry_extracted_evidence> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/evidence/B1_all_bibtex_entries_well_formed> a evi:Evidence ;
+    rdfs:label "PREDICTION. Every entry in gcmc_references_master.bib has a unique key, balanced braces, non-empty title/author/year, and a DOI, eprint, or URL (45 of 45 yields Clopper-Pearson [0.921, 1.0])." ;
+    sc:identifier "data/bibtex_entries.csv :: entry_ok" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/relationship/B1_all_bibtex_entries_well_formed> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/evidence/D1_all_shared_datasets_present_and_manifest_verified> a evi:Evidence ;
+    rdfs:label "PREDICTION. All 17 shared datasets in shared_datasets_manifest.tsv exist on disk and pass MANIFEST.sha256 self-digest verification where declared (17 of 17 yields Clopper-Pearson [0.805, 1.0])." ;
+    sc:identifier "data/shared_datasets.csv :: dataset_ok" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/relationship/D1_all_shared_datasets_present_and_manifest_verified> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/evidence/E1_all_environment_lockfiles_valid> a evi:Evidence ;
+    rdfs:label "PREDICTION. All 11 conda/mamba environments have paired valid YAML specs and @EXPLICIT MD5 lockfiles across 22 files (11 of 11 yields Clopper-Pearson [0.715, 1.0])." ;
+    sc:identifier "data/envs.csv :: env_ok" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/relationship/E1_all_environment_lockfiles_valid> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/evidence/FT1_planted_corruptions_are_rejected> a evi:Evidence ;
+    rdfs:label "PLANTED FAILING TWIN. Zero of 12 planted-corruption artifacts pass the production verifier functions (0 of 12 gives Clopper-Pearson [0.0, 0.265], confirming the verifier never rubber-stamps invalid inputs)." ;
+    sc:identifier "data/planted_corruptions.csv :: passed_verifier" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/relationship/FT1_planted_corruptions_are_rejected> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/evidence/FT2_planted_corruptions_caught_by_verifier> a evi:Evidence ;
+    rdfs:label "PLANTED FAILING TWIN. All 12 planted corruptions are caught for the specific defect injected (12 of 12 gives Clopper-Pearson [0.735, 1.0])." ;
+    sc:identifier "data/planted_corruptions.csv :: rejected_as_expected" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/relationship/FT2_planted_corruptions_caught_by_verifier> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/evidence/KA1_literature_declared_bytes_match_disk_KNOWN_ANSWER> a evi:Evidence ;
+    rdfs:label "KNOWN ANSWER. Declared byte counts in literature_manifest.tsv match measured on-disk st_size across all 83 documents with Spearman rho = 1.0." ;
+    sc:identifier "data/literature_docs.csv :: declared_bytes, actual_bytes" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/relationship/KA1_literature_declared_bytes_match_disk_KNOWN_ANSWER> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/evidence/L1_all_literature_docs_verify_sha256> a evi:Evidence ;
+    rdfs:label "PREDICTION. Every document declared in literature_manifest.tsv exists on disk with exact byte size and recomputed SHA-256 digest (83 of 83 yields Clopper-Pearson [0.957, 1.0])." ;
+    sc:identifier "data/literature_docs.csv :: doc_ok" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/relationship/L1_all_literature_docs_verify_sha256> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/evidence/M1_all_checksum_manifests_well_formed_and_reconciled> a evi:Evidence ;
+    rdfs:label "PREDICTION. All 23 checksum manifests pass TSV schema, byte-count, and digest-format checks and reconcile exactly with thira_gcmc_holdings_summary.tsv (23 of 23 yields Clopper-Pearson [0.852, 1.0])." ;
+    sc:identifier "data/manifests.csv :: manifest_ok" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/relationship/M1_all_checksum_manifests_well_formed_and_reconciled> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/evidence/RC1_random_draw_does_not_track_doc_bytes_RANDOM_CONTROL> a evi:Evidence ;
+    rdfs:label "RANDOM CONTROL. A seeded standard Gaussian draw does not correlate with measured document byte sizes across the 83 literature documents." ;
+    sc:identifier "data/literature_docs.csv :: random_gaussian, actual_bytes" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/relationship/RC1_random_draw_does_not_track_doc_bytes_RANDOM_CONTROL> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/literature_docs.declared_bytes> a cr:Field ;
+    rdfs:comment "Byte count declared in literature_manifest.tsv." ;
+    sc:name "declared_bytes" ;
+    tl:inDataset "literature_docs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_literature_docs_csv> ;
+    tl:unit "bytes" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/literature_docs.random_gaussian> a cr:Field ;
+    rdfs:comment "Seeded standard Gaussian draw per document (default_rng(20261205))." ;
+    sc:name "random_gaussian" ;
+    tl:inDataset "literature_docs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_literature_docs_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/relationship/A1_all_research_atoms_schema_and_locator_valid> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.9942, 1] for the share = 1 (637 of 637 atom_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 3.51e-192 against 0.5), 637 independent atom_id(s), nothing resampled lies within the claimed range [0.95, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 9.94226e-01 ;
+    tl:claimId "A1_all_research_atoms_schema_and_locator_valid" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 9.5e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_literature_and_manifests> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "atom_id" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/evidence/A1_all_research_atoms_schema_and_locator_valid> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/research_atoms.atom_ok> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/research_atoms.atom_ok> .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/relationship/A2_most_research_atoms_carry_extracted_evidence> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.919, 0.9574] for the share = 0.9403 (599 of 637 atom_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 8.38e-131 against 0.5), 637 independent atom_id(s), nothing resampled lies within the claimed range [0.9, 0.98]" ;
+    tl:ciHigh 9.57443e-01 ;
+    tl:ciLow 9.19036e-01 ;
+    tl:claimId "A2_most_research_atoms_carry_extracted_evidence" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 9.8e-01 ;
+    tl:claimedLow 9e-01 ;
+    tl:estimate 9.40345e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_literature_and_manifests> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "atom_id" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/evidence/A2_most_research_atoms_carry_extracted_evidence> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/research_atoms.has_evidence> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/research_atoms.has_evidence> .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/relationship/B1_all_bibtex_entries_well_formed> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.9213, 1] for the share = 1 (45 of 45 entry_key(s) pass, 0 dropped as missing; exact two-sided binomial p = 5.68e-14 against 0.5), 45 independent entry_key(s), nothing resampled lies within the claimed range [0.85, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 9.21295e-01 ;
+    tl:claimId "B1_all_bibtex_entries_well_formed" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 8.5e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_literature_and_manifests> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "entry_key" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/evidence/B1_all_bibtex_entries_well_formed> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/bibtex_entries.entry_ok> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/bibtex_entries.entry_ok> .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/relationship/D1_all_shared_datasets_present_and_manifest_verified> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.8049, 1] for the share = 1 (17 of 17 dataset_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 1.53e-05 against 0.5), 17 independent dataset_id(s), nothing resampled lies within the claimed range [0.75, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 8.04936e-01 ;
+    tl:claimId "D1_all_shared_datasets_present_and_manifest_verified" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 7.5e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_literature_and_manifests> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "dataset_id" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/evidence/D1_all_shared_datasets_present_and_manifest_verified> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/shared_datasets.dataset_ok> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/shared_datasets.dataset_ok> .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/relationship/E1_all_environment_lockfiles_valid> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.7151, 1] for the share = 1 (11 of 11 env_name(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.000977 against 0.5), 11 independent env_name(s), nothing resampled lies within the claimed range [0.65, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 7.15086e-01 ;
+    tl:claimId "E1_all_environment_lockfiles_valid" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 6.5e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_literature_and_manifests> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "env_name" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/evidence/E1_all_environment_lockfiles_valid> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/envs.env_ok> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/envs.env_ok> .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/relationship/FT1_planted_corruptions_are_rejected> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0, 0.2646] for the share = 0 (0 of 12 twin_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.000488 against 0.5), 12 independent twin_id(s), nothing resampled lies within the claimed range [0, 0.3]" ;
+    tl:ciHigh 2.64648e-01 ;
+    tl:ciLow 0e+00 ;
+    tl:claimId "FT1_planted_corruptions_are_rejected" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 3e-01 ;
+    tl:claimedLow 0e+00 ;
+    tl:estimate 0e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_literature_and_manifests> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "twin_id" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/evidence/FT1_planted_corruptions_are_rejected> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/planted_corruptions.passed_verifier> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/planted_corruptions.passed_verifier> .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/relationship/FT2_planted_corruptions_caught_by_verifier> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.7354, 1] for the share = 1 (12 of 12 twin_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.000488 against 0.5), 12 independent twin_id(s), nothing resampled lies within the claimed range [0.7, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 7.35352e-01 ;
+    tl:claimId "FT2_planted_corruptions_caught_by_verifier" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 7e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_literature_and_manifests> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "twin_id" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/evidence/FT2_planted_corruptions_caught_by_verifier> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/planted_corruptions.rejected_as_expected> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/planted_corruptions.rejected_as_expected> .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/relationship/KA1_literature_declared_bytes_match_disk_KNOWN_ANSWER> a tl:Relationship ;
+    rdfs:comment "claimed 1.0 lies within the 95% CI [1.000, 1.000] for r = 1.000, resampling 83 doc_id(s)" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 1e+00 ;
+    tl:claimId "KA1_literature_declared_bytes_match_disk_KNOWN_ANSWER" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 1e+00 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_literature_and_manifests> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "doc_id" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/evidence/KA1_literature_declared_bytes_match_disk_KNOWN_ANSWER> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/literature_docs.declared_bytes> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/literature_docs.actual_bytes> .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/relationship/L1_all_literature_docs_verify_sha256> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.9565, 1] for the share = 1 (83 of 83 doc_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.07e-25 against 0.5), 83 independent doc_id(s), nothing resampled lies within the claimed range [0.9, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 9.56529e-01 ;
+    tl:claimId "L1_all_literature_docs_verify_sha256" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 9e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_literature_and_manifests> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "doc_id" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/evidence/L1_all_literature_docs_verify_sha256> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/literature_docs.doc_ok> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/literature_docs.doc_ok> .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/relationship/M1_all_checksum_manifests_well_formed_and_reconciled> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.8518, 1] for the share = 1 (23 of 23 manifest_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.38e-07 against 0.5), 23 independent manifest_id(s), nothing resampled lies within the claimed range [0.8, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 8.51815e-01 ;
+    tl:claimId "M1_all_checksum_manifests_well_formed_and_reconciled" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 8e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_literature_and_manifests> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "manifest_id" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/evidence/M1_all_checksum_manifests_well_formed_and_reconciled> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/manifests.manifest_ok> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/manifests.manifest_ok> .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/relationship/RC1_random_draw_does_not_track_doc_bytes_RANDOM_CONTROL> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.260, 0.168] for r = -0.052, resampling 83 doc_id(s)" ;
+    tl:ciHigh 1.67582e-01 ;
+    tl:ciLow -2.60099e-01 ;
+    tl:claimId "RC1_random_draw_does_not_track_doc_bytes_RANDOM_CONTROL" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -5.1992e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_literature_and_manifests> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "doc_id" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/evidence/RC1_random_draw_does_not_track_doc_bytes_RANDOM_CONTROL> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/literature_docs.random_gaussian> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/literature_docs.actual_bytes> .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/bibtex_entries.entry_ok> a cr:Field ;
+    rdfs:comment "1 if unique_key, braces_balanced, has_required_fields, and has_identifier all hold, else 0." ;
+    sc:name "entry_ok" ;
+    tl:inDataset "bibtex_entries" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_bibtex_entries_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/envs.env_ok> a cr:Field ;
+    rdfs:comment "1 if both yml_valid and explicit_valid hold, else 0." ;
+    sc:name "env_ok" ;
+    tl:inDataset "envs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_envs_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/literature_docs.actual_bytes> a cr:Field ;
+    rdfs:comment "On-disk st_size measured by stat()." ;
+    sc:name "actual_bytes" ;
+    tl:inDataset "literature_docs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_literature_docs_csv> ;
+    tl:unit "bytes" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/literature_docs.doc_ok> a cr:Field ;
+    rdfs:comment "1 if exists, bytes_match, and sha256_match all hold, else 0." ;
+    sc:name "doc_ok" ;
+    tl:inDataset "literature_docs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_literature_docs_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/manifests.manifest_ok> a cr:Field ;
+    rdfs:comment "1 if schema_ok and summary_match both hold, else 0." ;
+    sc:name "manifest_ok" ;
+    tl:inDataset "manifests" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_manifests_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/planted_corruptions.passed_verifier> a cr:Field ;
+    rdfs:comment "1 if the verifier accepted the corrupted artifact (must be 0), else 0." ;
+    sc:name "passed_verifier" ;
+    tl:inDataset "planted_corruptions" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_planted_corruptions_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/planted_corruptions.rejected_as_expected> a cr:Field ;
+    rdfs:comment "1 if the verifier rejected the corrupted artifact for its planted defect, else 0." ;
+    sc:name "rejected_as_expected" ;
+    tl:inDataset "planted_corruptions" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_planted_corruptions_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/research_atoms.atom_ok> a cr:Field ;
+    rdfs:comment "1 if JSON object parses cleanly with unique id, non-empty claim, kind, locator, and valid evidence_check, else 0." ;
+    sc:name "atom_ok" ;
+    tl:inDataset "research_atoms" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_research_atoms_audit_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/research_atoms.has_evidence> a cr:Field ;
+    rdfs:comment "1 if evidence is non-empty and not NONE, else 0." ;
+    sc:name "has_evidence" ;
+    tl:inDataset "research_atoms" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_research_atoms_audit_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/records/shared_datasets.dataset_ok> a cr:Field ;
+    rdfs:comment "1 if dir_exists and manifest_ok both hold, else 0." ;
+    sc:name "dataset_ok" ;
+    tl:inDataset "shared_datasets" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_shared_datasets_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/node/envs_and_manifests_integrity> a tl:Node ;
+    rdfs:label "E1/D1/M1: all 11 environments, 17 shared datasets, and 23 manifests verify" ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/node/literature_and_bib_integrity> a tl:Node ;
+    rdfs:label "L1/KA1/B1: all 83 literature documents and 45 BibTeX entries verify" ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/node/research_atoms_integrity> a tl:Node ;
+    rdfs:label "A1/A2: all 637 research atoms parse cleanly with 599 carrying extracted evidence" ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/node/verifier_sensitivity> a tl:Node ;
+    rdfs:label "FT1/FT2: production verifier rejects all 12 planted corruptions" ;
+    evi:supports <https://w3id.org/claimcheck/node/envs_and_manifests_integrity>,
+        <https://w3id.org/claimcheck/node/literature_and_bib_integrity>,
+        <https://w3id.org/claimcheck/node/research_atoms_integrity> ;
+    tl:nodeKind "condition" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_planted_corruptions_csv> a cr:FileObject ;
+    sc:name "data_planted_corruptions_csv" ;
+    sc:sha256 "dde4bc12511c84f45e26bce289247cff4c21f03602b9728f846e12765b6d60b3" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_manifests_csv> a cr:FileObject ;
+    sc:name "data_manifests_csv" ;
+    sc:sha256 "f3067401636a5670d269a6b36725ecadcfa616db3467951064abdab8b1833236" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_shared_datasets_csv> a cr:FileObject ;
+    sc:name "data_shared_datasets_csv" ;
+    sc:sha256 "9f2874b6c2b1dd4737a6fcba13fefc45a34dac3fb77b935b42fb162e1ae3eb65" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_envs_csv> a cr:FileObject ;
+    sc:name "data_envs_csv" ;
+    sc:sha256 "2a281076262dc5a6006f6149f47148fa96215b1be789498a4ac323d1e77ff3a4" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_bibtex_entries_csv> a cr:FileObject ;
+    sc:name "data_bibtex_entries_csv" ;
+    sc:sha256 "ce964db11bbb07c52c65c7ab5a4c1bf51921ac908bbff0ad865c14cd8797540f" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_research_atoms_audit_csv> a cr:FileObject ;
+    sc:name "data_research_atoms_audit_csv" ;
+    sc:sha256 "2514983ab92017c285374a34e1c8f736cab5fab2314c88bb6b45eb7b0ae30666" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_literature_docs_csv> a cr:FileObject ;
+    sc:name "data_literature_docs_csv" ;
+    sc:sha256 "c0fbe0da22eb3cc6d7fcf51a3acd8a32a13e894d4a18f331c62dbbe388e60781" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/project/gcmc_literature_and_manifests> a sc:Dataset ;
+    sc:distribution <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_bibtex_entries_csv>,
+        <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_envs_csv>,
+        <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_literature_docs_csv>,
+        <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_manifests_csv>,
+        <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_planted_corruptions_csv>,
+        <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_research_atoms_audit_csv>,
+        <https://w3id.org/claimcheck/exp/gcmc_literature_and_manifests/file/data_shared_datasets_csv> ;
+    sc:name "gcmc_literature_and_manifests" .
+

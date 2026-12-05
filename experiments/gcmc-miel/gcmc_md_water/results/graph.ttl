@@ -1,0 +1,202 @@
+@prefix cr: <http://mlcommons.org/croissant/> .
+@prefix evi: <https://w3id.org/EVI#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sc: <https://schema.org/> .
+@prefix tl: <https://w3id.org/claimcheck/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_water/records/waters.rmsd_A> a cr:Field ;
+    rdfs:comment "RMS displacement of the oxygen from its frame-0 position over the MD, angstrom." ;
+    sc:name "rmsd_A" ;
+    tl:inDataset "waters" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_md_water/file/data_md_waters_csv> ;
+    tl:unit "0.1 nm" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_water/verdict/M1_gcmc_occupancy_predicts_md_occupancy> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/gcmc_md_water/relationship/M1_gcmc_occupancy_predicts_md_occupancy> .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_water/verdict/M2_buried_waters_stay> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/gcmc_md_water/relationship/M2_buried_waters_stay> .
+
+<https://w3id.org/claimcheck/graph> a owl:Ontology ;
+    owl:imports <https://w3id.org/EVI> .
+
+<https://w3id.org/claimcheck/node/gcmc_network> a tl:Node ;
+    rdfs:label "gcmc_network" ;
+    tl:nodeKind "representation" .
+
+<https://w3id.org/claimcheck/node/network_persists_in_md> a tl:Node ;
+    rdfs:label "network_persists_in_md" ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/node/static_network_in_miel> a tl:Node ;
+    rdfs:label "static_network_in_miel" ;
+    tl:nodeKind "strategy" .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_water/evidence/M1_gcmc_occupancy_predicts_md_occupancy> a evi:Evidence ;
+    rdfs:label """THE QUESTION, per site. Positive means the sites GCMC fills most often are the
+ones plain MD keeps filled, so the network is a property of the pocket. Near
+zero means MD redistributes the water regardless of where GCMC put it. +0.5
+because GCMC occupancy is itself an MD-plus-exchange average in the same
+pocket, but under a restraint and over 0.4 ns, against 10 ns unrestrained.
+""" ;
+    sc:identifier "data/md_sites.csv :: gcmc_occupancy, md_occupancy" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_md_water/relationship/M1_gcmc_occupancy_predicts_md_occupancy> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_water/evidence/M2_buried_waters_stay> a evi:Evidence ;
+    rdfs:label """Waters with more protein around them should stay longer. Over pocket and bulk
+waters together, so it spans exposed to buried. Near zero would mean burial at
+the start says nothing about residence over 10 ns.
+""" ;
+    sc:identifier "data/md_waters.csv :: n_buried, stay_fraction" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_md_water/relationship/M2_buried_waters_stay> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_water/evidence/R1_random_draw_predicts_nothing> a evi:Evidence ;
+    rdfs:label "The random control for M1: same rows, a Gaussian in place of the GCMC occupancy." ;
+    sc:identifier "data/md_sites.csv :: random_u, md_occupancy" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_md_water/relationship/R1_random_draw_predicts_nothing> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_water/evidence/R2_random_draw_predicts_no_residence> a evi:Evidence ;
+    rdfs:label "The random control for M2." ;
+    sc:identifier "data/md_waters.csv :: random_u, stay_fraction" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/gcmc_md_water/relationship/R2_random_draw_predicts_no_residence> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_water/records/sites.gcmc_occupancy> a cr:Field ;
+    rdfs:comment "Fraction of the 500 GCMC production samples with a water on the site; empty for random points." ;
+    sc:name "gcmc_occupancy" ;
+    tl:inDataset "sites" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_md_water/file/data_md_sites_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_water/records/sites.random_u> a cr:Field ;
+    rdfs:comment "One standard Gaussian draw per GCMC site, seeded; the dimension-matched random control for gcmc_occupancy." ;
+    sc:name "random_u" ;
+    tl:inDataset "sites" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_md_water/file/data_md_sites_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_water/records/waters.n_buried> a cr:Field ;
+    rdfs:comment "Protein heavy atoms within 4.5 A of the water oxygen at MD frame 0 (a count, declared dimensionless)." ;
+    sc:name "n_buried" ;
+    tl:inDataset "waters" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_md_water/file/data_md_waters_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_water/records/waters.random_u> a cr:Field ;
+    rdfs:comment "One standard Gaussian draw per water, seeded; the random control for n_buried." ;
+    sc:name "random_u" ;
+    tl:inDataset "waters" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_md_water/file/data_md_waters_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_water/relationship/R1_random_draw_predicts_nothing> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.078, 0.038] for r = -0.021, resampling 15 receptor(s)" ;
+    tl:ciHigh 3.8175e-02 ;
+    tl:ciLow -7.7606e-02 ;
+    tl:claimId "R1_random_draw_predicts_nothing" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -2.1154e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_md_water> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "receptor" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_md_water/evidence/R1_random_draw_predicts_nothing> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_md_water/records/sites.random_u> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_md_water/records/sites.md_occupancy> .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_water/relationship/R2_random_draw_predicts_no_residence> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.015, 0.075] for r = 0.027, resampling 15 receptor(s)" ;
+    tl:ciHigh 7.5365e-02 ;
+    tl:ciLow -1.4665e-02 ;
+    tl:claimId "R2_random_draw_predicts_no_residence" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 2.6646e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_md_water> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "receptor" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_md_water/evidence/R2_random_draw_predicts_no_residence> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_md_water/records/waters.random_u> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_md_water/records/waters.stay_fraction> .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_water/records/sites.md_occupancy> a cr:Field ;
+    rdfs:comment "Fraction of the 1,000 MD frames with any real water oxygen within 1.4 A of the site." ;
+    sc:name "md_occupancy" ;
+    tl:inDataset "sites" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_md_water/file/data_md_sites_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_water/records/waters.stay_fraction> a cr:Field ;
+    rdfs:comment "Fraction of MD frames with the same molecule's oxygen within 1.4 A of its frame-0 position." ;
+    sc:name "stay_fraction" ;
+    tl:inDataset "waters" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_md_water/file/data_md_waters_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_water/relationship/M1_gcmc_occupancy_predicts_md_occupancy> a tl:Relationship ;
+    rdfs:comment "claimed 0.5 lies OUTSIDE the 95% CI [-0.140, 0.119] for r = -0.014, resampling 15 receptor(s)" ;
+    tl:ciHigh 1.19161e-01 ;
+    tl:ciLow -1.39913e-01 ;
+    tl:claimId "M1_gcmc_occupancy_predicts_md_occupancy" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 5e-01 ;
+    tl:estimate -1.4091e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_md_water> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "receptor" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_md_water/evidence/M1_gcmc_occupancy_predicts_md_occupancy> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_md_water/records/sites.gcmc_occupancy> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_md_water/records/sites.md_occupancy> .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_water/relationship/M2_buried_waters_stay> a tl:Relationship ;
+    rdfs:comment "claimed 0.4 lies OUTSIDE the 95% CI [0.471, 0.605] for r = 0.541, resampling 15 receptor(s)" ;
+    tl:ciHigh 6.04635e-01 ;
+    tl:ciLow 4.70972e-01 ;
+    tl:claimId "M2_buried_waters_stay" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 4e-01 ;
+    tl:estimate 5.41024e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_md_water> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "receptor" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/gcmc_md_water/evidence/M2_buried_waters_stay> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_md_water/records/waters.n_buried> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_md_water/records/waters.stay_fraction> .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_water/file/data_md_sites_csv> a cr:FileObject ;
+    sc:name "data_md_sites_csv" ;
+    sc:sha256 "82f24972198dad4aa6fcfd074867bb6de970ef12fd4eb071a7e435a65ef71265" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/project/gcmc_md_water> a sc:Dataset ;
+    sc:distribution <https://w3id.org/claimcheck/exp/gcmc_md_water/file/data_md_sites_csv>,
+        <https://w3id.org/claimcheck/exp/gcmc_md_water/file/data_md_waters_csv> ;
+    sc:name "gcmc_md_water" .
+
+<https://w3id.org/claimcheck/exp/gcmc_md_water/file/data_md_waters_csv> a cr:FileObject ;
+    sc:name "data_md_waters_csv" ;
+    sc:sha256 "98b09f95863e3ce9377d4ae224766b8ec3fc06d22f34ff5bfae589e61b981c7b" ;
+    tl:origin "computed" .
+

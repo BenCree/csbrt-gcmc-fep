@@ -1,0 +1,199 @@
+[project]
+name = "ddg_features"
+title = "Which physical features carry affinity on A71EV2A beyond counting atoms? Water network, MACE-OFF interaction, espaloma strain and ECIF contacts in gradient-boosted trees, against a standard ML baseline"
+context = """
+REGISTERED 2026-09-26, BEFORE ANY FEATURE WAS COMPUTED. The `claimed` values
+are predictions. Ben, 2026-09-26: water network features (per-water MACE
+features, MD RMSD, water-ligand interaction graph), ligand dihedrals with
+espaloma, ECIF / ECIFGraph contacts, symbolic regression; random forest and
+XGBoost; feature importance for dG; "baseline ml model".
+
+THE COHORT. A71EV2A: 490 compounds with pKD over 175 Butina clusters, one
+receptor (miel_water_ab data/a71_joined.csv, the cohort gcmc_water_rescore
+built). Each compound has its deposited receptor, ligand and a C-alpha
+restrained GCMC hydration map (job 81166). The label is pKD; the unit of
+resampling and of cross-validation is the Butina cluster, so every prediction
+used below is OUT OF FOLD for its cluster (GroupKFold, 5 folds by cluster,
+repeated with 5 seeds, predictions averaged per compound).
+
+THE FEATURE BLOCKS (each a block, so its contribution is measured by removing
+it; nothing is selected by looking at pKD):
+  size      heavy-atom count. THE STANDARD. On this cohort it ranks pKD at
+            +0.535 [0.139, 0.679] over 175 clusters (miel_water_ab A1).
+  ecfp      ECFP4 2048-bit on the ligand alone. THE BASELINE ML MODEL: what a
+            standard ligand-only learner gets with no structure.
+  ecif      ECIF contact counts (Sanchez-Cruz et al. 2021): ligand-protein
+            atom-type pair counts within 6 A.
+  mace      MACE-OFF23 (float64, miel's scorer) ligand-pocket interaction
+            energy, dry, and its per-residue split over pocket residues.
+  strain    espaloma (0.4) torsion energy of the bound pose minus that of the
+            relaxed ligand, per rotatable torsion and summed.
+  water     from the GCMC map: sites the ligand displaces at occupancy >= 0.2
+            and >= 0.5, their summed occupancy, water-ligand hydrogen-bond
+            count and geometry to retained sites, and the MACE-OFF
+            water-ligand interaction energy of the retained network.
+            HydraMap is not installed; the GCMC map is the hydration map.
+            Per-water MD RMSD is NOT in this first version: it needs holo MD
+            per complex (about 500 to 1,000 GPU hours) and is a later block.
+  random    a dimension-matched Gaussian block, same width as the full set.
+            THE RANDOM CONTROL.
+
+THE MODELS. XGBoost and random forest, hyperparameters fixed in advance
+(no tuning on pKD): XGBoost 400 trees, depth 4, learning rate 0.05, subsample
+0.8; random forest 500 trees, min leaf 3. The full model uses every block but
+random; the ablations drop one block at a time.
+
+WHAT IS REPORTED, BESIDE THE VERDICTS: permutation importance per block with
+cluster-bootstrap intervals, SHAP and MDI+ (imodels) per feature. These are
+ATTRIBUTIONS OF THE MODEL, not a decomposition of the binding free energy:
+free energy has no unique per-term split (Mark and van Gunsteren 1994), and
+correlated features share attribution arbitrarily. So no SHAP value is quoted
+as "kcal/mol gained by displacing a water". Recursive feature elimination and
+symbolic regression (PySR) run only after the verdicts, as description.
+
+THE PREDICTION, stated because every earlier attempt here says it: nothing
+beats counting atoms by much. Interaction energies out of fold have trailed
+heavy-atom count on three cohorts, a desolvation term made ranking worse (exp7),
+and the GCMC network did not beat dry on this cohort (miel_water_ab A4). The
+water block is predicted to add a small size-free signal, not to lead.
+"""
+
+[[datasets]]
+id = "oof"
+origin = "computed"
+files = ["data/oof.csv"]
+title = "One row per A71EV2A compound: pKD, Butina cluster, heavy-atom count and the out-of-fold prediction of every model"
+
+[[variables]]
+dataset = "oof"
+name = "pkd"
+unit = "pKD"
+description = "Experimental affinity, OpenBind EV-A71 2A."
+
+[[variables]]
+dataset = "oof"
+name = "n_heavy"
+unit = "1"
+description = "Ligand heavy-atom count (a count, declared dimensionless)."
+
+[[variables]]
+dataset = "oof"
+name = "pred_full"
+unit = "pKD"
+description = "Out-of-fold XGBoost prediction from every block but random."
+
+[[variables]]
+dataset = "oof"
+name = "pred_ecfp"
+unit = "pKD"
+description = "Out-of-fold XGBoost prediction from ECFP4 alone: the baseline ML model."
+
+[[variables]]
+dataset = "oof"
+name = "pred_random"
+unit = "pKD"
+description = "Out-of-fold XGBoost prediction from the random block alone."
+
+[[variables]]
+dataset = "oof"
+name = "pkd_size_resid"
+unit = "1"
+description = "Rank of pKD minus the rank predicted from heavy-atom count (rank residual): the size-free part of the label."
+
+[[variables]]
+dataset = "oof"
+name = "pred_water_resid"
+unit = "1"
+description = "Out-of-fold XGBoost prediction of pkd_size_resid from the water block alone."
+
+[[variables]]
+dataset = "oof"
+name = "pred_random_resid"
+unit = "1"
+description = "The same from the random block alone."
+
+[[relationships]]
+id = "S1_size_ranks_the_cohort"
+x = "oof.n_heavy"
+y = "oof.pkd"
+kind = "correlation"
+method = "spearman"
+claimed = 0.535
+resampling_unit = "butina_cluster"
+evidence.source = "THE KNOWN ANSWER: miel_water_ab A1 on the same 490 rows. A different value means a different join."
+evidence.locator = "data/oof.csv :: n_heavy, pkd"
+
+[[relationships]]
+id = "F1_full_model_out_of_fold"
+x = "oof.pred_full"
+y = "oof.pkd"
+kind = "correlation"
+method = "spearman"
+claimed = 0.55
+resampling_unit = "butina_cluster"
+evidence.source = """
+THE QUESTION. Predicted to reach about the size standard and not clearly beyond
+it. A value clearly above 0.535 with an interval excluding it would be the
+first structure-based model here to beat counting atoms out of fold.
+"""
+evidence.locator = "data/oof.csv :: pred_full, pkd"
+
+[[relationships]]
+id = "B1_baseline_ml_model"
+x = "oof.pred_ecfp"
+y = "oof.pkd"
+kind = "correlation"
+method = "spearman"
+claimed = 0.45
+resampling_unit = "butina_cluster"
+evidence.source = "The ligand-only baseline ML model across held-out clusters, predicted below size because scaffolds do not transfer across clusters."
+evidence.locator = "data/oof.csv :: pred_ecfp, pkd"
+
+[[relationships]]
+id = "R1_random_block_predicts_nothing"
+x = "oof.pred_random"
+y = "oof.pkd"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "butina_cluster"
+evidence.source = "The random control: its interval is the width below which no model claim here resolves."
+evidence.locator = "data/oof.csv :: pred_random, pkd"
+
+[[relationships]]
+id = "W1_water_carries_size_free_signal"
+x = "oof.pred_water_resid"
+y = "oof.pkd_size_resid"
+kind = "correlation"
+method = "spearman"
+claimed = 0.10
+resampling_unit = "butina_cluster"
+evidence.source = """
+THE WATER QUESTION, size removed. Positive means the water block predicts the
+part of pKD that heavy-atom count does not, out of fold. +0.10 because the
+network did not beat dry here (A4) but a displacement signal, not an energy
+term, is a different quantity. An interval containing zero is unresolved.
+"""
+evidence.locator = "data/oof.csv :: pred_water_resid, pkd_size_resid"
+
+[[relationships]]
+id = "R2_random_block_carries_no_size_free_signal"
+x = "oof.pred_random_resid"
+y = "oof.pkd_size_resid"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "butina_cluster"
+evidence.source = "The random control for W1."
+evidence.locator = "data/oof.csv :: pred_random_resid, pkd_size_resid"
+
+[belief]
+nodes = [
+  { id = "size", kind = "quantity", status = "measured", note = "heavy-atom count, +0.535 on A71EV2A" },
+  { id = "water_features", kind = "representation", status = "untested", note = "GCMC displacement and network descriptors" },
+  { id = "physics_feature_model", kind = "method", status = "untested", note = "gradient-boosted trees on physical feature blocks" },
+]
+edges = [
+  { subject = "physics_feature_model", predicate = "is_validated_against", object = "size" },
+  { subject = "physics_feature_model", predicate = "depends_on", object = "water_features" },
+]

@@ -1,0 +1,105 @@
+{
+  "summary": {
+    "nodes": 4,
+    "claims": 3,
+    "artefacts": 0,
+    "recomputed": 3,
+    "by_status": {
+      "measured": 2,
+      "untested": 1
+    },
+    "stale_pairs": 3,
+    "open_questions": 1,
+    "caveats": 0,
+    "caveat_deliveries": 0,
+    "caveats_undeliverable": 1,
+    "contradictory_triples": 0,
+    "vocabulary": {
+      "predicates": 13,
+      "statuses": 7,
+      "node_kinds": 7,
+      "open_question_statuses": [
+        "assumed",
+        "contested",
+        "untested"
+      ],
+      "caveat_statuses": [
+        "assumed",
+        "contested",
+        "falsified",
+        "untested"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "rcsb_superposition",
+      "kind": "method",
+      "label": "Kabsch C-alpha alignment of deposited crystal structures onto prepared protein frames"
+    },
+    {
+      "id": "buried_water_regime",
+      "kind": "quantity",
+      "label": "Crystallographic structural vs labile buried water classification (Decision 3)"
+    },
+    {
+      "id": "gcmc_accuracy_gap",
+      "kind": "quantity",
+      "label": "Per-target and per-edge error difference between no-GCMC OpenFE 2024 and active-GCMC FEP+ 21-4"
+    },
+    {
+      "id": "ev71_xchem_gcmc_link",
+      "kind": "quantity",
+      "label": "Agreement between EV-A71 XChem holo crystal water differences and Loch S0 GCMC hydration_z"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "buried_water_regime --depends_on--> rcsb_superposition",
+      "subject": "buried_water_regime",
+      "predicate": "depends_on",
+      "object": "rcsb_superposition",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 target(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent target(s), nothing resampled lies within the claimed range [0.6, 1]",
+      "note": "",
+      "recomputed_from": "K1_ca_superposition_rmsd_below_one_angstrom_KNOWN_ANSWER"
+    },
+    {
+      "claim": "gcmc_accuracy_gap --depends_on--> rcsb_superposition",
+      "subject": "gcmc_accuracy_gap",
+      "predicate": "depends_on",
+      "object": "rcsb_superposition",
+      "status": "measured",
+      "evidence": "the 95% CI [0.625, 1] for sign_test = 0.875 (7 of 8 target(s) are the event, exact two-sided binomial p = 0.0703 against 0.5), resampling 8 target(s) lies within the claimed range [0.5, 1]",
+      "note": "",
+      "recomputed_from": "P1_fepplus_gcmc_beats_openfe_nogcmc_on_most_waterset_targets"
+    },
+    {
+      "claim": "ev71_xchem_gcmc_link --depends_on--> rcsb_superposition",
+      "subject": "ev71_xchem_gcmc_link",
+      "predicate": "depends_on",
+      "object": "rcsb_superposition",
+      "status": "untested",
+      "evidence": "",
+      "note": "",
+      "recomputed_from": "P3_ev71_gcmc_hydration_z_tracks_xchem_crystal_water_change"
+    }
+  ],
+  "rests_on": {},
+  "open_questions": [
+    {
+      "claim": "ev71_xchem_gcmc_link --depends_on--> rcsb_superposition",
+      "status": "untested",
+      "subject": "ev71_xchem_gcmc_link",
+      "predicate": "depends_on",
+      "object": "rcsb_superposition",
+      "predicate_means": "subject's value changes if object changes",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "",
+      "recomputed_from": "P3_ev71_gcmc_hydration_z_tracks_xchem_crystal_water_change",
+      "defined_in": ""
+    }
+  ],
+  "caveats": [],
+  "contradictions": []
+}

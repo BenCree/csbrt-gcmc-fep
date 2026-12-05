@@ -85,6 +85,7 @@ def _minimal_receptor_pdb(pdb_path: Path) -> None:
 
 
 def test_charge_changing_edge_refused_unless_allowed_then_upgrades_settings(tmp_path: Path):
+    pytest.importorskip("openfe")
     import gufe
 
     sdf_path = tmp_path / "ligs.sdf"
@@ -215,6 +216,7 @@ def _build_synthetic_gcmc_amber(work_dir: Path, *, ghost_water: bool = False):
 
 
 def test_gcmc_seeded_handoff_wraps_triclinic_shell_and_refuses_ghost(tmp_path: Path):
+    pytest.importorskip("openfe")
     import gufe
 
     rec_pdb, sdf, prmtop, rst7 = _build_synthetic_gcmc_amber(tmp_path, ghost_water=False)
@@ -258,6 +260,7 @@ def test_gcmc_seeded_handoff_wraps_triclinic_shell_and_refuses_ghost(tmp_path: P
 
 @pytest.mark.skipif(not HSP90_DIR.is_dir(), reason="IndustryBenchmarks2024 water_set absent")
 def test_hsp90_kung_prepare_and_dry_run_modes(tmp_path: Path):
+    pytest.importorskip("openfe")
     for mode, expected_min_waters in (("unseeded_dry", 0), ("crystal_retained", 1)):
         setup_dir = tmp_path / f"setup_{mode}"
         PF.main([

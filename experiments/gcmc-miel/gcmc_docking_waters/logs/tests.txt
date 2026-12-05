@@ -1,0 +1,104 @@
+/home/ben/code/al_mace/datasets/claimcheck/gcmc_docking_waters/stats_arms.py:120: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+  rho, p = spearmanr(x, y)
+/home/ben/miniforge3/envs/al_mace/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1396: RuntimeWarning: All-NaN slice encountered
+  return _nanquantile_unchecked(
+
+--- test_cluster_sites ---
+PASS  cluster: two separated positions give two sites  got 2
+PASS  cluster: both sites are fully occupied  occ [1. 1.]
+PASS  cluster: same-sample waters never merge, so occupancy stays <= 1  max occ 1.000
+PASS  cluster: occupancy is a fraction of samples, not a count  occ [np.float64(0.5), np.float64(1.0)]
+PASS  cluster: no observations returns no sites
+
+--- test_select ---
+PASS  select: a pose touching nothing keeps the top k by occupancy  keep [np.int64(0), np.int64(1), np.int64(2)] disp 0 top 0
+PASS  select: a pose on the best site displaces it and the next moves up  keep [np.int64(1), np.int64(2), np.int64(3)] disp 1 top 0
+PASS  select: a count that cannot be met is topped up and recorded  keep 3 disp 6 top 3
+PASS  select: k=0 keeps nothing
+PASS  select: no sites keeps nothing
+PASS  select: different displacing poses give different water sets  [np.int64(1), np.int64(2), np.int64(3)] vs [np.int64(0), np.int64(1), np.int64(2)]
+
+--- test_obstruction_cutoff_is_not_the_displacement_cutoff ---
+PASS  obstruction: the oracle is zero at the displacement cutoff, by construction  got 0
+PASS  obstruction: the oracle is zero at 2.0 A too, for the same reason  a keep at least clash away from the crystal pose cannot be within a smaller distance of it
+PASS  obstruction: for a non-oracle arm the two cutoffs disagree  2.6 A counts 2, 2.0 A counts 1
+
+--- test_write_watered ---
+PASS  watered: every water is written  n 2 hoh 2
+PASS  watered: the protein lines are untouched
+PASS  watered: serial numbers continue from the protein  serial     3
+PASS  watered: coordinates round-trip
+PASS  watered: the file ends with one END
+PASS  watered: zero waters is a valid file with no HOH
+
+--- test_derangement ---
+PASS  control: no cell is its own control
+PASS  control: every partner is in the same receptor
+PASS  control: partners in R1 are a permutation, each used once
+PASS  control: partners in R2 are a permutation, each used once
+PASS  control: a one-cell receptor is refused
+
+--- test_count_near_waters ---
+PASS  deposited count: only waters within 5 A are counted  n 2
+
+--- test_paired_difference ---
+PASS  paired: two identical arms differ by zero  delta 0.000 p 1.0
+PASS  paired: identical arms are UNRESOLVED, not a win
+PASS  paired: an arm that always wins is +100 pp with an interval above zero  delta 100.0 ci [100.0, 100.0]
+PASS  paired: the sign test sees every ligand move the same way  p 1.78e-15
+PASS  paired: the reverse contrast is -100 pp with an interval below zero
+PASS  paired: a real loss is reported as HARMS
+PASS  paired: two random arms are UNRESOLVED in at least 18 of 20 draws  20/20
+PASS  paired: a cell missing in one arm is dropped from both  n_cells 3
+
+--- test_sign_test ---
+PASS  sign test: a tie carries no direction
+PASS  sign test: an even split is p = 1
+PASS  sign test: 10 of 10 one way is p = 2/1024  0.001953
+PASS  sign test: the statistic is symmetric
+
+--- test_success ---
+PASS  success: the threshold is strict and 2.0 is not a hit
+PASS  success: a missing RMSD stays missing
+
+--- test_spearman_bootstrap ---
+PASS  spearman: a quantity against itself is rho = 1  rho 1.0000
+PASS  spearman: a reversed quantity is rho = -1
+PASS  spearman: two independent draws give an interval containing zero  [-0.116, 0.179]
+PASS  spearman: a constant column returns NaN rather than a number  rho nan
+
+--- test_kabsch_roundtrip ---
+PASS  frame: the superposition inverts to within 1e-9 A  max 8.88e-15
+PASS  frame: the superposition actually superposes  max 2.13e-14
+
+--- test_dock_rows_read_from_content ---
+PASS  join: a usable cell is not quarantined
+PASS  join: a failed cell is quarantined as failed  failed=True in the chunk rows
+PASS  join: a NaN rank-1 RMSD is quarantined, not scored  rank-1 RMSD is not finite
+PASS  join: a cell with no rank-1 row is quarantined
+PASS  join: a cell absent from every chunk is quarantined
+PASS  join: a cell docked twice with two answers is counted, not hidden  dup 1 disagree 1
+PASS  join: failed and NaN cells carry no top-1 RMSD  ['ok', 'twice']
+PASS  join: failed read as text is still failed
+
+--- test_manifest_restriction ---
+PASS  join: identical manifests give their common cell set
+PASS  join: manifests naming different cells are refused
+
+--- test_obstruction_consistency ---
+PASS  join: counts written at 2.0 A agree with their own distances
+PASS  join: counts written at 2.6 A are caught by the 2.0 A check
+
+--- test_mechanism_excludes_the_oracle ---
+PASS  analyse: M1 rows are method and control only, as registered  ['gcmc_perm', 'gcmc_self']
+
+--- test_partial_context ---
+PASS  partial context: relationships are carried unchanged  9 vs 9
+PASS  partial context: the name and title say it is partial
+PASS  partial context: the dropped dataset and its variables are gone
+PASS  partial context: every kept dataset points at its mapped file
+PASS  partial context: dropping a dataset a claim reads is refused
+PASS  partial context: an unmapped dataset is refused
+PASS  partial context: a header inside a multi-line string is not a block  2 blocks
+
+all known-answer tests pass

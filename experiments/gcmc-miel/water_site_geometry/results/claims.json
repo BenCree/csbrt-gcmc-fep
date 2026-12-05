@@ -1,0 +1,210 @@
+{
+  "project": "water_site_geometry",
+  "datasets": {
+    "atoms": {
+      "origin": "computed",
+      "rows": 11318,
+      "digests": {
+        "data/atoms.csv": "b1d9115ff1f367143daba909c04bbbc262bb5e4b785e21bb1d75c4365c8d8cec"
+      }
+    },
+    "sites": {
+      "origin": "computed",
+      "rows": 64117,
+      "digests": {
+        "data/sites.csv": "b1209848e9acdf7f61dfa8a5f0cbcedaa70144698f926c4f3ec0e2b2c2fb643f"
+      }
+    },
+    "sites_pla15": {
+      "origin": "computed",
+      "rows": 1463,
+      "digests": {
+        "data/sites_pla15.csv": "655f4a3f89ba7ebe4a453366b0b2817b318ffea102c06f2ea69f85e852855f6f"
+      }
+    }
+  },
+  "joins": [],
+  "rows_read": 76898,
+  "relationships": [
+    {
+      "id": "K1_occupancy_is_the_observation_count",
+      "x": "sites.n_obs",
+      "y": "sites.occupancy",
+      "x_dataset": "sites",
+      "y_dataset": "sites",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 0.95,
+      "evidence": {
+        "source": "THE KNOWN ANSWER, and a parsing check rather than a scientific one. Occupancy is\ndefined as n_obs divided by the number of production samples, which is the same\n500 for every run in this campaign, so the two columns must be monotone in each\nother. Anything below about 0.9 means sites.csv is being read wrongly, or that\nruns of different length have been pooled, and no verdict below it can be\ntrusted. Registered at 0.95 rather than 1.0 because a claim at the boundary\nmeasures the bootstrap's resolution rather than the science (ERRORS #310).\n",
+        "locator": "data/sites.csv :: n_obs, occupancy"
+      },
+      "x_unit": "count",
+      "y_unit": "1",
+      "resampling_unit": "system",
+      "n_rows": 64117,
+      "dropped": 0,
+      "estimate": 1.0,
+      "ci_lo": 1.0,
+      "ci_hi": 1.0,
+      "ci_level": 0.95,
+      "n_units": 489,
+      "ci_width": 0.0,
+      "verdict": "refuted",
+      "why": "claimed 0.95 lies OUTSIDE the 95% CI [1.000, 1.000] for r = 1.000, resampling 489 system(s)",
+      "status": "falsified"
+    },
+    {
+      "id": "W1_polar_atoms_sit_on_wetter_sites",
+      "x": "atoms.is_polar",
+      "y": "atoms.occ_nearest",
+      "x_dataset": "atoms",
+      "y_dataset": "atoms",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 0.2,
+      "evidence": {
+        "source": "THE QUESTION. Positive means a nitrogen or oxygen sits on a site the pocket\nkeeps wet, while a carbon sits where water is transient or absent, which is what\na map that knows where polar contacts belong would give.\n\n+0.20 rather than something larger because the effect has to survive the pocket\nbeing dense with sites, and because every previous water result on this cohort\nhas been small or negative. A value near zero means the map does not\ndiscriminate polar from apolar positions, and then no pose-selection method\nbuilt on it can work, which is worth knowing before any is built. A value beyond\n+0.45 should be read as a bug, most likely the ligand having been used to define\nthe sphere and thereby the sites, before it is read as a result.\n",
+        "locator": "data/atoms.csv :: is_polar, occ_nearest"
+      },
+      "x_unit": "1",
+      "y_unit": "1",
+      "resampling_unit": "butina_cluster",
+      "n_rows": 11318,
+      "dropped": 0,
+      "estimate": 0.111517,
+      "ci_lo": 0.090641,
+      "ci_hi": 0.131253,
+      "ci_level": 0.95,
+      "n_units": 176,
+      "ci_width": 0.040612,
+      "verdict": "refuted",
+      "why": "claimed 0.2 lies OUTSIDE the 95% CI [0.091, 0.131] for r = 0.112, resampling 176 butina_cluster(s)",
+      "status": "falsified"
+    },
+    {
+      "id": "W2_the_rotated_control_finds_nothing",
+      "x": "atoms.is_polar",
+      "y": "atoms.occ_nearest_rotated",
+      "x_dataset": "atoms",
+      "y_dataset": "atoms",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 0.0,
+      "evidence": {
+        "source": "THE RANDOM CONTROL, and the number that says what W1 is worth. The rotated\nligand keeps its centroid, its shape, its size and its atom composition, so\nanything W1 measures that is really about the pocket's overall shape rather than\nthe specific placement appears here too.\n\nIf this comes back at the same value as W1, the effect is the ligand being in\nthe pocket at all and not where its atoms point. Its interval is also the width\nbelow which W1 is not a result.\n",
+        "locator": "data/atoms.csv :: is_polar, occ_nearest_rotated"
+      },
+      "x_unit": "1",
+      "y_unit": "1",
+      "resampling_unit": "butina_cluster",
+      "n_rows": 11318,
+      "dropped": 0,
+      "estimate": 0.007011,
+      "ci_lo": -0.012693,
+      "ci_hi": 0.032046,
+      "ci_level": 0.95,
+      "n_units": 176,
+      "ci_width": 0.044739,
+      "verdict": "agrees",
+      "why": "claimed 0.0 lies within the 95% CI [-0.013, 0.032] for r = 0.007, resampling 176 butina_cluster(s)",
+      "status": "measured"
+    },
+    {
+      "id": "W3_polar_atoms_sit_nearer_a_site",
+      "x": "atoms.is_polar",
+      "y": "atoms.d_site_A",
+      "x_dataset": "atoms",
+      "y_dataset": "atoms",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": -0.1,
+      "evidence": {
+        "source": "THE WEAKER FORM OF THE SAME QUESTION, kept because it fails differently. Sites\nare dense, so distance to the nearest one is a poor discriminator and this is\nexpected to be small. Registered so that a case where distance separates the\nelements but occupancy does not, or the reverse, is visible rather than hidden\ninside one number.\n\nNegative means polar atoms sit closer to a site than carbons do.\n",
+        "locator": "data/atoms.csv :: is_polar, d_site_A"
+      },
+      "x_unit": "1",
+      "y_unit": "0.1 nm",
+      "resampling_unit": "butina_cluster",
+      "n_rows": 11318,
+      "dropped": 0,
+      "estimate": 0.169822,
+      "ci_lo": 0.144882,
+      "ci_hi": 0.200406,
+      "ci_level": 0.95,
+      "n_units": 176,
+      "ci_width": 0.055524,
+      "verdict": "refuted",
+      "why": "claimed -0.1 lies OUTSIDE the 95% CI [0.145, 0.200] for r = 0.170, resampling 176 butina_cluster(s)",
+      "status": "falsified"
+    },
+    {
+      "id": "V1_burial_predicts_occupancy_at_the_new_protocol",
+      "x": "sites.burial_5A",
+      "y": "sites.occupancy",
+      "x_dataset": "sites",
+      "y_dataset": "sites",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 0.55,
+      "evidence": {
+        "source": "THE HELD-OUT TEST, registered at the value the earlier campaign measured rather\nthan at a round number, because the point is whether that number transfers and\nnot whether some correlation exists.\n\n+0.551 [+0.522, +0.579] was measured on the 192-run series at 60 cycles, 30\nghosts, protein frozen. This asks the same question on 489 receptors at 500\ncycles, 200 ghosts, C-alpha restrained. Agreement says the relation is a\nproperty of hydration rather than of one sampling protocol, and that a site's\noccupancy can be predicted from geometry alone before any GCMC is run, which is\nwhat a screening tool would need. A value well below it says the earlier number\nwas partly an artefact of a short run against a low ceiling: at 30 ghosts a\nburied site cannot be filled once the sphere is at its cap, which would inflate\nthe apparent dependence on burial.\n",
+        "locator": "data/sites.csv :: burial_5A, occupancy"
+      },
+      "x_unit": "count",
+      "y_unit": "1",
+      "resampling_unit": "system",
+      "n_rows": 64117,
+      "dropped": 0,
+      "estimate": 0.258156,
+      "ci_lo": 0.251397,
+      "ci_hi": 0.264933,
+      "ci_level": 0.95,
+      "n_units": 489,
+      "ci_width": 0.013535,
+      "verdict": "refuted",
+      "why": "claimed 0.55 lies OUTSIDE the 95% CI [0.251, 0.265] for r = 0.258, resampling 489 system(s)",
+      "status": "falsified"
+    },
+    {
+      "id": "V2_burial_predicts_occupancy_in_a_second_family",
+      "x": "sites_pla15.burial_5A",
+      "y": "sites_pla15.occupancy",
+      "x_dataset": "sites_pla15",
+      "y_dataset": "sites_pla15",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 0.55,
+      "evidence": {
+        "source": "THE SAME CLAIM ON UNRELATED PROTEINS, which is the part that decides whether any\nof this generalises. A71EV2A is one target and every water result in this\nproject rests on it. PLA15 is 15 proteins with no relation to it or to each\nother, sampled by the same code at the same settings.\n\nA refutation here with V1 agreeing is the more informative outcome of the two:\nit would say the relation is a property of this pocket and not of hydration, and\nthat the whole line of work has been measuring one protein. The interval will be\nwide at 15 systems and an interval containing the claim is UNRESOLVED rather\nthan confirmation.\n",
+        "locator": "data/sites_pla15.csv :: burial_5A, occupancy"
+      },
+      "x_unit": "count",
+      "y_unit": "1",
+      "resampling_unit": "system",
+      "n_rows": 1463,
+      "dropped": 0,
+      "estimate": 0.183106,
+      "ci_lo": 0.094291,
+      "ci_hi": 0.255868,
+      "ci_level": 0.95,
+      "n_units": 15,
+      "ci_width": 0.161577,
+      "verdict": "refuted",
+      "why": "claimed 0.55 lies OUTSIDE the 95% CI [0.094, 0.256] for r = 0.183, resampling 15 system(s)",
+      "status": "falsified"
+    }
+  ],
+  "verdicts": {
+    "refuted": 5,
+    "agrees": 1
+  },
+  "any_refuted": true,
+  "any_unverifiable": false
+}

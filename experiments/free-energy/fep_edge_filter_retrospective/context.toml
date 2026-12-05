@@ -1,0 +1,252 @@
+# fep_edge_filter_retrospective: does a declared edge filter improve the EV-A71 FEP network fit?
+#
+# ---------------------------------------------------------------------------
+# THIS IS A RETROSPECTIVE, POST-HOC EXPERIMENT AND IS LABELLED AS ONE
+# ---------------------------------------------------------------------------
+# The data (three fep-runs replicates, 51 edges, 32 ligands) were produced
+# before this file, and the filter was proposed in
+# /home/ben/code/projects/free-energy/csbrt-gcmc-fep/FEP_SCATTER_DIAGNOSIS.md
+# ("What the rerun has to change", second of three checks). Ben, 2026-11-28:
+# method development with retroactive justification is acceptable. What that
+# permits is a claim labelled post-hoc; it does not permit choosing a threshold
+# after seeing which one wins. Both thresholds were fixed in
+# scripts/filter_network.py before any residual distribution was read:
+#   |ddG| > 3.97 kcal/mol   (the experimental dG span, from the document)
+#   |standardised residual| > 3.0   (conventional outlier cut; our choice, no source)
+# What had been seen before registering: the document's maxima (residuals 48, 68,
+# 57; edge range 12.18; five edges above 2 kcal/mol), the first rows of
+# edges.csv and ligands.csv, and the document's per-replicate Spearman table.
+# No filtered fit had been computed.
+#
+# THE QUESTION. Does removing edges by those two rules raise the fitted
+# network's Spearman against experiment, compared with removing the same number
+# of edges at random? Either answer is reported.
+#
+# WHAT CANNOT BE CONCLUDED. This says nothing about GCMC. The replicates hold
+# water placement fixed (gcmc_fep_scatter B1), so a better network fit is a
+# statement about FEP edge quality only. And there are 3 replicates: any claim
+# whose unit is the replicate has 3 units and cannot resolve (M3, M4 are
+# registered to say so). The random-removal control, whose unit is the draw, is
+# what carries resolution, and its draws are not independent measurements of the
+# protocol: they are a Monte Carlo null for one fixed set of edges.
+
+[project]
+name = "fep_edge_filter_retrospective"
+title = "Does rejecting FEP edges by a declared rule improve the EV-A71 network fit? A retrospective test against random edge removal"
+version = "0.1.0"
+date_published = "2026-11-28"
+license = "https://creativecommons.org/publicdomain/zero/1.0/"
+citation = """Retrospective recomputation of the edge-rejection proposal in
+/home/ben/code/projects/free-energy/csbrt-gcmc-fep/FEP_SCATTER_DIAGNOSIS.md on the
+tables of /home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data."""
+
+[[datasets]]
+id = "filter_replicates"
+origin = "computed"
+level = "reference"
+files = ["data/filter_replicates.csv"]
+title = "One row per replicate: the network fit's Spearman and RMSE against experiment before and after the declared edge filter, and the null filter"
+resampling_unit = "replicate"
+resampling_note = "3 replicates of one protocol from one starting structure; 3 units resolve nothing and every claim on this table says so"
+
+[[datasets]]
+id = "random_draws"
+origin = "computed"
+level = "reference"
+files = ["data/random_draws.csv"]
+title = "One row per random removal draw and replicate: the same number of edges removed as the filter removed, the change in Spearman and RMSE, and whether it matched or beat the filter"
+resampling_unit = "draw"
+resampling_note = "1000 draws of a fixed edge set; a Monte Carlo null, not independent measurements of the protocol"
+
+[[datasets]]
+id = "known_answer"
+origin = "computed"
+level = "reference"
+files = ["data/known_answer.csv"]
+title = "One row per replicate: this experiment's unfiltered Spearman against the document's quoted value for the same replicate"
+resampling_unit = "replicate"
+resampling_note = "3 replicates; the document quotes Spearman to three decimals"
+
+[[variables]]
+dataset = "filter_replicates"
+name = "delta_spearman"
+unit = "1"
+description = "Spearman of the filtered fit minus Spearman of the unfiltered fit, both over the same ligands (the largest connected component of the filtered network), predicted ligand dG against experimental dG, mean-centred. Positive means the filter helped."
+
+[[variables]]
+dataset = "filter_replicates"
+name = "null_delta_spearman"
+unit = "1"
+description = "The same difference with both thresholds at infinity, so no edge is removed. Exactly 0 by construction; a non-zero value means the pipeline changes the fit by itself."
+
+[[variables]]
+dataset = "filter_replicates"
+name = "null_delta_rmse"
+unit = "kcal/mol"
+description = "RMSE difference with no edge removed. Exactly 0 by construction."
+
+[[variables]]
+dataset = "filter_replicates"
+name = "spearman_improved"
+unit = "1"
+description = "1 when the filtered Spearman exceeds the unfiltered one in that replicate."
+
+[[variables]]
+dataset = "filter_replicates"
+name = "rmse_improved"
+unit = "1"
+description = "1 when the filtered RMSE is below the unfiltered one in that replicate."
+
+[[variables]]
+dataset = "filter_replicates"
+name = "rmse_gain"
+unit = "kcal/mol"
+description = "Unfiltered RMSE minus filtered RMSE, mean-centred dG against experiment. Positive means the filter helped."
+
+[[variables]]
+dataset = "filter_replicates"
+name = "const_one"
+unit = "1"
+description = "A constant column for the degenerate control."
+
+[[variables]]
+dataset = "random_draws"
+name = "delta_spearman"
+unit = "1"
+description = "Spearman change from removing the same number of edges at random, over the same ligands, with the evaluation ligands kept connected."
+
+[[variables]]
+dataset = "random_draws"
+name = "beats_filter_spearman"
+unit = "1"
+description = "1 when this random removal changed Spearman by at least as much as the declared filter did in the same replicate."
+
+[[variables]]
+dataset = "random_draws"
+name = "beats_filter_rmse"
+unit = "1"
+description = "1 when this random removal lowered RMSE by at least as much as the declared filter did in the same replicate."
+
+[[variables]]
+dataset = "known_answer"
+name = "abs_diff_to_document"
+unit = "1"
+description = "Absolute difference between this experiment's unfiltered Spearman over all ligands and the value FEP_SCATTER_DIAGNOSIS.md quotes for the same replicate (0.696, -0.061, 0.042)."
+
+# --- known answers and controls
+
+[[relationships]]
+id = "K1_null_filter_changes_nothing_KNOWN_ANSWER"
+x = "filter_replicates.null_delta_spearman"
+y = "filter_replicates.null_delta_spearman"
+kind = "value"
+method = "mean"
+claimed = 0.0
+resampling_unit = "replicate"
+evidence.source = """KNOWN ANSWER. With both thresholds at infinity no edge is \
+removed, so the filtered fit is the unfiltered fit and the change must be \
+exactly 0. A non-zero value means the scoring path alters the fit by itself and \
+no delta in this file means anything."""
+
+[[relationships]]
+id = "K2_unfiltered_fit_reproduces_document_spearman_KNOWN_ANSWER"
+x = "known_answer.abs_diff_to_document"
+y = "known_answer.abs_diff_to_document"
+kind = "value"
+method = "mean"
+claimed_range = [0.0, 0.001]
+resampling_unit = "replicate"
+evidence.source = """KNOWN ANSWER. FEP_SCATTER_DIAGNOSIS.md quotes the unfiltered \
+network Spearman per replicate to three decimals (0.696, -0.061, 0.042). This \
+experiment's own weighted least-squares fit should land within a rounding of \
+each. The range 0.001 is twice the rounding. If it is refuted, the weights or \
+anchoring differ from the document's fit, and every filter result is on a \
+different fit from the one the document describes."""
+
+[[relationships]]
+id = "X1_degenerate_constant_column_resolves_nothing"
+x = "filter_replicates.const_one"
+y = "filter_replicates.delta_spearman"
+kind = "correlation"
+method = "spearman"
+claimed = 1.0
+resampling_unit = "replicate"
+evidence.source = """DEGENERATE CONTROL. A rank correlation against a constant \
+column is undefined and MUST come back unverifiable."""
+
+# --- the retrospective claims
+
+[[relationships]]
+id = "M1_filter_beats_random_removal_on_spearman_POSTHOC"
+x = "random_draws.beats_filter_spearman"
+y = "random_draws.beats_filter_spearman"
+kind = "value"
+method = "fraction"
+claimed_range = [0.0, 0.05]
+resampling_unit = "draw"
+evidence.source = """POST-HOC. The share of 1000 random same-size edge removals, in \
+each of three replicates, that change Spearman by at least as much as the \
+declared filter. At most 0.05 means the filter did better than 95% of random \
+removals, an empirical one-sided p. The expectation is that it does, because the \
+document's own largest residuals identify edges that disagree with the rest of \
+the network. A refutation means the filter picks no better than chance and the \
+diagnosis's second proposed check does not help the fit."""
+
+[[relationships]]
+id = "M2_filter_beats_random_removal_on_rmse_POSTHOC"
+x = "random_draws.beats_filter_rmse"
+y = "random_draws.beats_filter_rmse"
+kind = "value"
+method = "fraction"
+claimed_range = [0.0, 0.05]
+resampling_unit = "draw"
+evidence.source = """POST-HOC. The same comparison on mean-centred RMSE in \
+kcal/mol. Registered beside M1 so a filter that helps rank and hurts error, or \
+the reverse, is visible."""
+
+[[relationships]]
+id = "M3_filter_improves_spearman_in_every_replicate_POSTHOC"
+x = "filter_replicates.spearman_improved"
+y = "filter_replicates.spearman_improved"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+resampling_unit = "replicate"
+evidence.source = """POST-HOC, AND EXPECTED UNVERIFIABLE. 3 of 3 gives a \
+Clopper-Pearson interval of [0.292, 1.0], which straddles 0.5, so this claim \
+cannot resolve however the numbers fall. Registered so that nobody reads 3 \
+improvements out of 3 replicates as established. The resolving claims are M1 \
+and M2."""
+
+[[relationships]]
+id = "M4_filter_lowers_rmse_in_every_replicate_POSTHOC"
+x = "filter_replicates.rmse_improved"
+y = "filter_replicates.rmse_improved"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+resampling_unit = "replicate"
+evidence.source = """POST-HOC, AND EXPECTED UNVERIFIABLE for the reason given in M3."""
+
+[[relationships]]
+id = "R1_random_removal_does_not_improve_spearman_on_average_CONTROL"
+x = "random_draws.delta_spearman"
+y = "random_draws.delta_spearman"
+kind = "value"
+method = "mean"
+claimed_range = [-inf, 0.05]
+resampling_unit = "draw"
+evidence.source = """RANDOM CONTROL. Removing edges at random, with the \
+evaluation ligands kept connected, should not raise Spearman on average. If this \
+is refuted the network fit improves just from having fewer edges and M1 and M2 \
+are not measuring edge quality. Mean over draws and replicates pooled; a mean \
+over replicates mixes three offsets, so it is the draw that is the unit."""
+
+[belief]
+nodes = [
+  { id = "declared_edge_filter", kind = "method", label = "Reject edges with |ddG| above 3.97 kcal/mol or |standardised residual| above 3, thresholds fixed before any filtered fit" },
+  { id = "network_fit_quality", kind = "quantity", label = "Spearman and RMSE of the weighted least-squares network fit against experiment, 32 ligands, three replicates" },
+]
+claims = [
+  { subject = "declared_edge_filter", predicate = "rescues_ranking_errors_of", object = "network_fit_quality", status = "falsified", evidence = "M1 and M2 in results/claims.json: 0.208 [0.175, 0.240] of random same-size removals match or beat the filter on Spearman, 0.166 [0.137, 0.196] on RMSE, over 529 draws, against a claimed range of at most 0.05. The filter removes 30, 30 and 25 of 51 edges and the evaluated ligand set shrinks to 10, 13 and 16 of 32.", note = "post-hoc, thresholds not retuned; replicate-level claims M3 and M4 are unverifiable at 3 units" },
+]

@@ -1,0 +1,198 @@
+{
+  "project": "water_known_answers",
+  "datasets": {
+    "entities": {
+      "origin": "computed",
+      "rows": 95511,
+      "digests": {
+        "data/pdb_entities.csv": "7f62a73c5adfe2a68f56697c0becc0690d1219f16224408ff7ae51fa3083c215"
+      }
+    },
+    "pairs": {
+      "origin": "computed",
+      "rows": 2434,
+      "digests": {
+        "data/pair_geometry.csv": "5807fd5136a02b8de5b6b41e9eda92e902e188e442e257554aa2c4fc6c73fc2e"
+      }
+    },
+    "literature": {
+      "origin": "manual",
+      "rows": 15,
+      "digests": {
+        "data/literature_ddg.csv": "ebf1aaaa7a816d2c5884bbedb816a7d2c488a2a42b16b9de9da0835af23bf862"
+      }
+    },
+    "siap": {
+      "origin": "manual",
+      "rows": 12,
+      "digests": {
+        "data/siap_pairs_wetdry_snapshot.csv": "ad3f966f6b112ce4aef56dfd867ab21158b1b0fd8f7bace2d548f35514d74477"
+      }
+    },
+    "cohort": {
+      "origin": "computed",
+      "rows": 1,
+      "digests": {
+        "data/cohort.csv": "f20527a1f1ad63bfa8e7734267c1e810748a37092190a3fd8b26fbf6641650f1"
+      }
+    },
+    "candidates": {
+      "origin": "computed",
+      "rows": 2434,
+      "digests": {
+        "data/candidate_table.csv": "9bf6fab643a1b0e751452ca8b3be884e54e5f0b761ef0e1ef94fe849c6090b86"
+      }
+    },
+    "power": {
+      "origin": "computed",
+      "rows": 19,
+      "digests": {
+        "data/power.csv": "576c4a706e177f797f1a3f44bd2d3a25d2f9c67990f5e616d409adcad552ede5"
+      }
+    }
+  },
+  "joins": [],
+  "rows_read": 100426,
+  "relationships": [
+    {
+      "id": "W1_better_resolution_models_more_water",
+      "x": "entities.resolution_A",
+      "y": "entities.water_per_residue",
+      "x_dataset": "entities",
+      "y_dataset": "entities",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": -0.4,
+      "evidence": {
+        "source": "W1. THE PIPELINE KNOWN-ANSWER, predicted to agree. A structure solved at better\nresolution resolves and models more ordered water per residue, so the\ncorrelation between resolution in angstrom, where smaller is better, and waters\nper residue must be clearly negative. Claimed at -0.40.\n\nA value near zero is the informative failure: it would mean the census joined\nwater counts to the wrong entries, and every downstream count of ordered water\nwould then be a number about nothing. This is the check that cannot be passed by\na pipeline that shuffles its rows, and it is cheap because both quantities come\nfrom the deposition itself.\n",
+        "locator": "data/pdb_entities.csv :: resolution_A, water_per_residue"
+      },
+      "x_unit": "angstrom",
+      "y_unit": "count",
+      "resampling_unit": "uniprot",
+      "n_rows": 95511,
+      "dropped": 0,
+      "estimate": -0.52217,
+      "ci_lo": -0.548636,
+      "ci_hi": -0.495403,
+      "ci_level": 0.95,
+      "n_units": 24496,
+      "ci_width": 0.053233,
+      "verdict": "refuted",
+      "why": "claimed -0.4 lies OUTSIDE the 95% CI [-0.549, -0.495] for r = -0.522, resampling 24496 uniprot(s)",
+      "status": "falsified"
+    },
+    {
+      "id": "W2_cryogenic_structures_model_more_water",
+      "x": "entities.ambient_temp_K",
+      "y": "entities.water_per_residue",
+      "x_dataset": "entities",
+      "y_dataset": "entities",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": -0.2,
+      "evidence": {
+        "source": "W2. THE SIZE OF THE TEMPERATURE CONFOUND, measured rather than assumed, because\ncriterion A5 rests on it. Cryogenic collection at about 100 K should model more\nordered water per residue than room-temperature collection at about 290 K, so the\ncorrelation is claimed negative at -0.20. The claim is deliberately modest:\nresolution and temperature are themselves correlated, and the marginal\ncorrelation is not the causal effect.\n\nWHAT EITHER OUTCOME MEANS. A clearly negative value says a cryo-against-room-\ntemperature pair cannot be used, and A5 stays. A value spanning zero says the\ntemperature match costs cohort size for nothing, and A5 should be relaxed to\nrecover pairs. On SiaP the single observation is 1172 water records in 2XA5 at\ncryogenic temperature against 355 in 6H76 at room temperature, which is one pair\nand not a measurement.\n",
+        "locator": "data/pdb_entities.csv :: ambient_temp_K, water_per_residue"
+      },
+      "x_unit": "kelvin",
+      "y_unit": "count",
+      "resampling_unit": "uniprot",
+      "n_rows": 92503,
+      "dropped": 3008,
+      "estimate": -0.069006,
+      "ci_lo": -0.088163,
+      "ci_hi": -0.050412,
+      "ci_level": 0.95,
+      "n_units": 24126,
+      "ci_width": 0.03775,
+      "verdict": "refuted",
+      "why": "claimed -0.2 lies OUTSIDE the 95% CI [-0.088, -0.050] for r = -0.069, resampling 24126 uniprot(s)",
+      "status": "falsified"
+    },
+    {
+      "id": "W3_random_control_on_the_water_count",
+      "x": "entities.resolution_A",
+      "y": "entities.water_per_residue_permuted",
+      "x_dataset": "entities",
+      "y_dataset": "entities",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 0.0,
+      "evidence": {
+        "source": "W3. THE RANDOM CONTROL for W1 and W2, claimed at 0.0 and predicted to agree. The\npermuted column has the same marginal distribution, the same ties and the same\nrow count as the real one, and differs only in that its link to every other\ncolumn is broken. Structurally matched rather than a reshuffled label.\n\nIf W3 does not come back at zero, the resampling is wrong, not the biology, and\nneither W1 nor W2 may be quoted. The entities are clustered by UniProt accession\nand a bootstrap that resampled rows instead of accessions would understate every\ninterval here by a large factor, since a single well-studied protein contributes\nhundreds of entries.\n",
+        "locator": "data/pdb_entities.csv :: resolution_A, water_per_residue_permuted"
+      },
+      "x_unit": "angstrom",
+      "y_unit": "count",
+      "resampling_unit": "uniprot",
+      "n_rows": 95511,
+      "dropped": 0,
+      "estimate": 0.002359,
+      "ci_lo": -0.003497,
+      "ci_hi": 0.008995,
+      "ci_level": 0.95,
+      "n_units": 24496,
+      "ci_width": 0.012492,
+      "verdict": "agrees",
+      "why": "claimed 0.0 lies within the 95% CI [-0.003, 0.009] for r = 0.002, resampling 24496 uniprot(s)",
+      "status": "measured"
+    },
+    {
+      "id": "W4_the_water_term_is_a_constant_factor_times_the_measurement",
+      "x": "cohort.measured_ddg_kcal",
+      "y": "cohort.water_term_kcal",
+      "x_dataset": "cohort",
+      "y_dataset": "cohort",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 0.9,
+      "evidence": {
+        "source": "W4. THE CALIBRATION CLAIM. Registered now, before the water term is stable enough\nto compute.\n\nWHY A CONSTANT FACTOR IS A CLAIM ABOUT RANK. If the sevenfold overestimate seen\non SiaP is a constant factor k, the computed term is k times the measurement for\nevery system, and a constant positive multiplier preserves rank exactly. The\nhypothesis is therefore testable with no fit at all: it predicts a perfect\nranking whatever k turns out to be.\n\nWHY IT IS REGISTERED AT 0.90 AND NOT AT 1.0. A percentile bootstrap interval on a\ncorrelation essentially never contains the boundary value 1.0, so a claim written\nthere comes back `refuted` however well the data agree, and the verdict then\nmeasures the bootstrap's resolution rather than the science. Measured in this\nrepository on 2026-09-10: a relationship holding at +0.9998 was refuted against a\nclaim of 1.0 because the interval's upper bound was +0.9998. So W4 is registered\nat the value a constant factor actually produces at the smallest cohort that\ncould reach p = 0.05. Spearman with one adjacent pair inverted is\n1 - 12 / (N(N^2-1)), which at N = 5 systems is exactly 0.90. That is the\nprediction: a constant factor, with one rank inversion allowed for the\nreproducibility of the measured free energies themselves, which is a few tenths\nof a kcal/mol.\n\nWHAT REFUTES IT. A system-specific factor reorders the pairs further and rho\nfalls below the interval around 0.90.\n\nWHY THE COLUMN IS EMPTY. Two reasons, and the second is the harder one. The\npaired water term runs from -22.77 to +29.36 kcal/mol across three SiaP structure\npairs under a protonation choice that should not matter. And the swing is\ninvented water-hydrogen geometry rather than physics: swapping only the hydrogens\nreproduces 91.2 per cent of it, at a per-structure magnitude of 15 to 17 kcal/mol\nagainst a measured effect of 4.4. Criterion A7 therefore excludes every pair\nuntil the water hydrogens are sampled, and `claimcheck.relate` returns\n`unverifiable`, which is the correct verdict and not a failure.\n",
+        "locator": "data/cohort.csv :: measured_ddg_kcal, water_term_kcal"
+      },
+      "x_unit": "kcal/mol",
+      "y_unit": "kcal/mol",
+      "resampling_unit": "system",
+      "n_rows": 0,
+      "dropped": 1,
+      "verdict": "unverifiable",
+      "why": "r is undefined on 0 usable pair(s)",
+      "status": "untested"
+    },
+    {
+      "id": "W5_the_factor_does_not_depend_on_the_size_of_the_effect",
+      "x": "cohort.measured_ddg_kcal",
+      "y": "cohort.ratio_computed_over_measured",
+      "x_dataset": "cohort",
+      "y_dataset": "cohort",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 0.0,
+      "evidence": {
+        "source": "W5. THE SHAPE OF THE FAILURE, if there is one, registered at 0.0. A constant\nfactor means the ratio of computed to measured does not depend on how large the\nmeasured effect is. A positive correlation would say the term overestimates large\neffects more than small ones, which is a saturating or superlinear map and not a\ncalibration; a negative one would say it overestimates small effects more, which\nis what a fixed offset added to a proportional term looks like.\n\nW4 and W5 answer different questions and are both needed. W4 asks whether any\nmonotone map exists; W5 asks whether it is the proportional one that the word\n`calibration` implies. A cohort can refute W5 while W4 still agrees, and that\ncombination would be the useful outcome: a stable but nonlinear relationship\nworth fitting, rather than a single number to divide by.\n",
+        "locator": "data/cohort.csv :: measured_ddg_kcal, ratio_computed_over_measured"
+      },
+      "x_unit": "kcal/mol",
+      "y_unit": "dimensionless",
+      "resampling_unit": "system",
+      "n_rows": 0,
+      "dropped": 1,
+      "verdict": "unverifiable",
+      "why": "r is undefined on 0 usable pair(s)",
+      "status": "untested"
+    }
+  ],
+  "verdicts": {
+    "refuted": 2,
+    "agrees": 1,
+    "unverifiable": 2
+  },
+  "any_refuted": true,
+  "any_unverifiable": true
+}

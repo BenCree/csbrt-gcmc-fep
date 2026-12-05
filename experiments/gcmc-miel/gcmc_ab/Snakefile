@@ -1,0 +1,514 @@
+# Loch GCMC on and off inside the FEP, six edges, three replicates each.
+#
+#   snakemake -n
+#   snakemake -c4 all
+#
+# The compute happens on thira through `cluster/fep_ab.sbatch`, registered with
+# `jobreg.py submit`, because a 62 GPU-hour job array is not a Snakemake rule.
+# What runs here is everything after: the pull, the pairing, the verdicts and
+# the figure. `pull` is an rsync and computes nothing.
+#
+# THE ARM IS VERIFIED, NOT ASSUMED. Every accepted run has its bound-leg
+# `signature.gcmc` read back and matched against the directory it was filed
+# under, because the pipeline's own `fep_leg.slurm` defaulted an unset FEP_GCMC
+# to ON while every README said off. A run's GCMC state has depended on how it
+# was submitted, and that is the one failure this comparison cannot survive.
+
+from pathlib import Path
+
+HERE = Path(workflow.basedir)
+AL_MACE = Path("/home/ben/code/vendor/archive/al_mace")
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+CLAIMCHECK = "/home/ben/code/claimcheck"
+ENV = f"PYTHONPATH={CLAIMCHECK}"
+REMOTE = "thira:/work/ben/fep_ab/runs/"
+#: The digest of `somd2_2.5ns.yaml`, which both arms run and which the settings
+#: sweep arms do not. Pinned here so a run under any other config is refused
+#: rather than averaged in: the two arms differ in FEP_GCMC and in nothing else,
+#: and this is the evidence for that rather than the assertion of it.
+CONFIG_SHA = "a1a5554c8e18904bdcb0489f3f40deb203d080e0b7364d458cacbdf9a6dcaa0a"
+
+
+rule all:
+    input:
+        "data/pairs.csv",
+        "data/edges.csv",
+        "data/sweep.csv",
+        "data/frequency.csv",
+        "data/ab_topology.csv",
+        "data/ab_cycles.csv",
+        "data/ab_cycle_pairs.csv",
+        "data/ab_closure_summary.csv",
+        "data/ab_cost.csv",
+        "figures/gcmc_ab.png",
+        "figures/ab_free_energy.png",
+        "figures/ab_closure.png",
+        "results/claims.json",
+        "results/belief.json",
+        "results/croissant.json",
+        "results/graph.ttl",
+        "results/dcat.ttl",
+
+
+rule pull:
+    """Bring the analysis JSON and the leg markers back. Nothing else.
+
+    Trajectories stay on /work: 89 MB per edge times 36 runs is 3.2 GB of
+    parquet nobody reads locally. The markers are what carry provenance and they
+    are kilobytes.
+    """
+    output:
+        stamp="logs/pull.txt",
+    threads: 1
+    shell:
+        "mkdir -p data/runs && rsync -av --prune-empty-dirs "
+        "--include='*/' --include='analysis.json' --include='arm.json' "
+        "--include='fep_leg.complete.json' --include='fep_preparation.complete.json' "
+        "--exclude='*' " + REMOTE + " data/runs/ > {output.stamp} 2>&1 && "
+        "echo \"pulled $(find data/runs -name analysis.json | wc -l) analysis files\" "
+        ">> {output.stamp}"
+
+
+rule analyse_selftest:
+    """Two-sided before any verdict is computed. The sign test at six edges has
+    a floor of p = 0.031 and the fixture asserts it, so a p value at the floor is
+    read as the design's ceiling rather than as strength."""
+    input:
+        script=HERE / "analyse_gcmc_ab.py",
+    output:
+        report="logs/analyse_selftest.txt",
+    threads: 1
+    shell:
+        f"{PY} {{input.script}} --selftest | tee {{output.report}}"
+
+
+rule analyse:
+    """Pair the arms, verify each one, and read the difference against the
+    within-arm replicate range rather than against the MBAR uncertainty.
+
+    THE EDGE UNIVERSE IS THE MANIFEST, not the six-edge selection it was when
+    G1 to G4 were registered on 2026-09-07. Those claims predate this campaign,
+    so recomputing them on 48 edges is an out-of-sample test of predictions
+    written before the data existed. `edge_selection.csv` still supplies role
+    and `hydration_z`, which exist for six edges and for no other, so G2 stays
+    the six-edge mechanism claim it was registered as while G1, G3 and G4 gain
+    the whole network.
+    """
+    input:
+        script=HERE / "analyse_gcmc_ab.py",
+        selftest="logs/analyse_selftest.txt",
+        selection="data/edge_selection.csv",
+        manifest="data/manifest.tsv",
+        pulled="logs/pull.txt",
+    output:
+        pairs="data/pairs.csv",
+        edges="data/edges.csv",
+        quarantine="data/quarantine.csv",
+        report="logs/analyse.txt",
+    threads: 1
+    shell:
+        f"{PY} {{input.script}} --runs data/runs "
+        "--selection {input.selection} --manifest {input.manifest} "
+        f"--config-sha {CONFIG_SHA} "
+        "--pairs {output.pairs} --edges {output.edges} "
+        "--quarantine {output.quarantine} --report {output.report} --seed 0"
+
+
+rule figure:
+    """The scatter: GCMC on against GCMC off, one point per edge and replicate,
+    with the identity line and the known replicate noise floor drawn on it."""
+    input:
+        script=HERE / "figure_gcmc_ab.py",
+        pairs="data/pairs.csv",
+        edges="data/edges.csv",
+    output:
+        png="figures/gcmc_ab.png",
+        report="logs/figure.txt",
+    threads: 1
+    shell:
+        f"{PY} {{input.script}} --pairs {{input.pairs}} --edges {{input.edges}} "
+        "--out {output.png} --report {output.report}"
+
+
+rule pull_costs:
+    """Bound-leg wall time per arm and edge, from the somd2 log's own timestamps.
+
+    SLURM accounting would time the whole task including preparation and the free
+    leg. GCMC changes only the bound leg, so timing that alone is what makes two
+    arms comparable, and it is what turns a settings sweep into a cost model.
+    """
+    output:
+        csv="data/costs.csv",
+    threads: 1
+    shell:
+        "ssh thira 'bash /work/ben/fep_ab/costs.sh' > {output.csv}"
+
+
+rule sweep:
+    """Every settings arm against the shipped baseline, on the same edges.
+
+    Writes two tables. `sweep.csv` is every arm, where wall time is confounded
+    with which parameter changed. `frequency.csv` is the sampling-rate ladder
+    alone, where the arms are identical except for how often a move is attempted,
+    so the number of moves is the amount of sampling and nothing else.
+    """
+    input:
+        script=HERE / "sweep_gcmc.py",
+        selection="data/edge_selection.csv",
+        pulled="logs/pull.txt",
+        costs="data/costs.csv",
+    output:
+        sweep="data/sweep.csv",
+        frequency="data/frequency.csv",
+        report="logs/sweep.txt",
+    threads: 1
+    shell:
+        f"{PY} {{input.script}} --runs data/runs --selection {{input.selection}} "
+        "--costs {input.costs} --out {output.sweep} --report {output.report}"
+
+# --- claimcheck: adjudicate, then publish ------------------------------------
+# check_claims, belief, croissant, graph and dcat come from the package, not from
+# a copy in this file. Their inputs are read from this project's own
+# `context.toml`, so a dataset added to the declaration becomes a dependency of
+# the verdict with no second place to update.
+import sys as _sys
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+
+include: _CLAIMCHECK_RULES
+
+
+# ---------------------------------------------------------------------------
+# THE COMPARISON AGAINST THE STANDARD ROWAN BENCHMARK.
+#
+# The standard is `paros_rowanfep` arm `_fits/rex2-pooled-final`: 32 ligands, 52
+# edges, 21 independent cycles, Pearson 0.4389 and Spearman 0.3827 against
+# experiment, RMSE 1.149 kcal/mol, chi2_reduced 5.789, median |cycle closure|
+# 0.5076 kcal/mol. The GCMC campaign runs the SAME 51-edge network, so the two
+# are directly comparable once every edge has returned.
+#
+# The fit is NOT reimplemented here. `paros_rowanfep/network.py` and `cycles.py`
+# take their edge table as an argument, so the arm is fitted by the same code
+# that fitted the standard. A second implementation would give a difference that
+# could be the sampler or could be the estimator, with nothing to say which.
+# ---------------------------------------------------------------------------
+
+RFP = AL_MACE / "paros_rowanfep"
+STD_EDGES = AL_MACE / "results" / "paros" / "rowanfep" / "edges.csv"
+STD_ARMS = "fep-runs-rep1,fep-runs-rep2,fep-runs-rep3"
+
+
+rule rowanfep_edges:
+    """GCMC runs mapped onto the edge schema the Rowan network fit consumes."""
+    input:
+        script=HERE / "export_edges_rowanfep.py",
+        stamp="logs/pull.txt",
+        manifest="data/manifest.tsv",
+    output:
+        edges="data/gcmc_on_edges.csv",
+        quarantine="data/gcmc_on_quarantine.csv",
+        report="logs/rowanfep_edges.txt",
+    shell:
+        f"{PY} {{input.script}} --runs data/runs --manifest {{input.manifest}} "
+        f"--config-sha {CONFIG_SHA} "
+        "--arm gcmc_on --reps 1,2,3 --edges {output.edges} "
+        "--quarantine {output.quarantine} --report {output.report}"
+
+
+rule rowanfep_fit:
+    """The same maximum-likelihood network fit the standard arm was given."""
+    input:
+        script=RFP / "network.py",
+        edges="data/gcmc_on_edges.csv",
+    output:
+        dg="data/gcmc_on_dg.csv",
+        fit="data/gcmc_on_fit.csv",
+    log:
+        "logs/rowanfep_fit.txt",
+    shell:
+        f"{PY} {{input.script}} --edges {{input.edges}} --dg {{output.dg}} "
+        "--fit {output.fit} 2>&1 | tee {log}"
+
+
+rule rowanfep_cycles:
+    """Cycle closure, which tests internal consistency without the labels."""
+    input:
+        script=RFP / "cycles.py",
+        edges="data/gcmc_on_edges.csv",
+    output:
+        cycles="data/gcmc_on_cycles.csv",
+        summary="data/gcmc_on_cycles_summary.csv",
+    log:
+        "logs/rowanfep_cycles.txt",
+    shell:
+        f"{PY} {{input.script}} --edges {{input.edges}} --cycles {{output.cycles}} "
+        "--summary {output.summary} 2>&1 | tee {log}"
+
+
+rule rowanfep_compare:
+    """One row per shared edge, plus the standard's own replicate noise floor."""
+    input:
+        script=HERE / "compare_to_standard.py",
+        gcmc="data/gcmc_on_edges.csv",
+        standard=ancient(STD_EDGES),
+    output:
+        paired="data/paired_vs_standard.csv",
+        null="data/standard_replicate_null.csv",
+        report="logs/compare_to_standard.txt",
+    shell:
+        f"{PY} {{input.script}} --gcmc-edges {{input.gcmc}} "
+        f"--standard-edges {{input.standard}} --standard-arms {STD_ARMS} "
+        "--paired {output.paired} --replicate-null {output.null} "
+        "--report {output.report}"
+
+
+# ADDED 2026-12-02. R1 against R2 on equal footing: one run against one run, on
+# identical edges, with one column shared, so the two correlations differ only
+# in the partner run. A new script and new rules, so the tables R1 and R2 rest
+# on (`rowanfep_compare`) are not rebuilt.
+rule matched_single_runs_selftest:
+    input:
+        script=HERE / "matched_single_runs.py",
+    output:
+        report="logs/matched_single_runs_selftest.txt",
+    shell:
+        f"{PY} {{input.script}} --selftest | tee {{output.report}}"
+
+
+rule matched_single_runs:
+    input:
+        script=HERE / "matched_single_runs.py",
+        selftest="logs/matched_single_runs_selftest.txt",
+        gcmc=ancient("data/gcmc_on_edges.csv"),
+        standard=ancient(STD_EDGES),
+        pairs=ancient("data/pairs.csv"),
+    output:
+        table="data/matched_single_runs.csv",
+        report="logs/matched_single_runs.txt",
+    shell:
+        f"{PY} {{input.script}} --gcmc-edges {{input.gcmc}} "
+        "--standard-edges {input.standard} --pairs {input.pairs} "
+        "--out {output.table} --report {output.report}"
+
+
+# ---------------------------------------------------------------------------
+# THE 48-EDGE A/B: GCMC ON AGAINST A GENUINE GCMC-OFF CONTROL.
+#
+# The `paros_rowanfep` arms are NOT the control for this. All twelve are SEEDED
+# from GCMC-placed waters with the sampler off only during the perturbation, so
+# differencing against them measures sampling during the perturbation rather
+# than GCMC against no GCMC. The control here is `gcmc_off`, which differs from
+# `gcmc_on` in exactly one thing, `FEP_GCMC=0`, on the same `somd2_2.5ns.yaml`.
+#
+# Read against CYCLE CLOSURE, not against correlation with experiment. Closure
+# needs no experimental label, so it cannot be confounded by the quality of the
+# reference data; and three replicates of one protocol on this network span
+# Spearman -0.061 to +0.696 against experiment, so a correlation with experiment
+# cannot separate a method effect from a seed effect at this sample size.
+# ---------------------------------------------------------------------------
+
+
+rule ab_topology_selftest:
+    """Known-answer graphs before any cycle is counted: a path has no cycles, a
+    triangle has one, removing a cycle edge costs one and removing a bridge
+    costs none. The last pair is the question this rule exists to answer."""
+    input:
+        script=HERE / "ab_topology.py",
+    output:
+        report="logs/ab_topology_selftest.txt",
+    threads: 1
+    shell:
+        f"{PY} {{input.script}} --selftest | tee {{output.report}}"
+
+
+rule ab_topology:
+    """What the three unreachable edges of ERRORS #307 cost the cycle basis.
+
+    Derived by replaying the physical-line lookup `fep_edge.slurm` performs,
+    not hard-coded from the error report, so a renumbered manifest reports the
+    defect gone rather than reporting it forever.
+    """
+    input:
+        script=HERE / "ab_topology.py",
+        selftest="logs/ab_topology_selftest.txt",
+        manifest="data/manifest.tsv",
+    output:
+        csv="data/ab_topology.csv",
+        report="logs/ab_topology.txt",
+    threads: 1
+    shell:
+        f"{PY} {{input.script}} --manifest {{input.manifest}} "
+        "--out {output.csv} --report {output.report}"
+
+
+
+rule ab_closure_selftest:
+    """Two-sided on every estimator that carries a verdict, before any verdict.
+
+    A thermodynamically consistent network must close to exactly zero; a
+    permuted one must reach the random scale; two identical arms must tie; a
+    real improvement must be resolved with an interval excluding zero. The sign
+    test floor at 18 cycles is asserted so a p value there is read as the
+    design's ceiling rather than as strength.
+    """
+    input:
+        script=HERE / "ab_closure.py",
+        analyse=HERE / "analyse_gcmc_ab.py",
+    output:
+        report="logs/ab_closure_selftest.txt",
+    threads: 1
+    shell:
+        f"{PY} {{input.script}} --selftest | tee {{output.report}}"
+
+
+rule ab_closure:
+    """Cycle closure with GCMC on and off, on ONE basis shared by both arms.
+
+    The basis is built on the edge set common to all six arm-replicates, so
+    cycle 7 is the same loop in every arm and the per-cycle difference is a
+    paired difference. Four controls run beside it: the free leg, which has no
+    GCMC in either arm; the within-arm replicate spread; a within-replicate
+    permutation of the edge free energies over the fixed topology; and a seeded
+    uniform draw per cycle.
+    """
+    input:
+        script=HERE / "ab_closure.py",
+        analyse=HERE / "analyse_gcmc_ab.py",
+        selftest="logs/ab_closure_selftest.txt",
+        manifest="data/manifest.tsv",
+        topology="data/ab_topology.csv",
+        pulled="logs/pull.txt",
+    output:
+        cycles="data/ab_cycles.csv",
+        cycle_pairs="data/ab_cycle_pairs.csv",
+        summary="data/ab_closure_summary.csv",
+        quarantine="data/ab_closure_quarantine.csv",
+        report="logs/ab_closure.txt",
+    threads: 1
+    shell:
+        f"{PY} {{input.script}} --runs data/runs --manifest {{input.manifest}} "
+        "--topology {input.topology} "
+        "--cycles {output.cycles} --cycle-pairs {output.cycle_pairs} "
+        "--summary {output.summary} --quarantine {output.quarantine} "
+        "--report {output.report} --seed 0 --n-perm 1000"
+
+
+rule ab_figure:
+    """The scatters. GCMC on against off per edge, |closure| on against off per
+    cycle, and the two nulls drawn on the same axes as the effect."""
+    input:
+        script=HERE / "figure_ab.py",
+        pairs="data/pairs.csv",
+        edges="data/edges.csv",
+        cycle_pairs="data/ab_cycle_pairs.csv",
+        cycles="data/ab_cycles.csv",
+        summary="data/ab_closure_summary.csv",
+        topology="data/ab_topology.csv",
+    output:
+        free_energy="figures/ab_free_energy.png",
+        closure="figures/ab_closure.png",
+        report="logs/ab_figure.txt",
+    threads: 1
+    shell:
+        f"{PY} {{input.script}} --pairs {{input.pairs}} --edges {{input.edges}} "
+        "--cycle-pairs {input.cycle_pairs} --cycles {input.cycles} "
+        "--summary {input.summary} --topology {input.topology} "
+        "--out-free-energy {output.free_energy} --out-closure {output.closure} "
+        "--report {output.report}"
+
+
+rule ab_cost_selftest:
+    """Two-sided on the branch that decides whether a rate may be quoted: a
+    resolved improvement gives a rate, an interval spanning zero gives an upper
+    bound, and a resolved HARM is reported as one rather than rounded to no
+    effect. Zero cost and too few units must return neither."""
+    input:
+        script=HERE / "ab_cost.py",
+    output:
+        report="logs/ab_cost_selftest.txt",
+    threads: 1
+    shell:
+        f"{PY} {{input.script}} --selftest | tee {{output.report}}"
+
+
+rule ab_cost:
+    """What the sampler bought per GPU-hour, from the bound-leg wall clock.
+
+    Bound-leg seconds only: SLURM accounting would time preparation and the free
+    leg too, and GCMC changes neither, so timing the whole task would dilute the
+    ratio by however long the rest took.
+    """
+    input:
+        script=HERE / "ab_cost.py",
+        selftest="logs/ab_cost_selftest.txt",
+        costs="data/costs.csv",
+        cycle_pairs="data/ab_cycle_pairs.csv",
+        edges="data/edges.csv",
+    output:
+        csv="data/ab_cost.csv",
+        report="logs/ab_cost.txt",
+    threads: 1
+    shell:
+        f"{PY} {{input.script}} --costs {{input.costs}} "
+        "--cycle-pairs {input.cycle_pairs} --edges {input.edges} "
+        "--out {output.csv} --report {output.report}"
+
+
+rule ab_all:
+    """Everything the 48-edge A/B produces, including the verdicts."""
+    input:
+        "data/ab_topology.csv",
+        "data/ab_cycles.csv",
+        "data/ab_cycle_pairs.csv",
+        "data/ab_closure_summary.csv",
+        "data/ab_cost.csv",
+        "figures/ab_free_energy.png",
+        "figures/ab_closure.png",
+        "results/claims.json",
+        "results/belief.json",
+
+
+# ---------------------------------------------------------------------------
+# Loch water clusters at the bound-leg end states, occupancy in the B-factor.
+# Added 2026-09-26. `ev71_postprocess.py` was written for these runs and never
+# run on any of them. These rules run it unmodified on thira, check every
+# output's contents, and fetch the cluster PDBs. The comparison with deposited
+# crystal waters reads these PDBs after a C-alpha superposition, because the
+# script aligns to each trajectory's first frame, not to the crystal.
+#
+#   snakemake -n postprocess_validate     # two windows first
+#   snakemake -c1 postprocess_validate
+#   snakemake -c1 postprocess             # all 306 gcmc_on windows
+# ---------------------------------------------------------------------------
+
+PP = HERE / "cluster" / "postprocess_remote.py"
+PP_CODE = [PP, HERE / "cluster" / "postprocess.sbatch", HERE / "cluster" / "check_postprocess.py"]
+
+
+rule postprocess_validate:
+    """One edge and replicate, both end states: tasks 0 and 1. Measures the
+    wall time the full array is costed from, and shows the outputs read."""
+    input:
+        code=PP_CODE,
+    output:
+        tasks="data/postprocess_tasks_validate.csv",
+        fetched=directory("data/postprocess_validate"),
+        report="logs/postprocess_validate.txt",
+    shell:
+        f"{PY} {PP} --arm gcmc_on --array 0-1 --tasks-out {{output.tasks}} "
+        "--fetch-to {output.fetched} --report {output.report}"
+
+
+rule postprocess:
+    """Every gcmc_on bound-leg end state, 51 edges x 3 replicates x 2."""
+    input:
+        code=PP_CODE,
+        validated="logs/postprocess_validate.txt",
+    output:
+        tasks="data/postprocess_tasks.csv",
+        fetched=directory("data/postprocess"),
+        report="logs/postprocess.txt",
+    shell:
+        f"{PY} {PP} --arm gcmc_on --array 0-305%24 --tasks-out {{output.tasks}} "
+        "--fetch-to {output.fetched} --report {output.report}"

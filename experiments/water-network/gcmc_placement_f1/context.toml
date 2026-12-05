@@ -1,0 +1,789 @@
+[project]
+name = "gcmc_placement_f1"
+title = "Does GCMC water placement classify deposited crystal waters better than a random control and a polar-contact standard, scored as F1 from true positives, false positives and false negatives?"
+context = """
+REGISTERED 2026-10-21, BEFORE ANY F1 WAS COMPUTED. Owner instruction, same day: Spearman is the
+wrong metric for placement because it cannot count placed, missed and invented waters; use F1.
+
+WHY. water_placement (gcmc-miel) registered one number, recall: the fraction of a receptor's
+deposited waters with a GCMC site of occupancy >= 0.5 within 1.4 A. Recall alone cannot be
+beaten by a bad method: placing sites everywhere maximises it. Precision is the other half, and
+the apo GCMC fills the ligand's volume with water that the holo crystal cannot contain, so
+precision is where the known asymmetry bites. F1 = 2TP / (2TP + FP + FN) uses both.
+
+DEFINITIONS, FIXED HERE. Predicted points: GCMC sites at occupancy >= 0.5 (the rung recall was
+registered on), the polar-contact standard's points, or random points in the water-accessible
+volume (200 draws, new seed 20261021). Match predicted points to deposited waters ONE TO ONE
+(Hungarian assignment on distance, only pairs within 1.4 A, the registered cut-off). TP is a
+matched pair, FP an unmatched point, FN an unmatched deposited water. The stored recall counts a
+water as found if ANY site is within 1.4 A, so one site can cover two waters; one-to-one recall
+cannot exceed it (known answer K2). True negatives do not exist for placement in continuous
+space, so there is no accuracy and no MCC.
+
+PRIMARY ARM keeps every predicted point, as recall did. SECONDARY ARM (ligand-aware) drops, for
+all three methods alike, predicted points within 2.6 A of a ligand heavy atom: the holo crystal
+cannot hold a water there, so those points are false positives by construction.
+
+UNITS. Counts of waters and points per receptor; F1 is dimensionless in [0, 1]. Resampling unit
+the receptor. A receptor with no deposited waters has no F1 and is excluded and counted
+(data/f1_excluded.csv). A receptor with no predicted point gets TP = 0 and F1 = 0. Nothing is
+averaged across receptors in a headline: the predictions are sign tests over receptors (a tie
+counts as neither), and the one mean (P3) is stated with its receptor bootstrap interval.
+
+TWO RUNS, NEVER POOLED. free = C-alpha restrained (15 receptors, 14 with deposited waters);
+frozen = frozen protein (8 receptors, 7 with deposited waters). The frozen run's interval will be
+wide at 7 receptors; an interval containing the claim is unresolved, not confirmation.
+
+WHAT IS ALREADY KNOWN AND WHERE IT CAME FROM. water_placement/data/viewer.json tests: free,
+recall above random in 10 of 14 (p = 0.18) and at least the standard's in 7 of 9 non-ties
+(p = 0.18); frozen 6 of 7 and 4 of 4. Those are recall, not F1. I had seen them when writing the
+predictions below, which is why P1 and P2 are registered as the weak claim (more than half), not as
+a number.
+"""
+
+[[datasets]]
+id = "f1_free"
+origin = "computed"
+level = "reference"
+files = ["data/f1_free.csv"]
+title = "One row per receptor with deposited waters, free (C-alpha restrained) run: TP, FP, FN and F1 for GCMC sites at occupancy 0.5, the polar standard and 200 random draws"
+
+[[datasets]]
+id = "f1_frozen"
+origin = "computed"
+level = "reference"
+files = ["data/f1_frozen.csv"]
+title = "The same table for the frozen-protein run"
+
+[[variables]]
+dataset = "f1_free"
+name = "receptor"
+unit = "dimensionless"
+description = "PDB code of the receptor; the resampling unit."
+
+[[variables]]
+dataset = "f1_free"
+name = "f1_gcmc"
+unit = "dimensionless"
+description = "F1 of GCMC sites at occupancy >= 0.5 against the deposited waters, one-to-one matching within 1.4 A, every site kept."
+
+[[variables]]
+dataset = "f1_free"
+name = "f1_gcmc_la"
+unit = "dimensionless"
+description = "The same F1 after dropping predicted points within 2.6 A of a ligand heavy atom."
+
+[[variables]]
+dataset = "f1_free"
+name = "f1_known"
+unit = "dimensionless"
+description = "Known answer: the deposited waters used as the predictions. Must be 1."
+
+[[variables]]
+dataset = "f1_free"
+name = "d_gcmc_vs_random"
+unit = "dimensionless"
+description = "f1_gcmc minus the mean F1 of 200 random draws with the same number of points."
+
+[[variables]]
+dataset = "f1_free"
+name = "d_gcmc_vs_std"
+unit = "dimensionless"
+description = "f1_gcmc minus the F1 of the polar-contact standard with the same number of points."
+
+[[variables]]
+dataset = "f1_free"
+name = "d_la_vs_all"
+unit = "dimensionless"
+description = "f1_gcmc_la minus f1_gcmc."
+
+[[variables]]
+dataset = "f1_free"
+name = "recall11_le_any"
+unit = "dimensionless"
+description = "1 if the one-to-one recall of the GCMC sites is at most the stored any-within recall."
+
+[[variables]]
+dataset = "f1_free"
+name = "random_regen_inside_band"
+unit = "dimensionless"
+description = "1 if the regenerated random control's mean any-within recall lies inside the stored 95 per cent band of 200 draws."
+
+[[variables]]
+dataset = "f1_free"
+name = "random_u"
+unit = "dimensionless"
+description = "One seeded standard Gaussian per receptor; the dimension-matched random control."
+
+[[variables]]
+dataset = "f1_free"
+name = "constant_zero"
+unit = "dimensionless"
+description = "A constant column for the degenerate control."
+
+[[relationships]]
+id = "P1_gcmc_f1_beats_random_free"
+x = "f1_free.d_gcmc_vs_random"
+y = "f1_free.d_gcmc_vs_random"
+kind = "value"
+method = "sign_test"
+event = "positive"
+claimed_range = [0.5, 1.0]
+resampling_unit = "receptor"
+evidence.source = "PREDICTION. GCMC F1 exceeds the random control's mean F1 in more than half the receptors, free run. Recall already beat random in most receptors; F1 adds precision, and random points have low precision too, so the order should hold. Refuted would mean the sites are no better than points drawn anywhere in the accessible volume once false positives are counted."
+evidence.locator = "data/f1_free.csv :: d_gcmc_vs_random"
+
+[[relationships]]
+id = "P2_gcmc_f1_beats_standard_free"
+x = "f1_free.d_gcmc_vs_std"
+y = "f1_free.d_gcmc_vs_std"
+kind = "value"
+method = "sign_test"
+event = "positive"
+claimed_range = [0.5, 1.0]
+resampling_unit = "receptor"
+evidence.source = "PREDICTION. GCMC F1 exceeds the polar-contact standard's F1 in more than half the receptors, free run (ties count as neither). Recall beat the standard in 7 of 9 non-ties on the free run (p = 0.18), which is not resolved. The standard places points where a crystallographer would, so a refutation says GCMC adds nothing a contact rule does not."
+evidence.locator = "data/f1_free.csv :: d_gcmc_vs_std"
+
+[[relationships]]
+id = "P3_gcmc_f1_is_below_half_free"
+x = "f1_free.f1_gcmc"
+y = "f1_free.f1_gcmc"
+kind = "value"
+method = "mean"
+claimed_range = [0.0, 0.5]
+resampling_unit = "receptor"
+evidence.source = "PREDICTION, absolute level. The mean GCMC F1 over receptors is at most 0.5, free run: recall at the 0.5 rung was 0.375 and 0.75 on the first two receptors and many sites sit in the ligand volume, so precision should be low. Refuted (interval wholly above 0.5) would say GCMC placement is a good classifier of deposited waters in absolute terms."
+evidence.locator = "data/f1_free.csv :: f1_gcmc"
+
+[[relationships]]
+id = "P4_ligand_aware_f1_exceeds_all_sites_free"
+x = "f1_free.d_la_vs_all"
+y = "f1_free.d_la_vs_all"
+kind = "value"
+method = "sign_test"
+event = "positive"
+claimed_range = [0.5, 1.0]
+resampling_unit = "receptor"
+evidence.source = "PREDICTION, secondary arm. Dropping points inside the ligand's volume raises the GCMC F1 in more than half the receptors, free run, because those points cannot match a holo crystal water. A tie counts as neither. If this fails, the ligand-volume asymmetry is not what limits precision."
+evidence.locator = "data/f1_free.csv :: d_la_vs_all"
+
+[[relationships]]
+id = "K1_deposited_waters_as_predictions_give_f1_one_free"
+x = "f1_free.f1_known"
+y = "f1_free.f1_known"
+kind = "value"
+method = "mean"
+claimed = 1.0
+resampling_unit = "receptor"
+evidence.source = "KNOWN ANSWER. The scorer applied to the deposited waters themselves must give TP = n, FP = FN = 0, F1 = 1 in every receptor. If not, the matching or the counting is broken and every other number in this file is void."
+evidence.locator = "data/f1_free.csv :: f1_known"
+
+[[relationships]]
+id = "K2_one_to_one_recall_is_at_most_any_within_recall_free"
+x = "f1_free.recall11_le_any"
+y = "f1_free.recall11_le_any"
+kind = "value"
+method = "sign_test"
+event = "true"
+claimed = 1.0
+resampling_unit = "receptor"
+evidence.source = "KNOWN ANSWER by construction. One-to-one matching cannot find more waters than the registered any-within recall, which lets one site cover several. All receptors must satisfy it; a violation means the two recalls are not computed from the same points."
+evidence.locator = "data/f1_free.csv :: recall11_le_any"
+
+[[relationships]]
+id = "K3_regenerated_random_control_matches_the_stored_one_free"
+x = "f1_free.random_regen_inside_band"
+y = "f1_free.random_regen_inside_band"
+kind = "value"
+method = "sign_test"
+event = "true"
+claimed_range = [0.8, 1.0]
+resampling_unit = "receptor"
+evidence.source = "KNOWN ANSWER. The random draws are regenerated here with a new seed because the stored ones were not kept. Their mean any-within recall must fall inside the stored 95 per cent band (200 draws) in at least 80 per cent of receptors, or the regenerated control is not the control recall was registered against."
+evidence.locator = "data/f1_free.csv :: random_regen_inside_band"
+
+[[relationships]]
+id = "R1_a_gaussian_column_ranks_nothing_free"
+x = "f1_free.random_u"
+y = "f1_free.f1_gcmc"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "receptor"
+evidence.source = "RANDOM CONTROL, dimension-matched: one seeded Gaussian per receptor against the GCMC F1. If it ranks, the design is leaking structure into row order."
+evidence.locator = "data/f1_free.csv :: random_u against f1_gcmc"
+
+[[relationships]]
+id = "U1_a_constant_column_is_unverifiable_free"
+x = "f1_free.constant_zero"
+y = "f1_free.f1_gcmc"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "receptor"
+evidence.source = "DEGENERATE CONTROL that must come back unverifiable, not agrees. A constant column has no ranks."
+evidence.locator = "data/f1_free.csv :: constant_zero against f1_gcmc"
+
+[[variables]]
+dataset = "f1_frozen"
+name = "receptor"
+unit = "dimensionless"
+description = "PDB code of the receptor; the resampling unit."
+
+[[variables]]
+dataset = "f1_frozen"
+name = "f1_gcmc"
+unit = "dimensionless"
+description = "F1 of GCMC sites at occupancy >= 0.5 against the deposited waters, one-to-one matching within 1.4 A, every site kept."
+
+[[variables]]
+dataset = "f1_frozen"
+name = "f1_gcmc_la"
+unit = "dimensionless"
+description = "The same F1 after dropping predicted points within 2.6 A of a ligand heavy atom."
+
+[[variables]]
+dataset = "f1_frozen"
+name = "f1_known"
+unit = "dimensionless"
+description = "Known answer: the deposited waters used as the predictions. Must be 1."
+
+[[variables]]
+dataset = "f1_frozen"
+name = "d_gcmc_vs_random"
+unit = "dimensionless"
+description = "f1_gcmc minus the mean F1 of 200 random draws with the same number of points."
+
+[[variables]]
+dataset = "f1_frozen"
+name = "d_gcmc_vs_std"
+unit = "dimensionless"
+description = "f1_gcmc minus the F1 of the polar-contact standard with the same number of points."
+
+[[variables]]
+dataset = "f1_frozen"
+name = "d_la_vs_all"
+unit = "dimensionless"
+description = "f1_gcmc_la minus f1_gcmc."
+
+[[variables]]
+dataset = "f1_frozen"
+name = "recall11_le_any"
+unit = "dimensionless"
+description = "1 if the one-to-one recall of the GCMC sites is at most the stored any-within recall."
+
+[[variables]]
+dataset = "f1_frozen"
+name = "random_regen_inside_band"
+unit = "dimensionless"
+description = "1 if the regenerated random control's mean any-within recall lies inside the stored 95 per cent band of 200 draws."
+
+[[variables]]
+dataset = "f1_frozen"
+name = "random_u"
+unit = "dimensionless"
+description = "One seeded standard Gaussian per receptor; the dimension-matched random control."
+
+[[variables]]
+dataset = "f1_frozen"
+name = "constant_zero"
+unit = "dimensionless"
+description = "A constant column for the degenerate control."
+
+[[relationships]]
+id = "P1_gcmc_f1_beats_random_frozen"
+x = "f1_frozen.d_gcmc_vs_random"
+y = "f1_frozen.d_gcmc_vs_random"
+kind = "value"
+method = "sign_test"
+event = "positive"
+claimed_range = [0.5, 1.0]
+resampling_unit = "receptor"
+evidence.source = "PREDICTION. GCMC F1 exceeds the random control's mean F1 in more than half the receptors, frozen run. Recall already beat random in most receptors; F1 adds precision, and random points have low precision too, so the order should hold. Refuted would mean the sites are no better than points drawn anywhere in the accessible volume once false positives are counted."
+evidence.locator = "data/f1_frozen.csv :: d_gcmc_vs_random"
+
+[[relationships]]
+id = "P2_gcmc_f1_beats_standard_frozen"
+x = "f1_frozen.d_gcmc_vs_std"
+y = "f1_frozen.d_gcmc_vs_std"
+kind = "value"
+method = "sign_test"
+event = "positive"
+claimed_range = [0.5, 1.0]
+resampling_unit = "receptor"
+evidence.source = "PREDICTION. GCMC F1 exceeds the polar-contact standard's F1 in more than half the receptors, frozen run (ties count as neither). Recall beat the standard in 7 of 9 non-ties on the free run (p = 0.18), which is not resolved. The standard places points where a crystallographer would, so a refutation says GCMC adds nothing a contact rule does not."
+evidence.locator = "data/f1_frozen.csv :: d_gcmc_vs_std"
+
+[[relationships]]
+id = "P3_gcmc_f1_is_below_half_frozen"
+x = "f1_frozen.f1_gcmc"
+y = "f1_frozen.f1_gcmc"
+kind = "value"
+method = "mean"
+claimed_range = [0.0, 0.5]
+resampling_unit = "receptor"
+evidence.source = "PREDICTION, absolute level. The mean GCMC F1 over receptors is at most 0.5, frozen run: recall at the 0.5 rung was 0.375 and 0.75 on the first two receptors and many sites sit in the ligand volume, so precision should be low. Refuted (interval wholly above 0.5) would say GCMC placement is a good classifier of deposited waters in absolute terms."
+evidence.locator = "data/f1_frozen.csv :: f1_gcmc"
+
+[[relationships]]
+id = "P4_ligand_aware_f1_exceeds_all_sites_frozen"
+x = "f1_frozen.d_la_vs_all"
+y = "f1_frozen.d_la_vs_all"
+kind = "value"
+method = "sign_test"
+event = "positive"
+claimed_range = [0.5, 1.0]
+resampling_unit = "receptor"
+evidence.source = "PREDICTION, secondary arm. Dropping points inside the ligand's volume raises the GCMC F1 in more than half the receptors, frozen run, because those points cannot match a holo crystal water. A tie counts as neither. If this fails, the ligand-volume asymmetry is not what limits precision."
+evidence.locator = "data/f1_frozen.csv :: d_la_vs_all"
+
+[[relationships]]
+id = "K1_deposited_waters_as_predictions_give_f1_one_frozen"
+x = "f1_frozen.f1_known"
+y = "f1_frozen.f1_known"
+kind = "value"
+method = "mean"
+claimed = 1.0
+resampling_unit = "receptor"
+evidence.source = "KNOWN ANSWER. The scorer applied to the deposited waters themselves must give TP = n, FP = FN = 0, F1 = 1 in every receptor. If not, the matching or the counting is broken and every other number in this file is void."
+evidence.locator = "data/f1_frozen.csv :: f1_known"
+
+[[relationships]]
+id = "K2_one_to_one_recall_is_at_most_any_within_recall_frozen"
+x = "f1_frozen.recall11_le_any"
+y = "f1_frozen.recall11_le_any"
+kind = "value"
+method = "sign_test"
+event = "true"
+claimed = 1.0
+resampling_unit = "receptor"
+evidence.source = "KNOWN ANSWER by construction. One-to-one matching cannot find more waters than the registered any-within recall, which lets one site cover several. All receptors must satisfy it; a violation means the two recalls are not computed from the same points."
+evidence.locator = "data/f1_frozen.csv :: recall11_le_any"
+
+[[relationships]]
+id = "K3_regenerated_random_control_matches_the_stored_one_frozen"
+x = "f1_frozen.random_regen_inside_band"
+y = "f1_frozen.random_regen_inside_band"
+kind = "value"
+method = "sign_test"
+event = "true"
+claimed_range = [0.8, 1.0]
+resampling_unit = "receptor"
+evidence.source = "KNOWN ANSWER. The random draws are regenerated here with a new seed because the stored ones were not kept. Their mean any-within recall must fall inside the stored 95 per cent band (200 draws) in at least 80 per cent of receptors, or the regenerated control is not the control recall was registered against."
+evidence.locator = "data/f1_frozen.csv :: random_regen_inside_band"
+
+[[relationships]]
+id = "R1_a_gaussian_column_ranks_nothing_frozen"
+x = "f1_frozen.random_u"
+y = "f1_frozen.f1_gcmc"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "receptor"
+evidence.source = "RANDOM CONTROL, dimension-matched: one seeded Gaussian per receptor against the GCMC F1. If it ranks, the design is leaking structure into row order."
+evidence.locator = "data/f1_frozen.csv :: random_u against f1_gcmc"
+
+[[relationships]]
+id = "U1_a_constant_column_is_unverifiable_frozen"
+x = "f1_frozen.constant_zero"
+y = "f1_frozen.f1_gcmc"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "receptor"
+evidence.source = "DEGENERATE CONTROL that must come back unverifiable, not agrees. A constant column has no ranks."
+evidence.locator = "data/f1_frozen.csv :: constant_zero against f1_gcmc"
+
+# ---------------------------------------------------------------------------
+# AMENDMENT 1, 2026-10-21, registered AFTER stage 1 was adjudicated and BEFORE any burial or
+# occupancy-sweep number was computed. Stage-1 context.toml sha256 was
+# cf65acb3f86fb91c61e8653641abeae87ca03ba7bac315bd9d47adb8fe6a3b01; no stage-1 claim is edited.
+#
+# WHY. The owner's question was where GCMC performs best and what kind of water that is, with
+# "buried" defined. Burial here is the number of RECEPTOR heavy atoms within 4.5 A of a water
+# oxygen (the definition of gcmc_md_water, md_water.py BURIED = 4.5); 5.0 A (ev71_water_network
+# burial_5A, there pocket plus ligand atoms) travels as a sensitivity column. No cut between buried
+# and exposed is used: burial is a count and the claims are correlations.
+#
+# WHAT I HAD SEEN. The stage-1 F1 table, including that precision is low at occupancy 0.5 (many
+# predicted sites have no deposited water within 1.4 A). S1 is therefore NOT blind: a stricter
+# occupancy is expected to raise precision faster than it loses recall. B1 and B2 were written
+# before any burial was computed.
+#
+# ROWS. bw_<run>: one row per deposited water; found_gcmc is 1 if the one-to-one matching pairs it
+# with a GCMC site at occupancy >= 0.5. bs_<run>: one row per GCMC site at occupancy >= 0.5;
+# is_tp is 1 if matched to a deposited water. Rows are nested in receptors; the resampling unit is
+# the receptor, so intervals resample receptors and not waters. sw_<run>: one row per receptor,
+# F1 at each occupancy threshold 0.2 to 1.0 in steps of 0.1, same matching, same cut-off.
+# ---------------------------------------------------------------------------
+
+[[datasets]]
+id = "bw_free"
+origin = "computed"
+level = "reference"
+files = ["data/burial_waters_free.csv"]
+title = "One row per deposited water, free run: burial (receptor heavy atoms within 4.5 and 5.0 A of the oxygen) and whether the one-to-one matching found it"
+
+[[datasets]]
+id = "bs_free"
+origin = "computed"
+level = "reference"
+files = ["data/burial_sites_free.csv"]
+title = "One row per GCMC site at occupancy >= 0.5, free run: burial of the site and whether it matched a deposited water"
+
+[[datasets]]
+id = "sw_free"
+origin = "computed"
+level = "reference"
+files = ["data/f1_sweep_free.csv"]
+title = "One row per receptor, free run: F1 of GCMC sites at each occupancy threshold from 0.2 to 1.0"
+
+[[variables]]
+dataset = "bw_free"
+name = "receptor"
+unit = "dimensionless"
+description = "receptor (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant)."
+
+[[variables]]
+dataset = "bw_free"
+name = "random_u"
+unit = "dimensionless"
+description = "random_u (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant)."
+
+[[variables]]
+dataset = "bw_free"
+name = "constant_zero"
+unit = "dimensionless"
+description = "constant_zero (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant)."
+
+[[variables]]
+dataset = "bs_free"
+name = "receptor"
+unit = "dimensionless"
+description = "receptor (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant)."
+
+[[variables]]
+dataset = "bs_free"
+name = "random_u"
+unit = "dimensionless"
+description = "random_u (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant)."
+
+[[variables]]
+dataset = "bs_free"
+name = "constant_zero"
+unit = "dimensionless"
+description = "constant_zero (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant)."
+
+[[variables]]
+dataset = "sw_free"
+name = "receptor"
+unit = "dimensionless"
+description = "receptor (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant)."
+
+[[variables]]
+dataset = "sw_free"
+name = "random_u"
+unit = "dimensionless"
+description = "random_u (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant)."
+
+[[variables]]
+dataset = "sw_free"
+name = "constant_zero"
+unit = "dimensionless"
+description = "constant_zero (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant)."
+
+[[variables]]
+dataset = "bw_free"
+name = "burial_4p5"
+unit = "dimensionless"
+description = "burial_4p5: receptor heavy-atom counts within 4.5 and 5.0 A of the deposited water oxygen; found_gcmc 0 or 1; burial_5p0_ge_4p5 is 1 if the 5.0 A count is at least the 4.5 A count."
+
+[[variables]]
+dataset = "bw_free"
+name = "burial_5p0"
+unit = "dimensionless"
+description = "burial_5p0: receptor heavy-atom counts within 4.5 and 5.0 A of the deposited water oxygen; found_gcmc 0 or 1; burial_5p0_ge_4p5 is 1 if the 5.0 A count is at least the 4.5 A count."
+
+[[variables]]
+dataset = "bw_free"
+name = "found_gcmc"
+unit = "dimensionless"
+description = "found_gcmc: receptor heavy-atom counts within 4.5 and 5.0 A of the deposited water oxygen; found_gcmc 0 or 1; burial_5p0_ge_4p5 is 1 if the 5.0 A count is at least the 4.5 A count."
+
+[[variables]]
+dataset = "bw_free"
+name = "burial_5p0_ge_4p5"
+unit = "dimensionless"
+description = "burial_5p0_ge_4p5: receptor heavy-atom counts within 4.5 and 5.0 A of the deposited water oxygen; found_gcmc 0 or 1; burial_5p0_ge_4p5 is 1 if the 5.0 A count is at least the 4.5 A count."
+
+[[variables]]
+dataset = "bs_free"
+name = "burial_4p5"
+unit = "dimensionless"
+description = "burial_4p5: receptor heavy atoms within 4.5 A of the GCMC site; is_tp 1 if matched to a deposited water."
+
+[[variables]]
+dataset = "bs_free"
+name = "is_tp"
+unit = "dimensionless"
+description = "is_tp: receptor heavy atoms within 4.5 A of the GCMC site; is_tp 1 if matched to a deposited water."
+
+[[variables]]
+dataset = "sw_free"
+name = "d_f1_08_vs_05"
+unit = "dimensionless"
+description = "F1 at occupancy >= 0.8 minus F1 at occupancy >= 0.5."
+
+[[relationships]]
+id = "B1_buried_waters_are_found_more_often_free"
+x = "bw_free.burial_4p5"
+y = "bw_free.found_gcmc"
+kind = "correlation"
+method = "spearman"
+claimed = 0.2
+resampling_unit = "receptor"
+evidence.source = "PREDICTION. Deposited waters with more receptor atoms around them are more often found by GCMC, free run: a buried water sits in a pocket the grand-canonical move set fills reliably, and burial predicts residence in MD (gcmc_md_water M2, +0.541). Claimed at a moderate +0.2, written before any burial was computed. Refuted by an interval wholly below 0.2 would say GCMC finds exposed and buried waters alike, which is the opposite of the story that it works best on buried water."
+evidence.locator = "data/burial_waters_free.csv :: burial_4p5 against found_gcmc"
+
+[[relationships]]
+id = "B2_buried_sites_are_correct_more_often_free"
+x = "bs_free.burial_4p5"
+y = "bs_free.is_tp"
+kind = "correlation"
+method = "spearman"
+claimed = 0.2
+resampling_unit = "receptor"
+evidence.source = "PREDICTION. GCMC sites with more receptor atoms around them match a deposited water more often (higher precision where buried), free run. Exposed sites are bulk-like and cannot be told from a crystal water except by chance. Claimed at +0.2 before any burial was computed."
+evidence.locator = "data/burial_sites_free.csv :: burial_4p5 against is_tp"
+
+[[relationships]]
+id = "K4_burial_within_5A_is_at_least_burial_within_4p5A_free"
+x = "bw_free.burial_5p0_ge_4p5"
+y = "bw_free.burial_5p0_ge_4p5"
+kind = "value"
+method = "sign_test"
+event = "true"
+claimed = 1.0
+resampling_unit = "receptor"
+evidence.source = "KNOWN ANSWER by construction: a larger radius cannot count fewer atoms. All deposited waters must satisfy it; a violation means the two burial columns are not computed from the same atoms."
+evidence.locator = "data/burial_waters_free.csv :: burial_5p0_ge_4p5"
+
+[[relationships]]
+id = "R2_a_gaussian_column_does_not_find_waters_free"
+x = "bw_free.random_u"
+y = "bw_free.found_gcmc"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "receptor"
+evidence.source = "RANDOM CONTROL, dimension-matched: one seeded Gaussian per deposited water against found_gcmc."
+evidence.locator = "data/burial_waters_free.csv :: random_u against found_gcmc"
+
+[[relationships]]
+id = "S1_a_stricter_occupancy_raises_f1_free"
+x = "sw_free.d_f1_08_vs_05"
+y = "sw_free.d_f1_08_vs_05"
+kind = "value"
+method = "sign_test"
+event = "positive"
+claimed_range = [0.5, 1.0]
+resampling_unit = "receptor"
+evidence.source = "PREDICTION, NOT BLIND (the stage-1 table showed low precision at 0.5). F1 at occupancy >= 0.8 exceeds F1 at >= 0.5 in more than half the receptors, free run; a tie counts as neither. A receptor with no site at 0.8 scores F1 = 0 there. Refuted would mean the high-occupancy sites are not the better ones."
+evidence.locator = "data/f1_sweep_free.csv :: d_f1_08_vs_05"
+
+[[relationships]]
+id = "U2_a_constant_column_is_unverifiable_stage2_free"
+x = "bw_free.constant_zero"
+y = "bw_free.found_gcmc"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "receptor"
+evidence.source = "DEGENERATE CONTROL that must come back unverifiable."
+evidence.locator = "data/burial_waters_free.csv :: constant_zero against found_gcmc"
+
+[[datasets]]
+id = "bw_frozen"
+origin = "computed"
+level = "reference"
+files = ["data/burial_waters_frozen.csv"]
+title = "One row per deposited water, frozen run: burial (receptor heavy atoms within 4.5 and 5.0 A of the oxygen) and whether the one-to-one matching found it"
+
+[[datasets]]
+id = "bs_frozen"
+origin = "computed"
+level = "reference"
+files = ["data/burial_sites_frozen.csv"]
+title = "One row per GCMC site at occupancy >= 0.5, frozen run: burial of the site and whether it matched a deposited water"
+
+[[datasets]]
+id = "sw_frozen"
+origin = "computed"
+level = "reference"
+files = ["data/f1_sweep_frozen.csv"]
+title = "One row per receptor, frozen run: F1 of GCMC sites at each occupancy threshold from 0.2 to 1.0"
+
+[[variables]]
+dataset = "bw_frozen"
+name = "receptor"
+unit = "dimensionless"
+description = "receptor (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant)."
+
+[[variables]]
+dataset = "bw_frozen"
+name = "random_u"
+unit = "dimensionless"
+description = "random_u (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant)."
+
+[[variables]]
+dataset = "bw_frozen"
+name = "constant_zero"
+unit = "dimensionless"
+description = "constant_zero (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant)."
+
+[[variables]]
+dataset = "bs_frozen"
+name = "receptor"
+unit = "dimensionless"
+description = "receptor (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant)."
+
+[[variables]]
+dataset = "bs_frozen"
+name = "random_u"
+unit = "dimensionless"
+description = "random_u (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant)."
+
+[[variables]]
+dataset = "bs_frozen"
+name = "constant_zero"
+unit = "dimensionless"
+description = "constant_zero (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant)."
+
+[[variables]]
+dataset = "sw_frozen"
+name = "receptor"
+unit = "dimensionless"
+description = "receptor (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant)."
+
+[[variables]]
+dataset = "sw_frozen"
+name = "random_u"
+unit = "dimensionless"
+description = "random_u (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant)."
+
+[[variables]]
+dataset = "sw_frozen"
+name = "constant_zero"
+unit = "dimensionless"
+description = "constant_zero (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant)."
+
+[[variables]]
+dataset = "bw_frozen"
+name = "burial_4p5"
+unit = "dimensionless"
+description = "burial_4p5: receptor heavy-atom counts within 4.5 and 5.0 A of the deposited water oxygen; found_gcmc 0 or 1; burial_5p0_ge_4p5 is 1 if the 5.0 A count is at least the 4.5 A count."
+
+[[variables]]
+dataset = "bw_frozen"
+name = "burial_5p0"
+unit = "dimensionless"
+description = "burial_5p0: receptor heavy-atom counts within 4.5 and 5.0 A of the deposited water oxygen; found_gcmc 0 or 1; burial_5p0_ge_4p5 is 1 if the 5.0 A count is at least the 4.5 A count."
+
+[[variables]]
+dataset = "bw_frozen"
+name = "found_gcmc"
+unit = "dimensionless"
+description = "found_gcmc: receptor heavy-atom counts within 4.5 and 5.0 A of the deposited water oxygen; found_gcmc 0 or 1; burial_5p0_ge_4p5 is 1 if the 5.0 A count is at least the 4.5 A count."
+
+[[variables]]
+dataset = "bw_frozen"
+name = "burial_5p0_ge_4p5"
+unit = "dimensionless"
+description = "burial_5p0_ge_4p5: receptor heavy-atom counts within 4.5 and 5.0 A of the deposited water oxygen; found_gcmc 0 or 1; burial_5p0_ge_4p5 is 1 if the 5.0 A count is at least the 4.5 A count."
+
+[[variables]]
+dataset = "bs_frozen"
+name = "burial_4p5"
+unit = "dimensionless"
+description = "burial_4p5: receptor heavy atoms within 4.5 A of the GCMC site; is_tp 1 if matched to a deposited water."
+
+[[variables]]
+dataset = "bs_frozen"
+name = "is_tp"
+unit = "dimensionless"
+description = "is_tp: receptor heavy atoms within 4.5 A of the GCMC site; is_tp 1 if matched to a deposited water."
+
+[[variables]]
+dataset = "sw_frozen"
+name = "d_f1_08_vs_05"
+unit = "dimensionless"
+description = "F1 at occupancy >= 0.8 minus F1 at occupancy >= 0.5."
+
+[[relationships]]
+id = "B1_buried_waters_are_found_more_often_frozen"
+x = "bw_frozen.burial_4p5"
+y = "bw_frozen.found_gcmc"
+kind = "correlation"
+method = "spearman"
+claimed = 0.2
+resampling_unit = "receptor"
+evidence.source = "PREDICTION. Deposited waters with more receptor atoms around them are more often found by GCMC, frozen run: a buried water sits in a pocket the grand-canonical move set fills reliably, and burial predicts residence in MD (gcmc_md_water M2, +0.541). Claimed at a moderate +0.2, written before any burial was computed. Refuted by an interval wholly below 0.2 would say GCMC finds exposed and buried waters alike, which is the opposite of the story that it works best on buried water."
+evidence.locator = "data/burial_waters_frozen.csv :: burial_4p5 against found_gcmc"
+
+[[relationships]]
+id = "B2_buried_sites_are_correct_more_often_frozen"
+x = "bs_frozen.burial_4p5"
+y = "bs_frozen.is_tp"
+kind = "correlation"
+method = "spearman"
+claimed = 0.2
+resampling_unit = "receptor"
+evidence.source = "PREDICTION. GCMC sites with more receptor atoms around them match a deposited water more often (higher precision where buried), frozen run. Exposed sites are bulk-like and cannot be told from a crystal water except by chance. Claimed at +0.2 before any burial was computed."
+evidence.locator = "data/burial_sites_frozen.csv :: burial_4p5 against is_tp"
+
+[[relationships]]
+id = "K4_burial_within_5A_is_at_least_burial_within_4p5A_frozen"
+x = "bw_frozen.burial_5p0_ge_4p5"
+y = "bw_frozen.burial_5p0_ge_4p5"
+kind = "value"
+method = "sign_test"
+event = "true"
+claimed = 1.0
+resampling_unit = "receptor"
+evidence.source = "KNOWN ANSWER by construction: a larger radius cannot count fewer atoms. All deposited waters must satisfy it; a violation means the two burial columns are not computed from the same atoms."
+evidence.locator = "data/burial_waters_frozen.csv :: burial_5p0_ge_4p5"
+
+[[relationships]]
+id = "R2_a_gaussian_column_does_not_find_waters_frozen"
+x = "bw_frozen.random_u"
+y = "bw_frozen.found_gcmc"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "receptor"
+evidence.source = "RANDOM CONTROL, dimension-matched: one seeded Gaussian per deposited water against found_gcmc."
+evidence.locator = "data/burial_waters_frozen.csv :: random_u against found_gcmc"
+
+[[relationships]]
+id = "S1_a_stricter_occupancy_raises_f1_frozen"
+x = "sw_frozen.d_f1_08_vs_05"
+y = "sw_frozen.d_f1_08_vs_05"
+kind = "value"
+method = "sign_test"
+event = "positive"
+claimed_range = [0.5, 1.0]
+resampling_unit = "receptor"
+evidence.source = "PREDICTION, NOT BLIND (the stage-1 table showed low precision at 0.5). F1 at occupancy >= 0.8 exceeds F1 at >= 0.5 in more than half the receptors, frozen run; a tie counts as neither. A receptor with no site at 0.8 scores F1 = 0 there. Refuted would mean the high-occupancy sites are not the better ones."
+evidence.locator = "data/f1_sweep_frozen.csv :: d_f1_08_vs_05"
+
+[[relationships]]
+id = "U2_a_constant_column_is_unverifiable_stage2_frozen"
+x = "bw_frozen.constant_zero"
+y = "bw_frozen.found_gcmc"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "receptor"
+evidence.source = "DEGENERATE CONTROL that must come back unverifiable."
+evidence.locator = "data/burial_waters_frozen.csv :: constant_zero against found_gcmc"

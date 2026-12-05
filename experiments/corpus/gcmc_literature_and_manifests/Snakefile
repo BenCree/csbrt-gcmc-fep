@@ -1,0 +1,116 @@
+# gcmc_literature_and_manifests: published-artifact, manifest, environment, and literature integrity
+#
+# Lab book (registered in context.toml before any data files existed):
+#   question  Does every GCMC literature document, BibTeX reference, conda
+#             environment lockfile pair, shared dataset manifest, cluster
+#             checksum manifest, and extracted research atom pass structural and
+#             cryptographic verification, while 12 planted corruptions are
+#             rejected and a seeded random draw resolves near zero?
+#   data      literature/literature_manifest.tsv (83 docs, unit doc_id),
+#             literature/gcmc_references_master.bib (45 entries, unit entry_key),
+#             envs/ (22 lockfiles across 11 environments, unit env_name),
+#             manifests/shared_datasets_manifest.tsv (17 datasets, unit dataset_id),
+#             23 checksum manifests (unit manifest_id),
+#             docs/research/atoms/atoms.jsonl (637 atoms, unit atom_id),
+#             and 12 planted corruptions (unit twin_id).
+#   method    On-disk stat and SHA-256 recomputation, BibTeX field and brace
+#             parsing, YAML and @EXPLICIT MD5 lockfile validation, TSV schema and
+#             holdings-summary reconciliation, JSONL schema audit, and identical
+#             verifier evaluation on 12 planted corruptions.
+#   controls  KA1 (Spearman 1.0 between declared and measured bytes across 83 docs),
+#             RC1 (Spearman 0.0 between measured bytes and seeded Gaussian draw),
+#             FT1/FT2 (0 of 12 planted corruptions pass the verifier).
+#   units     Pass indicators dimensionless; sizes in bytes; counts in files.
+#   cost      One CPU thread, seconds of local disk I/O; no GPU, no cluster.
+#
+#   SNAKE=/home/ben/miniforge3/envs/snakemake/bin/snakemake
+#   CLAIMCHECK_PY=/home/ben/miniforge3/envs/croissant/bin/python $SNAKE -n all
+#   CLAIMCHECK_PY=/home/ben/miniforge3/envs/croissant/bin/python $SNAKE -c1 all
+
+import sys as _sys
+from pathlib import Path as _Path
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+REPO_ROOT = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep"
+
+include: _CLAIMCHECK_RULES
+
+
+def _manifest_inputs():
+    m_dir = _Path(REPO_ROOT) / "manifests"
+    files = [
+        str(p)
+        for p in sorted(m_dir.glob("*.sha256.tsv"))
+    ]
+    files.extend([
+        f"{REPO_ROOT}/literature/literature_manifest.tsv",
+        f"{REPO_ROOT}/literature/gcmc_references_master.bib",
+        f"{REPO_ROOT}/manifests/shared_datasets_manifest.tsv",
+        f"{REPO_ROOT}/manifests/thira_gcmc_holdings_summary.tsv",
+        f"{REPO_ROOT}/experiments/gcmc-miel/DATA_MANIFEST.tsv",
+        f"{REPO_ROOT}/docs/research/atoms/atoms.jsonl",
+    ])
+    files.extend(str(p) for p in sorted((_Path(REPO_ROOT) / "envs").glob("*")))
+    return files
+
+
+rule all:
+    input:
+        CLAIMCHECK_OUTPUTS,
+        "logs/tests.txt",
+        "figures/literature_size_verification.png",
+        "figures/literature_size_verification.commentary.md",
+        "results/proposals.json",
+        "results/proposals.md",
+        "results/dashboard.html",
+
+
+rule tests:
+    """Two-sided unit tests for corpus integrity verifiers and pending CC01..CC10 registration."""
+    input:
+        "tests/test_verify_gcmc_corpus.py",
+        "scripts/verify_gcmc_corpus.py",
+        "context.pending.toml",
+    output:
+        "logs/tests.txt",
+    shell:
+        "{PY} -m pytest -q tests > {output} 2>&1 || (cat {output}; exit 1)"
+
+
+rule verify_corpus:
+    """Verify literature, BibTeX, env lockfiles, shared datasets, manifests, research atoms, and planted twins."""
+    input:
+        script="scripts/verify_gcmc_corpus.py",
+        tests="logs/tests.txt",
+        artifacts=_manifest_inputs(),
+    output:
+        literature="data/literature_docs.csv",
+        bibtex="data/bibtex_entries.csv",
+        envs="data/envs.csv",
+        shared_datasets="data/shared_datasets.csv",
+        manifests="data/manifests.csv",
+        research_atoms="data/research_atoms_audit.csv",
+        planted="data/planted_corruptions.csv",
+        png="figures/literature_size_verification.png",
+        commentary="figures/literature_size_verification.commentary.md",
+    log:
+        "logs/verify_corpus.log",
+    shell:
+        "{PY} {input.script} --repo-root {REPO_ROOT} --out-dir data --figure {output.png} > {log} 2>&1"
+
+
+rule proposals_and_dashboard:
+    """Open questions and local HTML dashboard from adjudicated claims."""
+    input:
+        claims="results/claims.json",
+        belief="results/belief.json",
+    output:
+        proposals_json="results/proposals.json",
+        proposals_md="results/proposals.md",
+        dashboard="results/dashboard.html",
+    shell:
+        "PYTHONPATH=/home/ben/code/claimcheck CLAIMCHECK_OPEN_DASHBOARD=0 {PY} -m claimcheck.propose . && "
+        "PYTHONPATH=/home/ben/code/claimcheck CLAIMCHECK_OPEN_DASHBOARD=0 {PY} -m claimcheck.dashboard . {output.dashboard}"

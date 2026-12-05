@@ -1,0 +1,479 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "fep_spread_weighted_fit_exploratory",
+  "description": "Does weighting the EV-A71 FEP network fit by between-replicate spread improve it? An exploratory replacement for a refuted edge filter",
+  "https://w3id.org/claimcheck/ns#context": "",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "version": "0.1.0",
+  "datePublished": "2026-11-28",
+  "citation": "Exploratory recomputation of the third check of\n/home/ben/code/projects/free-energy/csbrt-gcmc-fep/FEP_SCATTER_DIAGNOSIS.md on the\ntables of /home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_spread_folds_csv",
+      "name": "data_spread_folds_csv",
+      "contentUrl": "../data/spread_folds.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "f1ba825f37881b032b4cfe95c3d7119f9f9872008dfea3a74d4c0a08412749e9",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_permutation_draws_csv",
+      "name": "data_permutation_draws_csv",
+      "contentUrl": "../data/permutation_draws.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "9544e912585e0acfed215ebb55d2139bc78d807ccc9cf80b5e873268d972d206",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_known_answer_csv",
+      "name": "data_known_answer_csv",
+      "contentUrl": "../data/known_answer.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "6cd8d7eece874bdf1cb31efd8e655131b08afe3724c28be0d4ba718d7985ba28",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_spread_folds_csv_records",
+      "name": "data_spread_folds_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "spread_folds",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_spread_folds_csv_records/delta_spearman",
+          "name": "delta_spearman",
+          "description": "Spearman with spread-inflated weights minus Spearman with formal MBAR weights, held-out replicate, 32 ligands, mean-centred dG against experiment. Positive means the spread weights helped.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_spread_folds_csv"
+            },
+            "extract": {
+              "column": "delta_spearman"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_spread_folds_csv_records/null_delta_spearman",
+          "name": "null_delta_spearman",
+          "description": "The same difference with zero between-replicate variance, so the weights equal the baseline. Exactly 0 by construction.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_spread_folds_csv"
+            },
+            "extract": {
+              "column": "null_delta_spearman"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_spread_folds_csv_records/spearman_improved",
+          "name": "spearman_improved",
+          "description": "1 when the spread-weighted Spearman exceeds the baseline in that fold.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_spread_folds_csv"
+            },
+            "extract": {
+              "column": "spearman_improved"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_spread_folds_csv_records/rmse_improved",
+          "name": "rmse_improved",
+          "description": "1 when the spread-weighted RMSE is below the baseline in that fold.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_spread_folds_csv"
+            },
+            "extract": {
+              "column": "rmse_improved"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_spread_folds_csv_records/const_one",
+          "name": "const_one",
+          "description": "A constant column for the degenerate control.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_spread_folds_csv"
+            },
+            "extract": {
+              "column": "const_one"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per held-out replicate: Spearman and RMSE of the fit with formal MBAR weights and with spread-inflated weights, and the null"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_permutation_draws_csv_records",
+      "name": "data_permutation_draws_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "permutation_draws",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_permutation_draws_csv_records/delta_spearman",
+          "name": "delta_spearman",
+          "description": "Spearman change with the between-replicate variances permuted across edges.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_permutation_draws_csv"
+            },
+            "extract": {
+              "column": "delta_spearman"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_permutation_draws_csv_records/beats_spearman",
+          "name": "beats_spearman",
+          "description": "1 when the permuted weights changed Spearman at least as much as the real spread weights in the same fold.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_permutation_draws_csv"
+            },
+            "extract": {
+              "column": "beats_spearman"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_permutation_draws_csv_records/beats_rmse",
+          "name": "beats_rmse",
+          "description": "1 when the permuted weights lowered RMSE at least as much as the real spread weights in the same fold.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_permutation_draws_csv"
+            },
+            "extract": {
+              "column": "beats_rmse"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per permutation draw and fold: the between-replicate variances shuffled across edges, the change in Spearman and RMSE, and whether it matched or beat the real weights"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_known_answer_csv_records",
+      "name": "data_known_answer_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "known_answer",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_known_answer_csv_records/abs_diff_to_document",
+          "name": "abs_diff_to_document",
+          "description": "Absolute difference between the baseline Spearman and the value FEP_SCATTER_DIAGNOSIS.md quotes for the same replicate (0.696, -0.061, 0.042).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_known_answer_csv"
+            },
+            "extract": {
+              "column": "abs_diff_to_document"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per fold: the baseline Spearman against the document's quoted value for the same replicate"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "spread_folds.null_delta_spearman",
+      "y": "spread_folds.null_delta_spearman",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.0,
+      "ciLow": 0.0,
+      "ciHigh": 0.0,
+      "nUnits": 3,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [0, 0] for mean = 0, resampling 3 fold(s)",
+      "evidenceSource": "KNOWN ANSWER. With zero between-replicate variance the weights are the baseline, so the change is exactly 0. A zero-width interval is the point here, as for a column compared against a copy of itself.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "known_answer.abs_diff_to_document",
+      "y": "known_answer.abs_diff_to_document",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        0.001
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 0.001,
+      "estimate": 0.000186,
+      "ciLow": 0.00015,
+      "ciHigh": 0.000252,
+      "nUnits": 3,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.0001496, 0.0002522] for mean = 0.0001857, resampling 3 fold(s) lies within the claimed range [0, 0.001]",
+      "evidenceSource": "KNOWN ANSWER. The baseline fit of each held-out replicate is the document's own fit, 0.696, -0.061, 0.042 to three decimals; twice the rounding is 0.001. Refuted would mean the baseline is not the fit the document describes.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "spread_folds.const_one",
+      "y": "spread_folds.delta_spearman",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 1.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": null,
+      "ciLow": null,
+      "ciHigh": null,
+      "nUnits": null,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "r is undefined on 3 usable pair(s)",
+      "evidenceSource": "DEGENERATE CONTROL. A rank correlation against a constant column is undefined and MUST come back unverifiable.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "permutation_draws.beats_spearman",
+      "y": "permutation_draws.beats_spearman",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        0.05
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 0.05,
+      "estimate": 0.562333,
+      "ciLow": 0.545333,
+      "ciHigh": 0.578,
+      "nUnits": 1000,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [0.5453, 0.578] for fraction = 0.5623, resampling 1000 draw(s) lies OUTSIDE the claimed range [0, 0.05]",
+      "evidenceSource": "EXPLORATORY. The share of 1000 permutations per fold whose shuffled variances change Spearman at least as much as the real ones. At most 0.05 would mean the real spread weights beat 95% of shuffles, an empirical one-sided p. The expectation is that they do if between-replicate spread identifies the unreliable edges, and it is written knowing the hard filter on the same signal failed, so no confidence is attached to it.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "permutation_draws.beats_rmse",
+      "y": "permutation_draws.beats_rmse",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        0.05
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 0.05,
+      "estimate": 0.204,
+      "ciLow": 0.192,
+      "ciHigh": 0.215667,
+      "nUnits": 1000,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [0.192, 0.2157] for fraction = 0.204, resampling 1000 draw(s) lies OUTSIDE the claimed range [0, 0.05]",
+      "evidenceSource": "EXPLORATORY. The same comparison on mean-centred RMSE, kcal/mol, so a gain in rank that costs error is visible.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "spread_folds.spearman_improved",
+      "y": "spread_folds.spearman_improved",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 0.333333,
+      "ciLow": 0.008404,
+      "ciHigh": 0.905701,
+      "nUnits": 3,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the exact 95% Clopper-Pearson CI [0.008404, 0.9057] for the share = 0.3333 (1 of 3 fold(s) pass, 0 dropped as missing; exact two-sided binomial p = 1 against 0.5), 3 independent fold(s), nothing resampled straddles a bound of the claimed range [0.5, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "EXPLORATORY, AND EXPECTED UNVERIFIABLE. 3 of 3 gives [0.292, 1.0], which straddles 0.5. Registered so 3 improvements out of 3 folds is not read as established.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "spread_folds.rmse_improved",
+      "y": "spread_folds.rmse_improved",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 0.666667,
+      "ciLow": 0.094299,
+      "ciHigh": 0.991596,
+      "nUnits": 3,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the exact 95% Clopper-Pearson CI [0.0943, 0.9916] for the share = 0.6667 (2 of 3 fold(s) pass, 0 dropped as missing; exact two-sided binomial p = 1 against 0.5), 3 independent fold(s), nothing resampled straddles a bound of the claimed range [0.5, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "EXPLORATORY, AND EXPECTED UNVERIFIABLE for the reason in M3.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "permutation_draws.delta_spearman",
+      "y": "permutation_draws.delta_spearman",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        null,
+        0.05
+      ],
+      "claimedLow": null,
+      "claimedHigh": 0.05,
+      "estimate": 0.061466,
+      "ciLow": 0.052083,
+      "ciHigh": 0.070795,
+      "nUnits": 1000,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [0.05208, 0.0708] for mean = 0.06147, resampling 1000 draw(s) lies OUTSIDE the claimed range [-inf, 0.05]",
+      "evidenceSource": "RANDOM CONTROL. Shuffling which edge carries which variance should not raise Spearman on average. If refuted, any reweighting helps and M1 and M2 do not measure what the spread knows.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    }
+  ]
+}

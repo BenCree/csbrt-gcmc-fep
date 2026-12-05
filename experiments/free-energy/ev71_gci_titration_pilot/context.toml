@@ -1,0 +1,383 @@
+# ev71_gci_titration_pilot: can a GCI titration of one small sphere be read on EV-A71 x7259a?
+#
+# ---------------------------------------------------------------------------
+# THE QUESTION, AND WHAT EACH ANSWER MEANS
+# ---------------------------------------------------------------------------
+# Ludovic Cai's M1 report (/home/ben/code/projects/free-energy/csbrt-gcmc-fep/aldo/
+# full_source_tree/cry1_fep_handoff_20260805/background/Rapport M1 Ludovic CAI.pdf,
+# page 9) titrated two spheres on CRY1-A with GCMC/MD. The 4 A sphere gave N* = 2
+# and dF_bind = -9.397 kcal/mol, usable as an estimate only. The 7 A sphere gave
+# N* = 25 against 7 crystal waters and dF_bind = -157.166 kcal/mol, which the
+# report calls not meaningful: the average occupancy stayed above zero at highly
+# unfavourable B, so water diffusing through the permeable MD boundary, and not
+# GCMC moves, was setting the count, and the assumptions of the original
+# Grand Canonical Integration no longer hold.
+#
+# This pilot asks the same question of one EV-A71 site: does the occupancy of a
+# 4 A sphere round HS001 fall to about zero at very unfavourable B (no leak),
+# and rise to the production occupancy at B_equil (the known answer)? If the
+# leak check is refuted, GCI with GCMC/MD does not work on this system at this
+# radius either, and that is the result. It does not rank ligands: one ligand,
+# one replica, one site cannot.
+#
+# WHAT HAS AND HAS NOT BEEN SEEN. The site table of x7259a (HS001 occupancy
+# 1.000, RMSF 0.45 A, 0.98 protein H-bond fraction) was read to choose the site.
+# No titration of this system exists; no window has been run.
+#
+# CHOICES THAT COULD HAVE GONE DIFFERENTLY, all ours and recorded:
+#   * the site, HS001, because a buried always-present water is the clean
+#     mechanics test; HS005, the ligand-bridging site, is the interesting one
+#     and comes second
+#   * sphere radius 4 A, from Ludovic's usable sphere
+#   * discard of the first 20% of cycles (125 of 625) as equilibration after the
+#     window's B is imposed, then 5 blocks of 100 cycles; the block, not the
+#     cycle, is the unit because cycles in one window are correlated
+#   * the ladder is Ludovic's 36 values, -30 to -4, unchanged
+#   * the sphere centre is mapped into the uvt2 frame with gci_map_centre.py and
+#     its transform JSON is kept; the density-analysis coordinates are in
+#     another frame (alignment reference ev71_2a_x7339a_template_prepared.pdb)
+#
+# B_equil for a 4 A sphere: B = beta mu_ex + ln(V_sphere / V0), mu_ex = -6.09
+# kcal/mol, V0 = 30.345 A^3, V_sphere = 268.08 A^3, kT = 0.5962 kcal/mol at 300 K,
+# giving -8.04, which agrees with Ludovic's B_equil = -8.038.
+
+[project]
+name = "ev71_gci_titration_pilot"
+title = "A GCI titration of one 4 A sphere around HS001 of EV-A71 2A x7259a: does diffusion through the GCMC/MD boundary leave the titration readable?"
+version = "0.1.0"
+date_published = "2026-11-28"
+license = "https://creativecommons.org/publicdomain/zero/1.0/"
+citation = """Pilot of the Grand Canonical Integration of Ross et al., JACS 2015, 137,
+14930, on the equilibrated uvt2 restart of
+/home/moshe/cry/project_2/runs/ev71-density-series/x7259a/rep1."""
+
+[[datasets]]
+id = "blocks"
+origin = "computed"
+level = "test_case"
+files = ["data/blocks.csv"]
+title = "One row per window and block: the mean number of waters in the 4 A sphere over 100 GCMC/MD cycles, after the first 125 cycles of each window are discarded"
+resampling_unit = "block"
+resampling_note = "5 blocks per window; blocks of one window share a starting structure, so an interval over blocks is a lower bound on the width"
+
+[[datasets]]
+id = "blocks_low_b"
+origin = "computed"
+level = "test_case"
+files = ["data/blocks_low_b.csv"]
+title = "The blocks of the three windows with the lowest B (-30, -28.5, -27), where GCMC occupancy is about zero"
+resampling_unit = "block"
+resampling_note = "15 blocks, 5 per window; blocks of one window share a starting structure"
+
+[[datasets]]
+id = "windows"
+origin = "computed"
+level = "test_case"
+files = ["data/windows.csv"]
+title = "One row per Adams value B: the tail-mean water count in the sphere"
+resampling_unit = "window"
+resampling_note = "36 windows, each a separate run from one equilibrated structure"
+
+[[datasets]]
+id = "pairs"
+origin = "computed"
+level = "test_case"
+files = ["data/pairs.csv"]
+title = "One row per pair of adjacent windows: whether the mean water count fell by more than 0.1 as B rose"
+resampling_unit = "pair"
+resampling_note = "35 pairs, each sharing a window with its neighbours, so they are not independent"
+
+[[variables]]
+dataset = "blocks"
+name = "mean_n"
+unit = "waters"
+description = "Mean sphere_waters over the 100 cycles of one block, read from the window's titration CSV. A count of TIP3P waters whose oxygen lies in the 4 A sphere at the report step."
+
+[[variables]]
+dataset = "blocks_low_b"
+name = "mean_n"
+unit = "waters"
+description = "Mean sphere_waters over the 100 cycles of one block, for the three lowest-B windows only; the same quantity as blocks.mean_n."
+
+[[variables]]
+dataset = "blocks"
+name = "at_bequil_present"
+unit = "1"
+description = "For blocks of the window nearest B_equil (B = -8.5), 1 when mean_n is at least 1, 0 otherwise; blank for every other window."
+
+[[variables]]
+dataset = "windows"
+name = "b"
+unit = "1"
+description = "Adams parameter of the window, dimensionless."
+
+[[variables]]
+dataset = "windows"
+name = "tail_mean_n"
+unit = "waters"
+description = "Mean of the block means after the discard."
+
+[[variables]]
+dataset = "windows"
+name = "const_one"
+unit = "1"
+description = "A constant column for the degenerate control."
+
+[[variables]]
+dataset = "pairs"
+name = "monotone_ok"
+unit = "1"
+description = "1 when the tail-mean water count did not fall by more than 0.1 water going from the lower B to the next higher B."
+
+# --- known answers and controls
+
+[[relationships]]
+id = "L1_occupancy_vanishes_at_unfavourable_B_LEAK_CHECK"
+x = "blocks_low_b.mean_n"
+y = "blocks_low_b.mean_n"
+kind = "value"
+method = "mean"
+claimed_range = [-inf, 0.1]
+resampling_unit = "block"
+evidence.source = """THE LEAK CHECK. At B = -30, -28.5 and -27 the GCMC occupancy \
+is about zero, so any water in the 4 A sphere got there by diffusion across the \
+permeable MD boundary. Mean at most 0.1 water means GCMC sets the count and the \
+titration is readable. Refuted means diffusion dominates, as in Ludovic's 7 A \
+sphere (N = 25 against 7 crystal waters), and GCI with GCMC/MD does not work at \
+this radius on this system. Registered before any window ran. The rule writes \
+the three lowest-B windows to their own table because claimcheck has no subset \
+key."""
+
+[[relationships]]
+id = "K1_site_is_occupied_at_Bequil_KNOWN_ANSWER"
+x = "blocks.at_bequil_present"
+y = "blocks.at_bequil_present"
+kind = "value"
+method = "fraction"
+claimed_range = [0.9, 1.0]
+resampling_unit = "block"
+evidence.source = """KNOWN ANSWER tied to existing data. HS001 has occupancy \
+1.000 in the 10 A production run of x7259a at B_equil; the window nearest B_equil \
+(-8.5, 0.46 from -8.04) should therefore hold at least one water in at least \
+90% of blocks. Refuted means the titration setup does not reproduce the site it \
+is centred on, and no other result here can be trusted."""
+
+[[relationships]]
+id = "M1_titration_curve_does_not_fall_as_B_rises"
+x = "pairs.monotone_ok"
+y = "pairs.monotone_ok"
+kind = "value"
+method = "fraction"
+claimed_range = [0.9, 1.0]
+resampling_unit = "pair"
+evidence.source = """Occupancy rises with B in a grand canonical ensemble, so \
+at least 90% of the 35 adjacent window pairs should not fall by more than 0.1 \
+water. A noisy window, as in Ludovic's Figure 9 where 10 points were excluded, \
+shows here as pairs that fall."""
+
+[[relationships]]
+id = "X1_degenerate_constant_column_resolves_nothing"
+x = "windows.const_one"
+y = "windows.tail_mean_n"
+kind = "correlation"
+method = "spearman"
+claimed = 1.0
+resampling_unit = "window"
+evidence.source = """DEGENERATE CONTROL. A rank correlation against a constant \
+column is undefined and MUST come back unverifiable."""
+
+# ---------------------------------------------------------------------------
+# SECOND SEED, registered 2026-12-04 BEFORE any second-seed window ran
+# ---------------------------------------------------------------------------
+# The same 36 windows again from the same uvt2 restart, the same mapped centre,
+# radius, ladder, schedule and platform, differing ONLY in the random seed
+# (20261204 + window index, against the first sweep's 20260814 + window index).
+# This is the empirical null the rules prefer: two runs differing by seed alone.
+#
+# What had been seen when these were written: every first-seed verdict (L1
+# agrees at 0.024 [0.014, 0.035]; K1 agrees; M1 unverifiable at 0.829 [0.714,
+# 0.943]), the six first-seed pairs that fall (largest 1.2 waters between B =
+# -17 and -16.75), and the first rows of data/windows.csv. No second-seed number
+# exists. The thresholds below are M1's and L1's own, unchanged; none was chosen
+# to make a second-seed claim pass.
+#
+# What a second seed cannot do: it shares the starting structure with the first,
+# so it measures seed-to-seed noise of this protocol from one equilibrated
+# frame, not replica-to-replica variation of the equilibration. Two seeds give
+# one difference per window and no interval on a single window's noise.
+
+[[datasets]]
+id = "blocks_low_b_seed2"
+origin = "computed"
+level = "test_case"
+files = ["data/seed2/blocks_low_b.csv"]
+title = "Second seed: the blocks of the three lowest-B windows (-30, -28.5, -27)"
+resampling_unit = "block"
+resampling_note = "15 blocks, 5 per window; blocks of one window share a starting structure"
+
+[[datasets]]
+id = "pairs_seed2"
+origin = "computed"
+level = "test_case"
+files = ["data/seed2/pairs.csv"]
+title = "Second seed: one row per pair of adjacent windows, whether the tail-mean water count fell by more than 0.1 as B rose"
+resampling_unit = "pair"
+resampling_note = "35 pairs, each sharing a window with its neighbours"
+
+[[datasets]]
+id = "seed_windows"
+origin = "computed"
+level = "test_case"
+files = ["data/seed_windows.csv"]
+title = "One row per Adams value B: the tail-mean water count from each of the two seeds, their difference and their mean"
+resampling_unit = "window"
+resampling_note = "36 windows; neighbouring windows sit on one smooth curve, so they are not independent draws"
+
+[[datasets]]
+id = "pairs_pooled"
+origin = "computed"
+level = "test_case"
+files = ["data/pairs_pooled.csv"]
+title = "One row per pair of adjacent windows, on the mean of the two seeds: whether the water count fell by more than 0.1 as B rose"
+resampling_unit = "pair"
+resampling_note = "35 pairs, each sharing a window with its neighbours"
+
+[[variables]]
+dataset = "blocks_low_b_seed2"
+name = "mean_n"
+unit = "waters"
+description = "Second seed: mean sphere_waters over the 100 cycles of one block, for the three lowest-B windows."
+
+[[variables]]
+dataset = "pairs_seed2"
+name = "monotone_ok"
+unit = "1"
+description = "Second seed: 1 when the tail-mean water count did not fall by more than 0.1 water from the lower B to the next higher B."
+
+[[variables]]
+dataset = "seed_windows"
+name = "tail_mean_n_s1"
+unit = "waters"
+description = "First seed: mean of the block means after the discard, copied from data/windows.csv."
+
+[[variables]]
+dataset = "seed_windows"
+name = "tail_mean_n_s2"
+unit = "waters"
+description = "Second seed: the same quantity from data/seed2/windows.csv, matched on the Adams value."
+
+[[variables]]
+dataset = "seed_windows"
+name = "tail_mean_n_s2_shuffled"
+unit = "waters"
+description = "The second-seed column permuted across windows with a fixed seed (20261204), for the random control."
+
+[[variables]]
+dataset = "seed_windows"
+name = "diff_s2_minus_s1"
+unit = "waters"
+description = "Second-seed tail mean minus first-seed tail mean, per window."
+
+[[variables]]
+dataset = "seed_windows"
+name = "const_one"
+unit = "1"
+description = "A constant column for the degenerate control."
+
+[[variables]]
+dataset = "pairs_pooled"
+name = "monotone_ok"
+unit = "1"
+description = "1 when the mean of the two seeds' tail means did not fall by more than 0.1 water from the lower B to the next higher B."
+
+[[relationships]]
+id = "L2_second_seed_occupancy_vanishes_at_unfavourable_B_LEAK_CHECK"
+x = "blocks_low_b_seed2.mean_n"
+y = "blocks_low_b_seed2.mean_n"
+kind = "value"
+method = "mean"
+claimed_range = [-inf, 0.1]
+resampling_unit = "block"
+evidence.source = """L1 again on the second seed, same threshold. Expected to \
+agree because L1 did (0.024 [0.014, 0.035]). Refuted would mean the first \
+seed's clean low-B tail was luck and diffusion through the boundary can set the \
+count at this radius."""
+
+[[relationships]]
+id = "M2_second_seed_curve_does_not_fall_as_B_rises"
+x = "pairs_seed2.monotone_ok"
+y = "pairs_seed2.monotone_ok"
+kind = "value"
+method = "fraction"
+claimed_range = [0.9, 1.0]
+resampling_unit = "pair"
+evidence.source = """M1 again on the second seed, same threshold and tolerance. \
+M1 was unverifiable at 0.829 [0.714, 0.943] with 6 of 35 pairs falling, so the \
+honest expectation is that this is unverifiable or refuted too: one 5 ns run per \
+window is noisy through the transition."""
+
+[[relationships]]
+id = "M3_pooled_curve_does_not_fall_as_B_rises"
+x = "pairs_pooled.monotone_ok"
+y = "pairs_pooled.monotone_ok"
+kind = "value"
+method = "fraction"
+claimed_range = [0.9, 1.0]
+resampling_unit = "pair"
+evidence.source = """The question the second seed was run for. If the falls in \
+the first seed are seed noise, averaging two seeds should remove some of them \
+and at least 90% of pairs should not fall. If the pooled curve still falls at \
+the same B values, the falls are not noise: a window is trapped in a hydration \
+state for 5 ns, and more seeds of the same length will not fix it."""
+
+[[relationships]]
+id = "S1_two_seeds_rank_the_windows_alike"
+x = "seed_windows.tail_mean_n_s1"
+y = "seed_windows.tail_mean_n_s2"
+kind = "correlation"
+method = "spearman"
+claimed_range = [0.9, 1.0]
+resampling_unit = "window"
+evidence.source = """Two seeds of one titration should order the 36 windows \
+almost identically, because the curve spans 0 to about 2 waters and seed noise \
+should be small beside that. Below 0.9 means the per-window occupancy is not \
+reproducible enough to integrate."""
+
+[[relationships]]
+id = "S2_seed_difference_is_centred_on_zero"
+x = "seed_windows.diff_s2_minus_s1"
+y = "seed_windows.diff_s2_minus_s1"
+kind = "value"
+method = "mean"
+claimed_range = [-0.1, 0.1]
+resampling_unit = "window"
+evidence.source = """The two sweeps differ only by seed, so the mean \
+difference over windows should be zero. An interval outside 0.1 water either \
+way would mean something other than the seed differs between the sweeps, and \
+the comparison is not the null it is meant to be."""
+
+[[relationships]]
+id = "C1_shuffled_second_seed_does_not_rank_the_windows_RANDOM_CONTROL"
+x = "seed_windows.tail_mean_n_s1"
+y = "seed_windows.tail_mean_n_s2_shuffled"
+kind = "correlation"
+method = "spearman"
+claimed_range = [-0.6, 0.6]
+resampling_unit = "window"
+evidence.source = """RANDOM CONTROL for S1. The second-seed column permuted \
+across windows with a fixed seed keeps its values and tie structure and breaks \
+the pairing, so the correlation should be near zero. The range is wide because \
+a null rank correlation on 36 windows has a bootstrap interval of roughly 0.33 \
+either side. Outside it means S1's agreement could come from the table's \
+construction rather than from the pairing."""
+
+[[relationships]]
+id = "X2_degenerate_constant_column_resolves_nothing_second_seed"
+x = "seed_windows.const_one"
+y = "seed_windows.tail_mean_n_s2"
+kind = "correlation"
+method = "spearman"
+claimed = 1.0
+resampling_unit = "window"
+evidence.source = """DEGENERATE CONTROL on the two-seed table. MUST come back \
+unverifiable."""

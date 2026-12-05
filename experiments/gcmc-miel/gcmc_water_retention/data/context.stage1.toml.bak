@@ -1,0 +1,163 @@
+[project]
+name = "gcmc_water_retention"
+title = "Start from the deposited waters and ask whether the method keeps them, weighted by occupancy and with each water's own B-factor as its tolerance"
+description = """
+THE QUESTION, and why it is not gcmc_ab_targets' question. Project owner, 2026-11-13: "we want to
+start from xstal water and in reality its probability and arbitrarily assigned electron density can
+use that plus beta factors". A deposited water is not a ground-truth position. It is a model of a
+blob of electron density that a crystallographer decided was a water rather than leaving
+unmodelled, and it carries an occupancy, which says how much of a water is there, and a B-factor,
+which says how smeared it is. gcmc_ab_targets asked a hit-or-miss recovery question against a flat
+1.5 A, and that asks the wrong thing twice: it treats a probability as a point, and it treats the
+absence of a modelled water as evidence of no water when it is usually evidence that nobody
+modelled one. This experiment starts the simulation FROM the deposited waters and measures whether
+they are kept, with each water weighted by its occupancy and given a tolerance from its own
+B-factor.
+
+STAGE 1, REGISTERED HERE, is the input characterisation and the one thing about it that can be
+wrong without anything raising: the deposited entries (3FLY for p38, 4GIH for tyk2, 2ZFF for
+thrombin, from RCSB, named in PLBenchmark's own 00_data/target.yml and again in the HEADER of the
+prepared receptor) must be in the same frame as the receptor the simulation uses, or every distance
+in this experiment is meaningless. That is claim F1 per target, and it is registered before the
+tables are built.
+
+THE TOLERANCE AND ITS SOURCE. The wwPDB mmCIF dictionary defines the B column as Bij = 8 pi^2 Uij
+(_atom_site.B_iso_or_equiv, ref. Fischer, R. X. & Tillmanns, E. (1988), Acta Cryst. C44, 775-776),
+with U the mean square displacement in A^2, so the root mean square displacement along one axis is
+u = sqrt(B / (8 pi^2)): 0.616 A at B = 30 and 0.872 A at B = 60. `tolerance_A` is u, as the owner
+specified. Three alternatives are carried as columns and none is chosen here: sqrt(3) * u, the
+radial root mean square displacement in three dimensions, which is what a three-dimensional
+distance should arguably be compared against; sqrt(u^2 + dpi^2), which widens it by the structure's
+own coordinate error (PLBenchmark records dpi = 0.12, 0.15 and 0.15 A for these three); and 2u.
+
+STAGE 2, the retention measurement and its control, is registered in a dated amendment once the
+cohort size is known, and before any simulation exists. Registering it now would mean writing
+reachability arithmetic for a cohort size nobody has counted, which is exactly the error
+gcmc_ab_targets made.
+
+Registered 2026-11-13, before the entries were fetched.
+"""
+
+[belief]
+default_status = "unexamined"
+
+[[datasets]]
+id = "waters_p38"
+origin = "computed"
+level = "reference"
+files = ["data/site_waters_p38.csv"]
+title = "p38 (3FLY): one row per deposited water oxygen in and near the 8 A GCMC site, with its occupancy, B-factor, the tolerance derived from it, and whether it is excluded and why"
+resampling_unit = "water"
+
+[[variables]]
+dataset = "waters_p38"
+name = "occupancy"
+unit = "1"
+description = "The occupancy column of the deposited entry: how much of a water the crystallographer modelled at this position."
+
+[[variables]]
+dataset = "waters_p38"
+name = "b_factor"
+unit = "A^2"
+description = "The B column of the deposited entry, B = 8 pi^2 u^2."
+
+[[variables]]
+dataset = "waters_p38"
+name = "u_iso_A"
+unit = "A"
+description = "sqrt(B / (8 pi^2)): the root mean square displacement along one axis."
+
+[[variables]]
+dataset = "waters_p38"
+name = "frame_worst_ca_A"
+unit = "A"
+description = "The largest distance from a prepared-receptor C-alpha to the nearest C-alpha of the deposited entry. Constant within a table: it describes the pair of files, not the water."
+
+[[relationships]]
+id = "F1_p38_the_simulation_receptor_is_in_the_deposited_entrys_frame_KNOWN_ANSWER"
+x = "waters_p38.frame_worst_ca_A"
+y = "waters_p38.frame_worst_ca_A"
+kind = "value"
+method = "mean"
+claimed_range = [0.0, 0.05]
+resampling_unit = "water"
+evidence.source = """KNOWN ANSWER, and it must come back 0. Every number in this experiment is a distance between a water taken from the deposited entry and something taken from, or simulated in, the prepared receptor. If those two files are not in one frame, every one of those distances is meaningless, the retention comes back zero, and it looks like an honest null: the failure RULES records as a ligand sitting in a different frame from its receptor without raising. The test is the largest distance from a prepared-receptor C-alpha to the nearest C-alpha of the entry. 0.05 A is placement.FRAME_TOL, this repository's own frame tolerance, and the expected value is exactly 0 because the prepared receptor is the entry's own ATOM records with caps added and waters removed. The column is constant within a table, so the bootstrap interval collapses onto it, which is what makes this a known answer rather than a measurement: it can be refuted and it cannot be confirmed by its interval. If it is refuted, no later claim in this experiment means anything and the deposited waters must be superposed onto the receptor before anything else is done."""
+evidence.locator = "data/site_waters_p38.csv :: frame_worst_ca_A"
+
+[[datasets]]
+id = "waters_tyk2"
+origin = "computed"
+level = "reference"
+files = ["data/site_waters_tyk2.csv"]
+title = "tyk2 (4GIH): one row per deposited water oxygen in and near the 8 A GCMC site"
+resampling_unit = "water"
+
+[[variables]]
+dataset = "waters_tyk2"
+name = "occupancy"
+unit = "1"
+
+[[variables]]
+dataset = "waters_tyk2"
+name = "b_factor"
+unit = "A^2"
+
+[[variables]]
+dataset = "waters_tyk2"
+name = "u_iso_A"
+unit = "A"
+
+[[variables]]
+dataset = "waters_tyk2"
+name = "frame_worst_ca_A"
+unit = "A"
+
+[[relationships]]
+id = "F1_tyk2_the_simulation_receptor_is_in_the_deposited_entrys_frame_KNOWN_ANSWER"
+x = "waters_tyk2.frame_worst_ca_A"
+y = "waters_tyk2.frame_worst_ca_A"
+kind = "value"
+method = "mean"
+claimed_range = [0.0, 0.05]
+resampling_unit = "water"
+evidence.source = "KNOWN ANSWER, as F1 for p38, on 4GIH."
+evidence.locator = "data/site_waters_tyk2.csv :: frame_worst_ca_A"
+
+[[datasets]]
+id = "waters_thrombin"
+origin = "computed"
+level = "reference"
+files = ["data/site_waters_thrombin.csv"]
+title = "thrombin (2ZFF): one row per deposited water oxygen in and near the 8 A GCMC site"
+resampling_unit = "water"
+
+[[variables]]
+dataset = "waters_thrombin"
+name = "occupancy"
+unit = "1"
+
+[[variables]]
+dataset = "waters_thrombin"
+name = "b_factor"
+unit = "A^2"
+
+[[variables]]
+dataset = "waters_thrombin"
+name = "u_iso_A"
+unit = "A"
+
+[[variables]]
+dataset = "waters_thrombin"
+name = "frame_worst_ca_A"
+unit = "A"
+
+[[relationships]]
+id = "F1_thrombin_the_simulation_receptor_is_in_the_deposited_entrys_frame_KNOWN_ANSWER"
+x = "waters_thrombin.frame_worst_ca_A"
+y = "waters_thrombin.frame_worst_ca_A"
+kind = "value"
+method = "mean"
+claimed_range = [0.0, 0.05]
+resampling_unit = "water"
+evidence.source = "KNOWN ANSWER, as F1 for p38, on 2ZFF, which is the 1.47 A structure of the three."
+evidence.locator = "data/site_waters_thrombin.csv :: frame_worst_ca_A"

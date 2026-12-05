@@ -1,0 +1,352 @@
+# gci_regime_diagnostic: GCI Regime Diagnostic across analytical isotherms,
+# 9 archived 5 ns sweeps (EV-A71 2A and CRY1), and 9 independent protein families.
+#
+# Lab book (2026-12-05):
+# - Question: Across 9 independent protein families (3 enclosed single-water
+#   cavities, 4 enclosed multi-water networks, 2 solvent-connected grooves), do
+#   sphere enclosure and open solid angle predict strict GCI diagnostic behavior
+#   (leak_ok, ghost_ok, monotone_ok, dg_gap_ok), and do archived independent 5 ns
+#   sweeps fail strict monotonicity?
+# - Files, rows, units: data/toy_isotherms.csv (8 curves, unit curve_id);
+#   data/toy_inverted.csv (8 curves, unit curve_id); data/archived_sweeps.csv
+#   (9 sweeps, unit sweep_id); data/receptor_sites.csv (9 receptors, unit
+#   receptor_id).
+# - Method: Analytical isotherms on 36-point B ladder via gci_analyse.compute_df_bind;
+#   read-only audit of 9 archived 4.0 A sweeps (ev71_seed1/2 local + cry1_an139 &
+#   cry1_kl101_rep1..6 from thira); 9-receptor pocket profiling for
+#   solute_heavy_atoms_4a, open_solid_angle_frac, crystal_waters_in_4a.
+# - Controls: KA1 (analytical isotherms within 0.05 kcal/mol), KA2 (inverted curves
+#   refused), STD1 (enclosure vs open solid angle), RC1 (seeded random draw).
+# - Units: B dimensionless (1), waters, kcal/mol, atoms/fractions/indicators (1),
+#   distances (0.1 nm / angstrom).
+# - Cost: Stage A CPU seconds only (+ curl 6KX6.pdb + ssh thira archived CSV/JSON).
+#   Stage B 3-receptor 108-window < 2 h GPU validation slice on thira.
+#
+#   SNAKE=/home/ben/miniforge3/envs/snakemake/bin/snakemake
+#   $SNAKE -n all croissant dcat graph belief
+#   $SNAKE -c1 all croissant dcat graph belief
+
+import sys as _sys
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+TEST_PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+LOCH = "/home/ben/miniforge3/envs/loch-gcmc/bin/python"
+OPENFE_PY = "/home/ben/miniforge3/envs/openfe101/bin/python"
+
+include: _CLAIMCHECK_RULES
+
+EV71_RUNS = "/home/ben/ev71_gci_pilot_runs"
+IB24_WATERSET = "/home/ben/code/shared/data/benchmarks/IndustryBenchmarks2024/industry_benchmarks/input_structures/prepared_structures/water_set"
+RCSB_WATERSET = "/home/ben/code/projects/free-energy/experiments/water_regime_atlas/data/rcsb"
+EV71_TEMPLATE = "/home/ben/code/shared/data/rowan_openbind_ev_a71_rbfe/openbind_ev71_2a_pyrrolidine_benchmark_release/receptor/ev71_2a_x7339a_template_prepared.pdb"
+EV71_COMPLEX = "/home/ben/code/shared/data/OpenBind_EV-A71_2A/structures/x7259a/A71EV2A-x7259a/A71EV2A-x7259a_complex_ref.pdb"
+EV71_PRMTOP = "/home/ben/code/projects/free-energy/experiments/ev71_gci_titration_pilot/inputs/ev71_2a_x7259a_uvt2.prmtop"
+EV71_RST7 = "/home/ben/code/projects/free-energy/experiments/ev71_gci_titration_pilot/inputs/ev71_2a_x7259a_uvt2.rst7"
+CSBRT_DIR = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/csbrt/src/csbrt"
+
+LADDER = [
+    -30, -28.5, -27, -25.5, -24, -22.5, -22, -21.5, -21, -20.5, -20, -19.5,
+    -19, -18.5, -18, -17.75, -17.5, -17.25, -17.125, -17, -16.75, -16.5,
+    -16.25, -16, -15.5, -15, -14.5, -14, -13.5, -13, -11.5, -10, -8.5, -7,
+    -5.5, -4,
+]
+WINDOWS = {f"{i:02d}": b for i, b in enumerate(LADDER)}
+PAROS_HS005_RUNS = "/home/ben/gci_regime_diagnostic_runs/ev71_hs005"
+HS005_SITE = ("HS005", 3.215703, 9.903683, 28.313205)
+HS005_PREFIX = "ev71hs005"
+THIRA_WORK = "/work/ben/gci_regime_diagnostic"
+
+
+rule all:
+    input:
+        CLAIMCHECK_OUTPUTS,
+        "inputs/rcsb/MANIFEST.sha256",
+        "inputs/archived_sweeps/MANIFEST.sha256",
+        "figures/receptor_enclosure_vs_archived_diagnostic.png",
+        "figures/receptor_enclosure_vs_archived_diagnostic.commentary.md",
+        "results/proposals.json",
+        "results/proposals.md",
+        "results/dashboard.html",
+        "results/tests.txt",
+        "logs/grading.txt",
+
+
+rule stage_6kx6:
+    """Fetch deposited 6KX6.pdb (CRY1 with crystal waters) from RCSB and record sha256."""
+    output:
+        pdb="inputs/rcsb/6KX6.pdb",
+        manifest="inputs/rcsb/MANIFEST.sha256",
+    log:
+        "logs/stage_6kx6.log",
+    shell:
+        """
+        mkdir -p inputs/rcsb logs
+        curl -fsSL "https://files.rcsb.org/download/6KX6.pdb" -o {output.pdb} 2> {log}
+        {{
+            echo "# host: $(hostname)"
+            echo "# utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            sha256sum {output.pdb}
+        }} > {output.manifest} 2>> {log}
+        """
+
+
+rule stage_archived_sweeps:
+    """Pull read-only titration CSV/JSON files for the 7 archived CRY1 sweeps from thira."""
+    output:
+        manifest="inputs/archived_sweeps/MANIFEST.sha256",
+        dir=directory("inputs/archived_sweeps/sweeps"),
+    log:
+        "logs/stage_archived_sweeps.log",
+    shell:
+        """
+        mkdir -p {output.dir}/cry1_an139 logs
+        ssh thira "cd /work/aldo/CRY1_project/02_an139_grand_vs_loch/04_gci_analysis_validation/files/converted && tar -czf - window_*/*_titration.csv window_*/*_titration.json window_*/gci_window.complete.json" | tar -xzf - -C {output.dir}/cry1_an139 2> {log}
+        for i in 1 2 3 4 5 6; do
+            mkdir -p {output.dir}/cry1_kl101_rep${{i}}
+            ssh thira "cd /home/aldo/gci_kl101_6rep/replicas/rep${{i}} && tar -czf - window_*/*_titration.csv window_*/*_titration.json window_*/gci_window.complete.json" | tar -xzf - -C {output.dir}/cry1_kl101_rep${{i}} 2>> {log}
+        done
+        {{
+            echo "# host: thira -> $(hostname)"
+            echo "# utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            find {output.dir} -type f | sort | xargs sha256sum
+        }} > {output.manifest} 2>> {log}
+        """
+
+
+rule tests:
+    """Two-sided pytest unit tests for Stage A isotherms, sweep auditing, and pocket profiling."""
+    input:
+        script="scripts/run_stage_a.py",
+        tests="tests/test_gci_diagnostic.py",
+    output:
+        "results/tests.txt",
+    shell:
+        "PYTHONDONTWRITEBYTECODE=1 {TEST_PY} -m pytest -q -p no:cacheprovider tests/test_gci_diagnostic.py > {output} 2>&1 || (cat {output}; exit 1); cat {output}"
+
+
+rule build_stage_a:
+    """Run Stage A analytical isotherms, archived 9-sweep audit, and 9-receptor pocket profiling."""
+    input:
+        pdb_6kx6="inputs/rcsb/6KX6.pdb",
+        rcsb_manifest="inputs/rcsb/MANIFEST.sha256",
+        archived_dir="inputs/archived_sweeps/sweeps",
+        archived_manifest="inputs/archived_sweeps/MANIFEST.sha256",
+        ev71_tmpl=ancient(EV71_TEMPLATE),
+        ev71_comp=ancient(EV71_COMPLEX),
+        script="scripts/run_stage_a.py",
+        tests="results/tests.txt",
+    output:
+        toy_iso="data/toy_isotherms.csv",
+        toy_inv="data/toy_inverted.csv",
+        sweeps="data/archived_sweeps.csv",
+        receptors="data/receptor_sites.csv",
+        fig="figures/receptor_enclosure_vs_archived_diagnostic.png",
+        commentary="figures/receptor_enclosure_vs_archived_diagnostic.commentary.md",
+    log:
+        "logs/build_stage_a.log",
+    shell:
+        "{PY} {input.script} "
+        "--ev71-runs-dir " + EV71_RUNS + " "
+        "--archived-dir {input.archived_dir} "
+        "--waterset-dir " + IB24_WATERSET + " "
+        "--rcsb-waterset-dir " + RCSB_WATERSET + " "
+        "--rcsb-6kx6 {input.pdb_6kx6} "
+        "--ev71-template {input.ev71_tmpl} "
+        "--ev71-complex {input.ev71_comp} "
+        "--outdir data "
+        "--fig {output.fig} "
+        "--commentary {output.commentary} "
+        "> {log} 2>&1"
+
+
+rule proposals_and_dashboard:
+    """Emit proposals and local HTML dashboard under Snakemake provenance."""
+    input:
+        claims="results/claims.json",
+    output:
+        proposals_json="results/proposals.json",
+        proposals_md="results/proposals.md",
+        dashboard="results/dashboard.html",
+    shell:
+        "PYTHONPATH=/home/ben/code/claimcheck {PY} -m claimcheck.propose . && "
+        "PYTHONPATH=/home/ben/code/claimcheck {PY} -m claimcheck.dashboard . {output.dashboard}"
+
+
+rule grading:
+    """Verify 100% quotability and corpus graph presence via claimcheck.grading."""
+    input:
+        CLAIMCHECK_OUTPUTS,
+        "results/proposals.json",
+        "results/proposals.md",
+        "results/dashboard.html",
+        "results/tests.txt",
+    output:
+        "logs/grading.txt",
+    shell:
+        "PYTHONPATH=/home/ben/code/claimcheck {PY} -m claimcheck.grading . --check "
+        "> {output} 2>&1 && cat {output}"
+
+
+# ---------------------------------------------------------------------------
+# Stage B: Paros local GPU sweep (EV-A71 2A HS005, 36 x 1.0 ns OpenCL)
+# ---------------------------------------------------------------------------
+import json as _json
+
+
+rule map_hs005_centre:
+    """Map EV-A71 2A HS005 from template frame into equilibrated uvt2 frame."""
+    input:
+        prmtop=ancient(EV71_PRMTOP),
+        rst7=ancient(EV71_RST7),
+        reference=ancient(EV71_TEMPLATE),
+        script="scripts/gci/gci_map_centre.py",
+    output:
+        "inputs/stage_b/ev71_hs005_mapped_centre.json",
+    log:
+        "logs/map_hs005_centre.log",
+    shell:
+        "mkdir -p inputs/stage_b logs && cd scripts/gci && {LOCH} gci_map_centre.py "
+        "--reference-structure {input.reference} "
+        "--target-prmtop {input.prmtop} --target-rst7 {input.rst7} "
+        "--min-solute-clearance 1.6 "
+        "--site {HS005_SITE[0]} {HS005_SITE[1]} {HS005_SITE[2]} {HS005_SITE[3]} 4.0 "
+        "--output /home/ben/code/projects/free-energy/experiments/gci_regime_diagnostic/{output} "
+        "> /home/ben/code/projects/free-energy/experiments/gci_regime_diagnostic/{log} 2>&1"
+
+
+def _hs005_centre(wildcards=None):
+    site = _json.load(open("inputs/stage_b/ev71_hs005_mapped_centre.json"))["sites"][0]
+    c = site["mapped_centre"]
+    return f"{c[0]} {c[1]} {c[2]}"
+
+
+rule paros_hs005_window:
+    """One 1.0 ns OpenCL GCI window on paros for EV-A71 2A x7259a HS005 (num_ghosts=100)."""
+    input:
+        prmtop=ancient(EV71_PRMTOP),
+        rst7=ancient(EV71_RST7),
+        centre="inputs/stage_b/ev71_hs005_mapped_centre.json",
+        script="scripts/gci/gci_window.py",
+    output:
+        PAROS_HS005_RUNS + "/window_{idx}/gci_window.complete.json",
+    wildcard_constraints:
+        idx=r"\d\d",
+    params:
+        outdir=PAROS_HS005_RUNS + "/window_{idx}",
+        b=lambda w: WINDOWS[w.idx],
+        seed=lambda w: 20261205 + int(w.idx),
+        centre=lambda w: _hs005_centre(),
+    resources:
+        gpu=1,
+    threads: 2
+    log:
+        "logs/paros_hs005_window_{idx}.log",
+    shell:
+        "export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2; "
+        "mkdir -p {params.outdir} logs && cd scripts/gci && {LOCH} -u gci_window.py "
+        "--prmtop {input.prmtop} --rst7 {input.rst7} "
+        "--output-dir {params.outdir} --prefix {HS005_PREFIX} --window-index {wildcards.idx} "
+        "--sphere-centre {params.centre} --sphere-radius 4.0 "
+        "--num-ghosts 100 --min-solute-clearance 1.6 --target-b {params.b} --seed {params.seed} "
+        "--cycles 125 --attempts 400 --md-steps 4000 --report-interval 500 --trajectory-stride 25 "
+        "--gcmc-platform opencl --md-platform opencl "
+        "> /home/ben/code/projects/free-energy/experiments/gci_regime_diagnostic/{log} 2>&1"
+
+
+rule paros_hs005_sweep:
+    """Run all 36 paros HS005 1.0 ns OpenCL windows."""
+    input:
+        expand(PAROS_HS005_RUNS + "/window_{idx}/gci_window.complete.json", idx=sorted(WINDOWS)),
+
+
+rule paros_hs005_tables:
+    """Build Stage B claimcheck CSV tables and figure for paros HS005 sweep."""
+    input:
+        script="scripts/build_stage_b_tables.py",
+        tests="results/tests.txt",
+        windows=expand(PAROS_HS005_RUNS + "/window_{idx}/gci_window.complete.json", idx=sorted(WINDOWS)),
+    output:
+        windows="data/paros_hs005_windows.csv",
+        low_b="data/paros_hs005_low_b.csv",
+        pairs="data/paros_hs005_pairs.csv",
+        fig="figures/paros_hs005_titration.png",
+        commentary="figures/paros_hs005_titration.commentary.md",
+    log:
+        "logs/paros_hs005_tables.log",
+    shell:
+        "{PY} {input.script} --mode paros_hs005 --runs-dir " + PAROS_HS005_RUNS + " "
+        "--outdir data --fig {output.fig} --commentary {output.commentary} > {log} 2>&1"
+
+
+# ---------------------------------------------------------------------------
+# Stage B: Prepare 3-receptor AMBER topologies + thira SLURM slice tables
+# ---------------------------------------------------------------------------
+rule prepare_stage_b_inputs:
+    """Build crystal-retained, NPT-equilibrated AMBER prmtop/rst7 and mapped centres
+    for thrombin (2ZFF), hsp90_kung (3RLP), and taf12 (5I1Q), plus cluster/stage_b_tasks.tsv."""
+    input:
+        receptor_sites="data/receptor_sites.csv",
+        script="scripts/prepare_stage_b_systems.py",
+        eq_script="scripts/equilibrate_npt.py",
+        tests="results/tests.txt",
+    output:
+        tasks="cluster/stage_b_tasks.tsv",
+        manifest="inputs/stage_b/stage_b_manifest.json",
+        thrombin_top="inputs/stage_b/thrombin/thrombin_npt.prmtop",
+        thrombin_rst="inputs/stage_b/thrombin/thrombin_npt.rst7",
+        hsp90_top="inputs/stage_b/hsp90_kung/hsp90_kung_npt.prmtop",
+        hsp90_rst="inputs/stage_b/hsp90_kung/hsp90_kung_npt.rst7",
+        taf12_top="inputs/stage_b/taf12/taf12_npt.prmtop",
+        taf12_rst="inputs/stage_b/taf12/taf12_npt.rst7",
+    log:
+        "logs/prepare_stage_b_inputs.log",
+    shell:
+        "{PY} {input.script} "
+        "--receptor-sites {input.receptor_sites} "
+        "--waterset-dir " + IB24_WATERSET + " "
+        "--outdir inputs/stage_b "
+        "--tasks-tsv {output.tasks} "
+        "--remote-root " + THIRA_WORK + " "
+        "--openfe-py {OPENFE_PY} "
+        "--loch-py {LOCH} "
+        "--platform opencl --npt-steps 25000 "
+        "> {log} 2>&1"
+
+
+rule stage_b_thira_tables:
+    """Pull completed 3-receptor Stage B titration summaries from thira and build CSV tables."""
+    input:
+        tasks="cluster/stage_b_tasks.tsv",
+        script="scripts/build_stage_b_tables.py",
+        checker="cluster/check_gci_slice.py",
+    output:
+        slice_csv="data/stage_b_slice.csv",
+        windows_csv="data/stage_b_windows.csv",
+        low_b_csv="data/stage_b_low_b.csv",
+    log:
+        "logs/stage_b_thira_tables.log",
+    shell:
+        "mkdir -p inputs/stage_b/thira_runs && "
+        "ssh thira 'cd " + THIRA_WORK + "/runs && tar -czf - thrombin/window_*/gci_window.complete.json thrombin/window_*/*_titration.csv thrombin/window_*/*_titration.json hsp90_kung/window_*/gci_window.complete.json hsp90_kung/window_*/*_titration.csv hsp90_kung/window_*/*_titration.json taf12/window_*/gci_window.complete.json taf12/window_*/*_titration.csv taf12/window_*/*_titration.json' | tar -xzf - -C inputs/stage_b/thira_runs && "
+        "{PY} {input.checker} --runs-root inputs/stage_b/thira_runs && "
+        "{PY} {input.script} --mode thira_slice --runs-dir inputs/stage_b/thira_runs --outdir data > {log} 2>&1"
+
+
+rule rex_hs001_tables:
+    """Pull completed EV-A71 2A HS001 B-exchange titration from thira and build pair table."""
+    input:
+        script="scripts/build_stage_b_tables.py",
+        checker="cluster/check_gci_rex.py",
+    output:
+        "data/rex_vs_indep_pairs.csv",
+    log:
+        "logs/rex_hs001_tables.log",
+    shell:
+        "mkdir -p inputs/stage_b/rex_hs001 && "
+        "ssh thira 'cd " + THIRA_WORK + "/runs/ev71_hs001_rex && tar -czf - window_*/gci_window.complete.json window_*/*_titration.csv window_*/*_titration.json' | tar -xzf - -C inputs/stage_b/rex_hs001 && "
+        "{PY} {input.checker} --rex-dir inputs/stage_b/rex_hs001 --prefix ev71rex && "
+        "{PY} {input.script} --mode rex_hs001 --runs-dir inputs/stage_b/rex_hs001 --outdir data > {log} 2>&1"
+

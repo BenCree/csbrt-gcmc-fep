@@ -1,0 +1,73 @@
+# fep_edge_filter_retrospective: does a declared edge filter improve the EV-A71 network fit?
+#
+# Lab book (written before the first run, retrospective, post-hoc):
+#   question  Does rejecting edges with |ddG| > 3.97 kcal/mol or
+#             |standardised residual| > 3 raise the network fit's Spearman
+#             against experiment, compared with removing the same number of
+#             edges at random? Either answer is reported.
+#   data      /home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data/
+#             {edges,edge_replicates,ligands}.csv: 3 replicates, 51 edges, 32
+#             ligands. Unit of the resolving claims: the random draw (1000).
+#             Unit of the replicate claims: the replicate (3, resolves nothing).
+#   method    weighted least squares, weights 1/MBAR uncertainty^2, mean-centred;
+#             every arm scored on the ligands of the filtered network's largest
+#             connected component. Thresholds fixed before any residual
+#             distribution was read; they are our choice (3.97 from the
+#             diagnosis, 3.0 conventional).
+#   controls  K1 null filter exactly 0; K2 fit reproduces the document's
+#             Spearman; X1 constant column unverifiable; R1 random removal does
+#             not help on average; M1 and M2 are themselves the random control.
+#   units     Spearman dimensionless; RMSE kcal/mol, ddG = G(b) - G(a).
+#   cost      CPU seconds, no GPU, no cluster.
+#
+#   SNAKE=/home/ben/miniforge3/envs/snakemake/bin/snakemake
+#   $SNAKE -n all     # ALWAYS first
+
+import sys as _sys
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+SCATTER = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data"
+
+
+include: _CLAIMCHECK_RULES
+
+
+rule all:
+    input:
+        CLAIMCHECK_OUTPUTS,
+        "results/grading.txt",
+
+
+rule filter_network:
+    """Fit the network with and without the declared filter and against random
+    removals of the same size. CPU only, seconds."""
+    input:
+        edges=SCATTER + "/edges.csv",
+        edge_replicates=SCATTER + "/edge_replicates.csv",
+        ligands=SCATTER + "/ligands.csv",
+        script="scripts/filter_network.py",
+    output:
+        "data/filter_replicates.csv",
+        "data/random_draws.csv",
+        "data/known_answer.csv",
+        "data/quarantine.csv",
+        "data/receipt.json",
+    log:
+        "logs/filter_network.log",
+    shell:
+        "{PY} {input.script} --scatter-data {SCATTER} --outdir data > {log} 2>&1"
+
+
+rule grading:
+    input:
+        claims="results/claims.json",
+        croissant="results/croissant.json",
+        graph="results/graph.ttl",
+    output:
+        "results/grading.txt",
+    shell:
+        "PYTHONPATH=/home/ben/code/claimcheck {PY} -m claimcheck.grading . "
+        "> {output} 2>&1 || true; cat {output}"

@@ -1,0 +1,412 @@
+# ev71_seeded_replicates: relative FEP replicates with recorded seeds and
+# different starting water.
+#
+# ---------------------------------------------------------------------------
+# LAB BOOK, written 2026-12-01 before any frame was selected or any run made
+# ---------------------------------------------------------------------------
+# question  Does the between-replicate spread of the EV-A71 2A relative FEP
+#           network change when each replicate starts from its own GCMC water
+#           placement rather than one shared frame? The completed campaign
+#           (thira:/home/moshe/cry/project_2/runs/fep-runs-rep{1,2,3}) started
+#           all three replicates of an edge from one bound frame
+#           (gcmc_fep_scatter B1, 51 of 51 edges) with unrecorded seeds, so its
+#           spread (median range 0.33 kcal/mol over 51 edges,
+#           gcmc_fep_scatter/data/edges.csv) is seed noise at fixed water. A wider
+#           spread here says water placement is a source of error the old design
+#           hid; an unchanged spread says it is not, at this sampling length.
+# data      51 edges, 24 state-A ligands, 3 replicates: 153 runs. The six
+#           density-series GCMC runs per ligand under
+#           thira:/home/moshe/cry/project_2/runs/ev71-density-series/<lig>/rep1..6,
+#           each with its own recorded GCMC seed. Independent unit: the edge for
+#           every ddG claim, the ligand for every frame claim.
+# method    Identical to the completed campaign (same Python sources, byte-equal
+#           between /home/moshe/cry/project_2/scripts and /work/ben/fep_ab/scripts;
+#           same 5 ns SOMD2 config, sha256 c343872c...; rep1 preparations; bound
+#           leg seeded from a GCMC production frame; bound-leg GCMC off) except
+#           two things: (1) replicate r takes the final frame of the rank-r
+#           density-series run by distance of its common-catalog occupancy vector
+#           to the mean, so rank 1 is the old frame; (2) every OpenMM context gets
+#           a seed derived from a recorded run seed, applied by
+#           cluster/shim/sitecustomize.py because SOMD2 2026.1.0 has no seed
+#           option. Choices that could have gone the other way: the rank rule
+#           against a seeded draw of 3 of 6 runs (rank 1 to 3 favours runs near
+#           the consensus and so understates the water variation; it was chosen
+#           for the bridge to the old campaign), and 5 ns against the 2.5 ns
+#           protocol of /work/ben/fep_ab.
+# controls  Known answers: F1 (rank 1 is the completed campaign's frame), F4 (a
+#           frame against itself differs at zero sites). Random controls: F5 and
+#           P2, seeded uniform draws against the measured quantity. Empirical
+#           null: the completed campaign's range on the same edge (range_old).
+#           Standard: the completed campaign itself.
+# units     ddG in kcal/mol, dG_bound - dG_free, G(state_b) - G(state_a). One
+#           range is one edge's max minus min over three replicates; nothing is
+#           averaged across targets (there is one target). One Hamming count is
+#           the number of common-catalog hydration sites occupied in one final
+#           frame and not the other. Cost in GPU-hours: sacct Elapsed times the
+#           GPUs allocated.
+# cost      Frame selection and tables: CPU seconds locally, about 20 MB of
+#           records from thira. Validation slice: one edge, three runs, three
+#           GPUs. Full campaign: priced by the K claims below, not launched.
+# ---------------------------------------------------------------------------
+#
+# WHAT ONE EDGE CAN SHOW. The validation slice is one edge, so every claim on
+# `runs` and `edge_spread` has one resampling unit there and comes back
+# `unverifiable` by design. The slice's pass or fail is the cluster acceptance
+# check (cluster/check_seeded_run.py), not these verdicts. They are registered
+# now so that the 51-edge campaign reads against predictions written before it.
+
+[project]
+name = "ev71_seeded_replicates"
+title = "EV-A71 2A relative FEP replicates with recorded seeds and an independent GCMC water placement per replicate"
+version = "0.1.0"
+date_published = "2026-12-01"
+license = "https://creativecommons.org/publicdomain/zero/1.0/"
+citation = """Seeded replicate design for the SOMD2 2026.1.0 relative-FEP network of
+the OpenBind EV-A71 2A pyrrolidine series, bound legs started from Loch GCMC
+production frames of thira:/home/moshe/cry/project_2/runs/ev71-density-series."""
+
+[[datasets]]
+id = "ligand_frames"
+origin = "computed"
+level = "real"
+files = ["data/ligand_frames.csv"]
+title = "One row per state-A ligand: whether its three chosen GCMC frames are distinct runs, whether their final-frame water differs, and whether rank 1 is the completed campaign's frame"
+resampling_unit = "ligand"
+
+[[datasets]]
+id = "frame_pairs"
+origin = "computed"
+level = "real"
+files = ["data/frame_pairs.csv"]
+title = "One row per pair of chosen frames of one ligand: hydration sites occupied in one final frame and not the other, and the same comparison of a frame with itself"
+resampling_unit = "ligand"
+
+[[datasets]]
+id = "cost_5ns"
+origin = "computed"
+level = "real"
+files = ["data/cost_edges_5ns.csv"]
+title = "One row per edge of the completed 5 ns campaign: GPU-hours per replicate from sacct, Elapsed times GPUs allocated"
+resampling_unit = "edge_id"
+
+[[datasets]]
+id = "cost_2p5ns"
+origin = "computed"
+level = "real"
+files = ["data/cost_edges_2p5ns.csv"]
+title = "One row per edge of the 2.5 ns gcmc_off arm of /work/ben/fep_ab: GPU-hours per replicate from sacct"
+resampling_unit = "edge_id"
+
+[[variables]]
+dataset = "ligand_frames"
+name = "ligand"
+unit = "1"
+description = "State-A ligand identifier. The resampling unit for every frame claim."
+
+[[variables]]
+dataset = "ligand_frames"
+name = "rank1_is_old_frame"
+unit = "1"
+description = "1 when the rank-1 frame chosen here is the density-series run the completed campaign used (bound_frames/selection_report.csv)."
+
+[[variables]]
+dataset = "ligand_frames"
+name = "three_distinct_frames"
+unit = "1"
+description = "1 when the three chosen frames come from three different density-series runs with three different GCMC seeds and three different restart sha256."
+
+[[variables]]
+dataset = "ligand_frames"
+name = "water_differs_all_pairs"
+unit = "1"
+description = "1 when every pair of the three final frames differs at one or more common-catalog hydration sites."
+
+[[variables]]
+dataset = "ligand_frames"
+name = "mean_hamming_final"
+unit = "sites"
+description = "Mean over the three pairs of the number of sites occupied in one final frame and empty in the other."
+
+[[variables]]
+dataset = "ligand_frames"
+name = "random_control"
+unit = "1"
+description = "Seeded uniform draw, one per ligand (numpy default_rng(20261201))."
+
+[[variables]]
+dataset = "frame_pairs"
+name = "ligand"
+unit = "1"
+description = "State-A ligand. The resampling unit: three pairs of one ligand are not independent."
+
+[[variables]]
+dataset = "frame_pairs"
+name = "hamming_final"
+unit = "sites"
+description = "Common-catalog hydration sites occupied in one final production frame and empty in the other, last row of each run's frame-site-series.npz."
+
+[[variables]]
+dataset = "frame_pairs"
+name = "self_hamming_final"
+unit = "sites"
+description = "The same comparison of a frame with itself, through the same code. Zero by construction."
+
+[[variables]]
+dataset = "cost_5ns"
+name = "edge_id"
+unit = "1"
+description = "Edge. The resampling unit."
+
+[[variables]]
+dataset = "cost_5ns"
+name = "gpu_hours_completed"
+unit = "GPU h"
+description = "Mean over the edge's replicates of the completing sacct attempt's Elapsed times its gres/gpu count, for the whole task (preparation, bound leg, free leg, analysis)."
+
+[[variables]]
+dataset = "cost_2p5ns"
+name = "edge_id"
+unit = "1"
+description = "Edge. The resampling unit."
+
+[[variables]]
+dataset = "cost_2p5ns"
+name = "gpu_hours_completed"
+unit = "GPU h"
+description = "As for cost_5ns, for the 2.5 ns gcmc_off arm."
+
+[[datasets]]
+id = "rerun_edges"
+origin = "computed"
+level = "real"
+files = ["data/rerun_edges.csv"]
+title = "One row per edge with an unrecovered failure in some series (S1, S2 or S5, never merged): the failed-edge rerun set, from data/failed_edges.csv"
+resampling_unit = "edge"
+
+[[variables]]
+dataset = "rerun_edges"
+name = "edge"
+unit = "1"
+description = "Edge. The resampling unit."
+
+[[variables]]
+dataset = "rerun_edges"
+name = "in_campaign_manifest"
+unit = "1"
+description = "1 when the edge has preparations in the 52-edge campaign manifest thira:/home/moshe/cry/project_2/fep_manifest.tsv, so the seeded pipeline can build it."
+
+[[relationships]]
+id = "E1_every_rerun_edge_is_buildable_KNOWN_ANSWER"
+x = "rerun_edges.in_campaign_manifest"
+y = "rerun_edges.in_campaign_manifest"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.6, 1.0]
+resampling_unit = "edge"
+evidence.source = "KNOWN ANSWER, registered 2026-12-02 when the rerun list was built. Every edge on the rerun list is one of the campaign's 52 and has both preparations, so none is dropped by the manifest. 9 of 9 gives Clopper-Pearson [0.664, 1.0], so [0.6, 1.0] agrees only at 9 of 9."
+evidence.locator = "data/rerun_edges.csv :: in_campaign_manifest"
+
+# ---------------------------------------------------------------------------
+# FRAME CLAIMS: 24 ligands when registered; 25 since 2026-12-02, when the rerun
+# appended x7317a_to_x7427a and with it state-A ligand x7317a. `every ligand`
+# at 25 of 25 has Clopper-Pearson [0.863, 1.0]; [0.8, 1.0] agrees at 25 of 25 only.
+# ---------------------------------------------------------------------------
+
+[[relationships]]
+id = "F1_rank1_frame_is_the_completed_campaigns_frame_KNOWN_ANSWER"
+x = "ligand_frames.rank1_is_old_frame"
+y = "ligand_frames.rank1_is_old_frame"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.8, 1.0]
+resampling_unit = "ligand"
+evidence.source = "KNOWN ANSWER. The ranking reimplements select_bound_frames.py, which chose the completed campaign's frame as the medoid of the six runs. Rank 1 must be that run for every ligand whose six runs are all valid; a miss is a reimplementation error or an invalid run removed from the ranking, and the row says which."
+evidence.locator = "data/ligand_frames.csv :: rank1_is_old_frame"
+
+[[relationships]]
+id = "F2_three_independent_frames_per_ligand"
+x = "ligand_frames.three_distinct_frames"
+y = "ligand_frames.three_distinct_frames"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.8, 1.0]
+resampling_unit = "ligand"
+evidence.source = "PREDICTION, required to hold. Every state-A ligand has six density-series runs with distinct recorded GCMC seeds, so three distinct runs, seeds and restart files must be available for each. Independence here means separate GCMC runs from one shared preparation with different seeds; frames from one trajectory would not count and are never used."
+evidence.locator = "data/ligand_frames.csv :: three_distinct_frames"
+
+[[relationships]]
+id = "F3_final_frame_water_differs_between_replicates"
+x = "ligand_frames.water_differs_all_pairs"
+y = "ligand_frames.water_differs_all_pairs"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+resampling_unit = "ligand"
+evidence.source = "PREDICTION. Distinct runs are not distinct water: two runs can end with the same sites occupied. Predicted that on most ligands all three pairs of final frames differ at one or more common-catalog sites. Refuted means the design varies the seed of the GCMC run but not the water the FEP starts from, and the experiment would not test what it is for."
+evidence.locator = "data/ligand_frames.csv :: water_differs_all_pairs"
+
+[[relationships]]
+id = "F4_a_frame_against_itself_differs_at_zero_sites_KNOWN_ANSWER"
+x = "frame_pairs.self_hamming_final"
+y = "frame_pairs.self_hamming_final"
+kind = "value"
+method = "mean"
+claimed = 0.0
+resampling_unit = "ligand"
+evidence.source = "KNOWN ANSWER. The site comparison applied to one frame twice must give exactly zero; anything else is a defect in the comparison, and F3 and F6 would then be uninterpretable."
+evidence.locator = "data/frame_pairs.csv :: self_hamming_final"
+
+[[relationships]]
+id = "F5_random_control_does_not_track_water_difference"
+x = "ligand_frames.random_control"
+y = "ligand_frames.mean_hamming_final"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "ligand"
+evidence.source = "RANDOM CONTROL, required to hold. A seeded uniform draw per ligand against the mean final-frame difference; also displays how wide an interval 24 ligands buy."
+evidence.locator = "data/ligand_frames.csv :: random_control, mean_hamming_final"
+
+[[relationships]]
+id = "F6_final_frames_differ_by_at_least_one_site_on_average"
+x = "frame_pairs.hamming_final"
+y = "frame_pairs.hamming_final"
+kind = "value"
+method = "mean"
+claimed_range = [1.0, inf]
+resampling_unit = "ligand"
+evidence.source = "PREDICTION. The mean number of sites occupied in one final frame and not the other, over all pairs, is at least one, with the interval over ligands entirely above one."
+evidence.locator = "data/frame_pairs.csv :: hamming_final"
+
+# ---------------------------------------------------------------------------
+# COST CLAIMS: what an edge-replicate cost in the earlier campaigns, so the
+# full array is priced from sacct rather than from a nanosecond count.
+# ---------------------------------------------------------------------------
+
+[[relationships]]
+id = "K1_a_5ns_run_costs_2_to_6_gpu_hours"
+x = "cost_5ns.gpu_hours_completed"
+y = "cost_5ns.gpu_hours_completed"
+kind = "value"
+method = "mean"
+claimed_range = [2.0, 6.0]
+resampling_unit = "edge_id"
+evidence.source = "PREDICTION, written before the 5 ns sacct records were read. Seen before writing it: seven 2.5 ns tasks of job 78862 took 1:18 to 2:21 wall on one GPU each. Doubling the runtime predicts 2 to 6 GPU-hours per 5 ns edge-replicate, mean over edges. This is the figure the full campaign's price is projected from."
+evidence.locator = "data/cost_edges_5ns.csv :: gpu_hours_completed"
+
+[[relationships]]
+id = "K2_a_2p5ns_run_costs_1_to_3_gpu_hours"
+x = "cost_2p5ns.gpu_hours_completed"
+y = "cost_2p5ns.gpu_hours_completed"
+kind = "value"
+method = "mean"
+claimed_range = [1.0, 3.0]
+resampling_unit = "edge_id"
+evidence.source = "PREDICTION, from the same seven tasks: a 2.5 ns edge-replicate costs 1 to 3 GPU-hours, mean over edges. The cheaper protocol's price, for the owner's choice of runtime."
+evidence.locator = "data/cost_edges_2p5ns.csv :: gpu_hours_completed"
+
+# FAILED-EDGE RERUN, registered 2026-12-02 before the rerun array was submitted.
+# Nine edges (data/rerun_edges.csv), three replicates each at 5 ns per window,
+# tasks 9-23, 72-74, 105-107, 132-134, 153-155 of data/manifests/replicates.tsv.
+# Moves to context.toml when data/rerun_results.csv has its first row. 9 of 9
+# gives Clopper-Pearson [0.664, 1.0], so [0.6, 1.0] agrees only at 9 of 9 and
+# 8 of 9 is unverifiable.
+
+[[datasets]]
+id = "rerun_results"
+origin = "computed"
+level = "real"
+files = ["data/rerun_results.csv"]
+title = "One row per failed-edge rerun edge whose three seeded replicates have ended: how many were accepted, whether the seeds and frames are distinct, and whether the free-leg minimisation failure recurred"
+resampling_unit = "edge_id"
+
+[[variables]]
+dataset = "rerun_results"
+name = "edge_id"
+unit = "1"
+description = "Edge. The resampling unit."
+
+[[variables]]
+dataset = "rerun_results"
+name = "n_accepted"
+unit = "1"
+description = "Replicates of the edge accepted by cluster/check_seeded_run.py: bound and free legs complete, signature.gcmc false on both, config pin, seed read back, frame as the receipt names, finite ddG."
+
+[[variables]]
+dataset = "rerun_results"
+name = "all_three_accepted"
+unit = "1"
+description = "1 when all three replicates are accepted. A run that died has an ended.json and counts as not accepted."
+
+[[variables]]
+dataset = "rerun_results"
+name = "distinct_seeds_and_frames"
+unit = "1"
+description = "1 when the three replicates record three different run seeds and three different density-series frames."
+
+[[variables]]
+dataset = "rerun_results"
+name = "free_leg_clean"
+unit = "1"
+description = "1 when no replicate's free/log.txt has a 'Minimisation failed' (other than PTX 222) or 'satisfying the constraints' line, the discriminator METHODS_GATHERED_2026-12-01.md section e used for the S1 and S2 failures."
+
+[[variables]]
+dataset = "rerun_results"
+name = "random_control"
+unit = "1"
+description = "Seeded uniform draw, one per edge (numpy default_rng(20261202))."
+
+[[relationships]]
+id = "X1_every_failed_edge_now_gives_three_accepted_replicates"
+x = "rerun_results.all_three_accepted"
+y = "rerun_results.all_three_accepted"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.6, 1.0]
+resampling_unit = "edge_id"
+evidence.source = "PREDICTION, the owner's request ('make them do'). Every edge that failed in S1, S2 or S5 gives three accepted seeded replicates: bound and free legs, GCMC read back false, recorded seeds read back, distinct frames."
+evidence.locator = "data/rerun_results.csv :: all_three_accepted"
+
+[[relationships]]
+id = "X2_the_free_leg_minimisation_failure_does_not_recur"
+x = "rerun_results.free_leg_clean"
+y = "rerun_results.free_leg_clean"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.6, 1.0]
+resampling_unit = "edge_id"
+evidence.source = "PREDICTION, the root-cause claim. Eight of the nine edges failed in S1 or S2 through free-leg minimisation under prepare_fep.py 3195ef9b or f3b1e696. The seeded pipeline runs 8c5add16, which S3 ran on all 52 edges with 0 affected free logs in rex2-rep1 and rep2 (METHODS section e). Refuted means the placement fix does not cover these edges in this protocol."
+evidence.locator = "data/rerun_results.csv :: free_leg_clean"
+
+[[relationships]]
+id = "X3_replicates_have_distinct_seeds_and_frames"
+x = "rerun_results.distinct_seeds_and_frames"
+y = "rerun_results.distinct_seeds_and_frames"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.6, 1.0]
+resampling_unit = "edge_id"
+evidence.source = "PREDICTION, required to hold by construction of the replicate table; the failing twin of gcmc_fep_scatter B1."
+evidence.locator = "data/rerun_results.csv :: distinct_seeds_and_frames"
+
+[[relationships]]
+id = "X4_random_control_does_not_track_acceptance"
+x = "rerun_results.random_control"
+y = "rerun_results.n_accepted"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "edge_id"
+evidence.source = "RANDOM CONTROL. A seeded draw per edge against the accepted count. If every edge is accepted, n_accepted is constant and the correlation is undefined, so this returns unverifiable; that is the expected verdict when X1 holds, and a defined non-zero estimate would mean acceptance varies with something the draw happens to track."
+evidence.locator = "data/rerun_results.csv :: random_control, n_accepted"
+
+[belief]
+nodes = [
+  { id = "replicates_vary_water", kind = "condition", label = "F2 and F3: each FEP replicate of an edge starts from a distinct GCMC run whose final-frame water differs" },
+  { id = "seed_is_applied", kind = "condition", label = "S1: the recorded run seed is the seed every OpenMM context used, read back" },
+  { id = "water_spread_measured", kind = "quantity", label = "P1: the share of edges whose replicate range widens when the water placement varies" },
+]
+claims = [
+  { subject = "replicates_vary_water", predicate = "is_precondition_of", object = "water_spread_measured", status = "measured", evidence = "F2 and F3 agree, 24 of 24 state-A ligands each, 95% Clopper-Pearson [0.858, 1.0]: three distinct GCMC runs per ligand, and every pair of final frames differs at one or more common-catalog sites; F6 mean 12.2 sites [11.5, 12.9] over ligands (results/claims.json).", note = "if the final frames carry the same water, P1 measures the seed alone" },
+  { subject = "seed_is_applied", predicate = "is_precondition_of", object = "water_spread_measured", status = "untested", note = "SOMD2 2026.1.0 has no seed option, so the seed is applied by the shim and read back; a recorded seed that did not run makes the receipt false" },
+]

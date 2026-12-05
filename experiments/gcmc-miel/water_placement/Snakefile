@@ -1,0 +1,114 @@
+# Do our GCMC hydration sites sit where the crystallographer deposited water?
+# Claims are registered in context.toml before any distance was computed.
+#
+#   snakemake -n            # ALWAYS first
+#   snakemake -c2
+#
+# The frozen-protein run is 8 of 15 until job 84026 finishes; then
+#   snakemake -c2 --forcerun pull
+# brings the other six back and every downstream verdict is recomputed.
+
+import sys as _sys
+from pathlib import Path
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+HERE = Path(workflow.basedir)
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+REMOTE = "thira:/work/ben/pla15_water_sites"
+RUNS = {"free": "equil500_free", "frozen": "equil500"}
+
+
+rule all:
+    input:
+        "results/claims.json",
+        "results/belief.json",
+        "figures/recall.png",
+        "data/viewer.json",
+        "data/structure_comparison.csv",
+
+
+#: miel's own PLA15 complexes, cole-group/miel_benchmarking at 3299e49, cloned
+#: 2026-09-26 from the copy an earlier session left in a temporary directory.
+MIEL_SOURCE = "/home/ben/code/miel_benchmarking/benchmarks/pla15/PLA15_source"
+
+
+rule pull:
+    """The inputs, and only the inputs: per receptor the prepared structure, the
+    deposited waters inside the sphere, the ligand that defines the centre, and
+    each run's sites.csv and trace.csv. About 16 MB."""
+    output:
+        directory("data/raw"),
+    shell:
+        "mkdir -p {output} && "
+        "rsync -a --prune-empty-dirs --include='*/' "
+        "--include='prepared/*/deposited_waters.pdb' --include='prepared/*/ligand.sdf' "
+        "--include='prepared/*/receptor_whole.pdb' "
+        + " ".join(f"--include='{d}/*/sites.csv' --include='{d}/*/trace.csv'" for d in RUNS.values())
+        + f" --exclude='*' {REMOTE}/ {{output}}/"
+
+
+rule tests:
+    """The known answers in tests/, run before any number is written."""
+    input:
+        script=HERE / "placement.py",
+        tests=HERE / "tests" / "test_placement.py",
+        inspect=HERE / "inspect_structures.py",
+    output:
+        "logs/tests.txt",
+    shell:
+        f"{PY} -m pytest -q {{input.tests}} > {{output}} 2>&1 || (cat {{output}}; exit 1)"
+
+
+rule placement:
+    """Recall of deposited waters by GCMC, the polar-contact standard and the
+    random control, per receptor and run; the per-site tables the claims read;
+    the placement and recall figures; the viewer data. Method, controls and
+    units are in placement.py's docstring. COST: seconds, CPU."""
+    input:
+        script=HERE / "placement.py",
+        raw="data/raw",
+        tests="logs/tests.txt",
+    output:
+        free="data/sites_free.csv",
+        frozen="data/sites_frozen.csv",
+        recall="data/recall.csv",
+        quarantine="data/quarantine.csv",
+        viewer="data/viewer.json",
+        fig_recall="figures/recall.png",
+        fig_free="figures/placements_free.png",
+        fig_frozen="figures/placements_frozen.png",
+        report="logs/placement.txt",
+        pdbs=directory("data/site_pdb"),
+    params:
+        runs=" ".join(f"--run {k}={v}" for k, v in RUNS.items()),
+    shell:
+        f"{PY} {{input.script}} --raw {{input.raw}} {{params.runs}} "
+        "--occupancy 0.5 --cutoff 1.4 --draws 200 --seed 20260926 "
+        "--data-dir data --fig-dir figures --viewer {output.viewer} --report {output.report} --pdb-dir {output.pdbs}"
+
+
+rule inspect_structures:
+    """Our starting structures beside miel's originals, one directory per
+    receptor with a PyMOL script, and where our sites sit relative to miel's
+    truncated pocket. What is measured is in inspect_structures.py's docstring.
+    COST: seconds, CPU."""
+    input:
+        script=HERE / "inspect_structures.py",
+        miel=MIEL_SOURCE,
+        raw="data/raw",
+        sites="data/site_pdb",
+        tests="logs/tests.txt",
+    output:
+        out=directory("data/inspect"),
+        table="data/structure_comparison.csv",
+        figure="figures/structure_comparison.png",
+        report="logs/inspect_structures.txt",
+    shell:
+        f"cd {HERE} && {PY} {{input.script}} --miel-source {{input.miel}} --raw {{input.raw}} "
+        "--site-pdb {input.sites} --out {output.out} --table {output.table} "
+        "--figure {output.figure} --report {output.report}"
+
+
+include: _CLAIMCHECK_RULES

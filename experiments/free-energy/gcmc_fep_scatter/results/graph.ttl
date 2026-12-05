@@ -1,0 +1,622 @@
+@prefix cr: <http://mlcommons.org/croissant/> .
+@prefix evi: <https://w3id.org/EVI#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sc: <https://schema.org/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix tl: <https://w3id.org/claimcheck/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/claim/1> a evi:Claim ;
+    rdfs:comment "B1 agrees, 51 of 51 edges, estimate 1.0, 95% Clopper-Pearson [0.930, 1.0] over edges: every edge records one distinct bound_input_coordinates_sha256 across fep-runs-rep1, rep2 and rep3 (results/claims.json). Its failing twins hold the other way, B2 and B3 both 51 of 51 [0.930, 1.0], so the outputs and the ddG values do differ and this is three independent samplings of one structure rather than one computation reported three times." ;
+    skos:note "if the replicates did NOT fix the coordinates, the range would be part conformational and the median would not be a sampling-noise figure" ;
+    evi:supports <https://w3id.org/claimcheck/node/replicate_scatter_is_sampling_noise> ;
+    tl:object <https://w3id.org/claimcheck/node/replicate_scatter_is_sampling_noise> ;
+    tl:predicate "is_precondition_of" ;
+    tl:status "measured" ;
+    tl:subject <https://w3id.org/claimcheck/node/replicates_fix_water_placement> .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/claim/2> a evi:Claim ;
+    rdfs:comment "A1 and A2 both agree, 12 of 12 arms, estimate 1.0, 95% Clopper-Pearson [0.735, 1.0] over arms: every arm's bound legs record signature.gcmc = false and every prepared edge seeds from runs/ev71-density-series. A3 agrees at 0 of 13, [0, 0.247]: no completed arm lacks GCMC seeding (results/claims.json)." ;
+    skos:note "a campaign with no no-GCMC arm cannot attribute anything to GCMC; this is the document's fifth recommendation and the reason the existing design answers nothing about goal 1" ;
+    evi:supports <https://w3id.org/claimcheck/node/gcmc_improves_binding_prediction> ;
+    tl:object <https://w3id.org/claimcheck/node/gcmc_improves_binding_prediction> ;
+    tl:predicate "is_precondition_of" ;
+    tl:status "measured" ;
+    tl:subject <https://w3id.org/claimcheck/node/gcmc_seeded_campaign> .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/claim/3> a evi:Claim ;
+    rdfs:comment "D1 against C1 in results/claims.json: the median within-run MBAR uncertainty is 0.0686 kcal/mol, 95% bootstrap [0.0662, 0.0719] over 153 edge-replicates, against a median between-replicate range of 0.3322 kcal/mol, [0.2477, 0.4107] over 51 edges. The two intervals do not overlap and are a factor of five apart at the median; data/pending_values.csv gives the worst edge at 12.176 kcal/mol against the same 0.069." ;
+    skos:note "so the formal uncertainty is not a reproducibility, and any acceptance step reading it will pass the failures" ;
+    evi:supports <https://w3id.org/claimcheck/node/mbar_uncertainty_as_reproducibility> ;
+    tl:object <https://w3id.org/claimcheck/node/replicate_scatter_is_sampling_noise> ;
+    tl:predicate "approximates" ;
+    tl:status "falsified" ;
+    tl:subject <https://w3id.org/claimcheck/node/mbar_uncertainty_as_reproducibility> .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/arms.const_one> a cr:Field ;
+    rdfs:comment "Constant 1 for every row. The degenerate control column." ;
+    sc:name "const_one" ;
+    tl:inDataset "arms" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/arms_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/arms.n_edges_with_analysis> a cr:Field ;
+    rdfs:comment "Number of per-edge analysis.json files in the arm. Description only, not claimed." ;
+    sc:name "n_edges_with_analysis" ;
+    tl:inDataset "arms" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/arms_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/doc_check.computed_ddg_kcal_mol> a cr:Field ;
+    rdfs:comment "The ddG the run records give for the same edge and replicate." ;
+    sc:name "computed_ddg_kcal_mol" ;
+    tl:inDataset "doc_check" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/doc_check_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/document.doc_ddg_kcal_mol> a cr:Field ;
+    rdfs:comment "The per-replicate ddG as the document prints it, to two decimal places, transcribed by hand from lines 38 to 42." ;
+    sc:name "doc_ddg_kcal_mol" ;
+    tl:inDataset "document" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/document_edge_values_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/document.doc_range_kcal_mol> a cr:Field ;
+    rdfs:comment "The range the document prints for that edge, repeated on each of the edge's three rows." ;
+    sc:name "doc_range_kcal_mol" ;
+    tl:inDataset "document" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/document_edge_values_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edge_replicates.ddg_kcal_mol> a cr:Field ;
+    rdfs:comment "The edge's relative binding free energy in that one replicate, sign and definition as for edges.ddg_rep1." ;
+    sc:name "ddg_kcal_mol" ;
+    tl:inDataset "edge_replicates" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/edge_replicates_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edge_replicates.min_adjacent_overlap> a cr:Field ;
+    rdfs:comment "min over the lambda schedule of the smaller of the two off-diagonal overlap-matrix entries between adjacent windows, taken as the smaller of the bound and free legs. Written by analyse_fep.py; dimensionless, 0 to 1, larger is better mixing." ;
+    sc:name "min_adjacent_overlap" ;
+    tl:inDataset "edge_replicates" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/edge_replicates_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edge_replicates.standardised_residual> a cr:Field ;
+    rdfs:comment "residual_kcal_mol / uncertainty_kcal_mol from the weighted network fit, as written into fep_network_edges.csv. Description only, not claimed here; its maximum is in context.pending.toml." ;
+    sc:name "standardised_residual" ;
+    tl:inDataset "edge_replicates" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/edge_replicates_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edges.bound_stream_sha_identical> a cr:Field ;
+    rdfs:comment "1 when the three replicates record one distinct `stream_sha256` for the bound leg, the prepared .bss the engine actually opened." ;
+    sc:name "bound_stream_sha_identical" ;
+    tl:inDataset "edges" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/edges_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edges.ddg_rep1> a cr:Field ;
+    rdfs:comment "Relative binding free energy of the edge in fep-runs-rep1, dG_bound - dG_free, oriented G(state_b) - G(state_a). Negative means state_b binds more tightly." ;
+    sc:name "ddg_rep1" ;
+    tl:inDataset "edges" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/edges_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edges.ddg_rep2> a cr:Field ;
+    rdfs:comment "The same quantity in fep-runs-rep2." ;
+    sc:name "ddg_rep2" ;
+    tl:inDataset "edges" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/edges_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edges.ddg_rep3> a cr:Field ;
+    rdfs:comment "The same quantity in fep-runs-rep3." ;
+    sc:name "ddg_rep3" ;
+    tl:inDataset "edges" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/edges_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/ligands.dg_exp_kcal_mol> a cr:Field ;
+    rdfs:comment "-1.364247 * experimental_pKD, the binding free energy at 298.15 K. Negative is more tightly bound." ;
+    sc:name "dg_exp_kcal_mol" ;
+    tl:inDataset "ligands" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/ligands_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/ligands.experimental_pKD> a cr:Field ;
+    rdfs:comment "Published experimental pK_D of the compound against EV-A71 2A, copied unchanged from pyrrolidine_32_subset.csv. Dimensionless; larger means tighter binding." ;
+    sc:name "experimental_pKD" ;
+    tl:inDataset "ligands" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/ligands_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/relationship/A1_bound_leg_gcmc_off_in_every_arm> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.7354, 1] for the share = 1 (12 of 12 arm(s) pass, 1 dropped as missing; exact two-sided binomial p = 0.000488 against 0.5), 12 independent arm(s), nothing resampled lies within the claimed range [0.5, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 7.35352e-01 ;
+    tl:claimId "A1_bound_leg_gcmc_off_in_every_arm" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 5e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_fep_scatter> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "arm" ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/arms.bound_gcmc_off> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/arms.bound_gcmc_off> .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/relationship/A2_every_arm_seeds_from_gcmc_density_series> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.7354, 1] for the share = 1 (12 of 12 arm(s) pass, 1 dropped as missing; exact two-sided binomial p = 0.000488 against 0.5), 12 independent arm(s), nothing resampled lies within the claimed range [0.5, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 7.35352e-01 ;
+    tl:claimId "A2_every_arm_seeds_from_gcmc_density_series" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 5e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_fep_scatter> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "arm" ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/arms.seeds_from_density_series> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/arms.seeds_from_density_series> .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/relationship/A3_no_completed_arm_without_gcmc_seeding> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0, 0.2471] for the share = 0 (0 of 13 arm(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.000244 against 0.5), 13 independent arm(s), nothing resampled lies within the claimed range [0, 0.3]" ;
+    tl:ciHigh 2.47053e-01 ;
+    tl:ciLow 0e+00 ;
+    tl:claimId "A3_no_completed_arm_without_gcmc_seeding" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 3e-01 ;
+    tl:claimedLow 0e+00 ;
+    tl:estimate 0e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_fep_scatter> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "arm" ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/arms.completed_without_gcmc_seed> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/arms.completed_without_gcmc_seed> .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/relationship/B1_bound_coordinates_identical_across_replicates> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.9302, 1] for the share = 1 (51 of 51 edge(s) pass, 0 dropped as missing; exact two-sided binomial p = 8.88e-16 against 0.5), 51 independent edge(s), nothing resampled lies within the claimed range [0.9, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 9.30223e-01 ;
+    tl:claimId "B1_bound_coordinates_identical_across_replicates" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 9e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_fep_scatter> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "edge" ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edges.bound_coord_sha_identical> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edges.bound_coord_sha_identical> .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/relationship/B2_bound_outputs_differ_across_replicates> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.9302, 1] for the share = 1 (51 of 51 edge(s) pass, 0 dropped as missing; exact two-sided binomial p = 8.88e-16 against 0.5), 51 independent edge(s), nothing resampled lies within the claimed range [0.9, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 9.30223e-01 ;
+    tl:claimId "B2_bound_outputs_differ_across_replicates" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 9e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_fep_scatter> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "edge" ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edges.bound_output_differs> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edges.bound_output_differs> .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/relationship/B3_replicate_ddg_values_differ> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.9302, 1] for the share = 1 (51 of 51 edge(s) pass, 0 dropped as missing; exact two-sided binomial p = 8.88e-16 against 0.5), 51 independent edge(s), nothing resampled lies within the claimed range [0.9, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 9.30223e-01 ;
+    tl:claimId "B3_replicate_ddg_values_differ" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 9e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_fep_scatter> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "edge" ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edges.ddg_differs> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edges.ddg_differs> .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/relationship/B4_degenerate_constant_column_resolves_nothing> a tl:Relationship ;
+    rdfs:comment "r is undefined on 51 usable pair(s)" ;
+    tl:claimId "B4_degenerate_constant_column_resolves_nothing" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_fep_scatter> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "edge" ;
+    tl:status "untested" ;
+    tl:verdict "unverifiable" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edges.const_one> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edges.range_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/relationship/C1_median_edge_range_is_0p33> a tl:Relationship ;
+    rdfs:comment "claimed 0.33 lies within the 95% CI [0.2477, 0.4107] for median = 0.3322, resampling 51 edge(s)" ;
+    tl:ciHigh 4.107e-01 ;
+    tl:ciLow 2.477e-01 ;
+    tl:claimId "C1_median_edge_range_is_0p33" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 3.3e-01 ;
+    tl:estimate 3.322e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_fep_scatter> ;
+    tl:method "median" ;
+    tl:resamplingUnit "edge" ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edges.range_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edges.range_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/relationship/C2_five_of_51_edges_move_more_than_2_kcal> a tl:Relationship ;
+    rdfs:comment "claimed 0.09803921568627451 lies within the exact 95% Clopper-Pearson CI [0.03261, 0.2141] for the share = 0.09804 (5 of 51 edge(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.33e-09 against 0.5), 51 independent edge(s), nothing resampled" ;
+    tl:ciHigh 2.14145e-01 ;
+    tl:ciLow 3.2606e-02 ;
+    tl:claimId "C2_five_of_51_edges_move_more_than_2_kcal" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 9.803922e-02 ;
+    tl:estimate 9.8039e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_fep_scatter> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "edge" ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edges.range_above_2> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edges.range_above_2> .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/relationship/C3_every_compound_inside_the_document_pkd_bounds> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.8911, 1] for the share = 1 (32 of 32 ligand(s) pass, 0 dropped as missing; exact two-sided binomial p = 4.66e-10 against 0.5), 32 independent ligand(s), nothing resampled lies within the claimed range [0.85, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 8.91119e-01 ;
+    tl:claimId "C3_every_compound_inside_the_document_pkd_bounds" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 8.5e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_fep_scatter> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "ligand" ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/ligands.pkd_within_doc_bounds> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/ligands.pkd_within_doc_bounds> .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/relationship/C4_document_pkd_bounds_are_attained> a tl:Relationship ;
+    rdfs:comment "claimed 0.0625 lies within the exact 95% Clopper-Pearson CI [0.007661, 0.2081] for the share = 0.0625 (2 of 32 ligand(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.46e-07 against 0.5), 32 independent ligand(s), nothing resampled" ;
+    tl:ciHigh 2.08069e-01 ;
+    tl:ciLow 7.661e-03 ;
+    tl:claimId "C4_document_pkd_bounds_are_attained" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 6.25e-02 ;
+    tl:estimate 6.25e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_fep_scatter> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "ligand" ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/ligands.pkd_at_doc_bound> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/ligands.pkd_at_doc_bound> .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/relationship/C5_document_five_edge_values_reproduce> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.782, 1] for the share = 1 (15 of 15 doc_value(s) pass, 0 dropped as missing; exact two-sided binomial p = 6.1e-05 against 0.5), 15 independent doc_value(s), nothing resampled lies within the claimed range [0.75, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 7.81981e-01 ;
+    tl:claimId "C5_document_five_edge_values_reproduce" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 7.5e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_fep_scatter> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "doc_value" ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/doc_check.matches_doc> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/doc_check.matches_doc> .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/relationship/C6_shuffled_pairing_does_not_reproduce> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0, 0.218] for the share = 0 (0 of 15 doc_value(s) pass, 0 dropped as missing; exact two-sided binomial p = 6.1e-05 against 0.5), 15 independent doc_value(s), nothing resampled lies within the claimed range [0, 0.3]" ;
+    tl:ciHigh 2.18019e-01 ;
+    tl:ciLow 0e+00 ;
+    tl:claimId "C6_shuffled_pairing_does_not_reproduce" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 3e-01 ;
+    tl:claimedLow 0e+00 ;
+    tl:estimate 0e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_fep_scatter> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "doc_value" ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/doc_check.matches_doc_shuffled> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/doc_check.matches_doc_shuffled> .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/relationship/C7_network_table_matches_the_raw_analysis> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.9302, 1] for the share = 1 (51 of 51 edge(s) pass, 0 dropped as missing; exact two-sided binomial p = 8.88e-16 against 0.5), 51 independent edge(s), nothing resampled lies within the claimed range [0.9, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 9.30223e-01 ;
+    tl:claimId "C7_network_table_matches_the_raw_analysis" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 9e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_fep_scatter> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "edge" ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edges.network_matches_analysis> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edges.network_matches_analysis> .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/relationship/D1_median_mbar_uncertainty_is_0p069> a tl:Relationship ;
+    rdfs:comment "claimed 0.069 lies within the 95% CI [0.0662, 0.0719] for median = 0.0686, resampling 153 edge_replicate(s)" ;
+    tl:ciHigh 7.19e-02 ;
+    tl:ciLow 6.62e-02 ;
+    tl:claimId "D1_median_mbar_uncertainty_is_0p069" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 6.9e-02 ;
+    tl:estimate 6.86e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_fep_scatter> ;
+    tl:method "median" ;
+    tl:resamplingUnit "edge_replicate" ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edge_replicates.uncertainty_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edge_replicates.uncertainty_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/relationship/D1b_median_mbar_uncertainty_clustered_on_the_edge> a tl:Relationship ;
+    rdfs:comment "claimed 0.069 lies within the 95% CI [0.0637, 0.0802] for median = 0.0686, resampling 51 edge(s)" ;
+    tl:ciHigh 8.02e-02 ;
+    tl:ciLow 6.37e-02 ;
+    tl:claimId "D1b_median_mbar_uncertainty_clustered_on_the_edge" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 6.9e-02 ;
+    tl:estimate 6.86e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_fep_scatter> ;
+    tl:method "median" ;
+    tl:resamplingUnit "edge" ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edge_replicates.uncertainty_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edge_replicates.uncertainty_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/relationship/D2_eighteen_of_153_edge_replicates_below_0p03_overlap> a tl:Relationship ;
+    rdfs:comment "claimed 0.11764705882352941 lies within the exact 95% Clopper-Pearson CI [0.07124, 0.1795] for the share = 0.1176 (18 of 153 edge_replicate(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.35e-23 against 0.5), 153 independent edge_replicate(s), nothing resampled" ;
+    tl:ciHigh 1.79549e-01 ;
+    tl:ciLow 7.1236e-02 ;
+    tl:claimId "D2_eighteen_of_153_edge_replicates_below_0p03_overlap" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 1.176471e-01 ;
+    tl:estimate 1.17647e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/gcmc_fep_scatter> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "edge_replicate" ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edge_replicates.overlap_below_0p03> ;
+    tl:y <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edge_replicates.overlap_below_0p03> .
+
+<https://w3id.org/claimcheck/graph> a owl:Ontology ;
+    owl:imports <https://w3id.org/EVI> .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edges.const_one> a cr:Field ;
+    rdfs:comment "Constant 1 for every row. The degenerate control column." ;
+    sc:name "const_one" ;
+    tl:inDataset "edges" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/edges_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/node/gcmc_seeded_campaign> a tl:Node ;
+    rdfs:label "A1 and A2: all twelve arms GCMC-seeded with GCMC off during the perturbation, so there is no no-GCMC control" ;
+    evi:supports <https://w3id.org/claimcheck/node/gcmc_improves_binding_prediction> ;
+    tl:nodeKind "condition" .
+
+<https://w3id.org/claimcheck/node/replicates_fix_water_placement> a tl:Node ;
+    rdfs:label "B1: every edge of the fep-runs network starts from identical bound coordinates in all three replicates, so the design holds water placement fixed" ;
+    evi:supports <https://w3id.org/claimcheck/node/replicate_scatter_is_sampling_noise> ;
+    tl:nodeKind "condition" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/arms.bound_gcmc_off> a cr:Field ;
+    rdfs:comment "1 when EVERY bound leg of the arm records `signature.gcmc = false` in its `bound/fep_leg.complete.json`, 0 when any records true, BLANK when the arm has no bound-leg record at all. Blank is dropped and counted by binomial_count; 0 is a contrary observation and is counted as a failure. The distinction matters: an arm with no record has not been measured, and an arm that ran GCMC during the perturbation contradicts the document." ;
+    sc:name "bound_gcmc_off" ;
+    tl:inDataset "arms" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/arms_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/arms.completed_without_gcmc_seed> a cr:Field ;
+    rdfs:comment "1 when the arm has at least one completed per-edge `analysis.json` AND does not seed every edge from the density series. This is the document's \"there is no completed arm without GCMC\", written so that the expected count is zero rather than n of n: a claim whose expected answer is zero fails loudly if an arm is missed." ;
+    sc:name "completed_without_gcmc_seed" ;
+    tl:inDataset "arms" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/arms_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/arms.seeds_from_density_series> a cr:Field ;
+    rdfs:comment "1 when EVERY prepared edge of the arm records a `bound_input_coordinates` path under `runs/ev71-density-series/` in its `setup/fep_preparation.complete.json`, which is the Loch GCMC production frame the document means; 0 when any edge seeds from elsewhere; BLANK when the arm has no preparation record." ;
+    sc:name "seeds_from_density_series" ;
+    tl:inDataset "arms" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/arms_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/doc_check.matches_doc> a cr:Field ;
+    rdfs:comment "1 when |computed_ddg_kcal_mol - doc_ddg_kcal_mol| <= 0.005 kcal/mol, half the last printed digit. THE KNOWN ANSWER for the whole join: the document and the records describe the same fifteen numbers, so a failure means the edge ids, the replicate order or the column choice is wrong. The replicate order rep1, rep2, rep3 is an assumption read off the document's column order and this claim is what tests it." ;
+    sc:name "matches_doc" ;
+    tl:inDataset "doc_check" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/doc_check_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/doc_check.matches_doc_shuffled> a cr:Field ;
+    rdfs:comment "The same comparison after rotating the computed values by one position within the fifteen rows, a fixed derangement with no RNG. THE RANDOM CONTROL for the join: if a wrong pairing also matched, matches_doc would be measuring the tolerance rather than the join." ;
+    sc:name "matches_doc_shuffled" ;
+    tl:inDataset "doc_check" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/doc_check_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edge_replicates.overlap_below_0p03> a cr:Field ;
+    rdfs:comment "1 when min_adjacent_overlap < 0.03. The threshold is the `alchemical` best-practice bound (Mey et al., LiveCoMS 2(1):18378, first off-diagonals at least 0.03) and is also the document's, applied in the rule that writes this column." ;
+    sc:name "overlap_below_0p03" ;
+    tl:inDataset "edge_replicates" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/edge_replicates_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edges.bound_coord_sha_identical> a cr:Field ;
+    rdfs:comment "1 when the three replicates record exactly ONE distinct `bound_input_coordinates_sha256` for this edge in their `setup/fep_preparation.complete.json`. This is the direct evidence for the document's assertion B: identical starting coordinates means water placement is held fixed, so the design contains no variation in the quantity GCMC sets. It is read from the per-edge preparation record and not from the `_fits` manifests, which are dated the same minute as the network fit and so say little about what the runs consumed." ;
+    sc:name "bound_coord_sha_identical" ;
+    tl:inDataset "edges" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/edges_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edges.bound_output_differs> a cr:Field ;
+    rdfs:comment "1 when the three replicates' bound-leg `output_sha256` maps are all different from one another. THE FAILING TWIN of bound_coord_sha_identical: inputs that are identical and outputs that are identical would mean one computation reported three times, and a comparison that read the wrong column would show everything identical. There is no seed column anywhere in this campaign to serve as the twin instead (the audit script records that variation comes from \"velocities + the (unseeded) Langevin stream\"), so the twin is the output." ;
+    sc:name "bound_output_differs" ;
+    tl:inDataset "edges" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/edges_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edges.ddg_differs> a cr:Field ;
+    rdfs:comment "1 when the three replicate ddG values are not all equal. The second half of the failing twin, on the number rather than the bytes." ;
+    sc:name "ddg_differs" ;
+    tl:inDataset "edges" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/edges_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edges.network_matches_analysis> a cr:Field ;
+    rdfs:comment "1 when, in all three replicates, the edge's ddG in `network_analysis/fep_network_edges.csv` equals `analysis.json[\"relative_binding_free_energy\"][0]` to within 1e-4 kcal/mol. A known answer: the two are the same quantity by construction, so a failure means the join, the parse or the file choice is wrong. It also settles whether the choice of authoritative table matters." ;
+    sc:name "network_matches_analysis" ;
+    tl:inDataset "edges" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/edges_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edges.range_above_2> a cr:Field ;
+    rdfs:comment "1 when range_kcal_mol > 2.0 kcal/mol. The threshold is the document's own (\"five edges move by more than 2 kcal/mol\"), not ours, and it is applied in the rule that writes this column rather than by the estimator." ;
+    sc:name "range_above_2" ;
+    tl:inDataset "edges" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/edges_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/ligands.pkd_at_doc_bound> a cr:Field ;
+    rdfs:comment "1 when experimental_pKD is within 1e-9 of 5.029 or of 7.938. Expected to be true for exactly two of the 32 compounds." ;
+    sc:name "pkd_at_doc_bound" ;
+    tl:inDataset "ligands" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/ligands_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/ligands.pkd_within_doc_bounds> a cr:Field ;
+    rdfs:comment "1 when 5.029 <= experimental_pKD <= 7.938, the bounds the document quotes. With pkd_at_doc_bound this pins the span: every compound inside the bounds and both bounds attained means the span IS (7.938 - 5.029) * 1.364247 = 3.97 kcal/mol, without a span estimator." ;
+    sc:name "pkd_within_doc_bounds" ;
+    tl:inDataset "ligands" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/ligands_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/document_edge_values_csv> a cr:FileObject ;
+    sc:name "document_edge_values_csv" ;
+    sc:sha256 "576e9f43a6bf3411dfe3b3ee3db44d5d77da68fadf3e14187d7ede2c53369542" ;
+    tl:manualSource "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/FEP_SCATTER_DIAGNOSIS.md lines 36 to 42, the table headed 'Five edges move by more than 2 kcal/mol between replicates of an identical protocol'. That document is sha256 f473edce15028d3b65ee04a24d553df76b7b7c3f2778d7d6070d118fca0ddb7d, written 2026-09-04, and it has no producer; transcribing it is the only way to get its numbers into a file a rule can read." ;
+    tl:origin "manual" ;
+    tl:retrieved "2026-11-15" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edges.range_kcal_mol> a cr:Field ;
+    rdfs:comment "max(ddg_rep1, ddg_rep2, ddg_rep3) - min(...), the between-replicate range of one edge under an identical protocol. This is the empirical null for this protocol: the three arms differ only in the unseeded Langevin stream, so the range is what the protocol's own sampling noise produces at a fixed starting structure. An edge with a blank ddG in any replicate has a blank range and is dropped, never averaged over two." ;
+    sc:name "range_kcal_mol" ;
+    tl:inDataset "edges" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/edges_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/node/gcmc_improves_binding_prediction> a tl:Node ;
+    rdfs:label "Goal 1: improve binding prediction with the GCMC water network" ;
+    tl:nodeKind "strategy" .
+
+<https://w3id.org/claimcheck/node/mbar_uncertainty_as_reproducibility> a tl:Node ;
+    rdfs:label "D1: the within-run MBAR uncertainty read as a reproducibility, median 0.069 kcal/mol" ;
+    tl:nodeKind "method" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/doc_check_csv> a cr:FileObject ;
+    sc:name "doc_check_csv" ;
+    sc:sha256 "7b9fb9d5ae2781f8daff48bef9bb6142ebfed630c48e202c4dfb5027b58c88d7" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/records/edge_replicates.uncertainty_kcal_mol> a cr:Field ;
+    rdfs:comment "The within-run MBAR uncertainty of that ddG, propagated across the bound and free legs by BioSimSpace. It is a precision within one run and not a reproducibility across runs, which is the document's point about it." ;
+    sc:name "uncertainty_kcal_mol" ;
+    tl:inDataset "edge_replicates" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/edge_replicates_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/node/replicate_scatter_is_sampling_noise> a tl:Node ;
+    rdfs:label "C1: the between-replicate range of one edge under an identical protocol, median 0.33 kcal/mol over 51 edges" ;
+    evi:supports <https://w3id.org/claimcheck/node/mbar_uncertainty_as_reproducibility> ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/ligands_csv> a cr:FileObject ;
+    sc:name "ligands_csv" ;
+    sc:sha256 "ab8131b8676c73dd62d0d50f848acaf4d2281ec08460fc1c23b0bd25dfd1fcbf" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/arms_csv> a cr:FileObject ;
+    sc:name "arms_csv" ;
+    sc:sha256 "fb0c78be0bdf833ed08f422709b26bf1e8cba3f6c3368a70d8067dffe7ba0f3e" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/edge_replicates_csv> a cr:FileObject ;
+    sc:name "edge_replicates_csv" ;
+    sc:sha256 "ac3da5c831f9d5de1e10a91d4a33655e619764fd6460c3dc756d706cbec80115" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/edges_csv> a cr:FileObject ;
+    sc:name "edges_csv" ;
+    sc:sha256 "4d6fe1d99698e1386d501c935a2808a4ee22901e0697de8ad668eda3aebdf6f3" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/project/gcmc_fep_scatter> a sc:Dataset ;
+    sc:distribution <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/arms_csv>,
+        <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/doc_check_csv>,
+        <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/document_edge_values_csv>,
+        <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/edge_replicates_csv>,
+        <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/edges_csv>,
+        <https://w3id.org/claimcheck/exp/gcmc_fep_scatter/file/ligands_csv> ;
+    sc:name "gcmc_fep_scatter" .
+

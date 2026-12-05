@@ -1,0 +1,323 @@
+"""SiaP: can a water term recover the 4.4 kcal/mol that one expelled water costs?
+
+Darby et al., JACS 141(40):15818-15826 (2019), measured 1400-fold by ITC for a
+mutation that never touches the ligand. See context.toml for the full statement,
+the cohort, and the two registered claims.
+
+Two protonation routes are run for every structure, PDBFixer and PDB2PQR with
+PROPKA, because PDBFixer runs no pKa calculation and picks no histidine
+tautomer, and for a hydrogen-bond network those choices decide which donors and
+acceptors exist. The difference between the routes is a result here, not a
+nuisance to be resolved by picking one.
+"""
+import sys
+from pathlib import Path
+
+HERE = Path(workflow.basedir)
+AL_MACE = HERE.parents[2]
+DATA = AL_MACE / "data" / "siap_darby2019"
+
+sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as CLAIMCHECK_RULES
+
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+_UMA_ENV = "/home/ben/miniforge3/envs/paros-scratch"
+PY_UMA = f"LD_LIBRARY_PATH={_UMA_ENV}/lib {_UMA_ENV}/bin/python"
+PDB2PQR = "/home/ben/miniforge3/envs/protonate/bin/pdb2pqr30"
+
+#: structure -> ligand component code, from the depositions themselves. The
+#: paper's own accession list annotates 6H75 as Neu5Gc; the deposition title
+#: reads NEU5AC and carries SLB, and the deposition is taken as authoritative.
+STRUCTURES = {
+    "6H76": "SLB", "6H75": "SLB", "2XA5": "SLB",
+    "2WYK": "NGE", "2WX9": "NGE",
+    "2V4C": "KDN", "2WYP": "KDN",
+}
+PROTONATIONS = ["pdbfixer", "pdb2pqr"]
+METHODS = ["uma", "mace_off"]
+
+CELLS = [f"{s}__{p}__{m}" for s in STRUCTURES for p in PROTONATIONS for m in METHODS]
+
+#: The mechanism experiment scores every structure with both potentials on
+#: matched atom sets. `uma` also carries the random control, the count-matched
+#: deletions, because a random envelope needs one potential and not two.
+MECH_CELLS = [f"{s}__{m}" for s in STRUCTURES for m in METHODS]
+
+
+rule all:
+    input:
+        "data/waters.csv", "data/pairs.csv", "data/displaced_water.csv",
+        "figures/siap.png",
+        "data/mechanism.csv", "data/route_contacts.csv",
+        "data/method_agreement.csv", "data/random_control.csv",
+        "figures/mechanism.png",
+        # Not CLAIMCHECK_OUTPUTS: the shared rules are included at the BOTTOM of
+        # this file, so the name does not exist yet when this input list is
+        # evaluated at parse time.
+        "results/claims.json", "results/belief.json", "results/croissant.json",
+        "results/graph.ttl", "results/dcat.ttl",
+
+
+rule prepare:
+    """One structure, one protonation route, into the arrays the scorers read."""
+    input:
+        script=HERE / "prepare_siap.py",
+        pdb=lambda w: DATA / f"{w.pdb}.pdb",
+        template=lambda w: DATA / f"{STRUCTURES[w.pdb]}_ideal.sdf",
+    output:
+        npz="data/prepared/{pdb}__{prot}.npz",
+        report="logs/prepare_{pdb}__{prot}.txt",
+    wildcard_constraints:
+        pdb="|".join(STRUCTURES), prot="|".join(PROTONATIONS),
+    params:
+        lig=lambda w: STRUCTURES[w.pdb],
+    shell:
+        f"{PY} {{input.script}} --pdb {{input.pdb}} "
+        "--ligand-code {params.lig} --ligand-template {input.template} "
+        "--protonation {wildcards.prot} "
+        f"--pdb2pqr {PDB2PQR} "
+        "--out {output.npz} --report {output.report}"
+
+
+rule score:
+    """Every pocket water of one prepared structure, with one potential.
+
+    UMA needs the GPU and lives in `paros-scratch`; MACE runs on CPU in
+    `al_mace`. Declared as a resource so two UMA cells are never scheduled onto
+    the one card together, which cost a rerun on 2026-09-08.
+    """
+    input:
+        script=HERE / "score_siap_waters.py",
+        calculators=AL_MACE / "datasets" / "claimcheck" / "scoring_harness" / "score_combined_pdb.py",
+        npz="data/prepared/{pdb}__{prot}.npz",
+    output:
+        csv="data/cells/{pdb}__{prot}__{method}.csv",
+        report="logs/score_{pdb}__{prot}__{method}.txt",
+    wildcard_constraints:
+        pdb="|".join(STRUCTURES), prot="|".join(PROTONATIONS), method="|".join(METHODS),
+    resources:
+        gpu=lambda w: 1 if w.method == "uma" else 0,
+    run:
+        py = PY_UMA if wildcards.method == "uma" else PY
+        shell(f"{py} {input.script} --prepared {input.npz} "
+              f"--method {wildcards.method} --device cuda "
+              f"--out {output.csv} --report {output.report}")
+
+
+rule merge:
+    input:
+        script=HERE / "merge_siap.py",
+        cells=expand("data/cells/{cell}.csv", cell=CELLS),
+    output:
+        waters="data/waters.csv",
+        quarantine="data/waters_quarantine.csv",
+        report="logs/merge.txt",
+    shell:
+        f"{PY} {{input.script}} --cells {{input.cells}} --out {{output.waters}} "
+        "--quarantine {output.quarantine} --report {output.report}"
+
+
+rule analyse:
+    input:
+        script=HERE / "analyse_siap.py",
+        waters="data/waters.csv",
+        pairs=HERE / "data" / "pairs_declared.tsv",
+    output:
+        pairs="data/pairs.csv",
+        displaced="data/displaced_water.csv",
+        report="logs/analyse.txt",
+    shell:
+        f"{PY} {{input.script}} --waters {{input.waters}} --pairs {{input.pairs}} "
+        "--out-pairs {output.pairs} --out-displaced {output.displaced} "
+        "--report {output.report}"
+
+
+rule figure:
+    input:
+        script=HERE / "figure_siap.py",
+        waters="data/waters.csv",
+        pairs="data/pairs.csv",
+        displaced="data/displaced_water.csv",
+    output:
+        png="figures/siap.png",
+        report="logs/figure.txt",
+    shell:
+        f"{PY} {{input.script}} --waters {{input.waters}} --pairs {{input.pairs}} "
+        "--displaced {input.displaced} --png {output.png} --report {output.report}"
+
+
+# ===========================================================================
+# THE MECHANISM EXPERIMENT, 2026-09-10.
+#
+# What makes the preparation route flip the SIGN of the water term? Either the
+# two routes score different ATOMS or the same atoms in different POSITIONS.
+# Crystal waters are deposited as oxygen only and both routes invent the two
+# hydrogens, so the second is available and nothing in the deposition constrains
+# it. `mechanism_build.py` matches the routes atom for atom and the swing splits
+# exactly into the two. Claims W1 to W6 in context.toml were registered before
+# any of these files existed.
+# ===========================================================================
+
+
+rule protonation:
+    """Per-residue hydrogen count and histidine tautomer, both routes.
+
+    Under a rule as of 2026-09-10. `data/protonation_*.csv` existed before that
+    and was produced outside Snakemake, so it carried no record of what made it;
+    the analysis reads these files to answer whether the pocket atom counts
+    contradict the identical-hydrogen-count statement, and a number whose recipe
+    is gone cannot answer that.
+    """
+    input:
+        script=HERE / "compare_protonation.py",
+        helper=HERE / "prepare_siap.py",
+        pdb=lambda w: DATA / f"{w.pdb}.pdb",
+    output:
+        csv="data/protonation_{pdb}.csv",
+        report="logs/protonation_{pdb}.txt",
+    wildcard_constraints:
+        pdb="|".join(STRUCTURES),
+    params:
+        lig=lambda w: STRUCTURES[w.pdb],
+    shell:
+        f"{PY} {{input.script}} --pdb {{input.pdb}} "
+        "--ligand-code {params.lig} "
+        f"--pdb2pqr {PDB2PQR} "
+        "--out {output.csv} --report {output.report}"
+
+
+rule mechanism_build:
+    """Match the two routes atom for atom and write the systems to be scored.
+
+    Waters match on oxygen position within 0.25 A by greedy nearest neighbour,
+    pocket heavy atoms the same way; a route's intersection pocket is its
+    matched heavy atoms plus every hydrogen within 1.3 A of one of them. No
+    energy is computed here: the contact distances this writes are the cheap
+    half of the answer and cost no GPU.
+    """
+    input:
+        script=HERE / "mechanism_build.py",
+        a="data/prepared/{pdb}__pdb2pqr.npz",
+        b="data/prepared/{pdb}__pdbfixer.npz",
+        deposited=lambda w: DATA / f"{w.pdb}.pdb",
+    output:
+        npz="data/hybrid/{pdb}.npz",
+        contacts="data/contacts/{pdb}.csv",
+        report="logs/hybrid_{pdb}.txt",
+    wildcard_constraints:
+        pdb="|".join(STRUCTURES),
+    shell:
+        f"{PY} {{input.script}} --route-a {{input.a}} --route-b {{input.b}} "
+        "--name-a pdb2pqr --name-b pdbfixer --deposited {input.deposited} "
+        "--tol 0.25 --h-bond 1.3 --draws 8 "
+        "--out {output.npz} --contacts {output.contacts} --report {output.report}"
+
+
+rule mechanism_score:
+    """E_WL for every matched-atom condition of one structure, one potential.
+
+    E_P and E_PL depend only on the pocket and E_L only on the ligand, so each
+    is computed once and reused and only E_PW and E_PWL are per condition. UMA
+    needs the one card and declares it as a resource; MACE-OFF runs on CPU and
+    skips the random control, which needs one potential rather than two.
+    """
+    input:
+        script=HERE / "mechanism_score.py",
+        calculators=AL_MACE / "datasets" / "claimcheck" / "scoring_harness" / "score_combined_pdb.py",
+        npz="data/hybrid/{pdb}.npz",
+    output:
+        csv="data/mechanism_cells/{pdb}__{method}.csv",
+        report="logs/mechanism_{pdb}__{method}.txt",
+    wildcard_constraints:
+        pdb="|".join(STRUCTURES), method="|".join(METHODS),
+    resources:
+        gpu=lambda w: 1 if w.method == "uma" else 0,
+    run:
+        py = PY_UMA if wildcards.method == "uma" else PY
+        skip = "" if wildcards.method == "uma" else "--skip-random"
+        shell(f"{py} {input.script} --hybrid {input.npz} "
+              f"--method {wildcards.method} --device cuda {skip} "
+              f"--out {output.csv} --report {output.report}")
+
+
+rule mechanism_tests:
+    """Two-sided fixtures for every estimator, and the analysis depends on them.
+
+    Exits non-zero on any failure, so Snakemake removes this report and the
+    analysis that takes it as an input cannot run. A suite that only checks
+    correct behaviour on correct input cannot fail, so each function also gets
+    the case the defect it exists to avoid would get wrong.
+    """
+    input:
+        tests=HERE / "tests" / "test_mechanism.py",
+        build=HERE / "mechanism_build.py",
+        stats=HERE / "mechanism_stats.py",
+    output:
+        report="logs/tests_mechanism.txt",
+    shell:
+        f"{PY} {{input.tests}} --report {{output.report}}"
+
+
+rule mechanism_merge:
+    input:
+        script=HERE / "mechanism_merge.py",
+        cells=expand("data/mechanism_cells/{cell}.csv", cell=MECH_CELLS),
+        contacts=expand("data/contacts/{pdb}.csv", pdb=STRUCTURES),
+    output:
+        cells="data/mechanism_cells.csv",
+        contacts="data/contacts.csv",
+        quarantine="data/mechanism_quarantine.csv",
+        report="logs/mechanism_merge.txt",
+    shell:
+        f"{PY} {{input.script}} --cells {{input.cells}} "
+        "--contacts {input.contacts} --out-cells {output.cells} "
+        "--out-contacts {output.contacts} --quarantine {output.quarantine} "
+        "--report {output.report}"
+
+
+rule mechanism_analyse:
+    """The verdict, with the standard and random controls in the same table.
+
+    `data/wetdry/*.csv` is the reproducibility control: it was produced OUTSIDE
+    Snakemake and carries no metadata record, and two of this experiment's
+    conditions recompute it.
+    """
+    input:
+        script=HERE / "mechanism_analyse.py",
+        stats=HERE / "mechanism_stats.py",
+        cells="data/mechanism_cells.csv",
+        contacts="data/contacts.csv",
+        protonation=expand("data/protonation_{pdb}.csv", pdb=STRUCTURES),
+        wetdry=expand("data/wetdry/{cell}.csv", cell=CELLS),
+        tests="logs/tests_mechanism.txt",
+    output:
+        mechanism="data/mechanism.csv",
+        method="data/method_agreement.csv",
+        random="data/random_control.csv",
+        route="data/route_contacts.csv",
+        report="logs/mechanism_analyse.txt",
+    shell:
+        f"{PY} {{input.script}} --cells {{input.cells}} "
+        "--contacts {input.contacts} --protonation {input.protonation} "
+        "--wetdry {input.wetdry} --tests {input.tests} "
+        "--out-mechanism {output.mechanism} --out-method {output.method} "
+        "--out-random {output.random} --out-route-contacts {output.route} "
+        "--report {output.report}"
+
+
+rule mechanism_figure:
+    input:
+        script=HERE / "mechanism_figure.py",
+        mechanism="data/mechanism.csv",
+        contacts="data/contacts.csv",
+        random="data/random_control.csv",
+    output:
+        png="figures/mechanism.png",
+        report="logs/mechanism_figure.txt",
+    shell:
+        f"{PY} {{input.script}} --mechanism {{input.mechanism}} "
+        "--contacts {input.contacts} --random {input.random} "
+        "--png {output.png} --report {output.report}"
+
+
+include: CLAIMCHECK_RULES

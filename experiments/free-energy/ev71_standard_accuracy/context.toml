@@ -1,0 +1,378 @@
+# Lab book entry:
+#   question  Does the audited EV-A71 2A standard relative free-energy series (fep-runs, 5 ns/window, no replica exchange) match experimental binding free energies as closely as the published Rowan reference (docking_am1bcc_0local) and beat heavy-atom count?
+#   files     /home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data/edges.csv (51 edges x 3 reps), /home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data/edge_replicates.csv (153 edge-replicate rows with MBAR uncertainties), and /home/ben/code/shared/data/rowan_openbind_ev_a71_rbfe/openbind_ev71_2a_pyrrolidine_benchmark_release/results/rowan_results_per_compound_wide.csv (32 compounds), producing data/ligands.csv (32 rows, resampling unit ligand).
+#   method    WLS network solve per replicate (rep1, rep2, rep3, weights 1/sigma_mbar^2, zero-mean component gauge) and inverse-variance pooled edge solve, mean-centred to experimental dG_exp (-R * T * ln(10) * pKD at 298.15 K, matching Rowan's experimental_delta_g_kcal_mol).
+#   controls  heavy-atom count (neg_heavy_atoms), size-controlled rank residuals (partial given heavy-atom count), Rowan docking_am1bcc_0local, self-copy known answer KA1 (mae_difference = 0.0), rep1 Spearman reproduction KA2 ([0.68, 0.71]), and seeded permuted dG_exp random control RC1 (claimed = 0.0).
+#   units     free energies in kcal/mol (more negative means tighter binding); pKD, heavy-atom counts, and rank residuals are dimensionless (1). One row per ligand; nothing averaged across targets.
+#   cost      one CPU thread, under 10 seconds locally, no GPU, no cluster job.
+
+[project]
+name = "ev71_standard_accuracy"
+title = "Does the audited EV-A71 2A standard relative free-energy series (fep-runs) match experimental affinities as closely as Rowan docking_am1bcc_0local and beat heavy-atom count?"
+version = "0.1.0"
+date_published = "2026-12-05"
+license = "https://creativecommons.org/publicdomain/zero/1.0/"
+citation = """Audited EV-A71 2A standard RBFE (fep-runs-rep1/2/3, 5 ns/window, no replica exchange) solved by weighted least squares against experimental binding free energies and compared against Rowan Scientific's released docking_am1bcc_0local benchmark and heavy-atom count."""
+
+[[datasets]]
+id = "ligands"
+origin = "computed"
+level = "reference"
+files = ["data/ligands.csv"]
+title = "Per-ligand WLS solved dG (pooled and rep1/2/3), Rowan docking_am1bcc_0local, heavy-atom count, and size-controlled rank residuals across 32 EV-A71 2A pyrrolidines"
+resampling_unit = "ligand"
+resampling_note = "32 congeneric EV-A71 2A pyrrolidines (one Butina cluster at 0.4), so ligand-level bootstrap intervals treat 32 related ligands as 32 draws and are a lower bound on the true interval width"
+
+[[variables]]
+dataset = "ligands"
+name = "ligand"
+unit = "1"
+description = "Ligand identifier (32 EV-A71 2A pyrrolidines). The resampling unit."
+
+[[variables]]
+dataset = "ligands"
+name = "dg_exp_kcal_mol"
+unit = "kcal/mol"
+description = "Experimental binding free energy (-R * T * ln(10) * pKD at 298.15 K) from rowan_results_per_compound_wide.csv."
+
+[[variables]]
+dataset = "ligands"
+name = "fep_pooled_dg_kcal_mol"
+unit = "kcal/mol"
+description = "WLS network solve of the inverse-variance pooled 51-edge fep-runs network (weights 1/sigma_mbar^2), mean-centred to experimental dG_exp."
+
+[[variables]]
+dataset = "ligands"
+name = "fep_pooled_copy_dg_kcal_mol"
+unit = "kcal/mol"
+description = "Exact copy of fep_pooled_dg_kcal_mol for the KA1 self-copy known answer."
+
+[[variables]]
+dataset = "ligands"
+name = "fep_rep1_dg_kcal_mol"
+unit = "kcal/mol"
+description = "WLS network solve of fep-runs-rep1 (weights 1/sigma_mbar^2), mean-centred to experimental dG_exp."
+
+[[variables]]
+dataset = "ligands"
+name = "fep_rep2_dg_kcal_mol"
+unit = "kcal/mol"
+description = "WLS network solve of fep-runs-rep2 (weights 1/sigma_mbar^2), mean-centred to experimental dG_exp."
+
+[[variables]]
+dataset = "ligands"
+name = "fep_rep3_dg_kcal_mol"
+unit = "kcal/mol"
+description = "WLS network solve of fep-runs-rep3 (weights 1/sigma_mbar^2), mean-centred to experimental dG_exp."
+
+[[variables]]
+dataset = "ligands"
+name = "rowan_docking_am1bcc_0local_dg_kcal_mol"
+unit = "kcal/mol"
+description = "Rowan published docking_am1bcc_0local shifted predicted dG from rowan_results_per_compound_wide.csv."
+
+[[variables]]
+dataset = "ligands"
+name = "neg_heavy_atoms"
+unit = "1"
+description = "Negated heavy-atom count (-n_heavy) computed from SMILES, oriented so more negative predicts tighter binding."
+
+[[variables]]
+dataset = "ligands"
+name = "resid_dg_exp_given_size"
+unit = "1"
+description = "OLS residual of mid-ranked dg_exp_kcal_mol regressed on mid-ranked neg_heavy_atoms."
+
+[[variables]]
+dataset = "ligands"
+name = "resid_fep_pooled_given_size"
+unit = "1"
+description = "OLS residual of mid-ranked fep_pooled_dg_kcal_mol regressed on mid-ranked neg_heavy_atoms."
+
+[[variables]]
+dataset = "ligands"
+name = "resid_rowan_given_size"
+unit = "1"
+description = "OLS residual of mid-ranked rowan_docking_am1bcc_0local_dg_kcal_mol regressed on mid-ranked neg_heavy_atoms."
+
+[[variables]]
+dataset = "ligands"
+name = "dg_exp_permuted_kcal_mol"
+unit = "kcal/mol"
+description = "Seeded permutation of dg_exp_kcal_mol across the 32 ligands for random control RC1."
+
+# --- Known answers and random control ----------------------------------------------------------
+
+[[relationships]]
+id = "KA1_self_copy_mae_difference_is_zero_KNOWN_ANSWER"
+x = "ligands.dg_exp_kcal_mol"
+y = "ligands.fep_pooled_dg_kcal_mol"
+baseline = "ligands.fep_pooled_copy_dg_kcal_mol"
+kind = "correlation"
+method = "mae_difference"
+claimed = 0.0
+resampling_unit = "ligand"
+evidence.source = "KNOWN ANSWER. Self-copy comparison of fep_pooled_dg_kcal_mol against fep_pooled_copy_dg_kcal_mol under mae_difference must return 0.0 with zero-width CI [0, 0]."
+evidence.locator = "data/ligands.csv :: dg_exp_kcal_mol, fep_pooled_dg_kcal_mol, fep_pooled_copy_dg_kcal_mol"
+
+[[relationships]]
+id = "KA2_rep1_spearman_reproduces_0p696_KNOWN_ANSWER"
+x = "ligands.dg_exp_kcal_mol"
+y = "ligands.fep_rep1_dg_kcal_mol"
+kind = "correlation"
+method = "spearman"
+claimed = 0.696
+resampling_unit = "ligand"
+evidence.source = "KNOWN ANSWER. WLS network solve of fep-runs-rep1 reproduces the documented Spearman correlation against experiment in the [0.68, 0.71] band (0.696 in FEP_SCATTER_DIAGNOSIS.md)."
+evidence.locator = "data/ligands.csv :: dg_exp_kcal_mol, fep_rep1_dg_kcal_mol"
+
+[[relationships]]
+id = "RC1_permuted_exp_finds_nothing_RANDOM_CONTROL"
+x = "ligands.dg_exp_permuted_kcal_mol"
+y = "ligands.fep_pooled_dg_kcal_mol"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "ligand"
+evidence.source = "RANDOM CONTROL. Seeded permutation of dg_exp_kcal_mol against fep_pooled_dg_kcal_mol should hold around 0.0 and display the 32-ligand resolution floor."
+evidence.locator = "data/ligands.csv :: dg_exp_permuted_kcal_mol, fep_pooled_dg_kcal_mol"
+
+# --- Reference baselines vs dG_exp -------------------------------------------------------------
+
+[[relationships]]
+id = "C1_heavy_atom_count_vs_exp_spearman"
+x = "ligands.dg_exp_kcal_mol"
+y = "ligands.neg_heavy_atoms"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "ligand"
+evidence.source = "Standard size baseline: negated heavy-atom count vs dg_exp_kcal_mol (Spearman) on the 32 EV-A71 2A compounds."
+evidence.locator = "data/ligands.csv :: dg_exp_kcal_mol, neg_heavy_atoms"
+
+[[relationships]]
+id = "C2_heavy_atom_count_vs_exp_pearson"
+x = "ligands.dg_exp_kcal_mol"
+y = "ligands.neg_heavy_atoms"
+kind = "correlation"
+method = "pearson"
+claimed = 0.0
+resampling_unit = "ligand"
+evidence.source = "Standard size baseline: negated heavy-atom count vs dg_exp_kcal_mol (Pearson) on the 32 EV-A71 2A compounds."
+evidence.locator = "data/ligands.csv :: dg_exp_kcal_mol, neg_heavy_atoms"
+
+[[relationships]]
+id = "C3_rowan_best_vs_exp_spearman"
+x = "ligands.dg_exp_kcal_mol"
+y = "ligands.rowan_docking_am1bcc_0local_dg_kcal_mol"
+kind = "correlation"
+method = "spearman"
+claimed = 0.665
+resampling_unit = "ligand"
+evidence.source = "Published Rowan reference (docking_am1bcc_0local) Spearman vs dg_exp_kcal_mol (0.6646 in rowan_results_overall_by_run.csv)."
+evidence.locator = "data/ligands.csv :: dg_exp_kcal_mol, rowan_docking_am1bcc_0local_dg_kcal_mol"
+
+[[relationships]]
+id = "C4_rowan_best_vs_exp_pearson"
+x = "ligands.dg_exp_kcal_mol"
+y = "ligands.rowan_docking_am1bcc_0local_dg_kcal_mol"
+kind = "correlation"
+method = "pearson"
+claimed = 0.639
+resampling_unit = "ligand"
+evidence.source = "Published Rowan reference (docking_am1bcc_0local) Pearson vs dg_exp_kcal_mol (0.6389 in rowan_results_overall_by_run.csv)."
+evidence.locator = "data/ligands.csv :: dg_exp_kcal_mol, rowan_docking_am1bcc_0local_dg_kcal_mol"
+
+# --- fep-runs pooled and per-replicate Pearson/Spearman vs dG_exp ------------------------------
+
+[[relationships]]
+id = "P1_fep_pooled_vs_exp_pearson"
+x = "ligands.dg_exp_kcal_mol"
+y = "ligands.fep_pooled_dg_kcal_mol"
+kind = "correlation"
+method = "pearson"
+claimed_range = [0.4, 1.0]
+resampling_unit = "ligand"
+evidence.source = "Inverse-variance pooled fep-runs WLS solve vs dg_exp_kcal_mol (Pearson)."
+evidence.locator = "data/ligands.csv :: dg_exp_kcal_mol, fep_pooled_dg_kcal_mol"
+
+[[relationships]]
+id = "P2_fep_pooled_vs_exp_spearman"
+x = "ligands.dg_exp_kcal_mol"
+y = "ligands.fep_pooled_dg_kcal_mol"
+kind = "correlation"
+method = "spearman"
+claimed_range = [0.4, 1.0]
+resampling_unit = "ligand"
+evidence.source = "Inverse-variance pooled fep-runs WLS solve vs dg_exp_kcal_mol (Spearman)."
+evidence.locator = "data/ligands.csv :: dg_exp_kcal_mol, fep_pooled_dg_kcal_mol"
+
+[[relationships]]
+id = "R1_fep_rep1_vs_exp_pearson"
+x = "ligands.dg_exp_kcal_mol"
+y = "ligands.fep_rep1_dg_kcal_mol"
+kind = "correlation"
+method = "pearson"
+claimed_range = [0.4, 1.0]
+resampling_unit = "ligand"
+evidence.source = "fep-runs-rep1 WLS solve vs dg_exp_kcal_mol (Pearson)."
+evidence.locator = "data/ligands.csv :: dg_exp_kcal_mol, fep_rep1_dg_kcal_mol"
+
+[[relationships]]
+id = "R2_fep_rep1_vs_exp_spearman"
+x = "ligands.dg_exp_kcal_mol"
+y = "ligands.fep_rep1_dg_kcal_mol"
+kind = "correlation"
+method = "spearman"
+claimed_range = [0.4, 1.0]
+resampling_unit = "ligand"
+evidence.source = "fep-runs-rep1 WLS solve vs dg_exp_kcal_mol (Spearman)."
+evidence.locator = "data/ligands.csv :: dg_exp_kcal_mol, fep_rep1_dg_kcal_mol"
+
+[[relationships]]
+id = "R3_fep_rep2_vs_exp_pearson"
+x = "ligands.dg_exp_kcal_mol"
+y = "ligands.fep_rep2_dg_kcal_mol"
+kind = "correlation"
+method = "pearson"
+claimed_range = [0.4, 1.0]
+resampling_unit = "ligand"
+evidence.source = "fep-runs-rep2 WLS solve vs dg_exp_kcal_mol (Pearson)."
+evidence.locator = "data/ligands.csv :: dg_exp_kcal_mol, fep_rep2_dg_kcal_mol"
+
+[[relationships]]
+id = "R4_fep_rep2_vs_exp_spearman"
+x = "ligands.dg_exp_kcal_mol"
+y = "ligands.fep_rep2_dg_kcal_mol"
+kind = "correlation"
+method = "spearman"
+claimed_range = [0.4, 1.0]
+resampling_unit = "ligand"
+evidence.source = "fep-runs-rep2 WLS solve vs dg_exp_kcal_mol (Spearman)."
+evidence.locator = "data/ligands.csv :: dg_exp_kcal_mol, fep_rep2_dg_kcal_mol"
+
+[[relationships]]
+id = "R5_fep_rep3_vs_exp_pearson"
+x = "ligands.dg_exp_kcal_mol"
+y = "ligands.fep_rep3_dg_kcal_mol"
+kind = "correlation"
+method = "pearson"
+claimed_range = [0.4, 1.0]
+resampling_unit = "ligand"
+evidence.source = "fep-runs-rep3 WLS solve vs dg_exp_kcal_mol (Pearson)."
+evidence.locator = "data/ligands.csv :: dg_exp_kcal_mol, fep_rep3_dg_kcal_mol"
+
+[[relationships]]
+id = "R6_fep_rep3_vs_exp_spearman"
+x = "ligands.dg_exp_kcal_mol"
+y = "ligands.fep_rep3_dg_kcal_mol"
+kind = "correlation"
+method = "spearman"
+claimed_range = [0.4, 1.0]
+resampling_unit = "ligand"
+evidence.source = "fep-runs-rep3 WLS solve vs dg_exp_kcal_mol (Spearman)."
+evidence.locator = "data/ligands.csv :: dg_exp_kcal_mol, fep_rep3_dg_kcal_mol"
+
+# --- Size-controlled partial rank residuals ----------------------------------------------------
+
+[[relationships]]
+id = "S1_fep_pooled_partial_spearman_given_size"
+x = "ligands.resid_dg_exp_given_size"
+y = "ligands.resid_fep_pooled_given_size"
+kind = "correlation"
+method = "pearson"
+claimed_range = [0.3, 1.0]
+resampling_unit = "ligand"
+evidence.source = "Size-controlled partial Spearman correlation between fep_pooled_dg_kcal_mol and dg_exp_kcal_mol holding heavy-atom count fixed via rank residuals."
+evidence.locator = "data/ligands.csv :: resid_dg_exp_given_size, resid_fep_pooled_given_size"
+
+[[relationships]]
+id = "S2_rowan_best_partial_spearman_given_size"
+x = "ligands.resid_dg_exp_given_size"
+y = "ligands.resid_rowan_given_size"
+kind = "correlation"
+method = "pearson"
+claimed_range = [0.3, 1.0]
+resampling_unit = "ligand"
+evidence.source = "Size-controlled partial Spearman correlation between rowan_docking_am1bcc_0local_dg_kcal_mol and dg_exp_kcal_mol holding heavy-atom count fixed via rank residuals."
+evidence.locator = "data/ligands.csv :: resid_dg_exp_given_size, resid_rowan_given_size"
+
+# --- Paired differences against Rowan docking_am1bcc_0local ------------------------------------
+
+[[relationships]]
+id = "D1_fep_pooled_minus_rowan_pearson"
+x = "ligands.dg_exp_kcal_mol"
+y = "ligands.fep_pooled_dg_kcal_mol"
+baseline = "ligands.rowan_docking_am1bcc_0local_dg_kcal_mol"
+kind = "correlation"
+method = "pearson_difference"
+claimed = 0.0
+resampling_unit = "ligand"
+evidence.source = "Paired Pearson correlation difference against experiment: fep_pooled minus Rowan docking_am1bcc_0local on identical 32 ligands."
+evidence.locator = "data/ligands.csv :: dg_exp_kcal_mol, fep_pooled_dg_kcal_mol, rowan_docking_am1bcc_0local_dg_kcal_mol"
+
+[[relationships]]
+id = "D2_fep_pooled_minus_rowan_spearman"
+x = "ligands.dg_exp_kcal_mol"
+y = "ligands.fep_pooled_dg_kcal_mol"
+baseline = "ligands.rowan_docking_am1bcc_0local_dg_kcal_mol"
+kind = "correlation"
+method = "spearman_difference"
+claimed = 0.0
+resampling_unit = "ligand"
+evidence.source = "Paired Spearman rank correlation difference against experiment: fep_pooled minus Rowan docking_am1bcc_0local on identical 32 ligands."
+evidence.locator = "data/ligands.csv :: dg_exp_kcal_mol, fep_pooled_dg_kcal_mol, rowan_docking_am1bcc_0local_dg_kcal_mol"
+
+[[relationships]]
+id = "D3_fep_pooled_minus_rowan_mae"
+x = "ligands.dg_exp_kcal_mol"
+y = "ligands.fep_pooled_dg_kcal_mol"
+baseline = "ligands.rowan_docking_am1bcc_0local_dg_kcal_mol"
+kind = "correlation"
+method = "mae_difference"
+claimed = 0.0
+resampling_unit = "ligand"
+evidence.source = "Paired MAE difference against experiment in kcal/mol: fep_pooled minus Rowan docking_am1bcc_0local (negative means fep_pooled has lower error)."
+evidence.locator = "data/ligands.csv :: dg_exp_kcal_mol, fep_pooled_dg_kcal_mol, rowan_docking_am1bcc_0local_dg_kcal_mol"
+
+# --- Paired differences against heavy-atom count -----------------------------------------------
+
+[[relationships]]
+id = "D4_fep_pooled_minus_size_pearson"
+x = "ligands.dg_exp_kcal_mol"
+y = "ligands.fep_pooled_dg_kcal_mol"
+baseline = "ligands.neg_heavy_atoms"
+kind = "correlation"
+method = "pearson_difference"
+claimed = 0.0
+resampling_unit = "ligand"
+evidence.source = "Paired Pearson correlation difference against experiment: fep_pooled minus negated heavy-atom count on identical 32 ligands."
+evidence.locator = "data/ligands.csv :: dg_exp_kcal_mol, fep_pooled_dg_kcal_mol, neg_heavy_atoms"
+
+[[relationships]]
+id = "D5_fep_pooled_minus_size_spearman"
+x = "ligands.dg_exp_kcal_mol"
+y = "ligands.fep_pooled_dg_kcal_mol"
+baseline = "ligands.neg_heavy_atoms"
+kind = "correlation"
+method = "spearman_difference"
+claimed = 0.0
+resampling_unit = "ligand"
+evidence.source = "Paired Spearman rank correlation difference against experiment: fep_pooled minus negated heavy-atom count on identical 32 ligands."
+evidence.locator = "data/ligands.csv :: dg_exp_kcal_mol, fep_pooled_dg_kcal_mol, neg_heavy_atoms"
+
+[belief]
+nodes = [
+  { id = "fep_standard", kind = "method", label = "Audited EV-A71 2A standard fep-runs (5 ns/window, no replica exchange, 3 replicates)" },
+  { id = "rowan_docking_am1bcc_0local", kind = "reference", label = "Rowan published reference docking_am1bcc_0local on EV-A71 2A" },
+  { id = "heavy_atom_count", kind = "method", label = "Negated heavy-atom count baseline" },
+  { id = "experimental_affinity", kind = "quantity", label = "Experimental binding free energy (32 EV-A71 2A pyrrolidines)" },
+]
+edges = [
+  { subject = "fep_standard", predicate = "is_validated_against", object = "rowan_docking_am1bcc_0local" },
+  { subject = "fep_standard", predicate = "is_validated_against", object = "heavy_atom_count" },
+]
+claims = [
+  { subject = "fep_standard", predicate = "preserves_ordering_of", object = "experimental_affinity", tested_by = "P2_fep_pooled_vs_exp_spearman" },
+  { subject = "fep_standard", predicate = "preserves_ordering_of", object = "rowan_docking_am1bcc_0local", tested_by = "D2_fep_pooled_minus_rowan_spearman" },
+]

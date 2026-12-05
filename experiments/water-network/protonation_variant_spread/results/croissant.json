@@ -1,0 +1,601 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "protonation_variant_spread",
+  "description": "Do the five protonation treatments of the A71EV2A cohort assign different residue states and net charges?",
+  "https://w3id.org/claimcheck/ns#context": "Five directories under /home/ben/code/shared/data (protonated, protonated_ionpair,\nprotonated_ph50, protonated_ph80, protonated_propka) hold 925 A71EV2A crystal\nstructures each. Before scoring across protonation treatments, this experiment tests\nwhether the recorded residue state assignments and formal charges actually differ\nbetween treatments. The independent resampling unit is `structure`.",
+  "license": "CC-BY-4.0",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_by_structure_csv",
+      "name": "data_by_structure_csv",
+      "contentUrl": "../data/by_structure.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "cda15ef12988c9b0ea7bfd29012a8caa8832fbb587d25773e963a6ac090fc381",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_pairs_csv",
+      "name": "data_pairs_csv",
+      "contentUrl": "../data/pairs.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "338e57ac76429c58cbe29661bba889f04742e6a4df8314f9e5dfc0915e05806d",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_structures_csv",
+      "name": "data_structures_csv",
+      "contentUrl": "../data/structures.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "21a5a1eafa471e5a6394a4edf61b90fffcdc060e1023a8563ced66384a38b9e2",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_by_structure_csv_records",
+      "name": "data_by_structure_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "by_structure",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_by_structure_csv_records/structure",
+          "name": "structure",
+          "description": "A71EV2A crystal structure identifier. The independent resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_by_structure_csv"
+            },
+            "extract": {
+              "column": "structure"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_by_structure_csv_records/self_any_state_differs",
+          "name": "self_any_state_differs",
+          "description": "Binary indicator (0 or 1) whether `protonated` differs in any residue state when compared against itself. Known answer: must be 0 across all structures.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_by_structure_csv"
+            },
+            "extract": {
+              "column": "self_any_state_differs"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_by_structure_csv_records/ph80_any_state_differs",
+          "name": "ph80_any_state_differs",
+          "description": "Binary indicator (0 or 1) whether `protonated_ph80` differs in any residue state from `protonated`.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_by_structure_csv"
+            },
+            "extract": {
+              "column": "ph80_any_state_differs"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_by_structure_csv_records/ph50_any_state_differs",
+          "name": "ph50_any_state_differs",
+          "description": "Binary indicator (0 or 1) whether `protonated_ph50` differs in any residue state from `protonated`.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_by_structure_csv"
+            },
+            "extract": {
+              "column": "ph50_any_state_differs"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_by_structure_csv_records/ionpair_any_state_differs",
+          "name": "ionpair_any_state_differs",
+          "description": "Binary indicator (0 or 1) whether `protonated_ionpair` differs in any residue state from `protonated`.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_by_structure_csv"
+            },
+            "extract": {
+              "column": "ionpair_any_state_differs"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_by_structure_csv_records/propka_any_state_differs",
+          "name": "propka_any_state_differs",
+          "description": "Binary indicator (0 or 1) whether `protonated_propka` differs in any residue state from `protonated`.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_by_structure_csv"
+            },
+            "extract": {
+              "column": "propka_any_state_differs"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_by_structure_csv_records/ph50_n_states_differing",
+          "name": "ph50_n_states_differing",
+          "description": "Count of shared residues whose assigned state differs between `protonated_ph50` and `protonated`.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_by_structure_csv"
+            },
+            "extract": {
+              "column": "ph50_n_states_differing"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "residues",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_by_structure_csv_records/ph50_net_charge_diff",
+          "name": "ph50_net_charge_diff",
+          "description": "Signed net formal charge shift: net_charge(protonated_ph50) minus net_charge(protonated). Positive means more positive at pH 5.0.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_by_structure_csv"
+            },
+            "extract": {
+              "column": "ph50_net_charge_diff"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "elementary_charge",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_by_structure_csv_records/ph50_parts_charge_diff",
+          "name": "ph50_parts_charge_diff",
+          "description": "Signed net formal charge shift computed independently from (net_charge_sidechains + net_charge_termini) between `protonated_ph50` and `protonated`.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_by_structure_csv"
+            },
+            "extract": {
+              "column": "ph50_parts_charge_diff"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "elementary_charge",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_by_structure_csv_records/random_control",
+          "name": "random_control",
+          "description": "Seeded standard normal draw per structure (seed 20261205) for the random control.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_by_structure_csv"
+            },
+            "extract": {
+              "column": "random_control"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per paired A71EV2A structure: state and charge differences of four treatments against the pH 7.0 neutral-dyad baseline (`protonated`), plus self-comparison and random control columns"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_pairs_csv_records",
+      "name": "data_pairs_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "pairs",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_pairs_csv_records/structure",
+          "name": "structure",
+          "description": "A71EV2A crystal structure identifier.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_pairs_csv"
+            },
+            "extract": {
+              "column": "structure"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_pairs_csv_records/n_states_differing",
+          "name": "n_states_differing",
+          "description": "Count of shared residues differing between treatment_a and treatment_b.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_pairs_csv"
+            },
+            "extract": {
+              "column": "n_states_differing"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "residues",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_pairs_csv_records/net_charge_difference",
+          "name": "net_charge_difference",
+          "description": "Signed formal charge difference: net_charge_b minus net_charge_a.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_pairs_csv"
+            },
+            "extract": {
+              "column": "net_charge_difference"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "elementary_charge",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per (structure, treatment pair): shared residue count, differing residue count, net charge difference, and charge-state consistency indicator"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_structures_csv_records",
+      "name": "data_structures_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "structures",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_structures_csv_records/structure",
+          "name": "structure",
+          "description": "A71EV2A crystal structure identifier.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_structures_csv"
+            },
+            "extract": {
+              "column": "structure"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_structures_csv_records/net_charge",
+          "name": "net_charge",
+          "description": "Recorded net formal charge of the prepared protein structure.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_structures_csv"
+            },
+            "extract": {
+              "column": "net_charge"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "elementary_charge",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per (structure, treatment): recorded pH, dyad mode, status, net charge components, and residue state count"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "by_structure.ph50_net_charge_diff",
+      "y": "by_structure.ph50_parts_charge_diff",
+      "xUnit": "elementary_charge",
+      "yUnit": "elementary_charge",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 1.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 922,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 1.0 lies within the 95% CI [1.000, 1.000] for r = 1.000, resampling 922 structure(s)",
+      "evidenceSource": "KNOWN ANSWER. The pH 5.0 minus pH 7.0 formal charge shift computed from total\n`net_charge` must rank-correlate at 1.0 with the same shift computed from\n`net_charge_sidechains + net_charge_termini`. A refutation or unverifiable result\nindicates a broken parser, inconsistent charge fields, or a broken join.\n",
+      "evidenceLocator": "data/by_structure.csv :: ph50_net_charge_diff, ph50_parts_charge_diff",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "by_structure.self_any_state_differs",
+      "y": "by_structure.self_any_state_differs",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.0,
+      "ciLow": 0.0,
+      "ciHigh": 0.0,
+      "nUnits": 922,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [0, 0] for fraction = 0, resampling 922 structure(s)",
+      "evidenceSource": "KNOWN ANSWER. Comparing the `protonated` treatment receipt against itself must yield\nzero differing residue states on every paired structure (fraction = 0.0). Any non-zero\nfraction would indicate a bug in residue key matching or state comparison.\n",
+      "evidenceLocator": "data/by_structure.csv :: self_any_state_differs",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "by_structure.random_control",
+      "y": "by_structure.ph50_net_charge_diff",
+      "xUnit": "dimensionless",
+      "yUnit": "elementary_charge",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.013435,
+      "ciLow": -0.052158,
+      "ciHigh": 0.07731,
+      "nUnits": 922,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.052, 0.077] for r = 0.013, resampling 922 structure(s)",
+      "evidenceSource": "RANDOM CONTROL. A seeded standard Gaussian draw per structure correlated against the\npH 5.0 formal charge shift must remain near zero. Its 95% confidence interval measures\nthe noise floor of the cohort size.\n",
+      "evidenceLocator": "data/by_structure.csv :: random_control, ph50_net_charge_diff",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "by_structure.ph80_any_state_differs",
+      "y": "by_structure.ph80_any_state_differs",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        0.05,
+        1.0
+      ],
+      "claimedLow": 0.05,
+      "claimedHigh": 1.0,
+      "estimate": 0.0,
+      "ciLow": 0.0,
+      "ciHigh": 0.0,
+      "nUnits": 922,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [0, 0] for fraction = 0, resampling 922 structure(s) lies OUTSIDE the claimed range [0.05, 1]",
+      "evidenceSource": "Tests whether `protonated_ph80` (pH 8.0) produces distinct residue protonation states\nfrom `protonated` (pH 7.0) in at least 5% of structures. Refutation at 0.0 establishes\nthat pH 8.0 assigns the same states as pH 7.0 across the cohort and provides no treatment axis.\n",
+      "evidenceLocator": "data/by_structure.csv :: ph80_any_state_differs",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "by_structure.ph50_any_state_differs",
+      "y": "by_structure.ph50_any_state_differs",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 922,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [1, 1] for fraction = 1, resampling 922 structure(s) lies within the claimed range [0.5, 1]",
+      "evidenceSource": "Tests whether `protonated_ph50` (pH 5.0) alters residue protonation states relative to\n`protonated` (pH 7.0) in at least half of the structures.\n",
+      "evidenceLocator": "data/by_structure.csv :: ph50_any_state_differs",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "by_structure.ionpair_any_state_differs",
+      "y": "by_structure.ionpair_any_state_differs",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 922,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [1, 1] for fraction = 1, resampling 922 structure(s) lies within the claimed range [0.5, 1]",
+      "evidenceSource": "Tests whether switching dyad mode from neutral (`protonated`) to ion-pair\n(`protonated_ionpair`) alters at least one residue state in at least half of structures.\n",
+      "evidenceLocator": "data/by_structure.csv :: ionpair_any_state_differs",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "by_structure.propka_any_state_differs",
+      "y": "by_structure.propka_any_state_differs",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        0.05,
+        1.0
+      ],
+      "claimedLow": 0.05,
+      "claimedHigh": 1.0,
+      "estimate": 0.893709,
+      "ciLow": 0.874187,
+      "ciHigh": 0.913232,
+      "nUnits": 922,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.8742, 0.9132] for fraction = 0.8937, resampling 922 structure(s) lies within the claimed range [0.05, 1]",
+      "evidenceSource": "Tests whether `protonated_propka` assigns distinct residue states from `protonated`\nin at least 5% of structures. Refutation near 0.0 indicates both treatments produced\nidentical state assignments.\n",
+      "evidenceLocator": "data/by_structure.csv :: propka_any_state_differs",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "by_structure.ph50_net_charge_diff",
+      "y": "by_structure.ph50_net_charge_diff",
+      "xUnit": "elementary_charge",
+      "yUnit": "elementary_charge",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        10.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 10.0,
+      "estimate": 4.37744,
+      "ciLow": 4.343818,
+      "ciHigh": 4.411063,
+      "nUnits": 922,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [4.344, 4.411] for mean = 4.377, resampling 922 structure(s) lies within the claimed range [0.5, 10]",
+      "evidenceSource": "Quantifies the mean net formal charge shift (in elementary charge units) between pH 5.0\nand pH 7.0 across paired structures. Lowering pH to 5.0 is expected to protonate basic\nand acidic groups and shift net charge positively by at least +0.5 e.\n",
+      "evidenceLocator": "data/by_structure.csv :: ph50_net_charge_diff",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "by_structure.ph50_n_states_differing",
+      "y": "by_structure.ph50_net_charge_diff",
+      "xUnit": "residues",
+      "yUnit": "elementary_charge",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": null,
+      "claimedRange": [
+        0.3,
+        1.0
+      ],
+      "claimedLow": 0.3,
+      "claimedHigh": 1.0,
+      "estimate": null,
+      "ciLow": null,
+      "ciHigh": null,
+      "nUnits": null,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "r is undefined on 922 usable pair(s)",
+      "evidenceSource": "Tests whether structures with more differing residue states at pH 5.0 vs pH 7.0 also\nexhibit larger positive net formal charge shifts.\n",
+      "evidenceLocator": "data/by_structure.csv :: ph50_n_states_differing, ph50_net_charge_diff",
+      "extractedBy": null,
+      "level": "reference"
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+# Pre-registered pending claims for Stage-2 full 13-edge x R=5 x 4-mode
+# campaign on hsp90_kung (3RLP).
+# (Stage-1 calibration and 12-task slice claims moved into context.toml.)
+
+# ---------------------------------------------------------------------------
+# STAGE 2: Full 13-Edge x R=5 Seeded Replicates x 4 Water Modes Campaign
+# (2.5 ns/window x 11 lambda: 260 FEP tasks + 55 S0 GCMC runs)
+# Note: mae_difference/pearson_difference/spearman_difference claims await
+# the peer update to /home/ben/code/claimcheck before moving to context.toml.
+# ---------------------------------------------------------------------------
+
+[[datasets]]
+id = "full_campaign_edges"
+origin = "computed"
+level = "reference"
+files = ["data/full_campaign_edges.csv"]
+title = "Replicate-mean RBFE predictions per hsp90_kung edge across all 4 water_modes alongside experimental ddG, OpenFE 2024 no-GCMC, and Schrodinger FEP+ 21-4"
+resampling_unit = "edge_id"
+
+[[datasets]]
+id = "full_campaign_dewet"
+origin = "computed"
+level = "reference"
+files = ["data/full_campaign_dewet.csv"]
+title = "Subset of 6 dewet_structural hsp90_kung edges comparing gcmc_seeded against unseeded_dry and crystal_retained"
+resampling_unit = "edge_id"
+
+[[datasets]]
+id = "full_campaign_labile"
+origin = "computed"
+level = "reference"
+files = ["data/full_campaign_labile.csv"]
+title = "Subset of 3 labile hsp90_kung edges comparing gcmc_active against static modes"
+resampling_unit = "edge_id"
+
+[[datasets]]
+id = "full_campaign_replicates"
+origin = "computed"
+level = "reference"
+files = ["data/full_campaign_replicates.csv"]
+title = "Per-replicate ddG values (13 edges x R=5 replicates = 65 rows per mode) for pooled_se and pool_check"
+resampling_unit = "replicate"
+
+[[datasets]]
+id = "full_campaign_cycles"
+origin = "computed"
+level = "reference"
+files = ["data/full_campaign_cycles.csv"]
+title = "Cycle closure errors over independent cycles of the hsp90_kung graph by water_mode"
+resampling_unit = "cycle_id"
+
+[[relationships]]
+id = "H1a_gcmc_active_mae_beats_openfe_2024"
+x = "full_campaign_edges.exp_ddg_kcal"
+y = "full_campaign_edges.gcmc_active_ddg_kcal"
+baseline = "full_campaign_edges.openfe_ddg_kcal"
+kind = "correlation"
+method = "mae_difference"
+claimed_range = [-inf, 0.0]
+resampling_unit = "edge_id"
+evidence.source = "STAGE-2 H1. Across all 13 hsp90_kung edges (R=5, 2.5 ns/window), gcmc_active improves MAE relative to OpenFE 2024 no-GCMC."
+evidence.locator = "data/full_campaign_edges.csv :: exp_ddg_kcal, gcmc_active_ddg_kcal, openfe_ddg_kcal"
+
+[[relationships]]
+id = "H1b_gcmc_active_pearson_matches_or_beats_openfe_2024"
+x = "full_campaign_edges.exp_ddg_kcal"
+y = "full_campaign_edges.gcmc_active_ddg_kcal"
+baseline = "full_campaign_edges.openfe_ddg_kcal"
+kind = "correlation"
+method = "pearson_difference"
+claimed_range = [0.0, inf]
+resampling_unit = "edge_id"
+evidence.source = "STAGE-2 H1. Across all 13 hsp90_kung edges, gcmc_active raises Pearson r relative to OpenFE 2024 no-GCMC."
+evidence.locator = "data/full_campaign_edges.csv :: exp_ddg_kcal, gcmc_active_ddg_kcal, openfe_ddg_kcal"
+
+[[relationships]]
+id = "H1c_gcmc_active_spearman_vs_fepplus_21_4"
+x = "full_campaign_edges.exp_ddg_kcal"
+y = "full_campaign_edges.gcmc_active_ddg_kcal"
+baseline = "full_campaign_edges.fepplus_ccc_ddg_kcal"
+kind = "correlation"
+method = "spearman_difference"
+claimed_range = [-0.25, 0.5]
+resampling_unit = "edge_id"
+evidence.source = "STAGE-2 H1. Across all 13 hsp90_kung edges, gcmc_active Spearman rho benchmarks against Schrodinger FEP+ 21-4."
+evidence.locator = "data/full_campaign_edges.csv :: exp_ddg_kcal, gcmc_active_ddg_kcal, fepplus_ccc_ddg_kcal"
+
+[[relationships]]
+id = "H2a_gcmc_seeded_mae_beats_unseeded_dry_on_dewet_structural"
+x = "full_campaign_dewet.exp_ddg_kcal"
+y = "full_campaign_dewet.gcmc_seeded_ddg_kcal"
+baseline = "full_campaign_dewet.unseeded_dry_ddg_kcal"
+kind = "correlation"
+method = "mae_difference"
+claimed_range = [-inf, 0.0]
+resampling_unit = "edge_id"
+evidence.source = "STAGE-2 H2. On the 6 dewet_structural edges where input crystal waters were stripped, gcmc_seeded lowers MAE vs unseeded_dry."
+evidence.locator = "data/full_campaign_dewet.csv :: exp_ddg_kcal, gcmc_seeded_ddg_kcal, unseeded_dry_ddg_kcal"
+
+[[relationships]]
+id = "H2b_crystal_retained_mae_vs_gcmc_seeded_on_dewet_structural"
+x = "full_campaign_dewet.exp_ddg_kcal"
+y = "full_campaign_dewet.crystal_retained_ddg_kcal"
+baseline = "full_campaign_dewet.gcmc_seeded_ddg_kcal"
+kind = "correlation"
+method = "mae_difference"
+claimed_range = [-0.5, 0.5]
+resampling_unit = "edge_id"
+evidence.source = "STAGE-2 H2. On the 6 dewet_structural edges, restoring 3RLP buried crystal waters in crystal_retained performs comparably to pre-equilibrated gcmc_seeded."
+evidence.locator = "data/full_campaign_dewet.csv :: exp_ddg_kcal, crystal_retained_ddg_kcal, gcmc_seeded_ddg_kcal"
+
+[[relationships]]
+id = "H3a_gcmc_active_beats_static_modes_on_labile_edges"
+x = "full_campaign_labile.exp_ddg_kcal"
+y = "full_campaign_labile.gcmc_active_ddg_kcal"
+baseline = "full_campaign_labile.crystal_retained_ddg_kcal"
+kind = "correlation"
+method = "mae_difference"
+claimed_range = [-inf, 0.0]
+resampling_unit = "edge_id"
+evidence.source = "STAGE-2 H3. On the 3 labile edges where buried pocket waters are displaced, active bound-leg GCMC in gcmc_active outperforms static crystal_retained."
+evidence.locator = "data/full_campaign_labile.csv :: exp_ddg_kcal, gcmc_active_ddg_kcal, crystal_retained_ddg_kcal"
+
+[[relationships]]
+id = "H3b_gcmc_active_cycle_closure_error_below_static"
+x = "full_campaign_cycles.gcmc_active_minus_static_closure_abs_kcal"
+y = "full_campaign_cycles.gcmc_active_minus_static_closure_abs_kcal"
+kind = "value"
+method = "mean"
+claimed_range = [-inf, 0.0]
+resampling_unit = "cycle_id"
+evidence.source = "STAGE-2 H3. Active GCMC reduces mean absolute cycle closure hysteresis compared to static hydration modes."
+evidence.locator = "data/full_campaign_cycles.csv :: gcmc_active_minus_static_closure_abs_kcal"
+
+[[relationships]]
+id = "P_pool_check_gcmc_active_across_replicates"
+x = "full_campaign_replicates.gcmc_active_ddg_kcal"
+y = "full_campaign_replicates.gcmc_active_ddg_kcal"
+kind = "value"
+method = "pool_check"
+group = "edge_id"
+claimed = 1.0
+resampling_unit = "replicate"
+evidence.source = "STAGE-2 POOLING CHECK. Evaluates Brown-Forsythe and Hartley F-max variance homogeneity across R=5 replicates per edge."
+evidence.locator = "data/full_campaign_replicates.csv :: gcmc_active_ddg_kcal"
+
+[[relationships]]
+id = "P_pool_se_gcmc_active_across_replicates"
+x = "full_campaign_replicates.gcmc_active_ddg_kcal"
+y = "full_campaign_replicates.gcmc_active_ddg_kcal"
+kind = "value"
+method = "pooled_se"
+group = "edge_id"
+pool_check = "P_pool_check_gcmc_active_across_replicates"
+claimed_range = [0.0, 1.5]
+resampling_unit = "replicate"
+evidence.source = "STAGE-2 POOLED SE. Replicate standard error of gcmc_active across R=5 independent seeds/frames per edge."
+evidence.locator = "data/full_campaign_replicates.csv :: gcmc_active_ddg_kcal"
+
+[[relationships]]
+id = "STD1_neg_heavy_atoms_baseline_against_exp_ddg"
+x = "full_campaign_edges.neg_heavy_atom_diff"
+y = "full_campaign_edges.exp_ddg_kcal"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "edge_id"
+evidence.source = "STANDARD CONTROL. Negative heavy-atom count change baseline against experimental ddG."
+evidence.locator = "data/full_campaign_edges.csv :: neg_heavy_atom_diff, exp_ddg_kcal"
+
+[[relationships]]
+id = "KA_full_self_copy_pearson_unity_KNOWN_ANSWER"
+x = "full_campaign_edges.exp_ddg_kcal"
+y = "full_campaign_edges.exp_ddg_self_copy"
+kind = "correlation"
+method = "pearson"
+claimed = 1.0
+resampling_unit = "edge_id"
+evidence.source = "KNOWN ANSWER. Self-copy of exp_ddg_kcal yields exact Pearson r = 1.0."
+evidence.locator = "data/full_campaign_edges.csv :: exp_ddg_kcal, exp_ddg_self_copy"
+
+[[relationships]]
+id = "RC_full_permuted_exp_ddg_null_RANDOM_CONTROL"
+x = "full_campaign_edges.exp_ddg_permuted"
+y = "full_campaign_edges.gcmc_active_ddg_kcal"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "edge_id"
+evidence.source = "RANDOM CONTROL. Permuted exp_ddg_kcal (breaking edge pairing with fixed RNG seed) yields null Spearman correlation with gcmc_active predictions."
+evidence.locator = "data/full_campaign_edges.csv :: exp_ddg_permuted, gcmc_active_ddg_kcal"

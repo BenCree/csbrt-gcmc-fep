@@ -1,0 +1,298 @@
+# water_regime_atlas: crystallographic structural-versus-labile buried water
+# classification across the 8 Ross et al. water_set benchmarks (89 OpenFE edges)
+# and EV-A71 2A (52 edges, 32 holo XChem structures), plus OpenFE 2024 (no-GCMC)
+# versus Schrodinger FEP+ 21-4 (active-GCMC) comparison by water regime.
+#
+# ---------------------------------------------------------------------------
+# LAB BOOK (2026-12-05, registered before data files exist)
+# ---------------------------------------------------------------------------
+# question  Across the 8 Ross et al. water_set benchmarks (89 OpenFE edges) and
+#           EV-A71 2A (52 edges, 32 holo XChem structures), which targets and
+#           edges carry structural conserved buried waters versus labile
+#           sterically displaced buried waters, and do published no-GCMC OpenFE
+#           errors exceed active-GCMC FEP+ 21-4 errors on buried-water targets
+#           and edges?
+# data      data/waterset_targets.csv (8 rows, one per water_set target,
+#           resampling unit target); data/waterset_edges.csv (89 matched OpenFE
+#           and FEP+ edges across the 8 water_set targets, resampling unit
+#           target, plus per-target tables in data/targets/); data/ev71_edges.csv
+#           (52 EV-A71 edges classified from 32 deposited XChem *_complex_ref.pdb
+#           holo structures in /home/ben/code/shared/data/OpenBind_EV-A71_2A/structures/
+#           and cross-referenced against S0 192-run hydration_z and residence
+#           tables, resampling unit edge_id).
+# method    Stage deposited RCSB PDBs (5I88, 2E9V, 3RLP, 2XJJ, 3STD, 5I1Q, 2ZFF,
+#           1GJ7) into data/rcsb/, Kabsch-superpose C-alpha atoms onto water_set
+#           protein.pdb (and EV-A71 *_complex_ref.pdb onto x7339a template), and
+#           apply owner-approved Decision 3 water rule: buried when >= 5 protein
+#           heavy atoms lie within 4.0 A; within 5.0 A of A or B, displaced
+#           (labile) when min d(w,A) >= 2.4 A and d(w,B) < 2.0 A (or symmetric),
+#           conserved_structural when d(w,A) >= 2.4 A and d(w,B) >= 2.4 A;
+#           dewet_structural when conserved buried water was stripped from
+#           water_set protein.pdb (no protein.pdb water within 1.4 A).
+# controls  K1 (known answer: Kabsch C-alpha RMSD <= 1.0 A across all 8 targets),
+#           K2 (known answer: self-edge A -> A displaces 0 buried waters),
+#           S1 (standard: heavy-atom count change vs OpenFE absolute error),
+#           RC1 (random control: seeded permuted buried-affected water count vs
+#           FEP+ minus OpenFE error gap).
+# units     Free energies and errors in kcal/mol; distances and RMSDs in
+#           angstrom; counts and indicators dimensionless (1). Never averaged
+#           across targets; target-level summaries carry target as unit.
+# cost      CPU seconds only (no GPU, no simulation); 7 PDB downloads from RCSB
+#           plus 1 local copy from /home/ben/code/shared/data/pdb_entries/2ZFF.pdb.
+# ---------------------------------------------------------------------------
+
+[project]
+name = "water_regime_atlas"
+title = "Crystallographic structural versus labile buried water regimes across Ross et al. water_set (8 targets, 89 edges) and EV-A71 2A (52 edges, 32 XChem holo structures)"
+version = "0.1.0"
+date_published = "2026-12-05"
+license = "https://creativecommons.org/publicdomain/zero/1.0/"
+citation = """Derived from OpenFE IndustryBenchmarks2024
+(/home/ben/code/shared/data/benchmarks/IndustryBenchmarks2024), Schrodinger
+FEP+ 21-4 Ross et al. benchmark results, deposited RCSB reference crystal
+structures, OpenBind EV-A71 2A XChem complex_ref structures
+(/home/ben/code/shared/data/OpenBind_EV-A71_2A/structures), and Loch S0
+hydration occupancy and residence tables."""
+
+# ---------------------------------------------------------------------------
+# DATASETS
+# ---------------------------------------------------------------------------
+
+[[datasets]]
+id = "waterset_targets"
+origin = "computed"
+level = "reference"
+files = ["data/waterset_targets.csv"]
+title = "Eight Ross et al. water_set targets: Kabsch superposition check, stripped pocket water counts, edge regime counts, and per-target OpenFE (no-GCMC) vs FEP+ 21-4 (active-GCMC) RMSE"
+
+[[datasets]]
+id = "waterset_edges"
+origin = "computed"
+level = "reference"
+files = ["data/waterset_edges.csv"]
+title = "All 89 OpenFE water_set edges matched with FEP+ 21-4 CCC predictions, structural vs labile buried water counts, and regime labels"
+
+[[datasets]]
+id = "waterset_buried_edges"
+origin = "computed"
+level = "reference"
+files = ["data/waterset_buried_edges.csv"]
+title = "Subset of water_set edges classified as labile or dewet_structural (edges where buried water sampling is challenged in no-GCMC input)"
+
+[[datasets]]
+id = "ev71_edges"
+origin = "computed"
+level = "reference"
+files = ["data/ev71_edges.csv"]
+title = "All 52 EV-A71 2A xtal RBFE edges classified against both x7339a reference crystal waters and direct A-vs-B holo XChem crystal waters (1.4 A matching), joined to Loch S0 hydration_z and residence sites"
+
+# ---------------------------------------------------------------------------
+# VARIABLES
+# ---------------------------------------------------------------------------
+
+[[variables]]
+dataset = "waterset_targets"
+name = "target"
+unit = "1"
+description = "Target identifier among the 8 Ross et al. water_set systems. The resampling unit."
+
+[[variables]]
+dataset = "waterset_targets"
+name = "alignment_ok"
+unit = "1"
+description = "1 when Kabsch C-alpha RMSD between deposited RCSB chain(s) and prepared water_set protein.pdb is at most 1.0 angstrom, 0 otherwise."
+
+[[variables]]
+dataset = "waterset_targets"
+name = "self_edge_displaced"
+unit = "1"
+description = "Maximum count of displaced buried waters on any self-edge A -> A within the target (must be 0 by the steric-clash rule)."
+
+[[variables]]
+dataset = "waterset_targets"
+name = "openfe_minus_fepplus_dg_rmse"
+unit = "kcal/mol"
+description = "Per-target OpenFE (no-GCMC) ligand dG RMSE minus Schrodinger FEP+ 21-4 (active-GCMC) ligand dG RMSE across identical ligands. Positive means OpenFE error exceeds FEP+ error."
+
+[[variables]]
+dataset = "waterset_edges"
+name = "target"
+unit = "1"
+description = "Target identifier among the 8 water_set systems. The resampling unit for water_set edge analyses."
+
+[[variables]]
+dataset = "waterset_edges"
+name = "fepplus_minus_openfe_abs_err_kcal"
+unit = "kcal/mol"
+description = "|FEP+ 21-4 CCC ddG - exp ddG| minus |OpenFE ddG - exp ddG| for the edge. Negative means FEP+ active-GCMC has lower edge error than OpenFE no-GCMC."
+
+[[variables]]
+dataset = "waterset_edges"
+name = "heavy_atom_diff"
+unit = "1"
+description = "Absolute heavy-atom count difference |N_heavy(B) - N_heavy(A)| across the edge. The standard baseline comparator."
+
+[[variables]]
+dataset = "waterset_edges"
+name = "openfe_abs_err_kcal"
+unit = "kcal/mol"
+description = "Absolute edge ddG error |OpenFE DDG_bind - exp DDG| in kcal/mol."
+
+[[variables]]
+dataset = "waterset_edges"
+name = "n_buried_affected_permuted"
+unit = "1"
+description = "Seeded permutation (seed 20261204) of n_buried_affected (n_displaced_buried + n_conserved_buried_stripped_in_input) across edges. Random control."
+
+[[variables]]
+dataset = "waterset_buried_edges"
+name = "target"
+unit = "1"
+description = "Target identifier among water_set targets carrying labile or dewet_structural edges."
+
+[[variables]]
+dataset = "waterset_buried_edges"
+name = "fepplus_minus_openfe_abs_err_kcal"
+unit = "kcal/mol"
+description = "|FEP+ 21-4 CCC ddG - exp ddG| minus |OpenFE ddG - exp ddG| on labile and dewet_structural edges."
+
+[[variables]]
+dataset = "ev71_edges"
+name = "edge_id"
+unit = "1"
+description = "EV-A71 2A edge identifier state_a_to_state_b across the 52 xtal RBFE edges. The resampling unit."
+
+[[variables]]
+dataset = "ev71_edges"
+name = "xchem_pocket_water_count_diff"
+unit = "1"
+description = "Absolute difference between state A and state B holo XChem crystal water counts within 5.0 A of either ligand A or ligand B after C-alpha superposition onto x7339a template."
+
+[[variables]]
+dataset = "ev71_edges"
+name = "hydration_z"
+unit = "1"
+description = "Maximum Loch S0 six-replica hydration occupancy z-score across the 17 EV-A71 pocket neighbourhoods for the edge."
+
+# ---------------------------------------------------------------------------
+# CONTROLS
+# ---------------------------------------------------------------------------
+
+[[relationships]]
+id = "K1_ca_superposition_rmsd_below_one_angstrom_KNOWN_ANSWER"
+x = "waterset_targets.alignment_ok"
+y = "waterset_targets.alignment_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.6, 1.0]
+resampling_unit = "target"
+evidence.source = """KNOWN ANSWER. Every deposited RCSB reference structure
+(5I88, 2E9V, 3RLP, 2XJJ, 3STD, 5I1Q, 2ZFF, 1GJ7) must superpose onto the
+prepared water_set protein.pdb C-alpha frame with RMSD <= 1.0 A. At n = 8,
+8 of 8 gives exact Clopper-Pearson [0.631, 1.0], lying inside [0.6, 1.0]."""
+
+[[relationships]]
+id = "K2_self_edge_displaces_zero_waters_KNOWN_ANSWER"
+x = "waterset_targets.self_edge_displaced"
+y = "waterset_targets.self_edge_displaced"
+kind = "value"
+method = "mean"
+claimed = 0.0
+resampling_unit = "target"
+evidence.source = """KNOWN ANSWER. On any self-edge A -> A, d(w, A) cannot
+simultaneously satisfy d(w, A) >= 2.4 A and d(w, A) < 2.0 A, so zero buried
+waters are classified as displaced across all 8 targets."""
+
+[[relationships]]
+id = "S1_heavy_atom_change_standard"
+x = "waterset_edges.heavy_atom_diff"
+y = "waterset_edges.openfe_abs_err_kcal"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "target"
+evidence.source = """STANDARD COMPARATOR. Heavy-atom count change |dN_heavy|
+across an alchemical edge is tested against OpenFE edge absolute error to
+check whether perturbation size alone accounts for edge errors."""
+
+[[relationships]]
+id = "RC1_permuted_regime_does_not_track_error_gap_RANDOM_CONTROL"
+x = "waterset_edges.n_buried_affected_permuted"
+y = "waterset_edges.fepplus_minus_openfe_abs_err_kcal"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "target"
+evidence.source = """RANDOM CONTROL. Seeded permutation (seed 20261204) of the
+buried-affected water count across water_set edges must show zero rank
+correlation with the FEP+ minus OpenFE edge error gap."""
+
+# ---------------------------------------------------------------------------
+# PREDICTIONS
+# ---------------------------------------------------------------------------
+
+[[relationships]]
+id = "P1_fepplus_gcmc_beats_openfe_nogcmc_on_most_waterset_targets"
+x = "waterset_targets.openfe_minus_fepplus_dg_rmse"
+y = "waterset_targets.openfe_minus_fepplus_dg_rmse"
+kind = "value"
+method = "sign_test"
+event = "positive"
+claimed_range = [0.5, 1.0]
+resampling_unit = "target"
+evidence.source = """PREDICTION. Active-GCMC Schrodinger FEP+ 21-4 achieves lower
+per-target ligand dG RMSE than no-GCMC OpenFE 2024 on most of the 8 Ross et
+al. water_set targets, so openfe_minus_fepplus_dg_rmse is positive on > 50%
+of targets."""
+
+[[relationships]]
+id = "P2_fepplus_lowers_edge_error_on_buried_water_edges"
+x = "waterset_edges.fepplus_minus_openfe_abs_err_kcal"
+y = "waterset_edges.fepplus_minus_openfe_abs_err_kcal"
+kind = "value"
+method = "mean"
+claimed_range = [-inf, 0.0]
+resampling_unit = "target"
+evidence.source = """PREDICTION. Across water_set edges, active-GCMC FEP+ 21-4
+reduces edge absolute error relative to no-GCMC OpenFE, so the target-resampled
+mean of fepplus_minus_openfe_abs_err_kcal is negative."""
+
+[[relationships]]
+id = "P2b_fepplus_lowers_edge_error_on_labile_and_dewet_edges"
+x = "waterset_buried_edges.fepplus_minus_openfe_abs_err_kcal"
+y = "waterset_buried_edges.fepplus_minus_openfe_abs_err_kcal"
+kind = "value"
+method = "mean"
+claimed_range = [-inf, 0.0]
+resampling_unit = "target"
+evidence.source = """PREDICTION. Restricted to water_set edges carrying labile
+displaced buried waters or dewet_structural buried waters stripped from input
+PDBs, active-GCMC FEP+ 21-4 lowers edge absolute error relative to no-GCMC
+OpenFE."""
+
+[[relationships]]
+id = "P3_ev71_gcmc_hydration_z_tracks_xchem_crystal_water_change"
+x = "ev71_edges.xchem_pocket_water_count_diff"
+y = "ev71_edges.hydration_z"
+kind = "correlation"
+method = "spearman"
+claimed_range = [0.0, 1.0]
+resampling_unit = "edge_id"
+evidence.source = """PREDICTION. Across the 52 EV-A71 2A edges, the pocket
+crystallographic water count difference between state A and state B holo
+XChem structures correlates positively with the Loch S0 GCMC hydration_z
+statistic."""
+
+# ---------------------------------------------------------------------------
+[belief]
+nodes = [
+  { id = "rcsb_superposition", kind = "method", label = "Kabsch C-alpha alignment of deposited crystal structures onto prepared protein frames" },
+  { id = "buried_water_regime", kind = "quantity", label = "Crystallographic structural vs labile buried water classification (Decision 3)" },
+  { id = "gcmc_accuracy_gap", kind = "quantity", label = "Per-target and per-edge error difference between no-GCMC OpenFE 2024 and active-GCMC FEP+ 21-4" },
+  { id = "ev71_xchem_gcmc_link", kind = "quantity", label = "Agreement between EV-A71 XChem holo crystal water differences and Loch S0 GCMC hydration_z" },
+]
+claims = [
+  { subject = "buried_water_regime", predicate = "depends_on", object = "rcsb_superposition", tested_by = "K1_ca_superposition_rmsd_below_one_angstrom_KNOWN_ANSWER" },
+  { subject = "gcmc_accuracy_gap", predicate = "depends_on", object = "rcsb_superposition", tested_by = "P1_fepplus_gcmc_beats_openfe_nogcmc_on_most_waterset_targets" },
+  { subject = "ev71_xchem_gcmc_link", predicate = "depends_on", object = "rcsb_superposition", tested_by = "P3_ev71_gcmc_hydration_z_tracks_xchem_crystal_water_change" },
+]

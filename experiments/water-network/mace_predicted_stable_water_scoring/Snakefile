@@ -1,0 +1,32 @@
+from pathlib import Path
+import sys as _sys
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+HERE = Path(workflow.basedir)
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+
+rule all:
+    input:
+        "data/mace_water_scores.csv",
+        "figures/mace_water_prediction.png",
+        "results/claims.json",
+        "results/croissant.json",
+        "results/graph.ttl",
+        "results/dcat.ttl"
+
+rule evaluate:
+    input:
+        script=HERE / "predict_stable_waters_mace.py",
+        sites="/home/ben/code/al_mace/datasets/claimcheck/water_site_geometry/data/sites.csv",
+        joined="/home/ben/code/al_mace/datasets/claimcheck/miel_water_ab/data/a71_joined.csv"
+    output:
+        csv="data/mace_water_scores.csv",
+        figure="figures/mace_water_prediction.png",
+        report="logs/water_prediction_report.txt"
+    shell:
+        "{PY} {input.script} --sites {input.sites} --joined {input.joined} "
+        "--out-csv {output.csv} --figure {output.figure} --report {output.report}"
+
+include: _CLAIMCHECK_RULES

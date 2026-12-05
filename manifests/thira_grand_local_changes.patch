@@ -1,0 +1,59 @@
+diff --git a/examples/bpti-ncmc/bpti-ncmc.py b/examples/bpti-ncmc/bpti-ncmc.py
+index e29e8a1..0270a70 100644
+--- a/examples/bpti-ncmc/bpti-ncmc.py
++++ b/examples/bpti-ncmc/bpti-ncmc.py
+@@ -91,7 +91,7 @@ gcncmc_mover.reset()
+ 
+ # Run simulation - 5k moves over 50 ps
+ print("\nProduction")
+-for i in range(50):
++for i in range(500000):
+     # Carry out 5 GCMC moves per 1 ps of MD
+     simulation.step(500)
+     gcncmc_mover.move(simulation.context, 2)
+diff --git a/grand/samplers.py b/grand/samplers.py
+index 7f6fc57..4570a9d 100644
+--- a/grand/samplers.py
++++ b/grand/samplers.py
+@@ -647,11 +647,13 @@ class GCMCSphereSampler(BaseGrandCanonicalMonteCarloSampler):
+             # Loop over all atoms to find one which matches these criteria
+             for c, chain_obj in enumerate(self.topology.chains()):
+                 # Check chain, if specified
++                print(c, chain_obj)
+                 if chain is not None:
+                     if c != chain:
+                         continue
+                 for residue in chain_obj.residues():
+                     # Check residue name
++                    print(residue)
+                     if residue.name != resname:
+                         continue
+                     # Check residue ID, if specified
+diff --git a/grand/utils.py b/grand/utils.py
+index f1875b2..e879393 100644
+--- a/grand/utils.py
++++ b/grand/utils.py
+@@ -678,12 +678,22 @@ def recentre_traj(topology=None, trajectory=None, t=None, name='CA', resname='AL
+ 
+     # Get IDs of protein atoms
+     protein_ids = [atom.index for atom in t.topology.atoms if atom.residue.is_protein]
+-
++    ref_idx = None
++    with open('residue_atoms.dat', 'w') as f:
++        for residue in t.topology.residues:
++            f.write(f"{residue}\n")
++            if residue.name.lower() == resname.lower() and residue.resSeq == resid:
++                for atom in residue.atoms:
++                    f.write(f"  {atom}\n")
++                    if atom.name.lower() == name.lower():
++                        ref_idx = atom.index
+     # Find the index of the C-alpha atom of this residue
+     ref_idx = None
+     for residue in t.topology.residues:
++        print(residue)
+         if residue.name.lower() == resname.lower() and residue.resSeq == resid:
+             for atom in residue.atoms:
++                print(atom)
+                 if atom.name.lower() == name.lower():
+                     ref_idx = atom.index
+     if ref_idx is None:

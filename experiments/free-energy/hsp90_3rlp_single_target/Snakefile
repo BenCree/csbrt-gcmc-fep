@@ -1,0 +1,180 @@
+# hsp90_3rlp_single_target: Stage-1 staging, 3RLP crystal-water restoration,
+# deterministic seeding, and two-sided acceptance validation for hsp90_kung (3RLP).
+#
+# Lab book (registered in context.toml before any data files or SLURM jobs existed):
+#   question  Can csbrt v1.0 restore the 3 stripped buried resorcinol pocket crystal
+#             waters from RCSB 3RLP onto hsp90_kung at 0.000 A C-alpha RMSD, stage
+#             all 13 OpenFE edges across 4 hydration modes (unseeded_dry,
+#             crystal_retained, gcmc_seeded, gcmc_active) with zero charge change
+#             and deterministic seeds, and reject defective run receipts while
+#             accepting clean receipts?
+#   data      Target hsp90_kung (3RLP): 11 ligands, 13 OpenFE edges (3 labile,
+#             6 dewet_structural, 4 intact_structural) in
+#             /home/ben/code/projects/free-energy/experiments/water_regime_atlas/data/waterset_edges.csv.
+#             Inputs:
+#             /home/ben/code/shared/data/benchmarks/IndustryBenchmarks2024/industry_benchmarks/input_structures/prepared_structures/water_set/hsp90_kung/{protein.pdb,ligands.sdf,ligand_network.graphml}
+#             and /home/ben/code/projects/free-energy/experiments/water_regime_atlas/data/rcsb/3RLP.pdb.
+#   method    Kabsch C-alpha alignment of 3RLP.pdb onto hsp90_kung/protein.pdb,
+#             restoration of stripped buried pocket waters (d_min >= 2.0 A),
+#             OpenFE graphml parsing (--allow-ring-breaking), csbrt.seeding,
+#             and two-sided synthetic fixtures for cluster/check_hsp90_run.py.
+#   controls  KA1 (8/8 defective receipts refused), KA2 (0/8 clean receipts
+#             refused), RC1 (seeded uniform draw vs n_displaced_buried).
+#   units     Distances in A; formal charges in e; water counts in molecules;
+#             counts and binary indicators dimensionless (1). Scored per target.
+#   cost      Local staging costs CPU seconds; remote Stage-1 budgeted < 1.5 h
+#             on thira nodes k0,k1,k2,l0 (8 RTX 4000 Ada GPUs).
+#
+#   SNAKE=/home/ben/miniforge3/envs/snakemake/bin/snakemake
+#   $SNAKE -n all croissant dcat graph
+#   $SNAKE -c1 all croissant dcat graph
+
+import sys as _sys
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+CSBRT_SRC = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/csbrt/src/csbrt"
+WATER_SET_HSP90 = "/home/ben/code/shared/data/benchmarks/IndustryBenchmarks2024/industry_benchmarks/input_structures/prepared_structures/water_set/hsp90_kung"
+RCSB_3RLP = "/home/ben/code/projects/free-energy/experiments/water_regime_atlas/data/rcsb/3RLP.pdb"
+WATERSET_EDGES_CSV = "/home/ben/code/projects/free-energy/experiments/water_regime_atlas/data/waterset_edges.csv"
+
+include: _CLAIMCHECK_RULES
+
+
+rule all:
+    input:
+        CLAIMCHECK_OUTPUTS,
+        "logs/tests.txt",
+        "data/hsp90_kung_3rlp_crystal.pdb",
+        "data/hsp90_kung_unseeded_dry.pdb",
+        "data/restored_buried_waters.json",
+        "data/manifests/slice_12_tasks.tsv",
+        "data/manifests/full_260_tasks.tsv",
+        "data/calibration_leak_blocks.csv",
+        "data/calibration_equil_stats.csv",
+        "data/calibration_all_attempts.csv",
+        "data/slice_runs.csv",
+        "figures/edge_pocket_waters.png",
+        "figures/edge_pocket_waters.commentary.md",
+        "results/proposals.json",
+        "results/proposals.md",
+        "results/dashboard.html",
+        "results/grading.txt",
+
+
+rule tests:
+    """Two-sided unit fixtures for 3RLP restoration, manifest staging, and acceptance check."""
+    input:
+        "tests/test_hsp90_staging.py",
+        "scripts/stage_hsp90_3rlp.py",
+        "cluster/check_hsp90_run.py",
+        CSBRT_SRC + "/prepare_system.py",
+        CSBRT_SRC + "/openfe_network.py",
+        CSBRT_SRC + "/seeding.py",
+    output:
+        "logs/tests.txt",
+    shell:
+        "{PY} -m pytest -q tests > {output} 2>&1 || (cat {output}; exit 1)"
+
+
+rule stage_hsp90:
+    """Align 3RLP crystal waters onto hsp90_kung, build 4-mode manifests, emit data/edges.csv, and draw figure."""
+    input:
+        script="scripts/stage_hsp90_3rlp.py",
+        tests="logs/tests.txt",
+        protein=WATER_SET_HSP90 + "/protein.pdb",
+        ligands=WATER_SET_HSP90 + "/ligands.sdf",
+        graphml=WATER_SET_HSP90 + "/ligand_network.graphml",
+        rcsb=RCSB_3RLP,
+        atlas_edges=WATERSET_EDGES_CSV,
+    output:
+        edges="data/edges.csv",
+        crystal_pdb="data/hsp90_kung_3rlp_crystal.pdb",
+        dry_pdb="data/hsp90_kung_unseeded_dry.pdb",
+        water_json="data/restored_buried_waters.json",
+        slice_manifest="data/manifests/slice_12_tasks.tsv",
+        full_manifest="data/manifests/full_260_tasks.tsv",
+        png="figures/edge_pocket_waters.png",
+        commentary="figures/edge_pocket_waters.commentary.md",
+    log:
+        "logs/stage_hsp90.log",
+    shell:
+        "{PY} {input.script} "
+        "--hsp90-dir {WATER_SET_HSP90} "
+        "--rcsb-3rlp {input.rcsb} "
+        "--atlas-edges {input.atlas_edges} "
+        "--csbrt-src {CSBRT_SRC} "
+        "--out-dir data "
+        "--figure {output.png} > {log} 2>&1"
+
+
+rule acceptance_fixtures:
+    """Exercise cluster/check_hsp90_run.py against 8 corrupted and 8 clean synthetic run receipts."""
+    input:
+        script="scripts/run_acceptance_fixtures.py",
+        checker="cluster/check_hsp90_run.py",
+        tests="logs/tests.txt",
+    output:
+        corrupted="data/acceptance_corrupted.csv",
+        clean="data/acceptance_clean.csv",
+    log:
+        "logs/acceptance_fixtures.log",
+    shell:
+        "{PY} {input.script} --checker {input.checker} --out-dir data > {log} 2>&1"
+
+
+rule pull_stage1:
+    """Pull Stage-1 GCMC calibration and 12-task slice outputs from thira and run check_hsp90_run.py."""
+    input:
+        script="scripts/pull_stage1_tables.py",
+        checker="cluster/check_hsp90_run.py",
+        manifest="data/manifests/slice_12_tasks.tsv",
+        tests="logs/tests.txt",
+    output:
+        leak_blocks="data/calibration_leak_blocks.csv",
+        equil_stats="data/calibration_equil_stats.csv",
+        all_attempts="data/calibration_all_attempts.csv",
+        slice_runs="data/slice_runs.csv",
+    log:
+        "logs/pull_stage1.log",
+    shell:
+        "{PY} {input.script} "
+        "--manifest {input.manifest} "
+        "--checker {input.checker} "
+        "--out-dir data > {log} 2>&1"
+
+
+rule proposals_and_dashboard:
+    """Generate open-question proposals and local HTML dashboard from adjudicated claims."""
+    input:
+        claims="results/claims.json",
+        belief="results/belief.json",
+    output:
+        proposals_json="results/proposals.json",
+        proposals_md="results/proposals.md",
+        dashboard="results/dashboard.html",
+    shell:
+        "PYTHONPATH=/home/ben/code/claimcheck {PY} -m claimcheck.propose . && "
+        "PYTHONPATH=/home/ben/code/claimcheck {PY} -m claimcheck.dashboard . {output.dashboard}"
+
+
+rule grading:
+    """Record quotability and provenance ledger summary via claimcheck.grading."""
+    input:
+        claims="results/claims.json",
+        croissant="results/croissant.json",
+        graph="results/graph.ttl",
+        dcat="results/dcat.ttl",
+        belief="results/belief.json",
+        proposals_json="results/proposals.json",
+        proposals_md="results/proposals.md",
+        dashboard="results/dashboard.html",
+        figure="figures/edge_pocket_waters.png",
+        commentary="figures/edge_pocket_waters.commentary.md",
+    output:
+        "results/grading.txt",
+    shell:
+        "PYTHONPATH=/home/ben/code/claimcheck {PY} -m claimcheck.grading . "
+        "> {output} 2>&1 || true; cat {output}"

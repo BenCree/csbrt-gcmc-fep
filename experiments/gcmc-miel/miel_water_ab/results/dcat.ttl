@@ -1,0 +1,85 @@
+@prefix cc: <https://w3id.org/claimcheck/ns#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix spdx: <http://spdx.org/rdf/terms#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/dataset/miel_water_ab> a dcat:Dataset ;
+    dct:description """Two questions, and they need different cohorts because the cohorts carry
+different endpoints.
+
+PLA15, the 15 receptors miel benchmarks on, has only a dry QM interaction
+energy as its reference. Adding water to the receptor changes the quantity
+being predicted, so that benchmark cannot reward water by construction. What it
+can answer is how large a term is being ignored: the interaction energy against
+a dry receptor against the same energy with the hydration network present,
+across an occupancy ladder so the answer is a curve rather than one arm.
+
+A71EV2A carries pKD for 492 compounds over 176 Butina clusters, so it is where
+"does water improve accuracy" can be asked of a physical observable. Its 492
+receptors do not give 492 networks: measured over 780 pairs of 40 of them, the
+pocket C-alpha differ by a median of 0.195 angstrom and the pocket side chains
+by 0.499, which is crystallographic noise. One network, 492 ligands.
+
+Before either question, the runs have to be shown sound, which is what most of
+this project is. Every trajectory failure here has been silent. A task exits 0,
+the file is well formed, and the number inside is wrong: twenty mdCATH tasks
+completed in nine seconds with every row a 404; a scorer wrote fifteen rows with
+an empty energy column; 118 of 1,262 fepbench runs had the protein split across
+the periodic boundary; a pocket still filling looked converged because a rising
+series is flat over any short window. None is visible in a file count. All are
+visible in the file's own contents, which is what `verify_runs.py` reads.
+
+Two errors found while building this, both of which would have produced a
+confident wrong A/B. `ghosts.pdb` is written BEFORE the GCMC run with the
+sphere's waters converted to ghosts, so 2OBF has zero water oxygens inside its
+8 angstrom sphere there where production averaged 13.1; a network built from it
+would have been bulk solvent. And a half-to-half drift computed over the whole
+trace rather than over production alone includes equilibration, which starts at
+zero waters, so every run looked unsettled: the production-only drift at 240
+cycles is +0.46, -2.48, -0.23, -0.30 and -0.10 waters, four of five settled.""" ;
+    dct:identifier "miel_water_ab" ;
+    dct:title "Does a GCMC water network change what miel predicts, and are the runs that produce it sound" ;
+    dcat:distribution <https://w3id.org/claimcheck/distribution/data_a71_joined.csv>,
+        <https://w3id.org/claimcheck/distribution/data_verification.csv>,
+        <https://w3id.org/claimcheck/distribution/data_water_networks_a71.csv> ;
+    cc:claimsChecked 5 ;
+    cc:claimsRefuted 1 ;
+    cc:claimsUnverifiable 0 .
+
+<https://w3id.org/claimcheck/checksum/data_a71_joined.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "5e886de92fcce8a03d5cffe23d85a31455bedda5025f187b8c26655c42de54df" .
+
+<https://w3id.org/claimcheck/checksum/data_verification.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "47ea0c68af2201378be4283d365019283b73671c0e32902caf9a5699f667052e" .
+
+<https://w3id.org/claimcheck/checksum/data_water_networks_a71.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "ec4ff9cda31fcf601b2d9241a90ccb977fd53c998395cb35ae02900d053de469" .
+
+<https://w3id.org/claimcheck/distribution/data_a71_joined.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "a71_joined.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_a71_joined.csv> ;
+    dcat:byteSize "64847"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/a71_joined.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_verification.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "verification.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_verification.csv> ;
+    dcat:byteSize "3794"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/verification.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_water_networks_a71.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "water_networks_a71.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_water_networks_a71.csv> ;
+    dcat:byteSize "150443"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/water_networks_a71.csv" ;
+    dcat:mediaType "text/csv" .
+

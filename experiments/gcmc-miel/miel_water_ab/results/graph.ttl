@@ -1,0 +1,351 @@
+@prefix cr: <http://mlcommons.org/croissant/> .
+@prefix evi: <https://w3id.org/EVI#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sc: <https://schema.org/> .
+@prefix tl: <https://w3id.org/claimcheck/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.restrained_occ0.3> a cr:Field ;
+    rdfs:comment "As above at occupancy 0.3 or above, the most permissive rung and the one closest to bulk solvent." ;
+    sc:name "restrained_occ0.3" ;
+    tl:inDataset "a71" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/miel_water_ab/file/data_a71_joined_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.restrained_occ0.7> a cr:Field ;
+    rdfs:comment "As above at occupancy 0.7 or above." ;
+    sc:name "restrained_occ0.7" ;
+    tl:inDataset "a71" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/miel_water_ab/file/data_a71_joined_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.restrained_occ0.9> a cr:Field ;
+    rdfs:comment "The same energy with the C-alpha-restrained GCMC network present at occupancy 0.9 or above. Waters appear in both the complex and the receptor term, so their internal energy cancels." ;
+    sc:name "restrained_occ0.9" ;
+    tl:inDataset "a71" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/miel_water_ab/file/data_a71_joined_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/miel_water_ab/records/networks.n_sites_above> a cr:Field ;
+    rdfs:comment "Hydration sites clearing the threshold in sites.csv." ;
+    sc:name "n_sites_above" ;
+    tl:inDataset "networks" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/miel_water_ab/file/data_water_networks_a71_csv> ;
+    tl:unit "count" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/miel_water_ab/records/networks.n_unmatched> a cr:Field ;
+    rdfs:comment "Sites that cleared the threshold and had no water molecule to take. Their occupancy was partial and the final frame happened to be dry there." ;
+    sc:name "n_unmatched" ;
+    tl:inDataset "networks" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/miel_water_ab/file/data_water_networks_a71_csv> ;
+    tl:unit "count" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/miel_water_ab/records/networks.n_waters_placed> a cr:Field ;
+    rdfs:comment "Sites for which a real water molecule, hydrogens included, was found within the match distance in waters_final.pdb." ;
+    sc:name "n_waters_placed" ;
+    tl:inDataset "networks" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/miel_water_ab/file/data_water_networks_a71_csv> ;
+    tl:unit "count" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/miel_water_ab/records/networks.occupancy_threshold> a cr:Field ;
+    rdfs:comment "Fraction of production samples a site must hold a water to enter the network. 0.9, 0.7, 0.5 and 0.3 are emitted so the A/B is a curve." ;
+    sc:name "occupancy_threshold" ;
+    tl:inDataset "networks" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/miel_water_ab/file/data_water_networks_a71_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/miel_water_ab/records/verification.threshold> a cr:Field ;
+    rdfs:comment "The limit this value was judged against, written into the row so a verdict can be re-read against a different one later." ;
+    sc:name "threshold" ;
+    tl:inDataset "verification" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/miel_water_ab/file/data_verification_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/miel_water_ab/records/verification.value> a cr:Field ;
+    rdfs:comment "The number the check measured. Its meaning depends on the check and is stated in the reason column: waters of drift, angstrom of contact or extent, standard deviations of energy shift, or a count." ;
+    sc:name "value" ;
+    tl:inDataset "verification" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/miel_water_ab/file/data_verification_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/miel_water_ab/verdict/A5_the_network_barely_changes_the_ranking> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/miel_water_ab/relationship/A5_the_network_barely_changes_the_ranking> .
+
+<https://w3id.org/claimcheck/graph> a owl:Ontology ;
+    owl:imports <https://w3id.org/EVI> .
+
+<https://w3id.org/claimcheck/node/dry_qm_reference> a tl:Node ;
+    rdfs:label "The PLA15 QM interaction energy, computed without water" ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/node/gcmc_network> a tl:Node ;
+    rdfs:label "Hydration sites and their occupancies from a grand canonical run" ;
+    tl:nodeKind "representation" .
+
+<https://w3id.org/claimcheck/node/ghost_ceiling> a tl:Node ;
+    rdfs:label "Insertion capped by --n-ghosts, which is flat and reads as converged" ;
+    tl:nodeKind "condition" .
+
+<https://w3id.org/claimcheck/node/ghosts_pdb> a tl:Node ;
+    rdfs:label "ghosts.pdb as a source of the equilibrated water network" ;
+    tl:nodeKind "representation" .
+
+<https://w3id.org/claimcheck/node/one_network_per_protein> a tl:Node ;
+    rdfs:label "492 crystal structures of one protein give one water network" ;
+    tl:nodeKind "condition" .
+
+<https://w3id.org/claimcheck/node/pkd_endpoint> a tl:Node ;
+    rdfs:label "A71EV2A pKD over 492 compounds and 176 Butina clusters" ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/node/production_only_drift> a tl:Node ;
+    rdfs:label "Half-to-half water count drift computed over production alone" ;
+    tl:nodeKind "method" .
+
+<https://w3id.org/claimcheck/node/water_improves_miel> a tl:Node ;
+    rdfs:label "Including the hydration network improves what miel predicts" ;
+    tl:nodeKind "strategy" .
+
+<https://w3id.org/claimcheck/node/waters_final> a tl:Node ;
+    rdfs:label "Real waters inside the sphere at the end of production, hydrogens included" ;
+    tl:nodeKind "representation" .
+
+<https://w3id.org/claimcheck/node/whole_trace_drift> a tl:Node ;
+    rdfs:label "The same drift computed over equilibration and production together" ;
+    tl:nodeKind "method" .
+
+<https://w3id.org/claimcheck/exp/miel_water_ab/evidence/A1_size_ranks_the_492> a evi:Evidence ;
+    rdfs:label """THE KNOWN ANSWER. Heavy-atom count correlates with affinity in every cohort
+this project has measured, at +0.4732 out of fold across three of them, and
+`gcmc_water_rescore` registered +0.45 for this same cohort on 2026-09-19. If
+this comes back near zero the join is broken and no other verdict in this block
+means anything, which is what a known answer is for.
+
+A refutation here is a broken join or a mislabelled cohort, not a discovery
+about chemistry.
+""" ;
+    sc:identifier "data/a71_joined.csv :: n_heavy, pkd" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/miel_water_ab/relationship/A1_size_ranks_the_492> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/miel_water_ab/evidence/A2_random_control_is_flat> a evi:Evidence ;
+    rdfs:label """THE RANDOM CONTROL, and the number that says what this design can resolve. Its
+interval is the width below which no arm's result is a result. On the 32
+compound version that width was about 0.8 and nothing could be concluded; over
+176 Butina clusters it should fall to about 0.3.
+
+A refutation, meaning a control that correlates, would say the bootstrap or the
+seeding is wrong rather than anything about water.
+""" ;
+    sc:identifier "data/a71_joined.csv :: random_control, pkd" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/miel_water_ab/relationship/A2_random_control_is_flat> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/miel_water_ab/evidence/A3_dry_energy_ranks> a evi:Evidence ;
+    rdfs:label """THE NULL EVERY WET ARM MUST BEAT. A more negative interaction energy should mean
+tighter binding, so a useful scorer gives a NEGATIVE rho. The sign is stated
+rather than assumed because this project has shipped it backwards before.
+
+-0.35 is the value `gcmc_water_rescore` registered for its own energy arms on
+this cohort, used here so the two experiments can be read side by side. It is
+expected to sit below heavy-atom count at +0.45, which is the standing result
+this whole line of work has to answer.
+""" ;
+    sc:identifier "data/a71_joined.csv :: dry, pkd" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/miel_water_ab/relationship/A3_dry_energy_ranks> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/miel_water_ab/evidence/A4_the_network_does_not_beat_dry> a evi:Evidence ;
+    rdfs:label """THE PREDICTION IS NO CHANGE, registered at the same value as the dry arm because
+that is what the measured evidence points to. A PM6/COSMO desolvation term made
+ranking on this same cohort WORSE, median change in Spearman -0.148 with all ten
+variants inside [-0.381, -0.031] (`fep_value` exp7, 490 complexes over 175
+Butina clusters). GCMC-placed waters made cross-docking worse by -4.89
+percentage points [-7.12, -2.72] over 476 ligands. And `ev71_water_network`
+found no coupled network in this pocket to model: the mean phi between site
+occupancies is +0.001.
+
+WHAT WOULD REFUTE IT EITHER WAY. An arm reaching -0.50 or beyond, clear of the
+dry arm's interval, is the first positive water result this project has and
+would need checking as a bug before being read as one. An arm at -0.20 or
+weaker, clear of dry the other way, says explicit waters subtract exactly as a
+bulk penalty did, and goal 1 is in serious trouble. An interval overlapping the
+dry arm's is UNRESOLVED and must be written that way, not as "no effect".
+""" ;
+    sc:identifier "data/a71_joined.csv :: restrained_occ0.5, pkd" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/miel_water_ab/relationship/A4_the_network_does_not_beat_dry> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/miel_water_ab/evidence/A5_the_network_barely_changes_the_ranking> a evi:Evidence ;
+    rdfs:label """THE MECHANISM CHECK, and the one that distinguishes a null from a broken arm.
+The waters enter both the complex and the receptor term, so what survives is the
+ligand's interaction with those waters alone, a small term on top of a large
+one. The two arms should therefore rank the compounds almost identically.
+
+A value near 1.0 with A4 unresolved means the water term is real but too small
+to move the ranking. A value well below 0.9 means the arms differ substantially
+while ranking no better, which points at placement noise rather than a signal.
+Registered at 0.95 and not 1.0 because a claim at the boundary measures the
+bootstrap's resolution rather than the science (`ledger/ERRORS.md` #310).
+""" ;
+    sc:identifier "data/a71_joined.csv :: dry, restrained_occ0.5" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/miel_water_ab/relationship/A5_the_network_barely_changes_the_ranking> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.n_heavy> a cr:Field ;
+    rdfs:comment "Ligand heavy-atom count. The standard this project carries in every ranking comparison, because it out-predicts every interaction energy tested here out of fold." ;
+    sc:name "n_heavy" ;
+    tl:inDataset "a71" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/miel_water_ab/file/data_a71_joined_csv> ;
+    tl:unit "count" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.random_control> a cr:Field ;
+    rdfs:comment "One draw per compound from a standard Gaussian, seeded. Not shuffled labels: a dimension-matched control that says what this design resolves when there is nothing to find." ;
+    sc:name "random_control" ;
+    tl:inDataset "a71" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/miel_water_ab/file/data_a71_joined_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/miel_water_ab/relationship/A1_size_ranks_the_492> a tl:Relationship ;
+    rdfs:comment "claimed 0.45 lies within the 95% CI [0.139, 0.679] for r = 0.535, resampling 175 butina_cluster(s)" ;
+    tl:ciHigh 6.79194e-01 ;
+    tl:ciLow 1.39168e-01 ;
+    tl:claimId "A1_size_ranks_the_492" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 4.5e-01 ;
+    tl:estimate 5.35128e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/miel_water_ab> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "butina_cluster" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/miel_water_ab/evidence/A1_size_ranks_the_492> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.n_heavy> ;
+    tl:y <https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.pkd> .
+
+<https://w3id.org/claimcheck/exp/miel_water_ab/relationship/A2_random_control_is_flat> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.069, 0.122] for r = 0.007, resampling 175 butina_cluster(s)" ;
+    tl:ciHigh 1.21769e-01 ;
+    tl:ciLow -6.8946e-02 ;
+    tl:claimId "A2_random_control_is_flat" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 6.893e-03 ;
+    tl:inProject <https://w3id.org/claimcheck/project/miel_water_ab> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "butina_cluster" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/miel_water_ab/evidence/A2_random_control_is_flat> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.random_control> ;
+    tl:y <https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.pkd> .
+
+<https://w3id.org/claimcheck/exp/miel_water_ab/relationship/A3_dry_energy_ranks> a tl:Relationship ;
+    rdfs:comment "claimed -0.35 lies within the 95% CI [-0.414, -0.026] for r = -0.253, resampling 175 butina_cluster(s)" ;
+    tl:ciHigh -2.5744e-02 ;
+    tl:ciLow -4.13692e-01 ;
+    tl:claimId "A3_dry_energy_ranks" ;
+    tl:claimIdDeclared true ;
+    tl:claimed -3.5e-01 ;
+    tl:estimate -2.53422e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/miel_water_ab> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "butina_cluster" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/miel_water_ab/evidence/A3_dry_energy_ranks> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.dry> ;
+    tl:y <https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.pkd> .
+
+<https://w3id.org/claimcheck/exp/miel_water_ab/relationship/A4_the_network_does_not_beat_dry> a tl:Relationship ;
+    rdfs:comment "claimed -0.35 lies within the 95% CI [-0.417, -0.032] for r = -0.251, resampling 164 butina_cluster(s)" ;
+    tl:ciHigh -3.1926e-02 ;
+    tl:ciLow -4.17039e-01 ;
+    tl:claimId "A4_the_network_does_not_beat_dry" ;
+    tl:claimIdDeclared true ;
+    tl:claimed -3.5e-01 ;
+    tl:estimate -2.50741e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/miel_water_ab> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "butina_cluster" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/miel_water_ab/evidence/A4_the_network_does_not_beat_dry> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.restrained_occ0.5> ;
+    tl:y <https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.pkd> .
+
+<https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.dry> a cr:Field ;
+    rdfs:comment "MACE-OFF23 interaction energy against the bare receptor, which is the quantity miel computes. The paired control for every wet arm." ;
+    sc:name "dry" ;
+    tl:inDataset "a71" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/miel_water_ab/file/data_a71_joined_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.restrained_occ0.5> a cr:Field ;
+    rdfs:comment "As above at occupancy 0.5 or above. The middle of the ladder and the arm the claims below are registered on, chosen before the data because picking the best-performing threshold afterwards would be selection on the answer." ;
+    sc:name "restrained_occ0.5" ;
+    tl:inDataset "a71" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/miel_water_ab/file/data_a71_joined_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/miel_water_ab/relationship/A5_the_network_barely_changes_the_ranking> a tl:Relationship ;
+    rdfs:comment "claimed 0.95 lies OUTSIDE the 95% CI [0.891, 0.944] for r = 0.920, resampling 164 butina_cluster(s)" ;
+    tl:ciHigh 9.43683e-01 ;
+    tl:ciLow 8.90561e-01 ;
+    tl:claimId "A5_the_network_barely_changes_the_ranking" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 9.5e-01 ;
+    tl:estimate 9.19674e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/miel_water_ab> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "butina_cluster" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/miel_water_ab/evidence/A5_the_network_barely_changes_the_ranking> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.dry> ;
+    tl:y <https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.restrained_occ0.5> .
+
+<https://w3id.org/claimcheck/exp/miel_water_ab/file/data_verification_csv> a cr:FileObject ;
+    sc:name "data_verification_csv" ;
+    sc:sha256 "47ea0c68af2201378be4283d365019283b73671c0e32902caf9a5699f667052e" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/miel_water_ab/records/a71.pkd> a cr:Field ;
+    rdfs:comment "Experimental affinity from the OpenBind EV-A71 2A set, higher is tighter binding." ;
+    sc:name "pkd" ;
+    tl:inDataset "a71" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/miel_water_ab/file/data_a71_joined_csv> ;
+    tl:unit "pKD" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/miel_water_ab/file/data_water_networks_a71_csv> a cr:FileObject ;
+    sc:name "data_water_networks_a71_csv" ;
+    sc:sha256 "ec4ff9cda31fcf601b2d9241a90ccb977fd53c998395cb35ae02900d053de469" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/project/miel_water_ab> a sc:Dataset ;
+    sc:distribution <https://w3id.org/claimcheck/exp/miel_water_ab/file/data_a71_joined_csv>,
+        <https://w3id.org/claimcheck/exp/miel_water_ab/file/data_verification_csv>,
+        <https://w3id.org/claimcheck/exp/miel_water_ab/file/data_water_networks_a71_csv> ;
+    sc:name "miel_water_ab" .
+
+<https://w3id.org/claimcheck/exp/miel_water_ab/file/data_a71_joined_csv> a cr:FileObject ;
+    sc:name "data_a71_joined_csv" ;
+    sc:sha256 "5e886de92fcce8a03d5cffe23d85a31455bedda5025f187b8c26655c42de54df" ;
+    tl:origin "computed" .
+

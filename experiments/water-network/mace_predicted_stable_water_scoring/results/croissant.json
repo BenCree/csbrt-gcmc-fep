@@ -1,0 +1,259 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "mace_predicted_stable_water_scoring",
+  "description": "Evaluating MACE prediction of pocket stable hydration sites and bridging water energetics",
+  "https://w3id.org/claimcheck/ns#context": "",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "mace_water_scores_csv",
+      "name": "mace_water_scores_csv",
+      "contentUrl": "../data/mace_water_scores.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "3b2dcbdc27851d6e1fe32a789a22be95ac64e274cb0745193277a6e69188effe",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "mace_water_scores_csv_records",
+      "name": "mace_water_scores_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "mace_water",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "mace_water_scores_csv_records/pkd",
+          "name": "pkd",
+          "description": "Experimental binding affinity",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "mace_water_scores_csv"
+            },
+            "extract": {
+              "column": "pkd"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "pKD",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "mace_water_scores_csv_records/heavy_atom_count",
+          "name": "heavy_atom_count",
+          "description": "Ligand heavy-atom count",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "mace_water_scores_csv"
+            },
+            "extract": {
+              "column": "heavy_atom_count"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "count",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "mace_water_scores_csv_records/dry",
+          "name": "dry",
+          "description": "MACE-OFF23 interaction energy against bare receptor",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "mace_water_scores_csv"
+            },
+            "extract": {
+              "column": "dry"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "mace_water_scores_csv_records/mace_stable_water_score",
+          "name": "mace_stable_water_score",
+          "description": "MACE interaction energy incorporating stable hydration network",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "mace_water_scores_csv"
+            },
+            "extract": {
+              "column": "mace_stable_water_score"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "mace_water_scores_csv_records/n_bridge_sites",
+          "name": "n_bridge_sites",
+          "description": "Number of bridging hydration sites within 2.5 A of ligand",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "mace_water_scores_csv"
+            },
+            "extract": {
+              "column": "n_bridge_sites"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "count",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "mace_water_scores_csv_records/random_control",
+          "name": "random_control",
+          "description": "Standard Gaussian draw per compound",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "mace_water_scores_csv"
+            },
+            "extract": {
+              "column": "random_control"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "EV-A71 fragment scores under MACE predicted stable water models"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "mace_water.heavy_atom_count",
+      "y": "mace_water.pkd",
+      "xUnit": "count",
+      "yUnit": "pKD",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.535,
+      "estimate": 0.535128,
+      "ciLow": 0.139168,
+      "ciHigh": 0.679194,
+      "nUnits": 175,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.535 lies within the 95% CI [0.139, 0.679] for r = 0.535, resampling 175 butina_cluster(s)",
+      "evidenceSource": "Standard heavy-atom baseline check on EV-A71 fragments",
+      "evidenceLocator": "data/mace_water_scores.csv :: heavy_atom_count, pkd",
+      "extractedBy": null
+    },
+    {
+      "x": "mace_water.random_control",
+      "y": "mace_water.pkd",
+      "xUnit": "1",
+      "yUnit": "pKD",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "estimate": 0.025341,
+      "ciLow": -0.05631,
+      "ciHigh": 0.126482,
+      "nUnits": 175,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.056, 0.126] for r = 0.025, resampling 175 butina_cluster(s)",
+      "evidenceSource": "Random control must have zero correlation with pkd",
+      "evidenceLocator": "data/mace_water_scores.csv :: random_control, pkd",
+      "extractedBy": null
+    },
+    {
+      "x": "mace_water.mace_stable_water_score",
+      "y": "mace_water.pkd",
+      "xUnit": "kcal/mol",
+      "yUnit": "pKD",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": -0.295,
+      "estimate": -0.293661,
+      "ciLow": -0.429841,
+      "ciHigh": -0.087411,
+      "nUnits": 122,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed -0.295 lies within the 95% CI [-0.430, -0.087] for r = -0.294, resampling 122 butina_cluster(s)",
+      "evidenceSource": "MACE stable water score correlates negatively with pkd and excludes zero",
+      "evidenceLocator": "data/mace_water_scores.csv :: mace_stable_water_score, pkd",
+      "extractedBy": null
+    },
+    {
+      "x": "mace_water.n_bridge_sites",
+      "y": "mace_water.pkd",
+      "xUnit": "count",
+      "yUnit": "pKD",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": -0.17,
+      "estimate": -0.130254,
+      "ciLow": -0.187009,
+      "ciHigh": -0.051088,
+      "nUnits": 175,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed -0.17 lies within the 95% CI [-0.187, -0.051] for r = -0.130, resampling 175 butina_cluster(s)",
+      "evidenceSource": "Count of bridging hydration sites correlates with experimental affinity",
+      "evidenceLocator": "data/mace_water_scores.csv :: n_bridge_sites, pkd",
+      "extractedBy": null
+    }
+  ]
+}

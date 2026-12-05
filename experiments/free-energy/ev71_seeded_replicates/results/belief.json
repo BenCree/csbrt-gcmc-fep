@@ -1,0 +1,90 @@
+{
+  "summary": {
+    "nodes": 3,
+    "claims": 2,
+    "artefacts": 0,
+    "recomputed": 0,
+    "by_status": {
+      "measured": 1,
+      "untested": 1
+    },
+    "stale_pairs": 2,
+    "open_questions": 1,
+    "caveats": 0,
+    "caveat_deliveries": 0,
+    "caveats_undeliverable": 1,
+    "contradictory_triples": 0,
+    "vocabulary": {
+      "predicates": 13,
+      "statuses": 7,
+      "node_kinds": 7,
+      "open_question_statuses": [
+        "assumed",
+        "contested",
+        "untested"
+      ],
+      "caveat_statuses": [
+        "assumed",
+        "contested",
+        "falsified",
+        "untested"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "replicates_vary_water",
+      "kind": "condition",
+      "label": "F2 and F3: each FEP replicate of an edge starts from a distinct GCMC run whose final-frame water differs"
+    },
+    {
+      "id": "seed_is_applied",
+      "kind": "condition",
+      "label": "S1: the recorded run seed is the seed every OpenMM context used, read back"
+    },
+    {
+      "id": "water_spread_measured",
+      "kind": "quantity",
+      "label": "P1: the share of edges whose replicate range widens when the water placement varies"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "replicates_vary_water --is_precondition_of--> water_spread_measured",
+      "subject": "replicates_vary_water",
+      "predicate": "is_precondition_of",
+      "object": "water_spread_measured",
+      "status": "measured",
+      "evidence": "F2 and F3 agree, 24 of 24 state-A ligands each, 95% Clopper-Pearson [0.858, 1.0]: three distinct GCMC runs per ligand, and every pair of final frames differs at one or more common-catalog sites; F6 mean 12.2 sites [11.5, 12.9] over ligands (results/claims.json).",
+      "note": "if the final frames carry the same water, P1 measures the seed alone",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "seed_is_applied --is_precondition_of--> water_spread_measured",
+      "subject": "seed_is_applied",
+      "predicate": "is_precondition_of",
+      "object": "water_spread_measured",
+      "status": "untested",
+      "evidence": "",
+      "note": "SOMD2 2026.1.0 has no seed option, so the seed is applied by the shim and read back; a recorded seed that did not run makes the receipt false",
+      "recomputed_from": ""
+    }
+  ],
+  "rests_on": {},
+  "open_questions": [
+    {
+      "claim": "seed_is_applied --is_precondition_of--> water_spread_measured",
+      "status": "untested",
+      "subject": "seed_is_applied",
+      "predicate": "is_precondition_of",
+      "object": "water_spread_measured",
+      "predicate_means": "object is meaningless unless subject holds first",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "SOMD2 2026.1.0 has no seed option, so the seed is applied by the shim and read back; a recorded seed that did not run makes the receipt false",
+      "recomputed_from": "",
+      "defined_in": ""
+    }
+  ],
+  "caveats": [],
+  "contradictions": []
+}

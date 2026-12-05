@@ -1,0 +1,476 @@
+# Are the EV-A71 2A edges whose replicates disagree by more than 2 kcal/mol the
+# edges whose FREE LEGS failed to minimise?
+#
+# ---------------------------------------------------------------------------
+# LAB BOOK (2026-12-02)
+# ---------------------------------------------------------------------------
+# question  /home/ben/code/projects/free-energy/csbrt-gcmc-fep/METHODS_GATHERED_2026-12-01.md
+#           reports that the first replicate series (fep-runs, prepare_fep.py
+#           3195ef9b, align_to_bound_pose true) built its free legs around the
+#           unaligned ligand, which GitHub commit 9fc64e8 says placed the
+#           free-leg ligand outside its cavity, and that "Minimisation failed"
+#           lines appear in free legs and in no bound leg. The hypothesis under
+#           test is that this explains the five edges of the paper's scatter
+#           whose three replicates span more than 2 kcal/mol. YES if the outlier
+#           edges are the failed-free-leg edges (O2) and failed edges rank high
+#           on range (O1); NO if the outliers carry no failure.
+# data      thira:/home/moshe/cry/project_2/runs/<series>/<edge>/{bound,free}/log.txt
+#           for twelve series (staged by rule `fetch_logs`, read-only on
+#           thira); each replicate's analysis.json, staged by
+#           /home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter
+#           (rule `fetch`) and read in place. Independent unit: the EDGE.
+#           fep-runs (S1): 52 edges, 51 with a three-replicate range, 5 above
+#           2 kcal/mol. rex (S2): 52 edges, 46 with a range. rex2 (S3) and
+#           rex-lambda21 (S4): the same 8 edges, 11 against 21 windows.
+# method    the table rule parses every log (definitions in
+#           scripts/build_tables.py) and every estimator is a claimcheck one:
+#           roc_auc, binomial_count, spearman, mean, sign_test, fraction. The
+#           choice that could have gone differently: a failure is the
+#           CONSTRAINT class of "Minimisation failed" only. The OpenMM-context
+#           class (PTX error 222, 572 lines, the first fep-runs launch) is a
+#           GPU-driver failure and is kept in its own column, never pooled.
+# controls  KA1 (known answer: the range this rule computes from analysis.json
+#           reproduces gcmc_fep_scatter's from the network table); DG1
+#           (degenerate: the bound-leg constraint class is empty, so an AUC on
+#           it must be unverifiable); RC1 (random: the failure column rotated
+#           by half the cohort); RCW (random: the window reduction with a fixed
+#           alternating sign flip).
+# units     one number is one edge's spread over three replicate runs of one
+#           series, kcal/mol; nothing is averaged across series.
+# cost      CPU seconds; about 770 MB of log text staged as gzip archives. No
+#           GPU, no simulation, nothing written on thira.
+#
+# ---------------------------------------------------------------------------
+# WHEN THESE WERE REGISTERED, STATED EXACTLY
+# ---------------------------------------------------------------------------
+# RETROSPECTIVE. Every run finished in 2026-07 and 2026-08. Before writing this
+# file the author ran read-only `grep -l` over the thira logs and saw WHICH
+# edges carry a constraint-class failure in each series (fep-runs: 4 edges,
+# x7026a_to_x7510a in rep1 only, and x7135a_to_x7570a, x7257a_to_x7475a,
+# x7317a_to_x7427a in all three; rex: 6 edges in all three replicates, and the
+# same 6 edges have no analysis.json; rex2, rex-lambda21: none), and saw that
+# three of the four fep-runs edges are not in gcmc_fep_scatter's >2 kcal/mol
+# set. The claimed values below are what the HYPOTHESIS predicts, written
+# without tuning to what was seen; O3 is the one claim formed after that read
+# and is labelled post hoc.
+#
+# ---------------------------------------------------------------------------
+# WHAT EACH CLAIM CAN RESOLVE, COUNTED BEFORE THE RULE RAN
+# ---------------------------------------------------------------------------
+# O1  roc_auc over 51 fep-runs edges with 3 positives and 48 negatives. The
+#     bootstrap resamples edges, so the interval is set by 3 positive units: it
+#     can refute only if the three sit consistently low, and agree only if they
+#     sit consistently high. A row per edge-replicate (153 rows) adds rows, not
+#     units: the positives are still 3 edges, and only one edge fails in one
+#     replicate alone (x7026a_to_x7510a, rep1), so a within-edge contrast has
+#     one unit and is not registered.
+# O2  binomial_count over the 5 outlier edges, Clopper-Pearson. 0 of 5 gives
+#     [0, 0.522] and 1 of 5 [0.005, 0.716], both outside [0.8, 1.0]: refuted.
+#     2 to 5 of 5 straddle 0.8 (5 of 5 is [0.478, 1.0]): unverifiable. This
+#     claim CAN NEVER AGREE at n = 5; it can only refute.
+# O8  the same shape on the same 5 edges: refutes at 0 or 1 of 5, never agrees.
+# O3  binomial_count over the 6 rex failed edges: 6 of 6 gives [0.541, 1.0],
+#     which agrees with [0.5, 1.0]; 0 of 6 gives [0, 0.459], refuted; anything
+#     between is unverifiable. The fep-runs counterpart has 4 units, where no
+#     count can resolve [0.5, 1.0] (0 of 4 is [0, 0.602], 4 of 4 [0.398, 1.0]),
+#     so it is NOT registered; its count is in data/s1_failed_edges.csv.
+# O4  fraction over 52 edges; an all-zero column gives [0, 0] and agrees.
+# O6, O7  Spearman over 51 edges; on this repository's measured scale an
+#     interval about 0.5 wide.
+# W1, W2  8 edges. The sign test agrees only if nearly every edge improves;
+#     three of the eight are fep-runs outliers, and if the eight were chosen
+#     for being bad in rex2, a drop in rex-lambda21 is partly regression to
+#     the mean. How they were chosen is NOT RECORDED in any file read.
+
+[project]
+name = "ev71_outlier_edge_diagnostic"
+title = "Are the EV-A71 2A edges with replicate ranges above 2 kcal/mol the edges whose free legs failed to minimise?"
+version = "0.1.0"
+date_published = "2026-12-02"
+license = "https://creativecommons.org/publicdomain/zero/1.0/"
+citation = """Recomputation from the SOMD2 2026.1.0 leg logs and analysis
+records of the EV-A71 2A pyrrolidine relative-FEP campaign,
+thira:/home/moshe/cry/project_2/runs (series fep-runs, rex, rex2,
+rex-lambda21), against the free-leg placement defect described in
+/home/ben/code/projects/free-energy/csbrt-gcmc-fep/METHODS_GATHERED_2026-12-01.md."""
+
+# ---------------------------------------------------------------------------
+# DATASETS
+# ---------------------------------------------------------------------------
+
+[[datasets]]
+id = "s1_edges"
+origin = "computed"
+level = "reference"
+files = ["data/s1_edges.csv"]
+title = "fep-runs (S1, the paper's scatter): one row per edge, its three-replicate range, its log-derived failure indicators, overlaps, leg free-energy ranges and rotamer anchors"
+
+[[datasets]]
+id = "s2_edges"
+origin = "computed"
+level = "reference"
+files = ["data/s2_edges.csv"]
+title = "rex (S2): one row per edge, the same columns as s1_edges"
+
+[[datasets]]
+id = "s1_outliers"
+origin = "computed"
+level = "reference"
+files = ["data/s1_outliers.csv"]
+title = "The fep-runs edges whose three replicates span more than 2 kcal/mol, one row per edge"
+
+[[datasets]]
+id = "s2_failed"
+origin = "computed"
+level = "reference"
+files = ["data/s2_failed_edges.csv"]
+title = "The rex edges with a constraint-class minimisation failure in a free leg, one row per edge"
+
+[[datasets]]
+id = "s1_failed"
+origin = "computed"
+level = "reference"
+files = ["data/s1_failed_edges.csv"]
+title = "The fep-runs edges with a constraint-class minimisation failure in a free leg, one row per edge (description only, no claim: 4 units resolve nothing)"
+
+[[datasets]]
+id = "windows"
+origin = "computed"
+level = "reference"
+files = ["data/windows.csv"]
+title = "The 8 edges run with 11 windows (rex2) and 21 windows (rex-lambda21), same preparation code, one row per edge"
+
+[[datasets]]
+id = "legs"
+origin = "computed"
+level = "reference"
+files = ["data/legs.csv"]
+title = "One row per series, edge and leg: the parsed log, failure lines by class, attempts, windows failed in any and in the final attempt"
+
+# ---------------------------------------------------------------------------
+# VARIABLES
+# ---------------------------------------------------------------------------
+
+[[variables]]
+dataset = "s1_edges"
+name = "edge"
+unit = "1"
+description = "Edge identifier, state_a_to_state_b. The resampling unit."
+
+[[variables]]
+dataset = "s1_edges"
+name = "range_kcal_mol"
+unit = "kcal/mol"
+description = "max - min over fep-runs-rep1..3 of relative_binding_free_energy[0] in analysis.json (ddG = dG_bound - dG_free). Blank when any replicate lacks analysis.json."
+
+[[variables]]
+dataset = "s1_edges"
+name = "scatter_range_kcal_mol"
+unit = "kcal/mol"
+description = "The same edge's range as /home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data/edges.csv computes it, from the network fit table rather than analysis.json. Joined by edge in the table rule."
+
+[[variables]]
+dataset = "s1_edges"
+name = "free_fail_any"
+unit = "1"
+description = "1 when any replicate's free-leg log.txt has at least one 'Minimisation failed ... satisfying the constraints' line, in any attempt. The failure indicator under test."
+
+[[variables]]
+dataset = "s1_edges"
+name = "free_fail_rotated"
+unit = "1"
+description = "free_fail_any rotated by floor(n/2) rows in edge order: a fixed derangement with no RNG. The random control."
+
+[[variables]]
+dataset = "s1_edges"
+name = "bound_fail_any"
+unit = "1"
+description = "1 when any replicate's bound-leg log.txt has a constraint-class minimisation failure. The OpenMM-context (PTX) class is NOT counted here."
+
+[[variables]]
+dataset = "s1_edges"
+name = "min_overlap"
+unit = "1"
+description = "Minimum over both legs and three replicates of the adjacent-window MBAR overlap minimum recorded in analysis.json. The alchemical best-practice floor is 0.03 (Mey et al., LiveCoMS 2(1):18378)."
+
+[[variables]]
+dataset = "s1_edges"
+name = "rotamer_anchor_bonds"
+unit = "1"
+description = "Distinct (lambda end, bond) pairs in ghostly's 'Potential rotamer anchor ... is a rotatable sp3 bond' warnings, final attempt of the free-leg log, maximum over replicates."
+
+[[variables]]
+dataset = "s2_edges"
+name = "edge"
+unit = "1"
+description = "Edge identifier. The resampling unit."
+
+[[variables]]
+dataset = "s2_edges"
+name = "range_kcal_mol"
+unit = "kcal/mol"
+description = "max - min over rex-rep1..3 of relative_binding_free_energy[0]; blank when any replicate lacks analysis.json."
+
+[[variables]]
+dataset = "s2_edges"
+name = "free_fail_any"
+unit = "1"
+description = "As in s1_edges, for the rex series."
+
+[[variables]]
+dataset = "s1_outliers"
+name = "edge"
+unit = "1"
+description = "Edge identifier. The resampling unit."
+
+[[variables]]
+dataset = "s1_outliers"
+name = "free_fail_any"
+unit = "1"
+description = "As in s1_edges."
+
+[[variables]]
+dataset = "s1_outliers"
+name = "free_leg_spread_dominates"
+unit = "1"
+description = "1 when the range over three replicates of the free-leg free energy (last free_pmf entry) exceeds that of the bound leg (last bound_pmf entry)."
+
+[[variables]]
+dataset = "s2_failed"
+name = "edge"
+unit = "1"
+description = "Edge identifier. The resampling unit."
+
+[[variables]]
+dataset = "s2_failed"
+name = "estimate_lost"
+unit = "1"
+description = "1 when the edge has no three-replicate range because at least one replicate has no analysis.json."
+
+[[variables]]
+dataset = "s1_failed"
+name = "estimate_lost"
+unit = "1"
+description = "As in s2_failed, for fep-runs."
+
+[[variables]]
+dataset = "windows"
+name = "edge"
+unit = "1"
+description = "Edge identifier. The resampling unit."
+
+[[variables]]
+dataset = "windows"
+name = "range_reduction_kcal_mol"
+unit = "kcal/mol"
+description = "Three-replicate range with 11 windows (rex2) minus the range with 21 windows (rex-lambda21). Positive means more windows narrowed the range."
+
+[[variables]]
+dataset = "windows"
+name = "reduction_sign_flipped"
+unit = "kcal/mol"
+description = "range_reduction_kcal_mol multiplied by +1, -1, +1, ... in edge order: a fixed sign flip with no RNG. The random control for W1."
+
+[[variables]]
+dataset = "legs"
+name = "constraint_lines"
+unit = "1"
+description = "Count of constraint-class 'Minimisation failed' lines in the leg's log.txt over all attempts. Description only."
+
+# ---------------------------------------------------------------------------
+# CONTROLS
+# ---------------------------------------------------------------------------
+
+[[relationships]]
+id = "KA1_log_table_range_reproduces_scatter_range_KNOWN_ANSWER"
+x = "s1_edges.range_kcal_mol"
+y = "s1_edges.scatter_range_kcal_mol"
+kind = "correlation"
+method = "spearman"
+claimed_range = [0.9999, 1.0]
+resampling_unit = "edge"
+evidence.source = """KNOWN ANSWER. The same 51 ranges computed two ways: here \
+from each replicate's analysis.json, in gcmc_fep_scatter from the network fit \
+table (whose C7 claim matched it to the raw analysis). Ranks must agree. If \
+this fails, the join between the log tables and the paper's scatter is broken \
+and no other verdict here describes the scatter. A range rather than 1.0 \
+because the two sources round differently in the fourth decimal."""
+
+[[relationships]]
+id = "DG1_bound_leg_constraint_class_is_empty_DEGENERATE"
+x = "s1_edges.bound_fail_any"
+y = "s1_edges.range_kcal_mol"
+kind = "correlation"
+method = "roc_auc"
+claimed = 0.5
+resampling_unit = "edge"
+evidence.source = """DEGENERATE CONTROL. If no bound leg carries a \
+constraint-class failure (O4), the positive class is empty and the AUC is \
+undefined, so this MUST come back unverifiable. Agrees or refuted would mean \
+the estimator scores an empty class, or that O4 is false."""
+
+[[relationships]]
+id = "RC1_rotated_failure_indicator_ranks_at_chance_RANDOM_CONTROL"
+x = "s1_edges.free_fail_rotated"
+y = "s1_edges.range_kcal_mol"
+kind = "correlation"
+method = "roc_auc"
+claimed = 0.5
+resampling_unit = "edge"
+evidence.source = """RANDOM CONTROL for O1. The failure column rotated by half \
+the cohort, same number of positives, same ranges. Chance is 0.5 and it should \
+lie inside the interval. If this refutes, three arbitrary edges separate on \
+range as readily as the failed ones and O1 cannot be read."""
+
+[[relationships]]
+id = "RCW_sign_flipped_window_reduction_centres_on_zero_RANDOM_CONTROL"
+x = "windows.reduction_sign_flipped"
+y = "windows.reduction_sign_flipped"
+kind = "value"
+method = "mean"
+claimed = 0.0
+resampling_unit = "edge"
+evidence.source = """RANDOM CONTROL for W1. The same eight reductions with a \
+fixed alternating sign. 0.0 should lie inside the interval; if it does not, \
+one or two edges dominate the mean and W1 reads that edge, not the window \
+count."""
+
+# ---------------------------------------------------------------------------
+# THE QUESTION
+# ---------------------------------------------------------------------------
+
+[[relationships]]
+id = "O1_failed_free_leg_edges_rank_high_on_replicate_range"
+x = "s1_edges.free_fail_any"
+y = "s1_edges.range_kcal_mol"
+kind = "correlation"
+method = "roc_auc"
+claimed_range = [0.5, 1.0]
+resampling_unit = "edge"
+evidence.source = """PREDICTION from the free-leg placement hypothesis \
+(METHODS_GATHERED_2026-12-01.md, section (e)): an edge whose free leg failed \
+to minimise is more likely than one that did not to have a wide replicate \
+range, so the AUC of the failure indicator against range is above chance. The \
+weakest form of the hypothesis is registered, so a refutation is the stronger \
+statement. 3 positive edges of 51 (counted above); retrospective."""
+
+[[relationships]]
+id = "O2_outlier_edges_are_failed_free_leg_edges"
+x = "s1_outliers.free_fail_any"
+y = "s1_outliers.free_fail_any"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.8, 1.0]
+resampling_unit = "edge"
+evidence.source = """PREDICTION, the hypothesis in its direct form: the five \
+edges with replicate range above 2 kcal/mol are edges whose free leg failed to \
+minimise in at least one replicate, so at least 4 of 5 carry a failure. At \
+n = 5 this can refute (0 or 1 of 5) and can never agree; counted above. \
+Retrospective."""
+
+[[relationships]]
+id = "O8_outlier_spread_sits_in_the_free_leg"
+x = "s1_outliers.free_leg_spread_dominates"
+y = "s1_outliers.free_leg_spread_dominates"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.8, 1.0]
+resampling_unit = "edge"
+evidence.source = """PREDICTION, the mechanism: if a misplaced free-leg ligand \
+made an edge an outlier, the replicate spread of that edge sits in the free \
+leg, so the free-leg dG range exceeds the bound-leg dG range on at least 4 of \
+the 5 outliers. Refutes at 0 or 1 of 5, never agrees. Retrospective."""
+
+[[relationships]]
+id = "O4_no_bound_leg_has_a_constraint_failure"
+x = "s1_edges.bound_fail_any"
+y = "s1_edges.bound_fail_any"
+kind = "value"
+method = "fraction"
+claimed = 0.0
+resampling_unit = "edge"
+evidence.source = """REPRODUCTION of METHODS_GATHERED_2026-12-01.md section \
+(e): "Bound legs: 0 non-PTX minimisation failures" (read there for rep1 and \
+rep2 only; here all three replicates). Constraint class only: the OpenMM \
+context class, which rep1's bound legs do carry from the first launch, is a \
+separate column."""
+
+[[relationships]]
+id = "O3_POSTHOC_rex_failed_free_leg_edges_lose_their_estimate"
+x = "s2_failed.estimate_lost"
+y = "s2_failed.estimate_lost"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+resampling_unit = "edge"
+evidence.source = """POST HOC, formed after the read-only grep described in the \
+header showed the rex failure list and the rex missing-analysis list to be the \
+same six edges. Stated so the second way a failed free leg can corrupt a \
+result, by removing the edge rather than widening it, is adjudicated and not \
+asserted. 6 of 6 agrees at [0.541, 1.0]; registered knowing the count."""
+
+[[relationships]]
+id = "O6_lower_lambda_overlap_wider_replicate_range"
+x = "s1_edges.min_overlap"
+y = "s1_edges.range_kcal_mol"
+kind = "correlation"
+method = "spearman"
+claimed_range = [-1.0, 0.0]
+resampling_unit = "edge"
+evidence.source = """PREDICTION: an edge whose worst adjacent-window overlap \
+is small is a poorly connected lambda schedule and should reproduce worse, so \
+the minimum overlap correlates negatively with the replicate range. A recorded \
+alternative explanation of the outliers, independent of the failure logs."""
+
+[[relationships]]
+id = "O7_more_rotatable_anchor_bonds_wider_replicate_range"
+x = "s1_edges.rotamer_anchor_bonds"
+y = "s1_edges.range_kcal_mol"
+kind = "correlation"
+method = "spearman"
+claimed_range = [0.0, 1.0]
+resampling_unit = "edge"
+evidence.source = """PREDICTION: ghostly warns when a ghost group hangs on a \
+rotatable sp3 bond, because the surviving anchor dihedrals let it take \
+rotamers that a 5 ns window may not sample evenly. More such bonds, wider \
+replicate range. A recorded alternative explanation of the outliers."""
+
+[[relationships]]
+id = "W1_more_windows_narrow_the_replicate_range"
+x = "windows.range_reduction_kcal_mol"
+y = "windows.range_reduction_kcal_mol"
+kind = "value"
+method = "mean"
+claimed_range = [0.0, inf]
+resampling_unit = "edge"
+evidence.source = """PREDICTION: going from 11 to 21 lambda windows (rex2 to \
+rex-lambda21, same preparation code 8c5add16, same 5 ns per window, replica \
+exchange in both) narrows the three-replicate range, so the mean reduction is \
+positive. 8 edges. How the eight were chosen is not recorded; if they were \
+chosen for being bad at 11 windows, part of any drop is regression to the \
+mean."""
+
+[[relationships]]
+id = "W2_more_windows_narrow_the_range_on_most_edges"
+x = "windows.range_reduction_kcal_mol"
+y = "windows.range_reduction_kcal_mol"
+kind = "value"
+method = "sign_test"
+claimed_range = [0.5, 1.0]
+resampling_unit = "edge"
+evidence.source = """PREDICTION, the same as W1 counted rather than averaged, \
+so one large edge cannot carry it: on most of the 8 edges the range is \
+narrower with 21 windows."""
+
+# ---------------------------------------------------------------------------
+[belief]
+nodes = [
+  { id = "free_leg_misplacement", kind = "condition", label = "fep-runs free legs built around the unaligned ligand (prepare_fep.py 3195ef9b), seen in the logs as constraint-class minimisation failures" },
+  { id = "replicate_outliers", kind = "quantity", label = "The fep-runs edges whose three replicates span more than 2 kcal/mol" },
+  { id = "lambda_window_count", kind = "condition", label = "11 against 21 lambda windows, same preparation and sampling per window" },
+  { id = "replicate_range", kind = "quantity", label = "The three-replicate range of one edge's ddG" },
+]
+claims = [
+  { subject = "free_leg_misplacement", predicate = "dominates_error_of", object = "replicate_outliers", tested_by = "O2_outlier_edges_are_failed_free_leg_edges" },
+  { subject = "lambda_window_count", predicate = "dominates_error_of", object = "replicate_range", tested_by = "W1_more_windows_narrow_the_replicate_range" },
+]

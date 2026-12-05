@@ -1,0 +1,125 @@
+# gcmc_water_retention: start the simulation FROM the deposited waters and ask whether it keeps
+# them, weighted by their occupancy and with each water's own B-factor as the tolerance.
+#
+# Why this is a new experiment and not another stage of gcmc_ab_targets (project owner,
+# 2026-11-13): the question changed, not the threshold. gcmc_ab_targets asked whether GCMC places
+# waters it was never shown, hit or miss, against a flat 1.5 A, on the 2 or 3 waters PLBenchmark's
+# FEP input happens to retain. This asks whether a method started from the deposited waters KEEPS
+# them, with each water weighted by its occupancy and given its own tolerance, against the waters
+# of the original deposited entries. Different inputs (RCSB entries, not the FEP input), a
+# different protocol (seeded, not apo), a different measurement (retention, not recovery) and a
+# different control (seeds with no density under them). gcmc_ab_targets stays as it is, with its
+# verdicts published; the PLAN.md that would be edited if this came back negative is the water
+# programme's, so it belongs here under gcmc-miel.
+#
+#   snakemake -n all
+#   snakemake -c4 data/entries_fetched.txt      # the deposited entries, from RCSB
+#   snakemake -c4 waters                        # the per-water tables, CPU, seconds
+import sys as _sys
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+include: _CLAIMCHECK_RULES
+
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+JOBREG = PY + " /home/ben/code/al_mace/jobreg.py"
+
+#: The three bench receptors gcmc_ab_targets ran, and the deposited entries they were prepared
+#: from. The identifier is in PLBenchmark's own 00_data/target.yml (`pdb:`) and again in the
+#: HEADER of the prepared protein.pdb, which is how it is checked rather than asserted.
+TARGETS = {"p38": "3FLY", "tyk2": "4GIH", "thrombin": "2ZFF"}
+#: The deposited entries live once, in shared/data, and are never copied into a project.
+ENTRIES = "/home/ben/code/shared/data/pdb_entries"
+#: The prepared simulation receptor and the sphere centre come from gcmc_ab_targets by absolute
+#: path. They are that experiment's outputs and are not copied here.
+AB = "/home/ben/code/projects/water-network/gcmc-miel/gcmc_ab_targets"
+PLBENCH = "/home/ben/code/shared/data/fepbench/plbenchmark/data"
+RADIUS = 8.0
+
+
+#: Every PLBenchmark target and the entry its 00_data/target.yml names, for the cohort sweep.
+#: The three with prepared receptors are the subset above; the other twelve are counted because
+#: how many targets a retention experiment needs is decided by how much site water one holds,
+#: and that is CPU seconds to answer and a GPU-week to guess wrong.
+ALL_TARGETS = {
+    "cdk2": "1H1Q", "cdk8": "5HNB", "cmet": "4R1Y", "eg5": "3L9H", "hif2a": "5TBM",
+    "mcl1": "4HW3", "p38": "3FLY", "pde2": "6EZF", "pfkfb3": "6HVI", "ptp1b": "2QBS",
+    "shp2": "5EHR", "syk": "4PV0", "thrombin": "2ZFF", "tnks2": "4UI5", "tyk2": "4GIH",
+}
+
+
+rule all:
+    input:
+        expand("data/site_waters_{t}.csv", t=TARGETS),
+        expand("data/site_waters_in_sphere_{t}.csv", t=TARGETS),
+        "data/cohort_sizing.csv",
+        "figures/site_water_per_target.png",
+        CLAIMCHECK_OUTPUTS,
+
+
+rule cohort_sizing:
+    """How many deposited waters the site of each benchmark target holds. CPU, seconds."""
+    input:
+        script="scripts/cohort_sizing.py",
+        package="/home/ben/code/projects/water-network/gcmc-miel/water_placement/placement.py",
+        entries=[f"{ENTRIES}/{p}.pdb" for p in ALL_TARGETS.values()],
+    output:
+        table="data/cohort_sizing.csv",
+        figure="figures/site_water_per_target.png",
+        commentary="figures/site_water_per_target.commentary.md",
+    log:
+        "logs/cohort_sizing.log",
+    shell:
+        "{PY} {input.script} --entries " + ENTRIES + " --targets " +
+        ",".join(f"{t}:{p}" for t, p in ALL_TARGETS.items()) +
+        " --out {output.table} --figure {output.figure} > {log} 2>&1"
+
+
+rule waters:
+    """The per-water tables: occupancy, B-factor and the B-derived tolerance. CPU, seconds."""
+    input:
+        expand("data/site_waters_{t}.csv", t=TARGETS),
+
+
+rule fetch_entry:
+    """One deposited entry from RCSB, into shared/data/pdb_entries.
+
+    Downloaded data, kept in its own directory and parsed only by this repository's own PDB
+    reader. The header is checked against the identifier asked for, so a redirect or an error
+    page cannot pass as a structure.
+    """
+    output:
+        pdb=ENTRIES + "/{pdb_id}.pdb",
+    log:
+        "logs/fetch_{pdb_id}.log",
+    shell:
+        "mkdir -p " + ENTRIES + " && "
+        "curl -sSf -o {output.pdb}.part https://files.rcsb.org/download/{wildcards.pdb_id}.pdb "
+        "> {log} 2>&1 && "
+        "grep -q '^HEADER.*{wildcards.pdb_id}' {output.pdb}.part && "
+        "grep -q '^END' {output.pdb}.part && mv {output.pdb}.part {output.pdb} && "
+        "echo 'ok {wildcards.pdb_id}' >> {log}"
+
+
+rule site_waters:
+    """Every deposited water in and near the site, with its occupancy, B-factor and tolerance."""
+    input:
+        script="scripts/site_waters.py",
+        package="/home/ben/code/projects/water-network/gcmc-miel/water_placement/placement.py",
+        entry=lambda w: f"{ENTRIES}/{TARGETS[w.target]}.pdb",
+        sdf=AB + "/data/prepared/{target}/site.sdf",
+        receptor=AB + "/data/prepared/{target}/receptor.pdb",
+        meta=PLBENCH + "/{target}/00_data/target.yml",
+    output:
+        full="data/site_waters_{target}.csv",
+        in_sphere="data/site_waters_in_sphere_{target}.csv",
+    log:
+        "logs/site_waters_{target}.log",
+    params:
+        pdb_id=lambda w: TARGETS[w.target],
+    shell:
+        "{PY} {input.script} --entry {input.entry} --target {wildcards.target} "
+        "--pdb-id {params.pdb_id} --sdf {input.sdf} --receptor {input.receptor} "
+        "--meta {input.meta} --radius " + str(RADIUS) + " --out {output.full} "
+        "--in-sphere-out {output.in_sphere} > {log} 2>&1"

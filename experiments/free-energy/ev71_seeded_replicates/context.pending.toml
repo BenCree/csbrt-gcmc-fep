@@ -1,0 +1,183 @@
+# Pending until the full 52-edge campaign has finished and its records are pulled.
+# The rule that backs these exists (run_tables); kept pending until all edges
+# finish so full-campaign claims are not adjudicated mid-cohort.
+# Registered 2026-12-01, before any seeded run was submitted.
+# (The 9-edge failed-edge rerun block moved to context.toml on 2026-12-04.)
+
+[[datasets]]
+id = "runs"
+origin = "computed"
+level = "real"
+files = ["data/runs.csv"]
+title = "One row per seeded run (edge, replicate): acceptance, seed read-back, protocol and frame checks, and the ddG"
+resampling_unit = "edge_id"
+
+[[datasets]]
+id = "edge_spread"
+origin = "computed"
+level = "real"
+files = ["data/edge_spread.csv"]
+title = "One row per edge with all three seeded replicates accepted: the replicate range here and in the completed campaign"
+resampling_unit = "edge_id"
+
+
+[[variables]]
+dataset = "runs"
+name = "edge_id"
+unit = "1"
+description = "Edge. The resampling unit: the three replicates of an edge share it."
+
+[[variables]]
+dataset = "runs"
+name = "seed_readback_ok"
+unit = "1"
+description = "1 when both legs record signature.seed equal to the receipt's run seed and every context in both seed ledgers read back the seed set, non-zero, at 11 lambda values."
+
+[[variables]]
+dataset = "runs"
+name = "protocol_ok"
+unit = "1"
+description = "1 when both legs record signature.gcmc false and config_sha256 equal to the pinned c343872c... ."
+
+[[variables]]
+dataset = "runs"
+name = "frame_ok"
+unit = "1"
+description = "1 when the preparation record's bound_input_coordinates_sha256 equals the receipt's frame sha256."
+
+[[variables]]
+dataset = "edge_spread"
+name = "edge_id"
+unit = "1"
+description = "Edge. The resampling unit."
+
+[[variables]]
+dataset = "edge_spread"
+name = "range_new"
+unit = "kcal/mol"
+description = "Max minus min of the three seeded replicates' ddG, each from its own GCMC frame."
+
+[[variables]]
+dataset = "edge_spread"
+name = "range_old"
+unit = "kcal/mol"
+description = "The same edge's range in the completed campaign (one shared frame, unrecorded seeds), from /home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data/edges.csv."
+
+[[variables]]
+dataset = "edge_spread"
+name = "range_diff"
+unit = "kcal/mol"
+description = "range_new minus range_old. Positive means the replicates spread wider when the water placement varies."
+
+[[variables]]
+dataset = "edge_spread"
+name = "distinct_frames"
+unit = "1"
+description = "1 when the three replicates' receipts name three different frame sha256."
+
+[[variables]]
+dataset = "edge_spread"
+name = "distinct_seeds"
+unit = "1"
+description = "1 when the three replicates' receipts name three different run seeds."
+
+[[variables]]
+dataset = "edge_spread"
+name = "random_control"
+unit = "1"
+description = "Seeded uniform draw, one per edge."
+
+# ---------------------------------------------------------------------------
+# RUN CLAIMS: one unit at the validation slice, so `unverifiable` there by
+# design; 51 edges at the full campaign.
+# ---------------------------------------------------------------------------
+
+[[relationships]]
+id = "S1_every_run_applied_and_read_back_its_seed"
+x = "runs.seed_readback_ok"
+y = "runs.seed_readback_ok"
+kind = "value"
+method = "fraction"
+claimed_range = [0.95, 1.0]
+resampling_unit = "edge_id"
+evidence.source = "PREDICTION, required to hold. Every run's legs record the receipt's seed and every OpenMM context read back the derived seed, non-zero. A failure means a recorded seed that did not run. At the one-edge slice this has one unit and is unverifiable by design."
+evidence.locator = "data/runs.csv :: seed_readback_ok"
+
+[[relationships]]
+id = "S2_protocol_identical_to_the_completed_campaign"
+x = "runs.protocol_ok"
+y = "runs.protocol_ok"
+kind = "value"
+method = "fraction"
+claimed_range = [0.95, 1.0]
+resampling_unit = "edge_id"
+evidence.source = "PREDICTION, required to hold. Both legs of every run record bound-leg GCMC off and the pinned 5 ns config digest, read from each leg's own signature, not from how it was submitted."
+evidence.locator = "data/runs.csv :: protocol_ok"
+
+[[relationships]]
+id = "S3_each_run_started_from_its_receipts_frame"
+x = "runs.frame_ok"
+y = "runs.frame_ok"
+kind = "value"
+method = "fraction"
+claimed_range = [0.95, 1.0]
+resampling_unit = "edge_id"
+evidence.source = "PREDICTION, required to hold. The preparation record's bound input digest equals the frame the receipt names."
+evidence.locator = "data/runs.csv :: frame_ok"
+
+[[relationships]]
+id = "S4_replicates_of_an_edge_start_from_distinct_frames"
+x = "edge_spread.distinct_frames"
+y = "edge_spread.distinct_frames"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.9, 1.0]
+resampling_unit = "edge_id"
+evidence.source = "PREDICTION, required to hold, the failing twin of gcmc_fep_scatter B1 (51 of 51 edges with one shared frame there). At 51 of 51 the Clopper-Pearson interval is [0.930, 1.0]."
+evidence.locator = "data/edge_spread.csv :: distinct_frames"
+
+[[relationships]]
+id = "S5_replicates_of_an_edge_have_distinct_seeds"
+x = "edge_spread.distinct_seeds"
+y = "edge_spread.distinct_seeds"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.9, 1.0]
+resampling_unit = "edge_id"
+evidence.source = "PREDICTION, required to hold. Three distinct recorded run seeds per edge."
+evidence.locator = "data/edge_spread.csv :: distinct_seeds"
+
+[[relationships]]
+id = "P1_varied_water_widens_the_replicate_range"
+x = "edge_spread.range_diff"
+y = "edge_spread.range_diff"
+kind = "value"
+method = "sign_test"
+event = "positive"
+claimed_range = [0.5, 1.0]
+resampling_unit = "edge_id"
+evidence.source = "PREDICTION, the question. On at least half the edges the three replicates spread wider when each starts from its own GCMC frame than they did from one shared frame. Refuted (interval below 0.5) says water placement adds no spread the seed did not already produce; unverifiable says 51 edges cannot tell. The old range is one draw of three, so a single edge's sign is noisy; the claim is the share."
+evidence.locator = "data/edge_spread.csv :: range_diff"
+
+[[relationships]]
+id = "P2_random_control_does_not_track_the_range_change"
+x = "edge_spread.random_control"
+y = "edge_spread.range_diff"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "edge_id"
+evidence.source = "RANDOM CONTROL, required to hold. A seeded uniform draw per edge against the range change."
+evidence.locator = "data/edge_spread.csv :: random_control, range_diff"
+
+[[relationships]]
+id = "P3_edges_noisy_from_one_frame_stay_noisy"
+x = "edge_spread.range_old"
+y = "edge_spread.range_new"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "edge_id"
+evidence.source = "Registered at 0.0 and PREDICTED TO BE REFUTED, positively. The five edges with ranges above 2 kcal/mol in the completed campaign are large create-and-delete perturbations whose ghost groups can change rotamer (FEP_SCATTER_DIAGNOSIS.md). If that mechanism and not water sets the spread, the same edges stay the noisy ones here."
+evidence.locator = "data/edge_spread.csv :: range_old, range_new"
+

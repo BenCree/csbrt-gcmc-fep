@@ -1,0 +1,1859 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "gcmc_placement_f1",
+  "description": "Does GCMC water placement classify deposited crystal waters better than a random control and a polar-contact standard, scored as F1 from true positives, false positives and false negatives?",
+  "https://w3id.org/claimcheck/ns#context": "REGISTERED 2026-10-21, BEFORE ANY F1 WAS COMPUTED. Owner instruction, same day: Spearman is the\nwrong metric for placement because it cannot count placed, missed and invented waters; use F1.\n\nWHY. water_placement (gcmc-miel) registered one number, recall: the fraction of a receptor's\ndeposited waters with a GCMC site of occupancy >= 0.5 within 1.4 A. Recall alone cannot be\nbeaten by a bad method: placing sites everywhere maximises it. Precision is the other half, and\nthe apo GCMC fills the ligand's volume with water that the holo crystal cannot contain, so\nprecision is where the known asymmetry bites. F1 = 2TP / (2TP + FP + FN) uses both.\n\nDEFINITIONS, FIXED HERE. Predicted points: GCMC sites at occupancy >= 0.5 (the rung recall was\nregistered on), the polar-contact standard's points, or random points in the water-accessible\nvolume (200 draws, new seed 20261021). Match predicted points to deposited waters ONE TO ONE\n(Hungarian assignment on distance, only pairs within 1.4 A, the registered cut-off). TP is a\nmatched pair, FP an unmatched point, FN an unmatched deposited water. The stored recall counts a\nwater as found if ANY site is within 1.4 A, so one site can cover two waters; one-to-one recall\ncannot exceed it (known answer K2). True negatives do not exist for placement in continuous\nspace, so there is no accuracy and no MCC.\n\nPRIMARY ARM keeps every predicted point, as recall did. SECONDARY ARM (ligand-aware) drops, for\nall three methods alike, predicted points within 2.6 A of a ligand heavy atom: the holo crystal\ncannot hold a water there, so those points are false positives by construction.\n\nUNITS. Counts of waters and points per receptor; F1 is dimensionless in [0, 1]. Resampling unit\nthe receptor. A receptor with no deposited waters has no F1 and is excluded and counted\n(data/f1_excluded.csv). A receptor with no predicted point gets TP = 0 and F1 = 0. Nothing is\naveraged across receptors in a headline: the predictions are sign tests over receptors (a tie\ncounts as neither), and the one mean (P3) is stated with its receptor bootstrap interval.\n\nTWO RUNS, NEVER POOLED. free = C-alpha restrained (15 receptors, 14 with deposited waters);\nfrozen = frozen protein (8 receptors, 7 with deposited waters). The frozen run's interval will be\nwide at 7 receptors; an interval containing the claim is unresolved, not confirmation.\n\nWHAT IS ALREADY KNOWN AND WHERE IT CAME FROM. water_placement/data/viewer.json tests: free,\nrecall above random in 10 of 14 (p = 0.18) and at least the standard's in 7 of 9 non-ties\n(p = 0.18); frozen 6 of 7 and 4 of 4. Those are recall, not F1. I had seen them when writing the\npredictions below, which is why P1 and P2 are registered as the weak claim (more than half), not as\na number.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "f1_free_csv",
+      "name": "f1_free_csv",
+      "contentUrl": "../data/f1_free.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "f8474d3f03dfe58b7e2f5a9967898cdcb8adb24ac86846520aba924d5e2a41e5",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "f1_frozen_csv",
+      "name": "f1_frozen_csv",
+      "contentUrl": "../data/f1_frozen.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "7cb4c474fc2046069abe7ed9b2413cb2316845176cc72162b5696586e3ef85a3",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "burial_waters_free_csv",
+      "name": "burial_waters_free_csv",
+      "contentUrl": "../data/burial_waters_free.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "0efef06da01058a868c46bd2e26cbfd78aa7b361a69351d9decda09cb2817509",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "burial_sites_free_csv",
+      "name": "burial_sites_free_csv",
+      "contentUrl": "../data/burial_sites_free.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "28bc4f5e58fdaf95e90cb96e11854fd4d11ba9b2c8c57bac8d982aaa86d3cdfb",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "f1_sweep_free_csv",
+      "name": "f1_sweep_free_csv",
+      "contentUrl": "../data/f1_sweep_free.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "fd7b9d0f7ad771227b7b8035217a762243e7625e8ee99c501425d2f58bee5341",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "burial_waters_frozen_csv",
+      "name": "burial_waters_frozen_csv",
+      "contentUrl": "../data/burial_waters_frozen.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "cff06c92f5779c2aec92d1697e3d35a3d1e626c093264d17a8fc0c86bb031f4a",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "burial_sites_frozen_csv",
+      "name": "burial_sites_frozen_csv",
+      "contentUrl": "../data/burial_sites_frozen.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "cbdca103de90c563a1c0208613ccf664dd09aa31f9bc709b177d75004fb5c8ec",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "f1_sweep_frozen_csv",
+      "name": "f1_sweep_frozen_csv",
+      "contentUrl": "../data/f1_sweep_frozen.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "ae701fb28fceed58912810c81fb71f55eaa2273a2ea9d6180b557b1a56af4b81",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "f1_free_csv_records",
+      "name": "f1_free_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "f1_free",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "f1_free_csv_records/receptor",
+          "name": "receptor",
+          "description": "PDB code of the receptor; the resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "f1_free_csv"
+            },
+            "extract": {
+              "column": "receptor"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "f1_free_csv_records/f1_gcmc",
+          "name": "f1_gcmc",
+          "description": "F1 of GCMC sites at occupancy >= 0.5 against the deposited waters, one-to-one matching within 1.4 A, every site kept.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "f1_free_csv"
+            },
+            "extract": {
+              "column": "f1_gcmc"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "f1_free_csv_records/f1_gcmc_la",
+          "name": "f1_gcmc_la",
+          "description": "The same F1 after dropping predicted points within 2.6 A of a ligand heavy atom.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "f1_free_csv"
+            },
+            "extract": {
+              "column": "f1_gcmc_la"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "f1_free_csv_records/f1_known",
+          "name": "f1_known",
+          "description": "Known answer: the deposited waters used as the predictions. Must be 1.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "f1_free_csv"
+            },
+            "extract": {
+              "column": "f1_known"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "f1_free_csv_records/d_gcmc_vs_random",
+          "name": "d_gcmc_vs_random",
+          "description": "f1_gcmc minus the mean F1 of 200 random draws with the same number of points.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "f1_free_csv"
+            },
+            "extract": {
+              "column": "d_gcmc_vs_random"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "f1_free_csv_records/d_gcmc_vs_std",
+          "name": "d_gcmc_vs_std",
+          "description": "f1_gcmc minus the F1 of the polar-contact standard with the same number of points.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "f1_free_csv"
+            },
+            "extract": {
+              "column": "d_gcmc_vs_std"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "f1_free_csv_records/d_la_vs_all",
+          "name": "d_la_vs_all",
+          "description": "f1_gcmc_la minus f1_gcmc.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "f1_free_csv"
+            },
+            "extract": {
+              "column": "d_la_vs_all"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "f1_free_csv_records/recall11_le_any",
+          "name": "recall11_le_any",
+          "description": "1 if the one-to-one recall of the GCMC sites is at most the stored any-within recall.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "f1_free_csv"
+            },
+            "extract": {
+              "column": "recall11_le_any"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "f1_free_csv_records/random_regen_inside_band",
+          "name": "random_regen_inside_band",
+          "description": "1 if the regenerated random control's mean any-within recall lies inside the stored 95 per cent band of 200 draws.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "f1_free_csv"
+            },
+            "extract": {
+              "column": "random_regen_inside_band"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "f1_free_csv_records/random_u",
+          "name": "random_u",
+          "description": "One seeded standard Gaussian per receptor; the dimension-matched random control.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "f1_free_csv"
+            },
+            "extract": {
+              "column": "random_u"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "f1_free_csv_records/constant_zero",
+          "name": "constant_zero",
+          "description": "A constant column for the degenerate control.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "f1_free_csv"
+            },
+            "extract": {
+              "column": "constant_zero"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per receptor with deposited waters, free (C-alpha restrained) run: TP, FP, FN and F1 for GCMC sites at occupancy 0.5, the polar standard and 200 random draws"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "f1_frozen_csv_records",
+      "name": "f1_frozen_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "f1_frozen",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "f1_frozen_csv_records/receptor",
+          "name": "receptor",
+          "description": "PDB code of the receptor; the resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "f1_frozen_csv"
+            },
+            "extract": {
+              "column": "receptor"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "f1_frozen_csv_records/f1_gcmc",
+          "name": "f1_gcmc",
+          "description": "F1 of GCMC sites at occupancy >= 0.5 against the deposited waters, one-to-one matching within 1.4 A, every site kept.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "f1_frozen_csv"
+            },
+            "extract": {
+              "column": "f1_gcmc"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "f1_frozen_csv_records/f1_gcmc_la",
+          "name": "f1_gcmc_la",
+          "description": "The same F1 after dropping predicted points within 2.6 A of a ligand heavy atom.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "f1_frozen_csv"
+            },
+            "extract": {
+              "column": "f1_gcmc_la"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "f1_frozen_csv_records/f1_known",
+          "name": "f1_known",
+          "description": "Known answer: the deposited waters used as the predictions. Must be 1.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "f1_frozen_csv"
+            },
+            "extract": {
+              "column": "f1_known"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "f1_frozen_csv_records/d_gcmc_vs_random",
+          "name": "d_gcmc_vs_random",
+          "description": "f1_gcmc minus the mean F1 of 200 random draws with the same number of points.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "f1_frozen_csv"
+            },
+            "extract": {
+              "column": "d_gcmc_vs_random"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "f1_frozen_csv_records/d_gcmc_vs_std",
+          "name": "d_gcmc_vs_std",
+          "description": "f1_gcmc minus the F1 of the polar-contact standard with the same number of points.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "f1_frozen_csv"
+            },
+            "extract": {
+              "column": "d_gcmc_vs_std"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "f1_frozen_csv_records/d_la_vs_all",
+          "name": "d_la_vs_all",
+          "description": "f1_gcmc_la minus f1_gcmc.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "f1_frozen_csv"
+            },
+            "extract": {
+              "column": "d_la_vs_all"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "f1_frozen_csv_records/recall11_le_any",
+          "name": "recall11_le_any",
+          "description": "1 if the one-to-one recall of the GCMC sites is at most the stored any-within recall.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "f1_frozen_csv"
+            },
+            "extract": {
+              "column": "recall11_le_any"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "f1_frozen_csv_records/random_regen_inside_band",
+          "name": "random_regen_inside_band",
+          "description": "1 if the regenerated random control's mean any-within recall lies inside the stored 95 per cent band of 200 draws.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "f1_frozen_csv"
+            },
+            "extract": {
+              "column": "random_regen_inside_band"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "f1_frozen_csv_records/random_u",
+          "name": "random_u",
+          "description": "One seeded standard Gaussian per receptor; the dimension-matched random control.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "f1_frozen_csv"
+            },
+            "extract": {
+              "column": "random_u"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "f1_frozen_csv_records/constant_zero",
+          "name": "constant_zero",
+          "description": "A constant column for the degenerate control.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "f1_frozen_csv"
+            },
+            "extract": {
+              "column": "constant_zero"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "The same table for the frozen-protein run"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "burial_waters_free_csv_records",
+      "name": "burial_waters_free_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "bw_free",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "burial_waters_free_csv_records/receptor",
+          "name": "receptor",
+          "description": "receptor (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "burial_waters_free_csv"
+            },
+            "extract": {
+              "column": "receptor"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "burial_waters_free_csv_records/random_u",
+          "name": "random_u",
+          "description": "random_u (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "burial_waters_free_csv"
+            },
+            "extract": {
+              "column": "random_u"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "burial_waters_free_csv_records/constant_zero",
+          "name": "constant_zero",
+          "description": "constant_zero (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "burial_waters_free_csv"
+            },
+            "extract": {
+              "column": "constant_zero"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "burial_waters_free_csv_records/burial_4p5",
+          "name": "burial_4p5",
+          "description": "burial_4p5: receptor heavy-atom counts within 4.5 and 5.0 A of the deposited water oxygen; found_gcmc 0 or 1; burial_5p0_ge_4p5 is 1 if the 5.0 A count is at least the 4.5 A count.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "burial_waters_free_csv"
+            },
+            "extract": {
+              "column": "burial_4p5"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "burial_waters_free_csv_records/burial_5p0",
+          "name": "burial_5p0",
+          "description": "burial_5p0: receptor heavy-atom counts within 4.5 and 5.0 A of the deposited water oxygen; found_gcmc 0 or 1; burial_5p0_ge_4p5 is 1 if the 5.0 A count is at least the 4.5 A count.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "burial_waters_free_csv"
+            },
+            "extract": {
+              "column": "burial_5p0"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "burial_waters_free_csv_records/found_gcmc",
+          "name": "found_gcmc",
+          "description": "found_gcmc: receptor heavy-atom counts within 4.5 and 5.0 A of the deposited water oxygen; found_gcmc 0 or 1; burial_5p0_ge_4p5 is 1 if the 5.0 A count is at least the 4.5 A count.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "burial_waters_free_csv"
+            },
+            "extract": {
+              "column": "found_gcmc"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "burial_waters_free_csv_records/burial_5p0_ge_4p5",
+          "name": "burial_5p0_ge_4p5",
+          "description": "burial_5p0_ge_4p5: receptor heavy-atom counts within 4.5 and 5.0 A of the deposited water oxygen; found_gcmc 0 or 1; burial_5p0_ge_4p5 is 1 if the 5.0 A count is at least the 4.5 A count.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "burial_waters_free_csv"
+            },
+            "extract": {
+              "column": "burial_5p0_ge_4p5"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per deposited water, free run: burial (receptor heavy atoms within 4.5 and 5.0 A of the oxygen) and whether the one-to-one matching found it"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "burial_sites_free_csv_records",
+      "name": "burial_sites_free_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "bs_free",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "burial_sites_free_csv_records/receptor",
+          "name": "receptor",
+          "description": "receptor (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "burial_sites_free_csv"
+            },
+            "extract": {
+              "column": "receptor"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "burial_sites_free_csv_records/random_u",
+          "name": "random_u",
+          "description": "random_u (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "burial_sites_free_csv"
+            },
+            "extract": {
+              "column": "random_u"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "burial_sites_free_csv_records/constant_zero",
+          "name": "constant_zero",
+          "description": "constant_zero (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "burial_sites_free_csv"
+            },
+            "extract": {
+              "column": "constant_zero"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "burial_sites_free_csv_records/burial_4p5",
+          "name": "burial_4p5",
+          "description": "burial_4p5: receptor heavy atoms within 4.5 A of the GCMC site; is_tp 1 if matched to a deposited water.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "burial_sites_free_csv"
+            },
+            "extract": {
+              "column": "burial_4p5"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "burial_sites_free_csv_records/is_tp",
+          "name": "is_tp",
+          "description": "is_tp: receptor heavy atoms within 4.5 A of the GCMC site; is_tp 1 if matched to a deposited water.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "burial_sites_free_csv"
+            },
+            "extract": {
+              "column": "is_tp"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per GCMC site at occupancy >= 0.5, free run: burial of the site and whether it matched a deposited water"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "f1_sweep_free_csv_records",
+      "name": "f1_sweep_free_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "sw_free",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "f1_sweep_free_csv_records/receptor",
+          "name": "receptor",
+          "description": "receptor (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "f1_sweep_free_csv"
+            },
+            "extract": {
+              "column": "receptor"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "f1_sweep_free_csv_records/random_u",
+          "name": "random_u",
+          "description": "random_u (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "f1_sweep_free_csv"
+            },
+            "extract": {
+              "column": "random_u"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "f1_sweep_free_csv_records/constant_zero",
+          "name": "constant_zero",
+          "description": "constant_zero (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "f1_sweep_free_csv"
+            },
+            "extract": {
+              "column": "constant_zero"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "f1_sweep_free_csv_records/d_f1_08_vs_05",
+          "name": "d_f1_08_vs_05",
+          "description": "F1 at occupancy >= 0.8 minus F1 at occupancy >= 0.5.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "f1_sweep_free_csv"
+            },
+            "extract": {
+              "column": "d_f1_08_vs_05"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per receptor, free run: F1 of GCMC sites at each occupancy threshold from 0.2 to 1.0"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "burial_waters_frozen_csv_records",
+      "name": "burial_waters_frozen_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "bw_frozen",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "burial_waters_frozen_csv_records/receptor",
+          "name": "receptor",
+          "description": "receptor (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "burial_waters_frozen_csv"
+            },
+            "extract": {
+              "column": "receptor"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "burial_waters_frozen_csv_records/random_u",
+          "name": "random_u",
+          "description": "random_u (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "burial_waters_frozen_csv"
+            },
+            "extract": {
+              "column": "random_u"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "burial_waters_frozen_csv_records/constant_zero",
+          "name": "constant_zero",
+          "description": "constant_zero (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "burial_waters_frozen_csv"
+            },
+            "extract": {
+              "column": "constant_zero"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "burial_waters_frozen_csv_records/burial_4p5",
+          "name": "burial_4p5",
+          "description": "burial_4p5: receptor heavy-atom counts within 4.5 and 5.0 A of the deposited water oxygen; found_gcmc 0 or 1; burial_5p0_ge_4p5 is 1 if the 5.0 A count is at least the 4.5 A count.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "burial_waters_frozen_csv"
+            },
+            "extract": {
+              "column": "burial_4p5"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "burial_waters_frozen_csv_records/burial_5p0",
+          "name": "burial_5p0",
+          "description": "burial_5p0: receptor heavy-atom counts within 4.5 and 5.0 A of the deposited water oxygen; found_gcmc 0 or 1; burial_5p0_ge_4p5 is 1 if the 5.0 A count is at least the 4.5 A count.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "burial_waters_frozen_csv"
+            },
+            "extract": {
+              "column": "burial_5p0"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "burial_waters_frozen_csv_records/found_gcmc",
+          "name": "found_gcmc",
+          "description": "found_gcmc: receptor heavy-atom counts within 4.5 and 5.0 A of the deposited water oxygen; found_gcmc 0 or 1; burial_5p0_ge_4p5 is 1 if the 5.0 A count is at least the 4.5 A count.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "burial_waters_frozen_csv"
+            },
+            "extract": {
+              "column": "found_gcmc"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "burial_waters_frozen_csv_records/burial_5p0_ge_4p5",
+          "name": "burial_5p0_ge_4p5",
+          "description": "burial_5p0_ge_4p5: receptor heavy-atom counts within 4.5 and 5.0 A of the deposited water oxygen; found_gcmc 0 or 1; burial_5p0_ge_4p5 is 1 if the 5.0 A count is at least the 4.5 A count.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "burial_waters_frozen_csv"
+            },
+            "extract": {
+              "column": "burial_5p0_ge_4p5"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per deposited water, frozen run: burial (receptor heavy atoms within 4.5 and 5.0 A of the oxygen) and whether the one-to-one matching found it"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "burial_sites_frozen_csv_records",
+      "name": "burial_sites_frozen_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "bs_frozen",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "burial_sites_frozen_csv_records/receptor",
+          "name": "receptor",
+          "description": "receptor (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "burial_sites_frozen_csv"
+            },
+            "extract": {
+              "column": "receptor"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "burial_sites_frozen_csv_records/random_u",
+          "name": "random_u",
+          "description": "random_u (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "burial_sites_frozen_csv"
+            },
+            "extract": {
+              "column": "random_u"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "burial_sites_frozen_csv_records/constant_zero",
+          "name": "constant_zero",
+          "description": "constant_zero (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "burial_sites_frozen_csv"
+            },
+            "extract": {
+              "column": "constant_zero"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "burial_sites_frozen_csv_records/burial_4p5",
+          "name": "burial_4p5",
+          "description": "burial_4p5: receptor heavy atoms within 4.5 A of the GCMC site; is_tp 1 if matched to a deposited water.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "burial_sites_frozen_csv"
+            },
+            "extract": {
+              "column": "burial_4p5"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "burial_sites_frozen_csv_records/is_tp",
+          "name": "is_tp",
+          "description": "is_tp: receptor heavy atoms within 4.5 A of the GCMC site; is_tp 1 if matched to a deposited water.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "burial_sites_frozen_csv"
+            },
+            "extract": {
+              "column": "is_tp"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per GCMC site at occupancy >= 0.5, frozen run: burial of the site and whether it matched a deposited water"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "f1_sweep_frozen_csv_records",
+      "name": "f1_sweep_frozen_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "sw_frozen",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "f1_sweep_frozen_csv_records/receptor",
+          "name": "receptor",
+          "description": "receptor (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "f1_sweep_frozen_csv"
+            },
+            "extract": {
+              "column": "receptor"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "f1_sweep_frozen_csv_records/random_u",
+          "name": "random_u",
+          "description": "random_u (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "f1_sweep_frozen_csv"
+            },
+            "extract": {
+              "column": "random_u"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "f1_sweep_frozen_csv_records/constant_zero",
+          "name": "constant_zero",
+          "description": "constant_zero (receptor = resampling unit; random_u a seeded standard Gaussian; constant_zero a constant).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "f1_sweep_frozen_csv"
+            },
+            "extract": {
+              "column": "constant_zero"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "f1_sweep_frozen_csv_records/d_f1_08_vs_05",
+          "name": "d_f1_08_vs_05",
+          "description": "F1 at occupancy >= 0.8 minus F1 at occupancy >= 0.5.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "f1_sweep_frozen_csv"
+            },
+            "extract": {
+              "column": "d_f1_08_vs_05"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per receptor, frozen run: F1 of GCMC sites at each occupancy threshold from 0.2 to 1.0"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "f1_free.d_gcmc_vs_random",
+      "y": "f1_free.d_gcmc_vs_random",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "sign_test",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 0.785714,
+      "ciLow": 0.571429,
+      "ciHigh": 1.0,
+      "nUnits": 14,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.5714, 1] for sign_test = 0.7857 (11 of 14 receptor(s) are the event, exact two-sided binomial p = 0.0574 against 0.5), resampling 14 receptor(s) lies within the claimed range [0.5, 1]",
+      "evidenceSource": "PREDICTION. GCMC F1 exceeds the random control's mean F1 in more than half the receptors, free run. Recall already beat random in most receptors; F1 adds precision, and random points have low precision too, so the order should hold. Refuted would mean the sites are no better than points drawn anywhere in the accessible volume once false positives are counted.",
+      "evidenceLocator": "data/f1_free.csv :: d_gcmc_vs_random",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "f1_free.d_gcmc_vs_std",
+      "y": "f1_free.d_gcmc_vs_std",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "sign_test",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 0.777778,
+      "ciLow": 0.444444,
+      "ciHigh": 1.0,
+      "nUnits": 9,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the 95% CI [0.4444, 1] for sign_test = 0.7778 (7 of 9 receptor(s) are the event, exact two-sided binomial p = 0.18 against 0.5), resampling 9 receptor(s) straddles a bound of the claimed range [0.5, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "PREDICTION. GCMC F1 exceeds the polar-contact standard's F1 in more than half the receptors, free run (ties count as neither). Recall beat the standard in 7 of 9 non-ties on the free run (p = 0.18), which is not resolved. The standard places points where a crystallographer would, so a refutation says GCMC adds nothing a contact rule does not.",
+      "evidenceLocator": "data/f1_free.csv :: d_gcmc_vs_std",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "f1_free.f1_gcmc",
+      "y": "f1_free.f1_gcmc",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        0.5
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 0.5,
+      "estimate": 0.244202,
+      "ciLow": 0.154763,
+      "ciHigh": 0.330783,
+      "nUnits": 14,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.1548, 0.3308] for mean = 0.2442, resampling 14 receptor(s) lies within the claimed range [0, 0.5]",
+      "evidenceSource": "PREDICTION, absolute level. The mean GCMC F1 over receptors is at most 0.5, free run: recall at the 0.5 rung was 0.375 and 0.75 on the first two receptors and many sites sit in the ligand volume, so precision should be low. Refuted (interval wholly above 0.5) would say GCMC placement is a good classifier of deposited waters in absolute terms.",
+      "evidenceLocator": "data/f1_free.csv :: f1_gcmc",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "f1_free.d_la_vs_all",
+      "y": "f1_free.d_la_vs_all",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "sign_test",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 0.545455,
+      "ciLow": 0.272727,
+      "ciHigh": 0.818182,
+      "nUnits": 11,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the 95% CI [0.2727, 0.8182] for sign_test = 0.5455 (6 of 11 receptor(s) are the event, exact two-sided binomial p = 1 against 0.5), resampling 11 receptor(s) straddles a bound of the claimed range [0.5, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "PREDICTION, secondary arm. Dropping points inside the ligand's volume raises the GCMC F1 in more than half the receptors, free run, because those points cannot match a holo crystal water. A tie counts as neither. If this fails, the ligand-volume asymmetry is not what limits precision.",
+      "evidenceLocator": "data/f1_free.csv :: d_la_vs_all",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "f1_free.f1_known",
+      "y": "f1_free.f1_known",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": 1.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 14,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 1.0 lies within the 95% CI [1, 1] for mean = 1, resampling 14 receptor(s)",
+      "evidenceSource": "KNOWN ANSWER. The scorer applied to the deposited waters themselves must give TP = n, FP = FN = 0, F1 = 1 in every receptor. If not, the matching or the counting is broken and every other number in this file is void.",
+      "evidenceLocator": "data/f1_free.csv :: f1_known",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "f1_free.recall11_le_any",
+      "y": "f1_free.recall11_le_any",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "sign_test",
+      "claimed": 1.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 14,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 1.0 lies within the 95% CI [1, 1] for sign_test = 1 (14 of 14 receptor(s) are the event, exact two-sided binomial p = 0.000122 against 0.5), resampling 14 receptor(s)",
+      "evidenceSource": "KNOWN ANSWER by construction. One-to-one matching cannot find more waters than the registered any-within recall, which lets one site cover several. All receptors must satisfy it; a violation means the two recalls are not computed from the same points.",
+      "evidenceLocator": "data/f1_free.csv :: recall11_le_any",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "f1_free.random_regen_inside_band",
+      "y": "f1_free.random_regen_inside_band",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "sign_test",
+      "claimed": null,
+      "claimedRange": [
+        0.8,
+        1.0
+      ],
+      "claimedLow": 0.8,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 14,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [1, 1] for sign_test = 1 (14 of 14 receptor(s) are the event, exact two-sided binomial p = 0.000122 against 0.5), resampling 14 receptor(s) lies within the claimed range [0.8, 1]",
+      "evidenceSource": "KNOWN ANSWER. The random draws are regenerated here with a new seed because the stored ones were not kept. Their mean any-within recall must fall inside the stored 95 per cent band (200 draws) in at least 80 per cent of receptors, or the regenerated control is not the control recall was registered against.",
+      "evidenceLocator": "data/f1_free.csv :: random_regen_inside_band",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "f1_free.random_u",
+      "y": "f1_free.f1_gcmc",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.534815,
+      "ciLow": -0.1004,
+      "ciHigh": 0.955357,
+      "nUnits": 14,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "claimed 0.0 lies within the 95% CI [-0.100, 0.955] for r = 0.535, resampling 14 receptor(s) \u2014 but that interval is 1.056 wide, over the 1.0 at which it stops discriminating. The data cannot tell, which is not the same as the claim holding",
+      "evidenceSource": "RANDOM CONTROL, dimension-matched: one seeded Gaussian per receptor against the GCMC F1. If it ranks, the design is leaking structure into row order.",
+      "evidenceLocator": "data/f1_free.csv :: random_u against f1_gcmc",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "f1_free.constant_zero",
+      "y": "f1_free.f1_gcmc",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": null,
+      "ciLow": null,
+      "ciHigh": null,
+      "nUnits": null,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "r is undefined on 14 usable pair(s)",
+      "evidenceSource": "DEGENERATE CONTROL that must come back unverifiable, not agrees. A constant column has no ranks.",
+      "evidenceLocator": "data/f1_free.csv :: constant_zero against f1_gcmc",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "f1_frozen.d_gcmc_vs_random",
+      "y": "f1_frozen.d_gcmc_vs_random",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "sign_test",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 0.857143,
+      "ciLow": 0.571429,
+      "ciHigh": 1.0,
+      "nUnits": 7,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.5714, 1] for sign_test = 0.8571 (6 of 7 receptor(s) are the event, exact two-sided binomial p = 0.125 against 0.5), resampling 7 receptor(s) lies within the claimed range [0.5, 1]",
+      "evidenceSource": "PREDICTION. GCMC F1 exceeds the random control's mean F1 in more than half the receptors, frozen run. Recall already beat random in most receptors; F1 adds precision, and random points have low precision too, so the order should hold. Refuted would mean the sites are no better than points drawn anywhere in the accessible volume once false positives are counted.",
+      "evidenceLocator": "data/f1_frozen.csv :: d_gcmc_vs_random",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "f1_frozen.d_gcmc_vs_std",
+      "y": "f1_frozen.d_gcmc_vs_std",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "sign_test",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 4,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [1, 1] for sign_test = 1 (4 of 4 receptor(s) are the event, exact two-sided binomial p = 0.125 against 0.5), resampling 4 receptor(s) lies within the claimed range [0.5, 1]",
+      "evidenceSource": "PREDICTION. GCMC F1 exceeds the polar-contact standard's F1 in more than half the receptors, frozen run (ties count as neither). Recall beat the standard in 7 of 9 non-ties on the free run (p = 0.18), which is not resolved. The standard places points where a crystallographer would, so a refutation says GCMC adds nothing a contact rule does not.",
+      "evidenceLocator": "data/f1_frozen.csv :: d_gcmc_vs_std",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "f1_frozen.f1_gcmc",
+      "y": "f1_frozen.f1_gcmc",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        0.5
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 0.5,
+      "estimate": 0.222923,
+      "ciLow": 0.129055,
+      "ciHigh": 0.313065,
+      "nUnits": 7,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.1291, 0.3131] for mean = 0.2229, resampling 7 receptor(s) lies within the claimed range [0, 0.5]",
+      "evidenceSource": "PREDICTION, absolute level. The mean GCMC F1 over receptors is at most 0.5, frozen run: recall at the 0.5 rung was 0.375 and 0.75 on the first two receptors and many sites sit in the ligand volume, so precision should be low. Refuted (interval wholly above 0.5) would say GCMC placement is a good classifier of deposited waters in absolute terms.",
+      "evidenceLocator": "data/f1_frozen.csv :: f1_gcmc",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "f1_frozen.d_la_vs_all",
+      "y": "f1_frozen.d_la_vs_all",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "sign_test",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 6,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [1, 1] for sign_test = 1 (6 of 6 receptor(s) are the event, exact two-sided binomial p = 0.0312 against 0.5), resampling 6 receptor(s) lies within the claimed range [0.5, 1]",
+      "evidenceSource": "PREDICTION, secondary arm. Dropping points inside the ligand's volume raises the GCMC F1 in more than half the receptors, frozen run, because those points cannot match a holo crystal water. A tie counts as neither. If this fails, the ligand-volume asymmetry is not what limits precision.",
+      "evidenceLocator": "data/f1_frozen.csv :: d_la_vs_all",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "f1_frozen.f1_known",
+      "y": "f1_frozen.f1_known",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": 1.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 7,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 1.0 lies within the 95% CI [1, 1] for mean = 1, resampling 7 receptor(s)",
+      "evidenceSource": "KNOWN ANSWER. The scorer applied to the deposited waters themselves must give TP = n, FP = FN = 0, F1 = 1 in every receptor. If not, the matching or the counting is broken and every other number in this file is void.",
+      "evidenceLocator": "data/f1_frozen.csv :: f1_known",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "f1_frozen.recall11_le_any",
+      "y": "f1_frozen.recall11_le_any",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "sign_test",
+      "claimed": 1.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 7,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 1.0 lies within the 95% CI [1, 1] for sign_test = 1 (7 of 7 receptor(s) are the event, exact two-sided binomial p = 0.0156 against 0.5), resampling 7 receptor(s)",
+      "evidenceSource": "KNOWN ANSWER by construction. One-to-one matching cannot find more waters than the registered any-within recall, which lets one site cover several. All receptors must satisfy it; a violation means the two recalls are not computed from the same points.",
+      "evidenceLocator": "data/f1_frozen.csv :: recall11_le_any",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "f1_frozen.random_regen_inside_band",
+      "y": "f1_frozen.random_regen_inside_band",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "sign_test",
+      "claimed": null,
+      "claimedRange": [
+        0.8,
+        1.0
+      ],
+      "claimedLow": 0.8,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 7,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [1, 1] for sign_test = 1 (7 of 7 receptor(s) are the event, exact two-sided binomial p = 0.0156 against 0.5), resampling 7 receptor(s) lies within the claimed range [0.8, 1]",
+      "evidenceSource": "KNOWN ANSWER. The random draws are regenerated here with a new seed because the stored ones were not kept. Their mean any-within recall must fall inside the stored 95 per cent band (200 draws) in at least 80 per cent of receptors, or the regenerated control is not the control recall was registered against.",
+      "evidenceLocator": "data/f1_frozen.csv :: random_regen_inside_band",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "f1_frozen.random_u",
+      "y": "f1_frozen.f1_gcmc",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": -0.558581,
+      "ciLow": -1.0,
+      "ciHigh": 0.427366,
+      "nUnits": 7,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "claimed 0.0 lies within the 95% CI [-1.000, 0.427] for r = -0.559, resampling 7 receptor(s) \u2014 but that interval is 1.427 wide, over the 1.0 at which it stops discriminating. The data cannot tell, which is not the same as the claim holding",
+      "evidenceSource": "RANDOM CONTROL, dimension-matched: one seeded Gaussian per receptor against the GCMC F1. If it ranks, the design is leaking structure into row order.",
+      "evidenceLocator": "data/f1_frozen.csv :: random_u against f1_gcmc",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "f1_frozen.constant_zero",
+      "y": "f1_frozen.f1_gcmc",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": null,
+      "ciLow": null,
+      "ciHigh": null,
+      "nUnits": null,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "r is undefined on 7 usable pair(s)",
+      "evidenceSource": "DEGENERATE CONTROL that must come back unverifiable, not agrees. A constant column has no ranks.",
+      "evidenceLocator": "data/f1_frozen.csv :: constant_zero against f1_gcmc",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "bw_free.burial_4p5",
+      "y": "bw_free.found_gcmc",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.2,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.376752,
+      "ciLow": 0.154427,
+      "ciHigh": 0.560445,
+      "nUnits": 14,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.2 lies within the 95% CI [0.154, 0.560] for r = 0.377, resampling 14 receptor(s)",
+      "evidenceSource": "PREDICTION. Deposited waters with more receptor atoms around them are more often found by GCMC, free run: a buried water sits in a pocket the grand-canonical move set fills reliably, and burial predicts residence in MD (gcmc_md_water M2, +0.541). Claimed at a moderate +0.2, written before any burial was computed. Refuted by an interval wholly below 0.2 would say GCMC finds exposed and buried waters alike, which is the opposite of the story that it works best on buried water.",
+      "evidenceLocator": "data/burial_waters_free.csv :: burial_4p5 against found_gcmc",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "bs_free.burial_4p5",
+      "y": "bs_free.is_tp",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.2,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.010007,
+      "ciLow": -0.106832,
+      "ciHigh": 0.14394,
+      "nUnits": 14,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 0.2 lies OUTSIDE the 95% CI [-0.107, 0.144] for r = 0.010, resampling 14 receptor(s)",
+      "evidenceSource": "PREDICTION. GCMC sites with more receptor atoms around them match a deposited water more often (higher precision where buried), free run. Exposed sites are bulk-like and cannot be told from a crystal water except by chance. Claimed at +0.2 before any burial was computed.",
+      "evidenceLocator": "data/burial_sites_free.csv :: burial_4p5 against is_tp",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "bw_free.burial_5p0_ge_4p5",
+      "y": "bw_free.burial_5p0_ge_4p5",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "sign_test",
+      "claimed": 1.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 14,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 1.0 lies within the 95% CI [1, 1] for sign_test = 1 (14 of 14 receptor(s) are the event, exact two-sided binomial p = 0.000122 against 0.5), resampling 14 receptor(s)",
+      "evidenceSource": "KNOWN ANSWER by construction: a larger radius cannot count fewer atoms. All deposited waters must satisfy it; a violation means the two burial columns are not computed from the same atoms.",
+      "evidenceLocator": "data/burial_waters_free.csv :: burial_5p0_ge_4p5",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "bw_free.random_u",
+      "y": "bw_free.found_gcmc",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": -0.03336,
+      "ciLow": -0.332895,
+      "ciHigh": 0.241456,
+      "nUnits": 14,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.333, 0.241] for r = -0.033, resampling 14 receptor(s)",
+      "evidenceSource": "RANDOM CONTROL, dimension-matched: one seeded Gaussian per deposited water against found_gcmc.",
+      "evidenceLocator": "data/burial_waters_free.csv :: random_u against found_gcmc",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "sw_free.d_f1_08_vs_05",
+      "y": "sw_free.d_f1_08_vs_05",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "sign_test",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 0.0,
+      "ciLow": 0.0,
+      "ciHigh": 0.0,
+      "nUnits": 11,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [0, 0] for sign_test = 0 (0 of 11 receptor(s) are the event, exact two-sided binomial p = 0.000977 against 0.5), resampling 11 receptor(s) lies OUTSIDE the claimed range [0.5, 1]",
+      "evidenceSource": "PREDICTION, NOT BLIND (the stage-1 table showed low precision at 0.5). F1 at occupancy >= 0.8 exceeds F1 at >= 0.5 in more than half the receptors, free run; a tie counts as neither. A receptor with no site at 0.8 scores F1 = 0 there. Refuted would mean the high-occupancy sites are not the better ones.",
+      "evidenceLocator": "data/f1_sweep_free.csv :: d_f1_08_vs_05",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "bw_free.constant_zero",
+      "y": "bw_free.found_gcmc",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": null,
+      "ciLow": null,
+      "ciHigh": null,
+      "nUnits": null,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "r is undefined on 77 usable pair(s)",
+      "evidenceSource": "DEGENERATE CONTROL that must come back unverifiable.",
+      "evidenceLocator": "data/burial_waters_free.csv :: constant_zero against found_gcmc",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "bw_frozen.burial_4p5",
+      "y": "bw_frozen.found_gcmc",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.2,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.599849,
+      "ciLow": 0.352857,
+      "ciHigh": 0.842223,
+      "nUnits": 7,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 0.2 lies OUTSIDE the 95% CI [0.353, 0.842] for r = 0.600, resampling 7 receptor(s)",
+      "evidenceSource": "PREDICTION. Deposited waters with more receptor atoms around them are more often found by GCMC, frozen run: a buried water sits in a pocket the grand-canonical move set fills reliably, and burial predicts residence in MD (gcmc_md_water M2, +0.541). Claimed at a moderate +0.2, written before any burial was computed. Refuted by an interval wholly below 0.2 would say GCMC finds exposed and buried waters alike, which is the opposite of the story that it works best on buried water.",
+      "evidenceLocator": "data/burial_waters_frozen.csv :: burial_4p5 against found_gcmc",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "bs_frozen.burial_4p5",
+      "y": "bs_frozen.is_tp",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.2,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.224969,
+      "ciLow": 0.081531,
+      "ciHigh": 0.377937,
+      "nUnits": 7,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.2 lies within the 95% CI [0.082, 0.378] for r = 0.225, resampling 7 receptor(s)",
+      "evidenceSource": "PREDICTION. GCMC sites with more receptor atoms around them match a deposited water more often (higher precision where buried), frozen run. Exposed sites are bulk-like and cannot be told from a crystal water except by chance. Claimed at +0.2 before any burial was computed.",
+      "evidenceLocator": "data/burial_sites_frozen.csv :: burial_4p5 against is_tp",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "bw_frozen.burial_5p0_ge_4p5",
+      "y": "bw_frozen.burial_5p0_ge_4p5",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "sign_test",
+      "claimed": 1.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 7,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 1.0 lies within the 95% CI [1, 1] for sign_test = 1 (7 of 7 receptor(s) are the event, exact two-sided binomial p = 0.0156 against 0.5), resampling 7 receptor(s)",
+      "evidenceSource": "KNOWN ANSWER by construction: a larger radius cannot count fewer atoms. All deposited waters must satisfy it; a violation means the two burial columns are not computed from the same atoms.",
+      "evidenceLocator": "data/burial_waters_frozen.csv :: burial_5p0_ge_4p5",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "bw_frozen.random_u",
+      "y": "bw_frozen.found_gcmc",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": -0.254824,
+      "ciLow": -0.562237,
+      "ciHigh": 0.30441,
+      "nUnits": 7,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.562, 0.304] for r = -0.255, resampling 7 receptor(s)",
+      "evidenceSource": "RANDOM CONTROL, dimension-matched: one seeded Gaussian per deposited water against found_gcmc.",
+      "evidenceLocator": "data/burial_waters_frozen.csv :: random_u against found_gcmc",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "sw_frozen.d_f1_08_vs_05",
+      "y": "sw_frozen.d_f1_08_vs_05",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "sign_test",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 0.5,
+      "ciLow": 0.166667,
+      "ciHigh": 0.833333,
+      "nUnits": 6,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the 95% CI [0.1667, 0.8333] for sign_test = 0.5 (3 of 6 receptor(s) are the event, exact two-sided binomial p = 1 against 0.5), resampling 6 receptor(s) straddles a bound of the claimed range [0.5, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "PREDICTION, NOT BLIND (the stage-1 table showed low precision at 0.5). F1 at occupancy >= 0.8 exceeds F1 at >= 0.5 in more than half the receptors, frozen run; a tie counts as neither. A receptor with no site at 0.8 scores F1 = 0 there. Refuted would mean the high-occupancy sites are not the better ones.",
+      "evidenceLocator": "data/f1_sweep_frozen.csv :: d_f1_08_vs_05",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "bw_frozen.constant_zero",
+      "y": "bw_frozen.found_gcmc",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": null,
+      "ciLow": null,
+      "ciHigh": null,
+      "nUnits": null,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "r is undefined on 34 usable pair(s)",
+      "evidenceSource": "DEGENERATE CONTROL that must come back unverifiable.",
+      "evidenceLocator": "data/burial_waters_frozen.csv :: constant_zero against found_gcmc",
+      "extractedBy": null,
+      "level": "reference"
+    }
+  ]
+}

@@ -1,0 +1,603 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "water_known_answers",
+  "description": "How many known-answer pairs exist for calibrating a water term, and can that number tell a constant factor from a system-specific one?",
+  "https://w3id.org/claimcheck/ns#context": "THE QUESTION. On SiaP, a paired water term computed from crystallographic waters\nreturns +28.81 to +31.64 kcal/mol against an ITC-measured 4.4 kcal/mol, a factor\nof about seven. Is that factor constant across systems, and therefore a\ncalibration, or specific to SiaP? Answering it needs more than one system with a\nknown answer. This project does not compute a water term and does not fit a\nfactor. It asks what cohort could answer the question, assembles it, declares it,\nand states in advance what interval a cohort of that size can produce.\n\nWHAT A KNOWN-ANSWER PAIR HAS TO BE. Six admission criteria, numbered so that\nevery exclusion can name the one it failed, all declared before any structure was\ndownloaded.\n\n  A1  Same UniProt accession, same ligand chemical component, equal sequence\n      length, and exactly one differing residue: a point mutant against its\n      wild type, with the ligand held fixed. Holding the ligand fixed is what\n      separates this design from a water-displacement ligand series, where the\n      measured difference contains the new substituent's own interaction and\n      the water term is not identified.\n  A2  A measured binding free energy for both variants with that ligand, from\n      one publication, one assay type and one temperature. Kd, Ki and IC50 are\n      never pooled, because they are not the same quantity.\n  A3  The mutated residue makes no polar contact with the ligand in either\n      structure: no nitrogen or oxygen of the mutated residue within 3.5 A of\n      any nitrogen or oxygen of the ligand. This is Darby et al.'s criterion,\n      \"a single mutation without direct ligand contacts\", made computable.\n  A4  Ligand heavy-atom RMSD below 0.5 A after superposition of the common\n      C-alpha atoms, and C-alpha RMSD below 1.0 A. Darby et al. report below\n      0.1 A for SiaP and Fox et al. 0.21 to 0.23 A over the protein and 0.10 to\n      0.16 A in the active site, so 0.5 A is permissive and still excludes a\n      different pose.\n  A5  Both structures collected within 20 K of each other, and at least five\n      ordered water oxygens within 5.0 A of the ligand in each. Cryogenic\n      structures model systematically more water than room-temperature ones:\n      2XA5 carries 1172 water records against 6H76's 355, and Seffernick and\n      Fischer (Nat Methods 22:1476-1485, 2025) report that 95 per cent of\n      deposited structures are cryogenic and that water networks change with\n      temperature. A cryo-against-room-temperature pair confounds the mutation\n      with the collection temperature.\n  A6  The publication attributes the change in affinity to ordered water and\n      says how many waters, rather than to a change in direct contact.\n  A7  The ordered waters at the site have SAMPLED hydrogen orientations, not one\n      placed geometry. Added on 2026-09-10 after the diagnosis in\n      `siap_water_ddg` returned, and it currently excludes every pair in the\n      world, SiaP included.\n\nWHY A7 EXISTS, AND WHY IT EXCLUDES EVERYTHING. Crystallographic waters are\ndeposited as oxygens alone and a preparation tool invents the hydrogens. On the\nSiaP structures, swapping ONLY those invented hydrogens, holding every heavy atom\nand every water oxygen fixed, reproduces a median 91.2 per cent of the whole\npreparation swing: `swing_total` against `swing_geometry` gives r = +0.9998 and\nR squared = 0.9996 over seven structures, while which waters each route keeps\ngives r = -0.138 with an interval spanning zero. On 28 of 28 conditions the\nclosest water-to-ligand contact runs through an invented hydrogen and never\nthrough the crystal oxygen, at 0.770 to 1.747 A, and on three structures below\n0.96 A, which is shorter than a covalent O-H bond. The per-structure artifact is\n+15.58 kcal/mol on 6H76 and +17.15 on 6H75 under UMA, three to four times the\nentire 4.4 kcal/mol effect being measured.\n\nTHE FOUR-CONDITION AGREEMENT IS A CANCELLATION, NOT A CORROBORATION. Those two\nartifacts nearly cancel in the paired difference, leaving it to move by only\n-1.57 kcal/mol, which is why the four conditions on Neu5Ac agreed to\n2.83 kcal/mol. Agreement produced by two large errors subtracting is not evidence\nthat either is small, and this project's power statement is written in terms of\nthe per-structure artifact rather than the paired spread for that reason.\n\nMACE-OFF23 IS NOT A SECOND OPINION ON THESE STRUCTURES. On 2XA5 it returns\n-413.72 kcal/mol where UMA returns -30.48 on identical coordinates, and the same\nhydrogen swap moves it by 384 kcal/mol (`ledger/ERRORS.md` #308). Two potentials\nagreeing is evidence only when both are inside their training domain, and a\n0.64 A contact is not. So a pair cannot be rescued by scoring it twice.\n\nTHE CENSUS. Criteria A1, A3, A4 and A5 are structural and were applied to the\nwhole Protein Data Bank rather than to a reading list, so the count that comes\nback is a census and not an anecdote. The universe is every X-ray polymer entity\nat 2.0 A or better, with at least one non-polymer ligand, more than 50 deposited\nsolvent atoms and a UniProt mapping: 95,511 entities on 2026-09-10, of which\n23,342 carry a mutation annotation. Every WT/point-mutant pair sharing a ligand\nis enumerated from that universe, and the geometry of each is measured from\ncoordinates rather than from any annotation.\n\nWHY THE GEOMETRY IS MEASURED AND NOT READ. RCSB publishes a `rcsb_ligand_neighbors`\nannotation giving residue-to-ligand distances. On 5JES it reports a histidine atom\n0.248 A from the ligand, which is not a distance any real structure contains, so\nthe annotation is used only to decide which pairs are worth downloading and every\nnumber that enters a verdict is computed from the deposited coordinates.\n\nWHAT THE INDEPENDENT UNIT IS. A system, meaning one protein measured by one lab in\none publication with one assay, not a pair. Nine mutants of carbonic anhydrase\nmeasured in Fox et al. are nine pairs and one system: they share a construct, a\ncrystallisation condition, a calorimeter and an operator. A question about whether\na factor is constant ACROSS systems is resolved by the number of systems, and the\npower statement in `data/power.csv` is written in those units.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "pdb_entities_csv",
+      "name": "pdb_entities_csv",
+      "contentUrl": "../data/pdb_entities.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "7f62a73c5adfe2a68f56697c0becc0690d1219f16224408ff7ae51fa3083c215",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "pair_geometry_csv",
+      "name": "pair_geometry_csv",
+      "contentUrl": "../data/pair_geometry.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "5807fd5136a02b8de5b6b41e9eda92e902e188e442e257554aa2c4fc6c73fc2e",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "literature_ddg_csv",
+      "name": "literature_ddg_csv",
+      "contentUrl": "../data/literature_ddg.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "ebf1aaaa7a816d2c5884bbedb816a7d2c488a2a42b16b9de9da0835af23bf862",
+      "https://w3id.org/claimcheck/ns#origin": "manual",
+      "https://w3id.org/claimcheck/ns#manualSource": "Transcribed by hand on 2026-09-10 from the publications named in the `doi` column. A blank `measured_ddg_kcal` means the number was not retrieved from a source that could be cited, not that no number exists; the reason is in `note`.",
+      "https://w3id.org/claimcheck/ns#retrieved": "2026-09-10",
+      "https://w3id.org/claimcheck/ns#pinnedSha256": "ebf1aaaa7a816d2c5884bbedb816a7d2c488a2a42b16b9de9da0835af23bf862"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "siap_pairs_wetdry_snapshot_csv",
+      "name": "siap_pairs_wetdry_snapshot_csv",
+      "contentUrl": "../data/siap_pairs_wetdry_snapshot.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "ad3f966f6b112ce4aef56dfd867ab21158b1b0fd8f7bace2d548f35514d74477",
+      "https://w3id.org/claimcheck/ns#origin": "manual",
+      "https://w3id.org/claimcheck/ns#manualSource": "Copied from datasets/claimcheck/siap_water_ddg/data/pairs_wetdry.csv, sha256 ad3f966f6b112ce4aef56dfd867ab21158b1b0fd8f7bace2d548f35514d74477, produced by that project's `wetdry` rule. It is the term whose calibration is in question, and the spread within it is the noise floor the power statement uses.",
+      "https://w3id.org/claimcheck/ns#retrieved": "2026-09-10",
+      "https://w3id.org/claimcheck/ns#pinnedSha256": "ad3f966f6b112ce4aef56dfd867ab21158b1b0fd8f7bace2d548f35514d74477"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "cohort_csv",
+      "name": "cohort_csv",
+      "contentUrl": "../data/cohort.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "f20527a1f1ad63bfa8e7734267c1e810748a37092190a3fd8b26fbf6641650f1",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "candidate_table_csv",
+      "name": "candidate_table_csv",
+      "contentUrl": "../data/candidate_table.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "9bf6fab643a1b0e751452ca8b3be884e54e5f0b761ef0e1ef94fe849c6090b86",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "power_csv",
+      "name": "power_csv",
+      "contentUrl": "../data/power.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "576c4a706e177f797f1a3f44bd2d3a25d2f9c67990f5e616d409adcad552ede5",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "pdb_entities_csv_records",
+      "name": "pdb_entities_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "entities",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "pdb_entities_csv_records/resolution_A",
+          "name": "resolution_A",
+          "description": "The entry's combined diffraction resolution. Smaller is better, so a NEGATIVE correlation with water count is the expected direction.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "pdb_entities_csv"
+            },
+            "extract": {
+              "column": "resolution_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "angstrom",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "pdb_entities_csv_records/ambient_temp_K",
+          "name": "ambient_temp_K",
+          "description": "Diffraction collection temperature as deposited, from `diffrn.ambient_temp`. About 100 K for a cryogenic experiment and about 290 K for a room-temperature one; blank where the deposition did not record it.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "pdb_entities_csv"
+            },
+            "extract": {
+              "column": "ambient_temp_K"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kelvin",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "pdb_entities_csv_records/water_per_residue",
+          "name": "water_per_residue",
+          "description": "Deposited solvent atoms divided by deposited polymer monomers, for the whole entry. Normalised because the raw solvent atom count scales with how much protein is in the asymmetric unit, which is not a fact about hydration.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "pdb_entities_csv"
+            },
+            "extract": {
+              "column": "water_per_residue"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "count",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "pdb_entities_csv_records/water_per_residue_permuted",
+          "name": "water_per_residue_permuted",
+          "description": "THE RANDOM CONTROL. The `water_per_residue` column permuted across all rows with a fixed seed, so it has the same marginal distribution, the same tie structure and the same number of rows, and no relationship to any other column. Structurally matched rather than merely shuffled labels.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "pdb_entities_csv"
+            },
+            "extract": {
+              "column": "water_per_residue_permuted"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "count",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "The structural universe: one row per X-ray polymer entity at 2.0 A or better with a ligand, more than 50 solvent atoms and a UniProt mapping, with its mutation annotation, collection temperature and deposited water count"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "pair_geometry_csv_records",
+      "name": "pair_geometry_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "pairs",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "pair_geometry_csv_records/ligand_rmsd_A",
+          "name": "ligand_rmsd_A",
+          "description": "Heavy-atom RMSD of the shared ligand between the two structures, after superposing the common C-alpha atoms of the two protein chains. Criterion A4 admits below 0.5 A.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "pair_geometry_csv"
+            },
+            "extract": {
+              "column": "ligand_rmsd_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "angstrom",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "pair_geometry_csv_records/ca_rmsd_A",
+          "name": "ca_rmsd_A",
+          "description": "RMSD of the common C-alpha atoms after superposition. Criterion A4 admits below 1.0 A.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "pair_geometry_csv"
+            },
+            "extract": {
+              "column": "ca_rmsd_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "angstrom",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "pair_geometry_csv_records/mut_polar_contact_A",
+          "name": "mut_polar_contact_A",
+          "description": "Shortest distance from any nitrogen or oxygen of the mutated residue to any nitrogen or oxygen of the ligand, taken as the smaller of the two structures' values and computed from the deposited coordinates. Criterion A3 admits above 3.5 A.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "pair_geometry_csv"
+            },
+            "extract": {
+              "column": "mut_polar_contact_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "angstrom",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "pair_geometry_csv_records/n_water_5A_wt",
+          "name": "n_water_5A_wt",
+          "description": "Ordered water oxygens within 5.0 A of any ligand heavy atom in the wild-type structure. Criterion A5 admits five or more.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "pair_geometry_csv"
+            },
+            "extract": {
+              "column": "n_water_5A_wt"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "count",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "pair_geometry_csv_records/delta_temp_K",
+          "name": "delta_temp_K",
+          "description": "Absolute difference in collection temperature between the two structures. Criterion A5 admits 20 K or less.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "pair_geometry_csv"
+            },
+            "extract": {
+              "column": "delta_temp_K"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kelvin",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per WT/point-mutant pair sharing a ligand, with the geometry measured from the deposited coordinates: ligand RMSD, C-alpha RMSD, mutated-residue-to-ligand distances and ordered water counts"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "cohort_csv_records",
+      "name": "cohort_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "cohort",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "cohort_csv_records/measured_ddg_kcal",
+          "name": "measured_ddg_kcal",
+          "description": "The published change in binding free energy on mutation, mutant minus wild type, positive meaning the mutant binds more weakly. From one assay at one temperature, named in `assay` and `assay_temp_k`.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "cohort_csv"
+            },
+            "extract": {
+              "column": "measured_ddg_kcal"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "cohort_csv_records/water_term_kcal",
+          "name": "water_term_kcal",
+          "description": "The paired water term for this pair, E_WL(wt) - E_WL(mut), on the same convention as the SiaP snapshot. EMPTY UNTIL THE TERM IS STABLE: the same quantity moves from -22.77 to +29.36 kcal/mol across three SiaP structure pairs under a protonation choice, so filling this column now would calibrate an artefact.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "cohort_csv"
+            },
+            "extract": {
+              "column": "water_term_kcal"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "cohort_csv_records/water_hydrogens_sampled",
+          "name": "water_hydrogens_sampled",
+          "description": "CRITERION A7. How many hydrogen orientations per ordered water were sampled before the term was computed. 1 means a single placed geometry, which is what every preparation tool produces and what no pair may be admitted on: swapping only those invented hydrogens moves the SiaP term by 15 to 17 kcal/mol per structure against a measured effect of 4.4. It is 1 for every pair here, which is why the admitted cohort ready to contribute to a calibration is empty.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "cohort_csv"
+            },
+            "extract": {
+              "column": "water_hydrogens_sampled"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "count",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "cohort_csv_records/ratio_computed_over_measured",
+          "name": "ratio_computed_over_measured",
+          "description": "water_term_kcal divided by measured_ddg_kcal. On SiaP with Neu5Ac this is 6.5 to 7.2. A constant factor across systems is the hypothesis under test; empty while `water_term_kcal` is empty.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "cohort_csv"
+            },
+            "extract": {
+              "column": "ratio_computed_over_measured"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "The admitted known-answer pairs: those passing all six criteria, one row per pair, with the measured ddG and an empty column for the water term that is not yet stable enough to compute"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "power_csv_records",
+      "name": "power_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "power",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "power_csv_records/n_systems",
+          "name": "n_systems",
+          "description": "Number of independent systems, meaning distinct protein-publication-assay combinations, not pairs.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "power_csv"
+            },
+            "extract": {
+              "column": "n_systems"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "count",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "power_csv_records/min_two_sided_p",
+          "name": "min_two_sided_p",
+          "description": "The smallest two-sided p value a PERFECT Spearman correlation can attain with this many independent units, from the exact permutation null. At four units it is 0.083, so no cohort of four can reach 0.05 however well the method works.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "power_csv"
+            },
+            "extract": {
+              "column": "min_two_sided_p"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "power_csv_records/ci_width_median",
+          "name": "ci_width_median",
+          "description": "Median width of the 95 per cent bootstrap interval on Spearman's rho at this many units, simulated at a true rho of 0.8. Spearman spans 2.0, so a width above 1.0 is `claimcheck.relate`'s own threshold for calling a claim unverifiable.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "power_csv"
+            },
+            "extract": {
+              "column": "ci_width_median"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "power_csv_records/tolerable_artifact_kcal",
+          "name": "tolerable_artifact_kcal",
+          "description": "The largest per-structure hydrogen-placement artifact this many systems could tolerate and still separate a constant factor from a system-specific one, assuming the artifact cancels in the paired difference only to the degree measured on SiaP, where 15.58 and 17.15 kcal/mol left a residue of 1.57. Compare it against the 15 to 17 kcal/mol actually present.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "power_csv"
+            },
+            "extract": {
+              "column": "tolerable_artifact_kcal"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "power_csv_records/orientations_needed_per_structure",
+          "name": "orientations_needed_per_structure",
+          "description": "How many sampled water-hydrogen orientation sets would have to be averaged per structure to bring the 16.37 kcal/mol placement artifact below `tolerable_artifact_kcal`, on the assumption that the orientations are independent draws so the error falls as one over the square root of the count. A hydrogen-bond network is correlated, so this is a lower bound and the report gives the cost at 100 orientations beside it.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "power_csv"
+            },
+            "extract": {
+              "column": "orientations_needed_per_structure"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "count",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "power_csv_records/gpu_hours_per_pair",
+          "name": "gpu_hours_per_pair",
+          "description": "The cost of that averaging for one pair, at two structures per pair and 10 GPU-seconds per orientation set. The 10 s is half of the 21 s that `siap_water_ddg/logs/wd_6H76__pdb2pqr__uma.txt` records for a whole wet-dry decomposition of a 636-atom pocket, because only the two wet terms depend on the water hydrogens.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "power_csv"
+            },
+            "extract": {
+              "column": "gpu_hours_per_pair"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "hour",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "power_csv_records/detectable_log_ratio",
+          "name": "detectable_log_ratio",
+          "description": "The smallest difference in ln(computed/measured) between two systems that this many systems could separate at 80 per cent power, given the within-system spread of the water term measured on the SiaP snapshot. Multiply by e to read it as a fold change in the calibration factor.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "power_csv"
+            },
+            "extract": {
+              "column": "detectable_log_ratio"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "For each cohort size N, what this design can and cannot resolve: the smallest two-sided p a perfect ranking can reach, the expected width of a bootstrap interval, and the smallest ratio difference between two systems that N could separate"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "entities.resolution_A",
+      "y": "entities.water_per_residue",
+      "xUnit": "angstrom",
+      "yUnit": "count",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": -0.4,
+      "estimate": -0.52217,
+      "ciLow": -0.548636,
+      "ciHigh": -0.495403,
+      "nUnits": 24496,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed -0.4 lies OUTSIDE the 95% CI [-0.549, -0.495] for r = -0.522, resampling 24496 uniprot(s)",
+      "evidenceSource": "W1. THE PIPELINE KNOWN-ANSWER, predicted to agree. A structure solved at better\nresolution resolves and models more ordered water per residue, so the\ncorrelation between resolution in angstrom, where smaller is better, and waters\nper residue must be clearly negative. Claimed at -0.40.\n\nA value near zero is the informative failure: it would mean the census joined\nwater counts to the wrong entries, and every downstream count of ordered water\nwould then be a number about nothing. This is the check that cannot be passed by\na pipeline that shuffles its rows, and it is cheap because both quantities come\nfrom the deposition itself.\n",
+      "evidenceLocator": "data/pdb_entities.csv :: resolution_A, water_per_residue",
+      "extractedBy": null
+    },
+    {
+      "x": "entities.ambient_temp_K",
+      "y": "entities.water_per_residue",
+      "xUnit": "kelvin",
+      "yUnit": "count",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": -0.2,
+      "estimate": -0.069006,
+      "ciLow": -0.088163,
+      "ciHigh": -0.050412,
+      "nUnits": 24126,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed -0.2 lies OUTSIDE the 95% CI [-0.088, -0.050] for r = -0.069, resampling 24126 uniprot(s)",
+      "evidenceSource": "W2. THE SIZE OF THE TEMPERATURE CONFOUND, measured rather than assumed, because\ncriterion A5 rests on it. Cryogenic collection at about 100 K should model more\nordered water per residue than room-temperature collection at about 290 K, so the\ncorrelation is claimed negative at -0.20. The claim is deliberately modest:\nresolution and temperature are themselves correlated, and the marginal\ncorrelation is not the causal effect.\n\nWHAT EITHER OUTCOME MEANS. A clearly negative value says a cryo-against-room-\ntemperature pair cannot be used, and A5 stays. A value spanning zero says the\ntemperature match costs cohort size for nothing, and A5 should be relaxed to\nrecover pairs. On SiaP the single observation is 1172 water records in 2XA5 at\ncryogenic temperature against 355 in 6H76 at room temperature, which is one pair\nand not a measurement.\n",
+      "evidenceLocator": "data/pdb_entities.csv :: ambient_temp_K, water_per_residue",
+      "extractedBy": null
+    },
+    {
+      "x": "entities.resolution_A",
+      "y": "entities.water_per_residue_permuted",
+      "xUnit": "angstrom",
+      "yUnit": "count",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "estimate": 0.002359,
+      "ciLow": -0.003497,
+      "ciHigh": 0.008995,
+      "nUnits": 24496,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.003, 0.009] for r = 0.002, resampling 24496 uniprot(s)",
+      "evidenceSource": "W3. THE RANDOM CONTROL for W1 and W2, claimed at 0.0 and predicted to agree. The\npermuted column has the same marginal distribution, the same ties and the same\nrow count as the real one, and differs only in that its link to every other\ncolumn is broken. Structurally matched rather than a reshuffled label.\n\nIf W3 does not come back at zero, the resampling is wrong, not the biology, and\nneither W1 nor W2 may be quoted. The entities are clustered by UniProt accession\nand a bootstrap that resampled rows instead of accessions would understate every\ninterval here by a large factor, since a single well-studied protein contributes\nhundreds of entries.\n",
+      "evidenceLocator": "data/pdb_entities.csv :: resolution_A, water_per_residue_permuted",
+      "extractedBy": null
+    },
+    {
+      "x": "cohort.measured_ddg_kcal",
+      "y": "cohort.water_term_kcal",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.9,
+      "estimate": null,
+      "ciLow": null,
+      "ciHigh": null,
+      "nUnits": null,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "r is undefined on 0 usable pair(s)",
+      "evidenceSource": "W4. THE CALIBRATION CLAIM. Registered now, before the water term is stable enough\nto compute.\n\nWHY A CONSTANT FACTOR IS A CLAIM ABOUT RANK. If the sevenfold overestimate seen\non SiaP is a constant factor k, the computed term is k times the measurement for\nevery system, and a constant positive multiplier preserves rank exactly. The\nhypothesis is therefore testable with no fit at all: it predicts a perfect\nranking whatever k turns out to be.\n\nWHY IT IS REGISTERED AT 0.90 AND NOT AT 1.0. A percentile bootstrap interval on a\ncorrelation essentially never contains the boundary value 1.0, so a claim written\nthere comes back `refuted` however well the data agree, and the verdict then\nmeasures the bootstrap's resolution rather than the science. Measured in this\nrepository on 2026-09-10: a relationship holding at +0.9998 was refuted against a\nclaim of 1.0 because the interval's upper bound was +0.9998. So W4 is registered\nat the value a constant factor actually produces at the smallest cohort that\ncould reach p = 0.05. Spearman with one adjacent pair inverted is\n1 - 12 / (N(N^2-1)), which at N = 5 systems is exactly 0.90. That is the\nprediction: a constant factor, with one rank inversion allowed for the\nreproducibility of the measured free energies themselves, which is a few tenths\nof a kcal/mol.\n\nWHAT REFUTES IT. A system-specific factor reorders the pairs further and rho\nfalls below the interval around 0.90.\n\nWHY THE COLUMN IS EMPTY. Two reasons, and the second is the harder one. The\npaired water term runs from -22.77 to +29.36 kcal/mol across three SiaP structure\npairs under a protonation choice that should not matter. And the swing is\ninvented water-hydrogen geometry rather than physics: swapping only the hydrogens\nreproduces 91.2 per cent of it, at a per-structure magnitude of 15 to 17 kcal/mol\nagainst a measured effect of 4.4. Criterion A7 therefore excludes every pair\nuntil the water hydrogens are sampled, and `claimcheck.relate` returns\n`unverifiable`, which is the correct verdict and not a failure.\n",
+      "evidenceLocator": "data/cohort.csv :: measured_ddg_kcal, water_term_kcal",
+      "extractedBy": null
+    },
+    {
+      "x": "cohort.measured_ddg_kcal",
+      "y": "cohort.ratio_computed_over_measured",
+      "xUnit": "kcal/mol",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "estimate": null,
+      "ciLow": null,
+      "ciHigh": null,
+      "nUnits": null,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "r is undefined on 0 usable pair(s)",
+      "evidenceSource": "W5. THE SHAPE OF THE FAILURE, if there is one, registered at 0.0. A constant\nfactor means the ratio of computed to measured does not depend on how large the\nmeasured effect is. A positive correlation would say the term overestimates large\neffects more than small ones, which is a saturating or superlinear map and not a\ncalibration; a negative one would say it overestimates small effects more, which\nis what a fixed offset added to a proportional term looks like.\n\nW4 and W5 answer different questions and are both needed. W4 asks whether any\nmonotone map exists; W5 asks whether it is the proportional one that the word\n`calibration` implies. A cohort can refute W5 while W4 still agrees, and that\ncombination would be the useful outcome: a stable but nonlinear relationship\nworth fitting, rather than a single number to divide by.\n",
+      "evidenceLocator": "data/cohort.csv :: measured_ddg_kcal, ratio_computed_over_measured",
+      "extractedBy": null
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+fixtures: 55/55 checks passed
+wrote data/mechanism.csv: 14 rows over 7 structures
+  additivity residual, which is zero by construction: max 5.68e-14 kcal/mol
+
+E_WL in kcal/mol, positive meaning the ligand-water interaction in the protein field is net repulsive. `swing` is pdbfixer minus pdb2pqr.
+pdb    lig  r11  method      route_a   route_b     swing       set  geometry    waterH   pocketH  dn_wat
+2V4C   KDN  ALA  mace_off     -20.29     -5.55    +14.74     -1.05    +15.80     +9.56     +6.24      +1
+2V4C   KDN  ALA  uma          -21.92     +3.76    +25.68     +2.03    +23.65    +19.12     +4.54      +1
+2WYP   KDN  ASN  mace_off      +2.47    +10.87     +8.40     -0.38     +8.77     -1.78    +10.55      +0
+2WYP   KDN  ASN  uma           -1.98     +9.83    +11.81     +3.30     +8.51     +5.57     +2.93      +0
+2WX9   NGE  ASN  mace_off     -15.28    +39.81    +55.09     -0.66    +55.75    +51.07     +4.69      +2
+2WX9   NGE  ASN  uma          -10.51    +56.11    +66.62     +2.68    +63.95    +58.52     +5.43      +2
+2WYK   NGE  ALA  mace_off     -27.77    +59.18    +86.95     -0.06    +87.02    +86.31     +0.71      +2
+2WYK   NGE  ALA  uma          -25.24    +85.47   +110.71     +3.18   +107.54   +102.58     +4.96      +2
+2XA5   SLB  ASN  mace_off    -413.72     +2.48   +416.19     -1.10   +417.29   +414.53     +2.76      +3
+2XA5   SLB  ASN  uma          -30.48    +33.96    +64.44     +6.75    +57.69    +52.48     +5.21      +3
+6H75   SLB  ASN  mace_off     -27.39    -16.45    +10.93     -0.15    +11.08    +11.27     -0.20      +3
+6H75   SLB  ASN  uma          -29.09    -11.94    +17.15     +0.70    +16.45    +17.00     -0.55      +3
+6H76   SLB  ALA  mace_off      +3.17    +12.36     +9.19     +0.01     +9.18     +9.07     +0.11      +2
+6H76   SLB  ALA  uma           +2.56    +18.13    +15.58     -0.33    +15.91    +13.97     +1.94      +2
+
+SIGN TEST over 14 conditions (7 structures x 2 potentials), which is the design that resolves at this cohort size:
+  geometry on matched atoms exceeds set membership in 14 of 14, p = 0.00012
+  the invented WATER HYDROGENS alone exceed set membership in 14 of 14, p = 0.00012
+  swing_total against geometry: r = +0.9998, R2 = 0.9996, 95% CI [+0.9957, +0.9998] over 7 structures
+  swing_total against set membership: r = -0.1383, R2 = 0.0191, 95% CI [-0.4330, +0.5902] over 7 structures
+  swing_total against water hydrogens alone: r = +0.9993, R2 = 0.9986, 95% CI [+0.9783, +0.9998] over 7 structures
+  share of |swing| carried by geometry: median 0.966, range 0.721 to 0.999
+
+STANDARD control, the water count difference. The earlier account claims it contributes exactly zero.
+  d_n_waters against swing_total: rho = +0.4085, R2 = 0.1548, 95% CI [-0.3173, +0.9012] over 7 structures
+  conditions with IDENTICAL water counts either side: 2; |swing| there = 2WYP/mace_off 8.4, 2WYP/uma 11.8
+
+RANDOM control, count-matched deletion: the same number of waters dropped from pdbfixer's set at random, against dropping the ones pdb2pqr actually lacks.
+  2V4C uma: dropping the waters pdb2pqr lacks gives E_WL +3.71; 8 random same-sized deletions span -7.97 to +4.11 kcal/mol; observed INSIDE the envelope (p = 0.556)
+  2WX9 uma: dropping the waters pdb2pqr lacks gives E_WL +56.52; 8 random same-sized deletions span +46.34 to +62.47 kcal/mol; observed INSIDE the envelope (p = 0.778)
+  2WYK uma: dropping the waters pdb2pqr lacks gives E_WL +86.11; 8 random same-sized deletions span +6.31 to +88.86 kcal/mol; observed INSIDE the envelope (p = 0.667)
+  2WYP uma: dropping the waters pdb2pqr lacks gives E_WL +9.77; 8 random same-sized deletions span +7.05 to +11.78 kcal/mol; observed INSIDE the envelope (p = 0.778)
+  2XA5 uma: dropping the waters pdb2pqr lacks gives E_WL +34.39; 8 random same-sized deletions span +29.43 to +36.75 kcal/mol; observed INSIDE the envelope (p = 0.889)
+  6H75 uma: dropping the waters pdb2pqr lacks gives E_WL -11.28; 8 random same-sized deletions span -13.49 to -5.55 kcal/mol; observed INSIDE the envelope (p = 1.000)
+  6H76 uma: dropping the waters pdb2pqr lacks gives E_WL +18.46; 8 random same-sized deletions span -12.16 to +31.21 kcal/mol; observed INSIDE the envelope (p = 0.667)
+  7 of 7 observed drops lie inside their own random envelope, so the identity of the dropped waters is arbitrary
+wrote data/random_control.csv: 7 rows
+
+METHOD control, two independent potentials on the same geometries: rho(swing_uma, swing_mace_off) = +0.8929, r = +0.4260, R2 = 0.1815 over 7 structures; same sign in 7 of 7
+wrote data/method_agreement.csv: 7 rows
+
+REPRODUCIBILITY against `data/wetdry/*.csv`, which was produced OUTSIDE Snakemake and carries no metadata record. Conditions 1 and 2 recompute it.
+  28 conditions compared, 0 differ by more than 0.01 kcal/mol; max |difference| 0.0014 kcal/mol
+
+wrote data/route_contacts.csv: 28 rows over 7 structures
+  does E_WL read the invented hydrogen geometry? rho(min_wH_to_ligand, E_WL) = -0.8270, R2 = 0.2428, 95% CI [-0.9714, -0.5895] over 7 structures
+
+CONTACT GEOMETRY, in angstrom. `wO` is the crystal oxygen, `wH` the INVENTED hydrogens, which no deposition contains.
+pdb    route      nwat  pocket  pockH  wO-ligheavy  wany-ligany   wH-lig  wH<1.8  wH-pocket  pockH-lig
+2V4C   pdb2pqr      25     607    292        2.623        1.676    1.676       2      1.432      0.767
+2V4C   pdbfixer     26     584    281        2.623        1.131    1.131       4      1.907      0.845
+2WX9   pdb2pqr      25     686    333        2.717        1.433    1.433       2      1.491      1.790
+2WX9   pdbfixer     27     687    332        2.717        0.855    0.855       7      1.826      1.310
+2WYK   pdb2pqr      25     663    321        2.703        1.454    1.454       3      1.499      1.740
+2WYK   pdbfixer     27     687    333        2.703        0.770    0.770       5      1.839      1.137
+2WYP   pdb2pqr      27     590    283        2.637        1.747    1.747       2      0.940      0.861
+2WYP   pdbfixer     27     596    289        2.637        1.229    1.229       4      1.845      0.852
+2XA5   pdb2pqr      26     659    316        2.737        1.708    1.708       2      1.258      0.823
+2XA5   pdbfixer     29     652    313        2.737        0.919    0.919       9      1.845      0.869
+6H75   pdb2pqr      24     641    308        2.745        1.738    1.738       2      0.911      0.833
+6H75   pdbfixer     27     670    324        2.745        1.524    1.524       3      1.562      0.640
+6H76   pdb2pqr      24     636    307        2.747        1.159    1.159       4      1.568      0.787
+6H76   pdbfixer     26     636    307        2.747        0.960    0.960       4      1.869      1.008
+
+INVENTED CONTACTS. pdbfixer puts an invented water hydrogen CLOSER to the ligand than pdb2pqr does in 7 of 7 structures, p = 0.01562 by sign test.
+  pdb2pqr range 1.159 to 1.747 A; pdbfixer 0.770 to 1.524 A. An O-H bond is 0.96 A.
+  pdbfixer values below 0.96 A, shorter than a covalent O-H bond: 3 of 7
+  conditions whose CLOSEST water-to-ligand contact runs through an invented hydrogen rather than the crystal oxygen: 28 of 28
+  structures where the two routes' crystal water OXYGEN geometry is identical: 7 of 7
+  conditions where a POCKET hydrogen sits closer than 0.96 A to a ligand atom, the ligand's own hydrogens being added by RDKit with no awareness of the protein: 18 of 28
+
+WHOLE PROTEIN against POCKET. The routes place the same NUMBER of hydrogens and put them in different PLACES, and the 6.0 A pocket cutoff in `prepare_siap.py` is applied to every atom including those hydrogens, so a different hydrogen position moves a whole residue in or out of the pocket.
+pdb      res  H(fixer)   H(pqr)  dH_res  HIS  HIS_diff  pocket_pqr  pocket_fixer  d_pocket  d_waters
+2V4C     306      2390     2391       1    6         3         607           584       -23        +1
+2WX9     308      2414     2414       0    5         3         686           687        +1        +2
+2WYK     308      2413     2413       0    5         3         663           687       +24        +2
+2WYP     306      2390     2391       1    5         3         590           596        +6        +0
+2XA5     309      2421     2421       0    6         4         659           652        -7        +3
+6H75     308      2414     2414       0    5         3         641           670       +29        +3
+6H76     308      2413     2413       0    5         2         636           636        +0        +2
+
+THE THREE MATCHED PAIRS. ddg_water is E_WL(WT) - E_WL(A11N), against the 4.4 kcal/mol Darby et al. measured by ITC for SLB.
+  SLB mace_off  pdb2pqr  : ddg_water    +30.56 kcal/mol
+  SLB mace_off  pdbfixer : ddg_water    +28.81 kcal/mol
+  SLB mace_off  iso (matched): pdb2pqr geometry    +30.56, pdbfixer geometry    +28.66
+  SLB uma       pdb2pqr  : ddg_water    +31.64 kcal/mol
+  SLB uma       pdbfixer : ddg_water    +30.07 kcal/mol
+  SLB uma       iso (matched): pdb2pqr geometry    +31.64, pdbfixer geometry    +31.10
+  NGE mace_off  pdb2pqr  : ddg_water    -12.50 kcal/mol
+  NGE mace_off  pdbfixer : ddg_water    +19.37 kcal/mol
+  NGE mace_off  iso (matched): pdb2pqr geometry    -12.85, pdbfixer geometry    +18.41
+  NGE uma       pdb2pqr  : ddg_water    -14.73 kcal/mol
+  NGE uma       pdbfixer : ddg_water    +29.36 kcal/mol
+  NGE uma       iso (matched): pdb2pqr geometry    -13.28, pdbfixer geometry    +30.31
+  KDN mace_off  pdb2pqr  : ddg_water    -22.77 kcal/mol
+  KDN mace_off  pdbfixer : ddg_water    -16.42 kcal/mol
+  KDN mace_off  iso (matched): pdb2pqr geometry    -22.02, pdbfixer geometry    -15.00
+  KDN uma       pdb2pqr  : ddg_water    -19.94 kcal/mol
+  KDN uma       pdbfixer : ddg_water     -6.06 kcal/mol
+  KDN uma       iso (matched): pdb2pqr geometry    -21.12, pdbfixer geometry     -5.98

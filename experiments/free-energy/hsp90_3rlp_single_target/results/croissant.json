@@ -1,0 +1,825 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "hsp90_3rlp_single_target",
+  "description": "Single-target Stage-1 staging, 3RLP crystal-water restoration, and acceptance validation for hsp90_kung",
+  "https://w3id.org/claimcheck/ns#context": "",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "version": "0.1.0",
+  "datePublished": "2026-12-05",
+  "citation": "Pre-registered Stage-1 staging, 3RLP crystal-water restoration, and acceptance checks for hsp90_kung (3RLP) using csbrt v1.0 (release/csbrt-v1).",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_edges_csv",
+      "name": "data_edges_csv",
+      "contentUrl": "../data/edges.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "a7bea831ded8d73ce809fcb363b04b578663c7cb4baa8affd0a83db719acc793",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_acceptance_corrupted_csv",
+      "name": "data_acceptance_corrupted_csv",
+      "contentUrl": "../data/acceptance_corrupted.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "6ac64fdd46f6261422c077e7643c52a1d3f269a708ecf4f5eb75a271daf7619d",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_acceptance_clean_csv",
+      "name": "data_acceptance_clean_csv",
+      "contentUrl": "../data/acceptance_clean.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "83e3af864c299cfd69ac4808f2814b4fee9923b87855d2beeb96c322444f48f6",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_calibration_leak_blocks_csv",
+      "name": "data_calibration_leak_blocks_csv",
+      "contentUrl": "../data/calibration_leak_blocks.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "228b747982b5c47e28c5f269f58cceaae0cf812110709a7a73b2f1f0e96eb6b9",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_calibration_equil_stats_csv",
+      "name": "data_calibration_equil_stats_csv",
+      "contentUrl": "../data/calibration_equil_stats.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "3132624574680c9e3a63f333be6e810f5b1c02044dffd8c758301b46c2c7ed8b",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_slice_runs_csv",
+      "name": "data_slice_runs_csv",
+      "contentUrl": "../data/slice_runs.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "a73464e246ce061626cf7bfd1550a910ee68e39f7d53d3e1efb42e56ff1cbd95",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_edges_csv_records",
+      "name": "data_edges_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "edges",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_edges_csv_records/edge_id",
+          "name": "edge_id",
+          "description": "OpenFE perturbation edge identifier for hsp90_kung. The resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_edges_csv"
+            },
+            "extract": {
+              "column": "edge_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_edges_csv_records/regime",
+          "name": "regime",
+          "description": "Buried pocket water regime from water_regime_atlas (labile, dewet_structural, intact_structural).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_edges_csv"
+            },
+            "extract": {
+              "column": "regime"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_edges_csv_records/ca_rmsd_a",
+          "name": "ca_rmsd_a",
+          "description": "C-alpha Kabsch alignment RMSD between 3RLP.pdb and hsp90_kung/protein.pdb.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_edges_csv"
+            },
+            "extract": {
+              "column": "ca_rmsd_a"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_edges_csv_records/n_restored_buried_waters",
+          "name": "n_restored_buried_waters",
+          "description": "Number of buried 3RLP pocket crystal waters restored into data/hsp90_kung_3rlp_crystal.pdb with d_min >= 2.0 A from receptor heavy atoms.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_edges_csv"
+            },
+            "extract": {
+              "column": "n_restored_buried_waters"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "molecules",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_edges_csv_records/min_restored_water_receptor_dist_a",
+          "name": "min_restored_water_receptor_dist_a",
+          "description": "Minimum distance from any restored 3RLP pocket water oxygen to the nearest receptor heavy atom.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_edges_csv"
+            },
+            "extract": {
+              "column": "min_restored_water_receptor_dist_a"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_edges_csv_records/n_waters_unseeded_dry",
+          "name": "n_waters_unseeded_dry",
+          "description": "Water molecules retained in the normalized receptor PDB under water_mode=unseeded_dry.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_edges_csv"
+            },
+            "extract": {
+              "column": "n_waters_unseeded_dry"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "molecules",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_edges_csv_records/n_waters_crystal_retained",
+          "name": "n_waters_crystal_retained",
+          "description": "Water molecules retained in the normalized receptor PDB under water_mode=crystal_retained.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_edges_csv"
+            },
+            "extract": {
+              "column": "n_waters_crystal_retained"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "molecules",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_edges_csv_records/n_displaced_buried",
+          "name": "n_displaced_buried",
+          "description": "Count of buried 3RLP pocket waters sterically displaced along this edge.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_edges_csv"
+            },
+            "extract": {
+              "column": "n_displaced_buried"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "molecules",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_edges_csv_records/chg_diff",
+          "name": "chg_diff",
+          "description": "Formal charge change across the OpenFE perturbation edge.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_edges_csv"
+            },
+            "extract": {
+              "column": "chg_diff"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "e",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_edges_csv_records/ring_breaking_edge",
+          "name": "ring_breaking_edge",
+          "description": "1 if the OpenFE edge involves ring breaking (cmpd 9 -> cmpd 7 or cmpd 9 -> cmpd 8), 0 otherwise.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_edges_csv"
+            },
+            "extract": {
+              "column": "ring_breaking_edge"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_edges_csv_records/all_4_modes_staged_ok",
+          "name": "all_4_modes_staged_ok",
+          "description": "1 when manifests and deterministic seeds validate across all 4 water_modes with chg_diff == 0, ca_rmsd_a <= 0.05 A, 3 restored buried 3RLP waters at d_min >= 2.0 A, and 0 waters under unseeded_dry.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_edges_csv"
+            },
+            "extract": {
+              "column": "all_4_modes_staged_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_edges_csv_records/random_draw",
+          "name": "random_draw",
+          "description": "Seeded uniform random draw per edge_id (numpy default_rng(20261205)).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_edges_csv"
+            },
+            "extract": {
+              "column": "random_draw"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "All 13 OpenFE edges of hsp90_kung (3RLP) with water regime, 3RLP restored pocket water geometry, manifest readiness across 4 water_modes, charge conservation, and random control"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_acceptance_corrupted_csv_records",
+      "name": "data_acceptance_corrupted_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "acceptance_corrupted",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_acceptance_corrupted_csv_records/fixture_id",
+          "name": "fixture_id",
+          "description": "Planted defective fixture identifier. The resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_acceptance_corrupted_csv"
+            },
+            "extract": {
+              "column": "fixture_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_acceptance_corrupted_csv_records/defect_type",
+          "name": "defect_type",
+          "description": "Specific defect injected into the synthetic run directory.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_acceptance_corrupted_csv"
+            },
+            "extract": {
+              "column": "defect_type"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_acceptance_corrupted_csv_records/refused",
+          "name": "refused",
+          "description": "1 when cluster/check_hsp90_run.py refuses the defective run directory (non-zero exit), 0 otherwise.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_acceptance_corrupted_csv"
+            },
+            "extract": {
+              "column": "refused"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Eight planted defective run receipts tested against cluster/check_hsp90_run.py"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_acceptance_clean_csv_records",
+      "name": "data_acceptance_clean_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "acceptance_clean",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_acceptance_clean_csv_records/fixture_id",
+          "name": "fixture_id",
+          "description": "Clean synthetic fixture identifier. The resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_acceptance_clean_csv"
+            },
+            "extract": {
+              "column": "fixture_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_acceptance_clean_csv_records/water_mode",
+          "name": "water_mode",
+          "description": "Water mode verified in the clean synthetic run directory.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_acceptance_clean_csv"
+            },
+            "extract": {
+              "column": "water_mode"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_acceptance_clean_csv_records/refused",
+          "name": "refused",
+          "description": "1 when cluster/check_hsp90_run.py refuses the clean run directory, 0 when accepted (exit 0).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_acceptance_clean_csv"
+            },
+            "extract": {
+              "column": "refused"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Eight clean synthetic run receipts tested against cluster/check_hsp90_run.py"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_calibration_leak_blocks_csv_records",
+      "name": "data_calibration_leak_blocks_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "calibration_leak_blocks",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_calibration_leak_blocks_csv_records/block",
+          "name": "block",
+          "description": "Block index within the B = -28 leak calibration trajectory. The resampling unit.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_calibration_leak_blocks_csv"
+            },
+            "extract": {
+              "column": "block"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_calibration_leak_blocks_csv_records/mean_n",
+          "name": "mean_n",
+          "description": "Mean physical water occupancy in the 6.0 A GCMC sphere at B = -28.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_calibration_leak_blocks_csv"
+            },
+            "extract": {
+              "column": "mean_n"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Block mean pocket water counts at unfavorable Adams value B = -28 across 0.5 ns production in a 6.0 A sphere"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_calibration_equil_stats_csv_records",
+      "name": "data_calibration_equil_stats_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "calibration_equil_stats",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_calibration_equil_stats_csv_records/window_id",
+          "name": "window_id",
+          "description": "Calibration run identifier. The resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_calibration_equil_stats_csv"
+            },
+            "extract": {
+              "column": "window_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_calibration_equil_stats_csv_records/accepted_gcmc_moves",
+          "name": "accepted_gcmc_moves",
+          "description": "Total accepted GCMC insertion + deletion moves over 0.5 ns production at 0.2 ps move cadence.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_calibration_equil_stats_csv"
+            },
+            "extract": {
+              "column": "accepted_gcmc_moves"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "GCMC exchange summary at mu_ex = -6.09 kcal/mol (0.5 ns production, 6.0 A sphere centred on 3 stripped buried 3RLP waters, 0.2 ps move cadence)"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_slice_runs_csv_records",
+      "name": "data_slice_runs_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "slice_runs",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_slice_runs_csv_records/task_id",
+          "name": "task_id",
+          "description": "Zero-based slice array task identifier (0..11). The resampling unit.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_slice_runs_csv"
+            },
+            "extract": {
+              "column": "task_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_slice_runs_csv_records/accepted",
+          "name": "accepted",
+          "description": "1 when cluster/check_hsp90_run.py accepts all receipts, seed ledgers, frame digests, water_mode settings, and finite ddG for the task.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_slice_runs_csv"
+            },
+            "extract": {
+              "column": "accepted"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_slice_runs_csv_records/calc_ddg_kcal",
+          "name": "calc_ddg_kcal",
+          "description": "Computed SOMD2 RBFE ddG (DG_bound - DG_free) for the slice task.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_slice_runs_csv"
+            },
+            "extract": {
+              "column": "calc_ddg_kcal"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_slice_runs_csv_records/random_draw",
+          "name": "random_draw",
+          "description": "Seeded uniform random draw per slice task_id.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_slice_runs_csv"
+            },
+            "extract": {
+              "column": "random_draw"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Twelve Stage-1 validation slice tasks (3 archetype edges x 4 water_modes, 0.25 ns/window x 11 lambda) verified by check_hsp90_run.py"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "edges.all_4_modes_staged_ok",
+      "y": "edges.all_4_modes_staged_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.7,
+        1.0
+      ],
+      "claimedLow": 0.7,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.752947,
+      "ciHigh": 1.0,
+      "nUnits": 13,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.7529, 1] for the share = 1 (13 of 13 edge_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.000244 against 0.5), 13 independent edge_id(s), nothing resampled lies within the claimed range [0.7, 1]",
+      "evidenceSource": "PREDICTION. All 13 hsp90_kung OpenFE edges (including the 2 ring-breaking edges cmpd 9 -> cmpd 7 and cmpd 9 -> cmpd 8) stage valid manifests across unseeded_dry, crystal_retained, gcmc_seeded, and gcmc_active with chg_diff == 0, crystal_retained restores the 3 stripped buried 3RLP pocket waters (d_min >= 2.0 A, ca_rmsd_a ~ 0.000 A), and unseeded_dry strips pocket waters (13/13 -> Clopper-Pearson [0.753, 1.0]).",
+      "evidenceLocator": "data/edges.csv :: all_4_modes_staged_ok",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "acceptance_corrupted.refused",
+      "y": "acceptance_corrupted.refused",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.6,
+        1.0
+      ],
+      "claimedLow": 0.6,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.630583,
+      "ciHigh": 1.0,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 fixture_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture_id(s), nothing resampled lies within the claimed range [0.6, 1]",
+      "evidenceSource": "KNOWN ANSWER. cluster/check_hsp90_run.py refuses all 8 planted defective receipts (missing seed_ledger, wrong water_mode, non-zero net charge, unverified leg frame, NaN ddG, mismatched frame digest, non-positive seed, GCMC mismatch) (8/8 -> Clopper-Pearson [0.631, 1.0]).",
+      "evidenceLocator": "data/acceptance_corrupted.csv :: refused",
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "acceptance_clean.refused",
+      "y": "acceptance_clean.refused",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        0.4
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 0.4,
+      "estimate": 0.0,
+      "ciLow": 0.0,
+      "ciHigh": 0.369417,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 fixture_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture_id(s), nothing resampled lies within the claimed range [0, 0.4]",
+      "evidenceSource": "KNOWN ANSWER CONTROL. cluster/check_hsp90_run.py accepts all 8 clean synthetic receipts across all 4 water_modes (0/8 refused -> Clopper-Pearson [0.0, 0.369]).",
+      "evidenceLocator": "data/acceptance_clean.csv :: refused",
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "edges.random_draw",
+      "y": "edges.n_displaced_buried",
+      "xUnit": "1",
+      "yUnit": "molecules",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.253294,
+      "ciLow": -0.44282,
+      "ciHigh": 0.739066,
+      "nUnits": 13,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "claimed 0.0 lies within the 95% CI [-0.443, 0.739] for r = 0.253, resampling 13 edge_id(s) \u2014 but that interval is 1.182 wide, over the 1.0 at which it stops discriminating. The data cannot tell, which is not the same as the claim holding",
+      "evidenceSource": "RANDOM CONTROL. A seeded uniform draw per edge_id does not correlate with n_displaced_buried across the 13 hsp90_kung edges.",
+      "evidenceLocator": "data/edges.csv :: random_draw, n_displaced_buried",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "calibration_leak_blocks.mean_n",
+      "y": "calibration_leak_blocks.mean_n",
+      "xUnit": "waters",
+      "yUnit": "waters",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        null,
+        0.1
+      ],
+      "claimedLow": null,
+      "claimedHigh": 0.1,
+      "estimate": 0.0004,
+      "ciLow": 0.0,
+      "ciHigh": 0.0012,
+      "nUnits": 5,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0, 0.0012] for mean = 0.0004, resampling 5 block(s) lies within the claimed range [-inf, 0.1]",
+      "evidenceSource": "STAGE-1 LEAK CHECK. At B = -28 in a 6.0 A sphere centred on the 3 stripped buried 3RLP crystal waters, mean pocket occupancy stays below 0.1 waters over 0.5 ns at 0.2 ps move cadence (job 128017).",
+      "evidenceLocator": "data/calibration_leak_blocks.csv :: mean_n",
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "calibration_equil_stats.accepted_gcmc_moves",
+      "y": "calibration_equil_stats.accepted_gcmc_moves",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        50.0,
+        null
+      ],
+      "claimedLow": 50.0,
+      "claimedHigh": null,
+      "estimate": 337.0,
+      "ciLow": null,
+      "ciHigh": null,
+      "nUnits": null,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "fewer than 3 independent units to resample over window_id, so no interval exists",
+      "evidenceSource": "STAGE-1 EXCHANGE CALIBRATION (fixes gcmc_ab_targets W10). At equilibrium chemical potential (mu_ex = -6.09 kcal/mol) in 0.5 ns production in a 6.0 A sphere centred on the 3 stripped buried 3RLP crystal waters with 0.2 ps move cadence, accepted GCMC moves reach at least 50.",
+      "evidenceLocator": "data/calibration_equil_stats.csv :: accepted_gcmc_moves",
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "slice_runs.accepted",
+      "y": "slice_runs.accepted",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.7,
+        1.0
+      ],
+      "claimedLow": 0.7,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.735352,
+      "ciHigh": 1.0,
+      "nUnits": 12,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.7354, 1] for the share = 1 (12 of 12 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.000488 against 0.5), 12 independent task_id(s), nothing resampled lies within the claimed range [0.7, 1]",
+      "evidenceSource": "STAGE-1 SLICE ACCEPTANCE. All 12 tasks across 3 archetype regimes (cmpd 9 -> cmpd 7 labile with --allow-ring-breaking, cmpd 12 -> cmpd 10 dewet_structural, cmpd 16 -> cmpd 17 intact_structural) x 4 water_modes pass check_hsp90_run.py (12/12 -> Clopper-Pearson [0.735, 1.0]).",
+      "evidenceLocator": "data/slice_runs.csv :: accepted",
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "slice_runs.random_draw",
+      "y": "slice_runs.calc_ddg_kcal",
+      "xUnit": "1",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": -0.405594,
+      "ciLow": -0.684588,
+      "ciHigh": 0.16129,
+      "nUnits": 12,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.685, 0.161] for r = -0.406, resampling 12 task_id(s)",
+      "evidenceSource": "RANDOM CONTROL on Stage-1 slice. Seeded random draw does not correlate with computed slice ddG.",
+      "evidenceLocator": "data/slice_runs.csv :: random_draw, calc_ddg_kcal",
+      "extractedBy": null,
+      "level": "test_case"
+    }
+  ]
+}

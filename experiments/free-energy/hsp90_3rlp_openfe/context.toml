@@ -1,0 +1,444 @@
+# hsp90_3rlp_openfe: Stage-1 OpenFE RelativeHybridTopologyProtocol validation on hsp90_kung (3RLP).
+#
+# ---------------------------------------------------------------------------
+# LAB BOOK, written 2026-12-05 before any data files, scripts, or SLURM jobs existed
+# ---------------------------------------------------------------------------
+# question  Does replacing SOMD2 single-topology morphing with OpenFE
+#           RelativeHybridTopologyProtocol in csbrt eliminate the ring-breaking
+#           overlap failure on hsp90_kung (3RLP, minimum first off-diagonal MBAR
+#           overlap >= 0.03 across all 9 Stage-1 slice tasks: 3 archetype edges
+#           x 3 OpenFE hydration modes unseeded_dry, crystal_retained,
+#           gcmc_seeded) while passing every two-sided receipt, built-system
+#           charge readback, seed-ledger, and frame-alignment check (O1, S1),
+#           and in the full 13-edge x R=5 campaign does gcmc_seeded or
+#           crystal_retained lower edge error relative to unseeded_dry?
+# data      Inputs from
+#           /home/ben/code/shared/data/benchmarks/IndustryBenchmarks2024/industry_benchmarks/input_structures/prepared_structures/water_set/hsp90_kung/{protein.pdb,ligands.sdf,ligand_network.graphml},
+#           /home/ben/code/projects/free-energy/experiments/water_regime_atlas/data/rcsb/3RLP.pdb,
+#           and /home/ben/code/projects/free-energy/experiments/water_regime_atlas/data/waterset_edges.csv
+#           (11 ligands, 13 edges: 3 labile, 6 dewet_structural, 4 intact_structural).
+#           Stage-1 tables: data/edges.csv (13 rows, resampling_unit = "edge_id"),
+#           data/acceptance_corrupted.csv and data/acceptance_clean.csv (8 rows each,
+#           resampling_unit = "fixture_id"), data/s0_calibration.csv (8 independent
+#           2,000-attempt Loch GCMC S0 runs across cmpd_9, cmpd_12, cmpd_16,
+#           resampling_unit = "s0_run_id"), and data/slice_runs.csv (9 rows:
+#           cmpd_9_to_cmpd_7, cmpd_12_to_cmpd_10, cmpd_16_to_cmpd_17 x
+#           unseeded_dry, crystal_retained, gcmc_seeded, resampling_unit = "task_id").
+# method    OpenFE 1.10.0 RelativeHybridTopologyProtocol (openff-2.2.0 with preserved
+#           IndustryBenchmarks2024 AM1-BCC charges, amber/ff14SB.xml,
+#           amber/tip3p_standard.xml, 11 lambda windows, swap-all HREX, 4.0 fs HMR
+#           at 3.0 amu, 0.1 ns equilibration + 0.25 ns production per window for
+#           Stage-1, scaling to 5.0 ns/window x R=5 for the full 13-edge campaign),
+#           with gcmc_seeded fed by calibrated 0.5 ns Loch GCMC (2,000 attempts/cycle,
+#           0.2 ps cadence, 10.0 A retained shell). Alternative not taken: unmasked
+#           inside-window GCMC in NPT MultiStateSampler.
+# controls  Standards unseeded_dry, crystal_retained, heavy-atom count, published
+#           OpenFE 2024 no-GCMC, and published FEP+ 21-4 active-GCMC; known answers
+#           KA1 (8/8 corrupted OpenFE receipts refused by check_hsp90_openfe_run.py),
+#           KA2 (0/8 clean receipts refused), KA3 (self-copy mae_difference = 0.0 in
+#           context.pending.toml); random controls RC1 (seeded uniform draw vs
+#           n_displaced_buried over 13 edge_id units) and RC_slice (seeded uniform
+#           draw vs calc_ddg_kcal over 9 task_id units).
+# units     ddg and errors in kcal/mol, distances and RMSDs in A, built-system net
+#           charges in e, water counts in molecules, adjacent MBAR overlaps and
+#           binary indicators dimensionless (1). Scored within single target
+#           hsp90_kung (3RLP).
+# cost      Local staging costs CPU seconds (0 GPU-h); remote Stage-1 (8 calibrated
+#           0.5 ns Loch GCMC S0 runs + 9 OpenFE 0.25 ns/window HREX tasks across 8
+#           idle RTX 4000 Ada GPUs on thira nodes k0,k1,k2,l0) budgeted < 1.5 h
+#           wall clock (~5.5 GPU-h).
+# ---------------------------------------------------------------------------
+
+[project]
+name = "hsp90_3rlp_openfe"
+title = "Stage-1 OpenFE RelativeHybridTopologyProtocol validation on hsp90_kung (3RLP)"
+version = "0.1.0"
+date_published = "2026-12-05"
+license = "https://creativecommons.org/publicdomain/zero/1.0/"
+citation = """Pre-registered Stage-1 OpenFE RelativeHybridTopologyProtocol validation, calibrated 2,000-attempt Loch GCMC seeding, and two-sided receipt acceptance checks for hsp90_kung (3RLP) using csbrt (release/csbrt-v1)."""
+
+[[datasets]]
+id = "edges"
+origin = "computed"
+level = "reference"
+files = ["data/edges.csv"]
+title = "All 13 OpenFE edges of hsp90_kung (3RLP) with water regime, 3RLP restored pocket waters, 3-mode OpenFE staging readiness, charge conservation, and random control"
+resampling_unit = "edge_id"
+
+[[datasets]]
+id = "acceptance_corrupted"
+origin = "computed"
+level = "test_case"
+files = ["data/acceptance_corrupted.csv"]
+title = "Eight planted defective OpenFE run directories tested against cluster/check_hsp90_openfe_run.py"
+resampling_unit = "fixture_id"
+
+[[datasets]]
+id = "acceptance_clean"
+origin = "computed"
+level = "test_case"
+files = ["data/acceptance_clean.csv"]
+title = "Eight clean synthetic OpenFE run directories tested against cluster/check_hsp90_openfe_run.py"
+resampling_unit = "fixture_id"
+
+[[datasets]]
+id = "s0_calibration"
+origin = "computed"
+level = "test_case"
+files = ["data/s0_calibration.csv"]
+title = "Eight independent 2,000-attempt Loch GCMC S0 runs (0.5 ns, 0.2 ps cadence) across cmpd_9, cmpd_12, and cmpd_16"
+resampling_unit = "s0_run_id"
+
+[[datasets]]
+id = "slice_runs"
+origin = "computed"
+level = "test_case"
+files = ["data/slice_runs.csv"]
+title = "Nine Stage-1 OpenFE RelativeHybridTopologyProtocol slice tasks (3 archetype edges x 3 OpenFE hydration modes, 0.1 ns equil + 0.25 ns prod per 11 windows)"
+resampling_unit = "task_id"
+
+[[variables]]
+dataset = "edges"
+name = "edge_id"
+unit = "1"
+description = "OpenFE perturbation edge identifier for hsp90_kung. The resampling unit."
+
+[[variables]]
+dataset = "edges"
+name = "regime"
+unit = "1"
+description = "Buried pocket water regime from water_regime_atlas (labile, dewet_structural, intact_structural)."
+
+[[variables]]
+dataset = "edges"
+name = "ca_rmsd_a"
+unit = "A"
+description = "C-alpha Kabsch alignment RMSD between 3RLP.pdb and hsp90_kung/protein.pdb."
+
+[[variables]]
+dataset = "edges"
+name = "n_restored_buried_waters"
+unit = "molecules"
+description = "Number of buried 3RLP pocket crystal waters restored into data/hsp90_kung_3rlp_crystal.pdb with d_min >= 2.0 A."
+
+[[variables]]
+dataset = "edges"
+name = "min_restored_water_receptor_dist_a"
+unit = "A"
+description = "Minimum distance from any restored 3RLP pocket water oxygen to the nearest receptor heavy atom."
+
+[[variables]]
+dataset = "edges"
+name = "n_waters_unseeded_dry"
+unit = "molecules"
+description = "Water molecules retained in the normalized receptor PDB under water_mode=unseeded_dry."
+
+[[variables]]
+dataset = "edges"
+name = "n_waters_crystal_retained"
+unit = "molecules"
+description = "Water molecules retained in the normalized receptor PDB under water_mode=crystal_retained."
+
+[[variables]]
+dataset = "edges"
+name = "n_displaced_buried"
+unit = "molecules"
+description = "Count of buried 3RLP pocket waters sterically displaced along this edge."
+
+[[variables]]
+dataset = "edges"
+name = "chg_diff"
+unit = "e"
+description = "Formal charge change across the OpenFE perturbation edge."
+
+[[variables]]
+dataset = "edges"
+name = "ring_breaking_edge"
+unit = "1"
+description = "1 if the OpenFE edge involves ring breaking, 0 otherwise."
+
+[[variables]]
+dataset = "edges"
+name = "all_3_modes_staged_ok"
+unit = "1"
+description = "1 when manifests, settings, and deterministic seeds validate across unseeded_dry, crystal_retained, and gcmc_seeded with chg_diff == 0, ca_rmsd_a <= 0.05 A, 3 restored buried 3RLP waters at d_min >= 2.0 A, and 0 waters under unseeded_dry."
+
+[[variables]]
+dataset = "edges"
+name = "random_draw"
+unit = "1"
+description = "Seeded uniform random draw per edge_id (numpy default_rng(20261205))."
+
+[[variables]]
+dataset = "acceptance_corrupted"
+name = "fixture_id"
+unit = "1"
+description = "Planted defective fixture identifier. The resampling unit."
+
+[[variables]]
+dataset = "acceptance_corrupted"
+name = "defect_type"
+unit = "1"
+description = "Specific defect injected into the synthetic OpenFE run directory."
+
+[[variables]]
+dataset = "acceptance_corrupted"
+name = "refused"
+unit = "1"
+description = "1 when cluster/check_hsp90_openfe_run.py refuses the defective run directory, 0 otherwise."
+
+[[variables]]
+dataset = "acceptance_clean"
+name = "fixture_id"
+unit = "1"
+description = "Clean synthetic fixture identifier. The resampling unit."
+
+[[variables]]
+dataset = "acceptance_clean"
+name = "water_mode"
+unit = "1"
+description = "OpenFE hydration mode verified in the clean synthetic run directory."
+
+[[variables]]
+dataset = "acceptance_clean"
+name = "refused"
+unit = "1"
+description = "1 when cluster/check_hsp90_openfe_run.py refuses the clean run directory, 0 when accepted."
+
+[[variables]]
+dataset = "s0_calibration"
+name = "s0_run_id"
+unit = "1"
+description = "Identifier for one independent 2,000-attempt Loch GCMC S0 trajectory (s0_0..s0_7). The resampling unit."
+
+[[variables]]
+dataset = "s0_calibration"
+name = "ligand_slug"
+unit = "1"
+description = "Endpoint ligand slug (cmpd_9, cmpd_12, or cmpd_16)."
+
+[[variables]]
+dataset = "s0_calibration"
+name = "replicate"
+unit = "1"
+description = "Independent replicate index for this endpoint ligand."
+
+[[variables]]
+dataset = "s0_calibration"
+name = "accepted_gcmc_moves"
+unit = "1"
+description = "Total accepted GCMC insertion plus deletion transitions over 0.5 ns at 0.2 ps cadence and 2,000 attempts per cycle."
+
+[[variables]]
+dataset = "s0_calibration"
+name = "insertions"
+unit = "1"
+description = "Accepted GCMC water insertions."
+
+[[variables]]
+dataset = "s0_calibration"
+name = "deletions"
+unit = "1"
+description = "Accepted GCMC water deletions."
+
+[[variables]]
+dataset = "s0_calibration"
+name = "final_sphere_waters"
+unit = "molecules"
+description = "GCMC sphere water count at the final production cycle."
+
+[[variables]]
+dataset = "s0_calibration"
+name = "moves_ge_50"
+unit = "1"
+description = "1 when accepted_gcmc_moves >= 50, 0 otherwise."
+
+[[variables]]
+dataset = "slice_runs"
+name = "task_id"
+unit = "1"
+description = "Zero-based OpenFE Stage-1 slice task identifier (0..8). The resampling unit."
+
+[[variables]]
+dataset = "slice_runs"
+name = "edge_id"
+unit = "1"
+description = "Perturbation edge identifier."
+
+[[variables]]
+dataset = "slice_runs"
+name = "regime"
+unit = "1"
+description = "Pocket water regime (labile, dewet_structural, intact_structural)."
+
+[[variables]]
+dataset = "slice_runs"
+name = "water_mode"
+unit = "1"
+description = "OpenFE hydration mode (unseeded_dry, crystal_retained, or gcmc_seeded)."
+
+[[variables]]
+dataset = "slice_runs"
+name = "allow_ring_breaking"
+unit = "1"
+description = "1 for ring-breaking edges, 0 otherwise."
+
+[[variables]]
+dataset = "slice_runs"
+name = "accepted"
+unit = "1"
+description = "1 when cluster/check_hsp90_openfe_run.py accepts all receipts, frame alignment checks, built-system charge readback, seed ledgers, and finite ddG, 0 otherwise."
+
+[[variables]]
+dataset = "slice_runs"
+name = "calc_ddg_kcal"
+unit = "kcal/mol"
+description = "Computed OpenFE RelativeHybridTopologyProtocol ddG (DG_bound - DG_free)."
+
+[[variables]]
+dataset = "slice_runs"
+name = "ddg_err_kcal"
+unit = "kcal/mol"
+description = "Propagated bound/free MBAR uncertainty in kcal/mol."
+
+[[variables]]
+dataset = "slice_runs"
+name = "bound_adj_overlap_min"
+unit = "1"
+description = "Minimum first off-diagonal MBAR overlap across the 11 lambda windows in the bound leg."
+
+[[variables]]
+dataset = "slice_runs"
+name = "free_adj_overlap_min"
+unit = "1"
+description = "Minimum first off-diagonal MBAR overlap across the 11 lambda windows in the free leg."
+
+[[variables]]
+dataset = "slice_runs"
+name = "min_adj_overlap"
+unit = "1"
+description = "Minimum of bound_adj_overlap_min and free_adj_overlap_min for the slice task."
+
+[[variables]]
+dataset = "slice_runs"
+name = "overlap_ge_0p03"
+unit = "1"
+description = "1 when min_adj_overlap >= 0.03 across both legs, 0 otherwise."
+
+[[variables]]
+dataset = "slice_runs"
+name = "random_draw"
+unit = "1"
+description = "Seeded uniform random draw per slice task_id."
+
+[[relationships]]
+id = "P1_all_13_edges_and_3_openfe_modes_staged_with_zero_charge_change"
+x = "edges.all_3_modes_staged_ok"
+y = "edges.all_3_modes_staged_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.7, 1.0]
+resampling_unit = "edge_id"
+evidence.source = "PREDICTION. All 13 hsp90_kung OpenFE edges (including the 2 ring-breaking edges cmpd 9 -> cmpd 7 and cmpd 9 -> cmpd 8) stage valid OpenFE manifests across unseeded_dry, crystal_retained, and gcmc_seeded with chg_diff == 0, crystal_retained restores the 3 stripped buried 3RLP pocket waters (d_min >= 2.0 A, ca_rmsd_a <= 0.05 A), and unseeded_dry strips pocket waters."
+evidence.locator = "data/edges.csv :: all_3_modes_staged_ok"
+
+[[relationships]]
+id = "KA1_openfe_acceptance_check_refuses_corrupted_twin_KNOWN_ANSWER"
+x = "acceptance_corrupted.refused"
+y = "acceptance_corrupted.refused"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.6, 1.0]
+resampling_unit = "fixture_id"
+evidence.source = "KNOWN ANSWER. cluster/check_hsp90_openfe_run.py refuses all 8 planted defective OpenFE run receipts (missing seed_ledger, host_rng missing, wrong water_mode, non-neutral built system net charge, NaN ddG, mismatched frame digest, excessive mapped_core_rmsd, non-positive seed)."
+evidence.locator = "data/acceptance_corrupted.csv :: refused"
+
+[[relationships]]
+id = "KA2_openfe_acceptance_check_accepts_clean_twin_CONTROL"
+x = "acceptance_clean.refused"
+y = "acceptance_clean.refused"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.4]
+resampling_unit = "fixture_id"
+evidence.source = "KNOWN ANSWER CONTROL. cluster/check_hsp90_openfe_run.py accepts all 8 clean synthetic OpenFE run receipts across unseeded_dry, crystal_retained, and gcmc_seeded."
+evidence.locator = "data/acceptance_clean.csv :: refused"
+
+[[relationships]]
+id = "RC1_random_draw_does_not_track_displaced_waters_RANDOM_CONTROL"
+x = "edges.random_draw"
+y = "edges.n_displaced_buried"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "edge_id"
+evidence.source = "RANDOM CONTROL. Seeded uniform draw per edge_id does not correlate with n_displaced_buried across the 13 hsp90_kung edges."
+evidence.locator = "data/edges.csv :: random_draw, n_displaced_buried"
+
+[[relationships]]
+id = "W10_openfe_s0_mean_accepted_moves_at_least_50"
+x = "s0_calibration.accepted_gcmc_moves"
+y = "s0_calibration.accepted_gcmc_moves"
+kind = "value"
+method = "mean"
+claimed_range = [50.0, inf]
+resampling_unit = "s0_run_id"
+evidence.source = "STAGE-1 S0 GCMC EXCHANGE. Across 8 independent calibrated Loch GCMC runs (2,000 attempts/cycle, 0.2 ps cadence, 0.5 ns production), mean accepted GCMC moves reach at least 50."
+evidence.locator = "data/s0_calibration.csv :: accepted_gcmc_moves"
+
+[[relationships]]
+id = "W11_all_8_s0_runs_exceed_50_accepted_moves"
+x = "s0_calibration.moves_ge_50"
+y = "s0_calibration.moves_ge_50"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.6, 1.0]
+resampling_unit = "s0_run_id"
+evidence.source = "STAGE-1 S0 GCMC EXCHANGE PER RUN. All 8 calibrated Loch GCMC S0 trajectories independently achieve >= 50 accepted insertion/deletion transitions."
+evidence.locator = "data/s0_calibration.csv :: moves_ge_50"
+
+[[relationships]]
+id = "O1_all_9_openfe_slice_tasks_exceed_0p03_adjacent_overlap"
+x = "slice_runs.overlap_ge_0p03"
+y = "slice_runs.overlap_ge_0p03"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.65, 1.0]
+resampling_unit = "task_id"
+evidence.source = "STAGE-1 OPENFE HYBRID-TOPOLOGY OVERLAP. Replacing SOMD2 single-topology morphing with OpenFE RelativeHybridTopologyProtocol achieves minimum first off-diagonal MBAR overlap >= 0.03 across all 9 Stage-1 slice tasks including the ring-breaking edge cmpd 9 -> cmpd 7."
+evidence.locator = "data/slice_runs.csv :: overlap_ge_0p03"
+
+[[relationships]]
+id = "S1_all_9_openfe_slice_tasks_accepted"
+x = "slice_runs.accepted"
+y = "slice_runs.accepted"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.65, 1.0]
+resampling_unit = "task_id"
+evidence.source = "STAGE-1 OPENFE SLICE ACCEPTANCE. All 9 tasks across 3 archetype regimes (cmpd 9 -> cmpd 7 labile with --allow-ring-breaking, cmpd 12 -> cmpd 10 dewet_structural, cmpd 16 -> cmpd 17 intact_structural) x 3 OpenFE hydration modes pass check_hsp90_openfe_run.py."
+evidence.locator = "data/slice_runs.csv :: accepted"
+
+[[relationships]]
+id = "RC_slice_random_draw_does_not_track_ddg_RANDOM_CONTROL"
+x = "slice_runs.random_draw"
+y = "slice_runs.calc_ddg_kcal"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "task_id"
+evidence.source = "RANDOM CONTROL on Stage-1 OpenFE slice. Seeded random draw does not correlate with computed slice ddG."
+evidence.locator = "data/slice_runs.csv :: random_draw, calc_ddg_kcal"
+
+[belief]
+nodes = [
+  { id = "crystal_water_restoration", kind = "condition", label = "3RLP aligns onto hsp90_kung at <= 0.05 A C-alpha RMSD and restores 3 buried pocket waters at d_min >= 2.0 A" },
+  { id = "openfe_checker_sound", kind = "condition", label = "KA1 and KA2: check_hsp90_openfe_run.py refuses 8/8 defective OpenFE receipts and accepts 8/8 clean OpenFE receipts" },
+  { id = "calibrated_s0_exchange", kind = "condition", label = "W10 and W11: 8 independent 2,000-attempt Loch GCMC S0 runs each achieve >= 50 accepted water moves" },
+  { id = "openfe_slice_validated", kind = "quantity", label = "O1 and S1: all 9 OpenFE Stage-1 slice tasks achieve adjacent MBAR overlap >= 0.03 and pass every acceptance check" },
+]
+claims = [
+  { subject = "crystal_water_restoration", predicate = "is_precondition_of", object = "openfe_slice_validated", status = "untested", note = "crystal_retained must restore the 3 stripped buried 3RLP pocket waters cleanly" },
+  { subject = "openfe_checker_sound", predicate = "is_precondition_of", object = "openfe_slice_validated", status = "untested", note = "OpenFE acceptance checker must fail closed on every defective receipt class" },
+  { subject = "calibrated_s0_exchange", predicate = "is_precondition_of", object = "openfe_slice_validated", status = "untested", note = "gcmc_seeded OpenFE bound legs require well-sampled Loch GCMC starting frames" },
+]

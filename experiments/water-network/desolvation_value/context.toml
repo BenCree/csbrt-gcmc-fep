@@ -1,0 +1,237 @@
+# Does a desolvation term rescue an interaction energy that cannot rank?
+#
+# ---------------------------------------------------------------------------
+# WHY THIS, AND WHY NOW
+# ---------------------------------------------------------------------------
+# Every scorer in this repository reads an enthalpy in vacuum or in implicit
+# solvent. On 353 fepbench ligands the claim that this omission is visible was
+# registered and HELD: `matched_contact_fraction`, the fraction of ligand polar
+# atoms whose nearest persistent protein contact is also polar, had a partial
+# correlation with free energy of -0.009 [-0.120, 0.102] once heavy-atom count
+# was held fixed. That is a null on a proxy for the missing term, not on the
+# term itself.
+#
+# The term itself is computable and has been computed once:
+# `results/mopac_desolvation.csv`, 494 complexes. It grades NONE, because a root
+# script produced it and no rule names that script, so nothing in it is
+# quotable. This project runs the same calculation as a rule and asks the
+# question the file was made to answer.
+#
+# The comparison is also the one `miel` (github.com/cole-group/miel) is built
+# around: dG_score = dE_int + ddG_solv. Its only committed benchmark, PLA15,
+# declares `mlp_interaction_energy` alone, so the solvation half is untested
+# there too.
+#
+# ---------------------------------------------------------------------------
+# THE COHORT, AND WHY IT CAN ANSWER THIS
+# ---------------------------------------------------------------------------
+# 494 ligands against ONE receptor, A71EV2A, pK_D 3.44 to 7.94. One receptor
+# means no between-target offset to confound the ranking, and the question is a
+# within-target one.
+#
+# The resampling unit is the BUTINA CLUSTER, not the ligand: 494 congeneric-ish
+# ligands are not 494 independent observations. Measured across this repository,
+# 176 Butina clusters give a median interval width of 0.303, which resolves,
+# while 32 congeneric ligands give 0.72 to 0.77 and resolve nothing. This cohort
+# is on the right side of that line, which is why it is worth the CPU.
+#
+# ---------------------------------------------------------------------------
+# CAPPING IS A PRECONDITION, NOT A REFINEMENT
+# ---------------------------------------------------------------------------
+# A truncated pocket carries about 20 dangling radicals. An SCF on an uncapped
+# pocket solves open-shell fragments, and capping was measured to move gas-phase
+# E_int by 42.6 and the desolvation term by 45.6 kcal/mol, while uncapped runs
+# are 4 to 7 times slower and converge on the wrong thing (ERRORS #45,
+# FINDINGS section 21). Every number here is on capped pockets.
+#
+# Registered 2026-09-07, before the rule had run.
+
+[project]
+name = "desolvation_value"
+title = "PM6/COSMO desolvation added to an MLP interaction energy, on 494 A71EV2A complexes"
+context = """
+For each complex, a PM6-D3H4X/MOZYME single point in vacuum and in COSMO water
+(eps 78.4) for the capped pocket, the ligand and the complex, giving
+ddG_solv = dG_solv(complex) - dG_solv(pocket) - dG_solv(ligand), positive when
+burying the pair costs solvation. The question is whether adding it to the
+gas-phase interaction energy improves the ranking of measured affinity, scored
+within one receptor and resampled over Butina clusters.
+"""
+
+# ---------------------------------------------------------------------------
+# THE TWO INPUTS ARE DECLARED `manual`, AND THE MOPAC IS NOT RE-RUN
+# ---------------------------------------------------------------------------
+# Ben, 2026-09-07: "just take data dont rely on packages".
+#
+# `mopac_desolvation.py` imports `albench`, the retired predecessor package that
+# STANDING RULE 0b forbids using. Re-running it under a rule would make the
+# numbers graded at the cost of building this project on retired code, so the
+# calculation is NOT re-run. The table it produced is taken as data instead,
+# with its digest pinned here, which is what `origin = "manual"` exists to say:
+# Snakemake knows nothing about a file no rule produced, so the source, the date
+# and the sha256 are the only record there is.
+#
+# The consequence, stated rather than hidden: the desolvation NUMBERS carry the
+# weaker evidence of a pinned digest rather than a repeatable run, and
+# `claimcheck.grading` will say so. Everything this project computes FROM them
+# is produced by a rule and is graded normally. If the desolvation term turns out
+# to matter, re-deriving it without `albench` is the work that follows, and it is
+# a rewrite rather than a re-run.
+
+[[datasets]]
+id = "desolv"
+origin = "manual"
+level = "reference"
+files = ["data/mopac_desolvation.csv"]
+source = "al_mace results/mopac_desolvation.csv, written by the root script mopac_desolvation.py"
+retrieved = "2026-09-07"
+sha256 = "2022d36116ab3cb127a391bf9c1d1d71b1b53911ec004baafe80a4bf40e83038"
+title = "494 A71EV2A complexes: PM6-D3H4X/MOZYME single points in vacuum and COSMO water on capped 6 A pockets"
+
+[[datasets]]
+id = "labels"
+origin = "manual"
+level = "reference"
+files = ["data/eint_labels.csv"]
+source = "al_mace datasets/claimcheck/prefilter_audit/data/eint.csv"
+retrieved = "2026-09-07"
+sha256 = "869b3f3b67fde22a2e41741f060ffecc1608a767ebceb6b5dc26d15983c4f50d"
+title = "Per compound group: measured pK_D, ligand heavy-atom count and Butina cluster"
+
+[[datasets]]
+id = "scored"
+origin = "computed"
+level = "reference"
+files = ["data/scored.csv"]
+title = "One row per complex: the gas and solvated interaction energies, the desolvation term, heavy-atom count, a random control and the measured pK_D"
+
+[[variables]]
+dataset = "scored"
+name = "butina_cluster"
+unit = "1"
+description = "Butina cluster id. THE RESAMPLING UNIT: 494 congeneric ligands are not 494 independent observations."
+
+[[variables]]
+dataset = "scored"
+name = "experimental_pKD"
+unit = "1"
+description = "Measured affinity as pK_D, larger is tighter binding. The label."
+
+[[variables]]
+dataset = "scored"
+name = "e_int_gas_kcal"
+unit = "kcal/mol"
+description = "PM6-D3H4X interaction energy in vacuum, E(complex) minus E(pocket) minus E(ligand), on the capped 6 A pocket. More negative is stronger."
+
+[[variables]]
+dataset = "scored"
+name = "ddG_solv_kcal"
+unit = "kcal/mol"
+description = "Desolvation penalty on binding, dG_solv(complex) minus dG_solv(pocket) minus dG_solv(ligand). Positive when burying the pair costs solvation."
+
+[[variables]]
+dataset = "scored"
+name = "e_int_solv_kcal"
+unit = "kcal/mol"
+description = "The sum, e_int_gas_kcal plus ddG_solv_kcal. The quantity miel calls dG_score."
+
+[[variables]]
+dataset = "scored"
+name = "n_heavy"
+unit = "1"
+description = "Ligand heavy-atom count. The standard baseline, and the strongest single predictor of affinity in every cohort this project has measured."
+
+[[variables]]
+dataset = "scored"
+name = "random_control"
+unit = "1"
+description = "A seeded uniform draw. The control that says what interval this design buys."
+
+[[relationships]]
+id = "D0_size_is_the_bar"
+x = "scored.n_heavy"
+y = "scored.experimental_pKD"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "butina_cluster"
+evidence.source = """
+D0. Registered at 0.0 and EXPECTED TO BE REFUTED, positively: bigger ligands
+bind more tightly and heavy-atom count has been the strongest single predictor
+in every cohort measured here. This is the KNOWN-ANSWER check. If it is not
+refuted, the join between the MOPAC table and the labels is wrong and no other
+verdict in this project can be read.
+"""
+evidence.locator = "data/scored.csv :: n_heavy, experimental_pKD"
+
+[[relationships]]
+id = "D1_gas_interaction_ranks"
+x = "scored.e_int_gas_kcal"
+y = "scored.experimental_pKD"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "butina_cluster"
+evidence.source = """
+D1. Registered at 0.0. The gas-phase interaction energy alone, which is what
+every scorer in this project currently computes. A more negative energy should
+mean tighter binding, so a refutation should come out NEGATIVE. Registered
+without a prediction of the sign because the same quantity on the ceiling cohort
+gave a median within-system Spearman of only +0.086 on supplied poses, and on
+this cohort it has never been adjudicated.
+"""
+evidence.locator = "data/scored.csv :: e_int_gas_kcal, experimental_pKD"
+
+[[relationships]]
+id = "D2_desolvation_adds_ranking"
+x = "scored.e_int_solv_kcal"
+y = "scored.experimental_pKD"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "butina_cluster"
+evidence.source = """
+D2. THE EXPERIMENT. Registered at 0.0. e_int_solv is the gas-phase interaction
+energy plus the desolvation term, which is what miel computes as dG_score and
+what SQM2.20 scores with. Read it BESIDE D1 and not alone: the question is not
+whether this correlates but whether it correlates MORE than D1 does, and the
+paired per-cluster difference between the two, with its own interval, is
+computed in `analyse.py` and reported next to these verdicts. A term that costs
+six semi-empirical single points per complex and does not move the ranking is a
+term this project should stop planning to add.
+"""
+evidence.locator = "data/scored.csv :: e_int_solv_kcal, experimental_pKD"
+
+[[relationships]]
+id = "D3_desolvation_alone"
+x = "scored.ddG_solv_kcal"
+y = "scored.experimental_pKD"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "butina_cluster"
+evidence.source = """
+D3. Registered at 0.0. The desolvation term on its own. This separates two ways
+D2 could improve on D1: the term carries affinity information, or it merely
+rescales an energy that already did. A refutation here says the first; a null
+here with a D2 gain says the second. It also has a known failure mode worth
+watching, since desolvation scales with buried surface and therefore with ligand
+size, so a refutation must be read against D0 rather than as a discovery.
+"""
+evidence.locator = "data/scored.csv :: ddG_solv_kcal, experimental_pKD"
+
+[[relationships]]
+id = "D4_control_finds_nothing"
+x = "scored.random_control"
+y = "scored.experimental_pKD"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "butina_cluster"
+evidence.source = """
+D4. Registered at 0.0 and REQUIRED TO HOLD. A seeded uniform draw over the same
+rows and the same clusters. If it is refuted the construction is broken and
+every verdict above is unreadable. Its interval width is also the honest
+statement of the smallest correlation this cohort can tell from nothing.
+"""
+evidence.locator = "data/scored.csv :: random_control, experimental_pKD"

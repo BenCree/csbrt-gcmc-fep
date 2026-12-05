@@ -1,0 +1,165 @@
+"""Explicit GCMC waters in the A71EV2A pocket, against dry, crystal and random.
+
+Every claim this workflow is adjudicated against was registered in context.toml
+on 2026-09-19, before any compound had been scored.
+"""
+
+import sys as _sys
+from pathlib import Path
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as CLAIMCHECK_RULES
+
+HERE = Path(workflow.basedir)
+AL_MACE = HERE.parents[2]
+
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+# The fairchem environment is picked by what EXISTS rather than by name, the
+# same way `pla15_crosscheck` does it, because `uma` is absent on this machine
+# and a hardcoded path fails inside the rule rather than at parse time. Its
+# torch also needs the environment's own libstdc++ ahead of the system one.
+_UMA_ENV = next((e for e in ("/home/ben/miniforge3/envs/uma",
+                             "/home/ben/miniforge3/envs/paros-scratch")
+                 if Path(e, "bin", "python").exists()), None)
+if _UMA_ENV is None:
+    raise WorkflowError("no environment with fairchem: looked for uma and paros-scratch")
+PY_UMA = f"LD_LIBRARY_PATH={_UMA_ENV}/lib {_UMA_ENV}/bin/python"
+
+LABELS = AL_MACE / "datasets" / "claimcheck" / "desolvation_value" / "data" / "eint_labels.csv"
+DOCKING = AL_MACE / "datasets" / "claimcheck" / "gcmc_docking_waters" / "data"
+
+
+rule cohort:
+    """The join, and everything it refuses to do silently.
+
+    The question this answers and the two keys that do not merge are in
+    `cohort.py`'s docstring. What belongs here: this rule decides the cohort
+    every verdict in the project is computed over, so its quarantine table is
+    part of the result rather than a log. 493 of 494 compounds join to exactly
+    one receptor carrying an apo GCMC run, and the one that does not is named.
+
+    It also fixes k, the number of waters every water arm places, at that
+    receptor's deposited water count. Arms that differed in count as well as in
+    position would confound the two.
+
+    COST. Seconds, CPU, reading files already on disk. No GPU.
+    """
+    input:
+        script=HERE / "cohort.py",
+        labels=LABELS,
+        receptors=DOCKING / "receptors.csv",
+    output:
+        cohort="data/cohort.csv",
+        quarantine="data/cohort_quarantine.csv",
+        report="logs/cohort.txt",
+    shell:
+        f"{PY} {{input.script}} --labels {{input.labels}} "
+        f"--receptors {{input.receptors}} --gcmc-dir {DOCKING}/gcmc "
+        "--out {output.cohort} --quarantine {output.quarantine} "
+        "--report {output.report}"
+
+
+rule score:
+    """The four arms, one GPU, one compound at a time and resumable.
+
+    The arms, why the waters appear in both energy terms and where the hydrogens
+    come from are in `score_waters.py`'s docstring. What belongs here: this is
+    the only rule in the project that consumes a GPU, and it declares it, so a
+    second GPU rule added later cannot quietly run beside it. Every compound
+    writes its own JSON and an existing one is skipped, so a killed run resumes
+    and a dead card costs one compound rather than the campaign.
+
+    MEASURED COST. 6 compounds in 39 s on one card after the model loads, so
+    492 compounds is about an hour. Each compound is 9 UMA single points: three
+    energies for each of four arms, less the ligand which is computed once.
+
+    COST AND WHO LAUNCHES IT. Ben launches this one. `snakemake -n` first.
+    """
+    input:
+        script=HERE / "score_waters.py",
+        uma=AL_MACE / "datasets" / "claimcheck" / "pla15_crosscheck" / "score_pla15.py",
+        cohort="data/cohort.csv",
+    output:
+        directory("data/scored"),
+    resources:
+        gpu=1,
+    shell:
+        f"{PY_UMA} {{input.script}} --cohort {{input.cohort}} "
+        "--outdir {output} "
+        f"--gcmc-dir {DOCKING}/gcmc --device cuda"
+
+
+rule selftest:
+    """The whole chain on 16 compounds, so a defect costs two minutes not an hour.
+
+    Every rule below runs on a subset written to its own directory, and the
+    analysis is exercised on the result rather than only the scorer. A pipeline
+    validated one stage at a time has not been shown to join up, which is how a
+    reconstruction that was algebraically a no-op survived review here once.
+
+    16 compounds cannot resolve anything and the report says so; this target
+    exists to prove the chain runs, never to be quoted.
+
+    COST. About two minutes on one GPU.
+    """
+    input:
+        score=HERE / "score_waters.py",
+        merge=HERE / "merge.py",
+        analyse=HERE / "analyse.py",
+        cohort="data/cohort.csv",
+    output:
+        scored=directory("data/selftest"),
+        csv="data/selftest_scored.csv",
+        arms="data/selftest_arms.csv",
+        report="logs/selftest.txt",
+    resources:
+        gpu=1,
+    shell:
+        f"{PY_UMA} {{input.score}} --cohort {{input.cohort}} "
+        "--outdir {output.scored} --limit 16 "
+        f"--gcmc-dir {DOCKING}/gcmc --device cuda > logs/selftest_score.txt 2>&1 && "
+        f"{PY} {{input.merge}} --indir {{output.scored}} --cohort {{input.cohort}} "
+        "--out {output.csv} --quarantine data/selftest_quarantine.csv "
+        "--report logs/selftest_merge.txt && "
+        f"{PY} {{input.analyse}} --scored {{output.csv}} "
+        "--out {output.arms} --report {output.report} --bootstrap 400"
+
+
+rule merge:
+    """One table, with the failures kept as failures rather than as a short table."""
+    input:
+        script=HERE / "merge.py",
+        scored="data/scored",
+        cohort="data/cohort.csv",
+    output:
+        csv="data/scored.csv",
+        quarantine="data/scored_quarantine.csv",
+        report="logs/merge.txt",
+    shell:
+        f"{PY} {{input.script}} --indir {{input.scored}} --cohort {{input.cohort}} "
+        "--out {output.csv} --quarantine {output.quarantine} "
+        "--report {output.report}"
+
+
+rule analyse:
+    """The verdicts: ranking, the paired difference, and the partial.
+
+    Why the bootstrap resamples Butina clusters rather than compounds, and why
+    the paired difference is the quantity rather than two separate intervals,
+    are in `analyse.py`'s docstring. What belongs here: the registered claims in
+    context.toml are adjudicated by `claimcheck.relate` from `data/scored.csv`,
+    and this rule computes the things `relate` cannot express, the paired
+    difference and the partial, which are reported beside those verdicts.
+    """
+    input:
+        script=HERE / "analyse.py",
+        scored="data/scored.csv",
+    output:
+        arms="data/arms.csv",
+        report="logs/analyse.txt",
+    shell:
+        f"{PY} {{input.script}} --scored {{input.scored}} "
+        "--out {output.arms} --report {output.report}"
+
+
+include: CLAIMCHECK_RULES

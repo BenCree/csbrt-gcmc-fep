@@ -1,0 +1,443 @@
+# ---------------------------------------------------------------------------
+# REGISTERED 2026-09-19, BEFORE ANY COMPOUND HAD BEEN SCORED.
+# ---------------------------------------------------------------------------
+# The cohort join and the input inventory were run first and are described
+# below as facts. No arm has been scored. The `claimed` values are predictions.
+#
+# THE PRIMARY QUESTION IS ACCURACY, NOT RANKING
+# ---------------------------------------------
+# Do GCMC-predicted water sites improve the predicted interaction energy? That
+# has a ground truth and an affinity label does not, so it is asked first.
+#
+# THE REFERENCE IS THE SAME POCKET WITH ITS DEPOSITED WATERS. A crystallographer
+# resolved where water is in each of these structures. The reference quantity is
+# that complex's interaction energy. Every arm then has to predict it:
+#
+#   crystal  uses the true water positions, so its error is the SCORER's error
+#            and nothing else. It is the CEILING: no water-placement method can
+#            beat knowing the answer.
+#   gcmc     predicts the positions. Its error is the scorer's error plus the
+#            placement error. THE METHOD.
+#   dry      ignores water entirely. Its error is the scorer's error plus the
+#            whole water contribution. THE NULL any method must beat.
+#   random   places the same number of waters in the wrong places. THE CONTROL
+#            that says whether the gain is the hydration structure or merely the
+#            presence of oxygens near the ligand.
+#
+# WHY THIS NEEDS NO NEW QUANTUM CHEMISTRY TO BE A CONTROLLED COMPARISON. Every
+# arm is scored by the same model on the same pocket and the same pose, so the
+# scorer's own error is COMMON to all four and cancels in the paired difference.
+# What survives is the effect of where the waters are, which is the question.
+# The scorer is not assumed accurate; it is measured: `pla15_crosscheck` put UMA
+# at real formal charges at RMSE 18.58 kcal/mol against a CCSD(T)/CBS reference
+# with a residual slope of -0.028, flat, on 15 systems.
+#
+# WHAT THE REFERENCE IS NOT. Deposited waters are a measurement with a
+# resolution and an occupancy, not a truth: across this cohort their mean
+# occupancy is 0.58, and a water the crystallographer could not resolve is
+# absent from the reference rather than known to be absent. So the crystal arm
+# is the best available target, not a correct answer, and the DFT check on a
+# subset is what says whether the scorer tracks real quantum chemistry once
+# waters are in the pocket.
+#
+# THE RANKING QUESTION IS KEPT AND IS SECONDARY. It comes from the same run at
+# no extra cost, it is what goal 1 is ultimately about, and its claims are
+# registered below beside the accuracy ones.
+#
+# WHY THIS EXPERIMENT EXISTS
+# --------------------------
+# Goal 1 of this project is to improve binding prediction using the GCMC water
+# network. It already has measured evidence against it. `fep_value` exp7 added a
+# PM6/COSMO desolvation term to an interaction energy on 490 A71EV2A complexes
+# over 175 Butina clusters and the ranking got WORSE: median change in Spearman
+# -0.15, all ten arms inside [-0.38, -0.03], none containing zero. exp8's fitted
+# weight did not rescue it. So a BULK desolvation penalty subtracts.
+#
+# The network is a different quantity from a bulk penalty, and that is the whole
+# question here: explicit waters at their own positions, in the receptor, rather
+# than a scalar correction. If explicit waters also subtract, goal 1 is in
+# serious trouble and that is worth knowing. If they add, it is the first
+# positive water result this project has.
+#
+# WHAT IS ALREADY MEASURED AND ARGUES AGAINST A LARGE EFFECT
+# ----------------------------------------------------------
+# `ev71_water_network` measured on the 192-run EV71 GCMC series that there is no
+# coupled network to model: the mean phi coefficient between every pair of
+# hydration-site occupancies is +0.001, and only 8 of 528 pairs exceed |phi|=0.3
+# with that tail negative because adjacent sites cannot both be wet. Twenty-six
+# of 33 sites see more than a hundred distinct water molecules at a median
+# residence of one to two frames, which is bulk solvent crossing a density
+# maximum rather than a structured water. Expect a small effect, and read a large
+# one as a bug before reading it as a result.
+#
+# `gcmc_docking_waters` measured the neighbouring question on POSE accuracy, not
+# ranking: transplanted deposited waters cost rigid docking 7.6 points of top-1
+# under 2 A, CI [-11.3, -4.2]. Waters in a pocket are not free.
+#
+# THE MAP'S OWN VALIDATION WAS REFUTED, AND IT DECIDES THE SELECTION RULE
+# ----------------------------------------------------------------------
+# `gcmc_docking_waters` ran the check that asks whether the hydration map is
+# real: site occupancy against distance to the nearest DEPOSITED water oxygen,
+# over 145 receptors and 12,105 sites. It came back rho = -0.047
+# [-0.067, -0.027], R2 = 0.002. Occupancy does not rank sites by whether a
+# crystallographer found water there. Worse, the relation is NOT MONOTONE: the
+# 0.7 to 0.9 occupancy decile sits closest to a deposited water at a median
+# 2.72 A, and the 0.9 to 1.0 decile is the FURTHEST at 3.84 A.
+#
+# The reverse direction is strong. For each deposited water inside the pocket,
+# the nearest GCMC site is at a median 0.70 A and 93.7% are within 1.5 A. So the
+# map FINDS the crystal waters and then buries them among many more sites it
+# cannot rank.
+#
+# Two consequences, both built into the design rather than noted and ignored.
+# Selecting the top sites BY OCCUPANCY, which is the obvious rule, would select
+# the decile measured furthest from any crystallographic water. And the count is
+# therefore matched instead: every water arm places the SAME number of waters in
+# the same pocket, k set by that receptor's deposited water count, so dry, gcmc,
+# crystal and random differ in WHERE the waters are and in nothing else. A
+# selection rule that is not count-matched would confound position with number.
+#
+# THE COHORT, AND WHAT IT CAN RESOLVE
+# -----------------------------------
+# 493 of 494 compounds join to exactly one A71EV2A receptor that already carries
+# an apo GCMC run with the protein frozen. One compound maps to no receptor and
+# is quarantined by name rather than dropped. 176 of 177 Butina clusters survive.
+# Measured across this repository, 176 Butina clusters gave a median verdict
+# interval width of 0.303, which resolves; a 32-ligand set gives 0.72 to 0.77 and
+# does not. The resampling unit is the Butina cluster, never the compound.
+#
+# It is ONE receptor family, so nothing here averages across targets and the
+# objection that killed `paros_objective`'s pooled mean does not arise.
+#
+# THE ARMS DIFFER IN EXACTLY ONE THING: WHICH WATERS ARE PRESENT
+# --------------------------------------------------------------
+#   dry      no waters. The PAIRED CONTROL, and the state every published
+#            number on this cohort was computed in.
+#   gcmc     that receptor's own apo GCMC sites, top k by occupancy with k set
+#            by the deposited count, clashing waters displaced by the ligand
+#            pose. THE METHOD. The occupancy ranking is used knowing it was
+#            refuted above, because it is the rule a user of this map would
+#            apply, and an arm that uses a rule nobody would apply tests nothing.
+#   crystal  the deposited crystallographic waters. THE STANDARD: what a
+#            modeller does today without running anything.
+#   random   count-matched waters at random pocket positions, same count as the
+#            gcmc arm for that compound. THE RANDOM CONTROL, which says whether
+#            putting ANY oxygen in the pocket moves the ranking.
+#
+# Heavy-atom count travels as its own arm because it out-predicts every
+# interaction energy this project has tested out of fold, +0.4732 against
+# +0.4498 on three independent cohorts. A water arm that does not beat counting
+# atoms has not earned a place in a funnel.
+#
+# THE SCORER IS UMA AT REAL FORMAL CHARGES, AND THAT CHOICE WAS MEASURED
+# ----------------------------------------------------------------------
+# `pla15_crosscheck` ran five arms against a CCSD(T)/CBS reference on 15
+# systems. UMA with real formal charges reached RMSE 18.58 kcal/mol and rho
+# 0.964 [0.821, 1.000] against miel OrbMol-v2's 27.54 and 0.886, and MACE-OFF23
+# came last at RMSE 72.0 with a residual slope of -0.57, meaning its error grows
+# with the interaction energy and cannot be shifted away. UMA's own residual
+# slope is -0.028, flat. So the scorer here is the one that was measured best on
+# an independent QM benchmark, not the one that was convenient.
+# ---------------------------------------------------------------------------
+
+[project]
+name = "gcmc_water_rescore"
+title = "Do GCMC-predicted water sites reproduce the interaction energy of the deposited waters, against a dry pocket and random waters, on 492 A71EV2A fragments"
+context = """
+Four receptor preparations differing only in which waters are present, scored
+with UMA at real formal charges, correlated against experimental pKD within one
+receptor family over 176 Butina clusters. The question is whether explicit
+waters at their own positions behave differently from the bulk desolvation term
+that made this same ranking worse by a median 0.15 Spearman in fep_value exp7.
+"""
+
+[[datasets]]
+id = "cohort"
+origin = "computed"
+files = ["data/cohort.csv"]
+title = "One row per compound: its receptor, its pose, its label, its Butina cluster and how many GCMC waters it has"
+
+[[datasets]]
+id = "scored"
+origin = "computed"
+files = ["data/scored.csv"]
+title = "One row per compound, one column per arm, interaction energy in kcal/mol, carrying the label and the cluster so every verdict reads one file"
+
+[[variables]]
+dataset = "scored"
+name = "pkd"
+unit = "dimensionless"
+description = "Experimental pKD, the label. Higher is tighter binding."
+
+[[variables]]
+dataset = "scored"
+name = "n_heavy"
+unit = "count"
+description = "Heavy atoms in the ligand. The standard baseline, carried as an arm."
+
+[[variables]]
+dataset = "scored"
+name = "n_waters_gcmc"
+unit = "count"
+description = "GCMC hydration sites retained for this compound after displacement."
+
+[[variables]]
+dataset = "scored"
+name = "e_int_dry"
+unit = "kcal/mol"
+description = "UMA interaction energy, no waters. E(complex) - E(receptor) - E(ligand)."
+
+[[variables]]
+dataset = "scored"
+name = "e_int_gcmc"
+unit = "kcal/mol"
+description = "The same, with that receptor's own GCMC waters in both the complex and the receptor term, so their self-energy cancels."
+
+[[variables]]
+dataset = "scored"
+name = "e_int_crystal"
+unit = "kcal/mol"
+description = "The same, with the deposited crystallographic waters."
+
+[[variables]]
+dataset = "scored"
+name = "e_int_random"
+unit = "kcal/mol"
+description = "The same, with count-matched waters at random pocket positions."
+
+[[variables]]
+dataset = "scored"
+name = "random_score"
+unit = "dimensionless"
+description = "A dimension-matched Gaussian draw, one per compound, seeded. The design's own null."
+
+[[relationships]]
+id = "G1_known_answer_size_ranks"
+x = "scored.n_heavy"
+y = "scored.pkd"
+kind = "correlation"
+method = "spearman"
+claimed = 0.45
+resampling_unit = "butina_cluster"
+evidence.source = """
+THE KNOWN ANSWER, and it is here to catch a broken join rather than to be
+interesting. Heavy-atom count correlates with affinity on every cohort this
+project holds, at +0.4732 out of fold across three of them. If this comes back
+near zero the compound-to-label join is wrong and no other verdict in this
+project may be read. A claim of 0.45 is a prediction from those three cohorts,
+not a measurement on this one.
+"""
+evidence.locator = "data/scored.csv :: n_heavy, pkd"
+
+[[relationships]]
+id = "G2_random_control"
+x = "scored.random_score"
+y = "scored.pkd"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "butina_cluster"
+evidence.source = """
+THE RANDOM CONTROL. A dimension-matched Gaussian against the same labels over
+the same clusters. Its INTERVAL is the number to read, not its point estimate:
+it is how large a correlation this design produces from nothing, and any arm
+inside it has not been shown to do anything. Skipping this control is the single
+most common omission recorded in this repository.
+"""
+evidence.locator = "data/scored.csv :: random_score, pkd"
+
+[[relationships]]
+id = "G3_dry_interaction_energy_ranks"
+x = "scored.e_int_dry"
+y = "scored.pkd"
+kind = "correlation"
+method = "spearman"
+claimed = -0.35
+resampling_unit = "butina_cluster"
+evidence.source = """
+The dry receptor, which is the state every published number on this cohort was
+computed in and the PAIRED CONTROL for the water arms. NEGATIVE is the expected
+sign: a more negative interaction energy should mean tighter binding, so the
+correlation with pKD runs the other way. A positive verdict here would mean the
+sign convention is inverted somewhere and every arm is being read backwards.
+Claimed -0.35 from the interaction energies already measured on this cohort.
+"""
+evidence.locator = "data/scored.csv :: e_int_dry, pkd"
+
+[[relationships]]
+id = "G4_gcmc_waters_ranks"
+x = "scored.e_int_gcmc"
+y = "scored.pkd"
+kind = "correlation"
+method = "spearman"
+claimed = -0.35
+resampling_unit = "butina_cluster"
+evidence.source = """
+THE EXPERIMENT. Claimed EQUAL to the dry arm, which is the honest prediction
+rather than a hopeful one: `ev71_water_network` measured no coupled network on
+this receptor, with a mean inter-site phi of +0.001 and 26 of 33 sites holding
+bulk solvent passing through, so there is little for explicit waters to add that
+the dry pocket does not already contain. A refutation in EITHER direction is the
+result. More negative than -0.35 means explicit waters help where a bulk
+desolvation penalty hurt, which would be the first positive water result here.
+Less negative means explicit waters subtract too, which closes a route to goal 1
+and is worth as much.
+"""
+evidence.locator = "data/scored.csv :: e_int_gcmc, pkd"
+
+[[relationships]]
+id = "G5_crystal_waters_ranks"
+x = "scored.e_int_crystal"
+y = "scored.pkd"
+kind = "correlation"
+method = "spearman"
+claimed = -0.35
+resampling_unit = "butina_cluster"
+evidence.source = """
+THE STANDARD. Deposited crystallographic waters are what a modeller puts in a
+pocket today without running anything, so GCMC has to beat this and not only the
+dry receptor. `gcmc_docking_waters` measured that transplanted deposited waters
+cost rigid docking 7.6 points of top-1 accuracy, CI [-11.3, -4.2], so the
+prediction that they are neutral for RANKING is a genuine prediction and not a
+safe one.
+"""
+evidence.locator = "data/scored.csv :: e_int_crystal, pkd"
+
+[[relationships]]
+id = "G6_random_waters_ranks"
+x = "scored.e_int_random"
+y = "scored.pkd"
+kind = "correlation"
+method = "spearman"
+claimed = -0.35
+resampling_unit = "butina_cluster"
+evidence.source = """
+THE STRUCTURALLY MATCHED RANDOM CONTROL, and the one that decides what the
+method arm means. Same count of waters per compound, same pocket, positions
+drawn at random instead of from GCMC. If this arm moves the ranking as much as
+the GCMC arm does, then what is being measured is the presence of oxygens near
+the ligand and not the hydration structure, which a shuffled label could never
+have revealed. Claimed equal to dry for the same reason G4 is.
+"""
+evidence.locator = "data/scored.csv :: e_int_random, pkd"
+
+[[relationships]]
+id = "G7_waters_barely_change_the_energy"
+x = "scored.e_int_gcmc"
+y = "scored.e_int_dry"
+kind = "correlation"
+method = "spearman"
+claimed = 0.95
+resampling_unit = "butina_cluster"
+evidence.source = """
+How much the waters move the number at all, which bounds every other verdict
+here. If this is near 1.0 the two arms are the same measurement and no ranking
+difference between them can be large; if it is low, the waters are changing the
+energy substantially and the ranking difference is worth reading. This is the
+correlation form of the paired comparison, because `claimcheck.relate` computes
+correlations and nothing else; the paired median difference in Spearman with its
+interval over Butina clusters is computed in `analyse.py` and reported beside
+these verdicts, which is stated here rather than left for a reader to notice.
+"""
+evidence.locator = "data/scored.csv :: e_int_gcmc, e_int_dry"
+
+[[variables]]
+dataset = "scored"
+name = "abs_err_gcmc"
+unit = "kcal/mol"
+description = "|e_int_gcmc - e_int_crystal|. How far predicted water positions land from the deposited ones, in energy."
+
+[[variables]]
+dataset = "scored"
+name = "abs_err_dry"
+unit = "kcal/mol"
+description = "|e_int_dry - e_int_crystal|. The whole water contribution, which is what ignoring water costs."
+
+[[variables]]
+dataset = "scored"
+name = "abs_err_random"
+unit = "kcal/mol"
+description = "|e_int_random - e_int_crystal|. The same count of waters in the wrong places."
+
+[[relationships]]
+id = "G8_gcmc_tracks_the_deposited_waters"
+x = "scored.e_int_gcmc"
+y = "scored.e_int_crystal"
+kind = "correlation"
+method = "spearman"
+claimed = 0.90
+resampling_unit = "butina_cluster"
+evidence.source = """
+THE PRIMARY QUESTION, in the only form `claimcheck.relate` can express. If GCMC
+places water where water is, the interaction energy it produces tracks the one
+the deposited waters produce. Claimed 0.90 because `gcmc_docking_waters`
+measured that 93.7 percent of deposited waters have a GCMC site within 1.5 A,
+so the positions are largely recovered even though occupancy cannot rank them.
+
+A CORRELATION IS NOT AGREEMENT and this claim on its own would be too easy: both
+arms are dominated by the same ligand-pocket interaction, so all four arms will
+correlate highly whatever the waters do. The DECISIVE number is the paired
+absolute error against the crystal arm, which is a difference and not a
+correlation, and it is computed in `analyse.py` and reported beside these
+verdicts. That is said here rather than left for a reader to discover.
+"""
+evidence.locator = "data/scored.csv :: e_int_gcmc, e_int_crystal"
+
+[[relationships]]
+id = "G9_dry_tracks_the_deposited_waters"
+x = "scored.e_int_dry"
+y = "scored.e_int_crystal"
+kind = "correlation"
+method = "spearman"
+claimed = 0.90
+resampling_unit = "butina_cluster"
+evidence.source = """
+THE NULL, claimed EQUAL to G8 on purpose. If a dry pocket tracks the hydrated
+one as well as a GCMC-hydrated pocket does, then by this measure the waters add
+nothing, and that is the honest prediction given that both are dominated by the
+ligand-pocket term. G8 exceeding G9 with an interval excluding zero is what
+would make the method arm mean something.
+"""
+evidence.locator = "data/scored.csv :: e_int_dry, e_int_crystal"
+
+[[relationships]]
+id = "G10_error_grows_with_how_many_waters_are_placed"
+x = "scored.abs_err_gcmc"
+y = "scored.k_waters"
+kind = "correlation"
+method = "spearman"
+claimed = 0.30
+resampling_unit = "butina_cluster"
+evidence.source = """
+A DIAGNOSTIC, not a headline. Each placed water is a chance to place one wrongly,
+so the error should grow with the count. If it does not, either the placements
+are good or the energy is insensitive to them, and the agreement column in
+`analyse.py` separates those two. If it grows steeply, the method is worst
+exactly where there is most water to get right, which would be the useful
+version of a negative result.
+"""
+evidence.locator = "data/scored.csv :: abs_err_gcmc, k_waters"
+
+[belief]
+# One line per node: TOML inline tables cannot span lines, and the note that
+# belongs with each is in the block comment at the top of this file rather than
+# squeezed onto one line here.
+nodes = [
+  { id = "gcmc_water_network", kind = "representation", status = "contested" },
+  { id = "bulk_desolvation_term", kind = "quantity", status = "falsified" },
+  { id = "uma_interaction_energy", kind = "method", status = "measured" },
+  { id = "heavy_atom_count", kind = "quantity", status = "measured" },
+  { id = "crystal_waters_in_pocket", kind = "condition", status = "contested" },
+  { id = "explicit_waters_improve_ranking", kind = "strategy", status = "untested" },
+  { id = "gcmc_positions_predict_deposited_positions", kind = "strategy", status = "untested" },
+  { id = "deposited_waters_as_reference", kind = "reference", status = "assumed" },
+]
+edges = [
+  { subject = "explicit_waters_improve_ranking", predicate = "depends_on", object = "gcmc_water_network" },
+  { subject = "explicit_waters_improve_ranking", predicate = "is_validated_against", object = "heavy_atom_count" },
+  { subject = "explicit_waters_improve_ranking", predicate = "supersedes", object = "bulk_desolvation_term" },
+  { subject = "explicit_waters_improve_ranking", predicate = "depends_on", object = "uma_interaction_energy" },
+  { subject = "gcmc_water_network", predicate = "is_cheaper_surrogate_for", object = "crystal_waters_in_pocket" },
+  { subject = "gcmc_positions_predict_deposited_positions", predicate = "is_validated_against", object = "deposited_waters_as_reference" },
+  { subject = "explicit_waters_improve_ranking", predicate = "depends_on", object = "gcmc_positions_predict_deposited_positions" },
+]

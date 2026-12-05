@@ -1,0 +1,208 @@
+# hsp90_3rlp_openfe: Stage-1 OpenFE RelativeHybridTopologyProtocol validation on hsp90_kung (3RLP).
+#
+# Lab book (registered in context.toml before any data files, scripts, or SLURM jobs existed):
+#   question  Does replacing SOMD2 single-topology morphing with OpenFE
+#             RelativeHybridTopologyProtocol in csbrt eliminate the ring-breaking
+#             overlap failure on hsp90_kung (3RLP, minimum first off-diagonal MBAR
+#             overlap >= 0.03 across all 9 Stage-1 slice tasks: 3 archetype edges
+#             x 3 OpenFE hydration modes unseeded_dry, crystal_retained,
+#             gcmc_seeded) while passing every two-sided receipt, built-system
+#             charge readback, seed-ledger, and frame-alignment check (O1, S1),
+#             and in the full 13-edge x R=5 campaign does gcmc_seeded or
+#             crystal_retained lower edge error relative to unseeded_dry?
+#   data      Inputs from
+#             /home/ben/code/shared/data/benchmarks/IndustryBenchmarks2024/industry_benchmarks/input_structures/prepared_structures/water_set/hsp90_kung/{protein.pdb,ligands.sdf,ligand_network.graphml},
+#             /home/ben/code/projects/free-energy/experiments/water_regime_atlas/data/rcsb/3RLP.pdb,
+#             and /home/ben/code/projects/free-energy/experiments/water_regime_atlas/data/waterset_edges.csv
+#             (11 ligands, 13 edges: 3 labile, 6 dewet_structural, 4 intact_structural).
+#             Stage-1 tables: data/edges.csv (13 rows, resampling_unit = "edge_id"),
+#             data/acceptance_corrupted.csv and data/acceptance_clean.csv (8 rows each,
+#             resampling_unit = "fixture_id"), data/s0_calibration.csv (8 independent
+#             2,000-attempt Loch GCMC S0 runs across cmpd_9, cmpd_12, cmpd_16,
+#             resampling_unit = "s0_run_id"), and data/slice_runs.csv (9 rows:
+#             cmpd_9_to_cmpd_7, cmpd_12_to_cmpd_10, cmpd_16_to_cmpd_17 x
+#             unseeded_dry, crystal_retained, gcmc_seeded, resampling_unit = "task_id").
+#   method    OpenFE 1.10.0 RelativeHybridTopologyProtocol (openff-2.2.0 with preserved
+#             IndustryBenchmarks2024 AM1-BCC charges, amber/ff14SB.xml,
+#             amber/tip3p_standard.xml, 11 lambda windows, swap-all HREX, 4.0 fs HMR
+#             at 3.0 amu, 0.1 ns equilibration + 0.25 ns production per window for
+#             Stage-1, scaling to 5.0 ns/window x R=5 for the full 13-edge campaign),
+#             with gcmc_seeded fed by calibrated 0.5 ns Loch GCMC (2,000 attempts/cycle,
+#             0.2 ps cadence, 10.0 A retained shell). Alternative not taken: unmasked
+#             inside-window GCMC in NPT MultiStateSampler.
+#   controls  Standards unseeded_dry, crystal_retained, heavy-atom count, published
+#             OpenFE 2024 no-GCMC, and published FEP+ 21-4 active-GCMC; known answers
+#             KA1 (8/8 corrupted OpenFE receipts refused by check_hsp90_openfe_run.py),
+#             KA2 (0/8 clean receipts refused), KA3 (self-copy mae_difference = 0.0 in
+#             context.pending.toml); random controls RC1 (seeded uniform draw vs
+#             n_displaced_buried over 13 edge_id units) and RC_slice (seeded uniform
+#             draw vs calc_ddg_kcal over 9 task_id units).
+#   units     ddg and errors in kcal/mol, distances and RMSDs in A, built-system net
+#             charges in e, water counts in molecules, adjacent MBAR overlaps and
+#             binary indicators dimensionless (1). Scored within single target
+#             hsp90_kung (3RLP).
+#   cost      Local staging costs CPU seconds (0 GPU-h); remote Stage-1 (8 calibrated
+#             0.5 ns Loch GCMC S0 runs + 9 OpenFE 0.25 ns/window HREX tasks across 8
+#             idle RTX 4000 Ada GPUs on thira nodes k0,k1,k2,l0) budgeted < 1.5 h
+#             wall clock (~5.5 GPU-h).
+#
+#   SNAKE=/home/ben/miniforge3/envs/snakemake/bin/snakemake
+#   $SNAKE -n all croissant dcat graph
+#   $SNAKE -c1 all croissant dcat graph
+
+import sys as _sys
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+OPENFE_PY = "/home/ben/miniforge3/envs/openfe2/bin/python"
+CSBRT_SRC = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/csbrt/src/csbrt"
+WATER_SET_HSP90 = "/home/ben/code/shared/data/benchmarks/IndustryBenchmarks2024/industry_benchmarks/input_structures/prepared_structures/water_set/hsp90_kung"
+RCSB_3RLP = "/home/ben/code/projects/free-energy/experiments/water_regime_atlas/data/rcsb/3RLP.pdb"
+WATERSET_EDGES_CSV = "/home/ben/code/projects/free-energy/experiments/water_regime_atlas/data/waterset_edges.csv"
+
+include: _CLAIMCHECK_RULES
+
+
+rule all:
+    input:
+        CLAIMCHECK_OUTPUTS,
+        "logs/tests.txt",
+        "data/hsp90_kung_3rlp_crystal.pdb",
+        "data/hsp90_kung_unseeded_dry.pdb",
+        "data/restored_buried_waters.json",
+        "data/manifests/s0_8_tasks.tsv",
+        "data/manifests/slice_9_tasks.tsv",
+        "data/manifests/full_195_tasks.tsv",
+        "data/s0_calibration.csv",
+        "data/slice_runs.csv",
+        "figures/openfe_slice_overlaps.png",
+        "figures/openfe_slice_overlaps.commentary.md",
+        "results/proposals.json",
+        "results/proposals.md",
+        "results/dashboard.html",
+        "results/grading.txt",
+
+
+rule tests:
+    """Two-sided OpenFE staging, settings validation, and acceptance-checker unit tests."""
+    input:
+        "tests/test_hsp90_openfe.py",
+        "scripts/stage_hsp90_openfe.py",
+        "cluster/check_hsp90_openfe_run.py",
+        "cluster/configs/openfe_slice_settings.yaml",
+        "cluster/configs/openfe_full_settings.yaml",
+        CSBRT_SRC + "/prepare_system.py",
+        CSBRT_SRC + "/prepare_fep.py",
+        CSBRT_SRC + "/run_fep_leg.py",
+        CSBRT_SRC + "/openfe_network.py",
+        CSBRT_SRC + "/seeding.py",
+    output:
+        "logs/tests.txt",
+    shell:
+        "{OPENFE_PY} -m pytest -q tests > {output} 2>&1 || (cat {output}; exit 1)"
+
+
+rule stage_hsp90_openfe:
+    """Align 3RLP crystal waters onto hsp90_kung, build 3-mode OpenFE manifests, and emit data/edges.csv."""
+    input:
+        script="scripts/stage_hsp90_openfe.py",
+        tests="logs/tests.txt",
+        protein=WATER_SET_HSP90 + "/protein.pdb",
+        ligands=WATER_SET_HSP90 + "/ligands.sdf",
+        graphml=WATER_SET_HSP90 + "/ligand_network.graphml",
+        rcsb=RCSB_3RLP,
+        atlas_edges=WATERSET_EDGES_CSV,
+    output:
+        edges="data/edges.csv",
+        crystal_pdb="data/hsp90_kung_3rlp_crystal.pdb",
+        dry_pdb="data/hsp90_kung_unseeded_dry.pdb",
+        water_json="data/restored_buried_waters.json",
+        s0_manifest="data/manifests/s0_8_tasks.tsv",
+        slice_manifest="data/manifests/slice_9_tasks.tsv",
+        full_manifest="data/manifests/full_195_tasks.tsv",
+    log:
+        "logs/stage_hsp90_openfe.log",
+    shell:
+        "{PY} {input.script} "
+        "--hsp90-dir {WATER_SET_HSP90} "
+        "--rcsb-3rlp {input.rcsb} "
+        "--atlas-edges {input.atlas_edges} "
+        "--csbrt-src {CSBRT_SRC} "
+        "--out-dir data > {log} 2>&1"
+
+
+rule acceptance_fixtures:
+    """Exercise cluster/check_hsp90_openfe_run.py against 8 corrupted and 8 clean synthetic OpenFE runs."""
+    input:
+        script="scripts/run_openfe_acceptance_fixtures.py",
+        checker="cluster/check_hsp90_openfe_run.py",
+        tests="logs/tests.txt",
+    output:
+        corrupted="data/acceptance_corrupted.csv",
+        clean="data/acceptance_clean.csv",
+    log:
+        "logs/acceptance_fixtures.log",
+    shell:
+        "{PY} {input.script} --checker {input.checker} --out-dir data > {log} 2>&1"
+
+
+rule pull_stage1:
+    """Pull Stage-1 8-run S0 GCMC and 9-task OpenFE slice outputs from thira, validate, and plot overlaps."""
+    input:
+        script="scripts/pull_openfe_stage1.py",
+        checker="cluster/check_hsp90_openfe_run.py",
+        s0_manifest="data/manifests/s0_8_tasks.tsv",
+        slice_manifest="data/manifests/slice_9_tasks.tsv",
+        slice_settings="cluster/configs/openfe_slice_settings.yaml",
+        tests="logs/tests.txt",
+    output:
+        s0_csv="data/s0_calibration.csv",
+        slice_csv="data/slice_runs.csv",
+        png="figures/openfe_slice_overlaps.png",
+        commentary="figures/openfe_slice_overlaps.commentary.md",
+    log:
+        "logs/pull_stage1.log",
+    shell:
+        "{PY} {input.script} "
+        "--s0-manifest {input.s0_manifest} "
+        "--slice-manifest {input.slice_manifest} "
+        "--slice-settings {input.slice_settings} "
+        "--checker {input.checker} "
+        "--out-dir data "
+        "--figure {output.png} > {log} 2>&1"
+
+
+rule proposals_and_dashboard:
+    """Generate open-question proposals and local HTML dashboard from adjudicated claims."""
+    input:
+        claims="results/claims.json",
+        belief="results/belief.json",
+    output:
+        proposals_json="results/proposals.json",
+        proposals_md="results/proposals.md",
+        dashboard="results/dashboard.html",
+    shell:
+        "PYTHONPATH=/home/ben/code/claimcheck {PY} -m claimcheck.propose . && "
+        "PYTHONPATH=/home/ben/code/claimcheck {PY} -m claimcheck.dashboard . {output.dashboard}"
+
+
+rule grading:
+    """Record quotability and provenance ledger summary via claimcheck.grading."""
+    input:
+        claims="results/claims.json",
+        croissant="results/croissant.json",
+        graph="results/graph.ttl",
+        dcat="results/dcat.ttl",
+        belief="results/belief.json",
+        proposals_json="results/proposals.json",
+        proposals_md="results/proposals.md",
+        dashboard="results/dashboard.html",
+        figure="figures/openfe_slice_overlaps.png",
+        commentary="figures/openfe_slice_overlaps.commentary.md",
+    output:
+        "results/grading.txt",
+    shell:
+        "PYTHONPATH=/home/ben/code/claimcheck {PY} -m claimcheck.grading . "
+        "> {output} 2>&1 || true; cat {output}"

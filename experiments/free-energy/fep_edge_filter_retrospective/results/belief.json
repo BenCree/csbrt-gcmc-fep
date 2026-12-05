@@ -1,0 +1,61 @@
+{
+  "summary": {
+    "nodes": 2,
+    "claims": 1,
+    "artefacts": 0,
+    "recomputed": 0,
+    "by_status": {
+      "falsified": 1
+    },
+    "stale_pairs": 1,
+    "open_questions": 0,
+    "caveats": 0,
+    "caveat_deliveries": 0,
+    "caveats_undeliverable": 1,
+    "contradictory_triples": 0,
+    "vocabulary": {
+      "predicates": 13,
+      "statuses": 7,
+      "node_kinds": 7,
+      "open_question_statuses": [
+        "assumed",
+        "contested",
+        "untested"
+      ],
+      "caveat_statuses": [
+        "assumed",
+        "contested",
+        "falsified",
+        "untested"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "declared_edge_filter",
+      "kind": "method",
+      "label": "Reject edges with |ddG| above 3.97 kcal/mol or |standardised residual| above 3, thresholds fixed before any filtered fit"
+    },
+    {
+      "id": "network_fit_quality",
+      "kind": "quantity",
+      "label": "Spearman and RMSE of the weighted least-squares network fit against experiment, 32 ligands, three replicates"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "declared_edge_filter --rescues_ranking_errors_of--> network_fit_quality",
+      "subject": "declared_edge_filter",
+      "predicate": "rescues_ranking_errors_of",
+      "object": "network_fit_quality",
+      "status": "falsified",
+      "evidence": "M1 and M2 in results/claims.json: 0.208 [0.175, 0.240] of random same-size removals match or beat the filter on Spearman, 0.166 [0.137, 0.196] on RMSE, over 529 draws, against a claimed range of at most 0.05. The filter removes 30, 30 and 25 of 51 edges and the evaluated ligand set shrinks to 10, 13 and 16 of 32.",
+      "note": "post-hoc, thresholds not retuned; replicate-level claims M3 and M4 are unverifiable at 3 units",
+      "recomputed_from": ""
+    }
+  ],
+  "rests_on": {},
+  "open_questions": [],
+  "caveats": [],
+  "contradictions": []
+}

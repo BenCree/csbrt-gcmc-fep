@@ -1,0 +1,434 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "gcmc_conformation",
+  "description": "What Loch's GCMC sampler does to the protein, on three EV-A71 2A edges already run",
+  "https://w3id.org/claimcheck/ns#context": "Per-residue backbone fluctuation and pocket side-chain rotamer occupancy from\nthe bound-leg trajectories of `gcmc_ab`, comparing the sampler on against the\nsampler off on the three edges both arms share, with the three off replicates\nsupplying a seed-only null. No new simulation. The question is whether the\nsampler changes the protein, and whether the change is local to the sphere it\nsamples in.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "residues_csv",
+      "name": "residues_csv",
+      "contentUrl": "../data/residues.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "7fcaba90cf8f1b66966db4728d2e08c66f2d09ccb79c464c74ae38e844cba68d",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "pocket_csv",
+      "name": "pocket_csv",
+      "contentUrl": "../data/pocket.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "df53bb4a7f83240e46a0f75ed745d155d52fce82960889d2fc47c3785c583e99",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "residues_csv_records",
+      "name": "residues_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "residues",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "residues_csv_records/edge",
+          "name": "edge",
+          "description": "Edge identifier. The one genuinely independent unit in this design; there are three.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "residues_csv"
+            },
+            "extract": {
+              "column": "edge"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "residues_csv_records/block",
+          "name": "block",
+          "description": "Edge plus a contiguous 10-residue block index. The resampling unit for every profile claim. Blocks within one protein are not independent, which is why the intervals are optimistic and are labelled as such.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "residues_csv"
+            },
+            "extract": {
+              "column": "block"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "residues_csv_records/dist_to_sphere_A",
+          "name": "dist_to_sphere_A",
+          "description": "Distance from this residue's C-alpha, in the off-arm mean structure, to the ligand centre of mass under the exact triclinic minimum image. The ligand centre of mass is the sphere centre, because the pipeline sets gcmc_selection to resname LIG with gcmc_radius 10 A.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "residues_csv"
+            },
+            "extract": {
+              "column": "dist_to_sphere_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "angstrom",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "residues_csv_records/rmsf_on_A",
+          "name": "rmsf_on_A",
+          "description": "Root mean square fluctuation of this residue's C-alpha about its own mean position, over the frames of the lambda = 0 window, sampler on, one replicate.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "residues_csv"
+            },
+            "extract": {
+              "column": "rmsf_on_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "angstrom",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "residues_csv_records/rmsf_off_mean_A",
+          "name": "rmsf_off_mean_A",
+          "description": "The same quantity with the sampler off, averaged over the three off replicates.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "residues_csv"
+            },
+            "extract": {
+              "column": "rmsf_off_mean_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "angstrom",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "residues_csv_records/arm_delta_A",
+          "name": "arm_delta_A",
+          "description": "Absolute difference between rmsf_on_A and rmsf_off_mean_A. What the sampler did to this residue.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "residues_csv"
+            },
+            "extract": {
+              "column": "arm_delta_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "angstrom",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "residues_csv_records/null_delta_A",
+          "name": "null_delta_A",
+          "description": "Mean absolute difference in the same quantity between pairs of off replicates. What a change of seed alone does to this residue, measured rather than assumed.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "residues_csv"
+            },
+            "extract": {
+              "column": "null_delta_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "angstrom",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "residues_csv_records/random_delta_A",
+          "name": "random_delta_A",
+          "description": "The same statistic as arm_delta_A after a seeded permutation of the four run labels. The control.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "residues_csv"
+            },
+            "extract": {
+              "column": "random_delta_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "angstrom",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per protein residue per edge: fluctuation in each arm, the between-arm change, the seed-only null and the distance to the sampling sphere"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "pocket_csv_records",
+      "name": "pocket_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "pocket",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "pocket_csv_records/pocket_residue",
+          "name": "pocket_residue",
+          "description": "Edge plus residue identifier for a side chain within 6 A of the ligand. The resampling unit for the rotamer claims. Side chains lining one pocket are not independent.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "pocket_csv"
+            },
+            "extract": {
+              "column": "pocket_residue"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "pocket_csv_records/dist_to_lig_A",
+          "name": "dist_to_lig_A",
+          "description": "Minimum heavy-atom distance from this side chain to the ligand in the off-arm mean structure, exact triclinic minimum image.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "pocket_csv"
+            },
+            "extract": {
+              "column": "dist_to_lig_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "angstrom",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "pocket_csv_records/chi1_shift",
+          "name": "chi1_shift",
+          "description": "Total variation distance between the arm-on and arm-off chi1 rotamer occupancy histograms over the three staggered bins, gauche-minus, trans and gauche-plus. Zero means the two arms populate the rotamers identically; one means they share no rotamer.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "pocket_csv"
+            },
+            "extract": {
+              "column": "chi1_shift"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "pocket_csv_records/chi1_null",
+          "name": "chi1_null",
+          "description": "The same total variation distance between pairs of off replicates, averaged. The seed-only envelope for a rotamer shift.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "pocket_csv"
+            },
+            "extract": {
+              "column": "chi1_null"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "pocket_csv_records/chi1_random",
+          "name": "chi1_random",
+          "description": "The same statistic under a seeded permutation of run labels. The control.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "pocket_csv"
+            },
+            "extract": {
+              "column": "chi1_random"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per pocket side chain per edge: chi1 rotamer occupancy shift between arms, and the same shift between seeds"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "residues.arm_delta_A",
+      "y": "residues.dist_to_sphere_A",
+      "xUnit": "angstrom",
+      "yUnit": "angstrom",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "estimate": 0.060637,
+      "ciLow": -0.085106,
+      "ciHigh": 0.190496,
+      "nUnits": 42,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.085, 0.190] for r = 0.061, resampling 42 block(s)",
+      "evidenceSource": "C1. Registered at 0.0 and EXPECTED TO BE REFUTED, NEGATIVELY. This is the\nmechanism claim. The sampler acts inside a 10 A sphere centred on the ligand, so\nif it changes the protein at all it should change it most near that sphere and\nleast far from it, giving a negative correlation between the size of the change\nand the distance. A flat result, agreeing with zero, says the change is not\nlocalised to where the water is being sampled, which for a method that only\ntouches water inside the sphere means the 45 ghost waters are acting on the whole\nsystem. A positive result would say the protein moves most where the sampler\nnever reaches, which would indicate the comparison rather than the method is\nbroken and would be read together with C2.\n\nRead this claim ONLY together with C3. A negative C1 that is fully explained by\nC3 is the protein's own floppiness, not the sampler.\n",
+      "evidenceLocator": "data/residues.csv :: arm_delta_A, dist_to_sphere_A",
+      "extractedBy": null
+    },
+    {
+      "x": "residues.null_delta_A",
+      "y": "residues.dist_to_sphere_A",
+      "xUnit": "angstrom",
+      "yUnit": "angstrom",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "estimate": 0.119736,
+      "ciLow": -0.048388,
+      "ciHigh": 0.273023,
+      "nUnits": 42,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.048, 0.273] for r = 0.120, resampling 42 block(s)",
+      "evidenceSource": "C2. Registered at 0.0 and REQUIRED TO HOLD. THIS IS THE KNOWN-ANSWER CHECK.\nThe three off replicates differ from one another only by random seed. A seed\nknows nothing about a sphere that is defined by the ligand position, so the\nspread among replicates must not depend on distance to that sphere. If this is\nrefuted, the distance axis is carrying something other than distance, the most\nlikely candidate being the superposition: aligning on all C-alpha atoms makes\nresidues far from the centroid appear to move more, and that would produce a\ndistance dependence in every arm at once. In that case C1 is unreadable\nwhichever way it comes out, and the fix is to align on the pocket rather than on\nthe whole chain and to re-register.\n",
+      "evidenceLocator": "data/residues.csv :: null_delta_A, dist_to_sphere_A",
+      "extractedBy": null
+    },
+    {
+      "x": "residues.arm_delta_A",
+      "y": "residues.null_delta_A",
+      "xUnit": "angstrom",
+      "yUnit": "angstrom",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "estimate": 0.293561,
+      "ciLow": 0.174425,
+      "ciHigh": 0.406939,
+      "nUnits": 42,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 0.0 lies OUTSIDE the 95% CI [0.174, 0.407] for r = 0.294, resampling 42 block(s)",
+      "evidenceSource": "C3. Registered at 0.0 and PREDICTED TO BE REFUTED, POSITIVELY. This is the\ndiscriminator, and it is the same one `gcmc_ab` G3 applies to the free energies.\nA residue that is floppy will differ between two runs whatever those runs are, so\nthe residues that differ between arms will largely be the residues that differ\nbetween seeds. A strong positive correlation here does not by itself kill C1: it\nmeans the between-arm change must be shown to EXCEED the seed envelope and not\nmerely to share its shape. The analysis therefore reports, beside this verdict,\nthe paired count of blocks whose arm_delta exceeds their own null_delta, as a\nsign test over blocks, and that count is the number to read if C3 is refuted.\n",
+      "evidenceLocator": "data/residues.csv :: arm_delta_A, null_delta_A",
+      "extractedBy": null
+    },
+    {
+      "x": "residues.random_delta_A",
+      "y": "residues.dist_to_sphere_A",
+      "xUnit": "angstrom",
+      "yUnit": "angstrom",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "estimate": 0.030869,
+      "ciLow": -0.120654,
+      "ciHigh": 0.174348,
+      "nUnits": 42,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.121, 0.174] for r = 0.031, resampling 42 block(s)",
+      "evidenceSource": "C4. Registered at 0.0 and REQUIRED TO HOLD. A seeded permutation of the four run\nlabels, carried through the identical difference and residualisation. If this is\nrefuted the construction produces a distance dependence out of runs that are\ninterchangeable by assignment, and every verdict above is unreadable whichever\nway it fell. This is also the honest display of how wide an interval 42\ncorrelated blocks actually buys.\n",
+      "evidenceLocator": "data/residues.csv :: random_delta_A, dist_to_sphere_A",
+      "extractedBy": null
+    },
+    {
+      "x": "pocket.chi1_shift",
+      "y": "pocket.chi1_null",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "estimate": 0.897312,
+      "ciLow": 0.803144,
+      "ciHigh": 0.972609,
+      "nUnits": 142,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 0.0 lies OUTSIDE the 95% CI [0.803, 0.973] for r = 0.897, resampling 142 pocket_residue(s)",
+      "evidenceSource": "C5. Registered at 0.0 and PREDICTED TO BE REFUTED, POSITIVELY. The side-chain\nversion of C3, and the one with a direct consequence for docking. A pocket side\nchain that samples two rotamers will show a shift between any two runs. What\nwould matter is a side chain whose rotamer occupancy moves between arms by more\nthan it moves between seeds, because that is a residue whose modelled position\ndepends on whether the water was sampled, and every pose in this pocket is built\nagainst a fixed rotamer. The analysis reports which residues those are by name\nbeside this verdict, because the identity of the residue is the useful output\nhere and a correlation coefficient is not.\n",
+      "evidenceLocator": "data/pocket.csv :: chi1_shift, chi1_null",
+      "extractedBy": null
+    },
+    {
+      "x": "pocket.chi1_shift",
+      "y": "pocket.dist_to_lig_A",
+      "xUnit": "1",
+      "yUnit": "angstrom",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "estimate": 0.116347,
+      "ciLow": -0.056832,
+      "ciHigh": 0.285889,
+      "nUnits": 142,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.057, 0.286] for r = 0.116, resampling 142 pocket_residue(s)",
+      "evidenceSource": "C6. Registered at 0.0. The side-chain form of C1, restricted to residues already\nwithin 6 A of the ligand, so the distance range is narrow and the expected\nverdict is unverifiable. It is registered because a refutation in the negative\ndirection would say the sampler reorders exactly the first shell, which is the\nstrongest form the mechanism claim could take, and because leaving it out would\nmake a null on C1 look like the whole answer.\n",
+      "evidenceLocator": "data/pocket.csv :: chi1_shift, dist_to_lig_A",
+      "extractedBy": null
+    }
+  ]
+}

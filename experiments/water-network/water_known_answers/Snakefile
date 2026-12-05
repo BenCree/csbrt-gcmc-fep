@@ -1,0 +1,277 @@
+"""How many known-answer pairs exist for calibrating a water term, and can that
+number tell a constant factor from a SiaP-specific one?
+
+THE LAB-BOOK ENTRY, written before the first rule ran.
+
+WHAT THE QUESTION IS, AND WHAT WOULD ANSWER IT EITHER WAY. On SiaP a paired
+water term returns +28.81 to +31.64 kcal/mol against an ITC-measured 4.4, a
+factor of about seven. If that factor is constant it is a calibration; if it is
+specific to SiaP it is a coincidence. Either answer needs several systems with a
+known answer, so the question here is how many exist. A count of admitted pairs
+and independent systems answers it, and the power table says in advance whether
+that count can separate the two hypotheses. A cohort too small to separate them
+is itself the answer, and it is far cheaper to reach now than after the term is
+computed.
+
+ON WHAT EXACT FILES, ROWS AND INDEPENDENT UNITS. The Protein Data Bank, through
+its search and data APIs on 2026-09-10: 95,511 X-ray polymer entities at 2.0 A
+or better with a ligand above 150 Da, more than 50 deposited solvent atoms and a
+UniProt mapping, of which 23,342 carry a mutation annotation. One row of
+`data/pdb_entities.csv` is one polymer entity; one row of
+`data/pair_geometry.csv` is one wild-type against point-mutant pair sharing a
+ligand; one row of `data/cohort.csv` is one admitted known-answer pair. THE
+INDEPENDENT UNIT IS THE SYSTEM: one protein measured by one laboratory in one
+publication with one assay. Nine carbonic anhydrase mutants from one paper are
+nine pairs and one system, because they share a construct, a crystallisation
+condition and a calorimeter.
+
+HOW, AND WHAT COULD HAVE GONE DIFFERENTLY. Seven admission criteria, A1 to A7,
+declared in `context.toml`; A1 to A6 before any structure was downloaded, and A7
+added on 2026-09-10 when the diagnosis in `siap_water_ddg` showed that swapping
+only the invented water hydrogens moves the term by 15 to 17 kcal/mol per
+structure. A7 requires sampled rather than placed hydrogen orientations and it
+excludes every deposited pair that exists. Every choice in
+them is a threshold that could have been set otherwise and each is a rule
+parameter here rather than a constant in a script: the polar-contact cutoff at
+3.5 A, the ligand RMSD at 0.5 A, the C-alpha RMSD at 1.0 A, the temperature
+tolerance at 20 K, five waters within 5.0 A, resolution 2.0 A, ligand mass
+150 Da. The geometry is computed from the deposited coordinates and not read
+from the RCSB `rcsb_ligand_neighbors` annotation, which reports a 0.248 A
+protein-to-ligand distance on 5JES and is therefore used only to decide what to
+download.
+
+AGAINST WHAT CONTROLS, NAMED. THE STANDARD is the SiaP pair itself, 6H76 against
+6H75: it is the pair the whole premise rests on and it must pass A3 on its own
+coordinates or the premise does not survive. THE RANDOM CONTROL is
+`water_per_residue_permuted`, one permutation of the real water column under a
+fixed seed, carrying the same marginal distribution, the same ties and the same
+row count; claim W3 reads it and is claimed at 0.0. THE NEGATIVE CONTROL is
+built into the funnel: the carbonic anhydrase mutants that the publication
+itself places within 5 A of the ligand must fail A3, and a cryo-against-room-
+temperature pair must fail A5.
+
+IN WHAT UNITS. Distances and RMSDs in angstrom. Free energies in kcal/mol on the
+convention dG(mutant) minus dG(wild type), so a positive value means the mutant
+binds more weakly. Water counts are integer counts of HOH oxygens within 5.0 A of
+any ligand heavy atom, one per water and not per atom. Temperatures in kelvin as
+deposited. One row of `data/power.csv` is one hypothetical cohort size, and its
+`ci_width_median` is the median over 100 simulated cohorts of the width of a
+95 per cent percentile bootstrap interval on Spearman's rho.
+
+WHAT IT COSTS. No GPU and no scoring. About 500 HTTPS requests for the census, one
+download per structure in the surviving pairs, and a few minutes of CPU. The
+expensive part is the census, which is run once. `data/power.csv` also prices the
+route out: how many sampled hydrogen orientations per structure would bring the
+artifact below what a cohort of N could tolerate, and how many GPU-hours that is,
+because a cohort of zero with a costed route to N is more useful than a cohort of
+zero on its own.
+"""
+import sys
+from pathlib import Path
+
+HERE = Path(workflow.basedir)
+
+sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as CLAIMCHECK_RULES
+
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+
+# ---------------------------------------------------------------------------
+# THE ADMISSION THRESHOLDS. Every one of these could have been set otherwise, so
+# every one is here rather than inside a script, and a change to any of them
+# re-runs the rules that depend on it.
+# ---------------------------------------------------------------------------
+RESOLUTION_A = 2.0        # A5: ordered water is not modelled reliably below this
+MIN_SOLVENT_ATOMS = 50    # A5: an entry that modelled no water cannot supply one
+MIN_LIGAND_MW = 150.0     # A1: below this a component is an additive or an ion
+MAX_MUTATIONS = 1         # A1: a point mutant changes one thing
+TEMP_TOLERANCE_K = 20.0   # A5: cryo against room temperature confounds the effect
+POLAR_CUTOFF_A = 3.5      # A3: a nitrogen-oxygen pair this close is a contact
+LIGAND_RMSD_A = 0.5       # A4: above this the comparison is about pose
+CA_RMSD_A = 1.0           # A4: above this the two folds are not the same fold
+WATER_CUTOFF_A = 5.0      # A5: the shell a water is counted in
+MIN_WATERS_5A = 5         # A5: fewer than this and there is no term to compute
+MAX_N_POWER = 20          # the largest hypothetical cohort the power table covers
+RHO_TRUE = 0.8            # the true correlation interval widths are simulated at
+MAX_INFORMATIVE_WIDTH = 1.0   # claimcheck.relate's own threshold
+
+# THE HYDROGEN-PLACEMENT ARTIFACT, measured in `siap_water_ddg` on 2026-09-10 and
+# passed in rather than assumed. Swapping only the invented water hydrogens, with
+# every heavy atom and every water oxygen held fixed, moves the UMA term by
+# +15.58 kcal/mol on 6H76 and +17.15 on 6H75 and reproduces a median 91.2 per
+# cent of the whole preparation swing. Those two nearly cancel in the paired
+# difference, which moves by -1.57, and that residue is what a cohort would have
+# to resolve a between-system difference against.
+ARTIFACT_KCAL = 16.37         # the mean of 15.58 and 17.15
+ARTIFACT_RESIDUE_KCAL = 1.57  # what survives the pairing on SiaP
+
+# THE DIFFERENCE WORTH DETECTING, declared rather than derived from the noise.
+# "Constant across systems or specific to SiaP" is a question about how far two
+# systems' calibration factors may be apart, so the cohort has to be able to see
+# a difference of a stated size. 2.0 asks whether one system's factor could be
+# half another's, which is the weakest version of "system-specific" worth having.
+TARGET_FACTOR = 2.0
+
+# WHAT ONE SAMPLED HYDROGEN ORIENTATION SET COSTS, measured rather than guessed.
+# `siap_water_ddg/logs/wd_6H76__pdb2pqr__uma.txt` records the whole wet-dry
+# decomposition of a 636-atom pocket with 24 waters at 21 s on one GPU. Only the
+# two wet terms depend on the water hydrogens, so re-evaluating one orientation
+# set is about half of that.
+SECONDS_PER_CONFIGURATION = 10.0
+
+
+rule all:
+    input:
+        "data/pdb_entities.csv",
+        "data/pair_geometry.csv",
+        "data/cohort.csv",
+        "data/candidate_table.csv",
+        "data/power.csv",
+        "figures/cohort.png",
+        "figures/power.png",
+        "results/claims.json",
+        "results/croissant.json",
+        "results/graph.ttl",
+        "results/dcat.ttl",
+
+
+rule census:
+    """Every ligand-bound X-ray entity that could hold a pair, from the PDB APIs.
+
+    The universe, not a reading list. Thresholds are arguments so the same rule
+    can be re-run at a different resolution without editing the script, which
+    would delete its output.
+    """
+    input:
+        script=HERE / "census_rcsb.py",
+    output:
+        csv="data/pdb_entities.csv",
+        report="logs/census.txt",
+    shell:
+        f"{PY} {{input.script}} --resolution {RESOLUTION_A} "
+        f"--min-solvent {MIN_SOLVENT_ATOMS} --min-ligand-mw {MIN_LIGAND_MW} "
+        "--out {output.csv} --report {output.report}"
+
+
+rule pairs:
+    """Wild type against point mutant, same ligand, temperature matched."""
+    input:
+        script=HERE / "pair_candidates.py",
+        entities="data/pdb_entities.csv",
+    output:
+        csv="data/candidate_pairs.csv",
+        quarantine="data/candidate_pairs_quarantine.csv",
+        report="logs/pairs.txt",
+    shell:
+        f"{PY} {{input.script}} --entities {{input.entities}} "
+        f"--max-mutations {MAX_MUTATIONS} --temp-tolerance {TEMP_TOLERANCE_K} "
+        "--out {output.csv} --quarantine {output.quarantine} --report {output.report}"
+
+
+rule fetch:
+    """Deposited coordinates for both sides of every surviving candidate.
+
+    The manifest is the output and the coordinates sit beside it, so a rerun
+    after a network failure re-fetches only what is missing.
+    """
+    input:
+        script=HERE / "fetch_structures.py",
+        pairs="data/candidate_pairs.csv",
+    output:
+        manifest="data/structures/manifest.csv",
+        report="logs/fetch.txt",
+    shell:
+        f"{PY} {{input.script}} --table {{input.pairs}} --columns wt_pdb,mut_pdb "
+        "--out-dir data/structures --manifest {output.manifest} "
+        "--report {output.report}"
+
+
+rule measure:
+    """Criteria A3 and A4, from the coordinates rather than from an annotation."""
+    input:
+        script=HERE / "measure_pairs.py",
+        pairs="data/candidate_pairs.csv",
+        manifest="data/structures/manifest.csv",
+    output:
+        csv="data/pair_geometry.csv",
+        quarantine="data/pair_geometry_quarantine.csv",
+        report="logs/measure.txt",
+    shell:
+        f"{PY} {{input.script}} --pairs {{input.pairs}} "
+        f"--manifest {{input.manifest}} --water-cutoff {WATER_CUTOFF_A} "
+        "--out {output.csv} --quarantine {output.quarantine} --report {output.report}"
+
+
+rule cohort:
+    """The six criteria applied in order, with a quarantine row for every loss."""
+    input:
+        script=HERE / "build_cohort.py",
+        geometry="data/pair_geometry.csv",
+        literature=HERE / "data" / "literature_ddg.csv",
+    output:
+        csv="data/cohort.csv",
+        candidates="data/candidate_table.csv",
+        quarantine="data/cohort_quarantine.csv",
+        funnel="data/funnel.csv",
+        report="logs/cohort.txt",
+    shell:
+        f"{PY} {{input.script}} --geometry {{input.geometry}} "
+        f"--literature {{input.literature}} --polar-cutoff {POLAR_CUTOFF_A} "
+        f"--ligand-rmsd {LIGAND_RMSD_A} --ca-rmsd {CA_RMSD_A} "
+        f"--min-waters {MIN_WATERS_5A} --out {{output.csv}} "
+        "--candidates {output.candidates} "
+        "--quarantine {output.quarantine} --funnel {output.funnel} "
+        "--report {output.report}"
+
+
+rule power:
+    """What N systems can resolve, computed before any water term is."""
+    input:
+        script=HERE / "power_statement.py",
+        siap=HERE / "data" / "siap_pairs_wetdry_snapshot.csv",
+        cohort="data/cohort.csv",
+    output:
+        csv="data/power.csv",
+        report="logs/power.txt",
+    shell:
+        f"{PY} {{input.script}} --siap {{input.siap}} --cohort {{input.cohort}} "
+        f"--max-n {MAX_N_POWER} --rho-true {RHO_TRUE} "
+        f"--max-informative-width {MAX_INFORMATIVE_WIDTH} "
+        f"--artifact-kcal {ARTIFACT_KCAL} "
+        f"--artifact-residue-kcal {ARTIFACT_RESIDUE_KCAL} "
+        f"--target-factor {TARGET_FACTOR} "
+        f"--seconds-per-configuration {SECONDS_PER_CONFIGURATION} "
+        "--out {output.csv} --report {output.report}"
+
+
+rule figure_cohort:
+    input:
+        script=HERE / "figure_cohort.py",
+        funnel="data/funnel.csv",
+        cohort="data/cohort.csv",
+        siap=HERE / "data" / "siap_pairs_wetdry_snapshot.csv",
+        quarantine="data/cohort_quarantine.csv",
+    output:
+        png="figures/cohort.png",
+        report="logs/figure_cohort.txt",
+    shell:
+        f"{PY} {{input.script}} --funnel {{input.funnel}} --cohort {{input.cohort}} "
+        "--siap {input.siap} --quarantine {input.quarantine} "
+        "--png {output.png} --report {output.report}"
+
+
+rule figure_power:
+    input:
+        script=HERE / "figure_power.py",
+        power="data/power.csv",
+        cohort="data/cohort.csv",
+    output:
+        png="figures/power.png",
+        report="logs/figure_power.txt",
+    shell:
+        f"{PY} {{input.script}} --power {{input.power}} --cohort {{input.cohort}} "
+        f"--max-informative-width {MAX_INFORMATIVE_WIDTH} "
+        "--png {output.png} --report {output.report}"
+
+
+include: CLAIMCHECK_RULES

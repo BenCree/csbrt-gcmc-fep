@@ -1,0 +1,883 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "ev71_outlier_edge_diagnostic",
+  "description": "Are the EV-A71 2A edges with replicate ranges above 2 kcal/mol the edges whose free legs failed to minimise?",
+  "https://w3id.org/claimcheck/ns#context": "",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "version": "0.1.0",
+  "datePublished": "2026-12-02",
+  "citation": "Recomputation from the SOMD2 2026.1.0 leg logs and analysis\nrecords of the EV-A71 2A pyrrolidine relative-FEP campaign,\nthira:/home/moshe/cry/project_2/runs (series fep-runs, rex, rex2,\nrex-lambda21), against the free-leg placement defect described in\n/home/ben/code/projects/free-energy/csbrt-gcmc-fep/METHODS_GATHERED_2026-12-01.md.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_s1_edges_csv",
+      "name": "data_s1_edges_csv",
+      "contentUrl": "../data/s1_edges.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "fbeba44dae8d88329eeb83b5ade2681ef69a25a3d7b62e55e78739a90c6c2da3",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_s2_edges_csv",
+      "name": "data_s2_edges_csv",
+      "contentUrl": "../data/s2_edges.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "578085d04d1a33e49b15613f00bebfd17b6ae4faf5ec2aef556007e1c84071aa",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_s1_outliers_csv",
+      "name": "data_s1_outliers_csv",
+      "contentUrl": "../data/s1_outliers.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "eff649f65702bf6bf5991b388e8ba2a513877b7e73d00c0063485ff83ff10445",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_s2_failed_edges_csv",
+      "name": "data_s2_failed_edges_csv",
+      "contentUrl": "../data/s2_failed_edges.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "d28ad2285b8a272e9f7448c528eda3bfb9808d9676f705de81e3033faf3f2cba",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_s1_failed_edges_csv",
+      "name": "data_s1_failed_edges_csv",
+      "contentUrl": "../data/s1_failed_edges.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "3882a6d9935b1a7c87307dc46647b567860441901b1a69ed09bfbea170ef4639",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_windows_csv",
+      "name": "data_windows_csv",
+      "contentUrl": "../data/windows.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "140bf63adb03ddb9c0f79e464550d8d6b5e2c7dd51babbe6a705a226ad57650b",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_legs_csv",
+      "name": "data_legs_csv",
+      "contentUrl": "../data/legs.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "8ff0287c4cb42be61efd557534997a8021a769826a0aabc99f39d4c94cbdfbb5",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_s1_edges_csv_records",
+      "name": "data_s1_edges_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "s1_edges",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_s1_edges_csv_records/edge",
+          "name": "edge",
+          "description": "Edge identifier, state_a_to_state_b. The resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_s1_edges_csv"
+            },
+            "extract": {
+              "column": "edge"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_s1_edges_csv_records/range_kcal_mol",
+          "name": "range_kcal_mol",
+          "description": "max - min over fep-runs-rep1..3 of relative_binding_free_energy[0] in analysis.json (ddG = dG_bound - dG_free). Blank when any replicate lacks analysis.json.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_s1_edges_csv"
+            },
+            "extract": {
+              "column": "range_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_s1_edges_csv_records/scatter_range_kcal_mol",
+          "name": "scatter_range_kcal_mol",
+          "description": "The same edge's range as /home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data/edges.csv computes it, from the network fit table rather than analysis.json. Joined by edge in the table rule.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_s1_edges_csv"
+            },
+            "extract": {
+              "column": "scatter_range_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_s1_edges_csv_records/free_fail_any",
+          "name": "free_fail_any",
+          "description": "1 when any replicate's free-leg log.txt has at least one 'Minimisation failed ... satisfying the constraints' line, in any attempt. The failure indicator under test.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_s1_edges_csv"
+            },
+            "extract": {
+              "column": "free_fail_any"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_s1_edges_csv_records/free_fail_rotated",
+          "name": "free_fail_rotated",
+          "description": "free_fail_any rotated by floor(n/2) rows in edge order: a fixed derangement with no RNG. The random control.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_s1_edges_csv"
+            },
+            "extract": {
+              "column": "free_fail_rotated"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_s1_edges_csv_records/bound_fail_any",
+          "name": "bound_fail_any",
+          "description": "1 when any replicate's bound-leg log.txt has a constraint-class minimisation failure. The OpenMM-context (PTX) class is NOT counted here.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_s1_edges_csv"
+            },
+            "extract": {
+              "column": "bound_fail_any"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_s1_edges_csv_records/min_overlap",
+          "name": "min_overlap",
+          "description": "Minimum over both legs and three replicates of the adjacent-window MBAR overlap minimum recorded in analysis.json. The alchemical best-practice floor is 0.03 (Mey et al., LiveCoMS 2(1):18378).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_s1_edges_csv"
+            },
+            "extract": {
+              "column": "min_overlap"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_s1_edges_csv_records/rotamer_anchor_bonds",
+          "name": "rotamer_anchor_bonds",
+          "description": "Distinct (lambda end, bond) pairs in ghostly's 'Potential rotamer anchor ... is a rotatable sp3 bond' warnings, final attempt of the free-leg log, maximum over replicates.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_s1_edges_csv"
+            },
+            "extract": {
+              "column": "rotamer_anchor_bonds"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "fep-runs (S1, the paper's scatter): one row per edge, its three-replicate range, its log-derived failure indicators, overlaps, leg free-energy ranges and rotamer anchors"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_s2_edges_csv_records",
+      "name": "data_s2_edges_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "s2_edges",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_s2_edges_csv_records/edge",
+          "name": "edge",
+          "description": "Edge identifier. The resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_s2_edges_csv"
+            },
+            "extract": {
+              "column": "edge"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_s2_edges_csv_records/range_kcal_mol",
+          "name": "range_kcal_mol",
+          "description": "max - min over rex-rep1..3 of relative_binding_free_energy[0]; blank when any replicate lacks analysis.json.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_s2_edges_csv"
+            },
+            "extract": {
+              "column": "range_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_s2_edges_csv_records/free_fail_any",
+          "name": "free_fail_any",
+          "description": "As in s1_edges, for the rex series.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_s2_edges_csv"
+            },
+            "extract": {
+              "column": "free_fail_any"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "rex (S2): one row per edge, the same columns as s1_edges"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_s1_outliers_csv_records",
+      "name": "data_s1_outliers_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "s1_outliers",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_s1_outliers_csv_records/edge",
+          "name": "edge",
+          "description": "Edge identifier. The resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_s1_outliers_csv"
+            },
+            "extract": {
+              "column": "edge"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_s1_outliers_csv_records/free_fail_any",
+          "name": "free_fail_any",
+          "description": "As in s1_edges.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_s1_outliers_csv"
+            },
+            "extract": {
+              "column": "free_fail_any"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_s1_outliers_csv_records/free_leg_spread_dominates",
+          "name": "free_leg_spread_dominates",
+          "description": "1 when the range over three replicates of the free-leg free energy (last free_pmf entry) exceeds that of the bound leg (last bound_pmf entry).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_s1_outliers_csv"
+            },
+            "extract": {
+              "column": "free_leg_spread_dominates"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "The fep-runs edges whose three replicates span more than 2 kcal/mol, one row per edge"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_s2_failed_edges_csv_records",
+      "name": "data_s2_failed_edges_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "s2_failed",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_s2_failed_edges_csv_records/edge",
+          "name": "edge",
+          "description": "Edge identifier. The resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_s2_failed_edges_csv"
+            },
+            "extract": {
+              "column": "edge"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_s2_failed_edges_csv_records/estimate_lost",
+          "name": "estimate_lost",
+          "description": "1 when the edge has no three-replicate range because at least one replicate has no analysis.json.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_s2_failed_edges_csv"
+            },
+            "extract": {
+              "column": "estimate_lost"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "The rex edges with a constraint-class minimisation failure in a free leg, one row per edge"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_s1_failed_edges_csv_records",
+      "name": "data_s1_failed_edges_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "s1_failed",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_s1_failed_edges_csv_records/estimate_lost",
+          "name": "estimate_lost",
+          "description": "As in s2_failed, for fep-runs.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_s1_failed_edges_csv"
+            },
+            "extract": {
+              "column": "estimate_lost"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "The fep-runs edges with a constraint-class minimisation failure in a free leg, one row per edge (description only, no claim: 4 units resolve nothing)"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_windows_csv_records",
+      "name": "data_windows_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "windows",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_windows_csv_records/edge",
+          "name": "edge",
+          "description": "Edge identifier. The resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_windows_csv"
+            },
+            "extract": {
+              "column": "edge"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_windows_csv_records/range_reduction_kcal_mol",
+          "name": "range_reduction_kcal_mol",
+          "description": "Three-replicate range with 11 windows (rex2) minus the range with 21 windows (rex-lambda21). Positive means more windows narrowed the range.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_windows_csv"
+            },
+            "extract": {
+              "column": "range_reduction_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_windows_csv_records/reduction_sign_flipped",
+          "name": "reduction_sign_flipped",
+          "description": "range_reduction_kcal_mol multiplied by +1, -1, +1, ... in edge order: a fixed sign flip with no RNG. The random control for W1.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_windows_csv"
+            },
+            "extract": {
+              "column": "reduction_sign_flipped"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "The 8 edges run with 11 windows (rex2) and 21 windows (rex-lambda21), same preparation code, one row per edge"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_legs_csv_records",
+      "name": "data_legs_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "legs",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_legs_csv_records/constraint_lines",
+          "name": "constraint_lines",
+          "description": "Count of constraint-class 'Minimisation failed' lines in the leg's log.txt over all attempts. Description only.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_legs_csv"
+            },
+            "extract": {
+              "column": "constraint_lines"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per series, edge and leg: the parsed log, failure lines by class, attempts, windows failed in any and in the final attempt"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "s1_edges.range_kcal_mol",
+      "y": "s1_edges.scatter_range_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": null,
+      "claimedRange": [
+        0.9999,
+        1.0
+      ],
+      "claimedLow": 0.9999,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 51,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [1.000, 1.000] for r = 1.000, resampling 51 edge(s) lies within the claimed range [0.9999, 1]",
+      "evidenceSource": "KNOWN ANSWER. The same 51 ranges computed two ways: here from each replicate's analysis.json, in gcmc_fep_scatter from the network fit table (whose C7 claim matched it to the raw analysis). Ranks must agree. If this fails, the join between the log tables and the paper's scatter is broken and no other verdict here describes the scatter. A range rather than 1.0 because the two sources round differently in the fourth decimal.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "s1_edges.bound_fail_any",
+      "y": "s1_edges.range_kcal_mol",
+      "xUnit": "1",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "roc_auc",
+      "claimed": 0.5,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": null,
+      "ciLow": null,
+      "ciHigh": null,
+      "nUnits": null,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "r is undefined on 51 usable pair(s)",
+      "evidenceSource": "DEGENERATE CONTROL. If no bound leg carries a constraint-class failure (O4), the positive class is empty and the AUC is undefined, so this MUST come back unverifiable. Agrees or refuted would mean the estimator scores an empty class, or that O4 is false.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "s1_edges.free_fail_rotated",
+      "y": "s1_edges.range_kcal_mol",
+      "xUnit": "1",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "roc_auc",
+      "claimed": 0.5,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.356383,
+      "ciLow": 0.095745,
+      "ciHigh": 0.56383,
+      "nUnits": 51,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.5 lies within the 95% CI [0.096, 0.564] for r = 0.356, resampling 51 edge(s)",
+      "evidenceSource": "RANDOM CONTROL for O1. The failure column rotated by half the cohort, same number of positives, same ranges. Chance is 0.5 and it should lie inside the interval. If this refutes, three arbitrary edges separate on range as readily as the failed ones and O1 cannot be read.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "windows.reduction_sign_flipped",
+      "y": "windows.reduction_sign_flipped",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.2378,
+      "ciLow": -0.806538,
+      "ciHigh": 1.023125,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.8065, 1.023] for mean = 0.2378, resampling 8 edge(s)",
+      "evidenceSource": "RANDOM CONTROL for W1. The same eight reductions with a fixed alternating sign. 0.0 should lie inside the interval; if it does not, one or two edges dominate the mean and W1 reads that edge, not the window count.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "s1_edges.free_fail_any",
+      "y": "s1_edges.range_kcal_mol",
+      "xUnit": "1",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "roc_auc",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 0.333333,
+      "ciLow": 0.0,
+      "ciHigh": 0.68,
+      "nUnits": 51,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the 95% CI [0.000, 0.680] for r = 0.333, resampling 51 edge(s) straddles a bound of the claimed range [0.5, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "PREDICTION from the free-leg placement hypothesis (METHODS_GATHERED_2026-12-01.md, section (e)): an edge whose free leg failed to minimise is more likely than one that did not to have a wide replicate range, so the AUC of the failure indicator against range is above chance. The weakest form of the hypothesis is registered, so a refutation is the stronger statement. 3 positive edges of 51 (counted above); retrospective.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "s1_outliers.free_fail_any",
+      "y": "s1_outliers.free_fail_any",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.8,
+        1.0
+      ],
+      "claimedLow": 0.8,
+      "claimedHigh": 1.0,
+      "estimate": 0.0,
+      "ciLow": 0.0,
+      "ciHigh": 0.521824,
+      "nUnits": 5,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the exact 95% Clopper-Pearson CI [0, 0.5218] for the share = 0 (0 of 5 edge(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.0625 against 0.5), 5 independent edge(s), nothing resampled lies OUTSIDE the claimed range [0.8, 1]",
+      "evidenceSource": "PREDICTION, the hypothesis in its direct form: the five edges with replicate range above 2 kcal/mol are edges whose free leg failed to minimise in at least one replicate, so at least 4 of 5 carry a failure. At n = 5 this can refute (0 or 1 of 5) and can never agree; counted above. Retrospective.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "s1_outliers.free_leg_spread_dominates",
+      "y": "s1_outliers.free_leg_spread_dominates",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.8,
+        1.0
+      ],
+      "claimedLow": 0.8,
+      "claimedHigh": 1.0,
+      "estimate": 0.6,
+      "ciLow": 0.146633,
+      "ciHigh": 0.947255,
+      "nUnits": 5,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the exact 95% Clopper-Pearson CI [0.1466, 0.9473] for the share = 0.6 (3 of 5 edge(s) pass, 0 dropped as missing; exact two-sided binomial p = 1 against 0.5), 5 independent edge(s), nothing resampled straddles a bound of the claimed range [0.8, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "PREDICTION, the mechanism: if a misplaced free-leg ligand made an edge an outlier, the replicate spread of that edge sits in the free leg, so the free-leg dG range exceeds the bound-leg dG range on at least 4 of the 5 outliers. Refutes at 0 or 1 of 5, never agrees. Retrospective.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "s1_edges.bound_fail_any",
+      "y": "s1_edges.bound_fail_any",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.0,
+      "ciLow": 0.0,
+      "ciHigh": 0.0,
+      "nUnits": 52,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [0, 0] for fraction = 0, resampling 52 edge(s)",
+      "evidenceSource": "REPRODUCTION of METHODS_GATHERED_2026-12-01.md section (e): \"Bound legs: 0 non-PTX minimisation failures\" (read there for rep1 and rep2 only; here all three replicates). Constraint class only: the OpenMM context class, which rep1's bound legs do carry from the first launch, is a separate column.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "s2_failed.estimate_lost",
+      "y": "s2_failed.estimate_lost",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.540742,
+      "ciHigh": 1.0,
+      "nUnits": 6,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.5407, 1] for the share = 1 (6 of 6 edge(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.0312 against 0.5), 6 independent edge(s), nothing resampled lies within the claimed range [0.5, 1]",
+      "evidenceSource": "POST HOC, formed after the read-only grep described in the header showed the rex failure list and the rex missing-analysis list to be the same six edges. Stated so the second way a failed free leg can corrupt a result, by removing the edge rather than widening it, is adjudicated and not asserted. 6 of 6 agrees at [0.541, 1.0]; registered knowing the count.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "s1_edges.min_overlap",
+      "y": "s1_edges.range_kcal_mol",
+      "xUnit": "1",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": null,
+      "claimedRange": [
+        -1.0,
+        0.0
+      ],
+      "claimedLow": -1.0,
+      "claimedHigh": 0.0,
+      "estimate": -0.387692,
+      "ciLow": -0.592589,
+      "ciHigh": -0.131983,
+      "nUnits": 51,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [-0.593, -0.132] for r = -0.388, resampling 51 edge(s) lies within the claimed range [-1, 0]",
+      "evidenceSource": "PREDICTION: an edge whose worst adjacent-window overlap is small is a poorly connected lambda schedule and should reproduce worse, so the minimum overlap correlates negatively with the replicate range. A recorded alternative explanation of the outliers, independent of the failure logs.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "s1_edges.rotamer_anchor_bonds",
+      "y": "s1_edges.range_kcal_mol",
+      "xUnit": "1",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        1.0
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 1.0,
+      "estimate": 0.168604,
+      "ciLow": -0.128663,
+      "ciHigh": 0.448371,
+      "nUnits": 51,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the 95% CI [-0.129, 0.448] for r = 0.169, resampling 51 edge(s) straddles a bound of the claimed range [0, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "PREDICTION: ghostly warns when a ghost group hangs on a rotatable sp3 bond, because the surviving anchor dihedrals let it take rotamers that a 5 ns window may not sample evenly. More such bonds, wider replicate range. A recorded alternative explanation of the outliers.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "windows.range_reduction_kcal_mol",
+      "y": "windows.range_reduction_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        null
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": null,
+      "estimate": 0.7227,
+      "ciLow": -0.078387,
+      "ciHigh": 1.548612,
+      "nUnits": 8,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the 95% CI [-0.07839, 1.549] for mean = 0.7227, resampling 8 edge(s) straddles a bound of the claimed range [0, inf]; the data cannot tell which side the value is on",
+      "evidenceSource": "PREDICTION: going from 11 to 21 lambda windows (rex2 to rex-lambda21, same preparation code 8c5add16, same 5 ns per window, replica exchange in both) narrows the three-replicate range, so the mean reduction is positive. 8 edges. How the eight were chosen is not recorded; if they were chosen for being bad at 11 windows, part of any drop is regression to the mean.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "windows.range_reduction_kcal_mol",
+      "y": "windows.range_reduction_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "sign_test",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 0.75,
+      "ciLow": 0.5,
+      "ciHigh": 1.0,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.5, 1] for sign_test = 0.75 (6 of 8 edge(s) are the event, exact two-sided binomial p = 0.289 against 0.5), resampling 8 edge(s) lies within the claimed range [0.5, 1]",
+      "evidenceSource": "PREDICTION, the same as W1 counted rather than averaged, so one large edge cannot carry it: on most of the 8 edges the range is narrower with 21 windows.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    }
+  ]
+}

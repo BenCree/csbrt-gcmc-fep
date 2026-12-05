@@ -1,0 +1,373 @@
+[project]
+name = "siap_water_ddg"
+title = "Can a water term recover the 4.4 kcal/mol that one expelled water costs SiaP?"
+context = """
+Darby et al., J. Am. Chem. Soc. 141(40):15818-15826 (2019), doi
+10.1021/jacs.9b06275, measured by isothermal titration calorimetry that an
+alanine-to-asparagine mutation at SiaP residue 11, which makes NO contact with
+the ligand, costs 1400-fold in Kd: 0.030 uM to 42 uM, ddH +12.4 and -TddS -8.0
+kcal/mol at 298 K, an observed loss of 4.4 kcal/mol. Protein and ligand
+positions are unchanged to RMSD below 0.1 A. The effect is attributed to the
+expulsion of a single water molecule.
+
+This is a known-answer test with a documented margin. A molecular mechanics
+interaction energy WITHOUT water scores the same change at about 1 kcal/mol, and
+its sign depends on how the asparagine amide is oriented, so a water-blind
+method is expected to fail here in a specific and stated way rather than merely
+to do worse than a water-aware one.
+
+THE COHORT. Seven deposited structures, three of them matched WT/A11N pairs on
+the same ligand and at the same collection temperature: Neu5Ac at room
+temperature (6H76 against 6H75), Neu5Gc cryo (2WYK against 2WX9) and KDN cryo
+(2V4C against 2WYP). 2XA5 is A11N with Neu5Ac at cryo and 1.09 A, kept as a
+temperature control rather than as a primary comparison, because cryo structures
+systematically model more ordered water: 2XA5 carries 1172 water records against
+6H76's 355, so a WT-cryo against mutant-RT comparison would confound the
+mutation with the temperature.
+
+THE PAPER'S OWN ACCESSION LIST IS WRONG ABOUT ONE ENTRY. It annotates 6H75 as
+A11N with Neu5Gc; the deposition title reads "SIAP A11N IN COMPLEX WITH NEU5AC
+(RT)" and the coordinates carry SLB. The deposition is taken as authoritative,
+which is what makes the temperature-matched Neu5Ac pair available at all.
+
+THREE ligand pairs is not a cohort that can carry a bootstrap. The paired
+differences are reported as three numbers beside the measured 4.4 kcal/mol, and
+the registered relationships below are the ones this design CAN resolve: whether
+two independent potentials agree about which waters are strongly bound, and
+whether the per-water energy reads the geometry at all.
+"""
+
+[[datasets]]
+id = "waters"
+origin = "computed"
+files = ["data/waters.csv"]
+title = "One row per pocket water per structure per potential: its interaction with the rest of the complex, and its distances to the ligand and to residue 11"
+
+[[variables]]
+dataset = "waters"
+name = "e_int_uma"
+unit = "kcal/mol"
+description = "Interaction energy of one water with the pocket and ligand, E(pocket+ligand+water) - E(pocket+ligand) - E(water), computed with UMA uma-s-1p1 on the omol task."
+
+[[variables]]
+dataset = "waters"
+name = "e_int_mace_off"
+unit = "kcal/mol"
+description = "The same quantity computed with MACE-OFF23 medium in float64. MACE-OFF takes no charge; UMA is charge conditioned."
+
+[[variables]]
+dataset = "waters"
+name = "d_to_ligand_A"
+unit = "angstrom"
+description = "Shortest distance from any atom of this water to any ligand atom."
+
+[[relationships]]
+id = "S1_two_potentials_agree_about_which_waters_are_bound"
+x = "waters.e_int_uma"
+y = "waters.e_int_mace_off"
+kind = "correlation"
+method = "spearman"
+claimed = 1.0
+resampling_unit = "pdb"
+evidence.source = """
+S1. THE METHOD CONTROL, registered before either potential was run on this
+cohort. UMA and MACE-OFF23 are independent potentials trained on different data.
+If the per-water interaction energy is a physical quantity they should order the
+waters of a pocket the same way, so this is claimed at 1.0.
+
+A LOW VALUE IS THE INFORMATIVE OUTCOME. It would mean the per-water term is
+method dependent, and neither potential's ranking of waters could then be used
+to say which water matters, which is precisely what this project would want to
+do with it. This project has already measured that a MACE water interaction term
+can be large, real and useless: mean -4.86 kcal/mol with sd 6.63 and Wilcoxon
+p = 2.5e-49 that it is nonzero, while hits@25 moved +1 with CI [-3, +5]
+(FINDINGS 2.16). S1 asks whether two potentials at least agree with each other,
+which is a weaker and more basic question than whether either is right.
+"""
+evidence.locator = "data/waters.csv :: e_int_uma, e_int_mace_off"
+
+[[relationships]]
+id = "S2_the_energy_reads_the_geometry"
+x = "waters.e_int_uma"
+y = "waters.d_to_ligand_A"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "pdb"
+evidence.source = """
+S2. THE KNOWN-ANSWER CHECK ON THE PIPELINE, registered at 0.0 and PREDICTED TO
+BE REFUTED. A water further from the ligand should interact with the complex
+less strongly, so a positive correlation between the interaction energy, which is
+negative for a bound water, and the distance is what a working pipeline must
+produce. A value near zero would mean the per-water energies do not depend on
+where the water is, which would indicate a broken join between the geometry and
+the energy rather than a discovery about water.
+
+This is the cheap check that the join is right, in the same role the oracle and
+inverted controls play elsewhere in this project. It cannot be passed by a
+pipeline that shuffles its rows.
+"""
+evidence.locator = "data/waters.csv :: e_int_uma, d_to_ligand_A"
+
+[belief]
+nodes = [
+  { id = "water_term", kind = "quantity", status = "contested" },
+  { id = "itc_ddg", kind = "reference", status = "published" },
+  { id = "water_blind_eint", kind = "method", status = "measured" },
+]
+edges = [
+  { subject = "water_term", predicate = "is_validated_against", object = "itc_ddg" },
+  { subject = "water_blind_eint", predicate = "depends_on", object = "water_term" },
+]
+
+# ===========================================================================
+# W1 to W6, registered 2026-09-10 BEFORE any of the files below existed.
+#
+# THE QUESTION. `data/pairs_wetdry.csv` records the paired water term changing
+# SIGN with the preparation route: Neu5Gc -14.73 kcal/mol under pdb2pqr and
+# +29.36 under pdbfixer at 25 and 27 waters, KDN -19.94 and -6.06, and only
+# SLB, the pair with the ITC measurement, agreeing across routes. A water COUNT
+# difference cannot explain a swing that also occurs at equal counts, so either
+# the routes score different ATOMS (candidate A, set membership) or the same
+# atoms in different POSITIONS (candidate B, invented hydrogen geometry).
+# Crystal waters are deposited as oxygen only and BOTH routes invent the two
+# hydrogens, which no experiment constrains.
+#
+# `mechanism_build.py` matches the two routes atom for atom, so the observed
+# swing splits exactly, with no term left over:
+#
+#     swing_total = E_WL(pdbfixer) - E_WL(pdb2pqr) = swing_set + swing_geometry
+#     swing_geometry = geo_waterH + geo_pocket
+#
+# `swing_geometry` is measured on IDENTICAL heavy atoms and `geo_waterH` on
+# identical heavy atoms AND identical water oxygens, differing only in where the
+# invented hydrogens point.
+#
+# WHAT THIS COHORT CAN RESOLVE, stated before it was run. Seven structures by
+# two potentials is fourteen conditions and the independent unit is the
+# structure, n = 7. Seven units cannot carry a useful bootstrap; every interval
+# below will be most of a correlation wide and is registered anyway, because an
+# interval containing zero is UNRESOLVED rather than absent. The design that
+# resolves at n = 7 is a sign test across structures, which `relate` cannot
+# express since it correlates two columns and nothing else, so it is computed in
+# `mechanism_analyse.py` and reported beside these verdicts.
+# ===========================================================================
+
+[[datasets]]
+id = "mechanism"
+origin = "computed"
+files = ["data/mechanism.csv"]
+title = "One row per structure per potential: the route-to-route swing in the water term, split into set membership and geometry on matched atoms"
+
+[[datasets]]
+id = "mechanism_cells"
+origin = "computed"
+files = ["data/mechanism_cells.csv"]
+title = "One row per structure, potential and matched-atom condition: the raw E_P, E_PL, E_PW and E_PWL single points and the E_WL they give"
+
+[[datasets]]
+id = "route_contacts"
+origin = "computed"
+files = ["data/route_contacts.csv"]
+title = "One row per structure, preparation route and potential: that route's water term beside the closest approach of its invented water hydrogens to the ligand"
+
+[[datasets]]
+id = "method_agreement"
+origin = "computed"
+files = ["data/method_agreement.csv"]
+title = "One row per structure: the route-to-route swing measured by UMA and by MACE-OFF23 on the identical geometries"
+
+[[datasets]]
+id = "random_control"
+origin = "computed"
+files = ["data/random_control.csv"]
+title = "One row per structure per potential: dropping the waters the other route lacks, against the envelope of dropping the same number at random"
+
+[[variables]]
+dataset = "mechanism"
+name = "swing_total"
+unit = "kcal/mol"
+description = "E_WL(pdbfixer) - E_WL(pdb2pqr) for one structure and one potential, each route on its own selection of pocket and waters. This is the quantity whose sign flip is under investigation."
+
+[[variables]]
+dataset = "mechanism"
+name = "swing_geometry"
+unit = "kcal/mol"
+description = "The part of swing_total measured on matched atoms: E_WL(pdbfixer intersection) - E_WL(pdb2pqr intersection), where both conditions carry identical heavy atoms at identical positions and identical water oxygens, and differ only in invented hydrogen positions."
+
+[[variables]]
+dataset = "mechanism"
+name = "swing_set"
+unit = "kcal/mol"
+description = "The part of swing_total attributable to the two routes keeping different waters and selecting different pocket residues, as the sum of four measured steps. swing_total = swing_set + swing_geometry exactly, and the residual is written to the table so that identity can be checked rather than trusted."
+
+[[variables]]
+dataset = "mechanism"
+name = "geo_waterH"
+unit = "kcal/mol"
+description = "The part of swing_geometry due to the invented WATER hydrogens alone: the intersection pocket and water oxygens held at pdb2pqr, with each water's two hydrogens replaced by pdbfixer's, the molecule translated rigidly so the oxygen coincides."
+
+[[variables]]
+dataset = "mechanism"
+name = "d_n_waters"
+unit = "count"
+description = "Waters kept by pdbfixer minus waters kept by pdb2pqr for this structure, both by the same 6.0 angstrom cutoff to the ligand applied to every atom of the water."
+
+[[variables]]
+dataset = "route_contacts"
+name = "min_wH_ligany_A"
+unit = "angstrom"
+description = "Closest approach of any INVENTED water hydrogen to any ligand atom, under this preparation route. No deposition contains these positions: crystal waters are modelled as oxygen only."
+
+[[variables]]
+dataset = "route_contacts"
+name = "e_wl_kcal"
+unit = "kcal/mol"
+description = "E_WL = E_PWL - E_PW - E_PL + E_P for this structure, preparation route and potential, on that route's own selection. Positive means the ligand-water interaction in the protein field is net repulsive."
+
+[[variables]]
+dataset = "method_agreement"
+name = "swing_uma"
+unit = "kcal/mol"
+description = "swing_total measured with UMA uma-s-1p1 on the omol task."
+
+[[variables]]
+dataset = "method_agreement"
+name = "swing_mace_off"
+unit = "kcal/mol"
+description = "swing_total measured with MACE-OFF23 medium in float64, on the identical geometries. MACE-OFF takes no charge; UMA is charge conditioned."
+
+[[relationships]]
+id = "W1_the_swing_survives_on_matched_atoms"
+x = "mechanism.swing_total"
+y = "mechanism.swing_geometry"
+kind = "correlation"
+method = "pearson"
+claimed = 1.0
+resampling_unit = "pdb"
+evidence.source = """
+W1. THE DECISIVE CLAIM, and the reason the intersection sets were built.
+Claimed at 1.0: the prediction is that the route-to-route swing survives when
+the two routes are matched heavy atom for heavy atom, which would make it
+INVENTED HYDROGEN GEOMETRY and not set membership.
+
+A REFUTATION IS AS INFORMATIVE AS AGREEMENT and would mean the opposite: that
+the swing is carried by which waters and which pocket residues each route
+happened to keep, so E_WL under the two routes is a different quantity rather
+than a different answer to the same question. Pearson rather than Spearman
+because the magnitudes are the point: a rank agreement between two components
+of a sum is nearly guaranteed and would say nothing.
+
+Note the construction, so the number is read correctly: swing_total is the sum
+of swing_geometry and swing_set, so this correlation is near 1 exactly when the
+variance of the geometry part dominates. That IS the question, and the variance
+shares and the per-structure numbers are reported beside it rather than left
+implicit.
+"""
+evidence.locator = "data/mechanism.csv :: swing_total, swing_geometry"
+
+[[relationships]]
+id = "W2_set_membership_does_not_carry_the_swing"
+x = "mechanism.swing_total"
+y = "mechanism.swing_set"
+kind = "correlation"
+method = "pearson"
+claimed = 0.0
+resampling_unit = "pdb"
+evidence.source = """
+W2. THE COMPLEMENT OF W1, registered separately so that neither can be read
+without the other. Claimed at 0.0: the prediction is that what each route
+happened to keep does not track the swing.
+
+W1 and W2 cannot both agree and cannot both be refuted, because their two y
+columns sum to the shared x. Registering both is what stops a single high
+correlation being reported as though the alternative had been tested.
+"""
+evidence.locator = "data/mechanism.csv :: swing_total, swing_set"
+
+[[relationships]]
+id = "W3_water_count_does_not_predict_the_swing"
+x = "mechanism.d_n_waters"
+y = "mechanism.swing_total"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "pdb"
+evidence.source = """
+W3. THE STANDARD CONTROL, and it is the INCUMBENT account's own prediction.
+The existing reading of `data/pairs_wetdry.csv` holds that the water count
+contributes nothing, on the argument that several conditions have identical
+counts either side and swing anyway. Claimed at 0.0 because that is what the
+incumbent predicts, so an interval excluding zero refutes it and an interval
+containing zero leaves it unresolved rather than confirmed.
+
+The WET/DRY decomposition is supposed to make this true by construction, since
+every water enters both terms of the wet arm and the protein-water interaction
+cancels. Whether it does is a measurement, not an assumption, which is why it is
+registered.
+"""
+evidence.locator = "data/mechanism.csv :: d_n_waters, swing_total"
+
+[[relationships]]
+id = "W4_the_energy_reads_the_invented_hydrogens"
+x = "route_contacts.min_wH_ligany_A"
+y = "route_contacts.e_wl_kcal"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "pdb"
+evidence.source = """
+W4. THE MECHANISM CHECK, registered at 0.0 and PREDICTED TO BE REFUTED with a
+NEGATIVE estimate. If candidate B is right, a water hydrogen pointing into the
+ligand at close range gives a repulsion that appears in E_PWL and has no
+counterpart in E_PW, so it does not cancel; the closer the closest invented
+hydrogen sits to the ligand, the higher E_WL should be, which is a negative
+correlation between distance and energy.
+
+A value near zero would mean the water term does not depend on where the
+invented hydrogens are, which would refute candidate B directly and leave set
+membership as the remaining explanation. The relation is not monotone over all
+distances, since a hydrogen at 1.8 angstrom is a hydrogen bond and one at 1.2 is
+a clash, so this is registered as the marker it is rather than as a law.
+"""
+evidence.locator = "data/route_contacts.csv :: min_wH_ligany_A, e_wl_kcal"
+
+[[relationships]]
+id = "W5_two_potentials_agree_about_the_swing"
+x = "method_agreement.swing_uma"
+y = "method_agreement.swing_mace_off"
+kind = "correlation"
+method = "spearman"
+claimed = 1.0
+resampling_unit = "pdb"
+evidence.source = """
+W5. THE METHOD CONTROL. UMA and MACE-OFF23 are independent potentials trained
+on different data and given identical geometries here. A swing caused by a
+geometric artefact must appear in both; a swing caused by one model
+extrapolating badly at short range need not. Claimed at 1.0.
+
+This is stronger than S1, which asked whether the two potentials rank a pocket's
+waters the same way. Here they are asked whether they agree about a DIFFERENCE
+between two preparations, which is the quantity actually being reported.
+"""
+evidence.locator = "data/method_agreement.csv :: swing_uma, swing_mace_off"
+
+[[relationships]]
+id = "W6_the_water_hydrogens_carry_the_geometry"
+x = "mechanism.swing_geometry"
+y = "mechanism.geo_waterH"
+kind = "correlation"
+method = "pearson"
+claimed = 1.0
+resampling_unit = "pdb"
+evidence.source = """
+W6. WHICH hydrogens, given that geometry carries it. Claimed at 1.0: the
+prediction is that the two invented WATER hydrogens alone account for the part
+measured on matched atoms, with the pocket's own hydrogens contributing little.
+
+A refutation would mean the pocket's hydrogen placement, the histidine tautomers
+and hydroxyl rotamers PROPKA assigns and PDBFixer does not, is doing the work
+instead. That is a different repair: the water hydrogens can be sampled, while
+a tautomer assignment has to be chosen.
+"""
+evidence.locator = "data/mechanism.csv :: swing_geometry, geo_waterH"

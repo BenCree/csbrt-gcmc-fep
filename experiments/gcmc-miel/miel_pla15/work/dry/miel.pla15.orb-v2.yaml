@@ -1,0 +1,34 @@
+# Run with:
+#   pixi run miel run --config miel.pla15.orb.yaml --cores 4 --gpus 1
+
+project_name: pla15-orbmol-v2
+
+description: >
+  PLA15 protein-ligand interaction energies calculated with
+  OrbMol-v2 using fake-neutral charge conditioning.
+
+output_dir: out
+
+targets:
+  - name: pla15
+    ligands: auto
+    per_ligand_receptors: true
+
+components:
+  - component_name: mlp_interaction_energy
+
+    # Treat complex, receptor and ligand as neutral.
+    all_neutral: true
+
+    calculator:
+      kind: orb
+      variant: orbmol-v2
+      device: cuda
+      precision: float32-high
+
+# The ONE departure from miel_benchmarking 3299e49 (2026-09-26): miel b55469e now
+# refuses residues missing from its charge table (the bbn truncation caps) unless told;
+# the published run (2026-08-24) predates that default, and zero_with_warning is
+# documented as restoring the old behaviour. all_neutral: true ignores charges anyway.
+receptor:
+  unknown_residue_policy: zero_with_warning

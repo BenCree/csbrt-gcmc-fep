@@ -1,0 +1,1148 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "gcmc_water_retention",
+  "description": "Start from the deposited waters and ask whether the method keeps them, weighted by occupancy and with each water's own B-factor as its tolerance",
+  "https://w3id.org/claimcheck/ns#context": "",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "site_waters_p38_csv",
+      "name": "site_waters_p38_csv",
+      "contentUrl": "../data/site_waters_p38.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "4e7d01ec54cabbdeb623dccae6948a0b9558fd4f471252a6b8703723e765f54e",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "site_waters_tyk2_csv",
+      "name": "site_waters_tyk2_csv",
+      "contentUrl": "../data/site_waters_tyk2.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "da9fe0d08b6277546c7ee5dce51c44b75ceae2d2bc383cd9db228c0287a2a680",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "site_waters_thrombin_csv",
+      "name": "site_waters_thrombin_csv",
+      "contentUrl": "../data/site_waters_thrombin.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "65a9d6a0724e4e32a42854d4c8303cc221ecb32a9c7b74dbf0ac1b5cc4d4ff0d",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "cohort_sizing_csv",
+      "name": "cohort_sizing_csv",
+      "contentUrl": "../data/cohort_sizing.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "a8c24a8078dbb0a8018867ccd13109266867b5b9b4d36feeb1e7e9592f3642c5",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "site_waters_in_sphere_p38_csv",
+      "name": "site_waters_in_sphere_p38_csv",
+      "contentUrl": "../data/site_waters_in_sphere_p38.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "4e4c222f55d240836a60cd7b1a0c0f01d0f75e3a4b80bc683b2c0b47e561dbc0",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "site_waters_in_sphere_tyk2_csv",
+      "name": "site_waters_in_sphere_tyk2_csv",
+      "contentUrl": "../data/site_waters_in_sphere_tyk2.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "1feb61ac3776e0f5f5a09c2f5fdda5bdfef3ca10ff185d574ab764d7f67899f0",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "site_waters_in_sphere_thrombin_csv",
+      "name": "site_waters_in_sphere_thrombin_csv",
+      "contentUrl": "../data/site_waters_in_sphere_thrombin.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "0db8e20242504542b96a19217b7f5af96aec76bdc490d8dff234011264fc4b04",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "site_waters_p38_csv_records",
+      "name": "site_waters_p38_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "waters_p38",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "site_waters_p38_csv_records/occupancy",
+          "name": "occupancy",
+          "description": "The occupancy column of the deposited entry: how much of a water the crystallographer modelled at this position.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "site_waters_p38_csv"
+            },
+            "extract": {
+              "column": "occupancy"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "site_waters_p38_csv_records/b_factor",
+          "name": "b_factor",
+          "description": "The B column of the deposited entry, B = 8 pi^2 u^2.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "site_waters_p38_csv"
+            },
+            "extract": {
+              "column": "b_factor"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A^2",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "site_waters_p38_csv_records/u_iso_A",
+          "name": "u_iso_A",
+          "description": "sqrt(B / (8 pi^2)): the root mean square displacement along one axis.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "site_waters_p38_csv"
+            },
+            "extract": {
+              "column": "u_iso_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "site_waters_p38_csv_records/frame_worst_ca_A",
+          "name": "frame_worst_ca_A",
+          "description": "The largest distance from a prepared-receptor C-alpha to the nearest C-alpha of the deposited entry. Constant within a table: it describes the pair of files, not the water.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "site_waters_p38_csv"
+            },
+            "extract": {
+              "column": "frame_worst_ca_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "site_waters_p38_csv_records/frac_matched_within_0p5A",
+          "name": "frac_matched_within_0p5A",
+          "description": "Share of the atoms the entry and the prepared receptor BOTH have (matched on chain, residue number and atom name) whose positions agree within 0.5 A. Constant within a table.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "site_waters_p38_csv"
+            },
+            "extract": {
+              "column": "frac_matched_within_0p5A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "site_waters_p38_csv_records/local_env_ok",
+          "name": "local_env_ok",
+          "description": "1 when the matched heavy atoms within 5 A of THIS water moved by 0.5 A RMSD or less between the entry and the prepared receptor: the local frame this water would be seeded into is the one it was modelled in.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "site_waters_p38_csv"
+            },
+            "extract": {
+              "column": "local_env_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "site_waters_p38_csv_records/dist_to_entry_ligand_A",
+          "name": "dist_to_entry_ligand_A",
+          "description": "Distance from this water to the nearest heavy atom of the entry's own co-crystal ligand, the molecule that was bound when the water was modelled.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "site_waters_p38_csv"
+            },
+            "extract": {
+              "column": "dist_to_entry_ligand_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "p38 (3FLY): one row per deposited water oxygen in and near the 8 A GCMC site, with its occupancy, B-factor, the tolerance derived from it, and whether it is excluded and why"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "site_waters_tyk2_csv_records",
+      "name": "site_waters_tyk2_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "waters_tyk2",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "site_waters_tyk2_csv_records/occupancy",
+          "name": "occupancy",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "site_waters_tyk2_csv"
+            },
+            "extract": {
+              "column": "occupancy"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "site_waters_tyk2_csv_records/b_factor",
+          "name": "b_factor",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "site_waters_tyk2_csv"
+            },
+            "extract": {
+              "column": "b_factor"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A^2",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "site_waters_tyk2_csv_records/u_iso_A",
+          "name": "u_iso_A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "site_waters_tyk2_csv"
+            },
+            "extract": {
+              "column": "u_iso_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "site_waters_tyk2_csv_records/frame_worst_ca_A",
+          "name": "frame_worst_ca_A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "site_waters_tyk2_csv"
+            },
+            "extract": {
+              "column": "frame_worst_ca_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "site_waters_tyk2_csv_records/frac_matched_within_0p5A",
+          "name": "frac_matched_within_0p5A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "site_waters_tyk2_csv"
+            },
+            "extract": {
+              "column": "frac_matched_within_0p5A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "site_waters_tyk2_csv_records/local_env_ok",
+          "name": "local_env_ok",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "site_waters_tyk2_csv"
+            },
+            "extract": {
+              "column": "local_env_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "site_waters_tyk2_csv_records/dist_to_entry_ligand_A",
+          "name": "dist_to_entry_ligand_A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "site_waters_tyk2_csv"
+            },
+            "extract": {
+              "column": "dist_to_entry_ligand_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "tyk2 (4GIH): one row per deposited water oxygen in and near the 8 A GCMC site"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "site_waters_thrombin_csv_records",
+      "name": "site_waters_thrombin_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "waters_thrombin",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "site_waters_thrombin_csv_records/occupancy",
+          "name": "occupancy",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "site_waters_thrombin_csv"
+            },
+            "extract": {
+              "column": "occupancy"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "site_waters_thrombin_csv_records/b_factor",
+          "name": "b_factor",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "site_waters_thrombin_csv"
+            },
+            "extract": {
+              "column": "b_factor"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A^2",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "site_waters_thrombin_csv_records/u_iso_A",
+          "name": "u_iso_A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "site_waters_thrombin_csv"
+            },
+            "extract": {
+              "column": "u_iso_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "site_waters_thrombin_csv_records/frame_worst_ca_A",
+          "name": "frame_worst_ca_A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "site_waters_thrombin_csv"
+            },
+            "extract": {
+              "column": "frame_worst_ca_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "site_waters_thrombin_csv_records/frac_matched_within_0p5A",
+          "name": "frac_matched_within_0p5A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "site_waters_thrombin_csv"
+            },
+            "extract": {
+              "column": "frac_matched_within_0p5A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "site_waters_thrombin_csv_records/local_env_ok",
+          "name": "local_env_ok",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "site_waters_thrombin_csv"
+            },
+            "extract": {
+              "column": "local_env_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "site_waters_thrombin_csv_records/dist_to_entry_ligand_A",
+          "name": "dist_to_entry_ligand_A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "site_waters_thrombin_csv"
+            },
+            "extract": {
+              "column": "dist_to_entry_ligand_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "thrombin (2ZFF): one row per deposited water oxygen in and near the 8 A GCMC site"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "cohort_sizing_csv_records",
+      "name": "cohort_sizing_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "cohort",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "cohort_sizing_csv_records/n_waters_8A",
+          "name": "n_waters_8A",
+          "description": "Deposited water oxygens within 8 A of the co-crystal ligand's heavy-atom centroid: the cohort one target contributes to a retention experiment at the GCMC sphere radius.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "cohort_sizing_csv"
+            },
+            "extract": {
+              "column": "n_waters_8A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "cohort_sizing_csv_records/n_occ_below_1_8A",
+          "name": "n_occ_below_1_8A",
+          "description": "Of those, how many carry an occupancy below 1.00. This is what says whether occupancy weighting has anything to weight.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "cohort_sizing_csv"
+            },
+            "extract": {
+              "column": "n_occ_below_1_8A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "cohort_sizing_csv_records/target",
+          "name": "target",
+          "description": "The resampling unit of this table.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "cohort_sizing_csv"
+            },
+            "extract": {
+              "column": "target"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per PLBenchmark target: its deposited entry, the resolution, the co-crystal ligand found in it, and the number of deposited waters within 6, 8, 10 and 12 A of that ligand's centroid, with their occupancy and B range"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "site_waters_in_sphere_p38_csv_records",
+      "name": "site_waters_in_sphere_p38_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "site_p38",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "site_waters_in_sphere_p38_csv_records/local_env_ok",
+          "name": "local_env_ok",
+          "description": "1 when the matched heavy atoms within 5 A of this water moved by at most 0.5 A RMSD between the entry and the prepared receptor.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "site_waters_in_sphere_p38_csv"
+            },
+            "extract": {
+              "column": "local_env_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "site_waters_in_sphere_p38_csv_records/contacts_entry_ligand",
+          "name": "contacts_entry_ligand",
+          "description": "1 when this water is within 4.5 A of a heavy atom of the entry's own co-crystal ligand: it was modelled in a pocket that held that molecule.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "site_waters_in_sphere_p38_csv"
+            },
+            "extract": {
+              "column": "contacts_entry_ligand"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "p38: the deposited waters INSIDE the 8 A GCMC sphere and not excluded, which is the cohort a retention experiment would seed. Same columns as the full table, rows restricted."
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "site_waters_in_sphere_tyk2_csv_records",
+      "name": "site_waters_in_sphere_tyk2_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "site_tyk2",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "site_waters_in_sphere_tyk2_csv_records/local_env_ok",
+          "name": "local_env_ok",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "site_waters_in_sphere_tyk2_csv"
+            },
+            "extract": {
+              "column": "local_env_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "site_waters_in_sphere_tyk2_csv_records/contacts_entry_ligand",
+          "name": "contacts_entry_ligand",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "site_waters_in_sphere_tyk2_csv"
+            },
+            "extract": {
+              "column": "contacts_entry_ligand"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "tyk2: the deposited waters inside the 8 A GCMC sphere and not excluded"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "site_waters_in_sphere_thrombin_csv_records",
+      "name": "site_waters_in_sphere_thrombin_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "site_thrombin",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "site_waters_in_sphere_thrombin_csv_records/local_env_ok",
+          "name": "local_env_ok",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "site_waters_in_sphere_thrombin_csv"
+            },
+            "extract": {
+              "column": "local_env_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "site_waters_in_sphere_thrombin_csv_records/contacts_entry_ligand",
+          "name": "contacts_entry_ligand",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "site_waters_in_sphere_thrombin_csv"
+            },
+            "extract": {
+              "column": "contacts_entry_ligand"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "thrombin: the deposited waters inside the 8 A GCMC sphere and not excluded"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "waters_p38.frame_worst_ca_A",
+      "y": "waters_p38.frame_worst_ca_A",
+      "xUnit": "A",
+      "yUnit": "A",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        0.05
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 0.05,
+      "estimate": 4.6877,
+      "ciLow": 4.6877,
+      "ciHigh": 4.6877,
+      "nUnits": 287,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [4.688, 4.688] for mean = 4.688, resampling 287 water(s) lies OUTSIDE the claimed range [0, 0.05]",
+      "evidenceSource": "KNOWN ANSWER, and it must come back 0. Every number in this experiment is a distance between a water taken from the deposited entry and something taken from, or simulated in, the prepared receptor. If those two files are not in one frame, every one of those distances is meaningless, the retention comes back zero, and it looks like an honest null: the failure RULES records as a ligand sitting in a different frame from its receptor without raising. The test is the largest distance from a prepared-receptor C-alpha to the nearest C-alpha of the entry. 0.05 A is placement.FRAME_TOL, this repository's own frame tolerance, and the expected value is exactly 0 because the prepared receptor is the entry's own ATOM records with caps added and waters removed. The column is constant within a table, so the bootstrap interval collapses onto it, which is what makes this a known answer rather than a measurement: it can be refuted and it cannot be confirmed by its interval. If it is refuted, no later claim in this experiment means anything and the deposited waters must be superposed onto the receptor before anything else is done.",
+      "evidenceLocator": "data/site_waters_p38.csv :: frame_worst_ca_A",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "waters_tyk2.frame_worst_ca_A",
+      "y": "waters_tyk2.frame_worst_ca_A",
+      "xUnit": "A",
+      "yUnit": "A",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        0.05
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 0.05,
+      "estimate": 0.4693,
+      "ciLow": 0.4693,
+      "ciHigh": 0.4693,
+      "nUnits": 119,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [0.4693, 0.4693] for mean = 0.4693, resampling 119 water(s) lies OUTSIDE the claimed range [0, 0.05]",
+      "evidenceSource": "KNOWN ANSWER, as F1 for p38, on 4GIH.",
+      "evidenceLocator": "data/site_waters_tyk2.csv :: frame_worst_ca_A",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "waters_thrombin.frame_worst_ca_A",
+      "y": "waters_thrombin.frame_worst_ca_A",
+      "xUnit": "A",
+      "yUnit": "A",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        0.05
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 0.05,
+      "estimate": 8.3029,
+      "ciLow": 8.3029,
+      "ciHigh": 8.3029,
+      "nUnits": 159,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [8.303, 8.303] for mean = 8.303, resampling 159 water(s) lies OUTSIDE the claimed range [0, 0.05]",
+      "evidenceSource": "KNOWN ANSWER, as F1 for p38, on 2ZFF, which is the 1.47 A structure of the three.",
+      "evidenceLocator": "data/site_waters_thrombin.csv :: frame_worst_ca_A",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "waters_p38.frac_matched_within_0p5A",
+      "y": "waters_p38.frac_matched_within_0p5A",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.95,
+        1.0
+      ],
+      "claimedLow": 0.95,
+      "claimedHigh": 1.0,
+      "estimate": 0.9564,
+      "ciLow": 0.9564,
+      "ciHigh": 0.9564,
+      "nUnits": 287,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.9564, 0.9564] for mean = 0.9564, resampling 287 water(s) lies within the claimed range [0.95, 1]",
+      "evidenceSource": "KNOWN ANSWER and the dated replacement for F1_p38, registered 2026-11-13 before the column existed. F1 asked for the largest distance from a prepared C-alpha to the NEAREST entry C-alpha, and that statistic was the wrong one: the two files do not hold the same residues (349 C-alpha against 347 here, 286 against 296 for thrombin), so an unmatched residue is paired with whatever is closest and the mismatch is reported as a frame error. This matches on chain, residue number and atom name, compares only atoms that are the same atom, and asks what share of them agree within 0.5 A. It must be essentially 1 because the prepared receptor is the entry's own coordinates, minimised; if it is not, the deposited waters have to be superposed before anything else happens. 0.5 A is the agreement a minimisation is allowed; it is our choice, and the RMSD and the maximum over the same matched pairs are columns beside it.",
+      "evidenceLocator": "data/site_waters_p38.csv :: frac_matched_within_0p5A, ca_rmsd_matched_A, ca_max_matched_A",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "waters_p38.local_env_ok",
+      "y": "waters_p38.local_env_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        0.9,
+        1.0
+      ],
+      "claimedLow": 0.9,
+      "claimedHigh": 1.0,
+      "estimate": 0.860627,
+      "ciLow": 0.818815,
+      "ciHigh": 0.898955,
+      "nUnits": 287,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [0.8188, 0.899] for fraction = 0.8606, resampling 287 water(s) lies OUTSIDE the claimed range [0.9, 1]",
+      "evidenceSource": "KNOWN ANSWER, per water, and the one that decides whether a water is usable at all. A global frame statistic cannot say whether THIS water can be seeded: what matters is whether the atoms around it moved between the entry it was modelled in and the receptor it would be simulated in. The column is the RMSD of the matched heavy atoms within 5 A of the water, and the claim is that at least nine in ten waters sit in a neighbourhood that moved by at most 0.5 A. A water that fails it is not evidence against the method, it is a water whose target position belongs to a structure the simulation is not running, and the stage-2 claims will exclude it by name with this column as the reason.",
+      "evidenceLocator": "data/site_waters_p38.csv :: local_env_ok, local_env_rmsd_A",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "waters_tyk2.frac_matched_within_0p5A",
+      "y": "waters_tyk2.frac_matched_within_0p5A",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.95,
+        1.0
+      ],
+      "claimedLow": 0.95,
+      "claimedHigh": 1.0,
+      "estimate": 0.9576,
+      "ciLow": 0.9576,
+      "ciHigh": 0.9576,
+      "nUnits": 119,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.9576, 0.9576] for mean = 0.9576, resampling 119 water(s) lies within the claimed range [0.95, 1]",
+      "evidenceSource": "KNOWN ANSWER, as F2 for p38, on 4GIH.",
+      "evidenceLocator": "data/site_waters_tyk2.csv :: frac_matched_within_0p5A",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "waters_tyk2.local_env_ok",
+      "y": "waters_tyk2.local_env_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        0.9,
+        1.0
+      ],
+      "claimedLow": 0.9,
+      "claimedHigh": 1.0,
+      "estimate": 0.94958,
+      "ciLow": 0.907563,
+      "ciHigh": 0.983193,
+      "nUnits": 119,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.9076, 0.9832] for fraction = 0.9496, resampling 119 water(s) lies within the claimed range [0.9, 1]",
+      "evidenceSource": "KNOWN ANSWER, as F3 for p38. tyk2 has 3 waters in the sphere, so this cannot be confirmed by its interval, only refuted.",
+      "evidenceLocator": "data/site_waters_tyk2.csv :: local_env_ok, local_env_rmsd_A",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "waters_thrombin.frac_matched_within_0p5A",
+      "y": "waters_thrombin.frac_matched_within_0p5A",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.95,
+        1.0
+      ],
+      "claimedLow": 0.95,
+      "claimedHigh": 1.0,
+      "estimate": 0.9698,
+      "ciLow": 0.9698,
+      "ciHigh": 0.9698,
+      "nUnits": 159,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.9698, 0.9698] for mean = 0.9698, resampling 159 water(s) lies within the claimed range [0.95, 1]",
+      "evidenceSource": "KNOWN ANSWER, as F2 for p38, on 2ZFF, whose prepared receptor and entry differ most by the nearest-neighbour statistic F1 used (8.30 A), which is what makes the matched version worth having.",
+      "evidenceLocator": "data/site_waters_thrombin.csv :: frac_matched_within_0p5A",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "waters_thrombin.local_env_ok",
+      "y": "waters_thrombin.local_env_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        0.9,
+        1.0
+      ],
+      "claimedLow": 0.9,
+      "claimedHigh": 1.0,
+      "estimate": 0.842767,
+      "ciLow": 0.786164,
+      "ciHigh": 0.899371,
+      "nUnits": 159,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [0.7862, 0.8994] for fraction = 0.8428, resampling 159 water(s) lies OUTSIDE the claimed range [0.9, 1]",
+      "evidenceSource": "KNOWN ANSWER, as F3 for p38, on 2ZFF.",
+      "evidenceLocator": "data/site_waters_thrombin.csv :: local_env_ok, local_env_rmsd_A",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "cohort.n_waters_8A",
+      "y": "cohort.n_waters_8A",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        9.0,
+        null
+      ],
+      "claimedLow": 9.0,
+      "claimedHigh": null,
+      "estimate": 4.466667,
+      "ciLow": 3.066667,
+      "ciHigh": 5.933333,
+      "nUnits": 15,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [3.067, 5.933] for mean = 4.467, resampling 15 target(s) lies OUTSIDE the claimed range [9, inf]",
+      "evidenceSource": "THE DESIGN REQUIREMENT, registered as a claim before the sweep ran, and nine is not an invented threshold: it is the smallest n at which a per-target count claim can agree with a range starting at 0.5, because the exact Clopper-Pearson lower bound at n of n is 0.025^(1/n), which is 0.478 at 5 waters, 0.717 at 9 and 0.741 at 10. A target with fewer than nine site waters cannot carry a per-target retention claim that is capable of agreeing, whatever the method does. The claim is the mean over PLBenchmark's 15 targets, with the bootstrap over targets, and a refutation says the experiment must pool waters across targets with the target as a stratum, or move to structures that hold more site water, and NOT that the method is bad. Seen before registering: the three targets that have prepared receptors hold 5, 3 and 5. The other twelve had not been counted in any form.",
+      "evidenceLocator": "data/cohort_sizing.csv :: n_waters_8A",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "cohort.n_occ_below_1_8A",
+      "y": "cohort.n_occ_below_1_8A",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        1.0,
+        null
+      ],
+      "claimedLow": 1.0,
+      "claimedHigh": null,
+      "estimate": 0.0,
+      "ciLow": 0.0,
+      "ciHigh": 0.0,
+      "nUnits": 15,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [0, 0] for mean = 0, resampling 15 target(s) lies OUTSIDE the claimed range [1, inf]",
+      "evidenceSource": "Whether the owner's occupancy weighting has anything to weight in this benchmark, registered before the sweep. A deposited water at occupancy 0.5 is half a water and should count half; a cohort in which every water is modelled at 1.00 makes the weighted and the unweighted score the same number. The claim is that a target carries at least one partially occupied water inside its 8 A site, on average over the 15 targets. Seen before registering: all 13 site waters of the three prepared targets are at occupancy 1.00, which is why this is worth asking of the other twelve rather than assumed. A refutation says the occupancy dimension of the owner's design cannot be exercised on PLBenchmark and needs either another structure source or a different question; the weighted estimator stays registered in context.pending.toml until there is something to weight.",
+      "evidenceLocator": "data/cohort_sizing.csv :: n_occ_below_1_8A",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "site_p38.local_env_ok",
+      "y": "site_p38.local_env_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        0.99,
+        1.0
+      ],
+      "claimedLow": 0.99,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 5,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [1, 1] for fraction = 1, resampling 5 water(s) lies within the claimed range [0.99, 1]",
+      "evidenceSource": "KNOWN ANSWER, and the dated replacement for F3_p38, which was registered over the wrong population: F3 reads every water in the entry, 287 of them, almost all on the surface, and a surface water whose side chains moved during preparation refutes it without saying anything about the site. This reads the waters a retention run would actually seed, the ones inside the 8 A sphere. It must come back 1: a water whose own neighbourhood moved cannot be seeded into the prepared receptor at its deposited coordinate, and the stage-2 cohort is whatever passes this.",
+      "evidenceLocator": "data/site_waters_in_sphere_p38.csv :: local_env_ok, local_env_rmsd_A",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "site_p38.contacts_entry_ligand",
+      "y": "site_p38.contacts_entry_ligand",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 5,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [1, 1] for fraction = 1, resampling 5 water(s) lies within the claimed range [0.5, 1]",
+      "evidenceSource": "WHAT PROTOCOL STAGE 2 HAS TO RUN, asked as a claim before the column existed. The deposited waters were modelled with the entry's own ligand bound, and the GCMC sphere is centred on the ligand series. If most site waters are in contact with that ligand, an apo run floods the volume the ligand occupied, and a water lost from such a run has been displaced by the removal of the ligand rather than by the method: the measurement would be of ligand removal, not of retention. The claim is that most of them are in contact, 4.5 A to a ligand heavy atom, which if it agrees means stage 2 must be holo (gcmc_apo.py takes --ligand-sdf, and thira's copy has it) or must restrict itself to the waters that are not. This is a claim about the INPUT, not about any method, and it is the one that decides whether the seeded runs can be apo.",
+      "evidenceLocator": "data/site_waters_in_sphere_p38.csv :: contacts_entry_ligand, dist_to_entry_ligand_A",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "site_tyk2.local_env_ok",
+      "y": "site_tyk2.local_env_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        0.99,
+        1.0
+      ],
+      "claimedLow": 0.99,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 3,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [1, 1] for fraction = 1, resampling 3 water(s) lies within the claimed range [0.99, 1]",
+      "evidenceSource": "KNOWN ANSWER, as F4 for p38. tyk2's sphere holds 3 waters, so this can be refuted and cannot be confirmed by its interval.",
+      "evidenceLocator": "data/site_waters_in_sphere_tyk2.csv :: local_env_ok",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "site_tyk2.contacts_entry_ligand",
+      "y": "site_tyk2.contacts_entry_ligand",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 3,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [1, 1] for fraction = 1, resampling 3 water(s) lies within the claimed range [0.5, 1]",
+      "evidenceSource": "As L1 for p38, on tyk2.",
+      "evidenceLocator": "data/site_waters_in_sphere_tyk2.csv :: contacts_entry_ligand",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "site_thrombin.local_env_ok",
+      "y": "site_thrombin.local_env_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        0.99,
+        1.0
+      ],
+      "claimedLow": 0.99,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 5,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [1, 1] for fraction = 1, resampling 5 water(s) lies within the claimed range [0.99, 1]",
+      "evidenceSource": "KNOWN ANSWER, as F4 for p38, on 2ZFF.",
+      "evidenceLocator": "data/site_waters_in_sphere_thrombin.csv :: local_env_ok",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "site_thrombin.contacts_entry_ligand",
+      "y": "site_thrombin.contacts_entry_ligand",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 0.8,
+      "ciLow": 0.4,
+      "ciHigh": 1.0,
+      "nUnits": 5,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the 95% CI [0.4, 1] for fraction = 0.8, resampling 5 water(s) straddles a bound of the claimed range [0.5, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "As L1 for p38, on thrombin, whose site holds the one water of the thirteen that is further than 4.5 A from the ligand.",
+      "evidenceLocator": "data/site_waters_in_sphere_thrombin.csv :: contacts_entry_ligand",
+      "extractedBy": null,
+      "level": "reference"
+    }
+  ]
+}

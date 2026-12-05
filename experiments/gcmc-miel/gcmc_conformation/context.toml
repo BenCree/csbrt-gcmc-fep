@@ -1,0 +1,311 @@
+# Does the GCMC sampler move the protein, and does it move it where the water is?
+#
+# ---------------------------------------------------------------------------
+# WHY THIS EXISTS
+# ---------------------------------------------------------------------------
+# `gcmc_ab` asks whether Loch's grand canonical water sampling changes the free
+# energy. Its own declaration names the alternative it cannot rule out: that any
+# effect is "an artefact of adding 45 ghost waters". A free energy cannot
+# separate those two, because both arrive as one number per edge.
+#
+# The protein can. If the sampler is doing what the method claims, the
+# conformational change it induces is confined to the 10 A sphere it samples in
+# and decays with distance from it. If instead the whole protein moves, or moves
+# no more than two seeds of the identical protocol move it, the sampler is
+# either perturbing the system globally or doing nothing measurable to it.
+#
+# The trajectories to answer this were written by runs that have already
+# finished and no analysis has read them. This project costs no GPU time.
+#
+# ---------------------------------------------------------------------------
+# WHAT IS COMPARED, AND WHY THIS SUBSET
+# ---------------------------------------------------------------------------
+# Three edges are shared by `gcmc_on/rep1` and all three `gcmc_off` replicates
+# with all 11 bound-leg windows written:
+#
+#   x7011a_to_x7147a      null control edge, hydration z 1.62
+#   x7026a_to_x7247a      high hydration edge, z 6.62, the largest net change
+#   x7026a_to_x7257a      null control edge, z 1.75
+#
+# So the on arm has one replicate and the off arm has three. That asymmetry is
+# what makes the design work rather than a flaw in it: the three off replicates
+# differ from each other ONLY by seed, so the spread among them is an empirical
+# null for the same quantity, measured rather than argued. Every between-arm
+# number below is read against it.
+#
+# ---------------------------------------------------------------------------
+# THREE THINGS FIXED BEFORE ANY NUMBER IS COMPUTED
+# ---------------------------------------------------------------------------
+# THE BOX IS TRICLINIC. CRYST1 gives 59.385 A on a side at 109.47 degrees. The
+# orthorhombic minimum image looks like a correction and is not one, and no wrong
+# answer raises an exception: `ledger/ERRORS.md` #295 measured an apparent ligand
+# RMSF of 46.64 A raw, 38.03 A under the orthorhombic correction and 0.65 A under
+# the exact triclinic one, on the same run. Every distance here goes through
+# `MDAnalysis.lib.distances.minimize_vectors`, and every run is checked for a
+# protein split across the periodic boundary and quarantined with a reason rather
+# than silently measured. Re-imaging a ligand does not repair a split protein.
+#
+# THE ENDPOINT, NOT THE POOL. Each run holds 11 lambda windows and
+# `replica_exchange: false`, so the windows are independent dynamics. They are
+# also eleven different chemical states, because lambda is an alchemical
+# coordinate. Pooling them would average the protein over a ligand that is being
+# transmuted. The primary quantity is therefore lambda = 0, the physical state A
+# endpoint, with lambda = 1 reported beside it and the pooled profile reported
+# only as a sensitivity.
+#
+# TWENTY FIVE FRAMES. `frame_frequency: 100 ps` over 2.5 ns per window is about
+# 25 saved frames. That is thin for a fluctuation, and it is the reason the null
+# is empirical: whatever 25 frames does to an RMSF, it does equally to both arms
+# and to all three replicates, so the between-run comparison survives a noisy
+# per-run estimate in a way an absolute RMSF would not. The absolute values are
+# not quotable as fluctuations of this protein and are not claimed as such.
+#
+# ---------------------------------------------------------------------------
+# WHAT THIS DESIGN CANNOT DO, STATED BEFORE IT RUNS
+# ---------------------------------------------------------------------------
+# Three edges is three independent units. The profile claims resample contiguous
+# 10-residue blocks, 14 per edge over 139 residues, 42 in total, and blocks
+# within one protein are NOT independent of each other: a hinge motion moves
+# several at once. The intervals below are therefore optimistic by an unknown
+# factor, in the same way and for the same reason that `md10ns_vs_affinity`
+# records its row-level resampling as optimistic against Butina clusters. The
+# honest reading of a refutation here is "this is worth measuring on more edges",
+# not "this is established".
+#
+# The one quantity that is read at the edge level, and so carries no such
+# discount, is whether the distal protein moves, which is the known-answer check.
+#
+# Registered 2026-09-07, before any trajectory had been opened.
+
+[project]
+name = "gcmc_conformation"
+title = "What Loch's GCMC sampler does to the protein, on three EV-A71 2A edges already run"
+context = """
+Per-residue backbone fluctuation and pocket side-chain rotamer occupancy from
+the bound-leg trajectories of `gcmc_ab`, comparing the sampler on against the
+sampler off on the three edges both arms share, with the three off replicates
+supplying a seed-only null. No new simulation. The question is whether the
+sampler changes the protein, and whether the change is local to the sphere it
+samples in.
+"""
+
+[[datasets]]
+id = "residues"
+origin = "computed"
+files = ["data/residues.csv"]
+title = "One row per protein residue per edge: fluctuation in each arm, the between-arm change, the seed-only null and the distance to the sampling sphere"
+
+[[datasets]]
+id = "pocket"
+origin = "computed"
+files = ["data/pocket.csv"]
+title = "One row per pocket side chain per edge: chi1 rotamer occupancy shift between arms, and the same shift between seeds"
+
+[[variables]]
+dataset = "residues"
+name = "edge"
+unit = "1"
+description = "Edge identifier. The one genuinely independent unit in this design; there are three."
+
+[[variables]]
+dataset = "residues"
+name = "block"
+unit = "1"
+description = "Edge plus a contiguous 10-residue block index. The resampling unit for every profile claim. Blocks within one protein are not independent, which is why the intervals are optimistic and are labelled as such."
+
+[[variables]]
+dataset = "residues"
+name = "dist_to_sphere_A"
+unit = "angstrom"
+description = "Distance from this residue's C-alpha, in the off-arm mean structure, to the ligand centre of mass under the exact triclinic minimum image. The ligand centre of mass is the sphere centre, because the pipeline sets gcmc_selection to resname LIG with gcmc_radius 10 A."
+
+[[variables]]
+dataset = "residues"
+name = "rmsf_on_A"
+unit = "angstrom"
+description = "Root mean square fluctuation of this residue's C-alpha about its own mean position, over the frames of the lambda = 0 window, sampler on, one replicate."
+
+[[variables]]
+dataset = "residues"
+name = "rmsf_off_mean_A"
+unit = "angstrom"
+description = "The same quantity with the sampler off, averaged over the three off replicates."
+
+[[variables]]
+dataset = "residues"
+name = "arm_delta_A"
+unit = "angstrom"
+description = "Absolute difference between rmsf_on_A and rmsf_off_mean_A. What the sampler did to this residue."
+
+[[variables]]
+dataset = "residues"
+name = "null_delta_A"
+unit = "angstrom"
+description = "Mean absolute difference in the same quantity between pairs of off replicates. What a change of seed alone does to this residue, measured rather than assumed."
+
+[[variables]]
+dataset = "residues"
+name = "random_delta_A"
+unit = "angstrom"
+description = "The same statistic as arm_delta_A after a seeded permutation of the four run labels. The control."
+
+[[variables]]
+dataset = "pocket"
+name = "pocket_residue"
+unit = "1"
+description = "Edge plus residue identifier for a side chain within 6 A of the ligand. The resampling unit for the rotamer claims. Side chains lining one pocket are not independent."
+
+[[variables]]
+dataset = "pocket"
+name = "dist_to_lig_A"
+unit = "angstrom"
+description = "Minimum heavy-atom distance from this side chain to the ligand in the off-arm mean structure, exact triclinic minimum image."
+
+[[variables]]
+dataset = "pocket"
+name = "chi1_shift"
+unit = "1"
+description = "Total variation distance between the arm-on and arm-off chi1 rotamer occupancy histograms over the three staggered bins, gauche-minus, trans and gauche-plus. Zero means the two arms populate the rotamers identically; one means they share no rotamer."
+
+[[variables]]
+dataset = "pocket"
+name = "chi1_null"
+unit = "1"
+description = "The same total variation distance between pairs of off replicates, averaged. The seed-only envelope for a rotamer shift."
+
+[[variables]]
+dataset = "pocket"
+name = "chi1_random"
+unit = "1"
+description = "The same statistic under a seeded permutation of run labels. The control."
+
+[[relationships]]
+id = "C1_change_is_local_to_the_sphere"
+figure = "figures/gcmc_conformation.png"
+x = "residues.arm_delta_A"
+y = "residues.dist_to_sphere_A"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "block"
+evidence.source = """
+C1. Registered at 0.0 and EXPECTED TO BE REFUTED, NEGATIVELY. This is the
+mechanism claim. The sampler acts inside a 10 A sphere centred on the ligand, so
+if it changes the protein at all it should change it most near that sphere and
+least far from it, giving a negative correlation between the size of the change
+and the distance. A flat result, agreeing with zero, says the change is not
+localised to where the water is being sampled, which for a method that only
+touches water inside the sphere means the 45 ghost waters are acting on the whole
+system. A positive result would say the protein moves most where the sampler
+never reaches, which would indicate the comparison rather than the method is
+broken and would be read together with C2.
+
+Read this claim ONLY together with C3. A negative C1 that is fully explained by
+C3 is the protein's own floppiness, not the sampler.
+"""
+evidence.locator = "data/residues.csv :: arm_delta_A, dist_to_sphere_A"
+
+[[relationships]]
+id = "C2_the_seed_null_is_flat"
+figure = "figures/gcmc_conformation.png"
+x = "residues.null_delta_A"
+y = "residues.dist_to_sphere_A"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "block"
+evidence.source = """
+C2. Registered at 0.0 and REQUIRED TO HOLD. THIS IS THE KNOWN-ANSWER CHECK.
+The three off replicates differ from one another only by random seed. A seed
+knows nothing about a sphere that is defined by the ligand position, so the
+spread among replicates must not depend on distance to that sphere. If this is
+refuted, the distance axis is carrying something other than distance, the most
+likely candidate being the superposition: aligning on all C-alpha atoms makes
+residues far from the centroid appear to move more, and that would produce a
+distance dependence in every arm at once. In that case C1 is unreadable
+whichever way it comes out, and the fix is to align on the pocket rather than on
+the whole chain and to re-register.
+"""
+evidence.locator = "data/residues.csv :: null_delta_A, dist_to_sphere_A"
+
+[[relationships]]
+id = "C3_the_arm_effect_is_the_seed_effect"
+figure = "figures/gcmc_conformation.png"
+x = "residues.arm_delta_A"
+y = "residues.null_delta_A"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "block"
+evidence.source = """
+C3. Registered at 0.0 and PREDICTED TO BE REFUTED, POSITIVELY. This is the
+discriminator, and it is the same one `gcmc_ab` G3 applies to the free energies.
+A residue that is floppy will differ between two runs whatever those runs are, so
+the residues that differ between arms will largely be the residues that differ
+between seeds. A strong positive correlation here does not by itself kill C1: it
+means the between-arm change must be shown to EXCEED the seed envelope and not
+merely to share its shape. The analysis therefore reports, beside this verdict,
+the paired count of blocks whose arm_delta exceeds their own null_delta, as a
+sign test over blocks, and that count is the number to read if C3 is refuted.
+"""
+evidence.locator = "data/residues.csv :: arm_delta_A, null_delta_A"
+
+[[relationships]]
+id = "C4_control_finds_nothing"
+figure = "figures/gcmc_conformation.png"
+x = "residues.random_delta_A"
+y = "residues.dist_to_sphere_A"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "block"
+evidence.source = """
+C4. Registered at 0.0 and REQUIRED TO HOLD. A seeded permutation of the four run
+labels, carried through the identical difference and residualisation. If this is
+refuted the construction produces a distance dependence out of runs that are
+interchangeable by assignment, and every verdict above is unreadable whichever
+way it fell. This is also the honest display of how wide an interval 42
+correlated blocks actually buys.
+"""
+evidence.locator = "data/residues.csv :: random_delta_A, dist_to_sphere_A"
+
+[[relationships]]
+id = "C5_rotamer_shift_is_the_seed_shift"
+figure = "figures/gcmc_conformation.png"
+x = "pocket.chi1_shift"
+y = "pocket.chi1_null"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "pocket_residue"
+evidence.source = """
+C5. Registered at 0.0 and PREDICTED TO BE REFUTED, POSITIVELY. The side-chain
+version of C3, and the one with a direct consequence for docking. A pocket side
+chain that samples two rotamers will show a shift between any two runs. What
+would matter is a side chain whose rotamer occupancy moves between arms by more
+than it moves between seeds, because that is a residue whose modelled position
+depends on whether the water was sampled, and every pose in this pocket is built
+against a fixed rotamer. The analysis reports which residues those are by name
+beside this verdict, because the identity of the residue is the useful output
+here and a correlation coefficient is not.
+"""
+evidence.locator = "data/pocket.csv :: chi1_shift, chi1_null"
+
+[[relationships]]
+id = "C6_rotamers_move_nearest_the_ligand"
+figure = "figures/gcmc_conformation.png"
+x = "pocket.chi1_shift"
+y = "pocket.dist_to_lig_A"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "pocket_residue"
+evidence.source = """
+C6. Registered at 0.0. The side-chain form of C1, restricted to residues already
+within 6 A of the ligand, so the distance range is narrow and the expected
+verdict is unverifiable. It is registered because a refutation in the negative
+direction would say the sampler reorders exactly the first shell, which is the
+strongest form the mechanism claim could take, and because leaving it out would
+make a null on C1 look like the whole answer.
+"""
+evidence.locator = "data/pocket.csv :: chi1_shift, dist_to_lig_A"

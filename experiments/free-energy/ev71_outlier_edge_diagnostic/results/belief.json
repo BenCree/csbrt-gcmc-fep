@@ -1,0 +1,95 @@
+{
+  "summary": {
+    "nodes": 4,
+    "claims": 2,
+    "artefacts": 0,
+    "recomputed": 2,
+    "by_status": {
+      "falsified": 1,
+      "untested": 1
+    },
+    "stale_pairs": 0,
+    "open_questions": 1,
+    "caveats": 0,
+    "caveat_deliveries": 0,
+    "caveats_undeliverable": 2,
+    "contradictory_triples": 0,
+    "vocabulary": {
+      "predicates": 13,
+      "statuses": 7,
+      "node_kinds": 7,
+      "open_question_statuses": [
+        "assumed",
+        "contested",
+        "untested"
+      ],
+      "caveat_statuses": [
+        "assumed",
+        "contested",
+        "falsified",
+        "untested"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "free_leg_misplacement",
+      "kind": "condition",
+      "label": "fep-runs free legs built around the unaligned ligand (prepare_fep.py 3195ef9b), seen in the logs as constraint-class minimisation failures"
+    },
+    {
+      "id": "replicate_outliers",
+      "kind": "quantity",
+      "label": "The fep-runs edges whose three replicates span more than 2 kcal/mol"
+    },
+    {
+      "id": "lambda_window_count",
+      "kind": "condition",
+      "label": "11 against 21 lambda windows, same preparation and sampling per window"
+    },
+    {
+      "id": "replicate_range",
+      "kind": "quantity",
+      "label": "The three-replicate range of one edge's ddG"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "free_leg_misplacement --dominates_error_of--> replicate_outliers",
+      "subject": "free_leg_misplacement",
+      "predicate": "dominates_error_of",
+      "object": "replicate_outliers",
+      "status": "falsified",
+      "evidence": "the exact 95% Clopper-Pearson CI [0, 0.5218] for the share = 0 (0 of 5 edge(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.0625 against 0.5), 5 independent edge(s), nothing resampled lies OUTSIDE the claimed range [0.8, 1]",
+      "note": "",
+      "recomputed_from": "O2_outlier_edges_are_failed_free_leg_edges"
+    },
+    {
+      "claim": "lambda_window_count --dominates_error_of--> replicate_range",
+      "subject": "lambda_window_count",
+      "predicate": "dominates_error_of",
+      "object": "replicate_range",
+      "status": "untested",
+      "evidence": "",
+      "note": "",
+      "recomputed_from": "W1_more_windows_narrow_the_replicate_range"
+    }
+  ],
+  "rests_on": {},
+  "open_questions": [
+    {
+      "claim": "lambda_window_count --dominates_error_of--> replicate_range",
+      "status": "untested",
+      "subject": "lambda_window_count",
+      "predicate": "dominates_error_of",
+      "object": "replicate_range",
+      "predicate_means": "subject contributes more error than object",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "",
+      "recomputed_from": "W1_more_windows_narrow_the_replicate_range",
+      "defined_in": ""
+    }
+  ],
+  "caveats": [],
+  "contradictions": []
+}

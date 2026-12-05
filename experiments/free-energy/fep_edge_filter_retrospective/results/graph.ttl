@@ -1,0 +1,278 @@
+@prefix cr: <http://mlcommons.org/croissant/> .
+@prefix evi: <https://w3id.org/EVI#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sc: <https://schema.org/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix tl: <https://w3id.org/claimcheck/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/claim/1> a evi:Claim ;
+    rdfs:comment "M1 and M2 in results/claims.json: 0.208 [0.175, 0.240] of random same-size removals match or beat the filter on Spearman, 0.166 [0.137, 0.196] on RMSE, over 529 draws, against a claimed range of at most 0.05. The filter removes 30, 30 and 25 of 51 edges and the evaluated ligand set shrinks to 10, 13 and 16 of 32." ;
+    skos:note "post-hoc, thresholds not retuned; replicate-level claims M3 and M4 are unverifiable at 3 units" ;
+    evi:supports <https://w3id.org/claimcheck/node/declared_edge_filter> ;
+    tl:object <https://w3id.org/claimcheck/node/network_fit_quality> ;
+    tl:predicate "rescues_ranking_errors_of" ;
+    tl:status "falsified" ;
+    tl:subject <https://w3id.org/claimcheck/node/declared_edge_filter> .
+
+<https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/records/filter_replicates.null_delta_rmse> a cr:Field ;
+    rdfs:comment "RMSE difference with no edge removed. Exactly 0 by construction." ;
+    sc:name "null_delta_rmse" ;
+    tl:inDataset "filter_replicates" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/file/data_filter_replicates_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/records/filter_replicates.rmse_gain> a cr:Field ;
+    rdfs:comment "Unfiltered RMSE minus filtered RMSE, mean-centred dG against experiment. Positive means the filter helped." ;
+    sc:name "rmse_gain" ;
+    tl:inDataset "filter_replicates" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/file/data_filter_replicates_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/relationship/K1_null_filter_changes_nothing_KNOWN_ANSWER> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [0, 0] for mean = 0, resampling 3 replicate(s)" ;
+    tl:ciHigh 0e+00 ;
+    tl:ciLow 0e+00 ;
+    tl:claimId "K1_null_filter_changes_nothing_KNOWN_ANSWER" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 0e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/fep_edge_filter_retrospective> ;
+    tl:method "mean" ;
+    tl:resamplingUnit "replicate" ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/records/filter_replicates.null_delta_spearman> ;
+    tl:y <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/records/filter_replicates.null_delta_spearman> .
+
+<https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/relationship/K2_unfiltered_fit_reproduces_document_spearman_KNOWN_ANSWER> a tl:Relationship ;
+    rdfs:comment "the 95% CI [0.0001496, 0.0002522] for mean = 0.0001857, resampling 3 replicate(s) lies within the claimed range [0, 0.001]" ;
+    tl:ciHigh 2.52e-04 ;
+    tl:ciLow 1.5e-04 ;
+    tl:claimId "K2_unfiltered_fit_reproduces_document_spearman_KNOWN_ANSWER" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e-03 ;
+    tl:claimedLow 0e+00 ;
+    tl:estimate 1.86e-04 ;
+    tl:inProject <https://w3id.org/claimcheck/project/fep_edge_filter_retrospective> ;
+    tl:method "mean" ;
+    tl:resamplingUnit "replicate" ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/records/known_answer.abs_diff_to_document> ;
+    tl:y <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/records/known_answer.abs_diff_to_document> .
+
+<https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/relationship/M3_filter_improves_spearman_in_every_replicate_POSTHOC> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.0943, 0.9916] for the share = 0.6667 (2 of 3 replicate(s) pass, 0 dropped as missing; exact two-sided binomial p = 1 against 0.5), 3 independent replicate(s), nothing resampled straddles a bound of the claimed range [0.5, 1]; the data cannot tell which side the value is on" ;
+    tl:ciHigh 9.91596e-01 ;
+    tl:ciLow 9.4299e-02 ;
+    tl:claimId "M3_filter_improves_spearman_in_every_replicate_POSTHOC" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 5e-01 ;
+    tl:estimate 6.66667e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/fep_edge_filter_retrospective> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "replicate" ;
+    tl:status "untested" ;
+    tl:verdict "unverifiable" ;
+    tl:x <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/records/filter_replicates.spearman_improved> ;
+    tl:y <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/records/filter_replicates.spearman_improved> .
+
+<https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/relationship/M4_filter_lowers_rmse_in_every_replicate_POSTHOC> a tl:Relationship ;
+    rdfs:comment "the exact 95% Clopper-Pearson CI [0.0943, 0.9916] for the share = 0.6667 (2 of 3 replicate(s) pass, 0 dropped as missing; exact two-sided binomial p = 1 against 0.5), 3 independent replicate(s), nothing resampled straddles a bound of the claimed range [0.5, 1]; the data cannot tell which side the value is on" ;
+    tl:ciHigh 9.91596e-01 ;
+    tl:ciLow 9.4299e-02 ;
+    tl:claimId "M4_filter_lowers_rmse_in_every_replicate_POSTHOC" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 5e-01 ;
+    tl:estimate 6.66667e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/fep_edge_filter_retrospective> ;
+    tl:method "binomial_count" ;
+    tl:resamplingUnit "replicate" ;
+    tl:status "untested" ;
+    tl:verdict "unverifiable" ;
+    tl:x <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/records/filter_replicates.rmse_improved> ;
+    tl:y <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/records/filter_replicates.rmse_improved> .
+
+<https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/relationship/R1_random_removal_does_not_improve_spearman_on_average_CONTROL> a tl:Relationship ;
+    rdfs:comment "the 95% CI [-0.1488, -0.106] for mean = -0.1267, resampling 529 draw(s) lies within the claimed range [-inf, 0.05]" ;
+    tl:ciHigh -1.06029e-01 ;
+    tl:ciLow -1.48772e-01 ;
+    tl:claimId "R1_random_removal_does_not_improve_spearman_on_average_CONTROL" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 5e-02 ;
+    tl:claimedLow "-INF"^^xsd:double ;
+    tl:estimate -1.2674e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/fep_edge_filter_retrospective> ;
+    tl:method "mean" ;
+    tl:resamplingUnit "draw" ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/records/random_draws.delta_spearman> ;
+    tl:y <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/records/random_draws.delta_spearman> .
+
+<https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/relationship/X1_degenerate_constant_column_resolves_nothing> a tl:Relationship ;
+    rdfs:comment "r is undefined on 3 usable pair(s)" ;
+    tl:claimId "X1_degenerate_constant_column_resolves_nothing" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/fep_edge_filter_retrospective> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "replicate" ;
+    tl:status "untested" ;
+    tl:verdict "unverifiable" ;
+    tl:x <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/records/filter_replicates.const_one> ;
+    tl:y <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/records/filter_replicates.delta_spearman> .
+
+<https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/verdict/M1_filter_beats_random_removal_on_spearman_POSTHOC> a evi:Method ;
+    rdfs:label "recomputed fraction from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/relationship/M1_filter_beats_random_removal_on_spearman_POSTHOC> .
+
+<https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/verdict/M2_filter_beats_random_removal_on_rmse_POSTHOC> a evi:Method ;
+    rdfs:label "recomputed fraction from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/relationship/M2_filter_beats_random_removal_on_rmse_POSTHOC> .
+
+<https://w3id.org/claimcheck/graph> a owl:Ontology ;
+    owl:imports <https://w3id.org/EVI> .
+
+<https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/records/filter_replicates.const_one> a cr:Field ;
+    rdfs:comment "A constant column for the degenerate control." ;
+    sc:name "const_one" ;
+    tl:inDataset "filter_replicates" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/file/data_filter_replicates_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/records/filter_replicates.delta_spearman> a cr:Field ;
+    rdfs:comment "Spearman of the filtered fit minus Spearman of the unfiltered fit, both over the same ligands (the largest connected component of the filtered network), predicted ligand dG against experimental dG, mean-centred. Positive means the filter helped." ;
+    sc:name "delta_spearman" ;
+    tl:inDataset "filter_replicates" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/file/data_filter_replicates_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/relationship/M1_filter_beats_random_removal_on_spearman_POSTHOC> a tl:Relationship ;
+    rdfs:comment "the 95% CI [0.1753, 0.2402] for fraction = 0.2075, resampling 529 draw(s) lies OUTSIDE the claimed range [0, 0.05]" ;
+    tl:ciHigh 2.40204e-01 ;
+    tl:ciLow 1.75347e-01 ;
+    tl:claimId "M1_filter_beats_random_removal_on_spearman_POSTHOC" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 5e-02 ;
+    tl:claimedLow 0e+00 ;
+    tl:estimate 2.07547e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/fep_edge_filter_retrospective> ;
+    tl:method "fraction" ;
+    tl:resamplingUnit "draw" ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/records/random_draws.beats_filter_spearman> ;
+    tl:y <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/records/random_draws.beats_filter_spearman> .
+
+<https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/relationship/M2_filter_beats_random_removal_on_rmse_POSTHOC> a tl:Relationship ;
+    rdfs:comment "the 95% CI [0.1375, 0.1962] for fraction = 0.1664, resampling 529 draw(s) lies OUTSIDE the claimed range [0, 0.05]" ;
+    tl:ciHigh 1.96213e-01 ;
+    tl:ciLow 1.37457e-01 ;
+    tl:claimId "M2_filter_beats_random_removal_on_rmse_POSTHOC" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 5e-02 ;
+    tl:claimedLow 0e+00 ;
+    tl:estimate 1.66381e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/fep_edge_filter_retrospective> ;
+    tl:method "fraction" ;
+    tl:resamplingUnit "draw" ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/records/random_draws.beats_filter_rmse> ;
+    tl:y <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/records/random_draws.beats_filter_rmse> .
+
+<https://w3id.org/claimcheck/node/network_fit_quality> a tl:Node ;
+    rdfs:label "Spearman and RMSE of the weighted least-squares network fit against experiment, 32 ligands, three replicates" ;
+    evi:supports <https://w3id.org/claimcheck/node/declared_edge_filter> ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/file/data_known_answer_csv> a cr:FileObject ;
+    sc:name "data_known_answer_csv" ;
+    sc:sha256 "71f6c1badfdd7ec9c8888635b2288192dc47bdd095076a253ac88f16cac0a401" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/records/filter_replicates.null_delta_spearman> a cr:Field ;
+    rdfs:comment "The same difference with both thresholds at infinity, so no edge is removed. Exactly 0 by construction; a non-zero value means the pipeline changes the fit by itself." ;
+    sc:name "null_delta_spearman" ;
+    tl:inDataset "filter_replicates" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/file/data_filter_replicates_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/records/filter_replicates.rmse_improved> a cr:Field ;
+    rdfs:comment "1 when the filtered RMSE is below the unfiltered one in that replicate." ;
+    sc:name "rmse_improved" ;
+    tl:inDataset "filter_replicates" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/file/data_filter_replicates_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/records/filter_replicates.spearman_improved> a cr:Field ;
+    rdfs:comment "1 when the filtered Spearman exceeds the unfiltered one in that replicate." ;
+    sc:name "spearman_improved" ;
+    tl:inDataset "filter_replicates" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/file/data_filter_replicates_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/records/known_answer.abs_diff_to_document> a cr:Field ;
+    rdfs:comment "Absolute difference between this experiment's unfiltered Spearman over all ligands and the value FEP_SCATTER_DIAGNOSIS.md quotes for the same replicate (0.696, -0.061, 0.042)." ;
+    sc:name "abs_diff_to_document" ;
+    tl:inDataset "known_answer" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/file/data_known_answer_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/records/random_draws.beats_filter_rmse> a cr:Field ;
+    rdfs:comment "1 when this random removal lowered RMSE by at least as much as the declared filter did in the same replicate." ;
+    sc:name "beats_filter_rmse" ;
+    tl:inDataset "random_draws" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/file/data_random_draws_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/records/random_draws.beats_filter_spearman> a cr:Field ;
+    rdfs:comment "1 when this random removal changed Spearman by at least as much as the declared filter did in the same replicate." ;
+    sc:name "beats_filter_spearman" ;
+    tl:inDataset "random_draws" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/file/data_random_draws_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/records/random_draws.delta_spearman> a cr:Field ;
+    rdfs:comment "Spearman change from removing the same number of edges at random, over the same ligands, with the evaluation ligands kept connected." ;
+    sc:name "delta_spearman" ;
+    tl:inDataset "random_draws" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/file/data_random_draws_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/node/declared_edge_filter> a tl:Node ;
+    rdfs:label "Reject edges with |ddG| above 3.97 kcal/mol or |standardised residual| above 3, thresholds fixed before any filtered fit" ;
+    tl:nodeKind "method" .
+
+<https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/file/data_random_draws_csv> a cr:FileObject ;
+    sc:name "data_random_draws_csv" ;
+    sc:sha256 "e27ce436e4f6e8ae47e221c00b69d1e343386c439c9d9290192b78e59f7af4c1" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/file/data_filter_replicates_csv> a cr:FileObject ;
+    sc:name "data_filter_replicates_csv" ;
+    sc:sha256 "a8b3249489e9e36fbefc18e3622c44511a9b6b5f8ff167c1c315db340a53899a" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/project/fep_edge_filter_retrospective> a sc:Dataset ;
+    sc:distribution <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/file/data_filter_replicates_csv>,
+        <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/file/data_known_answer_csv>,
+        <https://w3id.org/claimcheck/exp/fep_edge_filter_retrospective/file/data_random_draws_csv> ;
+    sc:name "fep_edge_filter_retrospective" .
+

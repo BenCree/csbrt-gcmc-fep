@@ -1,0 +1,210 @@
+[project]
+name = "gcmc_ab_targets"
+title = "GCMC water placement in the hidden-hit bench receptors, and what a receptor costs"
+description = """
+Question. The water A/B designed in ../GCMC_AB_TARGETS_DESIGN.md has four arms (dry, crystal, GCMC,
+MD-equilibrated) scored per bench target, and it is unpriced. The design says so itself: "GCMC and
+MD equilibration per target per arm must be measured on one target first, as docking was, and the
+number brought back before the full set." This experiment places the waters and measures the number.
+It commits to no arm, docks nothing and makes no claim about ranking.
+
+Two things have to be true before the A/B is worth running, and both are claims here:
+  the placement has to be affordable per receptor (W1), and
+  it has to put waters where the crystallographer found them (W2), with a control that says the
+  test could have failed (W3).
+
+Method. gcmc_md_water/code/gcmc_apo.py on the cluster, by absolute path and never copied: standard
+sampler, C-alpha restrained at 100 kJ/mol/nm^2, an 8 A sphere centred on the union of the crystal
+ligands of the series, 200 ghosts, equilibration continued in blocks until the water number is flat.
+The receptors are funnel_pilot's prepared bench receptors, which carry no waters at all, so GCMC
+fills an empty pocket and the deposited waters are a held-out answer rather than a starting point.
+
+Cohort. p38, tyk2 and thrombin. ptp1b and mcl1 are left out: charged_bench showed the ITBM library
+cannot supply charge-matched decoys for an anionic series, so those two cannot be scored against
+decoys until generated ones exist, and a water network for a target that cannot be scored is not
+worth a GPU-hour yet.
+
+THE INTERVALS HERE ARE WEAK AND SAY SO. The deposited structures carry 10, 7 and 10 water atoms, so
+a recovery fraction per target rests on about ten units. The claims are registered per target
+anyway, because pooling three receptors would mix three different pockets, and a wide interval
+reported as wide is worth more than a narrow one that is wrong.
+
+Registered 2026-11-12, before any run.
+"""
+
+[belief]
+default_status = "unexamined"
+
+[[datasets]]
+id = "cost"
+origin = "computed"
+level = "reference"
+files = ["data/gcmc_cost.csv"]
+title = "One row per GCMC run: target, system atoms, cycles run, wall clock, GPU-hours, whether the water number settled"
+resampling_unit = "run"
+
+[[variables]]
+dataset = "cost"
+name = "gpu_hours"
+unit = "h"
+description = "Wall clock of the whole run on one GPU, equilibration and production together"
+
+[[variables]]
+dataset = "cost"
+name = "settled"
+unit = "1"
+description = "1 when the water number went flat before the cap, 0 when the run hit the cycle or hour cap and was recorded unsettled"
+
+[[relationships]]
+id = "W1_gcmc_costs_at_most_four_gpu_hours_a_receptor"
+x = "cost.gpu_hours"
+y = "cost.gpu_hours"
+kind = "value"
+method = "mean"
+claimed_range = [0.0, 4.0]
+resampling_unit = "run"
+evidence.source = """What the A/B costs per arm per target starts here. gcmc_md_water measured 0.2 to 11.7 hours per 500 equilibration cycles over 15 PLA15 pockets, a 60-fold spread driven by system size, so a bench receptor must be measured rather than interpolated. Four hours is the number above which the GCMC arm stops being cheap next to the 4.05 GPU-hours a short MD ensemble costs per ligand, and a refutation would mean the GCMC arm has to be run on fewer targets or shorter. Three runs is a wide interval and this may well come back unverifiable; the measured number is the deliverable either way and goes into PLAN.md's cost table, where this rung currently reads NOT MEASURED."""
+evidence.locator = "data/gcmc_cost.csv :: gpu_hours"
+
+[[relationships]]
+id = "W4_every_run_settled_KNOWN_ANSWER"
+x = "cost.settled"
+y = "cost.settled"
+kind = "value"
+method = "fraction"
+claimed_range = [0.99, 1.0]
+resampling_unit = "run"
+evidence.source = """A run that hit its cap is a run whose water number was still moving, and its sites are not an equilibrium network. gcmc_md_water left 9 of 15 pockets still filling after 1 ns, which is why the settle test exists. If this is refuted the cost in W1 is a lower bound and the production length has to go up before the A/B uses any of these waters."""
+evidence.locator = "data/gcmc_cost.csv :: settled"
+
+# ---------------------------------------------------------------------------------------------
+# Does GCMC put waters where the crystallographer found them? One dataset per target: three
+# pockets are three pockets and are never pooled.
+# ---------------------------------------------------------------------------------------------
+
+[[datasets]]
+id = "recovery_p38"
+origin = "computed"
+level = "reference"
+files = ["data/water_recovery_p38.csv"]
+title = "p38: one row per deposited water oxygen within the GCMC sphere, with its distance to the nearest GCMC site and to the nearest random site"
+resampling_unit = "water"
+
+[[variables]]
+dataset = "recovery_p38"
+name = "recovered"
+unit = "1"
+description = "1 when a GCMC site lies within 1.5 A of this deposited water oxygen"
+
+[[variables]]
+dataset = "recovery_p38"
+name = "recovered_random"
+unit = "1"
+description = "1 when a site of the random control, the same number of points drawn uniformly in the same sphere with the same seed, lies within 1.5 A"
+
+[[variables]]
+dataset = "recovery_p38"
+name = "constant_control"
+unit = "1"
+
+[[relationships]]
+id = "W2_p38_gcmc_recovers_the_crystal_waters_KNOWN_ANSWER"
+x = "recovery_p38.recovered"
+y = "recovery_p38.recovered"
+kind = "value"
+method = "fraction"
+claimed_range = [0.5, 1.0]
+resampling_unit = "water"
+evidence.source = """KNOWN ANSWER. The deposited waters were never shown to the simulation: funnel_pilot's prepared receptor keeps ATOM records and the ACE and NME caps only. Half of them inside 1.5 A is the bar; below it the placement is not reproducing experiment and the GCMC arm of the A/B should not be built on it. 1.5 A is the cutoff used for hydration-site recovery in this repository and is our choice, not a standard."""
+evidence.locator = "data/water_recovery_p38.csv :: recovered"
+
+[[relationships]]
+id = "W3_p38_random_sites_do_not_recover_them_CONTROL"
+x = "recovery_p38.recovered_random"
+y = "recovery_p38.recovered_random"
+kind = "value"
+method = "fraction"
+claimed_range = [0.0, 0.3]
+resampling_unit = "water"
+evidence.source = """RANDOM CONTROL. The same number of points, drawn uniformly in the same 8 A sphere with a declared seed. If random points also recover the crystal waters, the 1.5 A test is measuring the size of the sphere and not the placement, and W2 agreeing would mean nothing."""
+evidence.locator = "data/water_recovery_p38.csv :: recovered_random"
+
+[[datasets]]
+id = "recovery_tyk2"
+origin = "computed"
+level = "reference"
+files = ["data/water_recovery_tyk2.csv"]
+title = "tyk2: one row per deposited water oxygen within the GCMC sphere"
+resampling_unit = "water"
+
+[[variables]]
+dataset = "recovery_tyk2"
+name = "recovered"
+unit = "1"
+
+[[variables]]
+dataset = "recovery_tyk2"
+name = "recovered_random"
+unit = "1"
+
+[[relationships]]
+id = "W2_tyk2_gcmc_recovers_the_crystal_waters_KNOWN_ANSWER"
+x = "recovery_tyk2.recovered"
+y = "recovery_tyk2.recovered"
+kind = "value"
+method = "fraction"
+claimed_range = [0.5, 1.0]
+resampling_unit = "water"
+evidence.source = "KNOWN ANSWER, as W2 for p38. tyk2 deposits 7 water atoms, so the interval will be very wide."
+evidence.locator = "data/water_recovery_tyk2.csv :: recovered"
+
+[[relationships]]
+id = "W3_tyk2_random_sites_do_not_recover_them_CONTROL"
+x = "recovery_tyk2.recovered_random"
+y = "recovery_tyk2.recovered_random"
+kind = "value"
+method = "fraction"
+claimed_range = [0.0, 0.3]
+resampling_unit = "water"
+evidence.source = "RANDOM CONTROL, as W3 for p38."
+evidence.locator = "data/water_recovery_tyk2.csv :: recovered_random"
+
+[[datasets]]
+id = "recovery_thrombin"
+origin = "computed"
+level = "reference"
+files = ["data/water_recovery_thrombin.csv"]
+title = "thrombin: one row per deposited water oxygen within the GCMC sphere"
+resampling_unit = "water"
+
+[[variables]]
+dataset = "recovery_thrombin"
+name = "recovered"
+unit = "1"
+
+[[variables]]
+dataset = "recovery_thrombin"
+name = "recovered_random"
+unit = "1"
+
+[[relationships]]
+id = "W2_thrombin_gcmc_recovers_the_crystal_waters_KNOWN_ANSWER"
+x = "recovery_thrombin.recovered"
+y = "recovery_thrombin.recovered"
+kind = "value"
+method = "fraction"
+claimed_range = [0.5, 1.0]
+resampling_unit = "water"
+evidence.source = "KNOWN ANSWER, as W2 for p38, on the cation arm of the bench."
+evidence.locator = "data/water_recovery_thrombin.csv :: recovered"
+
+[[relationships]]
+id = "W3_thrombin_random_sites_do_not_recover_them_CONTROL"
+x = "recovery_thrombin.recovered_random"
+y = "recovery_thrombin.recovered_random"
+kind = "value"
+method = "fraction"
+claimed_range = [0.0, 0.3]
+resampling_unit = "water"
+evidence.source = "RANDOM CONTROL, as W3 for p38."
+evidence.locator = "data/water_recovery_thrombin.csv :: recovered_random"

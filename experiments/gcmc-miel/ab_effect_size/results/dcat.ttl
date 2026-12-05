@@ -1,0 +1,174 @@
+@prefix cc: <https://w3id.org/claimcheck/ns#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix spdx: <http://spdx.org/rdf/terms#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/dataset/ab_effect_size> a dcat:Dataset ;
+    dct:description """THE QUESTION. The A71EV2A water A/B has been scored and only one number has
+been read from it: the Spearman correlation of each arm against experimental
+pK_D. That asks whether water improved the ranking. It does not ask how big the
+intervention was, and the two are different questions answerable from the same
+files. An arm that moves no compound cannot improve or damage anything, and an
+arm that moves every compound by 20 kcal/mol is a different scorer rather than
+a correction to the dry one. This project measures the size.
+
+THE QUANTITY. For every compound and every arm,
+
+    delta = E_int(arm) - E_int(dry)      kcal/mol
+
+where E_int = E(complex) - E(receptor) - E(ligand) computed with MACE-OFF23
+medium on the receptor exactly as supplied, and the arm differs from dry only
+in that the GCMC hydration network at a given occupancy threshold has been
+added to the RECEPTOR side. The ligand self-energy therefore cancels exactly
+and delta is the part of the interaction that is mediated by water rather than
+made directly. It is already present in the upstream scored tables as
+`mace_asis_water_term<TTT>_kcal_mol`; it is recomputed here from the two score
+columns and the two are compared, which is a second check on the join.
+
+WHAT IS READ, AND THE UNITS EACH FILE CARRIES.
+
+  ../miel_water_ab/data/a71_joined.csv     490 compounds, 175 Butina clusters,
+                                           pK_D 3.44 to 7.94, 12 to 35 heavy
+                                           atoms, dry plus four C-alpha
+                                           restrained arms
+  ../miel_water_ab/data/a71_scored.csv     the same 490 before the join, read
+                                           again for the known-answer check
+  ../miel_water_ab/data/water_networks_a71.csv
+                                           one row per structure and threshold:
+                                           sites above the bar, waters placed,
+                                           waters the ligand displaced, waters
+                                           clashing with the scoring receptor
+  ../miel_water_ab/data/a71_quarantine.csv the two compounds whose MACE energy
+                                           came back at order 1e7 kcal/mol
+  ../miel_water_ab/data/rowan_joined.csv   32 congeneric ligands, pK_D 5.03 to
+                                           7.94, 26 to 34 heavy atoms, dry plus
+                                           four frozen and four restrained arms
+  ../miel_water_ab/data/rowan_scored_frozen.csv, rowan_scored_free.csv
+  ../miel_water_ab/data/water_networks_rowan_frozen.csv, _free.csv
+
+A COLUMN NAME IS A CLAIM. `n_waters_occ<TTT>` in the scored tables is NOT a
+count of water molecules. `score_pla15.py` writes `int(len(wz))` where `wz` is
+the atomic number array of the water PDB, so it is a count of ATOMS: 27 where
+the network table records 9 molecules placed. Spearman is unaffected by the
+factor of three, but a reported count is not, so the water counts here come
+from `n_waters_placed` in the network tables and the scored-table column is not
+used at all.
+
+WHAT EACH COHORT CAN RESOLVE, STATED BEFORE RUNNING.
+
+A71EV2A is 490 compounds in 175 Butina clusters. The resampling unit is the
+Butina cluster, because two analogues differing by a methyl are not two
+independent observations; measured on this project, resampling compounds where
+clusters exist understated a Spearman standard deviation by 4.04 times. At 176
+clusters this project has measured a median bootstrap interval width of 0.303,
+so a correlation whose magnitude exceeds about 0.2 resolves and one below it
+does not.
+
+The Rowan 32 are ONE Butina cluster, a congeneric series on a single target.
+The cluster bootstrap cannot run on one group at all, so the declared unit
+falls back to the LIGAND and the interval that returns is OPTIMISTIC: it
+assumes 32 independent draws where the chemistry supplies one series. Measured
+here, 32 congeneric ligands give widths of 0.72 to 0.77, so only a correlation
+above about 0.4 will resolve and everything below it is the width of the
+interval rather than a result. Every Rowan verdict below is to be read that
+way, and the Rowan claims are carried because the frozen and restrained
+protocols exist only on that cohort, not because the cohort can adjudicate.
+
+CONTROLS. A KNOWN ANSWER, the dry energy reached by two independent paths
+through the `system` key, which must correlate at exactly 1.0 or the join is
+broken and nothing else here is readable. A RANDOM control, one seeded Gaussian
+draw per compound, dimension-matched to a single score column and carried
+through the same missingness as the arm it sits beside. And a STANDARD, the
+heavy-atom count, which is the size confound this project has been caught by
+before: a desolvation term correlating +0.422 with affinity turned out to be a
+size proxy the moment it was plotted against heavy-atom count.
+
+NOT EXPRESSIBLE AS A CORRELATION, so computed in the analysis and reported
+beside the verdicts rather than registered: which arm changed the score the
+most (a median of |delta| per arm with a bootstrap interval over the declared
+unit), and the fraction of compounds whose water term is stabilising.""" ;
+    dct:identifier "ab_effect_size" ;
+    dct:title "How large was the water intervention per compound, and does its size track the waters placed or the ligand's size" ;
+    dcat:distribution <https://w3id.org/claimcheck/distribution/data_arm_effect_summary.csv>,
+        <https://w3id.org/claimcheck/distribution/data_delta_a71.csv>,
+        <https://w3id.org/claimcheck/distribution/data_delta_a71_long.csv>,
+        <https://w3id.org/claimcheck/distribution/data_delta_rowan.csv>,
+        <https://w3id.org/claimcheck/distribution/data_delta_rowan_long.csv>,
+        <https://w3id.org/claimcheck/distribution/data_quarantine.csv> ;
+    cc:claimsChecked 13 ;
+    cc:claimsRefuted 7 ;
+    cc:claimsUnverifiable 0 .
+
+<https://w3id.org/claimcheck/checksum/data_arm_effect_summary.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "7f7f2075ab08df08c2dd5428b659aa9891e0fb61f97d92f01d005de51884f0fd" .
+
+<https://w3id.org/claimcheck/checksum/data_delta_a71.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "a3ae528b0ccb851df7b7c4b5068f824e202ca093c3ae9137753cde4f1ae15ffc" .
+
+<https://w3id.org/claimcheck/checksum/data_delta_a71_long.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "2ddc5f1dd230bf1881daeb667cb046118f645f1501c34efc4e8f374069de49b7" .
+
+<https://w3id.org/claimcheck/checksum/data_delta_rowan.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "a63934b3805d52c8bde54ab1b4c810af2d8982d60c7f4424c9f4a98a5ce875a8" .
+
+<https://w3id.org/claimcheck/checksum/data_delta_rowan_long.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "29f307169e637849bac6ce42eaf9f39da93784e6a270c3edcb06c6a906ff061d" .
+
+<https://w3id.org/claimcheck/checksum/data_quarantine.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "bc1e1f10a991684acc97580fa981d2db2179426ef3e38a7ed98181bdb4cf0a21" .
+
+<https://w3id.org/claimcheck/distribution/data_arm_effect_summary.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "arm_effect_summary.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_arm_effect_summary.csv> ;
+    dcat:byteSize "6979"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/arm_effect_summary.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_delta_a71.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "delta_a71.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_delta_a71.csv> ;
+    dcat:byteSize "161685"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/delta_a71.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_delta_a71_long.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "delta_a71_long.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_delta_a71_long.csv> ;
+    dcat:byteSize "235769"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/delta_a71_long.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_delta_rowan.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "delta_rowan.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_delta_rowan.csv> ;
+    dcat:byteSize "20497"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/delta_rowan.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_delta_rowan_long.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "delta_rowan_long.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_delta_rowan_long.csv> ;
+    dcat:byteSize "37608"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/delta_rowan_long.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_quarantine.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "quarantine.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_quarantine.csv> ;
+    dcat:byteSize "132232"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/quarantine.csv" ;
+    dcat:mediaType "text/csv" .
+

@@ -1,0 +1,640 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "h08_pocket_gcmc",
+  "description": "Has the pocket water count equilibrated? N against t for GCMC water sampling, with the exchange claim that makes a flat trace mean something",
+  "https://w3id.org/claimcheck/ns#context": "",
+  "license": "CC-BY-4.0",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "trace_ev71_x7259a_csv",
+      "name": "trace_ev71_x7259a_csv",
+      "contentUrl": "../data/trace_ev71_x7259a.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "075122fefc2f1f229934e2afb7b1f7bb2c0e709ceeddfedf9d7df14fd92d45dc",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "blocks_ev71_x7259a_csv",
+      "name": "blocks_ev71_x7259a_csv",
+      "contentUrl": "../data/blocks_ev71_x7259a.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "bd3f9157b5150e531b2b94a4b811df007b81e12e0c46ebda61f3a9f6a053913b",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "halves_ev71_x7259a_csv",
+      "name": "halves_ev71_x7259a_csv",
+      "contentUrl": "../data/halves_ev71_x7259a.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "1aa5d66316cef6fa26469849a46ac262379cc6ec992f96e4ac47e14be2383130",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "known_answer_ev71_csv",
+      "name": "known_answer_ev71_csv",
+      "contentUrl": "../data/known_answer_ev71.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "036d49772dfe0b3bfb3a2dbaec8087fc0b6ddaaa1feed230fb2f8d1d5fe12844",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "control_shuffled_ev71_x7259a_csv",
+      "name": "control_shuffled_ev71_x7259a_csv",
+      "contentUrl": "../data/control_shuffled_ev71_x7259a.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "dfb3dd2b9f42be0b21038858062c5c0273b164f6b0820b5ca155624db4d05ec4",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "control_constant_ev71_x7259a_csv",
+      "name": "control_constant_ev71_x7259a_csv",
+      "contentUrl": "../data/control_constant_ev71_x7259a.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "e0b8bee927a95ebf7cee2df033e6ba49896958dfed1dd78459ad43b1b455be30",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "trace_ev71_x7259a_csv_records",
+      "name": "trace_ev71_x7259a_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "trace_ev71",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "trace_ev71_x7259a_csv_records/time_ps",
+          "name": "time_ps",
+          "description": "Picoseconds of molecular dynamics from the first production frame. 4.0 ps per frame, from the protocol in ev71_loch_common.py: PRODUCTION_MD_STEPS 2000 at TIMESTEP_FS 2.0, one report per cycle.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "trace_ev71_x7259a_csv"
+            },
+            "extract": {
+              "column": "time_ps"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "ps",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "trace_ev71_x7259a_csv_records/n_sites",
+          "name": "n_sites",
+          "description": "How many of the 7 discovered hydration sites hold a water at that frame, 0 to 7. A count of water molecules, declared dimensionless because the unit table carries no count. THIS IS THE WATER NETWORK AND NOT THE SPHERE WATER COUNT: the sphere count, which the campaign published as minimum 41, mean 53.4728, maximum 66, was discarded per frame and is not recoverable. Higher means more of the network is present.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "trace_ev71_x7259a_csv"
+            },
+            "extract": {
+              "column": "n_sites"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "trace_ev71_x7259a_csv_records/n_site_changes",
+          "name": "n_site_changes",
+          "description": "How many site occupancies differ from the previous frame, counting a site emptying or filling as a change. A count, declared dimensionless. Zero at every frame means the population is frozen however flat n_sites is.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "trace_ev71_x7259a_csv"
+            },
+            "extract": {
+              "column": "n_site_changes"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "trace_ev71_x7259a_csv_records/n_site_identity_swaps",
+          "name": "n_site_identity_swaps",
+          "description": "How many sites were occupied at both this frame and the previous one but by a different water molecule. A count, declared dimensionless. Zero at every frame means no water was ever replaced by another, however much the count fluctuated.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "trace_ev71_x7259a_csv"
+            },
+            "extract": {
+              "column": "n_site_identity_swaps"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "N(t) for the EV-A71 2A pocket of ligand x7259a: one row per production frame, recovered from the per-frame site array the campaign wrote and never used"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "blocks_ev71_x7259a_csv_records",
+      "name": "blocks_ev71_x7259a_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "blocks_ev71",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "blocks_ev71_x7259a_csv_records/block_index",
+          "name": "block_index",
+          "description": "Position of this block in the production period, 0 upwards. The x of the drift claim: a positive rank correlation against n_mean means the count was still rising.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "blocks_ev71_x7259a_csv"
+            },
+            "extract": {
+              "column": "block_index"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "blocks_ev71_x7259a_csv_records/n_mean",
+          "name": "n_mean",
+          "description": "Mean of n_sites over this block's frames, in water molecules. Declared dimensionless because the unit table carries no count.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "blocks_ev71_x7259a_csv"
+            },
+            "extract": {
+              "column": "n_mean"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "blocks_ev71_x7259a_csv_records/change_rate",
+          "name": "change_rate",
+          "description": "Mean of n_site_changes over this block's frames: site occupancy changes per frame. The turnover rate. At 4.0 ps per frame, 0.05 is one change every 80 ps.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "blocks_ev71_x7259a_csv"
+            },
+            "extract": {
+              "column": "change_rate"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "blocks_ev71_x7259a_csv_records/swap_rate",
+          "name": "swap_rate",
+          "description": "Mean of n_site_identity_swaps over this block's frames: per frame, how many sites held one water molecule and then a DIFFERENT one, both frames occupied. The strict turnover rate. Jitter across the site assignment radius cannot produce it, which is the respect in which it differs from change_rate.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "blocks_ev71_x7259a_csv"
+            },
+            "extract": {
+              "column": "swap_rate"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per block of contiguous production frames after the Chodera truncation: the mean water count and the turnover rate in that block. The resampling unit of every interval in this experiment"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "halves_ev71_x7259a_csv_records",
+      "name": "halves_ev71_x7259a_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "halves_ev71",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "halves_ev71_x7259a_csv_records/pair_index",
+          "name": "pair_index",
+          "description": "Which pair of lag-separated blocks this row is, 0 upwards.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "halves_ev71_x7259a_csv"
+            },
+            "extract": {
+              "column": "pair_index"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "halves_ev71_x7259a_csv_records/half_delta",
+          "name": "half_delta",
+          "description": "The later block's mean water count less the earlier one's, for two blocks separated by half the production period. In water molecules, declared dimensionless. Positive means the count rose over that half-run; the sign convention is later minus earlier.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "halves_ev71_x7259a_csv"
+            },
+            "extract": {
+              "column": "half_delta"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per pair of blocks separated by half the production period: the change in the mean water count over that lag. The owner's before-and-after, inside one run"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "known_answer_ev71_csv_records",
+      "name": "known_answer_ev71_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "known_ev71",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "known_answer_ev71_csv_records/occupancy_published",
+          "name": "occupancy_published",
+          "description": "Fraction of production frames this site held a water, as the campaign published it in its -site-metrics.csv. 0 to 1.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "known_answer_ev71_csv"
+            },
+            "extract": {
+              "column": "occupancy_published"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "known_answer_ev71_csv_records/occupancy_recomputed",
+          "name": "occupancy_recomputed",
+          "description": "The same fraction, recomputed as the mean over frames of the per-frame occupancy array. Must equal occupancy_published to floating-point precision, because that is its definition.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "known_answer_ev71_csv"
+            },
+            "extract": {
+              "column": "occupancy_recomputed"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "known_answer_ev71_csv_records/absolute_difference",
+          "name": "absolute_difference",
+          "description": "|occupancy_published - occupancy_recomputed|. Zero when the two agree; large when the site order, the array axis or the join is wrong. Non-negative by construction.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "known_answer_ev71_csv"
+            },
+            "extract": {
+              "column": "absolute_difference"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "KNOWN ANSWER. One row per hydration site: the occupancy as published by the campaign, and the same quantity recomputed from the per-frame array this experiment reads"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "control_shuffled_ev71_x7259a_csv_records",
+      "name": "control_shuffled_ev71_x7259a_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "shuffled_ev71",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "control_shuffled_ev71_x7259a_csv_records/block_index",
+          "name": "block_index",
+          "description": "Position of this block in the shuffled series, 0 upwards.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "control_shuffled_ev71_x7259a_csv"
+            },
+            "extract": {
+              "column": "block_index"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "control_shuffled_ev71_x7259a_csv_records/n_mean",
+          "name": "n_mean",
+          "description": "Mean water count over this block of the frame-shuffled production series, in water molecules.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "control_shuffled_ev71_x7259a_csv"
+            },
+            "extract": {
+              "column": "n_mean"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "RANDOM CONTROL. The same production frames in a random order, blocked identically: a trace with the same marginal distribution and no trend"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "control_constant_ev71_x7259a_csv_records",
+      "name": "control_constant_ev71_x7259a_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "constant_ev71",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "control_constant_ev71_x7259a_csv_records/block_index",
+          "name": "block_index",
+          "description": "Position of this block, 0 upwards.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "control_constant_ev71_x7259a_csv"
+            },
+            "extract": {
+              "column": "block_index"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "control_constant_ev71_x7259a_csv_records/n_mean",
+          "name": "n_mean",
+          "description": "Mean water count over this block of the constant series. A constant column by construction.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "control_constant_ev71_x7259a_csv"
+            },
+            "extract": {
+              "column": "n_mean"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "DEGENERATE CONTROL. Every frame set to the production mean, so the block mean is a constant column and a rank correlation on it is undefined"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "blocks_ev71.block_index",
+      "y": "blocks_ev71.n_mean",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.194883,
+      "ciLow": -0.290359,
+      "ciHigh": 0.593014,
+      "nUnits": 20,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.290, 0.593] for r = 0.195, resampling 20 block(s)",
+      "evidenceSource": "THE HEADLINE CLAIM FOR THE EV-A71 ARM. If the pocket has equilibrated, the mean water count of\na block does not depend on when in the production period that block sits, so the rank\ncorrelation between block position and block mean is zero.\n\nRegistered at zero because the run it reads is a finished production run that a free-energy\ncampaign has already been seeded from: the campaign's own protocol assumes this. A clearly\npositive value says the pocket was STILL FILLING through production, which would mean the\nbound-leg starting frames of every arm of\n/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter were taken from a transient.\nA clearly negative value says it was draining, which would be stranger and is worth reading as\na defect before a result.\n\nWhat a refutation would mean, concretely: the 192-run density series would have to be rerun\nlonger before its waters could be used, and the published occupancies would be occupancies of a\ntransient.\n\nTHIS CLAIM ALONE IS NOT SUFFICIENT AND IS NOT REPORTED ALONE. A frozen sampler also gives zero\nhere. It is read together with E3, which asks whether the population moved at all.\n",
+      "evidenceLocator": "data/blocks_ev71_x7259a.csv :: block_index, n_mean",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "halves_ev71.half_delta",
+      "y": "halves_ev71.half_delta",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        -0.5,
+        0.5
+      ],
+      "claimedLow": -0.5,
+      "claimedHigh": 0.5,
+      "estimate": 0.092623,
+      "ciLow": -0.021311,
+      "ciHigh": 0.230328,
+      "nUnits": 10,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [-0.02131, 0.2303] for mean = 0.09262, resampling 10 pair(s) lies within the claimed range [-0.5, 0.5]",
+      "evidenceSource": "THE OWNER'S BEFORE-AND-AFTER, INSIDE ONE RUN. The mean change in the pocket water count over\nhalf a production period, averaged over the starting points it can be measured from, with the\ninterval resampling those starting points.\n\nThe half-water bound is not invented here. It is this lab's own existing criterion, from the\ndocstring of\n/home/ben/code/projects/water-network/gcmc-miel/gcmc_md_water/code/gcmc_apo.py: \"THE\nEQUILIBRATION CHECK THAT CAN FAIL. `mean_waters_first_half` against `mean_waters_second_half`\nin the timing file: a pocket still filling shows a rising count between the halves of\nproduction\". Half a water is the tolerance that campaign used. REUSING IT IS A DECISION AND IT\nIS THE PROJECT OWNER'S: on a site count bounded at 7 it is a loose bound, and on a sphere count\nnear 53 it is a tight one, so the same number means different things on the two arms and the\nreport says so rather than hiding it in a threshold.\n\nRefuted means the count moves by more than half a water over half a run, which is drift. A wide\ninterval straddling a bound is unverifiable and means this run cannot resolve half a water,\nwhich is itself worth knowing before anyone quotes a mean from it.\n",
+      "evidenceLocator": "data/halves_ev71_x7259a.csv :: half_delta",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "blocks_ev71.change_rate",
+      "y": "blocks_ev71.change_rate",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.05,
+        null
+      ],
+      "claimedLow": 0.05,
+      "claimedHigh": null,
+      "estimate": 2.031967,
+      "ciLow": 1.961885,
+      "ciHigh": 2.104098,
+      "nUnits": 20,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [1.962, 2.104] for mean = 2.032, resampling 20 block(s) lies within the claimed range [0.05, inf]",
+      "evidenceSource": "THE CLAIM THAT MAKES E1 AND E2 MEAN ANYTHING, and the one most likely to be skipped.\n\n/home/ben/code/projects/water-network/gcmc-miel/gcmc_sampler_acceptance/context.toml records the\nhalf-to-half drift criterion as falsified, because across 489 receptors the sampler accepted a\nmedian of 13 exchanges in 35,000 attempts and \"a water count that is flat because almost\nnothing is being exchanged is indistinguishable from one that is flat because the pocket has\nequilibrated\". This claim closes that hole from the other side: it asks whether the waters\noccupying the sites actually changed.\n\n0.05 site occupancy changes per frame is one change every 20 frames, which at 4.0 ps per frame\nis one every 80 ps. THE THRESHOLD IS A DECISION AND IT IS THE PROJECT OWNER'S. It is set to be\nweak on purpose: it is meant to separate a moving population from a frozen one, not to certify\nthat the exchange is fast enough for any particular purpose. An estimate near zero means the\nrun is reporting the residence of a fixed set of molecules under dynamics, and E1 and E2 then\nsay nothing whatever about equilibration.\n\nNote what this does and does not measure. It counts changes in which water occupies a site,\nwhich includes exchange by diffusion as well as by accepted GCMC insertion and deletion. It is\ntherefore an upper bound on grand-canonical exchange and a direct measure of population\nturnover, which is the quantity E1 needs. The accepted-move counters are the H08 arm's version\nof this claim and are registered separately in context.pending.toml.\n",
+      "evidenceLocator": "data/blocks_ev71_x7259a.csv :: change_rate",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "blocks_ev71.swap_rate",
+      "y": "blocks_ev71.swap_rate",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.01,
+        null
+      ],
+      "claimedLow": 0.01,
+      "claimedHigh": null,
+      "estimate": 0.396721,
+      "ciLow": 0.364344,
+      "ciHigh": 0.430738,
+      "nUnits": 20,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.3643, 0.4307] for mean = 0.3967, resampling 20 block(s) lies within the claimed range [0.01, inf]",
+      "evidenceSource": "REGISTERED 2026-11-16 AS THE DATED REPLACEMENT FOR E3, BEFORE ITS COLUMN EXISTED. When this\nclaim was written `swap_rate` was not in any file on disk: the column was added to\nscripts/ev71_site_trace.py in the same change and no table carrying it had been built.\n\nTHE TURNOVER CLAIM, in the form E3 should have taken. It counts only the sites that were\noccupied at two consecutive frames BY DIFFERENT WATER MOLECULES, so one molecule has actually\nbeen replaced by another. A fixed population jittering across the site boundary scores zero on\nit; a frozen trajectory scores zero on it. Either of those passes E3.\n\nThis is what makes E1 and E2 readable. A stationary water count over a population that never\nchanges is a statement about one set of molecules sitting still, not about a pocket having\nequilibrated, and\n/home/ben/code/projects/water-network/gcmc-miel/gcmc_sampler_acceptance/context.toml records the\ndrift criterion as falsified for precisely that reason.\n\n0.01 swaps per frame is one replacement every 100 frames, which at 4.0 ps per frame is one every\n400 ps, across the whole site network. THE THRESHOLD IS A DECISION AND IT IS THE PROJECT\nOWNER'S, and it is set low deliberately: the question it is meant to answer is whether the\npopulation changes at all, not whether it changes fast enough for any particular purpose.\n\nWHAT IT STILL DOES NOT DO. It does not separate exchange by accepted grand-canonical insertion\nand deletion from exchange by ordinary diffusion across the sphere boundary. That separation is\nwhat the Monte Carlo best-practice checklist asks for in mc-05 (Hatch et al., LiveCoMS 6(1):3289,\nSec. 7.2), which is currently failing across this tree, and it needs the sampler's own accepted\ninsertion and deletion counters. Those exist in Loch and are registered on the H08 arm in\ncontext.pending.toml. mc-05 is NOT closed by this claim.\n",
+      "evidenceLocator": "data/blocks_ev71_x7259a.csv :: swap_rate",
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "known_ev71.absolute_difference",
+      "y": "known_ev71.absolute_difference",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        1e-06
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 1e-06,
+      "estimate": 0.0,
+      "ciLow": 0.0,
+      "ciHigh": 0.0,
+      "nUnits": 7,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0, 0] for mean = 0, resampling 7 site(s) lies within the claimed range [0, 1e-06]",
+      "evidenceSource": "THE KNOWN ANSWER: the same quantity computed two ways, which must agree exactly.\n\nA site's occupancy is by definition the fraction of production frames in which it held a water.\nThe campaign published that number per site; this experiment recomputes it by averaging the\nper-frame occupancy array over frames. The two are the same arithmetic on the same data, so the\nabsolute difference must be zero to floating-point precision.\n\nWithout this claim, a transposed array, a site-order mismatch or a wrong axis would not raise\nanything: it would produce a trace of plausible numbers and every other claim in this file would\ncome back looking like an honest result. The release README asserts that \"every common-site\noutput reconstructs exactly from its per-frame occupancy arrays\"; this makes that assertion a\nverdict rather than something to take on trust.\n\nRefuted means the join is broken and no other verdict on the EV-A71 arm should be read.\n",
+      "evidenceLocator": "data/known_answer_ev71.csv :: absolute_difference",
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "shuffled_ev71.block_index",
+      "y": "shuffled_ev71.n_mean",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.081418,
+      "ciLow": -0.482107,
+      "ciHigh": 0.613638,
+      "nUnits": 20,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "claimed 0.0 lies within the 95% CI [-0.482, 0.614] for r = 0.081, resampling 20 block(s) \u2014 but that interval is 1.096 wide, over the 1.0 at which it stops discriminating. The data cannot tell, which is not the same as the claim holding",
+      "evidenceSource": "THE RANDOM CONTROL, structurally matched: the same frames, the same values, the same number of\nblocks of the same length, in a random order.\n\nShuffling destroys any time ordering while leaving the marginal distribution of the water count\nexactly as it was. The drift estimator must therefore come back agreeing with zero here. If it\ndoes not, the estimator is finding structure in the block index itself and no verdict on E1 can\nbe read, whichever way E1 came out.\n\nIt also demonstrates the opposite thing on purpose: a shuffled trace has no autocorrelation, so\nits block interval is narrow where the real trace's is wide. The two widths are side by side in\ndata/equilibration_ev71_x7259a.csv, which is why this experiment resamples blocks.\n",
+      "evidenceLocator": "data/control_shuffled_ev71_x7259a.csv :: block_index, n_mean",
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "constant_ev71.block_index",
+      "y": "constant_ev71.n_mean",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": null,
+      "ciLow": null,
+      "ciHigh": null,
+      "nUnits": null,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "r is undefined on 20 usable pair(s)",
+      "evidenceSource": "THE DEGENERATE CONTROL, WHICH MUST COME BACK `unverifiable` AND NOT `agrees`.\n\nEvery frame is set to the production mean, so the block mean is a constant column and a rank\ncorrelation against it is undefined. `relate` returns `unverifiable` for a constant column, and\nthat is the expected verdict.\n\nIt is registered at 0.0 deliberately, which is the value a careless implementation would\n\"confirm\": a constant column could be read as perfect agreement with no drift, and an\n`agrees` verdict here would mean the pipeline cannot tell a measured null from an absent\nmeasurement. Without this control, a broken join and an honest null look the same in every\nother row of this file.\n",
+      "evidenceLocator": "data/control_constant_ev71_x7259a.csv :: block_index, n_mean",
+      "extractedBy": null,
+      "level": "test_case"
+    }
+  ]
+}

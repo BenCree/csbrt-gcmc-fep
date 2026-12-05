@@ -1,0 +1,51 @@
+# Predictions this experiment computes but claimcheck cannot adjudicate.
+#
+# `claimcheck.relate.ESTIMATORS` holds pearson, spearman, kendall, roc_auc,
+# bedroc, mean, median, sd, var_share, fraction, f1, sign_test, binomial_count,
+# pooled_sd, pooled_se, pool_check and topn_recovery. There is no estimator for
+# a MAXIMUM, a QUANTILE other than the median, or a SPAN. Four of the document's
+# numbers are one of those three, so they wait here.
+#
+# They are still computed, by the same rule that writes data/edges.csv, into
+# /home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data/pending_values.csv,
+# with the document's value beside the computed one. They are REPORTED AS NOT
+# YET ADJUDICATED and must not be quoted as held or falsified. Moving them here
+# to context.toml means adding the estimator to claimcheck with its tests, which
+# is a decision for the project owner and not something this experiment takes.
+#
+# The span is the one that can be retired without a new estimator: C3 and C4 in
+# context.toml pin it exactly, by showing every compound lies inside the
+# document's pK_D bounds and that both bounds are attained. P3 stays here only
+# because the single number 3.97 is what the document prints.
+
+[[pending]]
+id = "P1_worst_edge_range_is_12p18"
+quantity = "max over the 51 edges of edges.range_kcal_mol"
+unit = "kcal/mol"
+claimed = 12.18
+source = "FEP_SCATTER_DIAGNOSIS.md line 30, and line 38 for the edge x7433a_to_x7501a"
+needs = "a `maximum` estimator. A maximum has no bootstrap interval worth quoting: resampling edges either includes the worst edge or does not, so the percentile interval is a two-point distribution. An honest estimator would report the value, the unit that carries it, and the count of units above a declared threshold, which is what C2 does."
+
+[[pending]]
+id = "P2_ninetieth_percentile_edge_range_is_1p69"
+quantity = "90th percentile over the 51 edges of edges.range_kcal_mol"
+unit = "kcal/mol"
+claimed = 1.69
+source = "FEP_SCATTER_DIAGNOSIS.md line 29"
+needs = "a `quantile` estimator taking the quantile as a claim key, with the same bootstrap over the resampling unit the median already uses. At 51 edges the 90th percentile sits between the 46th and 47th ordered value, so the interval would be wide and the quantile definition (linear interpolation, nearest rank, lower) would have to be declared on the row."
+
+[[pending]]
+id = "P3_experimental_affinity_span_is_3p97"
+quantity = "max - min over the 32 compounds of ligands.dg_exp_kcal_mol"
+unit = "kcal/mol"
+claimed = 3.97
+source = "FEP_SCATTER_DIAGNOSIS.md line 45"
+needs = "a `span` estimator, or nothing: C3 and C4 in context.toml pin this exactly and are adjudicated. Kept here because the document prints the single number and somebody will quote it. Reproducible only at 298.15 K, where RT ln10 = 1.364247 kcal/mol; 300 K gives 3.99."
+
+[[pending]]
+id = "P4_largest_absolute_standardised_residual_per_replicate"
+quantity = "max over the 51 edges of |standardised_residual|, separately in each of the three replicates"
+unit = "1"
+claimed = "48 in replicate 1, 68 in replicate 2, 57 in replicate 3"
+source = "FEP_SCATTER_DIAGNOSIS.md lines 60 to 62"
+needs = "a `maximum` estimator, grouped. The document's point is that this detector already works and nothing reads it: a residual of 68 means one edge disagrees with the rest of the network by 68 times its own claimed uncertainty. A count of edges above a declared residual threshold would be expressible today with binomial_count, and that is the form in which it should be registered once the threshold is a decision somebody has taken."

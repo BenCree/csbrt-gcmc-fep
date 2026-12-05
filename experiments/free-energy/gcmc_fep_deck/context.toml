@@ -1,0 +1,168 @@
+[project]
+name = "gcmc_fep_deck"
+title = "Does the PowerPoint deck on the EV-A71 2A GCMC-FEP campaign resolve every claim key once, print every number from a token, and meet the RIKEN template and the 25-word ASD-STE100 rule on every slide?"
+license = "CC-BY-4.0"
+context = """
+REGISTERED 2026-11-29 before the first build of results/gcmc_fep_deck.pptx. Publishing experiment (PUB-PIPE-1 and PUB-PIPE-2 of
+/home/ben/code/shared/lib/publishing/PUBLISHING_RULES.md). It builds a 10-slide introductory deck and its PDF from the atoms of
+/home/ben/code/projects/free-energy/experiments/gcmc_fep_paper_atoms and the claim keys of
+/home/ben/code/projects/free-energy/experiments/gcmc_fep_paper/config, reading every quantitative result at build time from live
+results/claims.json files. It adjudicates document integrity only; the science is adjudicated upstream and is read here, never written.
+
+Lab book.
+1. Question: does every claim key on a slide resolve to one row of atom_claims.tsv and one relationship of its live claims.json, does
+   every digit-bearing word arrive from a token or a listed identifier, and does every slide meet the RIKEN template layout and the
+   ASD-STE100 limit of 25 words per sentence?
+2. Data and units: the shared RIKEN template, gcmc_fep_paper_atoms/results/atom_claims.tsv, the paper's config/*.toml, the live
+   claims.json files and 9 figure files. Independent units are a claim key, a slide (10) and a fixture (8 bad, 8 clean).
+3. Method: scripts of /home/ben/code/shared/lib/publishing build the deck; slide 1 keeps the dark RIKEN theme and content slides carry
+   the seven named shapes of PUB-PPTX-3; PDF and 150 dpi PNGs render headless (PUB-PPTX-6).
+4. Controls: eight planted defective slides as known answer GD_K1; eight clean token-only slides as random control GD_R1.
+5. Units: dimensionless 0/1 indicators.
+6. Cost: one CPU thread, under one minute plus the headless render; no GPU, no cluster job.
+"""
+
+[[datasets]]
+id = "keys"
+origin = "computed"
+level = "test_case"
+files = ["data/keys.csv"]
+title = "One row per claim key used in config/slides.toml: resolves = 1 when it matches one row of atom_claims.tsv and one live claims.json relationship with the pinned verdict"
+
+[[variables]]
+dataset = "keys"
+name = "key"
+unit = "dimensionless"
+description = "Claim key of gcmc_fep_paper/config/claims.toml; the resampling unit."
+
+[[variables]]
+dataset = "keys"
+name = "resolves"
+unit = "dimensionless"
+description = "1 when the key resolves uniquely in atom_claims.tsv and its live claims.json with the pinned verdict."
+
+[[datasets]]
+id = "numbers"
+origin = "computed"
+level = "test_case"
+files = ["data/numbers.csv"]
+title = "One row per digit-bearing word rendered on any slide: from_token = 1 when printed by a token or a listed identifier"
+
+[[variables]]
+dataset = "numbers"
+name = "slide_id"
+unit = "dimensionless"
+description = "Slide identifier (s01 to s10); the resampling unit."
+
+[[variables]]
+dataset = "numbers"
+name = "from_token"
+unit = "dimensionless"
+description = "1 when printed inside a token span or an allowed identifier or phrase, 0 when typed."
+
+[[datasets]]
+id = "slides"
+origin = "computed"
+level = "test_case"
+files = ["data/slides.csv"]
+title = "One row per slide: layout_and_ste_ok = 1 when template geometry, colours, text fit, tokens and ASD-STE100 rules all pass"
+
+[[variables]]
+dataset = "slides"
+name = "slide_id"
+unit = "dimensionless"
+description = "Slide identifier (s01 to s10); the resampling unit."
+
+[[variables]]
+dataset = "slides"
+name = "layout_and_ste_ok"
+unit = "dimensionless"
+description = "1 when the slide has no layout, colour, overflow, token or ASD-STE100 violation."
+
+[[datasets]]
+id = "planted_bad"
+origin = "computed"
+level = "toy"
+files = ["data/planted_bad.csv"]
+title = "Eight planted defective slide fixtures (config/planted.toml): detected = 1 when refused by the checker"
+
+[[variables]]
+dataset = "planted_bad"
+name = "fixture"
+unit = "dimensionless"
+description = "Planted bad fixture id; the resampling unit."
+
+[[variables]]
+dataset = "planted_bad"
+name = "detected"
+unit = "dimensionless"
+description = "1 when the checker returned a problem of the planted kind."
+
+[[datasets]]
+id = "planted_clean"
+origin = "computed"
+level = "toy"
+files = ["data/planted_clean.csv"]
+title = "Eight clean token-only slide fixtures (config/planted.toml): flagged = 1 when falsely refused by the checker"
+
+[[variables]]
+dataset = "planted_clean"
+name = "fixture"
+unit = "dimensionless"
+description = "Planted clean fixture id; the resampling unit."
+
+[[variables]]
+dataset = "planted_clean"
+name = "flagged"
+unit = "dimensionless"
+description = "1 when the checker returned any problem on a valid slide."
+
+[[relationships]]
+id = "GD_P1_every_slide_claim_key_resolves_exactly_once"
+x = "keys.resolves"
+y = "keys.resolves"
+kind = "value"
+method = "fraction"
+claimed_range = [1.0, 1.0]
+resampling_unit = "key"
+evidence.source = "PREDICTION: every claim key used across all slides resolves to one row of atom_claims.tsv and one relationship of its live claims.json with the pinned verdict."
+
+[[relationships]]
+id = "GD_P2_every_slide_number_came_from_a_token"
+x = "numbers.from_token"
+y = "numbers.from_token"
+kind = "value"
+method = "fraction"
+claimed_range = [1.0, 1.0]
+resampling_unit = "slide_id"
+evidence.source = "PREDICTION: every digit-bearing word across all slides comes from a resolved token or an allowed identifier or phrase."
+
+[[relationships]]
+id = "GD_P3_every_slide_meets_template_and_ste_rules"
+x = "slides.layout_and_ste_ok"
+y = "slides.layout_and_ste_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+resampling_unit = "slide_id"
+evidence.source = "PREDICTION: all 10 slides satisfy the RIKEN template layout, text-box fit and ASD-STE100 sentences of at most 25 words."
+
+[[relationships]]
+id = "GD_K1_known_answer_planted_slide_defects_refused"
+x = "planted_bad.detected"
+y = "planted_bad.detected"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+resampling_unit = "fixture"
+evidence.source = "KNOWN ANSWER: all 8 planted slide defects (typed number, number word, typed verdict, em dash, banned word, over-long sentence, non-red conclusion, figure on the left) are refused. 8 of 8 gives an exact interval of [0.631, 1.0]."
+
+[[relationships]]
+id = "GD_R1_random_control_clean_slide_fixtures_pass"
+x = "planted_clean.flagged"
+y = "planted_clean.flagged"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.5]
+resampling_unit = "fixture"
+evidence.source = "RANDOM CONTROL: all 8 clean token-only slides pass with 0 flags (exact Clopper-Pearson [0.0, 0.369] at 0 of 8 clears [0.0, 0.5]). Without it a checker that refused everything would pass GD_K1."

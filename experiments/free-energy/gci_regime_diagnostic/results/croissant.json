@@ -1,0 +1,1351 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "gci_regime_diagnostic",
+  "description": "GCI Regime Diagnostic: analytical isotherms, archived 5 ns sweeps, and 9-receptor pocket enclosure profiling",
+  "https://w3id.org/claimcheck/ns#context": "",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "version": "0.1.0",
+  "datePublished": "2026-12-05",
+  "citation": "Derived from Ross et al. JACS 2015 eq. 19 via csbrt gci_analyse.py,\narchived EV-A71 2A x7259a GCI sweeps (/home/ben/ev71_gci_pilot_runs), archived\nCRY1 AN139 and KL101 GCI sweeps on thira, RCSB crystal structures, OpenBind\nEV-A71 2A x7259a, and IndustryBenchmarks2024 water_set prepared inputs.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_toy_isotherms_csv",
+      "name": "data_toy_isotherms_csv",
+      "contentUrl": "../data/toy_isotherms.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "0e591714db69fe977db0e9abba234e88a9e64ac222151f424d1f1a6ea34a97c1",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "toy"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_toy_inverted_csv",
+      "name": "data_toy_inverted_csv",
+      "contentUrl": "../data/toy_inverted.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "8e012b120a5fc9269094706cd06c872e6b0f651d6e49dc70ac32f51d07fa32cd",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "toy"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_archived_sweeps_csv",
+      "name": "data_archived_sweeps_csv",
+      "contentUrl": "../data/archived_sweeps.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "46a72e00a0ac039df9a980df7fe86f9feaa82d56885088187a29cebeda5475ed",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_receptor_sites_csv",
+      "name": "data_receptor_sites_csv",
+      "contentUrl": "../data/receptor_sites.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "10e8897b9288528d736d0576daa1b9fa9b176dedb326bae16cb1a4ed85efec0b",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_paros_hs005_windows_csv",
+      "name": "data_paros_hs005_windows_csv",
+      "contentUrl": "../data/paros_hs005_windows.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "814e34784d65108e1f0ea0e2300a7c80b7297dd5a2361b57af7b1aab46dc0f2f",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_paros_hs005_low_b_csv",
+      "name": "data_paros_hs005_low_b_csv",
+      "contentUrl": "../data/paros_hs005_low_b.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "81b18bdca5fd94da36d497348979d6b83cb17bb59141718a9cbb424629587f0a",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_paros_hs005_pairs_csv",
+      "name": "data_paros_hs005_pairs_csv",
+      "contentUrl": "../data/paros_hs005_pairs.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "868b8cc3d48609ebb0e574d182b875771805601cfe0afd870d51cff7b257c9c5",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_stage_b_slice_csv",
+      "name": "data_stage_b_slice_csv",
+      "contentUrl": "../data/stage_b_slice.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "f9fdd1069f0e4ebaf2b3fcfdd232e4ca93f46fb1200d1e4f58e3bdedfc543102",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_stage_b_windows_csv",
+      "name": "data_stage_b_windows_csv",
+      "contentUrl": "../data/stage_b_windows.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "fc972d94b62643d71674272f5dea602e3cab8afd5b75d341cdf04a6e990b52fc",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_stage_b_low_b_csv",
+      "name": "data_stage_b_low_b_csv",
+      "contentUrl": "../data/stage_b_low_b.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "19c20c4ab97fa819916dcb52836cdb3067f0313800e5195d64b5fe1f369ed97b",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_rex_vs_indep_pairs_csv",
+      "name": "data_rex_vs_indep_pairs_csv",
+      "contentUrl": "../data/rex_vs_indep_pairs.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "823abea2fbc0bc8295acf8c4e2867f5e26b7c97d981a9e34a2fa5c4fd1c2ab3f",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_toy_isotherms_csv_records",
+      "name": "data_toy_isotherms_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "toy_isotherms",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_toy_isotherms_csv_records/curve_id",
+          "name": "curve_id",
+          "description": "Unique analytical isotherm identifier. Resampling unit for toy_isotherms.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_toy_isotherms_csv"
+            },
+            "extract": {
+              "column": "curve_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_toy_isotherms_csv_records/n_star_true",
+          "name": "n_star_true",
+          "description": "True equilibrium water count N* of the analytical isotherm.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_toy_isotherms_csv"
+            },
+            "extract": {
+              "column": "n_star_true"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_toy_isotherms_csv_records/dg_exact_kcal",
+          "name": "dg_exact_kcal",
+          "description": "Exact analytical grand-canonical binding free energy dF_bind(N*) in kcal/mol.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_toy_isotherms_csv"
+            },
+            "extract": {
+              "column": "dg_exact_kcal"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_toy_isotherms_csv_records/dg_gci_kcal",
+          "name": "dg_gci_kcal",
+          "description": "Discrete trapezoid GCI estimate from gci_analyse.compute_df_bind on the 36-point B ladder in kcal/mol.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_toy_isotherms_csv"
+            },
+            "extract": {
+              "column": "dg_gci_kcal"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_toy_isotherms_csv_records/abs_err_kcal",
+          "name": "abs_err_kcal",
+          "description": "Absolute error |dg_gci_kcal - dg_exact_kcal| in kcal/mol.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_toy_isotherms_csv"
+            },
+            "extract": {
+              "column": "abs_err_kcal"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_toy_isotherms_csv_records/abs_err_le_0p05",
+          "name": "abs_err_le_0p05",
+          "description": "Indicator (1 or 0) that |dg_gci_kcal - dg_exact_kcal| <= 0.05 kcal/mol.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_toy_isotherms_csv"
+            },
+            "extract": {
+              "column": "abs_err_le_0p05"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Eight exact 1-site and cooperative 2-site analytical grand-canonical isotherms evaluated on the 36-point Adams B ladder (-30 to -4) with gci_analyse.compute_df_bind"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_toy_inverted_csv_records",
+      "name": "data_toy_inverted_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "toy_inverted",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_toy_inverted_csv_records/curve_id",
+          "name": "curve_id",
+          "description": "Unique synthetic inverted curve identifier. Resampling unit for toy_inverted.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_toy_inverted_csv"
+            },
+            "extract": {
+              "column": "curve_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_toy_inverted_csv_records/planted_drop_waters",
+          "name": "planted_drop_waters",
+          "description": "Magnitude of the planted drop between adjacent B points in waters.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_toy_inverted_csv"
+            },
+            "extract": {
+              "column": "planted_drop_waters"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_toy_inverted_csv_records/strict_refused",
+          "name": "strict_refused",
+          "description": "Indicator (1 or 0) that gci_analyse.monotonicity_violations detected an inversion and strict mode refused the curve.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_toy_inverted_csv"
+            },
+            "extract": {
+              "column": "strict_refused"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_toy_inverted_csv_records/abs_dg_raw_minus_isotonic_kcal",
+          "name": "abs_dg_raw_minus_isotonic_kcal",
+          "description": "Absolute difference |dg_raw_trapezoid - dg_isotonic| in kcal/mol at N*.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_toy_inverted_csv"
+            },
+            "extract": {
+              "column": "abs_dg_raw_minus_isotonic_kcal"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Eight synthetic 36-point titration curves with planted inversions exceeding 0.10 waters tested against strict monotonicity refusal"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_archived_sweeps_csv_records",
+      "name": "data_archived_sweeps_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "archived_sweeps",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_archived_sweeps_csv_records/sweep_id",
+          "name": "sweep_id",
+          "description": "Unique archived 36-window GCI sweep identifier. Resampling unit for archived_sweeps.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_archived_sweeps_csv"
+            },
+            "extract": {
+              "column": "sweep_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_archived_sweeps_csv_records/low_b_mean_n",
+          "name": "low_b_mean_n",
+          "description": "Mean tail occupancy across the 3 lowest-B windows (-30, -28.5, -27) in waters.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_archived_sweeps_csv"
+            },
+            "extract": {
+              "column": "low_b_mean_n"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_archived_sweeps_csv_records/leak_ok",
+          "name": "leak_ok",
+          "description": "Indicator (1 or 0) that low_b_mean_n <= 0.10 waters.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_archived_sweeps_csv"
+            },
+            "extract": {
+              "column": "leak_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_archived_sweeps_csv_records/min_ghost_pool",
+          "name": "min_ghost_pool",
+          "description": "Minimum remaining inactive ghost waters across all 36 windows.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_archived_sweeps_csv"
+            },
+            "extract": {
+              "column": "min_ghost_pool"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_archived_sweeps_csv_records/ghost_ok",
+          "name": "ghost_ok",
+          "description": "Indicator (1 or 0) that min_ghost_pool >= 20.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_archived_sweeps_csv"
+            },
+            "extract": {
+              "column": "ghost_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_archived_sweeps_csv_records/monotone_pair_frac",
+          "name": "monotone_pair_frac",
+          "description": "Fraction of 35 adjacent window pairs where occupancy does not fall by > 0.10 waters.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_archived_sweeps_csv"
+            },
+            "extract": {
+              "column": "monotone_pair_frac"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_archived_sweeps_csv_records/monotone_ok",
+          "name": "monotone_ok",
+          "description": "Indicator (1 or 0) that monotone_pair_frac >= 0.90.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_archived_sweeps_csv"
+            },
+            "extract": {
+              "column": "monotone_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_archived_sweeps_csv_records/has_inversions",
+          "name": "has_inversions",
+          "description": "Indicator (1 or 0) that gci_analyse.monotonicity_violations finds at least 1 strict inversion (> 1e-12 waters), causing strict GCI to refuse.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_archived_sweeps_csv"
+            },
+            "extract": {
+              "column": "has_inversions"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_archived_sweeps_csv_records/abs_dg_raw_minus_isotonic_kcal",
+          "name": "abs_dg_raw_minus_isotonic_kcal",
+          "description": "Absolute free-energy difference |dg_raw_trapezoid - dg_isotonic| at N* in kcal/mol.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_archived_sweeps_csv"
+            },
+            "extract": {
+              "column": "abs_dg_raw_minus_isotonic_kcal"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_archived_sweeps_csv_records/dg_gap_ok",
+          "name": "dg_gap_ok",
+          "description": "Indicator (1 or 0) that abs_dg_raw_minus_isotonic_kcal <= 0.50 kcal/mol.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_archived_sweeps_csv"
+            },
+            "extract": {
+              "column": "dg_gap_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Audit of 9 completed archived 4.0 A 36-window 5 ns GCI sweeps (ev71_seed1, ev71_seed2, cry1_an139, cry1_kl101_rep1..6)"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_receptor_sites_csv_records",
+      "name": "data_receptor_sites_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "receptor_sites",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_receptor_sites_csv_records/receptor_id",
+          "name": "receptor_id",
+          "description": "Independent protein family identifier among the 9 diagnostic targets. Resampling unit for receptor_sites.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_receptor_sites_csv"
+            },
+            "extract": {
+              "column": "receptor_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_receptor_sites_csv_records/nearest_solute_heavy_A",
+          "name": "nearest_solute_heavy_A",
+          "description": "Distance from sphere centre to nearest solute heavy atom in angstrom (0.1 nm).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_receptor_sites_csv"
+            },
+            "extract": {
+              "column": "nearest_solute_heavy_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "0.1 nm",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_receptor_sites_csv_records/solute_heavy_atoms_4a",
+          "name": "solute_heavy_atoms_4a",
+          "description": "Count of protein and ligand heavy atoms within 4.0 A of the sphere centre.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_receptor_sites_csv"
+            },
+            "extract": {
+              "column": "solute_heavy_atoms_4a"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_receptor_sites_csv_records/open_solid_angle_frac",
+          "name": "open_solid_angle_frac",
+          "description": "Fraction of 256 uniform Fibonacci sphere directions unobstructed by solute heavy atoms (within 1.5 A ray cylinder) out to 6.0 A.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_receptor_sites_csv"
+            },
+            "extract": {
+              "column": "open_solid_angle_frac"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_receptor_sites_csv_records/crystal_waters_in_4a",
+          "name": "crystal_waters_in_4a",
+          "description": "Number of crystallographic water oxygens within 4.0 A of the chosen sphere centre.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_receptor_sites_csv"
+            },
+            "extract": {
+              "column": "crystal_waters_in_4a"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_receptor_sites_csv_records/site_valid_ok",
+          "name": "site_valid_ok",
+          "description": "Indicator (1 or 0) that the mapped site passes solute clearance >= 2.0 A, solute proximity <= 8.0 A, and zero clash.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_receptor_sites_csv"
+            },
+            "extract": {
+              "column": "site_valid_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_receptor_sites_csv_records/rand_score",
+          "name": "rand_score",
+          "description": "Seeded uniform random draw (seed 20261205) per receptor_id for the random control RC1.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_receptor_sites_csv"
+            },
+            "extract": {
+              "column": "rand_score"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Nine independent protein families profiled at one selected crystallographic pocket water site (4.0 A sphere) for enclosure, open solid angle, and crystal water count"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_paros_hs005_windows_csv_records",
+      "name": "data_paros_hs005_windows_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "paros_hs005_windows",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_paros_hs005_windows_csv_records/window_uid",
+          "name": "window_uid",
+          "description": "Unique receptor-window identifier for EV-A71 HS005 paros sweep.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_paros_hs005_windows_csv"
+            },
+            "extract": {
+              "column": "window_uid"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_paros_hs005_windows_csv_records/window_valid_ok",
+          "name": "window_valid_ok",
+          "description": "Indicator (1 or 0) that the window completed with zero_interaction_waters == 0, minimum_ghost_pool > 0, and |adams_value_from_loch - target_b| <= 1e-5.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_paros_hs005_windows_csv"
+            },
+            "extract": {
+              "column": "window_valid_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Paros Stage B GPU sweep: 36 1.0 ns GCI windows for EV-A71 2A x7259a ligand-bridging site HS005"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_paros_hs005_low_b_csv_records",
+      "name": "data_paros_hs005_low_b_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "paros_hs005_low_b",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_paros_hs005_low_b_csv_records/window_uid",
+          "name": "window_uid",
+          "description": "Unique receptor-window identifier for low-B windows of EV-A71 HS005 paros sweep.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_paros_hs005_low_b_csv"
+            },
+            "extract": {
+              "column": "window_uid"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_paros_hs005_low_b_csv_records/mean_n",
+          "name": "mean_n",
+          "description": "Tail-half mean sphere water count in waters.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_paros_hs005_low_b_csv"
+            },
+            "extract": {
+              "column": "mean_n"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Paros Stage B GPU sweep: three lowest-B windows (-30, -28.5, -27) for EV-A71 2A x7259a HS005"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_paros_hs005_pairs_csv_records",
+      "name": "data_paros_hs005_pairs_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "paros_hs005_pairs",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_paros_hs005_pairs_csv_records/pair",
+          "name": "pair",
+          "description": "Adjacent Adams B window pair identifier.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_paros_hs005_pairs_csv"
+            },
+            "extract": {
+              "column": "pair"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_paros_hs005_pairs_csv_records/monotone_ok",
+          "name": "monotone_ok",
+          "description": "Indicator (1 or 0) that occupancy does not fall by > 0.10 waters between adjacent B windows.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_paros_hs005_pairs_csv"
+            },
+            "extract": {
+              "column": "monotone_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Paros Stage B GPU sweep: 35 adjacent Adams B window pairs for EV-A71 2A x7259a HS005"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_stage_b_slice_csv_records",
+      "name": "data_stage_b_slice_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "stage_b_slice",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_stage_b_slice_csv_records/receptor_id",
+          "name": "receptor_id",
+          "description": "Receptor identifier in the 3-receptor Stage B slice (thrombin, hsp90_kung, taf12).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_stage_b_slice_csv"
+            },
+            "extract": {
+              "column": "receptor_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_stage_b_slice_csv_records/all_36_valid_ok",
+          "name": "all_36_valid_ok",
+          "description": "Indicator (1 or 0) that all 36 windows of the receptor passed handoff, ghost pool, and Adams-B match.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_stage_b_slice_csv"
+            },
+            "extract": {
+              "column": "all_36_valid_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Thira Stage B 3-receptor 1.0 ns/window validation slice (thrombin 2ZFF enclosed N*=1, hsp90_kung 3RLP enclosed N*>=2, taf12 5I1Q open groove)"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_stage_b_windows_csv_records",
+      "name": "data_stage_b_windows_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "stage_b_windows",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_stage_b_windows_csv_records/window_uid",
+          "name": "window_uid",
+          "description": "Unique receptor-window identifier across the 108 Stage B thira windows.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_stage_b_windows_csv"
+            },
+            "extract": {
+              "column": "window_uid"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_stage_b_windows_csv_records/window_valid_ok",
+          "name": "window_valid_ok",
+          "description": "Indicator (1 or 0) that the Stage B window passed handoff, ghost pool, and Adams-B match.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_stage_b_windows_csv"
+            },
+            "extract": {
+              "column": "window_valid_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Thira Stage B 108 windows across thrombin, hsp90_kung, and taf12 (36 windows per receptor)"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_stage_b_low_b_csv_records",
+      "name": "data_stage_b_low_b_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "stage_b_low_b",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_stage_b_low_b_csv_records/window_uid",
+          "name": "window_uid",
+          "description": "Unique receptor-window identifier for low-B windows of the Stage B thira slice.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_stage_b_low_b_csv"
+            },
+            "extract": {
+              "column": "window_uid"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_stage_b_low_b_csv_records/is_open_groove",
+          "name": "is_open_groove",
+          "description": "Indicator (1 for taf12 open groove, 0 for enclosed thrombin and hsp90_kung).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_stage_b_low_b_csv"
+            },
+            "extract": {
+              "column": "is_open_groove"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_stage_b_low_b_csv_records/mean_n",
+          "name": "mean_n",
+          "description": "Tail-half mean sphere water count in waters.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_stage_b_low_b_csv"
+            },
+            "extract": {
+              "column": "mean_n"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Thira Stage B 9 lowest-B windows (-30, -28.5, -27 across thrombin, hsp90_kung, taf12)"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_rex_vs_indep_pairs_csv_records",
+      "name": "data_rex_vs_indep_pairs_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "rex_vs_indep_pairs",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_rex_vs_indep_pairs_csv_records/pair",
+          "name": "pair",
+          "description": "Adjacent Adams B pair index (0..34). Resampling unit for rex_vs_indep_pairs.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_rex_vs_indep_pairs_csv"
+            },
+            "extract": {
+              "column": "pair"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_rex_vs_indep_pairs_csv_records/rex_monotone_ok",
+          "name": "rex_monotone_ok",
+          "description": "Indicator (1 or 0) that gci_rex occupancy does not fall by > 0.10 waters between adjacent B windows.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_rex_vs_indep_pairs_csv"
+            },
+            "extract": {
+              "column": "rex_monotone_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Adjacent-B pair monotonicity comparison between B-exchange (gci_rex.py) and independent 2-seed EV-A71 2A HS001 sweeps (where M3 was refuted at 0.743 [0.600, 0.886])"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "toy_isotherms.abs_err_le_0p05",
+      "y": "toy_isotherms.abs_err_le_0p05",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.6,
+        1.0
+      ],
+      "claimedLow": 0.6,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.630583,
+      "ciHigh": 1.0,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 curve_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent curve_id(s), nothing resampled lies within the claimed range [0.6, 1]",
+      "evidenceSource": "KNOWN ANSWER. Eight exact 1-site and cooperative 2-site\nanalytical grand-canonical isotherms evaluated on the 36-point B ladder (-30 to -4)\nwith gci_analyse.compute_df_bind must recover exact dF_bind(N*) within 0.05 kcal/mol\nfor all 8 curves (Clopper-Pearson [0.631, 1.0] inside [0.6, 1.0]).",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "toy"
+    },
+    {
+      "x": "toy_inverted.strict_refused",
+      "y": "toy_inverted.strict_refused",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.6,
+        1.0
+      ],
+      "claimedLow": 0.6,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.630583,
+      "ciHigh": 1.0,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 curve_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent curve_id(s), nothing resampled lies within the claimed range [0.6, 1]",
+      "evidenceSource": "KNOWN ANSWER. Eight synthetic 36-point curves with planted\nadjacent-window drops > 0.10 waters must all be detected and refused by\ngci_analyse.monotonicity_violations (8/8 gives Clopper-Pearson [0.631, 1.0]).",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "toy"
+    },
+    {
+      "x": "archived_sweeps.has_inversions",
+      "y": "archived_sweeps.has_inversions",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.65,
+        1.0
+      ],
+      "claimedLow": 0.65,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.663733,
+      "ciHigh": 1.0,
+      "nUnits": 9,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.6637, 1] for the share = 1 (9 of 9 sweep_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00391 against 0.5), 9 independent sweep_id(s), nothing resampled lies within the claimed range [0.65, 1]",
+      "evidenceSource": "Audit of all 9 completed archived 4.0 A 36-window 5 ns GCI\nsweeps (ev71_seed1, ev71_seed2, cry1_an139, cry1_kl101_rep1..6). Tests whether\nindependent 5 ns sweeps on multi-water CRY1 and EV-A71 pockets consistently suffer\nstrict monotonicity inversions (at n = 9, 9/9 gives Clopper-Pearson [0.664, 1.0]).",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "archived_sweeps.abs_dg_raw_minus_isotonic_kcal",
+      "y": "archived_sweeps.abs_dg_raw_minus_isotonic_kcal",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.05,
+        null
+      ],
+      "claimedLow": 0.05,
+      "claimedHigh": null,
+      "estimate": 0.550134,
+      "ciLow": 0.289019,
+      "ciHigh": 0.813092,
+      "nUnits": 9,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.289, 0.8131] for mean = 0.5501, resampling 9 sweep_id(s) lies within the claimed range [0.05, inf]",
+      "evidenceSource": "Tests whether the free-energy shift |dg_raw_trapezoid - dg_isotonic|\nacross the 9 archived 5 ns sweeps exceeds 0.05 kcal/mol on average, quantifying the\nintegration distortion introduced by non-monotonic independent windows.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "receptor_sites.site_valid_ok",
+      "y": "receptor_sites.site_valid_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.65,
+        1.0
+      ],
+      "claimedLow": 0.65,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.663733,
+      "ciHigh": 1.0,
+      "nUnits": 9,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.6637, 1] for the share = 1 (9 of 9 receptor_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00391 against 0.5), 9 independent receptor_id(s), nothing resampled lies within the claimed range [0.65, 1]",
+      "evidenceSource": "All 9 independent protein families (3 enclosed single-water\ncavities, 4 enclosed multi-water networks, 2 solvent-connected grooves) yield a valid\ncrystallographic pocket water sphere (4.0 A) with solute clearance >= 2.0 A and\nzero solute clash (9/9 gives Clopper-Pearson [0.664, 1.0]).",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "receptor_sites.solute_heavy_atoms_4a",
+      "y": "receptor_sites.open_solid_angle_frac",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": null,
+      "claimedRange": [
+        -1.0,
+        -0.2
+      ],
+      "claimedLow": -1.0,
+      "claimedHigh": -0.2,
+      "estimate": -0.521027,
+      "ciLow": -0.974022,
+      "ciHigh": 0.309295,
+      "nUnits": 9,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the 95% CI [-0.974, 0.309] for r = -0.521, resampling 9 receptor_id(s) straddles a bound of the claimed range [-1, -0.2]; the data cannot tell which side the value is on",
+      "evidenceSource": "STANDARD geometric comparator. Across the 9 receptor sites,\nthe count of solute heavy atoms inside the 4.0 A sphere anti-correlates with the\nunobstructed boundary solid-angle fraction out to 6.0 A.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "receptor_sites.rand_score",
+      "y": "receptor_sites.solute_heavy_atoms_4a",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.075633,
+      "ciLow": -0.821429,
+      "ciHigh": 0.762865,
+      "nUnits": 9,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "claimed 0.0 lies within the 95% CI [-0.821, 0.763] for r = 0.076, resampling 9 receptor_id(s) \u2014 but that interval is 1.584 wide, over the 1.0 at which it stops discriminating. The data cannot tell, which is not the same as the claim holding",
+      "evidenceSource": "RANDOM CONTROL. A seeded uniform random draw per receptor\n(seed 20261205) must show zero rank correlation with solute_heavy_atoms_4a across\nthe 9 receptors.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "paros_hs005_windows.window_valid_ok",
+      "y": "paros_hs005_windows.window_valid_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.85,
+        1.0
+      ],
+      "claimedLow": 0.85,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.902606,
+      "ciHigh": 1.0,
+      "nUnits": 36,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.9026, 1] for the share = 1 (36 of 36 window_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.91e-11 against 0.5), 36 independent window_uid(s), nothing resampled lies within the claimed range [0.85, 1]",
+      "evidenceSource": "Stage B paros GPU sweep on EV-A71 2A x7259a ligand-bridging site\nHS005 (36 x 1.0 ns OpenCL windows, num_ghosts=100): all 36 windows must pass\nzero-interaction handoff, positive ghost pool, and Adams-B verification (36/36 gives\nClopper-Pearson [0.903, 1.0]).",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "paros_hs005_low_b.mean_n",
+      "y": "paros_hs005_low_b.mean_n",
+      "xUnit": "waters",
+      "yUnit": "waters",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        null,
+        0.1
+      ],
+      "claimedLow": null,
+      "claimedHigh": 0.1,
+      "estimate": 0.741936,
+      "ciLow": 0.354839,
+      "ciHigh": 1.080645,
+      "nUnits": 3,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [0.3548, 1.081] for mean = 0.7419, resampling 3 window_uid(s) lies OUTSIDE the claimed range [-inf, 0.1]",
+      "evidenceSource": "Stage B paros leak check on EV-A71 2A x7259a ligand-bridging site\nHS005: mean occupancy across the three lowest-B windows (-30, -28.5, -27) at 4.0 A\nstays at most 0.10 waters if boundary diffusion does not dominate.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "paros_hs005_pairs.monotone_ok",
+      "y": "paros_hs005_pairs.monotone_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        0.9,
+        1.0
+      ],
+      "claimedLow": 0.9,
+      "claimedHigh": 1.0,
+      "estimate": 0.685714,
+      "ciLow": 0.514286,
+      "ciHigh": 0.828571,
+      "nUnits": 35,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [0.5143, 0.8286] for fraction = 0.6857, resampling 35 pair(s) lies OUTSIDE the claimed range [0.9, 1]",
+      "evidenceSource": "Stage B paros monotonicity check on EV-A71 2A x7259a HS005:\ntests whether 1.0 ns independent windows achieve >= 0.90 adjacent pairs without\nfalling > 0.10 waters (expected to be refuted/unverifiable on independent 1.0 ns\nwindows if multi-state trapping persists).",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "stage_b_slice.all_36_valid_ok",
+      "y": "stage_b_slice.all_36_valid_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        0.9,
+        1.0
+      ],
+      "claimedLow": 0.9,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 3,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [1, 1] for fraction = 1, resampling 3 receptor_id(s) lies within the claimed range [0.9, 1]",
+      "evidenceSource": "Stage B thira 3-receptor slice (thrombin 2ZFF, hsp90_kung 3RLP,\ntaf12 5I1Q): all 3 receptors must complete 36/36 valid windows with zero handoff errors.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "stage_b_windows.window_valid_ok",
+      "y": "stage_b_windows.window_valid_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        0.9,
+        1.0
+      ],
+      "claimedLow": 0.9,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 108,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [1, 1] for fraction = 1, resampling 108 window_uid(s) lies within the claimed range [0.9, 1]",
+      "evidenceSource": "Stage B thira 108-window slice: >= 90% (target 108/108) of windows\npass zero-interaction handoff, positive ghost pool, and Adams-B verification.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "stage_b_low_b.is_open_groove",
+      "y": "stage_b_low_b.mean_n",
+      "xUnit": "1",
+      "yUnit": "waters",
+      "crossDataset": false,
+      "method": "mean_diff",
+      "claimed": null,
+      "claimedRange": [
+        0.05,
+        null
+      ],
+      "claimedLow": 0.05,
+      "claimedHigh": null,
+      "estimate": 0.25,
+      "ciLow": -0.027419,
+      "ciHigh": 0.522177,
+      "nUnits": 9,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the 95% CI [-0.02742, 0.5222] for mean_diff = 0.25, resampling 9 window_uid(s) straddles a bound of the claimed range [0.05, inf]; the data cannot tell which side the value is on",
+      "evidenceSource": "Stage B thira physical test: open solvent-connected groove taf12\n(open_solid_angle_frac = 0.750) exhibits higher low-B water occupancy via boundary MD\ndiffusion than enclosed cavities thrombin and hsp90_kung.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "rex_vs_indep_pairs.rex_monotone_ok",
+      "y": "rex_vs_indep_pairs.rex_monotone_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        0.9,
+        1.0
+      ],
+      "claimedLow": 0.9,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 35,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [1, 1] for fraction = 1, resampling 35 pair(s) lies within the claimed range [0.9, 1]",
+      "evidenceSource": "Adjacent-B replica exchange (gci_rex.py) on EV-A71 2A HS001\neliminates hydration-state trapping across the transition, achieving >= 0.90\nmonotonic adjacent pairs where independent 2-seed M3 was refuted at 0.743 [0.600, 0.886].",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    }
+  ]
+}

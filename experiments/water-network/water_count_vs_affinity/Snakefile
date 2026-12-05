@@ -1,0 +1,81 @@
+# water-network water_count_vs_affinity: crystallographic water near the ligand against affinity, within target, with ligand
+# size and crystallographic resolution held fixed.
+#
+#   SNAKE=/home/ben/miniforge3/envs/snakemake/bin/snakemake
+#   $SNAKE -n -s Snakefile scan
+#   setsid nohup $SNAKE -c1 -s Snakefile scan > logs/run.log 2>&1 < /dev/null & disown
+#
+# The data lives once under shared/data and is never copied here. Validated on a 300-entry slice first: 297 kept, 3
+# quarantined for incomplete metadata, median 4 waters in the 5 A shell, median 1 bridging water.
+import sys as _sys
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+# Not named PY: the shared claimcheck rules read a global of that name and -I implies -E, so PYTHONPATH would be ignored.
+PYDATA = "/home/ben/miniforge3/envs/genesis-potency/bin/python -I"
+HIQ = "/home/ben/code/shared/data/benchmarks/hiqbind/raw_data_hiq_sm"
+META = "/home/ben/code/shared/data/hiqbind/hiqbind_sm_metadata.csv"
+
+
+rule scan:
+    input:
+        "data/entries.csv",
+        "data/quarantine.csv",
+
+
+rule water_scan:
+    """Count and classify waters near each ligand, and join the affinity, assay, resolution and heavy-atom count.
+
+    Fails soft per entry: an entry missing a file, a ligand with no heavy atoms, or an incomplete metadata row goes to
+    data/quarantine.csv with its reason and the loop continues. One bad directory must not empty a table of 18,166.
+    """
+    input:
+        script="scripts/wca_scan.py",
+        meta=META,
+    output:
+        entries="data/entries.csv",
+        quarantine="data/quarantine.csv",
+    log:
+        "logs/water_scan.log",
+    threads: 1
+    shell:
+        "mkdir -p logs data && {PYDATA} {input.script} --root {HIQ} --metadata {input.meta} "
+        "--out-entries {output.entries} --out-quarantine {output.quarantine} > {log} 2>&1 && cat {log}"
+
+
+include: _CLAIMCHECK_RULES
+
+
+# ---------------------------------------------------------------- triage: which targets is GCMC worth spending on
+# MIN_LIGANDS 8, the smallest cohort this lab has measured as able to resolve a per-unit claim; below it a target is reported
+# UNTIERABLE rather than tiered, because the count of targets we cannot speak for is part of the answer.
+# SPREAD_FLOOR 1.0 water: below one whole water of interquartile spread in the bridging-plus-buried count, the quantity GCMC
+# would rank on is the same for every ligand of that target, so GCMC cannot rank them however well it models the network.
+MIN_LIGANDS = 8
+SPREAD_FLOOR = 1.0
+
+
+rule triage:
+    input:
+        "data/targets.csv",
+        "data/residuals.csv",
+
+
+rule wca_triage:
+    """Tier each (assay, target) by whether water status varies between its own ligands. Frame-independent: per-entry counts
+    only, so it needs no structural superposition. Grouped per assay, never pooling Kd, Ki and IC50."""
+    input:
+        script="scripts/wca_triage.py",
+        entries="data/entries.csv",
+    output:
+        targets="data/targets.csv",
+        tierable="data/targets_tierable.csv",
+        residuals="data/residuals.csv",
+    log:
+        "logs/wca_triage.log",
+    threads: 1
+    shell:
+        "{PYDATA} {input.script} --entries {input.entries} --min-ligands {MIN_LIGANDS} "
+        "--spread-floor {SPREAD_FLOOR} --out-targets {output.targets} --out-residuals {output.residuals} "
+        "> {log} 2>&1 && cat {log}"

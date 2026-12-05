@@ -1,0 +1,159 @@
+# gci_hyperparam_calibration: Physical Known-Good Bulk TIP3P Sphere & EV-A71 2A HS001
+# Hyperparameter and Bidirectional Switching Calibration.
+#
+# ---------------------------------------------------------------------------
+# APPROVED LAB-BOOK ENTRY (registered BEFORE any data or SLURM outputs exist)
+# ---------------------------------------------------------------------------
+# 1. Question: Does Loch Grand Canonical Integration recover the exact physical
+#    ground truth on an impermeable 4.0 A bulk TIP3P water sphere
+#    (<N(B_equil)> = 8.834 waters, N* = 9, net transfer dG_bind(N*) ~ 0.0 kcal/mol
+#    relative to bulk TIP3P, whereas removing the boundary wall causes low-B
+#    diffusion leak), and which combination of MD interval (0.5 ps vs 8.0 ps),
+#    GCMC attempts (400 vs 2,000), equilibration truncation, and forward-versus-reverse
+#    B(t) switching eliminates hysteresis on EV-A71 2A HS001?
+# 2. Data and independent units: Pure TIP3P water sphere sweeps
+#    (data/bulk_known_good.csv, 8 independent seeded sweeps across restrained-wall
+#    and permeable-boundary spheres, resampling_unit = "seed_id") and EV-A71 2A
+#    HS001 hyperparameter and bidirectional switching runs (data/hyperparam_sweeps.csv,
+#    8 seeded runs per protocol, resampling_unit = "seed_id"; and
+#    data/hysteresis_windows.csv, 36 windows, resampling_unit = "window").
+# 3. Method and choices: OpenMM + Loch GCI (300 K, TIP3P mu'_sol = -6.09 kcal/mol,
+#    V_0 = 30.345 A^3, 100 ghosts) comparing a flat-bottom outer boundary restraint
+#    keeping bulk MD waters outside r < 4.0 A against an unrestrained permeable
+#    boundary, alongside a 2 x 2 (0.5 ps vs 8.0 ps MD interval x 400 vs 2,000 GCMC
+#    attempts) schedule across 8 transition windows, Chodera detect_equilibration
+#    truncation, and continuous forward (-30 -> -4) versus reverse (-4 -> -30) B(t)
+#    ramps (fast 5 cycles/rung vs slow 25 cycles/rung).
+# 4. Controls: Physical known-good bulk TIP3P sphere (KA1, restrained sphere
+#    recovers |dG_bind(N*)| <= 1.5 kcal/mol, low-B leak <= 0.10 waters, and
+#    <N(B_equil)> in [7.5, 10.2] waters across 8/8 seeds; KA2, unrestrained bulk
+#    sphere exceeds 0.50 waters at low B across 8/8 seeds), Ludovic's 400-attempt /
+#    8.0 ps schedule as the standard baseline (STD1), and seeded window-order
+#    permutation (RC1), plus degenerate constant-column controls (X1, X2).
+# 5. Physical units: Free energies in kcal/mol, water counts and hysteresis gaps
+#    in waters, equilibration times in ps, distances in A, and pass indicators
+#    dimensionless (1).
+# 6. Budgeted cost: < 1.5 hours wall clock on thira via jobreg.py submit and
+#    claimcheck.launchcheck.
+#
+#   SNAKE=/home/ben/miniforge3/envs/snakemake/bin/snakemake
+#   $SNAKE -n all croissant dcat graph belief
+#   $SNAKE -c1 all croissant dcat graph belief
+
+import sys as _sys
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+ANALYSIS_PY = "/home/ben/miniforge3/envs/openfe101/bin/python"
+THIRA_WORK = "/work/ben/gci_hyperparam_calibration"
+
+include: _CLAIMCHECK_RULES
+
+
+rule all:
+    input:
+        CLAIMCHECK_OUTPUTS,
+        "inputs/thira_runs/MANIFEST.sha256",
+        "figures/bulk_tip3p_known_good.png",
+        "figures/bulk_tip3p_known_good.commentary.md",
+        "figures/hs001_hysteresis_ramps.png",
+        "figures/hs001_hysteresis_ramps.commentary.md",
+        "results/proposals.json",
+        "results/proposals.md",
+        "results/dashboard.html",
+        "results/tests.txt",
+        "logs/grading.txt",
+
+
+rule tests:
+    """Two-sided pytest unit tests for GCI known-good integration, Chodera truncation, and hysteresis."""
+    input:
+        script="scripts/build_tables.py",
+        tests="tests/test_hyperparam_calibration.py",
+    output:
+        "results/tests.txt",
+    shell:
+        "PYTHONDONTWRITEBYTECODE=1 {ANALYSIS_PY} -m pytest -q -p no:cacheprovider "
+        "tests/test_hyperparam_calibration.py > {output} 2>&1 || (cat {output}; exit 1); cat {output}"
+
+
+rule pull_thira_runs:
+    """Verify completed thira calibration outputs and pull CSV/JSON records locally."""
+    input:
+        checker="cluster/check_calibration.py",
+    output:
+        manifest="inputs/thira_runs/MANIFEST.sha256",
+        runs_dir=directory("inputs/thira_runs/runs"),
+    log:
+        "logs/pull_thira_runs.log",
+    shell:
+        """
+        mkdir -p {output.runs_dir} logs
+        ssh thira "python3 - --work-dir {THIRA_WORK} --tasks 0-47" < {input.checker} > {log} 2>&1
+        ssh thira "cd {THIRA_WORK} && tar -czf - runs" | tar -xzf - -C inputs/thira_runs 2>> {log}
+        {{
+            echo "# host: thira -> $(hostname)"
+            echo "# utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            find {output.runs_dir} -type f | sort | xargs sha256sum
+        }} > {output.manifest} 2>> {log}
+        """
+
+
+rule build_tables:
+    """Build claimcheck CSV datasets and Nature-style figures from pulled thira runs."""
+    input:
+        manifest="inputs/thira_runs/MANIFEST.sha256",
+        runs_dir="inputs/thira_runs/runs",
+        script="scripts/build_tables.py",
+        tests="results/tests.txt",
+    output:
+        bulk="data/bulk_known_good.csv",
+        hyper="data/hyperparam_sweeps.csv",
+        hyst="data/hysteresis_windows.csv",
+        fig_bulk="figures/bulk_tip3p_known_good.png",
+        comm_bulk="figures/bulk_tip3p_known_good.commentary.md",
+        fig_hyst="figures/hs001_hysteresis_ramps.png",
+        comm_hyst="figures/hs001_hysteresis_ramps.commentary.md",
+    log:
+        "logs/build_tables.log",
+    shell:
+        "{ANALYSIS_PY} {input.script} "
+        "--runs-dir {input.runs_dir} "
+        "--bulk-out {output.bulk} "
+        "--hyper-out {output.hyper} "
+        "--hyst-out {output.hyst} "
+        "--fig-bulk {output.fig_bulk} "
+        "--comm-bulk {output.comm_bulk} "
+        "--fig-hyst {output.fig_hyst} "
+        "--comm-hyst {output.comm_hyst} "
+        "--n-seeds 8 > {log} 2>&1"
+
+
+rule proposals_and_dashboard:
+    """Emit proposals and local HTML dashboard under Snakemake provenance."""
+    input:
+        claims="results/claims.json",
+    output:
+        proposals_json="results/proposals.json",
+        proposals_md="results/proposals.md",
+        dashboard="results/dashboard.html",
+    shell:
+        "PYTHONPATH=/home/ben/code/claimcheck {PY} -m claimcheck.propose . && "
+        "PYTHONPATH=/home/ben/code/claimcheck {PY} -m claimcheck.dashboard . {output.dashboard}"
+
+
+rule grading:
+    """Verify 100% quotability and corpus graph presence via claimcheck.grading."""
+    input:
+        CLAIMCHECK_OUTPUTS,
+        "results/proposals.json",
+        "results/proposals.md",
+        "results/dashboard.html",
+        "results/tests.txt",
+    output:
+        "logs/grading.txt",
+    shell:
+        "PYTHONPATH=/home/ben/code/claimcheck {PY} -m claimcheck.grading . --check "
+        "> {output} 2>&1 && cat {output}"

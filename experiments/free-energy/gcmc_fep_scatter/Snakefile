@@ -1,0 +1,160 @@
+# gcmc_fep_scatter: the producer FEP_SCATTER_DIAGNOSIS.md never had.
+#
+# Lab book:
+#   question  Do the three assertions of
+#             /home/ben/code/projects/free-energy/csbrt-gcmc-fep/FEP_SCATTER_DIAGNOSIS.md
+#             (written by hand 2026-09-04, no producer anywhere beneath it)
+#             come back from the run records? A: every finished arm GCMC-seeded
+#             with GCMC off while perturbing. B: the three replicates start from
+#             identical bound coordinates, so the design cannot say anything
+#             about GCMC. C: the between-replicate scatter is a median of 0.33
+#             kcal/mol with five edges above 2, against an experimental span of
+#             3.97 kcal/mol. A number that does not come back is the result.
+#   data      thira:/home/moshe/cry/project_2/runs, read-only, staged by the
+#             `fetch` rule: per-edge preparation records (the bound starting
+#             coordinates and their sha256), per-leg completion records (the
+#             GCMC signature, the stream and output sha256), per-edge
+#             analysis.json (the raw ddG) and the three network fit tables.
+#             Experimental pK_D from
+#             /home/ben/code/shared/data/rowan_openbind_ev_a71_rbfe/openbind_ev71_2a_pyrrolidine_benchmark_release/subset/pyrrolidine_32_subset.csv
+#             (md5 0e9837850495bab0a0f95fabea871c0a, identical to thira's copy).
+#   method    one table per resampling unit, every threshold the document's own
+#             and applied in the rule that writes the column, never by an
+#             estimator. The choice that could have gone differently: B is read
+#             from each edge's own `bound_input_coordinates_sha256` and NOT from
+#             the `_fits` manifests, which are dated the same minute as the
+#             network fits and so are evidence about one file copied three times
+#             rather than about what the runs consumed.
+#   controls  B2 and B3, the failing twins (the bound outputs and the ddG values
+#             MUST differ where the inputs do not); B4, a degenerate rank
+#             correlation against a constant column that must come back
+#             unverifiable; C5, the known answer that the document's fifteen
+#             quoted values reproduce; C6, its random control, the same
+#             comparison under a fixed rotation by one; C7, a second known
+#             answer that the network table and the raw analysis hold the same
+#             number. The empirical null is the design itself: the three arms
+#             differ only in the unseeded Langevin stream at a fixed starting
+#             structure, so the range distribution IS this protocol's noise.
+#   units     ddG in kcal/mol, dG_bound - dG_free, oriented
+#             G(state_b) - G(state_a), so negative means state_b binds tighter.
+#             One number in `edges.range_kcal_mol` is one EDGE's spread over
+#             three runs; nothing is averaged across edges. pK_D dimensionless;
+#             dG = -1.364247 * pK_D at 298.15 K, a declared method choice.
+#   cost      CPU seconds locally, about 25 MB of JSON and CSV off thira. No GPU,
+#             no simulation, nothing written on thira.
+#
+#   SNAKE=/home/ben/miniforge3/envs/snakemake/bin/snakemake
+#   $SNAKE -n all     # ALWAYS first
+#   $SNAKE -c1 all
+
+import sys as _sys
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+#: The interpreter for this project's own rules AND for the shared claimcheck
+#: rules, which need rdflib and mlcroissant. Set before the include so the
+#: shared rules pick it up (claims.smk reads CLAIMCHECK_PY, then this global).
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+
+AFFINITY = ("/home/ben/code/shared/data/rowan_openbind_ev_a71_rbfe/"
+            "openbind_ev71_2a_pyrrolidine_benchmark_release/subset/"
+            "pyrrolidine_32_subset.csv")
+
+
+include: _CLAIMCHECK_RULES
+
+
+rule all:
+    input:
+        CLAIMCHECK_OUTPUTS,
+        # NOT `figures/claims`: the shared check_claims rule writes one figure
+        # per claim as a SIDE EFFECT and not a declared output, so naming it
+        # here is a MissingInputException with no rule to satisfy it.
+        "figures/replicate_scatter.png",
+        "data/pending_values.csv",
+        "data/quarantine.csv",
+        "results/grading.txt",
+
+
+rule fetch:
+    """thira: stage the small run RECORDS. Moves files, computes nothing.
+
+    Only JSON and CSV records cross, never a trajectory or an energy parquet, so
+    about 25 MB comes across against 2.3 GB of run output. Fails soft per arm: a
+    directory that will not transfer leaves a quarantine row and the other
+    twelve are still staged. The receipt carries the host, the UTC time and a
+    sha256 for every staged file, as `fair_sharing` requires.
+    """
+    input:
+        "scripts/fetch_thira.sh",
+    output:
+        receipt="data/fetch_receipt.json",
+        raw=directory("data/raw"),
+    log:
+        "logs/fetch.log",
+    shell:
+        "bash {input} {output.raw} {output.receipt} > {log} 2>&1"
+
+
+rule tables:
+    """One table per resampling unit, and the figure's data.
+
+    Every threshold is the document's own and is applied here rather than by an
+    estimator: `binomial_count` refuses a column that is not already 0/1,
+    because thresholding is a choice about the question.
+    """
+    input:
+        raw="data/raw",
+        receipt="data/fetch_receipt.json",
+        affinity=AFFINITY,
+        document="data/document_edge_values.csv",
+        script="scripts/build_tables.py",
+    output:
+        arms="data/arms.csv",
+        edges="data/edges.csv",
+        edge_replicates="data/edge_replicates.csv",
+        ligands="data/ligands.csv",
+        doc_check="data/doc_check.csv",
+        pending="data/pending_values.csv",
+        quarantine="data/quarantine.csv",
+    log:
+        "logs/tables.log",
+    shell:
+        "{PY} {input.script} --raw {input.raw} --affinity {input.affinity} "
+        "--document {input.document} --outdir data 2>&1 | tee {log}"
+
+
+rule scatter:
+    """The one figure: replicate against replicate, one point per edge, y = x.
+
+    Written by the same rule family as the tables and from the same table. The
+    caption is in figures/replicate_scatter.commentary.md, beside the PNG, with
+    the system, the cohort size, what one point is, what every colour and line
+    mean and what the error bars are. Nothing on the canvas but the data, the
+    axis labels with their units, the tick labels and the key.
+    """
+    input:
+        edges="data/edges.csv",
+        script="scripts/figure_replicate_scatter.py",
+    output:
+        png="figures/replicate_scatter.png",
+        commentary="figures/replicate_scatter.commentary.md",
+    log:
+        "logs/scatter.log",
+    shell:
+        "{PY} {input.script} --edges {input.edges} --out {output.png} 2>&1 | tee {log}"
+
+
+rule grading:
+    """Is each artifact quotable? The report as a file, because a grade nobody
+    ran is a grade nobody has."""
+    input:
+        claims="results/claims.json",
+        croissant="results/croissant.json",
+        graph="results/graph.ttl",
+    output:
+        "results/grading.txt",
+    shell:
+        "PYTHONPATH=/home/ben/code/claimcheck {PY} -m claimcheck.grading . "
+        "> {output} 2>&1 || true; cat {output}"

@@ -1,0 +1,163 @@
+# What Loch's GCMC sampler does to the protein, on three EV-A71 2A edges.
+#
+#   snakemake -n
+#   snakemake -c4 all
+#
+# No compute happens on the cluster. The trajectories were written by runs that
+# have already finished under `gcmc_ab`; this is the cheap deterministic
+# post-processing of files already on disk that CLAUDE.md keeps local and keeps
+# a rule. The only remote step is an rsync.
+#
+# THE ARM IS VERIFIED, NOT ASSUMED. `pull` fetches each run's `arm.json` and the
+# bound-leg `config.yaml` alongside the trajectories, and `check_arms` reads
+# `gcmc:` back out of the config and matches it against the directory the run is
+# filed under. The pipeline's own `fep_leg.slurm` defaulted an unset FEP_GCMC to
+# ON while every README said off, so a run's GCMC state has depended on how it
+# was submitted. That is the one failure this comparison cannot survive.
+
+from pathlib import Path
+
+HERE = Path(workflow.basedir)
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+CLAIMCHECK = "/home/ben/code/claimcheck"
+REMOTE = "thira:/work/ben/fep_ab/runs/"
+EDGES = ["x7011a_to_x7147a", "x7026a_to_x7247a", "x7026a_to_x7257a"]
+LAMBDA = "0.00000"
+
+
+rule all:
+    input:
+        "data/residues.csv",
+        "data/pocket.csv",
+        "logs/check_arms.txt",
+        "figures/gcmc_conformation.png",
+        "results/claims.json",
+        "results/croissant.json",
+        "results/graph.ttl",
+        "results/dcat.ttl",
+
+
+rule pull:
+    """Fetch only what is measured: the lambda = 0 trajectory of each of the four
+    runs on each of the three shared edges, its topology, and the two files that
+    say which arm it is. About 630 MB. Every other window and every other edge
+    stays on /work."""
+    output:
+        stamp="logs/pull.txt",
+    threads: 1
+    params:
+        inc=" ".join(
+            f"--include='{a}/{r}/{e}/bound/traj_{LAMBDA}.dcd' "
+            f"--include='{a}/{r}/{e}/bound/system0.prm7' "
+            f"--include='{a}/{r}/{e}/bound/config.yaml'"
+            for a, r in [("gcmc_on", "rep1"), ("gcmc_off", "rep1"),
+                         ("gcmc_off", "rep2"), ("gcmc_off", "rep3")]
+            for e in EDGES),
+    shell:
+        "mkdir -p data/runs && rsync -av --prune-empty-dirs --include='*/' "
+        "--include='arm.json' {params.inc} --exclude='*' "
+        + REMOTE + " data/runs/ > {output.stamp} 2>&1 && "
+        "echo \"pulled $(find data/runs -name 'traj_*.dcd' | wc -l) trajectories\" "
+        ">> {output.stamp}"
+
+
+rule check_arms:
+    """Read `gcmc:` out of each run's own bound-leg config and match it against
+    the directory it is filed under. A mismatch is a hard stop, not a warning:
+    the whole comparison is the directory name."""
+    input:
+        pulled="logs/pull.txt",
+    output:
+        report="logs/check_arms.txt",
+    threads: 1
+    run:
+        import re, sys
+        from pathlib import Path
+        bad, seen = [], []
+        counts = {}
+        for prm in sorted(Path("data/runs").rglob("bound/system0.prm7")):
+            txt = prm.read_text()
+            block = txt.split("%FLAG RESIDUE_LABEL")[1].split("%FLAG")[0]
+            labels = block.split("\n", 1)[1].split()
+            counts[str(prm.parent.parent)] = (labels.count("WAT"), labels.count("LIG"))
+        for cfg in sorted(Path("data/runs").rglob("bound/config.yaml")):
+            arm = cfg.parts[cfg.parts.index("runs") + 1]
+            m = re.search(r"^gcmc:\s*(\S+)\s*$", cfg.read_text(), re.M)
+            state = (m.group(1).lower() == "true") if m else None
+            want = (arm != "gcmc_off")
+            wat, lig = counts.get(str(cfg.parent.parent), ("?", "?"))
+            seen.append(f"{cfg.parent.parent} filed under {arm}, config gcmc={state}, "
+                        f"{wat} waters, {lig} ligand")
+            if state is None or state != want:
+                bad.append(f"MISMATCH {cfg}: filed under {arm}, config gcmc={state}")
+        on_w = {c[0] for k, c in counts.items() if "gcmc_off" not in k}
+        off_w = {c[0] for k, c in counts.items() if "gcmc_off" in k}
+        note = (f"COMPOSITION: on arm {sorted(on_w)} waters, off arm {sorted(off_w)} "
+                f"waters. The arms differ by the gcmc_num_waters setting, so "
+                f"\"sampler on\" and \"more waters present\" are confounded by "
+                f"construction. The protein is identical and every row is keyed on "
+                f"residue id, never on atom index.")
+        Path(output.report).write_text("\n".join(seen + bad + [note,
+            f"checked {len(seen)} runs, {len(bad)} mismatched"]) + "\n")
+        if bad or not seen:
+            sys.exit("arm verification failed; see " + output.report)
+
+
+rule extract_selftest:
+    """Two-sided fixtures before any real number is computed. A one-sided test
+    passes on a function that always returns a negative correlation."""
+    input:
+        script=HERE / "extract_conformation.py",
+    output:
+        report="logs/extract_selftest.txt",
+    threads: 1
+    shell:
+        f"{PY} {{input.script}} --selftest | tee {{output.report}}"
+
+
+rule extract:
+    """Per-residue C-alpha fluctuation and pocket chi1 occupancy per run, then the
+    between-arm difference read against the between-seed difference. Every run is
+    checked for a protein split across the triclinic boundary and quarantined with
+    a reason rather than measured (ERRORS #295)."""
+    input:
+        script=HERE / "extract_conformation.py",
+        selftest="logs/extract_selftest.txt",
+        arms="logs/check_arms.txt",
+        pulled="logs/pull.txt",
+    output:
+        residues="data/residues.csv",
+        pocket="data/pocket.csv",
+        report="logs/extract.txt",
+    threads: 1
+    shell:
+        f"{PY} {{input.script}} --runs data/runs --lam {LAMBDA} "
+        "--residues {output.residues} --pocket {output.pocket} "
+        "--report {output.report} --seed 0"
+
+
+rule figure:
+    """One panel per edge, never one bar averaging edges. The seed-only envelope
+    is drawn on the same axes as the baseline it is."""
+    input:
+        script=HERE / "figure_conformation.py",
+        residues="data/residues.csv",
+        pocket="data/pocket.csv",
+    output:
+        png="figures/gcmc_conformation.png",
+        report="logs/figure.txt",
+    threads: 1
+    shell:
+        f"{PY} {{input.script}} --residues {{input.residues}} --pocket {{input.pocket}} "
+        "--out {output.png} --report {output.report}"
+
+
+# --- claimcheck: adjudicate, then publish ------------------------------------
+# check_claims, croissant, graph and dcat come from the package, not from a copy
+# here. Their inputs are read from this project's own `context.toml`.
+import sys as _sys
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+
+include: _CLAIMCHECK_RULES

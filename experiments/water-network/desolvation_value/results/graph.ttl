@@ -1,0 +1,248 @@
+@prefix cr: <http://mlcommons.org/croissant/> .
+@prefix evi: <https://w3id.org/EVI#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sc: <https://schema.org/> .
+@prefix tl: <https://w3id.org/claimcheck/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/exp/desolvation_value/records/scored.butina_cluster> a cr:Field ;
+    rdfs:comment "Butina cluster id. THE RESAMPLING UNIT: 494 congeneric ligands are not 494 independent observations." ;
+    sc:name "butina_cluster" ;
+    tl:inDataset "scored" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/desolvation_value/file/scored_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/desolvation_value/verdict/D0_size_is_the_bar> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/desolvation_value/relationship/D0_size_is_the_bar> .
+
+<https://w3id.org/claimcheck/exp/desolvation_value/verdict/D1_gas_interaction_ranks> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/desolvation_value/relationship/D1_gas_interaction_ranks> .
+
+<https://w3id.org/claimcheck/exp/desolvation_value/verdict/D2_desolvation_adds_ranking> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/desolvation_value/relationship/D2_desolvation_adds_ranking> .
+
+<https://w3id.org/claimcheck/exp/desolvation_value/verdict/D3_desolvation_alone> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/desolvation_value/relationship/D3_desolvation_alone> .
+
+<https://w3id.org/claimcheck/exp/desolvation_value/evidence/D0_size_is_the_bar> a evi:Evidence ;
+    rdfs:label """D0. Registered at 0.0 and EXPECTED TO BE REFUTED, positively: bigger ligands
+bind more tightly and heavy-atom count has been the strongest single predictor
+in every cohort measured here. This is the KNOWN-ANSWER check. If it is not
+refuted, the join between the MOPAC table and the labels is wrong and no other
+verdict in this project can be read.
+""" ;
+    sc:identifier "data/scored.csv :: n_heavy, experimental_pKD" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/desolvation_value/relationship/D0_size_is_the_bar> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/desolvation_value/evidence/D1_gas_interaction_ranks> a evi:Evidence ;
+    rdfs:label """D1. Registered at 0.0. The gas-phase interaction energy alone, which is what
+every scorer in this project currently computes. A more negative energy should
+mean tighter binding, so a refutation should come out NEGATIVE. Registered
+without a prediction of the sign because the same quantity on the ceiling cohort
+gave a median within-system Spearman of only +0.086 on supplied poses, and on
+this cohort it has never been adjudicated.
+""" ;
+    sc:identifier "data/scored.csv :: e_int_gas_kcal, experimental_pKD" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/desolvation_value/relationship/D1_gas_interaction_ranks> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/desolvation_value/evidence/D2_desolvation_adds_ranking> a evi:Evidence ;
+    rdfs:label """D2. THE EXPERIMENT. Registered at 0.0. e_int_solv is the gas-phase interaction
+energy plus the desolvation term, which is what miel computes as dG_score and
+what SQM2.20 scores with. Read it BESIDE D1 and not alone: the question is not
+whether this correlates but whether it correlates MORE than D1 does, and the
+paired per-cluster difference between the two, with its own interval, is
+computed in `analyse.py` and reported next to these verdicts. A term that costs
+six semi-empirical single points per complex and does not move the ranking is a
+term this project should stop planning to add.
+""" ;
+    sc:identifier "data/scored.csv :: e_int_solv_kcal, experimental_pKD" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/desolvation_value/relationship/D2_desolvation_adds_ranking> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/desolvation_value/evidence/D3_desolvation_alone> a evi:Evidence ;
+    rdfs:label """D3. Registered at 0.0. The desolvation term on its own. This separates two ways
+D2 could improve on D1: the term carries affinity information, or it merely
+rescales an energy that already did. A refutation here says the first; a null
+here with a D2 gain says the second. It also has a known failure mode worth
+watching, since desolvation scales with buried surface and therefore with ligand
+size, so a refutation must be read against D0 rather than as a discovery.
+""" ;
+    sc:identifier "data/scored.csv :: ddG_solv_kcal, experimental_pKD" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/desolvation_value/relationship/D3_desolvation_alone> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/desolvation_value/evidence/D4_control_finds_nothing> a evi:Evidence ;
+    rdfs:label """D4. Registered at 0.0 and REQUIRED TO HOLD. A seeded uniform draw over the same
+rows and the same clusters. If it is refuted the construction is broken and
+every verdict above is unreadable. Its interval width is also the honest
+statement of the smallest correlation this cohort can tell from nothing.
+""" ;
+    sc:identifier "data/scored.csv :: random_control, experimental_pKD" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/desolvation_value/relationship/D4_control_finds_nothing> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/desolvation_value/file/eint_labels_csv> a cr:FileObject ;
+    sc:name "eint_labels_csv" ;
+    sc:sha256 "869b3f3b67fde22a2e41741f060ffecc1608a767ebceb6b5dc26d15983c4f50d" ;
+    tl:manualSource "al_mace datasets/claimcheck/prefilter_audit/data/eint.csv" ;
+    tl:origin "manual" ;
+    tl:retrieved "2026-09-07" .
+
+<https://w3id.org/claimcheck/exp/desolvation_value/file/mopac_desolvation_csv> a cr:FileObject ;
+    sc:name "mopac_desolvation_csv" ;
+    sc:sha256 "2022d36116ab3cb127a391bf9c1d1d71b1b53911ec004baafe80a4bf40e83038" ;
+    tl:manualSource "al_mace results/mopac_desolvation.csv, written by the root script mopac_desolvation.py" ;
+    tl:origin "manual" ;
+    tl:retrieved "2026-09-07" .
+
+<https://w3id.org/claimcheck/exp/desolvation_value/records/scored.ddG_solv_kcal> a cr:Field ;
+    rdfs:comment "Desolvation penalty on binding, dG_solv(complex) minus dG_solv(pocket) minus dG_solv(ligand). Positive when burying the pair costs solvation." ;
+    sc:name "ddG_solv_kcal" ;
+    tl:inDataset "scored" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/desolvation_value/file/scored_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/desolvation_value/records/scored.e_int_gas_kcal> a cr:Field ;
+    rdfs:comment "PM6-D3H4X interaction energy in vacuum, E(complex) minus E(pocket) minus E(ligand), on the capped 6 A pocket. More negative is stronger." ;
+    sc:name "e_int_gas_kcal" ;
+    tl:inDataset "scored" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/desolvation_value/file/scored_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/desolvation_value/records/scored.e_int_solv_kcal> a cr:Field ;
+    rdfs:comment "The sum, e_int_gas_kcal plus ddG_solv_kcal. The quantity miel calls dG_score." ;
+    sc:name "e_int_solv_kcal" ;
+    tl:inDataset "scored" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/desolvation_value/file/scored_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/desolvation_value/records/scored.n_heavy> a cr:Field ;
+    rdfs:comment "Ligand heavy-atom count. The standard baseline, and the strongest single predictor of affinity in every cohort this project has measured." ;
+    sc:name "n_heavy" ;
+    tl:inDataset "scored" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/desolvation_value/file/scored_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/desolvation_value/records/scored.random_control> a cr:Field ;
+    rdfs:comment "A seeded uniform draw. The control that says what interval this design buys." ;
+    sc:name "random_control" ;
+    tl:inDataset "scored" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/desolvation_value/file/scored_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/desolvation_value/relationship/D4_control_finds_nothing> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.137, 0.063] for r = -0.029, resampling 175 butina_cluster(s)" ;
+    tl:ciHigh 6.3101e-02 ;
+    tl:ciLow -1.37344e-01 ;
+    tl:claimId "D4_control_finds_nothing" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -2.9065e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/desolvation_value> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "butina_cluster" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/desolvation_value/evidence/D4_control_finds_nothing> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/desolvation_value/records/scored.random_control> ;
+    tl:y <https://w3id.org/claimcheck/exp/desolvation_value/records/scored.experimental_pKD> .
+
+<https://w3id.org/claimcheck/exp/desolvation_value/relationship/D0_size_is_the_bar> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies OUTSIDE the 95% CI [0.136, 0.675] for r = 0.533, resampling 175 butina_cluster(s)" ;
+    tl:ciHigh 6.74733e-01 ;
+    tl:ciLow 1.35674e-01 ;
+    tl:claimId "D0_size_is_the_bar" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 5.32591e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/desolvation_value> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "butina_cluster" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/desolvation_value/evidence/D0_size_is_the_bar> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/desolvation_value/records/scored.n_heavy> ;
+    tl:y <https://w3id.org/claimcheck/exp/desolvation_value/records/scored.experimental_pKD> .
+
+<https://w3id.org/claimcheck/exp/desolvation_value/relationship/D1_gas_interaction_ranks> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies OUTSIDE the 95% CI [-0.641, -0.118] for r = -0.511, resampling 175 butina_cluster(s)" ;
+    tl:ciHigh -1.17629e-01 ;
+    tl:ciLow -6.41288e-01 ;
+    tl:claimId "D1_gas_interaction_ranks" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -5.11094e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/desolvation_value> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "butina_cluster" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/desolvation_value/evidence/D1_gas_interaction_ranks> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/desolvation_value/records/scored.e_int_gas_kcal> ;
+    tl:y <https://w3id.org/claimcheck/exp/desolvation_value/records/scored.experimental_pKD> .
+
+<https://w3id.org/claimcheck/exp/desolvation_value/relationship/D2_desolvation_adds_ranking> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies OUTSIDE the 95% CI [-0.592, -0.021] for r = -0.412, resampling 175 butina_cluster(s)" ;
+    tl:ciHigh -2.0947e-02 ;
+    tl:ciLow -5.92012e-01 ;
+    tl:claimId "D2_desolvation_adds_ranking" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -4.1185e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/desolvation_value> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "butina_cluster" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/desolvation_value/evidence/D2_desolvation_adds_ranking> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/desolvation_value/records/scored.e_int_solv_kcal> ;
+    tl:y <https://w3id.org/claimcheck/exp/desolvation_value/records/scored.experimental_pKD> .
+
+<https://w3id.org/claimcheck/exp/desolvation_value/relationship/D3_desolvation_alone> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies OUTSIDE the 95% CI [0.172, 0.532] for r = 0.424, resampling 175 butina_cluster(s)" ;
+    tl:ciHigh 5.32399e-01 ;
+    tl:ciLow 1.71768e-01 ;
+    tl:claimId "D3_desolvation_alone" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 4.23741e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/desolvation_value> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "butina_cluster" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/desolvation_value/evidence/D3_desolvation_alone> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/desolvation_value/records/scored.ddG_solv_kcal> ;
+    tl:y <https://w3id.org/claimcheck/exp/desolvation_value/records/scored.experimental_pKD> .
+
+<https://w3id.org/claimcheck/exp/desolvation_value/records/scored.experimental_pKD> a cr:Field ;
+    rdfs:comment "Measured affinity as pK_D, larger is tighter binding. The label." ;
+    sc:name "experimental_pKD" ;
+    tl:inDataset "scored" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/desolvation_value/file/scored_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/project/desolvation_value> a sc:Dataset ;
+    sc:distribution <https://w3id.org/claimcheck/exp/desolvation_value/file/eint_labels_csv>,
+        <https://w3id.org/claimcheck/exp/desolvation_value/file/mopac_desolvation_csv>,
+        <https://w3id.org/claimcheck/exp/desolvation_value/file/scored_csv> ;
+    sc:name "desolvation_value" .
+
+<https://w3id.org/claimcheck/exp/desolvation_value/file/scored_csv> a cr:FileObject ;
+    sc:name "scored_csv" ;
+    sc:sha256 "e5bd39a7e731bba9997cce5504fcd7563949d491a7ba67fabb6413d3fa0605a7" ;
+    tl:origin "computed" .
+

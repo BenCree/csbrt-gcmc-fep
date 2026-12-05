@@ -1,0 +1,1127 @@
+# h08_pocket_gcmc: N(t), the pocket water count against simulation time, and whether it has
+# equilibrated.
+#
+#   snakemake -n all                      # read the job list first, every time
+#   snakemake -c4 all                     # the EV-A71 arm and every verdict: CPU, seconds
+#   snakemake -c1 figures/claims          # one figure per claim
+#   snakemake -c1 data/h08_ligand_record.json      # what the H08 SDF says about itself
+#   snakemake -c1 data/h08_receptor_drop.pdb       # the receptor, water dropped, decided explicitly
+#
+# THERE IS NO WORKING H08 TARGET YET AND NO SUBMISSION RULE. `h08_prepared` is written but has
+# never completed; `h08_trace`, `h08_blocks` and `h08_figure` have never run, and the filenames
+# they expect are taken from the EV-A71 production stage rather than verified against a finished
+# H08 run. What blocks them is in LOG.md and the decisions are the owner's.
+#
+# TWO ARMS, AND WHY BOTH.
+#
+# `ev71_x7259a` reads a finished Loch production run of the EV-A71 2A density series, from files
+# already on disk at no GPU cost. It is the only arm that can say whether the production frames
+# the free-energy campaign seeded its bound legs from were equilibrated, because those frames
+# came from that series and not from H08. It is also the control on this code: the same
+# estimators, truncation and claim forms run here on a 2,500-frame trace from a completed run.
+#
+# `h08_*` is the new Loch GCMC run on the H08 pocket of CRY1, which is what the owner asked for.
+# Its claims are registered in context.pending.toml until its tables exist, so the EV-A71 arm
+# can be adjudicated without waiting on a GPU queue. Nothing is averaged across the two.
+#
+# NOTHING THAT COMPUTES A NUMBER RUNS OUTSIDE A RULE HERE, including the equilibration
+# detection, the block statistics and the two control series.
+import sys as _sys
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+include: _CLAIMCHECK_RULES
+
+
+#: The analysis environment: numpy, scipy, pymbar for Chodera's rule, MDAnalysis for the exact
+#: minimum image. Built 2026-11-15 as its own environment, so no other project's pins decide
+#: which pymbar this experiment gets.
+PY = "/home/ben/miniforge3/envs/h08gcmc/bin/python"
+
+#: Loch on thira: loch 2025.2.0, sire 2025.3.0, openmm 8.4, verified by importing GCMCSampler.
+#: THE SKILL AT csbrt-gcmc-fep/moshe/references/loch-ludovic-SKILL.md PINS SIRE 2025.4.0 AND THE
+#: CHANNEL NO LONGER CARRIES IT; 2025.3.0 is what openbiosim ships beside loch 2025.2.0 today.
+#: The drift is recorded rather than worked around, and re-pinning is a separate job.
+LOCH_PY = "/home/ben/miniforge3/envs/loch-gcmc/bin/python"
+
+#: RDKit, for reading the ligand record only. A separate interpreter from PY because the
+#: analysis environment carries no cheminformatics and has no reason to.
+PREP_PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+
+JOBREG = "/home/ben/miniforge3/envs/al_mace/bin/python /home/ben/code/al_mace/jobreg.py"
+
+# ----------------------------------------------------------------------------------- the inputs
+
+#: The Loch pipeline this experiment runs, read-only. It is the owner's own repository and
+#: nothing here writes into it.
+CSBRT = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep"
+LOCH_SCRIPTS = CSBRT + "/loch_fep_pipeline/scripts"
+
+#: The finished EV-A71 production run, as released. One ligand, x7259a, 2,500 production frames.
+EV71_SERIES = CSBRT + "/ev71_gcmc_validation_data/single_ligand_density_example/x7259a-density"
+
+#: The H08 pocket, in H08's OWN structure, pinned by absolute path. 198 files are named
+#: recfinal_*.pdb across this tree and they hold 65 distinct structures, with one PDB code naming
+#: several different files, so a receptor is never resolved here by code or by glob.
+H08_RECEPTOR = (
+    "/home/ben/code/projects/targets/cry1/cry_nanocarbon/docked/secondary_pocket/itbm/H08/"
+    "recfinal_h08.pdb"
+)
+H08_LIGAND = (
+    "/home/ben/code/projects/targets/cry1/cry_nanocarbon/docked/secondary_pocket/itbm/H08/"
+    "lig_h.sdf"
+)
+
+#: Large outputs go to /work, never /home.
+H08_WORK = "/work/ben/h08_pocket_gcmc"
+
+# ------------------------------------------------------------------------------- the parameters
+#
+# EVERY VALUE IN THIS BLOCK IS A DECISION AND EVERY ONE OF THEM IS THE PROJECT OWNER'S. They are
+# set here so the experiment can run, recorded in context.toml, and reported as taken rather
+# than chosen. The first four are the Loch pipeline's own constants and are not this
+# experiment's to pick; they are quoted from
+# csbrt-gcmc-fep/loch_fep_pipeline/scripts/ev71_loch_common.py so that changing them is a
+# visible act.
+
+#: GCMC sphere radius. The pipeline's SPHERE_RADIUS, centred on the ligand (`resname LIG`).
+SPHERE_RADIUS_A = 10.0
+#: Excess chemical potential of TIP3P water. The pipeline's MU_EX.
+MU_EX = "-6.09 kcal/mol"
+#: Standard volume per water. The pipeline's STANDARD_VOLUME.
+STANDARD_VOLUME = "30.345 A^3"
+#: Ghost waters the sampler carries. The pipeline's NUM_GHOSTS.
+NUM_GHOSTS = 45
+
+#: Blocks per arm, the resampling unit. Declared before the data and never tuned to the
+#: correlation time afterwards.
+N_BLOCKS = 20
+
+#: Picoseconds between reported frames: PRODUCTION_MD_STEPS 2000 at TIMESTEP_FS 2.0 is 4.0 ps,
+#: one report per production cycle.
+PS_PER_FRAME = 4.0
+
+#: The seed. Recorded on every row, and the only thing that makes a replica different from
+#: another. Loch's GCMCSampler takes a `seed` keyword, which this lab's grand runs did not:
+#: `gcmc_sampler_acceptance` records that grand draws every Monte Carlo decision from the
+#: process-global numpy state, so no run of that campaign can be repeated exactly. ACCEPTING A
+#: SEED IS NOT THE SAME AS BEING REPRODUCIBLE and this has not been tested here: no two Loch
+#: runs at one seed have been compared. The seed is recorded; reproducibility is not claimed.
+SEED = 20261115
+
+# ------------------------------------------------- the H08 chemistry, decided by the owner
+#
+# DECISION, PROJECT OWNER, 2026-11-16: H08 IS THE ALCOHOL. The simulated form is the
+# OCH2CH2NH- alcohol with the carboxylate deprotonated, formula C19H25N6O4-, net formal charge
+# -1, multiplicity 1. The SDF at H08_LIGAND is already that molecule
+# (data/h08_ligand_record.json: `formal_charge_as_drawn` -1, SMILES carrying `[H]OC([H])([H])`
+# and `C(=O)[O-]`), so the declaration and the file agree.
+#
+# THIS IS NOT THE MOLECULE TWO OTHER EXPERIMENTS IN THIS PROGRAMME SIMULATED. `cry_dynamics_
+# deeptime` and `h08_binding_mode_md` both ran the ALDEHYDE (their context.toml says so in
+# terms: "The simulated form is the ALDEHYDE ... SMILES ...NCC=O"). Nothing from those runs may
+# be pooled with anything here: they are a different compound under one name.
+LIGAND_CHARGE = -1
+LIGAND_MULTIPLICITY = 1
+LIGAND_FORM = "alcohol (OCH2CH2NH-), carboxylate deprotonated"
+CHARGE_DECIDED_BY = "project owner, 2026-11-16: H08 is the alcohol, formal charge -1, multiplicity 1"
+
+# --------------------------------------------------------- the protocol, stage by stage
+#
+# The production schedule is the Loch pipeline's own, quoted from ev71_loch_common.py:
+# PRODUCTION_CYCLES 2500, PRODUCTION_ATTEMPTS 200, PRODUCTION_MD_STEPS 2000 at 2 fs, so 10 ns
+# and 500,000 insertion and deletion attempts with one report per cycle.
+PRODUCTION_CYCLES = 2500
+PRODUCTION_ATTEMPTS = 200
+PRODUCTION_MD_STEPS = 2000
+
+#: UVT1, THE FAILING TWIN, AND THE ONE DELIBERATE DEVIATION FROM THE PIPELINE DEFAULT.
+#: The default is UVT1_INITIAL_ATTEMPTS = 10,000 followed by UVT1_CYCLES = 100 cycles of
+#: UVT1_ATTEMPTS = 1,000. Reading ev71_equilibrate.py settles what that means for a claim about
+#: the stage: the initial move is performed BEFORE the cycle loop and therefore before the
+#: first `write_ghost_residues()` and the first `print_sampler`, so 10,000 of the 110,000
+#: attempts (9.1%) leave no record of any kind. If the pocket fills inside them, the recorded
+#: history is flat however far the stage drifted, and the failing twin passes by construction:
+#: H4 would be untestable. INITIAL_ATTEMPTS 0 with 110 cycles performs the same 110,000
+#: attempts with every one inside a reported cycle. The MD content of the stage changes by 50
+#: steps, 0.1 ps, out of 1.1 ps. Settled 2026-11-16, before any H08 data existed.
+UVT1_INITIAL_ATTEMPTS = 0
+UVT1_CYCLES = 110
+UVT1_ATTEMPTS = 1000
+UVT1_MD_STEPS = 5
+NPT_STEPS = 1000000
+UVT2_CYCLES = 125
+
+#: Picoseconds between UVT1 reports: 5 MD steps at 2 fs.
+UVT1_PS_PER_FRAME = UVT1_MD_STEPS * 2.0 / 1000.0
+
+#: Where a finished arm's files sit on thira. One directory per arm, never shared.
+H08_RUNS = H08_WORK + "/runs"
+
+#: Where the talk is being built. The figure and its caption are copied here, never generated
+#: here, so the only producer of either is this experiment's own rule.
+TALK_DRAFT = "/home/ben/code/projects/targets/cry1/talk_draft"
+
+#: Where a locally produced or fetched trajectory lands on PAROS. Large outputs go off /home:
+#: `h08-raw.dcd` is 2,500 frames of 68,118 atoms, of order 2 GB, and a project's own `data/`
+#: holds only small tables it derived. The small per-cycle tables this experiment publishes
+#: stay in `data/`; the trajectory they are computed from does not.
+#:
+#: IT IS `/spare/ben` AND NOT `/work/ben`, WHICH IS A THIRA PATH. `/work` on paros is
+#: root-owned and empty, and `/scratch` and `/data` are not writable either; the first local
+#: launch failed with `PermissionError: [Errno 13] Permission denied: '/work/ben'`.
+#: `/spare/ben` is this machine's writable scratch with 169 GB free and is where the deposited
+#: structures this programme uses already live. The thira path stays in `H08_WORK` for the
+#: cluster route.
+H08_LOCAL_RUNS = "/spare/ben/h08_pocket_gcmc/runs"
+
+#: The two arms. THE DECISION TO RUN BOTH IS THE PROJECT OWNER'S, 2026-11-16, and his reason is
+#: that `drop` asks whether GCMC finds the deposited water and `keep` whether it retains it, so
+#: together they say more than either alone. ONE HALF OF THAT READING DOES NOT SURVIVE CONTACT
+#: WITH THE CODE and the finding is recorded here rather than left in the reply:
+#: `ev71_equilibrate.py` calls `sampler.delete_waters(context)` before the minimiser, and
+#: loch/_sampler.py:857 documents it as "Delete any waters within the GCMC sphere. (Convert to
+#: ghosts.)". Every water inside the 10 A sphere is therefore removed at the start of UVT1 in
+#: BOTH arms. data/pocket_before_h08.json counts 7 of the 250 deposited waters inside that
+#: radius, so `keep` retains 243 waters that are all outside the sphere and 0 inside it. The
+#: arms differ in the water around the pocket, not in the water in it, and NO RUN OF THIS
+#: PIPELINE CAN ASK WHETHER GCMC RETAINS DEPOSITED POCKET WATER. Asking that needs the
+#: delete_waters call removed, which is a change to the owner's pipeline and his decision.
+ARMS = ["drop", "keep"]
+#: The arms that can actually be prepared. `keep` is NOT among them and that is a finding, not
+#: an omission: job 110439 refused it with "Unsupported receptor residue 'HOH'; only standard
+#: amino acids are accepted in this EV71 preparation path", because `normalize_receptor` rejects
+#: every HETATM record and every ATOM record outside the twenty standard amino acids. Its claims
+#: stay registered in context.pending.toml, unedited and not adjudicated, with the reason.
+#: `ARMS` above is still both, because `rule h08_staged` builds and submits both and the
+#: refusal is what the keep arm returned.
+RUNNABLE_ARMS = ["drop"]
+
+#: Per-arm protocol numbers, so the reduced validation run can go through the SAME rules as the
+#: production arm instead of having none. It is REGISTERED TO NO CLAIM and nothing in
+#: context.toml or context.pending.toml reads its tables: its only job is to exercise the
+#: regex in sampler_log_trace.py, the ghost file's index space and H6's zero-difference against
+#: real Loch output before 10 ns of GPU time is spent on them. Its name says what it is and its
+#: directory keeps it apart.
+ARM_PROTOCOL = {
+    "drop": {
+        "cycles": PRODUCTION_CYCLES,
+        "attempts": PRODUCTION_ATTEMPTS,
+        "ps_per_frame": PS_PER_FRAME,
+        "uvt1_cycles": UVT1_CYCLES,
+        "uvt1_attempts": UVT1_ATTEMPTS,
+        "uvt1_ps_per_frame": UVT1_PS_PER_FRAME,
+        "blocks": N_BLOCKS,
+    },
+    "keep": {
+        "cycles": PRODUCTION_CYCLES,
+        "attempts": PRODUCTION_ATTEMPTS,
+        "ps_per_frame": PS_PER_FRAME,
+        "uvt1_cycles": UVT1_CYCLES,
+        "uvt1_attempts": UVT1_ATTEMPTS,
+        "uvt1_ps_per_frame": UVT1_PS_PER_FRAME,
+        "blocks": N_BLOCKS,
+    },
+    #: The reduced run: 5 cycles of 100 MD steps at 2 fs, so 0.2 ps a frame, and 5 UVT1 cycles
+    #: of 200 attempts. Five frames cannot be split into 20 blocks, so its block count is 5 and
+    #: that is a statement about the run and not a tuned parameter: nothing is claimed on it.
+    "sm75_g0": {
+        "cycles": 5,
+        "attempts": 200,
+        "ps_per_frame": 100 * 2.0 / 1000.0,
+        "uvt1_cycles": 5,
+        "uvt1_attempts": 200,
+        "uvt1_ps_per_frame": UVT1_PS_PER_FRAME,
+        "blocks": 5,
+    },
+}
+ANALYSABLE_ARMS = sorted(ARM_PROTOCOL)
+
+
+rule all:
+    """The EV-A71 arm end to end, and every verdict in the corpus."""
+    input:
+        "data/trace_ev71_x7259a.csv",
+        "data/blocks_ev71_x7259a.csv",
+        "data/halves_ev71_x7259a.csv",
+        "data/known_answer_ev71.csv",
+        "data/control_shuffled_ev71_x7259a.csv",
+        "data/control_constant_ev71_x7259a.csv",
+        "data/equilibration_ev71_x7259a.csv",
+        "figures/n_vs_t_ev71_x7259a.png",
+        "figures/n_vs_t_ev71_x7259a.caption.txt",
+        CLAIMCHECK_OUTPUTS,
+
+
+rule ev71_trace:
+    """N(t) for the EV-A71 pocket, recovered from the per-frame site array the campaign kept.
+
+    CPU, seconds. Reads the released `-frame-site-series.npz`, which is the only per-frame water
+    record that survived: the sphere water count was computed per frame and reduced to a
+    minimum, a mean and a maximum by ev71_density_sites.py, and the array was never saved.
+    """
+    input:
+        script="scripts/ev71_site_trace.py",
+        library="scripts/trace_lib.py",
+        series=EV71_SERIES,
+    output:
+        trace="data/trace_ev71_x7259a.csv",
+        known="data/known_answer_ev71.csv",
+        summary="data/ev71_source_summary.json",
+    log:
+        "logs/ev71_trace.log",
+    shell:
+        "{PY} {input.script} --series {input.series} --label ev71_x7259a "
+        "--ps-per-frame " + str(PS_PER_FRAME) + " --trace {output.trace} "
+        "--known {output.known} --summary {output.summary} > {log} 2>&1"
+
+
+rule ev71_blocks:
+    """The block, half-run and equilibration tables for the EV-A71 arm, and its two controls.
+
+    The Chodera truncation is applied here and everything downstream is computed on what
+    remains, so no mean in this experiment starts at frame 0.
+    """
+    input:
+        script="scripts/blocks_from_trace.py",
+        library="scripts/trace_lib.py",
+        trace="data/trace_ev71_x7259a.csv",
+    output:
+        blocks="data/blocks_ev71_x7259a.csv",
+        halves="data/halves_ev71_x7259a.csv",
+        equilibration="data/equilibration_ev71_x7259a.csv",
+        shuffled="data/control_shuffled_ev71_x7259a.csv",
+        constant="data/control_constant_ev71_x7259a.csv",
+    log:
+        "logs/ev71_blocks.log",
+    shell:
+        "{PY} {input.script} --trace {input.trace} --arm ev71_x7259a "
+        "--count-column n_sites --change-column n_site_changes "
+        "--swap-column n_site_identity_swaps "
+        "--blocks " + str(N_BLOCKS) + " --seed " + str(SEED) + " "
+        "--blocks-out {output.blocks} --halves-out {output.halves} "
+        "--equilibration-out {output.equilibration} "
+        "--shuffled-out {output.shuffled} --constant-out {output.constant} > {log} 2>&1"
+
+
+rule ev71_figure:
+    """The N against t figure, which is the deliverable, and its commentary beside it."""
+    input:
+        script="scripts/figure_n_vs_t.py",
+        library="scripts/trace_lib.py",
+        trace="data/trace_ev71_x7259a.csv",
+        blocks="data/blocks_ev71_x7259a.csv",
+        equilibration="data/equilibration_ev71_x7259a.csv",
+    output:
+        figure="figures/n_vs_t_ev71_x7259a.png",
+        commentary="figures/n_vs_t_ev71_x7259a.commentary.md",
+        caption="figures/n_vs_t_ev71_x7259a.caption.txt",
+    log:
+        "logs/ev71_figure.log",
+    shell:
+        "{PY} {input.script} --trace {input.trace} --blocks {input.blocks} "
+        "--caption {output.caption} "
+        "--equilibration {input.equilibration} --count-column n_sites "
+        "--y-label 'Hydration sites occupied (count)' "
+        "--system 'EV-A71 2A protease with ligand x7259a' "
+        "--figure {output.figure} --commentary {output.commentary} > {log} 2>&1"
+
+
+# =============================================================================================
+# THE H08 ARM
+#
+# Not in `rule all`: it needs a GPU through SLURM and its claims live in context.pending.toml
+# until its tables exist. Both rules below are written before the first run, because editing a
+# script afterwards makes Snakemake delete the output, correctly, and that cost this lab
+# forty-two minutes twice on 2026-09-06.
+# =============================================================================================
+
+
+rule h08_pocket_before:
+    """The H08 pocket as deposited: the frame check, and the water that is already there.
+
+    Two things. Whether the ligand and the receptor are in one frame, which is checked
+    geometrically because the two files declare DIFFERENT CRYST1 boxes (the receptor
+    76.720 x 113.110 x 145.550, the ligand's own pdb_header property 102.838 cubic) and because
+    a ligand in the wrong frame does not raise. And the number of deposited water molecules
+    within the sphere radius of the ligand centroid, which is the BEFORE of the owner's
+    before-and-after. CPU, seconds.
+    """
+    input:
+        script="scripts/pocket_before.py",
+        receptor=H08_RECEPTOR,
+        ligand=H08_LIGAND,
+    output:
+        table="data/pocket_before_h08.csv",
+        report="data/pocket_before_h08.json",
+    log:
+        "logs/h08_pocket_before.log",
+    shell:
+        "{PY} {input.script} --receptor {input.receptor} --ligand {input.ligand} "
+        "--radius " + str(SPHERE_RADIUS_A) + " --contact 4.0 "
+        "--out {output.table} --report {output.report} > {log} 2>&1"
+
+
+rule h08_ligand_record:
+    """What the H08 SDF says about itself: formula, SMILES, and the formal charge as drawn.
+
+    The preparation requires `charge` and `multiplicity` properties that this SDF does not
+    carry. This rule reports what the file implies so the owner's decision is between stated
+    alternatives. It chooses nothing and nothing downstream reads it automatically.
+    """
+    input:
+        script="scripts/ligand_record.py",
+        ligand=H08_LIGAND,
+    output:
+        report="data/h08_ligand_record.json",
+    log:
+        "logs/h08_ligand_record.log",
+    shell:
+        "{PREP_PY} {input.script} --ligand {input.ligand} --report {output.report} > {log} 2>&1"
+
+
+rule h08_receptor_normalised:
+    """Put recfinal_h08.pdb into the form the Loch preparation accepts, water decided explicitly.
+
+    `prepare_ev71_system.py` refuses a receptor carrying HETATM records so that none is
+    silently discarded, and recfinal_h08.pdb carries 750 such records, all of them
+    crystallographic water: 250 oxygens and 500 hydrogens, so 250 WATER MOLECULES. Everything
+    else about that file already satisfies the contract: one chain A, 7,993 ATOM records, one
+    TER immediately after the last of them, one END, no MODEL records, no altlocs. Whether the
+    water is the only obstacle is NOT established: the preparation refuses the ligand SDF
+    before the receptor normalisation runs, so its later checks are untested on this file.
+
+    THE WILDCARD IS THE DECISION. `data/h08_receptor_{waters}.pdb` is built with `waters=drop`
+    or `waters=keep` and there is no default, so which was run is visible in the target name,
+    in the report beside it and in Snakemake's own record. WHICH ONE TO USE IS THE PROJECT
+    OWNER'S DECISION: `drop` asks whether GCMC finds the deposited water, `keep` asks whether it
+    retains it, and they are different experiments.
+    """
+    input:
+        script="scripts/normalise_receptor_for_loch.py",
+        receptor=H08_RECEPTOR,
+    output:
+        pdb="data/h08_receptor_{waters}.pdb",
+        report="data/h08_receptor_{waters}.json",
+    wildcard_constraints:
+        waters="drop|keep",
+    log:
+        "logs/h08_normalise_{waters}.log",
+    shell:
+        "{PY} {input.script} --receptor {input.receptor} --waters {wildcards.waters} "
+        "--out {output.pdb} --report {output.report} > {log} 2>&1"
+
+
+#: PDB2PQR/PROPKA, the protonation step this repository already uses. `protein_prep/run_all.sh`
+#: exports it as "PDB2PQR/PROPKA binary (from the `protonate` env) used for pH-based
+#: protonation" and `of3_protonate.py` is the step that calls it. SPRUCE IS NOT IN THIS
+#: REPOSITORY: grepping the whole of csbrt-gcmc-fep for spruce, Spruce and SPRUCE returns
+#: nothing, so no OpenEye licence question arises and no fallback was needed, because there was
+#: nothing to fall back from. Recorded rather than assumed.
+PROTONATE_PY = "/home/ben/miniforge3/envs/protonate/bin/python"
+PDB2PQR = "/home/ben/miniforge3/envs/protonate/bin/pdb2pqr30"
+
+#: The repository's own protonation step, read-only. It lives only in the handoff source tree;
+#: `loch_fep_pipeline/scripts` does not carry it.
+OF3_PROTONATE = (
+    CSBRT + "/aldo/full_source_tree/cry1_fep_handoff_20260805/pipeline/csbrt/src/csbrt/"
+    "of3_protonate.py"
+)
+
+#: pH for the receptor. THE PROJECT OWNER'S DECISION, 2026-11-16: re-protonate at pH 7 and
+#: record the state per residue. NOTE A DISAGREEMENT RATHER THAN SMOOTHING IT OVER: this
+#: repository's own `of3_protonate.py` defaults to 7.4, and the standing lab ruling
+#: `R-protonation-tool` in /home/ben/code/shared/ledger/RULINGS.toml fixes the LIGAND tool at
+#: pH 7.4. The receptor is run at 7.0 as instructed and ALSO at 7.4, and the two assignments
+#: are compared, so whether the half-unit matters here is measured rather than argued.
+RECEPTOR_PH = "7.0"
+RECEPTOR_PH_COMPARISON = "7.4"
+
+
+rule h08_receptor_reprotonated:
+    """Re-protonate a COPY of the H08 receptor at pH, with this repository's own step.
+
+    THE ORIGINAL IS NEVER TOUCHED. `recfinal_h08.pdb` is copied into this experiment's work
+    area and every tool runs on the copy; the project owner authorised re-protonation, not
+    in-place editing of an input structure.
+
+    WHICH TOOL AND WHY THIS ONE. `of3_protonate.py` from the handoff source tree, which runs
+    `pdb2pqr30 --ff=AMBER --ffout=AMBER --keep-chain --with-ph=<ph>
+    --titration-state-method=propka`. It is the step this repository already has:
+    `protein_prep/run_all.sh` exports the same binary for "pH-based protonation", and
+    `of3_protonate.fix_ter_records` exists specifically because "the endpoint receptor audit
+    requires the TER record to name the final residue", which is `normalize_receptor` in
+    `prepare_ev71_system.py`. The two scripts are halves of one path.
+
+    `--ph` is a wildcard with no default so both pH values are built and compared.
+    """
+    input:
+        script=OF3_PROTONATE,
+        receptor=H08_RECEPTOR,
+    output:
+        protonated="data/h08_reprotonated_ph{ph}.pdb",
+        pqr="data/h08_reprotonated_ph{ph}.pqr",
+    wildcard_constraints:
+        ph=r"[0-9]+p[0-9]+",
+    params:
+        ph=lambda w: w.ph.replace("p", "."),
+        working_copy="data/h08_receptor_source_copy.pdb",
+    log:
+        "logs/h08_reprotonate_{ph}.log",
+    shell:
+        "cp {input.receptor} {params.working_copy} && "
+        "{PROTONATE_PY} {input.script} --input {params.working_copy} "
+        "--output {output.protonated} --ph {params.ph} --pdb2pqr {PDB2PQR} > {log} 2>&1"
+
+
+#: The CYS363 thiolate fix, and the experiment whose rule and ruling it comes from. Reused
+#: rather than rewritten, because the project owner already decided this exact question on this
+#: exact residue on 2026-11-16 and consistency with that decision is the point. It should move
+#: to shared/lib when a third experiment needs it.
+HALOGEN_WALK = "/home/ben/code/projects/targets/cry1/experiments/halogen_walk"
+
+
+rule h08_receptor_cys_fixed:
+    """CYM363 becomes a neutral reduced CYS with an HG. THE OWNER'S DECISION, 2026-11-16, REUSED.
+
+    PROPKA assigns residue A363 as CYM, the deprotonated thiolate, carrying a formal -1 and no
+    HG, at pH 7.0 and at pH 7.4 alike. That assignment is NOT ACCEPTED, and the decision is not
+    this experiment's to take or to retake: the project owner settled it on 2026-11-16 and the
+    reasoning is in /home/ben/code/projects/targets/cry1/experiments/halogen_walk/LOG.md with
+    its receipt in that experiment's results/receptor_cys_fix.json. Read from the deposited
+    6kx4.cif rather than argued: CYS363's nearest SG partner is 3.64 A where a disulfide is
+    about 2.05 A, 6KX4 contains no disulfide at all over its 12 cysteines, and its only HETATM
+    records are 374 waters so no metal was stripped. CYS363 is a free reduced cysteine and the
+    CYM assignment came from the pKa prediction alone.
+
+    THIS RAISES THE RECEPTOR'S CHARGE BY ONE AND IS A MODELLING CHOICE, NOT A REPAIR. It
+    overrides a predicted low cysteine pKa and every water number this experiment produces
+    inherits it, which is why it is in the receipt and in the figure commentary.
+
+    The same question also reached this experiment independently: funnel_e2e's LOG records
+    "h08 HID=8 HIE=1 HIP=1 CYM=1" for this very receptor, which is exactly what PROPKA returned
+    here, so the assignment reproduces across two experiments.
+    """
+    input:
+        script=HALOGEN_WALK + "/scripts/fix_reduced_cys.py",
+        helpers=HALOGEN_WALK + "/scripts/cap_receptor.py",
+        receptor="data/h08_reprotonated_ph{ph}.pdb",
+    output:
+        pdb="data/h08_cys_fixed_ph{ph}.pdb",
+        receipt="data/h08_cys_fix_ph{ph}.json",
+    wildcard_constraints:
+        ph=r"[0-9]+p[0-9]+",
+    log:
+        "logs/h08_cys_fix_{ph}.log",
+    shell:
+        "{PREP_PY} {input.script} --receptor {input.receptor} "
+        "--out {output.pdb} --receipt {output.receipt} > {log} 2>&1 && cat {log}"
+
+
+rule h08_receptor_adapted:
+    """Hand the protonated receptor to the checked-out audit in the form it accepts.
+
+    The audit in `loch_fep_pipeline/scripts/prepare_ev71_system.py` is the EARLIER of two
+    generations of this contract and it refuses `HID`, `HIE` and `HIP`; it derives each
+    histidine's template itself from `HD1` and `HE2`. The assignment therefore has to reach it
+    in the hydrogens. Before any name is collapsed, the adapter re-derives every template the
+    way that audit will and refuses unless it reproduces PROPKA's name exactly, which is what
+    `porting.md` lines 56 to 62 require. The per-residue assignment is written to the receipt.
+    """
+    input:
+        script="scripts/adapt_protonated_receptor.py",
+        protonated="data/h08_cys_fixed_ph{ph}.pdb",
+    output:
+        pdb="data/h08_receptor_adapted_ph{ph}.pdb",
+        report="data/h08_receptor_adapted_ph{ph}.json",
+    wildcard_constraints:
+        ph=r"[0-9]+p[0-9]+",
+    params:
+        ph=lambda w: w.ph.replace("p", "."),
+    log:
+        "logs/h08_adapt_{ph}.log",
+    shell:
+        "{PY} {input.script} --protonated {input.protonated} --out {output.pdb} "
+        "--report {output.report} --ph {params.ph} "
+        "--tool 'pdb2pqr 3.7.1 with propka 3.5.1, via csbrt of3_protonate.py' > {log} 2>&1"
+
+
+rule h08_receptor_final:
+    """The receptor each arm actually runs: re-protonated, CYS-fixed, water decided.
+
+    The chain is recfinal_h08.pdb (read only, copied) -> PDB2PQR/PROPKA at pH -> CYM363 to
+    neutral CYS per the owner's 2026-11-16 decision -> histidine names collapsed to HIS with
+    the assignment verified against the downstream inference -> water dropped or kept. The
+    protonation step already drops the water, so `drop` is a copy and `keep` puts it back.
+    """
+    input:
+        script="scripts/final_receptor_waters.py",
+        protein="data/h08_receptor_adapted_ph" + RECEPTOR_PH.replace(".", "p") + ".pdb",
+        source=H08_RECEPTOR,
+    output:
+        pdb="data/h08_receptor_final_{waters}.pdb",
+        report="data/h08_receptor_final_{waters}.json",
+    wildcard_constraints:
+        waters="drop|keep",
+    log:
+        "logs/h08_receptor_final_{waters}.log",
+    shell:
+        "{PY} {input.script} --protein {input.protein} --source {input.source} "
+        "--waters {wildcards.waters} --out {output.pdb} --report {output.report} > {log} 2>&1"
+
+
+rule h08_chain_break_check:
+    """Is the backbone physically continuous, or is a break numbered over?
+
+    The preparation audit checks consecutive numbering and a single TER, neither of which is a
+    statement about geometry, so a gap that is numbered over passes it and tleap builds a
+    peptide bond across it. 7DLI has exactly such a break at Ser395/His396 at 14.8 A Ca-Ca, and
+    halogen_walk capped two in the campaign receptor on the owner's decision of 2026-11-16.
+    This receptor is a different file and had never been checked. Nothing is repaired here.
+    """
+    input:
+        script="scripts/chain_break_check.py",
+        receptor="data/h08_receptor_final_drop.pdb",
+    output:
+        report="data/h08_chain_breaks.json",
+    log:
+        "logs/h08_chain_breaks.log",
+    shell:
+        "{PY} {input.script} --receptor {input.receptor} --max-peptide-angstrom 2.0 "
+        "--report {output.report} > {log} 2>&1; cat {log}"
+
+
+rule h08_heavy_atom_displacement:
+    """Did re-protonation move a heavy atom, and did it move one in the pocket?
+
+    PDB2PQR debumps and optimises the hydrogen-bond network unless `--nodebump` and `--noopt`
+    are passed, and `of3_protonate.py` passes neither, so heavy atoms may have moved: an amide
+    flip on an Asn or Gln and a histidine ring rotation both do. The H08 pose was docked
+    against the ORIGINAL receptor and the GCMC sphere is centred on that ligand, so a
+    displacement inside the pocket changes what is being measured. Reported, with no threshold
+    applied; whether it is acceptable is the project owner's decision.
+    """
+    input:
+        script="scripts/heavy_atom_displacement.py",
+        original=H08_RECEPTOR,
+        final="data/h08_receptor_final_drop.pdb",
+        ligand=H08_LIGAND,
+    output:
+        report="data/h08_heavy_atom_displacement.json",
+    log:
+        "logs/h08_heavy_atom_displacement.log",
+    shell:
+        "{PY} {input.script} --original {input.original} --final {input.final} "
+        "--ligand {input.ligand} --pocket-radius " + str(SPHERE_RADIUS_A) + " "
+        "--report {output.report} > {log} 2>&1 && cat {log}"
+
+
+rule h08_receptor_protonation:
+    """What the preparation's duplicate-atom-name refusal is actually about.
+
+    `prepare_ev71_system.py` line 275 refuses recfinal_h08.pdb with "Duplicate atom name 'H' in
+    receptor residue ('A', '   7', ' ')", which names the residue and not the problem. This
+    rule reports which atoms share a name, which heavy atom each is bonded to, and for every
+    histidine whether a hydrogen sits on ND1, on NE2 or on both. A hydrogen on both ring
+    nitrogens is the doubly protonated form and carries +1 whatever the atoms are called.
+
+    IT TAKES NO DECISION AND WRITES NO CORRECTED RECEPTOR. The histidine protonation states are
+    the project owner's to set.
+    """
+    input:
+        script="scripts/receptor_protonation_audit.py",
+        receptor=H08_RECEPTOR,
+    output:
+        report="data/h08_receptor_protonation.json",
+    log:
+        "logs/h08_receptor_protonation.log",
+    shell:
+        "{PY} {input.script} --receptor {input.receptor} --bond-angstrom 1.3 "
+        "--report {output.report} > {log} 2>&1"
+
+
+rule h08_ligand_charged:
+    """Write the SDF the Loch preparation will accept: the same molecule, with its charge.
+
+    WHY A RULE AND NOT A FLAG. `prepare_ev71_system.py` takes `--ligand-charge`, and it does
+    not help: `main()` line 547 calls `ligand_record()`, which at line 123 reads the SDF's own
+    `charge` property and RAISES when it is absent, before line 548 ever looks at the flag.
+    That is the error the one direct attempt hit. The metadata has to be in the file; the flag
+    can only restate it, and line 549 refuses a flag that disagrees.
+
+    The charge written is the owner's decision, declared above and passed in, and the script
+    refuses to write one that disagrees with the molecular graph's own formal charge.
+    """
+    input:
+        script="scripts/charge_ligand_sdf.py",
+        ligand=H08_LIGAND,
+    output:
+        sdf="data/h08_ligand_charged.sdf",
+        report="data/h08_ligand_charged.json",
+    log:
+        "logs/h08_ligand_charged.log",
+    shell:
+        "{PREP_PY} {input.script} --ligand {input.ligand} "
+        "--charge " + str(LIGAND_CHARGE) + " --multiplicity " + str(LIGAND_MULTIPLICITY) + " "
+        "--decided-by '" + CHARGE_DECIDED_BY + "' "
+        "--out {output.sdf} --report {output.report} > {log} 2>&1"
+
+
+rule h08_staged:
+    """Put this arm's inputs and the pipeline's own scripts on thira, where the GPUs are.
+
+    MOVING FILES COMPUTES NOTHING and this rule is here only so the submission has one declared
+    predecessor. The preparation itself is NOT run here: it needs antechamber, parmchk2 and
+    tleap, which are in the `gcmc_holo` environment on thira and in no environment on paros,
+    and it is the first stage of the cluster job so that the prepared topology is produced on
+    the machine that consumes it and is hashed into the run's own checkpoint there.
+    """
+    input:
+        receptor="data/h08_receptor_final_{waters}.pdb",
+        ligand="data/h08_ligand_charged.sdf",
+        sbatch="cluster/h08_gcmc.sbatch",
+        check="cluster/check_h08_run.py",
+    output:
+        marker="data/h08_staged_{waters}.json",
+    wildcard_constraints:
+        waters="drop|keep",
+    log:
+        "logs/h08_staged_{waters}.log",
+    shell:
+        "bash scripts/stage_to_thira.sh {wildcards.waters} {input.receptor} {input.ligand} "
+        "{output.marker} > {log} 2>&1"
+
+
+rule h08_system_charges:
+    """The per-residue charge of the built system, fetched from the run that measured it.
+
+    VERIFY, DO NOT ASSUME. Four steps wrote residue names on the way to this topology: PROPKA,
+    the CYS363 fix, the histidine adapter and `normalize_receptor`. All four could agree about
+    a name and still leave a system parameterised as something else, and the AMBER topology
+    then calls every histidine `HIS` whatever template tleap used, so the file cannot be asked.
+    `scripts/verify_system_charges.py` runs inside the cluster job, reads each particle's charge
+    from the built System's NonbondedForce, sums it per residue, and compares it against the
+    adapter's receipt position by position. This rule only brings the result back.
+
+    It is the check that caught CYS363 in the RBFE work, and the one that would catch a
+    histidine named HID and built as HIP.
+    """
+    input:
+        marker="data/h08_staged_{arm}.json",
+    output:
+        report="data/h08_system_charges_{arm}.json",
+    wildcard_constraints:
+        arm="|".join(ANALYSABLE_ARMS),
+    log:
+        "logs/h08_system_charges_{arm}.log",
+    shell:
+        "scp -q thira:" + H08_RUNS + "/{wildcards.arm}/prepared/system_charges.json "
+        "{output.report} > {log} 2>&1 && cat {output.report}"
+
+
+rule h08_trace:
+    """N(t) for the H08 pocket from a finished Loch run: the sphere count, the sites and the ghosts.
+
+    THREE DIFFERENT N, in three columns, because two of them have been confused in this lab
+    before. `n_sphere` counts water oxygens inside the GCMC sphere with the exact minimum image
+    and that frame's inactive ghost residues excluded. `n_sites` counts occupied hydration
+    sites. `n_ghost` is how many ghosts are switched on, which is the NET NUMBER INSERTED and
+    not a count of waters in any region: a sphere is a region of space, not a container, and
+    bulk water enters and leaves it by diffusion.
+
+    THE THREE FILENAMES WERE WRONG UNTIL 2026-11-16 and had been copied from the EV-A71 stage
+    rather than read off the script. `ev71_production.py` writes the trajectory to
+    `{prefix}-raw.dcd` (line: `raw_dcd = output / f"{opt.prefix}-raw.dcd"`) and only the
+    topology to `{prefix}-loch-ghosts.prmtop`. A finished run on disk,
+    /work/ben/ev71_nogcmc/runs/_smoke_nogcmc/x7259a/production/, confirms all three names.
+    """
+    input:
+        script="scripts/h08_pocket_trace.py",
+        library="scripts/trace_lib.py",
+        dcd=H08_LOCAL_RUNS + "/{arm}/h08-raw.dcd",
+        topology=H08_LOCAL_RUNS + "/{arm}/h08-loch-ghosts.prmtop",
+        ghosts=H08_LOCAL_RUNS + "/{arm}/h08-gcmc-ghosts.txt",
+    output:
+        trace="data/trace_h08_{arm}.csv",
+        summary="data/h08_{arm}_source_summary.json",
+    params:
+        ps_per_frame=lambda w: ARM_PROTOCOL[w.arm]["ps_per_frame"],
+    log:
+        "logs/h08_trace_{arm}.log",
+    shell:
+        "{PY} {input.script} --topology {input.topology} --trajectory {input.dcd} "
+        "--ghost-file {input.ghosts} --arm h08_{wildcards.arm} "
+        "--radius " + str(SPHERE_RADIUS_A) + " --num-ghost-waters " + str(NUM_GHOSTS) + " "
+        "--ps-per-frame {params.ps_per_frame} --ligand-resname LIG "
+        "--trace {output.trace} --summary {output.summary} > {log} 2>&1"
+
+
+#: Loch on PAROS. Built 2026-11-16 from `envs/loch-gcmc.thira.explicit.txt`, the explicit pin
+#: taken off thira, so the two machines run the same bytes: loch 2025.2.0, sire 2025.3.0,
+#: openmm 8.4, cuda-nvcc 12.9.86. Reproducing from the explicit file rather than re-solving is
+#: the point; a fresh solve would drift and the arms would not be comparable.
+LOCH_PY_LOCAL = "/home/ben/miniforge3/envs/loch-gcmc/bin/python"
+
+#: Preparation on paros: antechamber, parmchk2 and tleap with parmed and rdkit.
+PREP_BIN_LOCAL = "/home/ben/miniforge3/envs/almd/bin"
+
+
+# THE LOCAL RUN WINS OVER THE THIRA FETCH, and both are kept on purpose.
+# `h08_run_local` produces an arm's outputs by running it on the paros GPU; `h08_fetch_run`
+# produces the same filenames by copying them off thira, and `h08_system_charges` fetches the
+# charge report the local run writes directly. They are genuinely alternative producers, which
+# is what `ruleorder` is for. The fetch rules stay because an arm may still be run on the
+# cluster when the paros card is busy, and deleting them would make that a rewrite rather than
+# a flag.
+ruleorder: h08_run_local > h08_fetch_run
+ruleorder: h08_run_local > h08_system_charges
+
+
+rule h08_run_local:
+    """Run one arm end to end ON THE PAROS GPU: preparation, equilibration, production.
+
+    WHY HERE AND NOT ON THIRA. Standing rule from the project owner, 2026-11-16: "Utilise all
+    of paros always without asking me queue lots on there GPU too". The paros RTX 4000 Ada was
+    at 0 per cent with 1.6 of 19.2 GB used and had been idle all day, while on thira these two
+    jobs sat behind roughly 30 hours of other people's MD for about 2 hours of work each.
+
+    THE SCARCE RESOURCE IS DECLARED, NOT GUESSED. `resources: gpu=1`, run with
+    `--resources gpu=1`, so two arms can never share the card however many cores Snakemake
+    thinks it has. A core count would be a guess about the machine; this is a fact about the
+    rule. It is not caution and it is measured: on this box `--cores 6` on top of two running
+    scorers caused a global OOM, and `-c2` once put two UMA cells on one 19.8 GB card. The box
+    is also at load average 40 from a CPU redock, so this takes the GPU and leaves the cores
+    alone: `threads: 1` and every thread cap exported in the script.
+
+    SM_75 IS NOT TESTED BY THIS RULE and that question stays open for thira. The paros card is
+    an Ada generation, not a 2080 Ti, so whether Loch compiles its CUDA kernels on sm_75 is
+    still unknown and still decides whether the g nodes can run Loch later.
+    """
+    input:
+        receptor="data/h08_receptor_final_{arm}.pdb",
+        ligand="data/h08_ligand_charged.sdf",
+        assignment="data/h08_receptor_adapted_ph" + RECEPTOR_PH.replace(".", "p") + ".json",
+        script="cluster/h08_gcmc.sbatch",
+        charges="scripts/verify_system_charges.py",
+    output:
+        production_log=H08_LOCAL_RUNS + "/{arm}/production.stdout.log",
+        equilibration_log=H08_LOCAL_RUNS + "/{arm}/equilibration.stdout.log",
+        dcd=H08_LOCAL_RUNS + "/{arm}/h08-raw.dcd",
+        topology=H08_LOCAL_RUNS + "/{arm}/h08-loch-ghosts.prmtop",
+        ghosts=H08_LOCAL_RUNS + "/{arm}/h08-gcmc-ghosts.txt",
+        marker=H08_LOCAL_RUNS + "/{arm}/production.complete.json",
+        charges_report="data/h08_system_charges_{arm}.json",
+    wildcard_constraints:
+        arm="|".join(ANALYSABLE_ARMS),
+    threads: 1
+    resources:
+        gpu=1,
+    params:
+        cycles=lambda w: ARM_PROTOCOL[w.arm]["cycles"],
+        attempts=lambda w: ARM_PROTOCOL[w.arm]["attempts"],
+        uvt1_cycles=lambda w: ARM_PROTOCOL[w.arm]["uvt1_cycles"],
+        uvt1_attempts=lambda w: ARM_PROTOCOL[w.arm]["uvt1_attempts"],
+        work=H08_LOCAL_RUNS + "/{arm}",
+    log:
+        "logs/h08_run_local_{arm}.log",
+    shell:
+        "bash scripts/run_local_gcmc.sh {wildcards.arm} {input.receptor} {input.ligand} "
+        "{input.assignment} {params.work} {params.cycles} {params.attempts} "
+        "{params.uvt1_cycles} {params.uvt1_attempts} " + str(SEED) + " "
+        "{output.charges_report} > {log} 2>&1"
+
+
+rule h08_fetch_run:
+    """Bring one finished arm's analysable outputs back from thira.
+
+    /WORK IS NOT SHARED. `/work/ben/ev71_nogcmc` exists on thira and not on paros, so every
+    rule below would otherwise declare an input this machine cannot see and Snakemake would
+    refuse the DAG, correctly. Copying files computes nothing.
+
+    The sampler logs are the only record of N(t) and of the accepted insertion and deletion
+    counters, because `print_sampler` writes them to stdout and no file in the pipeline keeps
+    them. The DCD comes too, because the geometric count every production claim is registered
+    on has to be computed from it here.
+    """
+    input:
+        marker="data/h08_staged_{arm}.json",
+    output:
+        production_log=H08_LOCAL_RUNS + "/{arm}/production.stdout.log",
+        equilibration_log=H08_LOCAL_RUNS + "/{arm}/equilibration.stdout.log",
+        dcd=H08_LOCAL_RUNS + "/{arm}/h08-raw.dcd",
+        topology=H08_LOCAL_RUNS + "/{arm}/h08-loch-ghosts.prmtop",
+        ghosts=H08_LOCAL_RUNS + "/{arm}/h08-gcmc-ghosts.txt",
+        marker_out=H08_LOCAL_RUNS + "/{arm}/production.complete.json",
+    wildcard_constraints:
+        arm="|".join(ANALYSABLE_ARMS),
+    log:
+        "logs/h08_fetch_{arm}.log",
+    shell:
+        "mkdir -p " + H08_LOCAL_RUNS + "/{wildcards.arm} && "
+        "scp -q thira:" + H08_RUNS + "/{wildcards.arm}/production.stdout.log "
+        "{output.production_log} && "
+        "scp -q thira:" + H08_RUNS + "/{wildcards.arm}/equilibration.stdout.log "
+        "{output.equilibration_log} && "
+        "scp -q thira:" + H08_RUNS + "/{wildcards.arm}/production/h08-raw.dcd {output.dcd} && "
+        "scp -q thira:" + H08_RUNS + "/{wildcards.arm}/production/h08-loch-ghosts.prmtop "
+        "{output.topology} && "
+        "scp -q thira:" + H08_RUNS + "/{wildcards.arm}/production/h08-gcmc-ghosts.txt "
+        "{output.ghosts} && "
+        "scp -q thira:" + H08_RUNS + "/{wildcards.arm}/production/production.complete.json "
+        "{output.marker_out} > {log} 2>&1"
+
+
+rule h08_sampler_production:
+    """N(t) and the Monte Carlo counters for one arm's production, from the sampler's own report.
+
+    THE ARRAY THAT WAS THROWN AWAY 192 TIMES. `ev71_density_sites.py` computes the waters in
+    the GCMC sphere at every frame and writes a minimum, a mean and a maximum from it (lines
+    749 to 753); `pipeline_utils.ghost_history` reduces the per-cycle ghost record to three
+    numbers in the same way. Neither array is saved, in that run or in any of the 192 runs of
+    the density series. `print_sampler` reports `GCMCSampler.num_waters()` every cycle to
+    stdout and nothing keeps it either. This rule keeps all of it.
+
+    It also carries the two Monte Carlo counters nothing else in this experiment can supply:
+    `num_insertions()` and `num_deletions()`, the ACCEPTED grand-canonical exchanges, which is
+    what bestpractices/monte_carlo check mc-05 means by separating exchange from diffusion, and
+    the acceptance rate over the declared attempts, which is mc-04.
+    """
+    input:
+        script="scripts/sampler_log_trace.py",
+        log=H08_LOCAL_RUNS + "/{arm}/production.stdout.log",
+    output:
+        trace="data/sampler_h08_{arm}_production.csv",
+        summary="data/sampler_h08_{arm}_production.json",
+    params:
+        cycles=lambda w: ARM_PROTOCOL[w.arm]["cycles"],
+        attempts=lambda w: ARM_PROTOCOL[w.arm]["attempts"],
+        ps_per_frame=lambda w: ARM_PROTOCOL[w.arm]["ps_per_frame"],
+    log:
+        "logs/h08_sampler_production_{arm}.log",
+    shell:
+        "{PY} {input.script} --log {input.log} --stage Production "
+        "--arm h08_{wildcards.arm} --expect-cycles {params.cycles} "
+        "--attempts-per-cycle {params.attempts} "
+        "--ps-per-frame {params.ps_per_frame} --seed " + str(SEED) + " "
+        "--trace {output.trace} --summary {output.summary} > {log} 2>&1"
+
+
+rule h08_sampler_uvt1:
+    """THE FAILING TWIN'S TABLE: N(t) through the first equilibration stage, every cycle of it.
+
+    UVT1 WRITES NO TRAJECTORY. `ev71_equilibrate.py` saves a prmtop, an rst7, a pdb, a ghost
+    history and a state CSV, and no DCD, so the geometric sphere count the production arm uses
+    cannot exist for this stage. What does exist is `print_sampler`'s per-cycle
+    `GCMCSampler.num_waters()`, the sampler's own count of waters in the GCMC region, which is
+    the same quantity measured by the sampler rather than by a later geometric pass. H4 is
+    registered against that column and against no other.
+    """
+    input:
+        script="scripts/sampler_log_trace.py",
+        log=H08_LOCAL_RUNS + "/{arm}/equilibration.stdout.log",
+    output:
+        trace="data/sampler_h08_{arm}_uvt1.csv",
+        summary="data/sampler_h08_{arm}_uvt1.json",
+    params:
+        cycles=lambda w: ARM_PROTOCOL[w.arm]["uvt1_cycles"],
+        attempts=lambda w: ARM_PROTOCOL[w.arm]["uvt1_attempts"],
+        ps_per_frame=lambda w: ARM_PROTOCOL[w.arm]["uvt1_ps_per_frame"],
+    log:
+        "logs/h08_sampler_uvt1_{arm}.log",
+    shell:
+        "{PY} {input.script} --log {input.log} --stage UVT1 "
+        "--arm h08_{wildcards.arm} --expect-cycles {params.cycles} "
+        "--attempts-per-cycle {params.attempts} "
+        "--ps-per-frame {params.ps_per_frame} --seed " + str(SEED) + " "
+        "--trace {output.trace} --summary {output.summary} > {log} 2>&1"
+
+
+rule h08_paired_counts:
+    """THE KNOWN-ANSWER TABLE: the sphere water count measured two ways on the same cycles.
+
+    The sampler's own `num_waters()` against a geometric count made afterwards from the DCD
+    with the exact minimum image. A rank correlation of 1.0 between them is what licenses
+    reading either as a water count; the verdict is claimcheck's and nothing is judged here.
+    The table also carries both turnover columns, so one file feeds the block rule and every
+    rate in it is defined in the same place.
+    """
+    input:
+        script="scripts/join_traces.py",
+        sampler="data/sampler_h08_{arm}_production.csv",
+        geometric="data/trace_h08_{arm}.csv",
+    output:
+        table="data/paired_counts_h08_{arm}.csv",
+        report="data/paired_counts_h08_{arm}.json",
+    params:
+        blocks=lambda w: ARM_PROTOCOL[w.arm]["blocks"],
+    log:
+        "logs/h08_paired_counts_{arm}.log",
+    shell:
+        "{PY} {input.script} --sampler-trace {input.sampler} "
+        "--geometric-trace {input.geometric} --geometric-column n_sphere "
+        "--geometric-change-column n_sphere_changes --arm h08_{wildcards.arm} "
+        "--blocks {params.blocks} "
+        "--out {output.table} --report {output.report} > {log} 2>&1"
+
+
+rule h08_blocks:
+    """The block tables for one H08 arm's production, WITH ITS TWO CONTROLS.
+
+    The controls were missing from this rule until 2026-11-16 while the EV-A71 arm had both,
+    so the H08 claims had no random control and the design could not have been shown capable
+    of resolving anything. `--shuffled-out` is the same values in a permuted order, which must
+    come back flat, and `--constant-out` is a frozen series, which must come back
+    `unverifiable` against a correlation claim.
+
+    THE COUNT COLUMN IS THE GEOMETRIC ONE, `n_sphere`, BECAUSE THAT IS WHAT THE CLAIMS DECLARE.
+    `blocks_h08_<arm>.n_mean` is declared in context.pending.toml as the "mean number of water
+    oxygens inside the 10 A GCMC sphere over this block's frames, with the exact minimum image
+    applied and that frame's inactive ghost residues excluded", which is `n_sphere` from rule
+    h08_trace and not the sampler's own `n_sphere_loch`. Blocking the sampler's column here
+    would have put a different quantity under a registered variable's name, which is the
+    "a column name is a claim" failure in the rules. The sampler's column is the OTHER half of
+    known-answer claim H6, which claims the two agree at Spearman 1.0; H4b is registered on
+    `n_sphere_loch` and says so in terms, because UVT1 writes no trajectory for a geometric
+    pass to read.
+    """
+    input:
+        script="scripts/blocks_from_trace.py",
+        library="scripts/trace_lib.py",
+        trace="data/paired_counts_h08_{arm}.csv",
+    output:
+        blocks="data/blocks_h08_{arm}.csv",
+        halves="data/halves_h08_{arm}.csv",
+        equilibration="data/equilibration_h08_{arm}.csv",
+        shuffled="data/control_shuffled_h08_{arm}.csv",
+        constant="data/control_constant_h08_{arm}.csv",
+    params:
+        blocks=lambda w: ARM_PROTOCOL[w.arm]["blocks"],
+    log:
+        "logs/h08_blocks_{arm}.log",
+    shell:
+        "{PY} {input.script} --trace {input.trace} --arm h08_{wildcards.arm} "
+        "--count-column n_sphere_geometric "
+        "--change-column n_sphere_changes --change-name change_rate "
+        "--swap-column n_gcmc_exchange --swap-name gcmc_exchange_rate "
+        "--blocks {params.blocks} --seed " + str(SEED) + " "
+        "--blocks-out {output.blocks} --halves-out {output.halves} "
+        "--equilibration-out {output.equilibration} "
+        "--shuffled-out {output.shuffled} --constant-out {output.constant} > {log} 2>&1"
+
+
+rule h08_uvt1_blocks:
+    """The failing twin's block table. Same estimators, same block count, earlier stage.
+
+    `--no-truncate` AND WHY THE TWIN IS THE ONE SERIES THAT KEEPS ITS EQUILIBRATION PERIOD.
+    Every production table here discards it, because not discarding it reversed the sign of a
+    descriptor in this lab. On a failing twin that is exactly backwards: the claim is that the
+    count RISES, and Chodera's rule finds the end of the rise and discards it, leaving the
+    plateau and a flat verdict however hard the pocket filled. That would have been the second
+    way the twin passed by construction, after the 10,000 unrecorded attempts. The discard
+    point is still computed and still written to the equilibration table, so what would have
+    been removed is on the record.
+    """
+    input:
+        script="scripts/blocks_from_trace.py",
+        library="scripts/trace_lib.py",
+        trace="data/sampler_h08_{arm}_uvt1.csv",
+    output:
+        blocks="data/blocks_h08_{arm}_uvt1.csv",
+        halves="data/halves_h08_{arm}_uvt1.csv",
+        equilibration="data/equilibration_h08_{arm}_uvt1.csv",
+    log:
+        "logs/h08_uvt1_blocks_{arm}.log",
+    shell:
+        "{PY} {input.script} --trace {input.trace} --arm h08_{wildcards.arm}_uvt1 "
+        "--no-truncate "
+        "--count-column n_sphere_loch --change-column n_gcmc_exchange "
+        "--change-name gcmc_exchange_rate "
+        "--blocks " + str(N_BLOCKS) + " --seed " + str(SEED) + " "
+        "--blocks-out {output.blocks} --halves-out {output.halves} "
+        "--equilibration-out {output.equilibration} > {log} 2>&1"
+
+
+rule h08_figure:
+    """The N against t figure for an H08 arm: the deliverable, and its caption beside it."""
+    input:
+        script="scripts/figure_n_vs_t.py",
+        library="scripts/trace_lib.py",
+        trace="data/paired_counts_h08_{arm}.csv",
+        blocks="data/blocks_h08_{arm}.csv",
+        equilibration="data/equilibration_h08_{arm}.csv",
+    output:
+        figure="figures/n_vs_t_h08_{arm}.png",
+        commentary="figures/n_vs_t_h08_{arm}.commentary.md",
+        caption="figures/n_vs_t_h08_{arm}.caption.txt",
+    log:
+        "logs/h08_figure_{arm}.log",
+    shell:
+        "{PY} {input.script} --trace {input.trace} --blocks {input.blocks} "
+        "--caption {output.caption} "
+        "--equilibration {input.equilibration} --count-column n_sphere_geometric "
+        "--y-label 'Waters in the GCMC sphere (count)' "
+        "--system 'CRY1 secondary pocket with H08, the alcohol at charge -1; receptor "
+        "re-protonated at pH 7 with PROPKA (one HIP, A473) and CYS363 reduced; deposited water "
+        "{wildcards.arm}' "
+        "--note 'RUNNING BOTH ARMS WAS NOT THIS EXPERIMENT'\\''S CHOICE. The project owner "
+        "decided on 2026-11-16 to run the deposited water both dropped and kept, on the "
+        "reasoning that together they would answer whether GCMC finds the crystallographic "
+        "waters and whether it retains them. The claims for the two arms are registered "
+        "separately and nothing is pooled between them.' "
+        "--note 'WHAT THE KEEP ARM ACTUALLY TESTS, WHICH IS NOT RETENTION. "
+        "ev71_equilibrate.py calls sampler.delete_waters(context) before the minimiser, "
+        "documented at loch/_sampler.py:857 as \"Delete any waters within the GCMC sphere. "
+        "(Convert to ghosts.)\", so the sphere starts EMPTY in both arms. Only 7 of the 250 "
+        "deposited water molecules lie inside the 10 A sphere, so keeping them changes the "
+        "water around the pocket and not the water in it. No run of this pipeline can ask "
+        "whether GCMC retains deposited pocket water; asking that needs that call removed, "
+        "which is the owner'\\''s pipeline and his decision. In the event the keep arm could "
+        "not be prepared at all: job 110439 refused it with \"Unsupported receptor residue "
+        "'\\''HOH'\\''\", because normalize_receptor accepts no HETATM record and no ATOM "
+        "record outside the twenty standard amino acids.' "
+        "--note 'THE RECEPTOR WAS RE-PROTONATED AND ONE RESIDUE WAS OVERRIDDEN. PDB2PQR 3.7.1 "
+        "with PROPKA 3.5.1 at pH 7 assigned 8 HID, 1 HIE and 1 HIP (A473), a histidine charge "
+        "of +1 where the deposited file read 0 by atom name, which is the reading the "
+        "preparation uses; nine of its histidines carry a hydrogen 1.010 A from NE2 that is "
+        "named H rather than HE2, so a geometric reading of the same file gives +9 instead and "
+        "the file is ambiguous. It also assigned CYS363 as the CYM "
+        "thiolate; that is overridden to a neutral reduced CYS per the owner'\\''s decision of "
+        "2026-11-16, which raises the protein charge by one and is a modelling choice rather "
+        "than a repair. The built system reads back at protein charge +5.0 and ligand -0.998 "
+        "from its NonbondedForce, 0 disagreements over 22 checked residues.' "
+        "--figure {output.figure} --commentary {output.commentary} > {log} 2>&1"
+
+
+
+rule h08_all:
+    """Every H08 target a finished run supports, for the arms that can be prepared."""
+    input:
+        expand("data/sampler_h08_{arm}_production.csv", arm=RUNNABLE_ARMS),
+        expand("data/sampler_h08_{arm}_uvt1.csv", arm=RUNNABLE_ARMS),
+        expand("data/blocks_h08_{arm}.csv", arm=RUNNABLE_ARMS),
+        expand("data/blocks_h08_{arm}_uvt1.csv", arm=RUNNABLE_ARMS),
+        expand("data/trace_h08_{arm}.csv", arm=RUNNABLE_ARMS),
+        expand("data/paired_counts_h08_{arm}.csv", arm=RUNNABLE_ARMS),
+        expand("data/h08_system_charges_{arm}.json", arm=RUNNABLE_ARMS),
+        "data/h08_heavy_atom_displacement.json",
+        expand("figures/n_vs_t_h08_{arm}.png", arm=RUNNABLE_ARMS),
+        expand("figures/n_vs_t_h08_{arm}.caption.txt", arm=RUNNABLE_ARMS),
+        expand(TALK_DRAFT + "/n_vs_t_h08_{arm}.png", arm=RUNNABLE_ARMS),
+
+
+rule h08_talk_draft:
+    """Put the figure and its caption where the talk is being built.
+
+    The caption travels with the figure and is a separate file rather than words on the canvas,
+    so a deck or a page sets it beneath the artwork. Copying files computes nothing.
+    """
+    input:
+        figure="figures/n_vs_t_h08_{arm}.png",
+        caption="figures/n_vs_t_h08_{arm}.caption.txt",
+    output:
+        figure=TALK_DRAFT + "/n_vs_t_h08_{arm}.png",
+        caption=TALK_DRAFT + "/n_vs_t_h08_{arm}.caption.txt",
+    shell:
+        "mkdir -p " + TALK_DRAFT + " && cp {input.figure} {output.figure} && "
+        "cp {input.caption} {output.caption}"

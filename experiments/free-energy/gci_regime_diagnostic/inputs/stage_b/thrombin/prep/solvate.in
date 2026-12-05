@@ -1,0 +1,17 @@
+source leaprc.protein.ff14SB
+source leaprc.gaff2
+source leaprc.water.tip3p
+loadamberparams ligand.frcmod
+receptor = loadpdb receptor_input.pdb
+bond receptor.5.SG receptor.149.SG
+bond receptor.58.SG receptor.74.SG
+bond receptor.203.SG receptor.217.SG
+bond receptor.231.SG receptor.261.SG
+LIG = loadmol2 ligand.mol2
+complex = combine { receptor LIG }
+solvateOct complex TIP3PBOX 10.000
+addionsrand complex Na+ 0
+addionsrand complex Cl- 0
+saveamberparm complex GCI_thrombin_solvated.prmtop GCI_thrombin_solvated.inpcrd
+savepdb complex GCI_thrombin_solvated.pdb
+quit

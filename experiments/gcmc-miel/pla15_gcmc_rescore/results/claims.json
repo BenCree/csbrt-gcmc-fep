@@ -1,0 +1,138 @@
+{
+  "project": "pla15_gcmc_rescore",
+  "datasets": {
+    "scored": {
+      "origin": "computed",
+      "rows": 15,
+      "digests": {
+        "data/scored.csv": "1636f6f4fa39d82e92bcd5a9700f9886c53fc5dfabd27165947d06f3e1d5543e"
+      }
+    }
+  },
+  "joins": [],
+  "rows_read": 15,
+  "relationships": [
+    {
+      "id": "P0_mace_dry_tracks_qm",
+      "x": "scored.mace_dry_kcal_mol",
+      "y": "scored.reference_energy_kcal_mol",
+      "x_dataset": "scored",
+      "y_dataset": "scored",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 0.85,
+      "evidence": {
+        "source": "THE KNOWN-ANSWER CONTROL. MACE-OFF23 interaction energy without waters tracks\nthe QM reference at rho ~ 0.88 on PLA15. If this does not hold, pairing or scoring\nis broken.\n",
+        "locator": "data/scored.csv :: mace_dry_kcal_mol, reference_energy_kcal_mol"
+      },
+      "x_unit": "kcal/mol",
+      "y_unit": "kcal/mol",
+      "resampling_unit": "system",
+      "n_rows": 15,
+      "dropped": 0,
+      "estimate": 0.842857,
+      "ci_lo": 0.489908,
+      "ci_hi": 0.977982,
+      "ci_level": 0.95,
+      "n_units": 15,
+      "ci_width": 0.488073,
+      "verdict": "agrees",
+      "why": "claimed 0.85 lies within the 95% CI [0.490, 0.978] for r = 0.843, resampling 15 system(s)",
+      "status": "measured"
+    },
+    {
+      "id": "P1_mace_gcmc_tracks_qm",
+      "x": "scored.mace_gcmc_kcal_mol",
+      "y": "scored.reference_energy_kcal_mol",
+      "x_dataset": "scored",
+      "y_dataset": "scored",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 0.85,
+      "evidence": {
+        "source": "THE HYPOTHESIS. MACE-OFF23 with GCMC-equilibrated waters tracks the QM reference.\nAdjudicated beside the paired delta RMSE against dry.\n",
+        "locator": "data/scored.csv :: mace_gcmc_kcal_mol, reference_energy_kcal_mol"
+      },
+      "x_unit": "kcal/mol",
+      "y_unit": "kcal/mol",
+      "resampling_unit": "system",
+      "n_rows": 15,
+      "dropped": 0,
+      "estimate": 0.785714,
+      "ci_lo": 0.469314,
+      "ci_hi": 0.935135,
+      "ci_level": 0.95,
+      "n_units": 15,
+      "ci_width": 0.465821,
+      "verdict": "agrees",
+      "why": "claimed 0.85 lies within the 95% CI [0.469, 0.935] for r = 0.786, resampling 15 system(s)",
+      "status": "measured"
+    },
+    {
+      "id": "P2_mace_crystal_tracks_qm",
+      "x": "scored.mace_crystal_kcal_mol",
+      "y": "scored.reference_energy_kcal_mol",
+      "x_dataset": "scored",
+      "y_dataset": "scored",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 0.85,
+      "evidence": {
+        "source": "THE CEILING. MACE-OFF23 with true deposited crystal waters tracks the QM reference.\n",
+        "locator": "data/scored.csv :: mace_crystal_kcal_mol, reference_energy_kcal_mol"
+      },
+      "x_unit": "kcal/mol",
+      "y_unit": "kcal/mol",
+      "resampling_unit": "system",
+      "n_rows": 15,
+      "dropped": 0,
+      "estimate": 0.832143,
+      "ci_lo": 0.413043,
+      "ci_hi": 0.985401,
+      "ci_level": 0.95,
+      "n_units": 15,
+      "ci_width": 0.572358,
+      "verdict": "agrees",
+      "why": "claimed 0.85 lies within the 95% CI [0.413, 0.985] for r = 0.832, resampling 15 system(s)",
+      "status": "measured"
+    },
+    {
+      "id": "P3_random_control",
+      "x": "scored.random_control",
+      "y": "scored.reference_energy_kcal_mol",
+      "x_dataset": "scored",
+      "y_dataset": "scored",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 0.0,
+      "evidence": {
+        "source": "THE RANDOM CONTROL. Seeded noise against the QM reference. Must contain zero.\n",
+        "locator": "data/scored.csv :: random_control, reference_energy_kcal_mol"
+      },
+      "x_unit": "1",
+      "y_unit": "kcal/mol",
+      "resampling_unit": "system",
+      "n_rows": 15,
+      "dropped": 0,
+      "estimate": 0.278571,
+      "ci_lo": -0.305147,
+      "ci_hi": 0.721612,
+      "ci_level": 0.95,
+      "n_units": 15,
+      "ci_width": 1.026759,
+      "verdict": "unverifiable",
+      "why": "claimed 0.0 lies within the 95% CI [-0.305, 0.722] for r = 0.279, resampling 15 system(s) \u2014 but that interval is 1.027 wide, over the 1.0 at which it stops discriminating. The data cannot tell, which is not the same as the claim holding",
+      "status": "untested"
+    }
+  ],
+  "verdicts": {
+    "agrees": 3,
+    "unverifiable": 1
+  },
+  "any_refuted": false,
+  "any_unverifiable": true
+}

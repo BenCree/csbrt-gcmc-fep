@@ -1,0 +1,40 @@
+# Predictions and quantities that are registered but NOT YET ADJUDICATED, and why each is
+# waiting. Nothing here is a result, and nothing here may be reported as held or falsified. An
+# entry moves into context.toml when claimcheck can express it.
+
+# ---------------------------------------------------------------------------------------------
+# THE MINIMUM COHORT SIZE, registered 2026-11-13 with amendment 3 of context.toml.
+#
+# THE QUANTITY. "The smallest number of deposited site waters per target at which the exact
+# two-sided 95% interval on the per-water recovery rate lies entirely above a bar." Two bars are
+# computed and they answer different questions: the registered claimed_range lower bound of 0.5,
+# which decides whether a per-target recovery claim can ever agree, and the measured rate of a
+# count-matched accessible random control, which decides whether the arm can be told apart from
+# random placement at all.
+#
+# WHY IT IS WAITING. claimcheck has no estimator for it, and it is not an oversight. Every
+# estimator in relate.ESTIMATORS reads a column of data and returns a number with an interval
+# over a resampling unit. This quantity reads no data: it is the inverse of the Clopper-Pearson
+# bound, exact arithmetic with nothing resampled and no interval of its own, in the same family
+# as pool_check's deterministic criteria. Writing it as a `value` claim over the sweep table
+# would put a bootstrap around a function evaluation and the interval would be meaningless.
+#
+# WHAT IS ADJUDICATED INSTEAD, so that nothing here is quoted bare. The arithmetic is checked by
+# K4 (claimcheck's own clopper_pearson against its closed form, claimed 1.0) and K5 (the width at
+# one unit). The cohort statement itself is W16, which asks whether the campaign's own cohort
+# reaches the six waters the bound requires, as a value claim over the three runs. The sweep
+# table and its figure carry every (cohort size, assumed rate, bound) triple, because which
+# assumed rate and which occupancy floor to plan on are the project owner's decisions and not
+# this experiment's.
+#
+# WHAT IT WOULD SAY IF IT MOVED, written now so it is not written knowing the answer:
+#   id      "W19_the_minimum_cohort_for_a_resolvable_recovery_claim"
+#   x = y   "sweep.min_cohort_size" at a declared assumed rate and a declared bar
+#   method  an estimator claimcheck does not have, which would have to be added to
+#           relate.ESTIMATORS with its two-sided tests first, as RULES.md requires.
+#   the prediction cannot be written without first choosing the assumed rate and the occupancy
+#   floor, which is exactly the decision being returned rather than taken.
+#
+# THE TABLE IT WAITS ON IS PUBLISHED AND IS NOT A CLAIM:
+#   /home/ben/code/projects/water-network/gcmc-miel/gcmc_ab_targets/data/recovery_cohort.csv
+#   /home/ben/code/projects/water-network/gcmc-miel/gcmc_ab_targets/data/recovery_cohort_minimum.csv

@@ -1,0 +1,182 @@
+{
+  "summary": {
+    "nodes": 18,
+    "claims": 5,
+    "artefacts": 0,
+    "recomputed": 5,
+    "by_status": {
+      "falsified": 3,
+      "measured": 2
+    },
+    "stale_pairs": 3,
+    "open_questions": 0,
+    "caveats": 0,
+    "caveat_deliveries": 0,
+    "caveats_undeliverable": 3,
+    "contradictory_triples": 0,
+    "vocabulary": {
+      "predicates": 13,
+      "statuses": 7,
+      "node_kinds": 7,
+      "open_question_statuses": [
+        "assumed",
+        "contested",
+        "untested"
+      ],
+      "caveat_statuses": [
+        "assumed",
+        "contested",
+        "falsified",
+        "untested"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "loch_gcmc_sampler",
+      "kind": "method",
+      "label": ""
+    },
+    {
+      "id": "no_gcmc_control",
+      "kind": "condition",
+      "label": ""
+    },
+    {
+      "id": "gcmc_seeded_waters",
+      "kind": "representation",
+      "label": ""
+    },
+    {
+      "id": "gcmc_shipped_settings",
+      "kind": "parameter",
+      "label": ""
+    },
+    {
+      "id": "somd2_2p5ns_config",
+      "kind": "parameter",
+      "label": ""
+    },
+    {
+      "id": "cycle_closure",
+      "kind": "quantity",
+      "label": ""
+    },
+    {
+      "id": "correlation_with_experiment",
+      "kind": "quantity",
+      "label": ""
+    },
+    {
+      "id": "shared_cycle_basis",
+      "kind": "method",
+      "label": ""
+    },
+    {
+      "id": "rowanfep_cycle_basis",
+      "kind": "method",
+      "label": ""
+    },
+    {
+      "id": "reachable_48_edge_network",
+      "kind": "condition",
+      "label": ""
+    },
+    {
+      "id": "free_leg_null",
+      "kind": "strategy",
+      "label": ""
+    },
+    {
+      "id": "within_arm_replicate_null",
+      "kind": "strategy",
+      "label": ""
+    },
+    {
+      "id": "permuted_edge_null",
+      "kind": "strategy",
+      "label": ""
+    },
+    {
+      "id": "seeded_uniform_control",
+      "kind": "strategy",
+      "label": ""
+    },
+    {
+      "id": "mbar_edge_uncertainty",
+      "kind": "quantity",
+      "label": ""
+    },
+    {
+      "id": "endpoint_hydration_change",
+      "kind": "quantity",
+      "label": ""
+    },
+    {
+      "id": "errors_307_unreachable_edges",
+      "kind": "reference",
+      "label": ""
+    },
+    {
+      "id": "rowan_docking_am1bcc_0local",
+      "kind": "reference",
+      "label": ""
+    }
+  ],
+  "claims": [
+    {
+      "claim": "loch_gcmc_sampler --preserves_ordering_of--> no_gcmc_control",
+      "subject": "loch_gcmc_sampler",
+      "predicate": "preserves_ordering_of",
+      "object": "no_gcmc_control",
+      "status": "falsified",
+      "evidence": "claimed 1.0 lies OUTSIDE the 95% CI [0.496, 0.818] for r = 0.685, resampling 51 edge(s)",
+      "note": "G1, registered 2026-09-07 on six edges and recomputed on the whole network. Registered at claimed = 1.0, which ERRORS #310 records as a boundary a percentile bootstrap almost never reaches, so read the estimate and its interval rather than the verdict.",
+      "recomputed_from": "G1_gcmc_does_not_reorder"
+    },
+    {
+      "claim": "endpoint_hydration_change --is_precondition_of--> loch_gcmc_sampler",
+      "subject": "endpoint_hydration_change",
+      "predicate": "is_precondition_of",
+      "object": "loch_gcmc_sampler",
+      "status": "measured",
+      "evidence": "claimed 0.0 lies within the 95% CI [0.000, 1.000] for r = 0.771, resampling 6 edge(s)",
+      "note": "G2, the mechanism claim. Six edges carry a hydration_z and no other does, so this stays the six-edge test it was registered as however wide the network grows.",
+      "recomputed_from": "edges.abs_arm_diff ~ edges.hydration_z"
+    },
+    {
+      "claim": "within_arm_replicate_null --dominates_error_of--> loch_gcmc_sampler",
+      "subject": "within_arm_replicate_null",
+      "predicate": "dominates_error_of",
+      "object": "loch_gcmc_sampler",
+      "status": "measured",
+      "evidence": "claimed 0.0 lies within the 95% CI [-0.044, 0.871] for r = 0.471, resampling 20 cycle_index(s)",
+      "note": "C1. A positive refutation says the between-arm change in closure tracks how much a cycle already moves between seeds, which is the unwelcome result rather than the welcome one.",
+      "recomputed_from": "cycle_pairs.abs_improvement ~ cycle_pairs.within_arm_spread"
+    },
+    {
+      "claim": "loch_gcmc_sampler --preserves_ordering_of--> cycle_closure",
+      "subject": "loch_gcmc_sampler",
+      "predicate": "preserves_ordering_of",
+      "object": "cycle_closure",
+      "status": "falsified",
+      "evidence": "claimed 0.0 lies OUTSIDE the 95% CI [0.585, 0.961] for r = 0.845, resampling 20 cycle_index(s)",
+      "note": "C2. Refuted positively means the same cycles close badly in both arms, so whatever spoils closure here is not something water sampling touches.",
+      "recomputed_from": "cycle_pairs.abs_closure_gcmc_on ~ cycle_pairs.abs_closure_gcmc_off"
+    },
+    {
+      "claim": "mbar_edge_uncertainty --dominates_error_of--> cycle_closure",
+      "subject": "mbar_edge_uncertainty",
+      "predicate": "dominates_error_of",
+      "object": "cycle_closure",
+      "status": "falsified",
+      "evidence": "claimed 0.0 lies OUTSIDE the 95% CI [0.233, 0.736] for r = 0.537, resampling 20 cycle_index(s)",
+      "note": "C4. Asks whether the stated error bars are INFORMATIVE about which cycles close badly, which is a different question from whether they are correctly scaled. They are not correctly scaled: median 0.069 kcal/mol per edge against a median per-edge replicate range of 0.33.",
+      "recomputed_from": "cycles.abs_closure_kcal_mol ~ cycles.expected_closure_kcal_mol"
+    }
+  ],
+  "rests_on": {},
+  "open_questions": [],
+  "caveats": [],
+  "contradictions": []
+}

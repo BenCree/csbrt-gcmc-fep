@@ -1,0 +1,791 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "ab_effect_size",
+  "description": "How large was the water intervention per compound, and does its size track the waters placed or the ligand's size",
+  "https://w3id.org/claimcheck/ns#context": "THE QUESTION. The A71EV2A water A/B has been scored and only one number has\nbeen read from it: the Spearman correlation of each arm against experimental\npK_D. That asks whether water improved the ranking. It does not ask how big the\nintervention was, and the two are different questions answerable from the same\nfiles. An arm that moves no compound cannot improve or damage anything, and an\narm that moves every compound by 20 kcal/mol is a different scorer rather than\na correction to the dry one. This project measures the size.\n\nTHE QUANTITY. For every compound and every arm,\n\n    delta = E_int(arm) - E_int(dry)      kcal/mol\n\nwhere E_int = E(complex) - E(receptor) - E(ligand) computed with MACE-OFF23\nmedium on the receptor exactly as supplied, and the arm differs from dry only\nin that the GCMC hydration network at a given occupancy threshold has been\nadded to the RECEPTOR side. The ligand self-energy therefore cancels exactly\nand delta is the part of the interaction that is mediated by water rather than\nmade directly. It is already present in the upstream scored tables as\n`mace_asis_water_term<TTT>_kcal_mol`; it is recomputed here from the two score\ncolumns and the two are compared, which is a second check on the join.\n\nWHAT IS READ, AND THE UNITS EACH FILE CARRIES.\n\n  ../miel_water_ab/data/a71_joined.csv     490 compounds, 175 Butina clusters,\n                                           pK_D 3.44 to 7.94, 12 to 35 heavy\n                                           atoms, dry plus four C-alpha\n                                           restrained arms\n  ../miel_water_ab/data/a71_scored.csv     the same 490 before the join, read\n                                           again for the known-answer check\n  ../miel_water_ab/data/water_networks_a71.csv\n                                           one row per structure and threshold:\n                                           sites above the bar, waters placed,\n                                           waters the ligand displaced, waters\n                                           clashing with the scoring receptor\n  ../miel_water_ab/data/a71_quarantine.csv the two compounds whose MACE energy\n                                           came back at order 1e7 kcal/mol\n  ../miel_water_ab/data/rowan_joined.csv   32 congeneric ligands, pK_D 5.03 to\n                                           7.94, 26 to 34 heavy atoms, dry plus\n                                           four frozen and four restrained arms\n  ../miel_water_ab/data/rowan_scored_frozen.csv, rowan_scored_free.csv\n  ../miel_water_ab/data/water_networks_rowan_frozen.csv, _free.csv\n\nA COLUMN NAME IS A CLAIM. `n_waters_occ<TTT>` in the scored tables is NOT a\ncount of water molecules. `score_pla15.py` writes `int(len(wz))` where `wz` is\nthe atomic number array of the water PDB, so it is a count of ATOMS: 27 where\nthe network table records 9 molecules placed. Spearman is unaffected by the\nfactor of three, but a reported count is not, so the water counts here come\nfrom `n_waters_placed` in the network tables and the scored-table column is not\nused at all.\n\nWHAT EACH COHORT CAN RESOLVE, STATED BEFORE RUNNING.\n\nA71EV2A is 490 compounds in 175 Butina clusters. The resampling unit is the\nButina cluster, because two analogues differing by a methyl are not two\nindependent observations; measured on this project, resampling compounds where\nclusters exist understated a Spearman standard deviation by 4.04 times. At 176\nclusters this project has measured a median bootstrap interval width of 0.303,\nso a correlation whose magnitude exceeds about 0.2 resolves and one below it\ndoes not.\n\nThe Rowan 32 are ONE Butina cluster, a congeneric series on a single target.\nThe cluster bootstrap cannot run on one group at all, so the declared unit\nfalls back to the LIGAND and the interval that returns is OPTIMISTIC: it\nassumes 32 independent draws where the chemistry supplies one series. Measured\nhere, 32 congeneric ligands give widths of 0.72 to 0.77, so only a correlation\nabove about 0.4 will resolve and everything below it is the width of the\ninterval rather than a result. Every Rowan verdict below is to be read that\nway, and the Rowan claims are carried because the frozen and restrained\nprotocols exist only on that cohort, not because the cohort can adjudicate.\n\nCONTROLS. A KNOWN ANSWER, the dry energy reached by two independent paths\nthrough the `system` key, which must correlate at exactly 1.0 or the join is\nbroken and nothing else here is readable. A RANDOM control, one seeded Gaussian\ndraw per compound, dimension-matched to a single score column and carried\nthrough the same missingness as the arm it sits beside. And a STANDARD, the\nheavy-atom count, which is the size confound this project has been caught by\nbefore: a desolvation term correlating +0.422 with affinity turned out to be a\nsize proxy the moment it was plotted against heavy-atom count.\n\nNOT EXPRESSIBLE AS A CORRELATION, so computed in the analysis and reported\nbeside the verdicts rather than registered: which arm changed the score the\nmost (a median of |delta| per arm with a bootstrap interval over the declared\nunit), and the fraction of compounds whose water term is stabilising.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "delta_a71_csv",
+      "name": "delta_a71_csv",
+      "contentUrl": "../data/delta_a71.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "a3ae528b0ccb851df7b7c4b5068f824e202ca093c3ae9137753cde4f1ae15ffc",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "delta_a71_long_csv",
+      "name": "delta_a71_long_csv",
+      "contentUrl": "../data/delta_a71_long.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "2ddc5f1dd230bf1881daeb667cb046118f645f1501c34efc4e8f374069de49b7",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "delta_rowan_csv",
+      "name": "delta_rowan_csv",
+      "contentUrl": "../data/delta_rowan.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "a63934b3805d52c8bde54ab1b4c810af2d8982d60c7f4424c9f4a98a5ce875a8",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "delta_rowan_long_csv",
+      "name": "delta_rowan_long_csv",
+      "contentUrl": "../data/delta_rowan_long.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "29f307169e637849bac6ce42eaf9f39da93784e6a270c3edcb06c6a906ff061d",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "arm_effect_summary_csv",
+      "name": "arm_effect_summary_csv",
+      "contentUrl": "../data/arm_effect_summary.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "7f7f2075ab08df08c2dd5428b659aa9891e0fb61f97d92f01d005de51884f0fd",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "quarantine_csv",
+      "name": "quarantine_csv",
+      "contentUrl": "../data/quarantine.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "bc1e1f10a991684acc97580fa981d2db2179426ef3e38a7ed98181bdb4cf0a21",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "delta_a71_csv_records",
+      "name": "delta_a71_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "a71",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "delta_a71_csv_records/dry_kcal_mol",
+          "name": "dry_kcal_mol",
+          "description": "E(complex) - E(receptor) - E(ligand), MACE-OFF23 medium, receptor as supplied, no waters. Taken from the `dry` column of a71_joined.csv.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "delta_a71_csv"
+            },
+            "extract": {
+              "column": "dry_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "delta_a71_csv_records/dry_kcal_mol_rejoin",
+          "name": "dry_kcal_mol_rejoin",
+          "description": "The same quantity reached by a second path: `mace_asis_kcal_mol` read directly from a71_scored.csv and keyed on `system`. Equal to dry_kcal_mol if and only if the join is sound.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "delta_a71_csv"
+            },
+            "extract": {
+              "column": "dry_kcal_mol_rejoin"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "delta_a71_csv_records/abs_delta_occ030_kcal_mol",
+          "name": "abs_delta_occ030_kcal_mol",
+          "description": "|E_int(restrained, occupancy 0.3) - E_int(dry)| for one compound. How far the water network at the most permissive threshold moved that compound's score, regardless of direction.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "delta_a71_csv"
+            },
+            "extract": {
+              "column": "abs_delta_occ030_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "delta_a71_csv_records/abs_delta_occ050_kcal_mol",
+          "name": "abs_delta_occ050_kcal_mol",
+          "description": "The same at occupancy 0.5, whose sites are a subset of the 0.3 sites.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "delta_a71_csv"
+            },
+            "extract": {
+              "column": "abs_delta_occ050_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "delta_a71_csv_records/n_waters_occ030",
+          "name": "n_waters_occ030",
+          "description": "Water MOLECULES in the occupancy 0.3 network after the ligand-displaced and receptor-clashing ones are removed. From `n_waters_placed` in water_networks_a71.csv, not from the scored table's atom count.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "delta_a71_csv"
+            },
+            "extract": {
+              "column": "n_waters_occ030"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "delta_a71_csv_records/heavy_atom_count",
+          "name": "heavy_atom_count",
+          "description": "Heavy atoms in the ligand. The standard baseline: on three cohorts here it out-predicts every interaction energy tested.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "delta_a71_csv"
+            },
+            "extract": {
+              "column": "heavy_atom_count"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "delta_a71_csv_records/pkd",
+          "name": "pkd",
+          "description": "Experimental -log10(K_D / 1 M) for the compound against A71EV2A, higher is tighter binding.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "delta_a71_csv"
+            },
+            "extract": {
+              "column": "pkd"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "pKD",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "delta_a71_csv_records/random_control",
+          "name": "random_control",
+          "description": "One draw from a standard Gaussian per compound, seed 20260923, carried through exactly the missingness of the arm it is correlated against. Dimension-matched to a single score column.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "delta_a71_csv"
+            },
+            "extract": {
+              "column": "random_control"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "delta_a71_csv_records/butina_cluster",
+          "name": "butina_cluster",
+          "description": "Butina cluster identifier, the resampling unit for this cohort. 175 clusters over 490 compounds.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "delta_a71_csv"
+            },
+            "extract": {
+              "column": "butina_cluster"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "A71EV2A, one row per compound: the dry score, every arm's score, the change from dry and the network that produced it"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "delta_a71_long_csv_records",
+      "name": "delta_a71_long_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "a71_long",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "delta_a71_long_csv_records/abs_delta_kcal_mol",
+          "name": "abs_delta_kcal_mol",
+          "description": "|E_int(arm) - E_int(dry)| for one compound and one arm, one row each.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "delta_a71_long_csv"
+            },
+            "extract": {
+              "column": "abs_delta_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "delta_a71_long_csv_records/occupancy_threshold",
+          "name": "occupancy_threshold",
+          "description": "The GCMC occupancy a hydration site had to reach to enter the network, 0.9, 0.7, 0.5 or 0.3. A fraction of production samples, so dimensionless.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "delta_a71_long_csv"
+            },
+            "extract": {
+              "column": "occupancy_threshold"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "delta_a71_long_csv_records/butina_cluster",
+          "name": "butina_cluster",
+          "description": "Butina cluster identifier. Resampling it keeps all four arms of a compound together, which is correct because they are the same compound scored four ways.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "delta_a71_long_csv"
+            },
+            "extract": {
+              "column": "butina_cluster"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "A71EV2A, one row per compound and arm, so the occupancy ladder is a column rather than four columns"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "delta_rowan_csv_records",
+      "name": "delta_rowan_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "rowan",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "delta_rowan_csv_records/dry_kcal_mol",
+          "name": "dry_kcal_mol",
+          "description": "The dry interaction energy from the `dry` column of rowan_joined.csv, which analyse_rowan_ab.py takes from the frozen scored table.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "delta_rowan_csv"
+            },
+            "extract": {
+              "column": "dry_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "delta_rowan_csv_records/dry_kcal_mol_rejoin",
+          "name": "dry_kcal_mol_rejoin",
+          "description": "`mace_asis_kcal_mol` read directly from rowan_scored_frozen.csv and keyed on `system`.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "delta_rowan_csv"
+            },
+            "extract": {
+              "column": "dry_kcal_mol_rejoin"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "delta_rowan_csv_records/abs_delta_frozen_occ030_kcal_mol",
+          "name": "abs_delta_frozen_occ030_kcal_mol",
+          "description": "|E_int(frozen pocket, occupancy 0.3) - E_int(dry)| for one ligand.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "delta_rowan_csv"
+            },
+            "extract": {
+              "column": "abs_delta_frozen_occ030_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "delta_rowan_csv_records/abs_delta_restrained_occ030_kcal_mol",
+          "name": "abs_delta_restrained_occ030_kcal_mol",
+          "description": "|E_int(C-alpha restrained, occupancy 0.3) - E_int(dry)| for one ligand. Same receptors, same seed, same cycles as the frozen arm; one protocol difference.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "delta_rowan_csv"
+            },
+            "extract": {
+              "column": "abs_delta_restrained_occ030_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "delta_rowan_csv_records/n_waters_frozen_occ030",
+          "name": "n_waters_frozen_occ030",
+          "description": "Water molecules placed in the frozen-pocket occupancy 0.3 network, from `n_waters_placed` in water_networks_rowan_frozen.csv.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "delta_rowan_csv"
+            },
+            "extract": {
+              "column": "n_waters_frozen_occ030"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "delta_rowan_csv_records/heavy_atom_count",
+          "name": "heavy_atom_count",
+          "description": "Heavy atoms in the ligand, 26 to 34 across this congeneric series.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "delta_rowan_csv"
+            },
+            "extract": {
+              "column": "heavy_atom_count"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "delta_rowan_csv_records/random_control",
+          "name": "random_control",
+          "description": "One standard Gaussian draw per ligand, seed 20260923.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "delta_rowan_csv"
+            },
+            "extract": {
+              "column": "random_control"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "delta_rowan_csv_records/ligand",
+          "name": "ligand",
+          "description": "The ligand identifier, and the declared resampling unit for this cohort because its 32 members are ONE Butina cluster and the cluster bootstrap cannot run. The interval it gives is optimistic.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "delta_rowan_csv"
+            },
+            "extract": {
+              "column": "ligand"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "The 32 congeneric A71EV2A ligands, one row each, both GCMC protocols side by side"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "delta_rowan_long_csv_records",
+      "name": "delta_rowan_long_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "rowan_long",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "delta_rowan_long_csv_records/abs_delta_kcal_mol",
+          "name": "abs_delta_kcal_mol",
+          "description": "|E_int(arm) - E_int(dry)| for one ligand and one of the eight arms.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "delta_rowan_long_csv"
+            },
+            "extract": {
+              "column": "abs_delta_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "delta_rowan_long_csv_records/occupancy_threshold",
+          "name": "occupancy_threshold",
+          "description": "The occupancy a site had to reach to enter the network.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "delta_rowan_long_csv"
+            },
+            "extract": {
+              "column": "occupancy_threshold"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "delta_rowan_long_csv_records/ligand",
+          "name": "ligand",
+          "description": "The ligand identifier and the resampling unit, which keeps a ligand's eight arm rows together. Optimistic: one congeneric series, not 32 independent draws.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "delta_rowan_long_csv"
+            },
+            "extract": {
+              "column": "ligand"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "The 32 congeneric ligands, one row per ligand and arm"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "a71.dry_kcal_mol",
+      "y": "a71.dry_kcal_mol_rejoin",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 1.0,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 175,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 1.0 lies within the 95% CI [1.000, 1.000] for r = 1.000, resampling 175 butina_cluster(s)",
+      "evidenceSource": "THE KNOWN ANSWER. The dry interaction energy is reached by two independent\npaths, the joined table written by analyse_rowan_ab.py and the scored table it\nwas built from, keyed on `system` in both cases. They are the same number, so\nthe Spearman must be exactly 1.0.\n\nI expect this to hold. If it does not, a compound's dry energy has been paired\nwith another compound's arm score, every delta below is a difference between\ntwo different molecules, and no other verdict in this project is readable. That\nis why it is first: without it a broken join and a genuine null look identical.\n",
+      "evidenceLocator": "data/delta_a71.csv :: dry_kcal_mol, dry_kcal_mol_rejoin",
+      "extractedBy": null
+    },
+    {
+      "x": "a71.abs_delta_occ030_kcal_mol",
+      "y": "a71.random_control",
+      "xUnit": "kcal/mol",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "estimate": 0.036942,
+      "ciLow": -0.040583,
+      "ciHigh": 0.131852,
+      "nUnits": 174,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.041, 0.132] for r = 0.037, resampling 174 butina_cluster(s)",
+      "evidenceSource": "THE RANDOM CONTROL, and it says whether this design can resolve anything at\nall. One standard Gaussian draw per compound, seeded, carried through the same\n486 rows the occupancy 0.3 arm scored, so it is matched in dimension and in\nmissingness rather than merely shuffled.\n\nI expect this to hold at zero with an interval about 0.3 wide over 175 Butina\nclusters. That width is the yardstick for every other number here: a\ncorrelation of 0.15 against the waters or the heavy atoms is not distinguishable\nfrom this control, whatever its point estimate. A refutation would mean the\nseeded draw is not independent of the scores, which would make every interval\nbelow untrustworthy.\n",
+      "evidenceLocator": "data/delta_a71.csv :: abs_delta_occ030_kcal_mol, random_control",
+      "extractedBy": null
+    },
+    {
+      "x": "a71.abs_delta_occ030_kcal_mol",
+      "y": "a71.n_waters_occ030",
+      "xUnit": "kcal/mol",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.7,
+      "estimate": 0.237641,
+      "ciLow": 0.171523,
+      "ciHigh": 0.325493,
+      "nUnits": 174,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 0.7 lies OUTSIDE the 95% CI [0.172, 0.325] for r = 0.238, resampling 174 butina_cluster(s)",
+      "evidenceSource": "THE MECHANISM CLAIM. Each water added to the receptor side contributes its own\ninteraction with the ligand, and those contributions add, so the magnitude of\nthe water term should rise with the number of waters left in the network after\ndisplacement.\n\nI predict strongly positive and name 0.7 rather than 0.9 because the count is a\nnoisy proxy for the quantity that actually sets the size: a water bridging the\nligand contributes several kcal/mol while a water beyond MACE-OFF23's receptive\nfield of the ligand contributes nothing, and both are counted the same.\n\nA refutation downward, toward zero, would say the number of waters placed is not\nwhat sets the size of the intervention. That matters beyond this table: the\noccupancy ladder is the only knob the A/B has, and if turning it does not\ncontrol the size of the change then the four arms are not four doses of one\ntreatment.\n",
+      "evidenceLocator": "data/delta_a71.csv :: abs_delta_occ030_kcal_mol, n_waters_occ030",
+      "extractedBy": null
+    },
+    {
+      "x": "a71.abs_delta_occ030_kcal_mol",
+      "y": "a71.heavy_atom_count",
+      "xUnit": "kcal/mol",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": -0.25,
+      "estimate": 0.107243,
+      "ciLow": -0.053912,
+      "ciHigh": 0.195704,
+      "nUnits": 174,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed -0.25 lies OUTSIDE the 95% CI [-0.054, 0.196] for r = 0.107, resampling 174 butina_cluster(s)",
+      "evidenceSource": "THE CONFOUND CLAIM, and the sign is the part worth predicting. Two mechanisms\npush in opposite directions. The GCMC was run apo, so waters fill the volume\nthe ligand will occupy, and every water within the displacement distance of a\nligand heavy atom is removed before scoring: a larger ligand therefore leaves a\nsmaller network behind, which by A3 means a smaller water term. Against that, a\nlarger ligand presents more surface to whatever waters remain, which would make\nthe term larger.\n\nI predict the displacement term wins and the correlation is NEGATIVE, around\n-0.25, because the apo network is close to identical across these 490 receptors\n(measured over 780 pairs, pocket C-alpha differ by a median of 0.195 angstrom),\nso what varies between compounds is mostly how much of that one network each\nligand removes.\n\nA refutation upward, to a clearly positive value, is the outcome that would\nmatter most: it would make the water term partly a size proxy, which is the\ntrap this project has already been caught by when a desolvation term\ncorrelating +0.422 with affinity turned out to be heavy-atom count in disguise.\n",
+      "evidenceLocator": "data/delta_a71.csv :: abs_delta_occ030_kcal_mol, heavy_atom_count",
+      "extractedBy": null
+    },
+    {
+      "x": "a71.abs_delta_occ030_kcal_mol",
+      "y": "a71.pkd",
+      "xUnit": "kcal/mol",
+      "yUnit": "pKD",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "estimate": 0.051282,
+      "ciLow": -0.094877,
+      "ciHigh": 0.141155,
+      "nUnits": 174,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.095, 0.141] for r = 0.051, resampling 174 butina_cluster(s)",
+      "evidenceSource": "HOW BIG THE CORRECTION IS SHOULD NOT PREDICT HOW TIGHTLY THE COMPOUND BINDS.\nA score can predict affinity; the size of an edit to that score is a property of\nthe intervention, not of the molecule's affinity, and I expect zero.\n\nI expect this to hold. A refutation would be a genuine finding rather than a\ndefect: it would mean the amount by which water moves a compound's score is\nitself affinity information, and the sign would say which way. It would also\nhave to be read against A4, because if the size of the change tracks heavy-atom\ncount and heavy-atom count ranks these 490 compounds at rho = +0.535, a\ncorrelation here could be that path and nothing more.\n",
+      "evidenceLocator": "data/delta_a71.csv :: abs_delta_occ030_kcal_mol, pkd",
+      "extractedBy": null
+    },
+    {
+      "x": "a71_long.abs_delta_kcal_mol",
+      "y": "a71_long.occupancy_threshold",
+      "xUnit": "kcal/mol",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": -0.5,
+      "estimate": -0.254239,
+      "ciLow": -0.307593,
+      "ciHigh": -0.175034,
+      "nUnits": 174,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed -0.5 lies OUTSIDE the 95% CI [-0.308, -0.175] for r = -0.254, resampling 174 butina_cluster(s)",
+      "evidenceSource": "WHICH ARM CHANGED THE SCORE THE MOST, AS A CORRELATION. Raising the occupancy\nbar can only remove sites, so a stricter arm places fewer waters and should move\nthe score less. Over one row per compound and arm this must be negative.\n\nI predict -0.5 rather than something nearer -1 for two reasons. The arms are\nnot evenly spaced in waters placed, since occupancy 0.9 and 0.7 differ by a\nsite or two while 0.5 to 0.3 admits many. And the strict arms are heavily\ncensored: the occupancy 0.9 network is empty for most compounds, so those rows\nare absent rather than small, which removes from the table exactly the rows\nthat would have carried the strongest part of the trend.\n\nA refutation toward zero would mean the ladder is four labels on one network,\nand the A/B's curve would be four copies of a single point.\n",
+      "evidenceLocator": "data/delta_a71_long.csv :: abs_delta_kcal_mol, occupancy_threshold",
+      "extractedBy": null
+    },
+    {
+      "x": "a71.abs_delta_occ030_kcal_mol",
+      "y": "a71.abs_delta_occ050_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.6,
+      "estimate": 0.347173,
+      "ciLow": 0.247289,
+      "ciHigh": 0.42093,
+      "nUnits": 164,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 0.6 lies OUTSIDE the 95% CI [0.247, 0.421] for r = 0.347, resampling 164 butina_cluster(s)",
+      "evidenceSource": "THE LADDER IS NESTED BY CONSTRUCTION: every site in the occupancy 0.5 network\nis also in the 0.3 network, so the compound that is moved most by the larger\nnetwork should be moved most by the smaller one, on the 448 compounds where\nboth arms produced a score.\n\nI predict a clear positive at about 0.6, short of 1.0 because the 0.3 network\nadds waters the 0.5 network does not have and those extra waters are the ones\nnearest the occupancy floor, so they are the least reproducible part of the\nnetwork.\n\nA refutation toward zero would say the size of the water term is set by which\nparticular waters happen to survive a threshold rather than by the pocket's\nhydration, which would make a single arm a poor description of a compound.\n",
+      "evidenceLocator": "data/delta_a71.csv :: abs_delta_occ030_kcal_mol, abs_delta_occ050_kcal_mol",
+      "extractedBy": null
+    },
+    {
+      "x": "rowan.dry_kcal_mol",
+      "y": "rowan.dry_kcal_mol_rejoin",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 1.0,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 32,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 1.0 lies within the 95% CI [1.000, 1.000] for r = 1.000, resampling 32 ligand(s)",
+      "evidenceSource": "THE KNOWN ANSWER on the 32. Same two paths to the dry energy as A1, on the\ncongeneric cohort. Must be exactly 1.0. I expect it to hold; a refutation means\nthe Rowan join is broken and its verdicts are about mismatched pairs.\n",
+      "evidenceLocator": "data/delta_rowan.csv :: dry_kcal_mol, dry_kcal_mol_rejoin",
+      "extractedBy": null
+    },
+    {
+      "x": "rowan.abs_delta_frozen_occ030_kcal_mol",
+      "y": "rowan.random_control",
+      "xUnit": "kcal/mol",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "estimate": 0.166532,
+      "ciLow": -0.230239,
+      "ciHigh": 0.564425,
+      "nUnits": 31,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.230, 0.564] for r = 0.167, resampling 31 ligand(s)",
+      "evidenceSource": "THE RANDOM CONTROL on the 32, and the reason it is here is to show the width\nrather than to test the draw. I expect it to hold at zero with an interval\nabout 0.7 wide, which is the measured resolution of a 32-ligand congeneric\ncohort on this project. Every Rowan verdict is to be read against that width:\nan interval that admits both +0.35 and -0.35 cannot distinguish a real effect\nfrom this control.\n",
+      "evidenceLocator": "data/delta_rowan.csv :: abs_delta_frozen_occ030_kcal_mol, random_control",
+      "extractedBy": null
+    },
+    {
+      "x": "rowan.abs_delta_frozen_occ030_kcal_mol",
+      "y": "rowan.n_waters_frozen_occ030",
+      "xUnit": "kcal/mol",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.7,
+      "estimate": 0.317157,
+      "ciLow": 0.00452,
+      "ciHigh": 0.560966,
+      "nUnits": 31,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 0.7 lies OUTSIDE the 95% CI [0.005, 0.561] for r = 0.317, resampling 31 ligand(s)",
+      "evidenceSource": "A3'S MECHANISM CLAIM ON THE OTHER COHORT AND THE OTHER PROTOCOL. Same reasoning:\neach water contributes its own term, so the magnitude should rise with the\ncount. I predict 0.7.\n\nThis is the weaker test of the two by design. At 32 ligands in one Butina\ncluster the interval is about 0.7 wide, so a true value anywhere from 0.35 to\n1.0 will contain 0.7 and the verdict will read `agrees` without the data having\ndistinguished much. The value of running it is that the frozen protocol exists\nonly here, so this is the only place the mechanism can be checked against a\nrigid-receptor network at all.\n",
+      "evidenceLocator": "data/delta_rowan.csv :: abs_delta_frozen_occ030_kcal_mol, n_waters_frozen_occ030",
+      "extractedBy": null
+    },
+    {
+      "x": "rowan.abs_delta_frozen_occ030_kcal_mol",
+      "y": "rowan.heavy_atom_count",
+      "xUnit": "kcal/mol",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": -0.25,
+      "estimate": 0.057476,
+      "ciLow": -0.285557,
+      "ciHigh": 0.408731,
+      "nUnits": 31,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed -0.25 lies within the 95% CI [-0.286, 0.409] for r = 0.057, resampling 31 ligand(s)",
+      "evidenceSource": "A4'S CONFOUND CLAIM ON THE 32. Same prediction and same reasoning: the network\nis built apo, a larger ligand displaces more of it, and the displacement term\nshould beat the extra-contact term.\n\nThe 32 span only 26 to 34 heavy atoms, one eighth of the a71 cohort's range of\n12 to 35, so even if the effect is real this cohort has little of the\nindependent variable to see it with. I expect an interval that contains -0.25\nand a great deal else.\n",
+      "evidenceLocator": "data/delta_rowan.csv :: abs_delta_frozen_occ030_kcal_mol, heavy_atom_count",
+      "extractedBy": null
+    },
+    {
+      "x": "rowan.abs_delta_frozen_occ030_kcal_mol",
+      "y": "rowan.abs_delta_restrained_occ030_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.5,
+      "estimate": -0.224597,
+      "ciLow": -0.572556,
+      "ciHigh": 0.16788,
+      "nUnits": 31,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 0.5 lies OUTSIDE the 95% CI [-0.573, 0.168] for r = -0.225, resampling 31 ligand(s)",
+      "evidenceSource": "THE ONLY PLACE THE TWO GCMC PROTOCOLS CAN BE COMPARED. Frozen pocket against\nC-alpha restrained with side chains free, on the same receptors, the same seed\nand the same number of cycles, with one protocol difference. If the hydration a\nligand sees is a property of the pocket rather than of how the protein was\nheld, the ligands moved most by one network are the ligands moved most by the\nother.\n\nI predict a positive but far from perfect 0.5, because the two networks differ\nin what they contain: on the one ligand inspected while reading the files, the\nfrozen run placed 10 waters at occupancy 0.3 where the restrained run placed 6,\nand it also marked 14 displaced against 8. A refutation toward zero would say\nthe rigid-receptor water map is not usable as a stand-in for the flexible one,\nwhich is the first measurement anyone here has of that.\n\nAt 32 ligands the interval is about 0.7 wide, so only a value near 1.0 would\nresolve. State the estimate and the width; do not read a verdict of `agrees`\nhere as the protocols having been shown to agree.\n",
+      "evidenceLocator": "data/delta_rowan.csv :: abs_delta_frozen_occ030_kcal_mol, abs_delta_restrained_occ030_kcal_mol",
+      "extractedBy": null
+    },
+    {
+      "x": "rowan_long.abs_delta_kcal_mol",
+      "y": "rowan_long.occupancy_threshold",
+      "xUnit": "kcal/mol",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": -0.5,
+      "estimate": -0.303843,
+      "ciLow": -0.411334,
+      "ciHigh": -0.189145,
+      "nUnits": 32,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed -0.5 lies OUTSIDE the 95% CI [-0.411, -0.189] for r = -0.304, resampling 32 ligand(s)",
+      "evidenceSource": "A6'S LADDER CLAIM ON THE 32, over both protocols pooled into one column of\neight arms per ligand. Raising the bar removes sites, so this must be negative.\nI predict -0.5 for the same two reasons as A6: the arms are not evenly spaced\nin waters placed, and the strict arms are censored, with the restrained\noccupancy 0.9 network empty for 29 of the 32.\n\nPooling the two protocols into one correlation is a choice that could have gone\ndifferently. It is made because the question is about the threshold and not\nabout the protocol, and because splitting it would put 4 arms on 32 ligands in\neach half. The per-protocol numbers are in data/arm_effect_summary.csv beside\nthis verdict.\n",
+      "evidenceLocator": "data/delta_rowan_long.csv :: abs_delta_kcal_mol, occupancy_threshold",
+      "extractedBy": null
+    }
+  ]
+}

@@ -1,0 +1,301 @@
+# Design constants of the EV-A71 2A GCMC-FEP draft paper: protocol settings and bounds, not adjudicated estimates.
+# Each is printed through a {{c:NAME}} token and names its source file.
+
+[CI_LEVEL]
+value = "95%"
+source = "/home/ben/code/claimcheck/docs/RULES.md (every verdict uses a 95% bootstrap or exact interval over the resampling unit)"
+
+[RANGE_CUT]
+value = "2 kcal/mol"
+source = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/context.toml (claim C2_five_of_51_edges_move_more_than_2_kcal)"
+
+[OVERLAP_CUT]
+value = "0.03"
+source = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/context.toml (claim D2_eighteen_of_153_edge_replicates_below_0p03_overlap)"
+
+[EXP_RANGE]
+value = "3.97 kcal/mol"
+source = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/FEP_SCATTER_DIAGNOSIS.md (experimental affinity span across all 32 compounds, pK_D 5.029 to 7.938)"
+
+[PKD_LO]
+value = "5.029"
+source = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/context.toml (claim C3_every_compound_inside_the_document_pkd_bounds)"
+
+[PKD_HI]
+value = "7.938"
+source = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/context.toml (claim C3_every_compound_inside_the_document_pkd_bounds)"
+
+[GCI_RADIUS]
+value = "4 Å"
+source = "/home/ben/code/projects/free-energy/experiments/ev71_gci_titration_pilot/context.toml (sphere radius 4 A around HS001 of x7259a)"
+
+[GCI_LEAK_BOUND]
+value = "0.1 waters"
+source = "/home/ben/code/projects/free-energy/experiments/ev71_gci_titration_pilot/context.toml (L1 claimed_range [-inf, 0.1])"
+
+[GCI_BEQUIL]
+value = "-8.04"
+source = "/home/ben/code/projects/free-energy/experiments/ev71_gci_titration_pilot/context.toml (B_equil = -8.04 for a 4 A sphere at 300 K)"
+
+[COST_OFF_MED]
+value = "1.03 GPU-h"
+source = "/home/ben/code/projects/water-network/gcmc-miel/gcmc_ab/data/ab_cost.csv (bound_leg_seconds_gcmc_off median 3691.0 s = 1.03 GPU-h)"
+
+[COST_ON_MED]
+value = "3.15 GPU-h"
+source = "/home/ben/code/projects/water-network/gcmc-miel/gcmc_ab/data/ab_cost.csv (bound_leg_seconds_gcmc_on median 11349.0 s = 3.15 GPU-h)"
+
+[COST_MULT]
+value = "3.19x"
+source = "/home/ben/code/projects/water-network/gcmc-miel/gcmc_ab/data/ab_cost.csv (gcmc_cost_multiplier median 3.1873)"
+
+# --- State point of the audited fep-runs protocol (added 2026-12-01). Every value is a protocol setting read from the staged leg
+# configuration below. The bound and free configs of all staged fep-runs legs are identical apart from output_directory and overwrite
+# (md5 of each file with output_directory removed, read-only inspection on 2026-12-01). COST_* above are measurements, not settings,
+# and are no longer printed by the paper (REFEREE_2026-12-01.md); they stay here because gcmc_fep_deck reads this file.
+
+[TEMPERATURE]
+value = "300 K"
+source = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data/raw/runs/fep-runs-rep1/x6738a_to_x7024a/bound/config.yaml (temperature: 300 K)"
+
+[PRESSURE]
+value = "1 atm"
+source = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data/raw/runs/fep-runs-rep1/x6738a_to_x7024a/bound/config.yaml (pressure: 1 atm)"
+
+[BARO_FREQ]
+value = "25 steps"
+source = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data/raw/runs/fep-runs-rep1/x6738a_to_x7024a/bound/config.yaml (barostat_frequency: 25)"
+
+[TIMESTEP]
+value = "4 fs"
+source = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data/raw/runs/fep-runs-rep1/x6738a_to_x7024a/bound/config.yaml (timestep: 0.004 ps)"
+
+[HMR_FACTOR]
+value = "1.5"
+source = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data/raw/runs/fep-runs-rep1/x6738a_to_x7024a/bound/config.yaml (hmr: true, h_mass_factor: 1.5)"
+
+[EQ_TIME]
+value = "100 ps"
+source = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data/raw/runs/fep-runs-rep1/x6738a_to_x7024a/bound/config.yaml (equilibration_time: 100 ps)"
+
+[EQ_TIMESTEP]
+value = "2 fs"
+source = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data/raw/runs/fep-runs-rep1/x6738a_to_x7024a/bound/config.yaml (equilibration_timestep: 0.002 ps)"
+
+[CUTOFF]
+value = "7.5 Å"
+source = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data/raw/runs/fep-runs-rep1/x6738a_to_x7024a/bound/config.yaml (cutoff: 7.5 A, cutoff_type: pme)"
+
+[N_LAMBDA]
+value = "11"
+source = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data/raw/runs/fep-runs-rep1/x6738a_to_x7024a/bound/config.yaml (num_lambda: 11, lambda_schedule: standard_morph)"
+
+[WINDOW_TIME]
+value = "5 ns"
+source = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data/raw/runs/fep-runs-rep1/x6738a_to_x7024a/bound/config.yaml (runtime: 5000 ps per lambda window)"
+
+[ENERGY_FREQ]
+value = "1 ps"
+source = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data/raw/runs/fep-runs-rep1/x6738a_to_x7024a/bound/config.yaml (energy_frequency: 1 ps)"
+
+[PADDING]
+value = "10 Å"
+source = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data/raw/runs/fep-runs-rep1/x6738a_to_x7024a/setup/fep_preparation.complete.json (solvent_padding_angstrom: 10.0, solvation: solvateOct)"
+
+[SOMD2_VERSION]
+value = "somd2 2026.1.0"
+source = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data/raw/runs/fep-runs-rep1/x6738a_to_x7024a/bound/fep_leg.complete.json (signature.implementation.module_versions)"
+
+[BSS_VERSION]
+value = "BioSimSpace 2026.1.0"
+source = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data/raw/runs/fep-runs-rep1/x6738a_to_x7024a/setup/fep_preparation.complete.json (signature.implementation.module_versions)"
+
+[AMBERTOOLS_VERSION]
+value = "AmberTools 24.8"
+source = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data/raw/runs/fep-runs-rep1/x6738a_to_x7024a/setup/fep_preparation.complete.json (parameterization.ambertools.conda_package_record_sha256: ambertools-24.8)"
+
+# --- Settings of the paired GCMC series S5 (thira:/work/ben/fep_ab), corrected 2026-12-02. The run configurations ARE staged on
+# thira (configs/*.yaml, arms/*.env, a config.yaml per leg); the 2026-12-01 note that they were not was wrong. Each value below
+# was read from a run record on 2026-12-02 (local markers, or a read-only grep on thira). Never quote an S5 value for S1.
+
+[AB_WINDOW_TIME]
+value = "2.5 ns"
+source = "thira:/work/ben/fep_ab/configs/somd2_2.5ns.yaml (runtime: 2.5 ns), named as the config of every arm in /home/ben/code/projects/water-network/gcmc-miel/gcmc_ab/data/runs/gcmc_on/rep1/arm.json; leg config thira:/work/ben/fep_ab/runs/gcmc_off/rep1/x6738a_to_x7024a/bound/config.yaml (runtime: 2500 ps)"
+
+[AB_GHOSTS]
+value = "45"
+source = "/home/ben/code/projects/water-network/gcmc-miel/gcmc_ab/data/runs/gcmc_on/rep1/*/bound/fep_leg.complete.json (signature.gcmc_num_waters: 45)"
+
+[AB_RADIUS]
+value = "10 Å"
+source = "/home/ben/code/projects/water-network/gcmc-miel/gcmc_ab/data/runs/gcmc_on/rep1/*/bound/fep_leg.complete.json (signature.gcmc_radius: 10 A, gcmc_selection: resname LIG, gcmc_bulk_sampling_probability: 0.0)"
+
+[AB_PERIOD]
+value = "1 ps"
+source = "thira:/work/ben/fep_ab/runs/gcmc_on/rep1/x6738a_to_x7024a/bound/log.txt (\"'gcmc_frequency' not specified. Setting to 'energy_frequency' of 1 ps.\"): one GCMC move every 1 ps; insertion and deletion attempts per move are a Loch 2026.1.0 library default, not recorded by the run"
+
+[AB_MU_EX]
+value = "-6.09 kcal/mol"
+source = "/home/ben/code/projects/water-network/gcmc-miel/gcmc_ab/data/runs/gcmc_on/rep1/*/bound/fep_leg.complete.json (signature.gcmc_excess_chemical_potential)"
+
+[AB_STD_VOLUME]
+value = "30.345 cubic Å"
+source = "/home/ben/code/projects/water-network/gcmc-miel/gcmc_ab/data/runs/gcmc_on/rep1/*/bound/fep_leg.complete.json (signature.gcmc_standard_volume: 30.345 A^3)"
+
+[S1_PREP_VERSION]
+value = "3195ef9b"
+source = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data/raw/runs/fep-runs-rep*/*/setup/fep_preparation.complete.json (signature.implementation.source_sha256 prepare_fep.py, 156 of 156 markers, read 2026-12-02)"
+
+[S5_PREP_VERSION]
+value = "8c5add16"
+source = "/home/ben/code/projects/water-network/gcmc-miel/gcmc_ab/data/runs/gcmc_{on,off}/*/*/setup/fep_preparation.complete.json (signature.implementation.source_sha256 prepare_fep.py, 306 of 306 markers, read 2026-12-02)"
+
+[FRAME_FIX_COMMIT]
+value = "9fc64e8"
+source = "git@github.com:BenCree/csbrt-gcmc-fep.git commit 9fc64e8 (2026-07-31, 'Fix free-leg ligand placed outside its solvent cavity'): with align_to_bound_pose true the free-leg ligand lands about 29 A outside its cavity"
+
+[FRAME_FINAL_COMMIT]
+value = "7d23809"
+source = "git@github.com:BenCree/csbrt-gcmc-fep.git commit 7d23809 (2026-08-10, 'Fix the FEP free-leg frame: one merge per leg, verified on both'); no staged S1 or S5 marker carries a frame_check key (grep, 2026-12-02)"
+
+# --- Endpoint GCMC water placement, series S0 (added 2026-12-02). Read-only on thira, 2026-12-02:
+# jq .signature.physical_protocol of thira:/home/moshe/cry/project_2/runs/ev71-density-series/x7259a/rep1/production/*.complete.json,
+# and the directory listing of thira:/home/moshe/cry/project_2/runs/ev71-density-series (32 ligand directories, rep1 to rep6 each).
+
+[S0_RADIUS]
+value = "10 Å"
+source = "S0 production marker, physical_protocol.sphere_radius: 10 A (path in the comment above)"
+
+[S0_GHOSTS]
+value = "45"
+source = "S0 production marker, physical_protocol.num_ghost_waters: 45"
+
+[S0_MU]
+value = "-6.09 kcal/mol"
+source = "S0 production marker, physical_protocol.excess_chemical_potential"
+
+[S0_TIMESTEP]
+value = "2 fs"
+source = "S0 production marker, physical_protocol.timestep_fs: 2.0 (no hydrogen mass repartitioning)"
+
+[S0_CUTOFF]
+value = "12 Å"
+source = "S0 production marker, physical_protocol.cutoff: 12 A, switch_distance_nm 1.0, PME"
+
+[S0_PRESSURE]
+value = "1 bar"
+source = "S0 production marker, physical_protocol.pressure: 1 bar (NPT stage only; later stages constant volume per METHODS_GATHERED_2026-12-01.md section c)"
+
+[S0_REPLICAS]
+value = "6"
+source = "thira:/home/moshe/cry/project_2/runs/ev71-density-series/x7259a (rep1 to rep6), same for every ligand directory"
+
+[S0_LIGANDS]
+value = "32"
+source = "thira:/home/moshe/cry/project_2/runs/ev71-density-series (32 ligand directories)"
+
+# --- Water-placement F1 definitions (protocol of the scoring, not results), from the registrations.
+
+[F1_MATCH_CUT]
+value = "1.4 Å"
+source = "/home/ben/code/projects/water-network/experiments/gcmc_placement_f1/context.toml (one-to-one Hungarian matching, only pairs within 1.4 A)"
+
+[F1_SITE_RULE]
+value = "0.5"
+source = "/home/ben/code/projects/water-network/experiments/gcmc_placement_f1/context.toml (predicted points: GCMC sites present in at least half of the production samples)"
+
+[F1_LIGAND_CUT]
+value = "2.6 Å"
+source = "/home/ben/code/projects/water-network/experiments/gcmc_placement_f1/context.toml (secondary arm drops predicted points within 2.6 A of a ligand heavy atom)"
+
+[F1_SPHERE]
+value = "8 Å"
+source = "/home/ben/code/projects/water-network/gcmc-miel/water_placement/context.toml (deposited crystal water oxygens inside the same 8 A sphere)"
+
+# --- Cost measurements (NOT adjudicated claims). Printed only with the word "measured" and this source.
+
+[THROMBIN_PDB]
+value = "2ZFF"
+source = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/LITERATURE_TARGETS_2026-12-01.md section 3 (thrombin, PDB 2ZFF, DPI 0.15, Iridium HT, one displaced active-site water) and section 4 (ranked recommendation). Proposed work, not started."
+
+[TASK_MULT]
+value = "2.39x"
+source = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/GPU_COST_RECONCILED_2026-12-02.md (whole task, sacct Elapsed times gres/gpu: median 13,412 s with GCMC on against 5,618 s off, 2.5 ns per window). A measurement, not a claim."
+
+# --- Consolidated csbrt v1.0 release, hsp90_kung (3RLP) metadata, and OpenFE settings (updated 2026-12-05).
+
+[CSBRT_BRANCH]
+value = "release/csbrt-v1"
+source = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep (git branch origin/release/csbrt-v1)"
+
+[CSBRT_COMMIT]
+value = "e8f29ce"
+source = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep (git commit e8f29ce on origin/release/csbrt-v1: 'prepare_fep: enforce >= 1.5 nm solvent padding on free-leg Transformation')"
+
+[RLP_PDB]
+value = "3RLP"
+source = "/home/ben/code/projects/free-energy/experiments/water_regime_atlas/data/waterset_targets.csv (hsp90_kung, pdb_id 3RLP)"
+
+[RLP_LABILE]
+value = "3"
+source = "/home/ben/code/projects/free-energy/experiments/water_regime_atlas/data/waterset_targets.csv (hsp90_kung, n_labile 3)"
+
+[RLP_DEWET]
+value = "6"
+source = "/home/ben/code/projects/free-energy/experiments/water_regime_atlas/data/waterset_targets.csv (hsp90_kung, n_dewet_structural 6)"
+
+[RLP_INTACT]
+value = "4"
+source = "/home/ben/code/projects/free-energy/experiments/water_regime_atlas/data/waterset_targets.csv (hsp90_kung, n_intact_structural 4)"
+
+[OPENFE_VERSION]
+value = "openfe 1.10.0"
+source = "/home/ben/code/projects/free-energy/experiments/hsp90_3rlp_openfe/context.toml (method: OpenFE 1.10.0 RelativeHybridTopologyProtocol)"
+
+[OPENFE_SLICE_EQ]
+value = "0.1 ns"
+source = "/home/ben/code/projects/free-energy/experiments/hsp90_3rlp_openfe/cluster/configs/openfe_slice_settings.yaml (equilibration_length_ns: 0.1)"
+
+[OPENFE_SLICE_PROD]
+value = "0.25 ns"
+source = "/home/ben/code/projects/free-energy/experiments/hsp90_3rlp_openfe/cluster/configs/openfe_slice_settings.yaml (production_length_ns: 0.25)"
+
+[OPENFE_FULL_EQ]
+value = "1.0 ns"
+source = "/home/ben/code/projects/free-energy/experiments/hsp90_3rlp_openfe/cluster/configs/openfe_full_settings.yaml (equilibration_length_ns: 1.0)"
+
+[OPENFE_FULL_PROD]
+value = "5.0 ns"
+source = "/home/ben/code/projects/free-energy/experiments/hsp90_3rlp_openfe/cluster/configs/openfe_full_settings.yaml (production_length_ns: 5.0)"
+
+[OPENFE_HMR_MASS]
+value = "3.0 amu"
+source = "/home/ben/code/projects/free-energy/experiments/hsp90_3rlp_openfe/cluster/configs/openfe_full_settings.yaml (hydrogen_mass: 3.0)"
+
+[OPENFE_COMPLEX_PAD]
+value = "1.0 nm"
+source = "/home/ben/code/projects/free-energy/experiments/hsp90_3rlp_openfe/cluster/configs/openfe_full_settings.yaml (solvent_padding_nm: 1.0)"
+
+[OPENFE_SOLVENT_PAD]
+value = "1.5 nm"
+source = "/home/ben/code/projects/free-energy/experiments/hsp90_3rlp_openfe/cluster/LAUNCH_FULL_R5_OPENFE.md (>= 1.5 nm solvent-leg padding enforced by csbrt e8f29ce)"
+
+[S0_CAL_ATTEMPTS]
+value = "2,000"
+source = "/home/ben/code/projects/free-energy/experiments/hsp90_3rlp_openfe/cluster/LAUNCH_FULL_R5_OPENFE.md (128107_0..7 calibrated S0 GCMC: 2,000 attempts/cycle)"
+
+[S0_CAL_CADENCE]
+value = "0.2 ps"
+source = "/home/ben/code/projects/free-energy/experiments/hsp90_3rlp_openfe/cluster/LAUNCH_FULL_R5_OPENFE.md (128107_0..7 calibrated S0 GCMC: 0.2 ps cadence)"
+
+[S0_CAL_PROD]
+value = "0.5 ns"
+source = "/home/ben/code/projects/free-energy/experiments/hsp90_3rlp_openfe/cluster/LAUNCH_FULL_R5_OPENFE.md (128107_0..7 calibrated S0 GCMC: 0.5 ns production)"
+
+[HO_STAGE1_GPUH]
+value = "4.44 GPU-h"
+source = "/home/ben/code/projects/free-energy/experiments/hsp90_3rlp_openfe/cluster/LAUNCH_FULL_R5_OPENFE.md (SLURM sacct measured Stage-1 total: 1.4025 GPU-h S0 + 3.0328 GPU-h slice = 4.4353 GPU-h)"
+
+[HO_STAGE2_EST]
+value = "1,047 to 1,170 GPU-h"
+source = "/home/ben/code/projects/free-energy/experiments/hsp90_3rlp_openfe/cluster/LAUNCH_FULL_R5_OPENFE.md (projected Stage-2 OpenFE cost for 195 tasks at 11 windows, excluding S0 runs)"

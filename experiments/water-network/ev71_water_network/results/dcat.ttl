@@ -1,0 +1,87 @@
+@prefix cc: <https://w3id.org/claimcheck/ns#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix spdx: <http://spdx.org/rdf/terms#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/dataset/ev71_water_network> a dcat:Dataset ;
+    dct:description """The EV71 2A GCMC series ran 32 ligands by 6 replicates against a shared catalogue
+of 33 hydration sites, 2500 frames each. The per-frame arrays record not only
+whether a site is occupied but WHICH water molecule occupies it, and that turns
+occupancy into two measurable populations that occupancy itself cannot separate.
+
+MEASURED HERE. HS009 and HS004 hold about one molecule each, 1.19 and 0.99
+distinct waters, for a median 699 and 494 frames. Twenty-six of the 33 sites see
+more than a hundred distinct molecules and a median residence of one to two
+frames: they are bulk solvent passing through a density maximum. HS025 is wet 49%
+of the time by 490 different molecules; HS004 is wet 82% of the time by one. A
+method that reports occupancy alone cannot distinguish those.
+
+There is also no coupled network to model. The mean phi coefficient between the
+occupancies of every pair of sites is +0.001, and only 8 of 528 pairs exceed
+|phi| = 0.3, with the tail negative because sites too close together cannot both
+be occupied. The 33 sites behave independently.
+
+THE HONEST STATUS OF THE RELATIONSHIPS BELOW. They were registered AFTER the
+numbers existed, on one ligand, so they are DESCRIPTIONS and not predictions, and
+they are labelled as such. The predictive test is stated inside each one: the
+same quantity on the remaining 31 ligands, which have not been scored. A claim
+written knowing the answer is a description, and calling it anything else would
+be the failure this project exists to avoid.
+
+A DEFECT FOUND AND FIXED, recorded because it produced a plausible wrong answer
+rather than an error. The first attempt assigned each site its nearest water by
+distance, but the site catalogue is expressed in the density analysis's aligned
+frame while the restart file is in the raw simulation frame. Every assigned water
+sat a median 24.3 A from the ligand, every energy came back near +0.16 kcal/mol,
+and the result was a tidy null: structural and bulk identical to two decimals.
+With 4681 waters in the box, any arbitrary point has one within 3 A, so the 1.4 A
+assignment check could not fail in the way that mattered. Waters are now selected
+by the residue index the pipeline itself recorded, which involves no coordinate
+transform, and the check that replaced it refuses any water further than 8 A from
+the pocket.""" ;
+    dct:identifier "ev71_water_network" ;
+    dct:title "Two kinds of hydration site, one occupancy, and whether an MLP can tell them apart" ;
+    dcat:distribution <https://w3id.org/claimcheck/distribution/data_energy_vs_dynamics.csv>,
+        <https://w3id.org/claimcheck/distribution/data_heldout_31.csv>,
+        <https://w3id.org/claimcheck/distribution/data_heldout_31_no_persistent.csv> ;
+    cc:claimsChecked 11 ;
+    cc:claimsRefuted 7 ;
+    cc:claimsUnverifiable 0 .
+
+<https://w3id.org/claimcheck/checksum/data_energy_vs_dynamics.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "4f9cfa37f7e7ad4a1579c193e7076755a96ff4d91997a32a706ee6dcf4d86dbc" .
+
+<https://w3id.org/claimcheck/checksum/data_heldout_31.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "27b9a2c2633a88781e77d54edffb1751f604306c155a8fb5abd36f282f81b829" .
+
+<https://w3id.org/claimcheck/checksum/data_heldout_31_no_persistent.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "3ba8fdc9742730a456e7e0f528f3b8339c310dfc593c4dd50674d97133f328e8" .
+
+<https://w3id.org/claimcheck/distribution/data_energy_vs_dynamics.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "energy_vs_dynamics.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_energy_vs_dynamics.csv> ;
+    dcat:byteSize "1900"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/energy_vs_dynamics.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_heldout_31.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "heldout_31.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_heldout_31.csv> ;
+    dcat:byteSize "132068"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/heldout_31.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_heldout_31_no_persistent.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "heldout_31_no_persistent.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_heldout_31_no_persistent.csv> ;
+    dcat:byteSize "123031"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/heldout_31_no_persistent.csv" ;
+    dcat:mediaType "text/csv" .
+

@@ -1,0 +1,177 @@
+[project]
+name = "gcmc_fep_paper_atoms"
+title = "Do the atoms of the EV-A71 2A GCMC-FEP draft paper resolve to their claims exactly once, fit a 10,000-word budget, and close only on claims that agree?"
+license = "CC-BY-4.0"
+context = """
+REGISTERED 2026-11-29 before the first build of results/atoms.tsv. Publishing experiment (PUB-PIPE-1 and PUB-PIPE-2 of
+/home/ben/code/shared/lib/publishing/PUBLISHING_RULES.md): it reduces the EV-A71 2A GCMC-FEP campaign to atoms, one per scientific point
+(config/atoms.toml), and copies every number from the claims.json files the atoms name. It adjudicates document integrity only; the
+science is adjudicated in the upstream experiments under /home/ben/code/projects/free-energy/experiments and
+/home/ben/code/projects/water-network/gcmc-miel/gcmc_ab, read here and never written.
+
+Lab book.
+1. Question: does every claim reference of every atom resolve exactly once in its claims.json, does each section's atom budget fit,
+   and does every closing candidate rest only on claims that read agrees? An unresolved id would mean the story cites a number with
+   no recipe; either answer is informative.
+2. Data and units: config/atoms.toml, config/budget.toml and the upstream results/claims.json files (read only). Independent units
+   are an atom (claim references), a section, a closing-candidate atom and a planted fixture (8 bad, 8 clean).
+3. Method: exact id match (a prefix is not a match); post-registration status read from markers in the claim id, evidence and project
+   block, three valued and never false. Choices that could have gone otherwise: PENDING atom (ev71_gci_titration_pilot) prints no
+   number; when its claims.json appears on disk, build_atoms.py fails with pending_now_exists until the atom is registered.
+4. Controls: eight planted references that must not resolve (known answer GA_K1) and eight clean references that must (random
+   control GA_R1); the closing check and the budget check are two-sided in tests/.
+5. Units: dimensionless 0/1 indicators; no physical quantity is measured.
+6. Cost: one CPU thread, seconds; no GPU, no cluster job. Upstream claims.json digests are recorded in results/atom_claims.tsv
+   (columns relate_sha256 and context_sha256) and in logs/upstream_sha256.txt on every build.
+"""
+
+[[datasets]]
+id = "refs"
+origin = "computed"
+level = "test_case"
+files = ["data/claim_refs.csv"]
+title = "One row per claim reference of an atom (rule atoms): resolves = 1 when the id matches exactly one relationship of its claims.json"
+
+[[variables]]
+dataset = "refs"
+name = "atom"
+unit = "dimensionless"
+description = "Atom id; the resampling unit."
+
+[[variables]]
+dataset = "refs"
+name = "resolves"
+unit = "dimensionless"
+description = "1 when the claim id matches exactly one relationship in the named claims.json, else 0."
+
+[[datasets]]
+id = "planted_bad"
+origin = "computed"
+level = "toy"
+files = ["data/planted_bad_refs.csv"]
+title = "Eight planted references that must not resolve (rule planted_bad, config/planted_bad.toml)"
+
+[[variables]]
+dataset = "planted_bad"
+name = "atom"
+unit = "dimensionless"
+description = "Planted atom id; the resampling unit."
+
+[[variables]]
+dataset = "planted_bad"
+name = "resolves"
+unit = "dimensionless"
+description = "1 when the planted id resolved, which would be a defect of the resolver."
+
+[[variables]]
+dataset = "planted_bad"
+name = "status_as_expected"
+unit = "dimensionless"
+description = "1 when the resolver returned the failure reason the fixture was written to provoke."
+
+[[datasets]]
+id = "planted_clean"
+origin = "computed"
+level = "toy"
+files = ["data/planted_clean_refs.csv"]
+title = "Eight clean references that must resolve (rule planted_clean, config/planted_clean.toml)"
+
+[[variables]]
+dataset = "planted_clean"
+name = "atom"
+unit = "dimensionless"
+description = "Planted atom id; the resampling unit."
+
+[[variables]]
+dataset = "planted_clean"
+name = "resolves"
+unit = "dimensionless"
+description = "1 when the clean reference resolved exactly once."
+
+[[datasets]]
+id = "sections"
+origin = "computed"
+level = "test_case"
+files = ["data/sections.csv"]
+title = "One row per section of config/budget.toml: within = 1 when the atoms placed there ask no more than its budget"
+
+[[variables]]
+dataset = "sections"
+name = "section"
+unit = "dimensionless"
+description = "Section name; the resampling unit."
+
+[[variables]]
+dataset = "sections"
+name = "within"
+unit = "dimensionless"
+description = "1 when the summed atom word budgets fit the section budget (fixed sections count as within)."
+
+[[datasets]]
+id = "closing"
+origin = "computed"
+level = "test_case"
+files = ["data/closing.csv"]
+title = "One row per primary claim of a closing candidate: agrees = 1 when its verdict in claims.json is agrees"
+
+[[variables]]
+dataset = "closing"
+name = "atom"
+unit = "dimensionless"
+description = "Closing-candidate atom; the resampling unit."
+
+[[variables]]
+dataset = "closing"
+name = "agrees"
+unit = "dimensionless"
+description = "1 when the primary claim reads agrees."
+
+[[relationships]]
+id = "GA_P1_every_atom_claim_reference_resolves_exactly_once"
+x = "refs.resolves"
+y = "refs.resolves"
+kind = "value"
+method = "fraction"
+claimed_range = [1.0, 1.0]
+resampling_unit = "atom"
+evidence.source = "PREDICTION: every claim id named by an atom matches exactly one relationship of its claims.json. A refutation names a number of the draft with no recipe."
+
+[[relationships]]
+id = "GA_K1_known_answer_planted_bad_references_fail_as_written"
+x = "planted_bad.status_as_expected"
+y = "planted_bad.status_as_expected"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+resampling_unit = "atom"
+evidence.source = "KNOWN ANSWER: a missing id, a bare prefix, a missing file, a wrong file, a wrong case, a trailing space, a non-JSON file and a directory each fail with their own reason. 8 of 8 gives an exact interval of [0.631, 1.0], which clears [0.5, 1.0]. Without it a resolver that matched everything would pass GA_P1."
+
+[[relationships]]
+id = "GA_R1_random_control_clean_references_resolve"
+x = "planted_clean.resolves"
+y = "planted_clean.resolves"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+resampling_unit = "atom"
+evidence.source = "RANDOM CONTROL: eight real claim ids in real upstream claims files all resolve. Without it a resolver that refused everything would pass GA_K1."
+
+[[relationships]]
+id = "GA_B1_every_section_fits_its_word_budget"
+x = "sections.within"
+y = "sections.within"
+kind = "value"
+method = "fraction"
+claimed_range = [1.0, 1.0]
+resampling_unit = "section"
+evidence.source = "PREDICTION: the atoms placed in each section ask no more words than its budget. The total of 10,000 and the Abstract of 300 are checked by the rule and its tests."
+
+[[relationships]]
+id = "GA_C1_closing_candidates_rest_only_on_claims_that_agree"
+x = "closing.agrees"
+y = "closing.agrees"
+kind = "value"
+method = "fraction"
+claimed_range = [1.0, 1.0]
+resampling_unit = "atom"
+evidence.source = "PREDICTION: every primary claim of every closing candidate reads agrees, so no closing sentence is stronger than its verdicts."

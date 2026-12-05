@@ -1,0 +1,449 @@
+@prefix cr: <http://mlcommons.org/croissant/> .
+@prefix evi: <https://w3id.org/EVI#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sc: <https://schema.org/> .
+@prefix tl: <https://w3id.org/claimcheck/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/verdict/S1_two_potentials_agree_about_which_waters_are_bound> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/siap_water_ddg/relationship/S1_two_potentials_agree_about_which_waters_are_bound> .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/verdict/S2_the_energy_reads_the_geometry> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/siap_water_ddg/relationship/S2_the_energy_reads_the_geometry> .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/verdict/W1_the_swing_survives_on_matched_atoms> a evi:Method ;
+    rdfs:label "recomputed pearson from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/siap_water_ddg/relationship/W1_the_swing_survives_on_matched_atoms> .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/verdict/W4_the_energy_reads_the_invented_hydrogens> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/siap_water_ddg/relationship/W4_the_energy_reads_the_invented_hydrogens> .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/verdict/W6_the_water_hydrogens_carry_the_geometry> a evi:Method ;
+    rdfs:label "recomputed pearson from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/siap_water_ddg/relationship/W6_the_water_hydrogens_carry_the_geometry> .
+
+<https://w3id.org/claimcheck/graph> a owl:Ontology ;
+    owl:imports <https://w3id.org/EVI> .
+
+<https://w3id.org/claimcheck/node/itc_ddg> a tl:Node ;
+    rdfs:label "itc_ddg" ;
+    tl:nodeKind "reference" .
+
+<https://w3id.org/claimcheck/node/water_blind_eint> a tl:Node ;
+    rdfs:label "water_blind_eint" ;
+    tl:nodeKind "method" .
+
+<https://w3id.org/claimcheck/node/water_term> a tl:Node ;
+    rdfs:label "water_term" ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/evidence/S1_two_potentials_agree_about_which_waters_are_bound> a evi:Evidence ;
+    rdfs:label """S1. THE METHOD CONTROL, registered before either potential was run on this
+cohort. UMA and MACE-OFF23 are independent potentials trained on different data.
+If the per-water interaction energy is a physical quantity they should order the
+waters of a pocket the same way, so this is claimed at 1.0.
+
+A LOW VALUE IS THE INFORMATIVE OUTCOME. It would mean the per-water term is
+method dependent, and neither potential's ranking of waters could then be used
+to say which water matters, which is precisely what this project would want to
+do with it. This project has already measured that a MACE water interaction term
+can be large, real and useless: mean -4.86 kcal/mol with sd 6.63 and Wilcoxon
+p = 2.5e-49 that it is nonzero, while hits@25 moved +1 with CI [-3, +5]
+(FINDINGS 2.16). S1 asks whether two potentials at least agree with each other,
+which is a weaker and more basic question than whether either is right.
+""" ;
+    sc:identifier "data/waters.csv :: e_int_uma, e_int_mace_off" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/siap_water_ddg/relationship/S1_two_potentials_agree_about_which_waters_are_bound> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/evidence/S2_the_energy_reads_the_geometry> a evi:Evidence ;
+    rdfs:label """S2. THE KNOWN-ANSWER CHECK ON THE PIPELINE, registered at 0.0 and PREDICTED TO
+BE REFUTED. A water further from the ligand should interact with the complex
+less strongly, so a positive correlation between the interaction energy, which is
+negative for a bound water, and the distance is what a working pipeline must
+produce. A value near zero would mean the per-water energies do not depend on
+where the water is, which would indicate a broken join between the geometry and
+the energy rather than a discovery about water.
+
+This is the cheap check that the join is right, in the same role the oracle and
+inverted controls play elsewhere in this project. It cannot be passed by a
+pipeline that shuffles its rows.
+""" ;
+    sc:identifier "data/waters.csv :: e_int_uma, d_to_ligand_A" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/siap_water_ddg/relationship/S2_the_energy_reads_the_geometry> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/evidence/W1_the_swing_survives_on_matched_atoms> a evi:Evidence ;
+    rdfs:label """W1. THE DECISIVE CLAIM, and the reason the intersection sets were built.
+Claimed at 1.0: the prediction is that the route-to-route swing survives when
+the two routes are matched heavy atom for heavy atom, which would make it
+INVENTED HYDROGEN GEOMETRY and not set membership.
+
+A REFUTATION IS AS INFORMATIVE AS AGREEMENT and would mean the opposite: that
+the swing is carried by which waters and which pocket residues each route
+happened to keep, so E_WL under the two routes is a different quantity rather
+than a different answer to the same question. Pearson rather than Spearman
+because the magnitudes are the point: a rank agreement between two components
+of a sum is nearly guaranteed and would say nothing.
+
+Note the construction, so the number is read correctly: swing_total is the sum
+of swing_geometry and swing_set, so this correlation is near 1 exactly when the
+variance of the geometry part dominates. That IS the question, and the variance
+shares and the per-structure numbers are reported beside it rather than left
+implicit.
+""" ;
+    sc:identifier "data/mechanism.csv :: swing_total, swing_geometry" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/siap_water_ddg/relationship/W1_the_swing_survives_on_matched_atoms> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/evidence/W2_set_membership_does_not_carry_the_swing> a evi:Evidence ;
+    rdfs:label """W2. THE COMPLEMENT OF W1, registered separately so that neither can be read
+without the other. Claimed at 0.0: the prediction is that what each route
+happened to keep does not track the swing.
+
+W1 and W2 cannot both agree and cannot both be refuted, because their two y
+columns sum to the shared x. Registering both is what stops a single high
+correlation being reported as though the alternative had been tested.
+""" ;
+    sc:identifier "data/mechanism.csv :: swing_total, swing_set" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/siap_water_ddg/relationship/W2_set_membership_does_not_carry_the_swing> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/evidence/W3_water_count_does_not_predict_the_swing> a evi:Evidence ;
+    rdfs:label """W3. THE STANDARD CONTROL, and it is the INCUMBENT account's own prediction.
+The existing reading of `data/pairs_wetdry.csv` holds that the water count
+contributes nothing, on the argument that several conditions have identical
+counts either side and swing anyway. Claimed at 0.0 because that is what the
+incumbent predicts, so an interval excluding zero refutes it and an interval
+containing zero leaves it unresolved rather than confirmed.
+
+The WET/DRY decomposition is supposed to make this true by construction, since
+every water enters both terms of the wet arm and the protein-water interaction
+cancels. Whether it does is a measurement, not an assumption, which is why it is
+registered.
+""" ;
+    sc:identifier "data/mechanism.csv :: d_n_waters, swing_total" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/siap_water_ddg/relationship/W3_water_count_does_not_predict_the_swing> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/evidence/W4_the_energy_reads_the_invented_hydrogens> a evi:Evidence ;
+    rdfs:label """W4. THE MECHANISM CHECK, registered at 0.0 and PREDICTED TO BE REFUTED with a
+NEGATIVE estimate. If candidate B is right, a water hydrogen pointing into the
+ligand at close range gives a repulsion that appears in E_PWL and has no
+counterpart in E_PW, so it does not cancel; the closer the closest invented
+hydrogen sits to the ligand, the higher E_WL should be, which is a negative
+correlation between distance and energy.
+
+A value near zero would mean the water term does not depend on where the
+invented hydrogens are, which would refute candidate B directly and leave set
+membership as the remaining explanation. The relation is not monotone over all
+distances, since a hydrogen at 1.8 angstrom is a hydrogen bond and one at 1.2 is
+a clash, so this is registered as the marker it is rather than as a law.
+""" ;
+    sc:identifier "data/route_contacts.csv :: min_wH_ligany_A, e_wl_kcal" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/siap_water_ddg/relationship/W4_the_energy_reads_the_invented_hydrogens> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/evidence/W5_two_potentials_agree_about_the_swing> a evi:Evidence ;
+    rdfs:label """W5. THE METHOD CONTROL. UMA and MACE-OFF23 are independent potentials trained
+on different data and given identical geometries here. A swing caused by a
+geometric artefact must appear in both; a swing caused by one model
+extrapolating badly at short range need not. Claimed at 1.0.
+
+This is stronger than S1, which asked whether the two potentials rank a pocket's
+waters the same way. Here they are asked whether they agree about a DIFFERENCE
+between two preparations, which is the quantity actually being reported.
+""" ;
+    sc:identifier "data/method_agreement.csv :: swing_uma, swing_mace_off" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/siap_water_ddg/relationship/W5_two_potentials_agree_about_the_swing> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/evidence/W6_the_water_hydrogens_carry_the_geometry> a evi:Evidence ;
+    rdfs:label """W6. WHICH hydrogens, given that geometry carries it. Claimed at 1.0: the
+prediction is that the two invented WATER hydrogens alone account for the part
+measured on matched atoms, with the pocket's own hydrogens contributing little.
+
+A refutation would mean the pocket's hydrogen placement, the histidine tautomers
+and hydroxyl rotamers PROPKA assigns and PDBFixer does not, is doing the work
+instead. That is a different repair: the water hydrogens can be sampled, while
+a tautomer assignment has to be chosen.
+""" ;
+    sc:identifier "data/mechanism.csv :: swing_geometry, geo_waterH" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/siap_water_ddg/relationship/W6_the_water_hydrogens_carry_the_geometry> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/file/mechanism_cells_csv> a cr:FileObject ;
+    sc:name "mechanism_cells_csv" ;
+    sc:sha256 "0d3657c2826ff69c1fe41fb530f7aa8a51fe0e905f5ca51d55b34807a8481975" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/file/random_control_csv> a cr:FileObject ;
+    sc:name "random_control_csv" ;
+    sc:sha256 "89390e35500285084c3490ba5e2ab4981a61e7ca40d6d042f47c30fe20196b96" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/records/mechanism.d_n_waters> a cr:Field ;
+    rdfs:comment "Waters kept by pdbfixer minus waters kept by pdb2pqr for this structure, both by the same 6.0 angstrom cutoff to the ligand applied to every atom of the water." ;
+    sc:name "d_n_waters" ;
+    tl:inDataset "mechanism" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/siap_water_ddg/file/mechanism_csv> ;
+    tl:unit "count" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/records/mechanism.geo_waterH> a cr:Field ;
+    rdfs:comment "The part of swing_geometry due to the invented WATER hydrogens alone: the intersection pocket and water oxygens held at pdb2pqr, with each water's two hydrogens replaced by pdbfixer's, the molecule translated rigidly so the oxygen coincides." ;
+    sc:name "geo_waterH" ;
+    tl:inDataset "mechanism" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/siap_water_ddg/file/mechanism_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/records/mechanism.swing_set> a cr:Field ;
+    rdfs:comment "The part of swing_total attributable to the two routes keeping different waters and selecting different pocket residues, as the sum of four measured steps. swing_total = swing_set + swing_geometry exactly, and the residual is written to the table so that identity can be checked rather than trusted." ;
+    sc:name "swing_set" ;
+    tl:inDataset "mechanism" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/siap_water_ddg/file/mechanism_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/records/method_agreement.swing_mace_off> a cr:Field ;
+    rdfs:comment "swing_total measured with MACE-OFF23 medium in float64, on the identical geometries. MACE-OFF takes no charge; UMA is charge conditioned." ;
+    sc:name "swing_mace_off" ;
+    tl:inDataset "method_agreement" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/siap_water_ddg/file/method_agreement_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/records/method_agreement.swing_uma> a cr:Field ;
+    rdfs:comment "swing_total measured with UMA uma-s-1p1 on the omol task." ;
+    sc:name "swing_uma" ;
+    tl:inDataset "method_agreement" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/siap_water_ddg/file/method_agreement_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/records/route_contacts.e_wl_kcal> a cr:Field ;
+    rdfs:comment "E_WL = E_PWL - E_PW - E_PL + E_P for this structure, preparation route and potential, on that route's own selection. Positive means the ligand-water interaction in the protein field is net repulsive." ;
+    sc:name "e_wl_kcal" ;
+    tl:inDataset "route_contacts" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/siap_water_ddg/file/route_contacts_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/records/route_contacts.min_wH_ligany_A> a cr:Field ;
+    rdfs:comment "Closest approach of any INVENTED water hydrogen to any ligand atom, under this preparation route. No deposition contains these positions: crystal waters are modelled as oxygen only." ;
+    sc:name "min_wH_ligany_A" ;
+    tl:inDataset "route_contacts" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/siap_water_ddg/file/route_contacts_csv> ;
+    tl:unit "angstrom" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/records/waters.d_to_ligand_A> a cr:Field ;
+    rdfs:comment "Shortest distance from any atom of this water to any ligand atom." ;
+    sc:name "d_to_ligand_A" ;
+    tl:inDataset "waters" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/siap_water_ddg/file/waters_csv> ;
+    tl:unit "angstrom" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/records/waters.e_int_mace_off> a cr:Field ;
+    rdfs:comment "The same quantity computed with MACE-OFF23 medium in float64. MACE-OFF takes no charge; UMA is charge conditioned." ;
+    sc:name "e_int_mace_off" ;
+    tl:inDataset "waters" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/siap_water_ddg/file/waters_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/relationship/W2_set_membership_does_not_carry_the_swing> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.410, 0.585] for r = -0.138, resampling 7 pdb(s)" ;
+    tl:ciHigh 5.84588e-01 ;
+    tl:ciLow -4.09531e-01 ;
+    tl:claimId "W2_set_membership_does_not_carry_the_swing" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -1.38295e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/siap_water_ddg> ;
+    tl:method "pearson" ;
+    tl:resamplingUnit "pdb" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/siap_water_ddg/evidence/W2_set_membership_does_not_carry_the_swing> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/siap_water_ddg/records/mechanism.swing_total> ;
+    tl:y <https://w3id.org/claimcheck/exp/siap_water_ddg/records/mechanism.swing_set> .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/relationship/W3_water_count_does_not_predict_the_swing> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.307, 0.901] for r = 0.408, resampling 7 pdb(s) — but that interval is 1.208 wide, over the 1.0 at which it stops discriminating. The data cannot tell, which is not the same as the claim holding" ;
+    tl:ciHigh 9.012e-01 ;
+    tl:ciLow -3.07217e-01 ;
+    tl:claimId "W3_water_count_does_not_predict_the_swing" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 4.08486e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/siap_water_ddg> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "pdb" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/siap_water_ddg/evidence/W3_water_count_does_not_predict_the_swing> ;
+    tl:status "untested" ;
+    tl:verdict "unverifiable" ;
+    tl:x <https://w3id.org/claimcheck/exp/siap_water_ddg/records/mechanism.d_n_waters> ;
+    tl:y <https://w3id.org/claimcheck/exp/siap_water_ddg/records/mechanism.swing_total> .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/relationship/W5_two_potentials_agree_about_the_swing> a tl:Relationship ;
+    rdfs:comment "claimed 1.0 lies within the 95% CI [0.400, 1.000] for r = 0.893, resampling 7 pdb(s)" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 4e-01 ;
+    tl:claimId "W5_two_potentials_agree_about_the_swing" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 1e+00 ;
+    tl:estimate 8.92857e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/siap_water_ddg> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "pdb" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/siap_water_ddg/evidence/W5_two_potentials_agree_about_the_swing> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/siap_water_ddg/records/method_agreement.swing_uma> ;
+    tl:y <https://w3id.org/claimcheck/exp/siap_water_ddg/records/method_agreement.swing_mace_off> .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/records/mechanism.swing_geometry> a cr:Field ;
+    rdfs:comment "The part of swing_total measured on matched atoms: E_WL(pdbfixer intersection) - E_WL(pdb2pqr intersection), where both conditions carry identical heavy atoms at identical positions and identical water oxygens, and differ only in invented hydrogen positions." ;
+    sc:name "swing_geometry" ;
+    tl:inDataset "mechanism" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/siap_water_ddg/file/mechanism_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/records/waters.e_int_uma> a cr:Field ;
+    rdfs:comment "Interaction energy of one water with the pocket and ligand, E(pocket+ligand+water) - E(pocket+ligand) - E(water), computed with UMA uma-s-1p1 on the omol task." ;
+    sc:name "e_int_uma" ;
+    tl:inDataset "waters" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/siap_water_ddg/file/waters_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/relationship/S1_two_potentials_agree_about_which_waters_are_bound> a tl:Relationship ;
+    rdfs:comment "claimed 1.0 lies OUTSIDE the 95% CI [0.939, 0.968] for r = 0.955, resampling 7 pdb(s)" ;
+    tl:ciHigh 9.68263e-01 ;
+    tl:ciLow 9.39294e-01 ;
+    tl:claimId "S1_two_potentials_agree_about_which_waters_are_bound" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 1e+00 ;
+    tl:estimate 9.54933e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/siap_water_ddg> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "pdb" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/siap_water_ddg/evidence/S1_two_potentials_agree_about_which_waters_are_bound> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/siap_water_ddg/records/waters.e_int_uma> ;
+    tl:y <https://w3id.org/claimcheck/exp/siap_water_ddg/records/waters.e_int_mace_off> .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/relationship/S2_the_energy_reads_the_geometry> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies OUTSIDE the 95% CI [-0.243, -0.012] for r = -0.122, resampling 7 pdb(s)" ;
+    tl:ciHigh -1.1935e-02 ;
+    tl:ciLow -2.43257e-01 ;
+    tl:claimId "S2_the_energy_reads_the_geometry" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -1.21718e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/siap_water_ddg> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "pdb" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/siap_water_ddg/evidence/S2_the_energy_reads_the_geometry> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/siap_water_ddg/records/waters.e_int_uma> ;
+    tl:y <https://w3id.org/claimcheck/exp/siap_water_ddg/records/waters.d_to_ligand_A> .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/relationship/W1_the_swing_survives_on_matched_atoms> a tl:Relationship ;
+    rdfs:comment "claimed 1.0 lies OUTSIDE the 95% CI [0.991, 1.000] for r = 1.000, resampling 7 pdb(s)" ;
+    tl:ciHigh 9.99849e-01 ;
+    tl:ciLow 9.9095e-01 ;
+    tl:claimId "W1_the_swing_survives_on_matched_atoms" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 1e+00 ;
+    tl:estimate 9.99783e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/siap_water_ddg> ;
+    tl:method "pearson" ;
+    tl:resamplingUnit "pdb" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/siap_water_ddg/evidence/W1_the_swing_survives_on_matched_atoms> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/siap_water_ddg/records/mechanism.swing_total> ;
+    tl:y <https://w3id.org/claimcheck/exp/siap_water_ddg/records/mechanism.swing_geometry> .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/relationship/W4_the_energy_reads_the_invented_hydrogens> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies OUTSIDE the 95% CI [-0.972, -0.589] for r = -0.827, resampling 7 pdb(s)" ;
+    tl:ciHigh -5.88835e-01 ;
+    tl:ciLow -9.721e-01 ;
+    tl:claimId "W4_the_energy_reads_the_invented_hydrogens" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -8.26983e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/siap_water_ddg> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "pdb" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/siap_water_ddg/evidence/W4_the_energy_reads_the_invented_hydrogens> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/siap_water_ddg/records/route_contacts.min_wH_ligany_A> ;
+    tl:y <https://w3id.org/claimcheck/exp/siap_water_ddg/records/route_contacts.e_wl_kcal> .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/relationship/W6_the_water_hydrogens_carry_the_geometry> a tl:Relationship ;
+    rdfs:comment "claimed 1.0 lies OUTSIDE the 95% CI [0.898, 1.000] for r = 1.000, resampling 7 pdb(s)" ;
+    tl:ciHigh 9.99927e-01 ;
+    tl:ciLow 8.97765e-01 ;
+    tl:claimId "W6_the_water_hydrogens_carry_the_geometry" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 1e+00 ;
+    tl:estimate 9.99592e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/siap_water_ddg> ;
+    tl:method "pearson" ;
+    tl:resamplingUnit "pdb" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/siap_water_ddg/evidence/W6_the_water_hydrogens_carry_the_geometry> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/siap_water_ddg/records/mechanism.swing_geometry> ;
+    tl:y <https://w3id.org/claimcheck/exp/siap_water_ddg/records/mechanism.geo_waterH> .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/file/method_agreement_csv> a cr:FileObject ;
+    sc:name "method_agreement_csv" ;
+    sc:sha256 "6889b2220aa3123135ece23bf452f719d6b28e7e0288a90c49360474ebde1981" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/file/route_contacts_csv> a cr:FileObject ;
+    sc:name "route_contacts_csv" ;
+    sc:sha256 "1fd6c60602a46b4c0542c084718c83f40d30e7072db947298c917dc19aec3432" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/records/mechanism.swing_total> a cr:Field ;
+    rdfs:comment "E_WL(pdbfixer) - E_WL(pdb2pqr) for one structure and one potential, each route on its own selection of pocket and waters. This is the quantity whose sign flip is under investigation." ;
+    sc:name "swing_total" ;
+    tl:inDataset "mechanism" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/siap_water_ddg/file/mechanism_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/file/waters_csv> a cr:FileObject ;
+    sc:name "waters_csv" ;
+    sc:sha256 "c538022270e3c17c2cfbf5fc4fbe40b68ae2dd827df9ced5aa7b9c24be04bde8" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/siap_water_ddg/file/mechanism_csv> a cr:FileObject ;
+    sc:name "mechanism_csv" ;
+    sc:sha256 "c13b97b39aef9219e4ad84f4f59cda5050b5375f2c6da046d05fa022e287a14d" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/project/siap_water_ddg> a sc:Dataset ;
+    sc:distribution <https://w3id.org/claimcheck/exp/siap_water_ddg/file/mechanism_cells_csv>,
+        <https://w3id.org/claimcheck/exp/siap_water_ddg/file/mechanism_csv>,
+        <https://w3id.org/claimcheck/exp/siap_water_ddg/file/method_agreement_csv>,
+        <https://w3id.org/claimcheck/exp/siap_water_ddg/file/random_control_csv>,
+        <https://w3id.org/claimcheck/exp/siap_water_ddg/file/route_contacts_csv>,
+        <https://w3id.org/claimcheck/exp/siap_water_ddg/file/waters_csv> ;
+    sc:name "siap_water_ddg" .
+

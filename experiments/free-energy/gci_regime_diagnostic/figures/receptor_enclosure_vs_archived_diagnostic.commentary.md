@@ -1,0 +1,3 @@
+# Pocket enclosure versus boundary open solid angle across 9 protein families
+
+Cohort: 9 independent protein families (`thrombin` 2ZFF, `scyt_dehyd` 3STD, `urokinase` 1GJ7, `hsp90_kung` 3RLP, `ev71_2a` x7259a, `chk1` 2E9V, `cry1` 6KX6, `taf12` 5I1Q, `brd4` 5I88). Each point represents one selected crystallographic pocket water site (4.0 A sphere). Green circles denote enclosed single-water cavities, blue squares denote enclosed multi-water networks, and red triangles denote solvent-connected open grooves. No error bars are drawn because each point is a deterministic single-frame geometric measurement.

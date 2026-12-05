@@ -1,0 +1,62 @@
+# Lab book entry:
+#   question  Does the audited EV-A71 2A standard relative free-energy series (fep-runs, 5 ns/window, no replica exchange) match experimental binding free energies as closely as the published Rowan reference (docking_am1bcc_0local) and beat heavy-atom count?
+#   files     /home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data/edges.csv (51 edges x 3 reps), /home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data/edge_replicates.csv (153 edge-replicate rows with MBAR uncertainties), and /home/ben/code/shared/data/rowan_openbind_ev_a71_rbfe/openbind_ev71_2a_pyrrolidine_benchmark_release/results/rowan_results_per_compound_wide.csv (32 compounds), producing data/ligands.csv (32 rows, resampling unit ligand).
+#   method    WLS network solve per replicate (rep1, rep2, rep3, weights 1/sigma_mbar^2, zero-mean component gauge) and inverse-variance pooled edge solve, mean-centred to experimental dG_exp (-R * T * ln(10) * pKD at 298.15 K, matching Rowan's experimental_delta_g_kcal_mol).
+#   controls  heavy-atom count (neg_heavy_atoms), size-controlled rank residuals (partial given heavy-atom count), Rowan docking_am1bcc_0local, self-copy known answer KA1 (mae_difference = 0.0), rep1 Spearman reproduction KA2 ([0.68, 0.71]), and seeded permuted dG_exp random control RC1 (claimed = 0.0).
+#   units     free energies in kcal/mol (more negative means tighter binding); pKD, heavy-atom counts, and rank residuals are dimensionless (1). One row per ligand; nothing averaged across targets.
+#   cost      one CPU thread, under 10 seconds locally, no GPU, no cluster job.
+#
+#   /home/ben/miniforge3/envs/snakemake/bin/snakemake -n all croissant dcat graph
+#   /home/ben/miniforge3/envs/snakemake/bin/snakemake -c1 all croissant dcat graph
+
+import sys as _sys
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+EDGES = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data/edges.csv"
+EDGE_REPS = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data/edge_replicates.csv"
+ROWAN_WIDE = ("/home/ben/code/shared/data/rowan_openbind_ev_a71_rbfe/"
+              "openbind_ev71_2a_pyrrolidine_benchmark_release/results/"
+              "rowan_results_per_compound_wide.csv")
+
+include: _CLAIMCHECK_RULES
+
+
+rule all:
+    input:
+        CLAIMCHECK_OUTPUTS,
+        "data/ligands.csv",
+        "figures/standard_vs_exp.png",
+        "figures/standard_vs_exp.commentary.md",
+
+
+rule selftest:
+    """Two-sided unit tests for WLS network solve, pooling, residuals, and parity figure."""
+    input:
+        script="scripts/build_standard_accuracy.py",
+        tests="tests/test_standard_accuracy.py",
+    output:
+        stamp="logs/selftest.txt",
+    shell:
+        f"PYTHONPATH=. {PY} -m pytest {{input.tests}} -q -p no:cacheprovider | tee {{output.stamp}}"
+
+
+rule build_standard_accuracy:
+    """Solve WLS networks for fep-runs rep1/2/3 and inverse-variance pooled edges, build data/ligands.csv, and draw parity scatter."""
+    input:
+        edges=ancient(EDGES),
+        edge_reps=ancient(EDGE_REPS),
+        rowan=ancient(ROWAN_WIDE),
+        script="scripts/build_standard_accuracy.py",
+        selftest="logs/selftest.txt",
+    output:
+        ligands="data/ligands.csv",
+        fig="figures/standard_vs_exp.png",
+        commentary="figures/standard_vs_exp.commentary.md",
+    log:
+        "logs/build_standard_accuracy.log",
+    shell:
+        f"{PY} {{input.script}} --edges {{input.edges}} --edge-reps {{input.edge_reps}} "
+        "--rowan {input.rowan} --out-csv {output.ligands} --out-fig {output.fig} 2>&1 | tee {log}"

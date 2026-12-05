@@ -1,0 +1,44 @@
+@prefix cc: <https://w3id.org/claimcheck/ns#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix spdx: <http://spdx.org/rdf/terms#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/dataset/pla15_crosscheck> a dcat:Dataset ;
+    dct:description """Fifteen protein-ligand systems, 283 to 584 atoms, all within MACE-OFF23's
+element coverage. Interaction energy is E(complex) minus E(receptor) minus
+E(ligand), single point, no relaxation, on the receptor exactly as supplied.
+One arm additionally applies this project's own 6 A pocket cut, to measure what
+our truncation does to an already-truncated system.""" ;
+    dct:identifier "pla15_crosscheck" ;
+    dct:title "MACE-OFF23 and UMA on the PLA15 systems prepared by miel_benchmarking, against the QM reference" ;
+    dcat:distribution <https://w3id.org/claimcheck/distribution/data_reference_and_orb.csv>,
+        <https://w3id.org/claimcheck/distribution/data_scored.csv> ;
+    cc:claimsChecked 5 ;
+    cc:claimsRefuted 2 ;
+    cc:claimsUnverifiable 1 .
+
+<https://w3id.org/claimcheck/checksum/data_reference_and_orb.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "9774ca9e2bb25a496bea74706639a9f882e4bdfdff31a39dc070f5c8c969f651" .
+
+<https://w3id.org/claimcheck/checksum/data_scored.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "4dc9fe450a495b082e8128c0baaf2b4e1dda5b65ba3c301e7b5e0d0c509dcb3e" .
+
+<https://w3id.org/claimcheck/distribution/data_reference_and_orb.csv> a dcat:Distribution ;
+    dct:provenance "Manually imported. Source: github.com/cole-group/miel_benchmarking benchmarks/pla15/pla15_orbmol_v2_vs_reference.csv. Retrieved: 2026-09-07." ;
+    dct:title "reference_and_orb.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_reference_and_orb.csv> ;
+    dcat:byteSize "2875"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/reference_and_orb.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_scored.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "scored.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_scored.csv> ;
+    dcat:byteSize "2488"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/scored.csv" ;
+    dcat:mediaType "text/csv" .
+

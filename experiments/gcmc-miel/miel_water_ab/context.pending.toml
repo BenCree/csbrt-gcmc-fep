@@ -1,0 +1,45 @@
+# HELD BACK, NOT WITHDRAWN. Claims whose rule does not yet write what they read.
+#
+# MOVED FROM context.toml ON 2026-11-26, unchanged. Both resample `structure`, which is in no
+# declared dataset, so `relate` returned a null estimate and `unverifiable` for each: the same
+# observable as a design that could not resolve, so they read as asked and answered when they had
+# never been evaluated. Found by `claimcheck.validate`, category `absent_everywhere`. Paste back
+# when a rule writes a structure identifier into the tables these read.
+[[relationships]]
+id = "G1_every_site_gets_a_water"
+x = "networks.n_sites_above"
+y = "networks.n_waters_placed"
+kind = "correlation"
+method = "spearman"
+claimed = 1.0
+resampling_unit = "structure"
+evidence.source = """
+THE KNOWN ANSWER, and the one that caught a real defect. If the matching works,
+a structure with more sites above the threshold gets more waters placed, nearly
+one for one. A weak or absent correlation means the site coordinates and the
+water coordinates are not describing the same thing.
+
+That is not hypothetical: the first version of this pipeline read `ghosts.pdb`,
+which is written before the GCMC run with the sphere emptied into ghosts, and
+matched almost nothing. The quarantine reported it rather than placing bulk
+solvent at the sites, and this claim is the standing version of that check.
+"""
+evidence.locator = "data/water_networks.csv :: n_sites_above, n_waters_placed"
+
+[[relationships]]
+id = "G2_a_higher_bar_admits_fewer_waters"
+x = "networks.occupancy_threshold"
+y = "networks.n_waters_placed"
+kind = "correlation"
+method = "spearman"
+claimed = -0.8
+resampling_unit = "structure"
+evidence.source = """
+BY CONSTRUCTION, which is why it is worth checking. Raising the occupancy bar
+can only remove sites, so this must be strongly negative. A value near zero
+would mean the threshold is not being applied, and every network in the ladder
+is the same network under four labels, which would make the A/B's curve four
+copies of one point.
+"""
+evidence.locator = "data/water_networks.csv :: occupancy_threshold, n_waters_placed"
+

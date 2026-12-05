@@ -1,0 +1,119 @@
+# Benchmark GCMC-equilibrated waters on the miel PLA15 dataset against QM CCSD(T)/CBS.
+#
+#   snakemake -n
+#   snakemake -c8 all
+#
+
+import sys
+from pathlib import Path
+
+HERE = Path(workflow.basedir)
+AL_MACE = HERE.parents[2]
+
+sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as CLAIMCHECK_RULES
+
+CROSSCHECK = AL_MACE / "datasets" / "claimcheck" / "pla15_crosscheck"
+WATERS = AL_MACE / "datasets" / "claimcheck" / "pla15_water_sites"
+
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+_UMA_ENV = "/home/ben/miniforge3/envs/paros-scratch"
+PY_UMA = f"LD_LIBRARY_PATH={_UMA_ENV}/lib {_UMA_ENV}/bin/python"
+
+
+rule all:
+    input:
+        "data/scored.csv",
+        "data/analysis.csv",
+        "figures/pla15_mace_water.png",
+        "figures/pla15_uma_water.png",
+        "results/claims.json",
+        "results/croissant.json",
+        "results/graph.ttl",
+        "results/dcat.ttl",
+
+
+rule score_mace:
+    """Score the 15 PLA15 systems under dry, gcmc, crystal, and random conditions with MACE-OFF23."""
+    input:
+        script=HERE / "score_pla15_waters.py",
+    output:
+        csv="data/scored_mace.csv",
+        report="logs/score_mace.txt",
+    threads: 8
+    shell:
+        f"{PY} {{input.script}} --crosscheck-dir {CROSSCHECK} "
+        f"--waters-dir {WATERS} --scorers mace "
+        "--out {output.csv} --report {output.report}"
+
+
+rule score_uma:
+    """Score the 15 PLA15 systems under dry, gcmc, crystal, and random conditions with UMA on GPU."""
+    input:
+        script=HERE / "score_pla15_waters.py",
+    output:
+        csv="data/scored_uma.csv",
+        report="logs/score_uma.txt",
+    threads: 4
+    resources:
+        gpu=1,
+    shell:
+        f"{PY_UMA} {{input.script}} --crosscheck-dir {CROSSCHECK} "
+        f"--waters-dir {WATERS} --scorers uma "
+        "--out {output.csv} --report {output.report}"
+
+
+rule merge:
+    """Join MACE and UMA tables on system."""
+    input:
+        script=HERE / "merge.py",
+        mace="data/scored_mace.csv",
+        uma="data/scored_uma.csv",
+    output:
+        csv="data/scored.csv",
+        report="logs/merge.txt",
+    shell:
+        f"{PY} {{input.script}} --mace {{input.mace}} --uma {{input.uma}} "
+        "--out {output.csv} --report {output.report}"
+
+
+rule analyse:
+    """Compute correlations, bootstrap intervals, and paired differences against dry."""
+    input:
+        script=HERE / "analyse.py",
+        scored="data/scored.csv",
+    output:
+        analysis="data/analysis.csv",
+        report="logs/analyse.txt",
+    shell:
+        f"{PY} {{input.script}} --scored {{input.scored}} "
+        "--out {output.analysis} --report {output.report}"
+
+
+rule figure_mace:
+    """Four-panel scatter for MACE-OFF23 water arms against QM reference."""
+    input:
+        script=HERE / "figure.py",
+        scored="data/scored.csv",
+        analysis="data/analysis.csv",
+    output:
+        png="figures/pla15_mace_water.png",
+    shell:
+        f"{PY} {{input.script}} --scored {{input.scored}} "
+        "--analysis {input.analysis} --prefix mace --out {output.png}"
+
+
+rule figure_uma:
+    """Four-panel scatter for UMA water arms against QM reference."""
+    input:
+        script=HERE / "figure.py",
+        scored="data/scored.csv",
+        analysis="data/analysis.csv",
+    output:
+        png="figures/pla15_uma_water.png",
+    shell:
+        f"{PY} {{input.script}} --scored {{input.scored}} "
+        "--analysis {input.analysis} --prefix uma --out {output.png}"
+
+
+include: CLAIMCHECK_RULES

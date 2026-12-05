@@ -1,0 +1,80 @@
+# EV-A71 2A protease and CRY1 AN139 GCMC hydration-site consistency.
+# Claims registered in context.toml before data/ or results/ exist.
+#
+#   /home/ben/miniforge3/envs/snakemake/bin/snakemake -n all check_claims croissant graph dcat
+#   CLAIMCHECK_PY=/home/ben/miniforge3/envs/croissant/bin/python \
+#     /home/ben/miniforge3/envs/snakemake/bin/snakemake -c1 all check_claims croissant graph dcat
+
+import sys as _sys
+from pathlib import Path
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+HERE = Path(workflow.basedir)
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+EV71_ROOT = Path("/home/ben/code/projects/free-energy/csbrt-gcmc-fep/ev71_gcmc_validation_data")
+CRY1_ROOT = Path("/home/ben/code/projects/free-energy/csbrt-gcmc-fep/handover/nb04_outputs")
+
+
+rule all:
+    input:
+        "data/ev71_run_summary.csv",
+        "data/ev71_ligand_summary.csv",
+        "data/ev71_site_summary.csv",
+        "data/ev71_neighborhood_summary.csv",
+        "data/cry1_replica_summary.csv",
+        "data/cry1_common_sites.csv",
+        "figures/ev71_site_reproducibility.png",
+        "figures/ev71_site_reproducibility.commentary.md",
+        "results/claims.json",
+        "results/croissant.json",
+        "results/graph.ttl",
+        "results/dcat.ttl",
+
+
+rule tests:
+    """Two-sided unit tests on synthetic EV-A71 and CRY1 inputs before running the builder."""
+    input:
+        script=HERE / "scripts" / "build_ev71_gcmc_consistency.py",
+        tests=HERE / "tests" / "test_ev71_gcmc_consistency.py",
+    output:
+        "logs/tests.txt",
+    shell:
+        f"mkdir -p logs && {PY} -m pytest -q {{input.tests}} > {{output}} 2>&1 || (cat {{output}}; exit 1)"
+
+
+rule build_consistency:
+    """Build derived EV-A71 and CRY1 consistency CSVs and Nature-compliant scatter figure.
+    COST: < 5 s, 1 CPU."""
+    input:
+        script=HERE / "scripts" / "build_ev71_gcmc_consistency.py",
+        tests="logs/tests.txt",
+        ev71_raw=EV71_ROOT / "report" / "all_run_site_metrics.csv",
+        ev71_lsr=EV71_ROOT / "report" / "ligand_site_replica_summary.csv",
+        ev71_pairs=EV71_ROOT / "report" / "within_ligand_replica_pairs.csv",
+        ev71_lig=EV71_ROOT / "report" / "ligand_statistics.csv",
+        ev71_site=EV71_ROOT / "report" / "site_statistics.csv",
+        ev71_loo=EV71_ROOT / "report" / "leave_one_replica_out.csv",
+        ev71_audit=EV71_ROOT / "report" / "protocol_audit.csv",
+        ev71_nb=EV71_ROOT / "replicate_average_report" / "neighborhood_between_ligand_vs_replica_noise.csv",
+        ev71_range=EV71_ROOT / "replicate_average_report" / "ligand_replica_range_summary.csv",
+        cry1_rep=CRY1_ROOT / "replica_metrics.csv",
+        cry1_cs=CRY1_ROOT / "common_sites.csv",
+    output:
+        ev71_run="data/ev71_run_summary.csv",
+        ev71_lig="data/ev71_ligand_summary.csv",
+        ev71_site="data/ev71_site_summary.csv",
+        ev71_nb="data/ev71_neighborhood_summary.csv",
+        cry1_rep="data/cry1_replica_summary.csv",
+        cry1_cs="data/cry1_common_sites.csv",
+        figure="figures/ev71_site_reproducibility.png",
+        commentary="figures/ev71_site_reproducibility.commentary.md",
+    log:
+        "logs/build_ev71_gcmc_consistency.log",
+    shell:
+        f"mkdir -p data figures logs && {PY} {{input.script}} "
+        f"--ev71-root {EV71_ROOT} --cry1-root {CRY1_ROOT} --out-dir data > {{log}} 2>&1"
+
+
+include: _CLAIMCHECK_RULES

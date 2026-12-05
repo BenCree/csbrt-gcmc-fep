@@ -1,0 +1,134 @@
+# gcmc_fep_deck: ASD-STE100 PowerPoint and PDF on the EV-A71 2A GCMC-FEP campaign, on the shared RIKEN template.
+# Lab book in context.toml (registered 2026-11-29). Publishing experiment: it adjudicates document integrity, never science (PUB-PIPE-2).
+# Shared code: /home/ben/code/shared/lib/publishing.
+#
+#   SNAKE=/home/ben/miniforge3/envs/snakemake/bin/snakemake
+#   cd /home/ben/code/projects/free-energy/experiments/gcmc_fep_deck
+#   $SNAKE -n all croissant graph dcat      ALWAYS first
+#   $SNAKE -c1 all croissant graph dcat     writes results/gcmc_fep_deck.{pptx,pdf}, results/render/slide-*.png, results/crops/*.png,
+#                                           results/claims.json, results/graph.ttl and logs/*
+
+import csv as _csv
+import sys as _sys
+import tomllib as _tomllib
+from pathlib import Path as _Path
+
+STEM = "gcmc_fep_deck"
+PPTX_PY = "/home/ben/miniforge3/envs/pptx/bin/python"
+TEST_PY = "/home/ben/miniforge3/envs/flow-windows/bin/python"
+SOFFICE = "/usr/bin/soffice"
+PDFTOPPM = "/usr/bin/pdftoppm"
+PUB = "/home/ben/code/shared/lib/publishing"
+ATOMS = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_paper_atoms"
+PAPER = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_paper"
+CLAIMCHECK = "/home/ben/code/claimcheck"
+
+with open("config/slides.toml", "rb") as _fh:
+    _SLIDES_CFG = _tomllib.load(_fh)
+_TEMPLATE_PPTX = _SLIDES_CFG["deck"].get("template", PUB + "/templates/riken_widescreen_template.pptx")
+_FIGURES = sorted({s["figure"] for s in _SLIDES_CFG["slide"] if s.get("figure")})
+_CROP_PNGS = [f"results/crops/{s['id']}.png" for s in _SLIDES_CFG["slide"] if s.get("kind") == "content"]
+_RENDER_PNGS = [f"results/render/slide-{i:02d}.png" for i in range(1, len(_SLIDES_CFG["slide"]) + 1)]
+
+with open(ATOMS + "/results/atom_claims.tsv", newline="") as _fh:
+    _CLAIMS = sorted({r["claims_file"] for r in _csv.DictReader(_fh, delimiter="\t") if r["tier"] in ("1", "2") and _Path(r["claims_file"]).exists()})
+
+_sys.path.insert(0, CLAIMCHECK)
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+include: _CLAIMCHECK_RULES
+
+_PAPER_CFGS = [PAPER + "/config/claims.toml", PAPER + "/config/constants.toml", PAPER + "/config/typed_ok.toml"]
+
+
+rule all:
+    input:
+        "results/check.ok",
+        f"results/{STEM}.pptx",
+        f"results/{STEM}.pdf",
+        _CROP_PNGS,
+        _RENDER_PNGS,
+        "results/render/done.txt",
+        "results/claims.json",
+        "results/dashboard.html",
+        "results/proposals.json",
+        "results/proposals.md",
+        "logs/pytest.log",
+        "logs/upstream_sha256.txt",
+
+
+rule tests:
+    input:
+        "tests/conftest.py", "tests/test_deck_config.py", "config/slides.toml", "config/planted.toml",
+        PUB + "/decklib.py", PUB + "/build_deck.py", _PAPER_CFGS, _FIGURES,
+    output: "logs/pytest.log"
+    shell: "PYTHONDONTWRITEBYTECODE=1 " + TEST_PY + " -m pytest tests -q -p no:cacheprovider > {output} 2>&1"
+
+
+rule upstream_digests:
+    """sha256 of every upstream claims.json read by this build."""
+    input: _CLAIMS
+    output: "logs/upstream_sha256.txt"
+    shell: "sha256sum {input} > {output}"
+
+
+rule build:
+    input:
+        script = PUB + "/build_deck.py", lib = PUB + "/decklib.py", slides = "config/slides.toml",
+        template = _TEMPLATE_PPTX, paper_cfgs = _PAPER_CFGS, atom_claims = ATOMS + "/results/atom_claims.tsv",
+        claims = _CLAIMS, figs = _FIGURES, tests_ok = "logs/pytest.log",
+    output:
+        pptx = f"results/{STEM}.pptx", tokens = "results/tokens.tsv", problems = "results/problems.tsv",
+        audit = "results/slides_audit.tsv", crops = _CROP_PNGS,
+        keys_csv = "data/keys.csv", numbers_csv = "data/numbers.csv", slides_csv = "data/slides.csv",
+    log: "logs/build.log"
+    shell:
+        PPTX_PY + " {input.script} build --work-dir . --slides {input.slides}"
+        " --claims-toml " + PAPER + "/config/claims.toml"
+        " --constants-toml " + PAPER + "/config/constants.toml"
+        " --typed-ok-toml " + PAPER + "/config/typed_ok.toml"
+        " --atom-claims {input.atom_claims} --out-pptx {output.pptx} --crops-dir results/crops > {log} 2>&1"
+
+
+rule planted:
+    input:
+        script = PUB + "/build_deck.py", lib = PUB + "/decklib.py", slides = "config/slides.toml",
+        planted = "config/planted.toml", template = _TEMPLATE_PPTX, paper_cfgs = _PAPER_CFGS,
+        atom_claims = ATOMS + "/results/atom_claims.tsv", claims = _CLAIMS,
+    output:
+        "data/planted_bad.csv",
+        "data/planted_clean.csv",
+    log: "logs/planted.log"
+    shell:
+        PPTX_PY + " {input.script} planted --work-dir . --slides {input.slides} --planted {input.planted}"
+        " --claims-toml " + PAPER + "/config/claims.toml"
+        " --constants-toml " + PAPER + "/config/constants.toml"
+        " --typed-ok-toml " + PAPER + "/config/typed_ok.toml"
+        " --atom-claims {input.atom_claims} > {log} 2>&1"
+
+
+rule check:
+    """Refuses when results/problems.tsv holds any row."""
+    input: "results/problems.tsv"
+    output: "results/check.ok"
+    shell: "test $(wc -l < {input}) -eq 1 && echo ok > {output} || (cat {input}; exit 1)"
+
+
+rule dashboard_and_proposals:
+    """Declare the dashboard and proposal outputs so claimcheck.grading records every file in results/."""
+    input: "results/claims.json"
+    output: "results/dashboard.html", "results/proposals.json", "results/proposals.md"
+    shell:
+        "PYTHONPATH=" + CLAIMCHECK + " " + TEST_PY + " -m claimcheck.propose . && "
+        "PYTHONPATH=" + CLAIMCHECK + " " + TEST_PY + " -m claimcheck.dashboard . results/dashboard.html"
+
+
+rule render:
+    """Headless PDF (soffice) and 150 dpi PNGs (pdftoppm) of every slide, after the check has passed (PUB-PPTX-6)."""
+    input: pptx = f"results/{STEM}.pptx", ok = "results/check.ok"
+    output: pdf = f"results/{STEM}.pdf", pngs = _RENDER_PNGS, done = "results/render/done.txt"
+    log: "logs/render.log"
+    shell:
+        "mkdir -p results/render && rm -f results/render/slide-*.png && "
+        + SOFFICE + " --headless --convert-to pdf --outdir results {input.pptx} > {log} 2>&1 && "
+        + PDFTOPPM + " -png -r 150 {output.pdf} results/render/slide >> {log} 2>&1 && "
+        "ls results/render/slide-*.png | wc -l > {output.done}"

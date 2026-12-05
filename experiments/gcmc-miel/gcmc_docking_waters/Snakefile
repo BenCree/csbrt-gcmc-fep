@@ -1,0 +1,962 @@
+"""Do waters placed per ligand by GCMC help docking, where transplanted crystal waters hurt it?
+
+THE MEASUREMENT THIS ANSWERS TO
+-------------------------------
+FINDINGS section 66, job 67952: adding the receptor's own deposited crystal
+waters to a rigid receptor made gnina docking WORSE by 7.6 pp top-1 under 2 A,
+CI [-11.3, -4.2] resampling 200 ligands, 593 of 2,200 cells discordant.
+Self-docking barely moved, 89.5% to 89.0%, so the damage sits off-diagonal:
+waters positioned by ONE ligand obstruct a DIFFERENT ligand. Per-ligand
+placement is the repair that mechanism predicts, and nothing has tested it.
+
+THE TWO-STAGE PROTOCOL, WHICH IS WHAT KEEPS THE ANSWER OUT OF THE INPUT
+-----------------------------------------------------------------------
+If waters were placed with the query ligand's crystal pose present, and the
+metric is RMSD to that same crystal pose, the answer would be in the input.
+So the method arm uses only what a docking run has: grand canonical Monte Carlo
+in the LIGAND-FREE receptor, then displacement of the sites that the DRY top-1
+pose from job 66901 overlaps, then a redock.
+
+Placement from the crystal pose is a separate arm. It is an ORACLE, it is
+labelled one everywhere, and it is never quoted as a method.
+
+FIVE ARMS, TWO OF THEM ALREADY PAID FOR
+----------------------------------------
+  dry           job 66901, no waters. THE STANDARD BASELINE. Free, 5,423 cells.
+  deposited     job 67952, the receptor's own crystal waters. Free, 2,200 cells.
+                Its verdict is known, so it doubles as a known-answer check.
+  gcmc_self     THE METHOD. Sites displaced by this cell's own dry top-1 pose.
+  gcmc_perm     THE RANDOM CONTROL. Same receptor, same site pool, same count,
+                displaced by a DIFFERENT ligand's dry pose in that receptor.
+                Section 66 could not build a matched decoy from deposited
+                waters, the far-water pool being empty; GCMC makes its own, so
+                this control exists.
+  gcmc_oracle   THE CEILING. Displaced by the crystal pose. An oracle.
+
+The three GCMC arms differ in exactly one thing: which pose defines the
+displacement. Same receptor, same hydration sites, same water count.
+
+RUN IT
+
+    snakemake -n <target>                       # always first
+
+THE CAMPAIGN, and the same line restarts it from cold with nothing alive. Every
+rule's output is its own resume point, so a killed run costs the receptor it was
+on and nothing else:
+
+    setsid nohup snakemake --resources gpu=1 -c8 --keep-going \\
+      data/gcmc_runs.csv data/sites_vs_deposited.csv data/manifests/gcmc_self.csv \\
+      > logs/campaign.log 2>&1 < /dev/null & disown
+
+GPU work serialises on `gpu=1`, which is all paros has, while the 493 water
+selections run in parallel on the CPUs beside it. The docking that follows is a
+cluster array through `jobreg.py submit`, not a rule here, and it reuses
+`cluster/crossdock493_array.py` unaltered so the gnina invocation is identical
+to job 66901 by construction rather than by matching flags.
+"""
+import csv
+import sys
+from pathlib import Path
+
+HERE = Path(workflow.basedir)
+REPO = HERE.parents[2]
+
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+PY_GCMC = "/home/ben/miniforge3/envs/gcmc/bin/python"
+
+#: 0 means every receptor in the cross-dock. A positive number takes the
+#: most-used N and exists only so a pilot can be built cheaply.
+N_RECEPTORS = int(config.get("n_receptors", 0))
+
+#: How many receptors the costing rule runs before the campaign is authorised.
+N_PILOT = int(config.get("n_pilot", 10))
+
+#: THE GCMC PROTOCOL, fixed here so every receptor gets the same one.
+#: Instantaneous moves, not NCMC. Measured on receptor x1346a: an NCMC
+#: candidate move costs 0.70 to 4.76 s against 0.013 s instantaneous, almost all
+#: of it grand synchronising the GPU once per perturbation step. Twenty NCMC
+#: moves accepted none; two thousand instantaneous ones accepted eight.
+GCMC = dict(
+    sampler="standard",
+    radius=8.0,                 # A, sphere on the autobox ligand's centroid
+    n_ghosts=30,
+    n_equil=60,                 # cycles discarded, 50 moves each
+    equil_moves_per_cycle=50,
+    equil_md_steps_per_cycle=1000,   # 120 ps of relaxation before sampling
+    n_prod=250,                 # cycles sampled, one water snapshot each
+    moves_per_cycle=20,
+    md_steps_per_cycle=400,     # 0.8 ps between samples, 200 ps sampled
+    seed=20260910,
+)
+
+#: A water oxygen closer than this to any ligand heavy atom is displaced by the
+#: ligand. 2.6 A sits below a hydrogen bond, 2.8 to 3.0 A, so a water donating
+#: to or accepting from the ligand survives while an overlapping one does not.
+CLASH_A = 2.6
+
+#: A KEPT water this close to a crystal ligand heavy atom is obstructing. It is
+#: deliberately NOT CLASH_A: measured at the displacement cutoff, the oracle arm
+#: returns exactly zero on every cell by construction, because that is the
+#: distance it displaced by. ERRORS #311.
+OBSTRUCT_A = 2.0
+
+MANIFEST = REPO / "results/crossdock493/manifest_full.csv"
+WATER_REPORT = REPO / "results/q41/water_receptor_report.csv"
+DRY_GLOB = str(REPO / "results/crossdock493/crossdock493_chunk*.csv")
+DEPOSITED_GLOB = str(REPO / "results/q41/near/crossdock493_chunk*.csv")
+
+
+checkpoint cohort:
+    """Gather every cell, recompute the deposited-water count, name the controls.
+
+    All 5,423 cross-dock cells are included: the simulation is per receptor, so
+    the 3,223 cells outside job 67952 cost 7 extra runs. The 2,200 cells that
+    ARE in job 67952 are flagged `in_q41` and carry the headline comparison,
+    because that is the only place the published -7.6 pp can be paired against.
+    """
+    input:
+        script=HERE / "cohort.py",
+        manifest=MANIFEST,
+        water_report=WATER_REPORT,
+    output:
+        cells="data/cells.csv",
+        receptors="data/receptors.csv",
+    log:
+        "logs/cohort.txt",
+    shell:
+        f"{PY} {{input.script}} --manifest {{input.manifest}} "
+        "--water-report {input.water_report} "
+        f"--dry-glob '{DRY_GLOB}' --deposited-glob '{DEPOSITED_GLOB}' "
+        f"--n-receptors {N_RECEPTORS} "
+        "--out-cells {output.cells} --out-receptors {output.receptors} "
+        f"--seed {GCMC['seed']} > {{log}} 2>&1"
+
+
+def _receptor_table():
+    """Receptor name to its input paths, read from the cohort's own output.
+
+    Paths are never constructed from the receptor name: 143 of the 493 live in
+    directories named for a GROUP, `structures/x1445a_x1445b/`, so a constructed
+    path resolves for most receptors and silently misses those.
+    """
+    with open(checkpoints.cohort.get().output.receptors) as fh:
+        return {row["receptor"]: row for row in csv.DictReader(fh)}
+
+
+def receptor_list(_=None):
+    return sorted(_receptor_table())
+
+
+rule gcmc_apo:
+    """One grand canonical run: hydration sites in one rigid, ligand-free receptor.
+
+    The protein is frozen, so the waters equilibrate in exactly the geometry
+    gnina docks into. The sphere is centred on the receptor's own crystal
+    ligand's centroid, which is the same object that already defines gnina's
+    `--autobox_ligand` in job 66901, so it carries no information the dry
+    baseline lacked. No query ligand is present at any point.
+    """
+    input:
+        script=HERE / "gcmc_apo.py",
+        # Both cohort outputs, because the receptor's paths are read from the
+        # checkpoint and Snakemake requires the checkpoint's outputs to be
+        # declared inputs of any rule whose parameters depend on them.
+        receptors="data/receptors.csv",
+        cells="data/cells.csv",
+    output:
+        sites="data/gcmc/{receptor}/sites.csv",
+        timing="data/gcmc/{receptor}/timing.json",
+    params:
+        pdb=lambda w: _receptor_table()[w.receptor]["receptor_pdb"],
+        sdf=lambda w: _receptor_table()[w.receptor]["autobox_sdf"],
+    resources:
+        gpu=1,
+    log:
+        "logs/gcmc_{receptor}.txt",
+    shell:
+        f"{PY_GCMC} {{input.script}} --receptor-pdb {{params.pdb}} "
+        "--autobox-sdf {params.sdf} --out {output.sites} --timing {output.timing} "
+        f"--sampler {GCMC['sampler']} --radius {GCMC['radius']} "
+        f"--n-ghosts {GCMC['n_ghosts']} "
+        f"--n-equil {GCMC['n_equil']} --n-prod {GCMC['n_prod']} "
+        f"--equil-moves-per-cycle {GCMC['equil_moves_per_cycle']} "
+        f"--equil-md-steps-per-cycle {GCMC['equil_md_steps_per_cycle']} "
+        f"--moves-per-cycle {GCMC['moves_per_cycle']} "
+        f"--md-steps-per-cycle {GCMC['md_steps_per_cycle']} "
+        f"--seed {GCMC['seed']} > {{log}} 2>&1"
+
+
+rule gcmc_cost:
+    """What one receptor's grand canonical run costs, measured before the campaign.
+
+    Nothing downstream depends on this. It exists so the price of the campaign
+    is a measurement rather than an estimate, and so the report can carry it
+    with the cohort size it implies.
+    """
+    input:
+        script=HERE / "gcmc_cost.py",
+        timings=lambda w: expand("data/gcmc/{receptor}/timing.json",
+                                 receptor=receptor_list()[:N_PILOT]),
+        sites=lambda w: expand("data/gcmc/{receptor}/sites.csv",
+                               receptor=receptor_list()[:N_PILOT]),
+        cells="data/cells.csv",
+        receptors="data/receptors.csv",
+    output:
+        csv="results/gcmc_cost.csv",
+        report="logs/gcmc_cost.txt",
+        figure="figures/gcmc_cost.png",
+    shell:
+        f"{PY} {{input.script}} --timings {{input.timings}} --sites {{input.sites}} "
+        "--cells {input.cells} --receptors {input.receptors} "
+        "--out {output.csv} --report {output.report} --figure {output.figure}"
+
+
+rule gcmc_all:
+    """Every receptor's hydration map. The simulation half of the campaign."""
+    input:
+        lambda w: expand("data/gcmc/{receptor}/sites.csv", receptor=receptor_list()),
+
+
+rule stage_dry_poses:
+    """Job 66901's own top-1 poses, brought from the cluster rather than re-docked.
+
+    5,423 SDFs, 135 MB, at `/work/ben/al_mace/results/crossdock493/full/poses`.
+    They are what makes the method arm two-stage without paying for a dry pass:
+    the displacement rule reads the pose gnina already produced for that cell.
+    Re-docking would also break the pairing, since a second dry run is a second
+    draw and the published baseline is the one the comparison is against.
+    """
+    output:
+        stamp="data/dry_poses/.staged",
+    params:
+        remote="thira:/work/ben/al_mace/results/crossdock493/full/poses/",
+        dest="data/dry_poses/",
+    log:
+        "logs/stage_dry_poses.txt",
+    shell:
+        "mkdir -p {params.dest} && rsync -a --info=stats2 {params.remote} {params.dest} "
+        "> {log} 2>&1 && ls {params.dest}*.sdf | wc -l >> {log} && touch {output.stamp}"
+
+
+rule stage_frame_ids:
+    """The 138 CA residue ids job 66901 superposed on, so the basis is identical.
+
+    Recomputing this from whichever receptors are to hand would give a different
+    superposition basis and therefore RMSDs that are not comparable with the
+    published ones. `crossdock493_array.py` takes it as an input for the same
+    reason.
+    """
+    output:
+        npy="data/frame_ca_ids_full.npy",
+    params:
+        remote="thira:/work/ben/al_mace/results/crossdock493/frame_ca_ids_full.npy",
+    log:
+        "logs/stage_frame_ids.txt",
+    shell:
+        "rsync -a {params.remote} {output.npy} > {log} 2>&1"
+
+
+#: Receptors that get a SECOND grand canonical run under a different seed, so
+#: the hydration map can be asked whether it reproduces at all. 20 of 493 costs
+#: 1.4 GPU-h and answers R1; without it every arm below rests on one draw.
+N_SEED_B = int(config.get("n_seed_b", 20))
+SEED_B = GCMC["seed"] + 1
+
+
+rule gcmc_apo_seed_b:
+    """The same receptor, the same protocol, a different seed. R1's other half."""
+    input:
+        script=HERE / "gcmc_apo.py",
+        receptors="data/receptors.csv",
+        cells="data/cells.csv",
+    output:
+        sites="data/gcmc_seedb/{receptor}/sites.csv",
+        timing="data/gcmc_seedb/{receptor}/timing.json",
+    params:
+        pdb=lambda w: _receptor_table()[w.receptor]["receptor_pdb"],
+        sdf=lambda w: _receptor_table()[w.receptor]["autobox_sdf"],
+    resources:
+        gpu=1,
+    log:
+        "logs/gcmc_seedb_{receptor}.txt",
+    shell:
+        f"{PY_GCMC} {{input.script}} --receptor-pdb {{params.pdb}} "
+        "--autobox-sdf {params.sdf} --out {output.sites} --timing {output.timing} "
+        f"--sampler {GCMC['sampler']} --radius {GCMC['radius']} "
+        f"--n-ghosts {GCMC['n_ghosts']} "
+        f"--n-equil {GCMC['n_equil']} --n-prod {GCMC['n_prod']} "
+        f"--equil-moves-per-cycle {GCMC['equil_moves_per_cycle']} "
+        f"--equil-md-steps-per-cycle {GCMC['equil_md_steps_per_cycle']} "
+        f"--moves-per-cycle {GCMC['moves_per_cycle']} "
+        f"--md-steps-per-cycle {GCMC['md_steps_per_cycle']} "
+        f"--seed {SEED_B} > {{log}} 2>&1"
+
+
+rule site_quality:
+    """Two questions about the hydration map, both answerable before any docking.
+
+    R2 asks whether it recovers the deposited crystal waters, which is the only
+    check here measured against experiment rather than against another
+    calculation. R1 asks whether it reproduces under a second seed, which is
+    what says the sites are not noise with coordinates.
+    """
+    input:
+        script=HERE / "site_quality.py",
+        receptors="data/receptors.csv",
+        sites=lambda w: expand("data/gcmc/{receptor}/sites.csv",
+                               receptor=receptor_list()),
+        seedb=lambda w: expand("data/gcmc_seedb/{receptor}/sites.csv",
+                               receptor=receptor_list()[:N_SEED_B]),
+        cells="data/cells.csv",
+    output:
+        deposited="data/sites_vs_deposited.csv",
+        repro="data/site_reproducibility.csv",
+        report="logs/site_quality.txt",
+        figure="figures/site_quality.png",
+    params:
+        radius=GCMC["radius"],
+    shell:
+        f"{PY} {{input.script}} --receptors {{input.receptors}} "
+        "--sites-dir data/gcmc --seedb-dir data/gcmc_seedb "
+        "--radius {params.radius} --match-cutoff 1.5 "
+        "--out-deposited {output.deposited} --out-repro {output.repro} "
+        "--report {output.report} --figure {output.figure}"
+
+
+rule select_waters:
+    """One receptor's cells, watered three ways. The only step that is per ligand."""
+    input:
+        script=HERE / "select_waters.py",
+        sites="data/gcmc/{receptor}/sites.csv",
+        cells="data/cells.csv",
+        receptors="data/receptors.csv",
+        frame_ids="data/frame_ca_ids_full.npy",
+        poses="data/dry_poses/.staged",
+    output:
+        report="data/waters/{receptor}.csv",
+        quarantine="data/waters/{receptor}_quarantine.csv",
+    log:
+        "logs/select_{receptor}.txt",
+    shell:
+        f"{PY} {{input.script}} --receptor {{wildcards.receptor}} "
+        "--cells {input.cells} --sites {input.sites} --pose-dir data/dry_poses "
+        "--frame-ids {input.frame_ids} --outdir data/watered "
+        f"--report {{output.report}} --clash {CLASH_A} --obstruct {OBSTRUCT_A} "
+        "> {log} 2>&1"
+
+
+rule dock_manifests:
+    """One gnina manifest per arm, naming this arm's watered receptor per cell.
+
+    The docking itself reuses `cluster/crossdock493_array.py` and
+    `cluster/crossdock493.sbatch` unaltered. That is deliberate: job 66901 and
+    job 67952 both ran through that worker, so an identical invocation is
+    guaranteed by using the same file rather than by matching flags by eye. Only
+    the manifest changes, and only in its `receptor_pdb` column.
+    """
+    input:
+        script=HERE / "dock_manifests.py",
+        cells="data/cells.csv",
+        envelope="data/pose_envelope.csv",
+        waters=lambda w: expand("data/waters/{receptor}.csv",
+                                receptor=receptor_list()),
+    output:
+        manifests=expand("data/manifests/{arm}.csv",
+                         arm=["gcmc_self", "gcmc_perm", "gcmc_oracle"]),
+        report="logs/dock_manifests.txt",
+    shell:
+        f"{PY} {{input.script}} --cells {{input.cells}} --waters-dir data/waters "
+        "--watered-dir data/watered --envelope {input.envelope} "
+        "--outdir data/manifests --report {output.report}"
+
+
+rule gcmc_runs:
+    """One row per receptor: what its grand canonical run did, as DATA.
+
+    The same script the pilot used, over every receptor rather than ten. It
+    exists as a declared dataset and not just a log because the acceptance rate
+    is the number that says whether the exchange operated at all, and a reader
+    must be able to reach it from the table.
+    """
+    input:
+        script=HERE / "gcmc_cost.py",
+        timings=lambda w: expand("data/gcmc/{receptor}/timing.json",
+                                 receptor=receptor_list()),
+        sites=lambda w: expand("data/gcmc/{receptor}/sites.csv",
+                               receptor=receptor_list()),
+        cells="data/cells.csv",
+        receptors="data/receptors.csv",
+    output:
+        csv="data/gcmc_runs.csv",
+        report="logs/gcmc_runs.txt",
+        figure="figures/gcmc_runs.png",
+    shell:
+        f"{PY} {{input.script}} --timings {{input.timings}} --sites {{input.sites}} "
+        "--cells {input.cells} --receptors {input.receptors} "
+        "--out {output.csv} --report {output.report} --figure {output.figure}"
+
+
+rule tests:
+    """Known-answer tests. The analysis takes this report as an input.
+
+    Wired that way on purpose: a failing test exits non-zero, Snakemake removes
+    the report, and the analysis that depends on it cannot produce a number
+    beside a broken checker.
+    """
+    input:
+        script=HERE / "test_gcmc_docking_waters.py",
+        stats=HERE / "stats_arms.py",
+        select=HERE / "select_waters.py",
+        gcmc=HERE / "gcmc_apo.py",
+        cohort=HERE / "cohort.py",
+        # Imported by the tests since 2026-09-17: the docked-cell reader, the
+        # M1 row selection and the derived partial declaration.
+        join=HERE / "join.py",
+        analyse=HERE / "analyse.py",
+        partial=HERE / "partial_context.py",
+        context=HERE / "context.toml",
+    output:
+        report="logs/tests.txt",
+    shell:
+        f"{PY} {{input.script}} > {{output.report}} 2>&1"
+
+
+rule join:
+    """Five arms onto one row per cell, and the dry RMSD recomputed from its pose."""
+    input:
+        script=HERE / "join.py",
+        cells="data/cells.csv",
+        frame_ids="data/frame_ca_ids_full.npy",
+        poses="data/dry_poses/.staged",
+        waters=lambda w: expand("data/waters/{receptor}.csv",
+                                receptor=receptor_list()),
+        dock="data/dock/.collected",
+    output:
+        cells="data/cells_scored.csv",
+        ligand="data/per_ligand.csv",
+        waters="data/waters_all.csv",
+        waters_mc="data/waters_method_control.csv",
+        report="logs/join.txt",
+    shell:
+        f"{PY} {{input.script}} --cells {{input.cells}} --dock-dir data/dock "
+        "--waters-dir data/waters --pose-dir data/dry_poses "
+        "--frame-ids {input.frame_ids} --out-cells {output.cells} "
+        "--out-ligand {output.ligand} --out-waters {output.waters} "
+        "--out-waters-mc {output.waters_mc} --report {output.report}"
+
+
+rule analyse:
+    """Every arm against every baseline, paired, resampling ligands. The figures."""
+    input:
+        script=HERE / "analyse.py",
+        stats=HERE / "stats_arms.py",
+        cells="data/cells_scored.csv",
+        ligand="data/per_ligand.csv",
+        waters="data/waters_all.csv",
+        quarantine="data/gcmc_quarantine.csv",
+        envelope="data/pose_envelope.csv",
+        tests="logs/tests.txt",
+    output:
+        csv="results/paired.csv",
+        report="results/verdicts.txt",
+        fig_arms="figures/arms.png",
+        fig_mechanism="figures/mechanism.png",
+    shell:
+        f"{PY} {{input.script}} --cells {{input.cells}} --ligand {{input.ligand}} "
+        "--waters {input.waters} --quarantine {input.quarantine} "
+        "--envelope {input.envelope} "
+        "--tests {input.tests} --out {output.csv} "
+        "--report {output.report} --fig-arms {output.fig_arms} "
+        "--fig-mechanism {output.fig_mechanism}"
+
+
+rule all:
+    """Everything: the data, the figures, the verdicts and the published metadata."""
+    input:
+        "data/cells_scored.csv", "data/per_ligand.csv", "data/waters_all.csv",
+        "data/waters_method_control.csv",
+        "data/gcmc_runs.csv", "data/gcmc_quarantine.csv", "data/pose_envelope.csv",
+        "figures/pose_envelope.png",
+        "data/sites_vs_deposited.csv",
+        "data/site_reproducibility.csv",
+        "figures/arms.png", "figures/mechanism.png", "figures/site_quality.png",
+        "results/paired.csv", "results/verdicts.txt", "logs/tests.txt",
+        # Written out rather than CLAIMCHECK_OUTPUTS, which the include below
+        # defines and so does not exist yet at this point in the file.
+        "results/claims.json", "results/belief.json", "results/croissant.json",
+        "results/graph.ttl", "results/dcat.ttl",
+
+
+import sys as _sys
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+
+include: _CLAIMCHECK_RULES
+
+
+#: The displacement cutoff is a free parameter that decides which waters survive
+#: for each cell, so the method arm turns on it. These two alternatives are run
+#: on a ligand subset and docked, so the sensitivity is measured in the units
+#: the headline is measured in rather than in water counts. The headline stays
+#: at CLASH_A, declared before any docking.
+CLASH_SENSITIVITY = ["2.4", "3.0"]
+#: Whole ligands, never whole cells: the pairing is per cell but the resampling
+#: unit is the ligand, and a subset that splits a ligand's cells across the two
+#: cutoffs would not be paired.
+N_SENS_LIGANDS = int(config.get("n_sens_ligands", 120))
+
+
+rule select_waters_sensitivity:
+    """The method arm again, at a displacement cutoff the headline does not use."""
+    input:
+        script=HERE / "select_waters.py",
+        sites="data/gcmc/{receptor}/sites.csv",
+        cells="data/cells.csv",
+        receptors="data/receptors.csv",
+        frame_ids="data/frame_ca_ids_full.npy",
+        poses="data/dry_poses/.staged",
+    output:
+        report="data/waters_c{clash}/{receptor}.csv",
+        quarantine="data/waters_c{clash}/{receptor}_quarantine.csv",
+    wildcard_constraints:
+        clash=r"[0-9.]+",
+    log:
+        "logs/select_c{clash}_{receptor}.txt",
+    shell:
+        f"{PY} {{input.script}} --receptor {{wildcards.receptor}} "
+        "--cells {input.cells} --sites {input.sites} --pose-dir data/dry_poses "
+        "--frame-ids {input.frame_ids} --outdir data/watered_c{wildcards.clash} "
+        "--arms gcmc_self --report {output.report} --clash {wildcards.clash} "
+        f"--obstruct {OBSTRUCT_A} > {{log}} 2>&1"
+
+
+rule stage_to_cluster:
+    """Put the watered receptors and the manifests where the array will read them.
+
+    The manifests name `/work` paths, so this rule and `dock_manifests.py` have
+    to agree about one directory; both take it from `WORK_PROJECT` in that file.
+    """
+    input:
+        manifests=expand("data/manifests/{arm}.csv",
+                         arm=["gcmc_self", "gcmc_perm", "gcmc_oracle"]),
+    output:
+        stamp="data/.staged_to_cluster",
+    params:
+        remote="thira:/work/ben/al_mace/datasets/claimcheck/gcmc_docking_waters/data/",
+    log:
+        "logs/stage_to_cluster.txt",
+    shell:
+        "ssh thira 'mkdir -p /work/ben/al_mace/datasets/claimcheck/"
+        "gcmc_docking_waters/data' > {log} 2>&1 && "
+        "rsync -a --info=stats2 data/watered data/manifests {params.remote} "
+        ">> {log} 2>&1 && touch {output.stamp}"
+
+
+rule collect_dock:
+    """Bring the docking rows back from the cluster and refuse an empty return."""
+    output:
+        stamp="data/dock/.collected",
+    params:
+        remote="thira:/work/ben/al_mace/results/gcmc_docking_waters/dock/",
+    log:
+        "logs/collect_dock.txt",
+    shell:
+        "mkdir -p data/dock && rsync -a --info=stats2 {params.remote} data/dock/ "
+        "> {log} 2>&1 && "
+        "test $(ls data/dock/*/*.csv 2>/dev/null | wc -l) -gt 0 && "
+        "ls data/dock/*/*.csv | wc -l >> {log} && touch {output.stamp}"
+
+
+rule selection_design:
+    """Can the design separate the method from its control? No docking involved.
+
+    Run on whatever receptors have finished, before the docking is authorised.
+    Found on the first receptor: a top-k rule at 2.6 A gave the method and the
+    control identical water sets on 7 of 9 cells, which would have made 16,269
+    dockings a comparison between two identical receptors.
+    """
+    input:
+        script=HERE / "selection_design.py",
+        cells="data/cells.csv",
+        frame_ids="data/frame_ca_ids_full.npy",
+        poses="data/dry_poses/.staged",
+    output:
+        csv="data/selection_design.csv",
+        report="logs/selection_design.txt",
+        figure="figures/selection_design.png",
+    shell:
+        f"{PY} {{input.script}} --cells {{input.cells}} --sites-dir data/gcmc "
+        "--pose-dir data/dry_poses --frame-ids {input.frame_ids} "
+        "--out {output.csv} --report {output.report} --figure {output.figure}"
+
+
+rule site_quality_partial:
+    """R1 and R2 on whatever receptors have finished, before any docking is authorised.
+
+    The same script as `site_quality`, with no dependency on the full receptor
+    list, so the question that decides whether the hydration map carries any
+    information can be answered while the campaign is still running rather than
+    after 34 GPU-hours of docking. Its outputs are NOT the declared datasets:
+    those come from the complete run, and this one is a reading taken early and
+    labelled as one.
+    """
+    input:
+        script=HERE / "site_quality.py",
+        receptors="data/receptors.csv",
+        cells="data/cells.csv",
+    output:
+        deposited="data/sites_vs_deposited_partial.csv",
+        repro="data/site_reproducibility_partial.csv",
+        report="logs/site_quality_partial.txt",
+        figure="figures/site_quality_partial.png",
+    params:
+        radius=GCMC["radius"],
+    shell:
+        f"{PY} {{input.script}} --receptors {{input.receptors}} "
+        "--sites-dir data/gcmc --seedb-dir data/gcmc_seedb "
+        "--radius {params.radius} --match-cutoff 1.5 "
+        "--out-deposited {output.deposited} --out-repro {output.repro} "
+        "--report {output.report} --figure {output.figure}"
+
+
+rule dock_manifests_partial:
+    """Manifests for the cells whose selections exist NOW, while GCMC continues.
+
+    Emitted so an idle cluster can dock the finished receptors rather than wait
+    for all 493. It is a SUBSET of the final manifest and not a different
+    experiment, and three things make that true. The water selection for a
+    receptor reads only that receptor's own sites, its own cells and the fixed
+    frame-id file from job 66901, so no quantity is computed across receptors.
+    The ligand-permuted control's partner is drawn WITHIN a receptor and is
+    already frozen in `data/cells.csv`, written once over all 493, so a partial
+    run carries the identical assignment. And `dock_manifests.py` takes the
+    intersection across the three arms, so every cell it emits is paired.
+
+    The price of that guarantee: `select_waters.py` and `gcmc_apo.py` must not
+    be edited from here on. Either would make the early and late batches
+    irreproducible from one manifest, which is the whole claim this rule rests on.
+    """
+    input:
+        script=HERE / "dock_manifests.py",
+        cells="data/cells.csv",
+        envelope="data/pose_envelope.csv",
+    output:
+        manifests=expand("data/manifests_partial/{arm}.csv",
+                         arm=["gcmc_self", "gcmc_perm", "gcmc_oracle"]),
+        report="logs/dock_manifests_partial.txt",
+    shell:
+        f"{PY} {{input.script}} --cells {{input.cells}} --waters-dir data/waters "
+        "--watered-dir data/watered --envelope {input.envelope} "
+        "--outdir data/manifests_partial --report {output.report}"
+
+
+rule stage_to_cluster_partial:
+    """Stage the receptors and manifests for the cells that are ready now.
+
+    Separate from `stage_to_cluster` because that one waits on all 493
+    receptors' selections. rsync is incremental, so running this repeatedly as
+    more receptors finish copies only what is new and the later full staging
+    costs almost nothing.
+    """
+    input:
+        manifests=expand("data/manifests_partial/{arm}.csv",
+                         arm=["gcmc_self", "gcmc_perm", "gcmc_oracle"]),
+    output:
+        stamp="data/.staged_to_cluster_partial",
+    params:
+        remote="thira:/work/ben/al_mace/datasets/claimcheck/gcmc_docking_waters/data/",
+    log:
+        "logs/stage_to_cluster_partial.txt",
+    shell:
+        "ssh thira 'mkdir -p /work/ben/al_mace/datasets/claimcheck/"
+        "gcmc_docking_waters/data' > {log} 2>&1 && "
+        "rsync -a --info=stats2 data/watered data/manifests_partial "
+        "{params.remote} >> {log} 2>&1 && touch {output.stamp}"
+
+
+#: A run drifting more than this many waters between the halves of production
+#: had not equilibrated, and occupancy is what the selection ranks on.
+MAX_DRIFT_WATERS = 2.0
+
+
+rule gcmc_quarantine:
+    """One row per receptor: whether its run is a different method, and why.
+
+    A run that accepted ZERO candidate moves is molecular dynamics with a grand
+    canonical move that never fired, not a low-acceptance grand canonical
+    simulation. That belongs in the data beside the sites, not only in a report.
+    """
+    input:
+        script=HERE / "gcmc_quarantine.py",
+        timings=lambda w: expand("data/gcmc/{receptor}/timing.json",
+                                 receptor=receptor_list()),
+    output:
+        csv="data/gcmc_quarantine.csv",
+        report="logs/gcmc_quarantine.txt",
+    shell:
+        f"{PY} {{input.script}} --timings {{input.timings}} "
+        f"--max-drift {MAX_DRIFT_WATERS} "
+        "--out {output.csv} --report {output.report}"
+
+
+rule pose_envelope:
+    """Does each cell's ligand sit inside the sphere its waters were computed in?
+
+    Five cells were refused by `select_waters.py` at 20.3 to 20.9 A from the
+    sphere centre. Five failures at nearly the same distance is a population
+    rather than five accidents, and a threshold at 20 A says nothing about a
+    cell at 12 A, which would be docked into a water map describing a different
+    piece of the protein with nothing in the output to say so. This reports the
+    whole distribution over all 5,423 cells rather than the tail that exceeded a
+    cutoff. Pure geometry, no docking.
+    """
+    input:
+        script=HERE / "pose_envelope.py",
+        cells="data/cells.csv",
+        frame_ids="data/frame_ca_ids_full.npy",
+        poses="data/dry_poses/.staged",
+    output:
+        csv="data/pose_envelope.csv",
+        report="logs/pose_envelope.txt",
+        figure="figures/pose_envelope.png",
+    shell:
+        f"{PY} {{input.script}} --cells {{input.cells}} "
+        "--frame-ids {input.frame_ids} --pose-dir data/dry_poses "
+        f"--radius {GCMC['radius']} --threshold 20.0 "
+        "--out {output.csv} --report {output.report} --figure {output.figure}"
+
+
+# ============================================================================
+# DOCKING BATCH 1, READ AS A PARTIAL RESULT (2026-09-17)
+# ============================================================================
+#
+# The full `join` cannot run: it expands over all 493 receptors, and receptor
+# x7167a has no hydration map (its minimisation returned NaN coordinates), so
+# the DAG asks for a GPU grand canonical run that has already failed once. It
+# also asks for 395 `select_waters` reruns whose only trigger is a changed
+# command string: those runs omitted `--obstruct 2.0` where the later 97
+# passed it, the script's default was already 2.0, every one of the 492 runs
+# recorded the same script sha256 (a6f193c5...), and 0 of 16,149 water rows
+# disagree with a 2.0 A count. The rules below therefore read the batch that
+# exists, under names that cannot be mistaken for the declared datasets, and
+# leave the complete run's rules untouched.
+#
+# Everything the partial reading writes lives under `partial/`, including a
+# DERIVED `partial/context.toml` whose relationships are checked identical to
+# the registered ones, so the claims are adjudicated on these rows without a
+# second hand-written copy of them.
+
+PARTIAL_ARMS = ["gcmc_self", "gcmc_perm", "gcmc_oracle"]
+PARTIAL_LABEL = ("PARTIAL READING: docking batch 1 (thira jobs 78986, 78989, "
+                 "78992, 2026-09-11), not the complete run")
+
+
+checkpoint collect_dock_partial:
+    """Batch 1's rows, its manifests as the array read them, and its acceptance.
+
+    A checkpoint because the receptors the join depends on are named by the
+    manifests this rule brings back. The docking directory on thira will also
+    receive the remaining cells later; this collection is of batch 1 only, and
+    `join_partial` restricts every table to the cells these manifests name.
+    """
+    input:
+        script=HERE / "collect_dock_partial.sh",
+        check=HERE / "cluster/check_dock_arm.py",
+    output:
+        acceptance="data/dock_partial/acceptance.txt",
+        manifests=expand("data/dock_partial/manifests/{arm}.csv", arm=PARTIAL_ARMS),
+    params:
+        remote_dock="/work/ben/al_mace/results/gcmc_docking_waters/dock",
+        remote_data="/work/ben/al_mace/datasets/claimcheck/gcmc_docking_waters/data",
+    log:
+        "logs/collect_dock_partial.txt",
+    shell:
+        f"bash {{input.script}} thira {{params.remote_dock}} {{params.remote_data}} "
+        f"manifests_partial data/dock_partial {PY} {{input.check}} data/watered "
+        "> {log} 2>&1 && cp {log} {output.acceptance}"
+
+
+def _partial_receptors(_=None):
+    path = checkpoints.collect_dock_partial.get().output.manifests[0]
+    with open(path) as fh:
+        return sorted({row["receptor"] for row in csv.DictReader(fh)})
+
+
+rule join_partial:
+    """Batch 1's five arms on one row per cell, restricted to the docked cells.
+
+    The same `join.py` as `join`, given the three manifests so that every
+    per-ligand rate is taken over the same cells in every arm, and a quarantine
+    table naming each docked cell without a usable rank-1 row. The lab-book
+    entry for this reading is in `analyse_partial`.
+    """
+    input:
+        script=HERE / "join.py",
+        cells="data/cells.csv",
+        frame_ids="data/frame_ca_ids_full.npy",
+        poses="data/dry_poses/.staged",
+        acceptance="data/dock_partial/acceptance.txt",
+        manifests=expand("data/dock_partial/manifests/{arm}.csv", arm=PARTIAL_ARMS),
+        waters=lambda w: expand("data/waters/{receptor}.csv",
+                                receptor=_partial_receptors()),
+    output:
+        cells="partial/data/cells_scored.csv",
+        ligand="partial/data/per_ligand.csv",
+        waters="partial/data/waters_all.csv",
+        waters_mc="partial/data/waters_method_control.csv",
+        quarantine="partial/data/dock_quarantine.csv",
+        report="logs/join_partial.txt",
+    shell:
+        f"{PY} {{input.script}} --cells {{input.cells}} --dock-dir data/dock_partial "
+        "--waters-dir data/waters --pose-dir data/dry_poses "
+        "--frame-ids {input.frame_ids} --manifest {input.manifests} "
+        f"--obstruct {OBSTRUCT_A} "
+        "--out-cells {output.cells} --out-ligand {output.ligand} "
+        "--out-waters {output.waters} --out-waters-mc {output.waters_mc} "
+        "--out-dock-quarantine {output.quarantine} --report {output.report}"
+
+
+rule gcmc_quarantine_partial:
+    """The grand canonical quarantine flags for the receptors batch 1 docked into."""
+    input:
+        script=HERE / "gcmc_quarantine.py",
+        timings=lambda w: expand("data/gcmc/{receptor}/timing.json",
+                                 receptor=_partial_receptors()),
+    output:
+        csv="partial/data/gcmc_quarantine.csv",
+        report="logs/gcmc_quarantine_partial.txt",
+    shell:
+        f"{PY} {{input.script}} --timings {{input.timings}} "
+        f"--max-drift {MAX_DRIFT_WATERS} "
+        "--out {output.csv} --report {output.report}"
+
+
+rule analyse_partial:
+    """Batch 1: do GCMC waters displaced by the cell's own dry pose change gnina top-1 success?
+
+    LAB BOOK, 2026-09-17, written before `join_partial` or this rule first ran.
+    1. QUESTION. On the 1,554 cells docked in batch 1, is top-1 success under 2 A
+       higher with GCMC waters displaced by the cell's own dry pose (method)
+       than with no waters (standard) and than with the same waters displaced
+       by another ligand's dry pose (random control)? Registered predictions:
+       method minus dry +1.5 pp, control minus dry -5 pp, oracle minus dry
+       +4 pp, method minus control about +4 pp. A difference whose 95% interval
+       lies above zero supports the prediction, one below zero refutes it, and
+       one spanning zero is UNRESOLVED on this batch.
+    2. ROWS. The three manifests thira read (1,554 cells each, identical cell
+       sets; 141 receptors, 476 ligands, 141 diagonal), the chunk rows of jobs
+       78986, 78989 and 78992, and the dry (job 66901) and deposited (job 67952,
+       headline cells only) RMSDs carried in data/cells.csv. Independent unit:
+       the ligand. Receptors are a second grouping and are not resampled.
+    3. METHOD. Top-1 is gnina_rank 1 with failed False and a finite RMSD;
+       success is RMSD strictly below 2.0 A; differences are paired cell by
+       cell; percentile bootstrap over ligands, 10,000 resamples, seed
+       20260910; exact two-sided sign test over ligands whose rates differ;
+       R squared between per-ligand rates. Choices that could have gone
+       otherwise: the out-of-sphere cells batch 1 docked before the envelope
+       exclusion existed, and the quarantined grand canonical receptors, are
+       kept in the main cohort and every contrast is also reported without
+       them; per-ligand rates are restricted to the docked cells.
+    4. CONTROLS. Standard: dry receptor, job 66901, same cells. Random:
+       gcmc_perm, same receptor, same sites, same count, another ligand's pose.
+       Ceiling: gcmc_oracle, displaced by the crystal pose, never a method.
+       Known answers: K1 (dry RMSD recomputed from job 66901's poses must
+       reproduce it) and K2 (the deposited arm must differ from dry).
+    5. UNITS. A contrast is a difference in percentage points of cells whose
+       top-1 pose is within 2.0 A heavy-atom RMSD of the crystal ligand after
+       the 138-CA superposition, averaged over cells, with the interval over
+       ligands. n_obstructing counts retained waters within 2.0 A of a crystal
+       heavy atom. Claims are Pearson or Spearman r with claimcheck's
+       2,000-resample interval over the declared unit.
+    6. COST. No docking and no GPU: 123 MB copied from thira, about 1,600 poses
+       re-scored on one CPU, and the bootstrap, minutes in all. The docking
+       itself is already spent: 12.54 GPU-h over 36 array tasks.
+    """
+    input:
+        script=HERE / "analyse.py",
+        stats=HERE / "stats_arms.py",
+        cells="partial/data/cells_scored.csv",
+        ligand="partial/data/per_ligand.csv",
+        waters="partial/data/waters_all.csv",
+        quarantine="partial/data/gcmc_quarantine.csv",
+        envelope="data/pose_envelope.csv",
+        tests="logs/tests.txt",
+    output:
+        csv="partial/results/paired.csv",
+        report="partial/results/verdicts.txt",
+        fig_arms="partial/figures/arms.png",
+        fig_mechanism="partial/figures/mechanism.png",
+    params:
+        label=PARTIAL_LABEL,
+    shell:
+        f"{PY} {{input.script}} --cells {{input.cells}} --ligand {{input.ligand}} "
+        "--waters {input.waters} --quarantine {input.quarantine} "
+        "--envelope {input.envelope} --tests {input.tests} "
+        f"--obstruct {OBSTRUCT_A} --label '{{params.label}}' "
+        "--out {output.csv} --report {output.report} "
+        "--fig-arms {output.fig_arms} --fig-mechanism {output.fig_mechanism}"
+
+
+#: Where each declared dataset's partial reading lives, relative to `partial/`.
+#: R1 and R2 read the early site-quality files, which cover the 145 receptors
+#: finished on 2026-09-11 and are the numbers context.toml already quotes.
+#: `gcmc_runs` feeds no claim and has no partial producer, so it is dropped.
+PARTIAL_MAP = {
+    "cells": "data/cells_scored.csv",
+    "per_ligand": "data/per_ligand.csv",
+    "waters": "data/waters_all.csv",
+    "waters_mc": "data/waters_method_control.csv",
+    "gcmc_quarantine": "data/gcmc_quarantine.csv",
+    "pose_envelope": "../data/pose_envelope.csv",
+    "sites_vs_deposited": "../data/sites_vs_deposited_partial.csv",
+    "sites_repro": "../data/site_reproducibility_partial.csv",
+}
+PARTIAL_DROP = ["gcmc_runs"]
+
+
+rule partial_context:
+    """The registered declaration, pointed at batch 1's tables. Derived, never edited."""
+    input:
+        script=HERE / "partial_context.py",
+        context=HERE / "context.toml",
+    output:
+        "partial/context.toml",
+    params:
+        maps=" ".join(f"{k}={v}" for k, v in PARTIAL_MAP.items()),
+        drop=" ".join(PARTIAL_DROP),
+    shell:
+        f"{PY} {{input.script}} --context {{input.context}} --out {{output}} "
+        "--name gcmc_docking_waters_partial_batch1 "
+        "--title-prefix 'PARTIAL READING, docking batch 1: ' "
+        "--map {params.maps} --drop {params.drop}"
+
+
+rule check_claims_partial:
+    """Every registered claim, recomputed on batch 1 by `claimcheck.relate`.
+
+    Not a copy of the shared `check_claims`, which is bound to this project's
+    own root and declared files: `relate` is the same module, given the derived
+    root. The publishing rules (belief, croissant, graph, dcat) are not run on
+    a partial reading, because what they publish is the declared dataset.
+    """
+    input:
+        context="partial/context.toml",
+        data=[f"partial/{v}" if not v.startswith("../") else v[3:]
+              for v in PARTIAL_MAP.values()],
+    output:
+        "partial/results/claims.json",
+    log:
+        "logs/check_claims_partial.txt",
+    shell:
+        f"PYTHONPATH=/home/ben/code/claimcheck {PY} -m claimcheck.relate "
+        "partial {output} > {log} 2>&1"
+
+
+rule partial_all:
+    """Batch 1, end to end: collection, join, verdicts, figures, claims."""
+    input:
+        "partial/results/paired.csv", "partial/results/verdicts.txt",
+        "partial/figures/arms.png", "partial/figures/mechanism.png",
+        "partial/data/dock_quarantine.csv", "partial/results/claims.json",

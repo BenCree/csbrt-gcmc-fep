@@ -1,0 +1,1397 @@
+[project]
+name = "gcmc_ab_targets"
+title = "GCMC water placement in the hidden-hit bench receptors, and what a receptor costs"
+description = """
+Question. The water A/B designed in ../GCMC_AB_TARGETS_DESIGN.md has four arms (dry, crystal, GCMC,
+MD-equilibrated) scored per bench target, and it is unpriced. The design says so itself: "GCMC and
+MD equilibration per target per arm must be measured on one target first, as docking was, and the
+number brought back before the full set." This experiment places the waters and measures the number.
+It commits to no arm, docks nothing and makes no claim about ranking.
+
+Two things have to be true before the A/B is worth running, and both are claims here:
+  the placement has to be affordable per receptor (W1), and
+  it has to put waters where the crystallographer found them (W2), with a control that says the
+  test could have failed (W3).
+
+Method. gcmc_md_water/code/gcmc_apo.py on the cluster, by absolute path and never copied: standard
+sampler, C-alpha restrained at 100 kJ/mol/nm^2, an 8 A sphere centred on the union of the crystal
+ligands of the series, 200 ghosts, equilibration continued in blocks until the water number is flat.
+The receptors are funnel_pilot's prepared bench receptors, which carry no waters at all, so GCMC
+fills an empty pocket and the deposited waters are a held-out answer rather than a starting point.
+
+Cohort. p38, tyk2 and thrombin. ptp1b and mcl1 are left out: charged_bench showed the ITBM library
+cannot supply charge-matched decoys for an anionic series, so those two cannot be scored against
+decoys until generated ones exist, and a water network for a target that cannot be scored is not
+worth a GPU-hour yet.
+
+THE INTERVALS HERE ARE WEAK AND SAY SO. The deposited structures carry 10, 7 and 10 water atoms, so
+a recovery fraction per target rests on about ten units. The claims are registered per target
+anyway, because pooling three receptors would mix three different pockets, and a wide interval
+reported as wide is worth more than a narrow one that is wrong.
+
+Registered 2026-11-12, before any run.
+
+CORRECTION, 2026-11-13, to the paragraph above, which no claimed value depends on. "10, 7 and 10
+water atoms" is a count of HETATM LINES: a deposited water is three lines, an oxygen and two
+hydrogens, and the tenth line is the FORMUL record. The structures hold 3, 2 and 3 deposited
+waters (their own FORMUL records read *3(H2 O), *2(H2 O), *3(H2 O)), of which 3, 1 and 2 lie
+inside the 8 A GCMC sphere. So a recovery fraction per target rests on ONE TO THREE units, not
+about ten, and the reachability arithmetic in amendment 1 below, which was written for ten units,
+is correspondingly wrong: a `fraction` over fewer than 3 units has no bootstrap interval at all,
+and the exact interval on 3 units is [0.292, 1] at 3 of 3. Every per-target recovery claim can
+therefore be refuted and cannot be confirmed, and that is why most of them come back
+`unverifiable`. Where the deposited waters should come from, given that PLBenchmark's prepared
+protein.pdb is an FEP input that kept two or three of them, is a cohort decision recorded in
+LOG.md with the others returned to the project owner. Nothing above or below is edited; this
+paragraph is the correction.
+"""
+
+[belief]
+default_status = "unexamined"
+
+[[datasets]]
+id = "cost"
+origin = "computed"
+level = "reference"
+files = ["data/gcmc_cost.csv"]
+title = "One row per GCMC run: target, system atoms, cycles run, wall clock, GPU-hours, whether the water number settled"
+resampling_unit = "run"
+
+[[variables]]
+dataset = "cost"
+name = "gpu_hours"
+unit = "h"
+description = "Wall clock of the whole run on one GPU, equilibration and production together"
+
+[[variables]]
+dataset = "cost"
+name = "settled"
+unit = "1"
+description = "1 when the water number went flat before the cap, 0 when the run hit the cycle or hour cap and was recorded unsettled"
+
+[[relationships]]
+id = "W1_gcmc_costs_at_most_four_gpu_hours_a_receptor"
+x = "cost.gpu_hours"
+y = "cost.gpu_hours"
+kind = "value"
+method = "mean"
+claimed_range = [0.0, 4.0]
+resampling_unit = "run"
+evidence.source = """What the A/B costs per arm per target starts here. gcmc_md_water measured 0.2 to 11.7 hours per 500 equilibration cycles over 15 PLA15 pockets, a 60-fold spread driven by system size, so a bench receptor must be measured rather than interpolated. Four hours is the number above which the GCMC arm stops being cheap next to the 4.05 GPU-hours a short MD ensemble costs per ligand, and a refutation would mean the GCMC arm has to be run on fewer targets or shorter. Three runs is a wide interval and this may well come back unverifiable; the measured number is the deliverable either way and goes into PLAN.md's cost table, where this rung currently reads NOT MEASURED."""
+evidence.locator = "data/gcmc_cost.csv :: gpu_hours"
+
+[[relationships]]
+id = "W4_every_run_settled_KNOWN_ANSWER"
+x = "cost.settled"
+y = "cost.settled"
+kind = "value"
+method = "fraction"
+claimed_range = [0.99, 1.0]
+resampling_unit = "run"
+evidence.source = """A run that hit its cap is a run whose water number was still moving, and its sites are not an equilibrium network. gcmc_md_water left 9 of 15 pockets still filling after 1 ns, which is why the settle test exists. If this is refuted the cost in W1 is a lower bound and the production length has to go up before the A/B uses any of these waters."""
+evidence.locator = "data/gcmc_cost.csv :: settled"
+
+# ---------------------------------------------------------------------------------------------
+# Does GCMC put waters where the crystallographer found them? One dataset per target: three
+# pockets are three pockets and are never pooled.
+# ---------------------------------------------------------------------------------------------
+
+[[datasets]]
+id = "recovery_p38"
+origin = "computed"
+level = "reference"
+files = ["data/water_recovery_p38.csv"]
+title = "p38: one row per deposited water oxygen within the GCMC sphere, with its distance to the nearest GCMC site and to the nearest random site"
+resampling_unit = "water"
+
+[[variables]]
+dataset = "recovery_p38"
+name = "recovered"
+unit = "1"
+description = "1 when a GCMC site lies within 1.5 A of this deposited water oxygen"
+
+[[variables]]
+dataset = "recovery_p38"
+name = "recovered_random"
+unit = "1"
+description = "1 when a site of the random control, the same number of points drawn uniformly in the same sphere with the same seed, lies within 1.5 A"
+
+[[variables]]
+dataset = "recovery_p38"
+name = "constant_control"
+unit = "1"
+
+[[relationships]]
+id = "W2_p38_gcmc_recovers_the_crystal_waters_KNOWN_ANSWER"
+x = "recovery_p38.recovered"
+y = "recovery_p38.recovered"
+kind = "value"
+method = "fraction"
+claimed_range = [0.5, 1.0]
+resampling_unit = "water"
+evidence.source = """KNOWN ANSWER. The deposited waters were never shown to the simulation: funnel_pilot's prepared receptor keeps ATOM records and the ACE and NME caps only. Half of them inside 1.5 A is the bar; below it the placement is not reproducing experiment and the GCMC arm of the A/B should not be built on it. 1.5 A is the cutoff used for hydration-site recovery in this repository and is our choice, not a standard."""
+evidence.locator = "data/water_recovery_p38.csv :: recovered"
+evidence.note = """NOTE added 2026-11-13, before any recovery number existed; the claimed range is UNCHANGED and this claim is adjudicated as registered. W2 counts a water recovered if ANY site of the run is within 1.5 A, with no occupancy floor, and these runs returned many sites (131 for thrombin and 83 for tyk2, read from the row counts before this note was written). One point placed uniformly in an 8 A sphere lies within 1.5 A of a given interior position with probability (1.5/8)^3 = 0.0066, so n such points cover it with probability 1 - (1 - 0.0066)^n: 0.58 at 131 points, 0.42 at 83. W2 can therefore agree on the number of sites alone, whatever the placement did. The dated replacements, registered 2026-11-13 in the amendment below and labelled as such, are W11_<target> (recovery by the sites at occupancy >= 0.5, the floor the run receipt itself counts as n_sites_occ_ge_0p5) with W8_<target> (the same quantity as W2 with the exact Clopper-Pearson interval in place of a bootstrap that collapses to [1, 1] at n of n), and W12/W13_<target> for the control."""
+
+[[relationships]]
+id = "W3_p38_random_sites_do_not_recover_them_CONTROL"
+x = "recovery_p38.recovered_random"
+y = "recovery_p38.recovered_random"
+kind = "value"
+method = "fraction"
+claimed_range = [0.0, 0.3]
+resampling_unit = "water"
+evidence.source = """RANDOM CONTROL. The same number of points, drawn uniformly in the same 8 A sphere with a declared seed. If random points also recover the crystal waters, the 1.5 A test is measuring the size of the sphere and not the placement, and W2 agreeing would mean nothing."""
+evidence.locator = "data/water_recovery_p38.csv :: recovered_random"
+evidence.note = """NOTE added 2026-11-13, before any control number existed; the claimed range is UNCHANGED and this claim is adjudicated as registered. The control draws as many points as the run has SITES (131 and 83 on the two runs read before this note), and the geometric chance that one of n uniform points lands within 1.5 A of a given water is 1 - (1 - (1.5/8)^3)^n, which is 0.58 at 131 and 0.42 at 83. The registered range [0, 0.3] therefore sits BELOW chance for this number of points and is expected to be refuted for a geometric reason, not a scientific one: a refutation here does not say the placement is good or bad. The dated replacement, registered 2026-11-13 in the amendment below, is W12_<target> (the same number of points as the GCMC arm it is compared with, drawn in the water-accessible volume by placement.accessible_points) and W13_<target> (the paired per-water sign test against that control)."""
+
+[[datasets]]
+id = "recovery_tyk2"
+origin = "computed"
+level = "reference"
+files = ["data/water_recovery_tyk2.csv"]
+title = "tyk2: one row per deposited water oxygen within the GCMC sphere"
+resampling_unit = "water"
+
+[[variables]]
+dataset = "recovery_tyk2"
+name = "recovered"
+unit = "1"
+
+[[variables]]
+dataset = "recovery_tyk2"
+name = "recovered_random"
+unit = "1"
+
+[[relationships]]
+id = "W2_tyk2_gcmc_recovers_the_crystal_waters_KNOWN_ANSWER"
+x = "recovery_tyk2.recovered"
+y = "recovery_tyk2.recovered"
+kind = "value"
+method = "fraction"
+claimed_range = [0.5, 1.0]
+resampling_unit = "water"
+evidence.source = "KNOWN ANSWER, as W2 for p38. tyk2 deposits 7 water atoms, so the interval will be very wide."
+evidence.locator = "data/water_recovery_tyk2.csv :: recovered"
+evidence.note = """NOTE added 2026-11-13, as for W2_p38: the claimed range is UNCHANGED, the claim is adjudicated as registered, and it counts ANY site within 1.5 A with no occupancy floor, so the number of sites alone can carry it (chance 1 - (1 - (1.5/8)^3)^n per water). The dated replacements are W8_<target> (exact interval), W11_<target> (occupancy floor 0.5) and W12/W13_<target> (count-matched accessible control, paired)."""
+
+[[relationships]]
+id = "W3_tyk2_random_sites_do_not_recover_them_CONTROL"
+x = "recovery_tyk2.recovered_random"
+y = "recovery_tyk2.recovered_random"
+kind = "value"
+method = "fraction"
+claimed_range = [0.0, 0.3]
+resampling_unit = "water"
+evidence.source = "RANDOM CONTROL, as W3 for p38."
+evidence.locator = "data/water_recovery_tyk2.csv :: recovered_random"
+evidence.note = """NOTE added 2026-11-13, as for W3_p38: the claimed range is UNCHANGED and the claim is adjudicated as registered, but [0, 0.3] sits below the geometric chance level for as many uniform points as the run has sites, so a refutation here is geometric and not scientific. The dated replacements are W12_<target> and W13_<target>."""
+
+[[datasets]]
+id = "recovery_thrombin"
+origin = "computed"
+level = "reference"
+files = ["data/water_recovery_thrombin.csv"]
+title = "thrombin: one row per deposited water oxygen within the GCMC sphere"
+resampling_unit = "water"
+
+[[variables]]
+dataset = "recovery_thrombin"
+name = "recovered"
+unit = "1"
+
+[[variables]]
+dataset = "recovery_thrombin"
+name = "recovered_random"
+unit = "1"
+
+[[relationships]]
+id = "W2_thrombin_gcmc_recovers_the_crystal_waters_KNOWN_ANSWER"
+x = "recovery_thrombin.recovered"
+y = "recovery_thrombin.recovered"
+kind = "value"
+method = "fraction"
+claimed_range = [0.5, 1.0]
+resampling_unit = "water"
+evidence.source = "KNOWN ANSWER, as W2 for p38, on the cation arm of the bench."
+evidence.locator = "data/water_recovery_thrombin.csv :: recovered"
+evidence.note = """NOTE added 2026-11-13, as for W2_p38: the claimed range is UNCHANGED, the claim is adjudicated as registered, and it counts ANY site within 1.5 A with no occupancy floor, so the number of sites alone can carry it (chance 1 - (1 - (1.5/8)^3)^n per water). The dated replacements are W8_<target> (exact interval), W11_<target> (occupancy floor 0.5) and W12/W13_<target> (count-matched accessible control, paired)."""
+
+[[relationships]]
+id = "W3_thrombin_random_sites_do_not_recover_them_CONTROL"
+x = "recovery_thrombin.recovered_random"
+y = "recovery_thrombin.recovered_random"
+kind = "value"
+method = "fraction"
+claimed_range = [0.0, 0.3]
+resampling_unit = "water"
+evidence.source = "RANDOM CONTROL, as W3 for p38."
+evidence.locator = "data/water_recovery_thrombin.csv :: recovered_random"
+evidence.note = """NOTE added 2026-11-13, as for W3_p38: the claimed range is UNCHANGED and the claim is adjudicated as registered, but [0, 0.3] sits below the geometric chance level for as many uniform points as the run has sites, so a refutation here is geometric and not scientific. The dated replacements are W12_<target> and W13_<target>."""
+
+# =============================================================================================
+# AMENDMENT 1, registered 2026-11-13 before any number below existed, after thira job 107450
+# finished all three targets (thrombin 13:24, tyk2 13:45, p38 14:08 JST) and before the analysis
+# rule was written. The stage-1 declaration is kept byte for byte at data/context.stage1.toml.bak,
+# sha256 354a6f929230e4053b5447aa0a230661d5bb68388c6e31f31b6d23db0af10a6f, 8 claims. Nothing above
+# is edited except six `evidence.note` lines, which RULES prescribes for a claim whose design is
+# questioned after the fact and which leave every `claimed` untouched.
+#
+# WHY THERE IS AN AMENDMENT. W2 and W3 count ANY site within 1.5 A with no occupancy floor, and a
+# run returns 80 to 131 sites. The chance that one of n uniform points falls within 1.5 A of a
+# given interior position is 1 - (1 - (1.5/8)^3)^n = 0.58 at n = 131 and 0.42 at n = 83, so W2 can
+# agree on the site count alone and W3's [0, 0.3] sits below chance. The claims below are the dated
+# replacements: an occupancy floor on the method arm, a count-matched control drawn in the
+# water-accessible volume, the polar-contact standard RULES requires beside a random control, and
+# the exact interval in place of a bootstrap that collapses to [1, 1] at n of n.
+#
+# WHAT HAD BEEN SEEN BEFORE THIS AMENDMENT WAS WRITTEN, so no claim below is blind that is not
+# said to be: each run's timing.json and the row counts of sites.csv. That is thrombin accepting 18
+# of 35,000 moves at a drift of +0.648 waters with 131 sites and 9 at occupancy >= 0.5, tyk2 with
+# 83 sites, p38 at 4,695.79 s, and the deposited-water counts 10, 7 and 10 in the source PDBs. W5
+# and W10 are therefore NOT blind: both are expected to be refuted and are registered so that the
+# refutation is adjudicated and on the record rather than asserted in prose. No recovery, distance,
+# F1 or occupancy-shortlist number had been computed in any form.
+#
+# ESTIMATOR CHOICES AND WHAT EACH RANGE CAN REACH, stated before the data:
+#   `binomial_count` gives the exact Clopper-Pearson interval, whose lower bound at k = n is
+#   0.025^(1/n): 0.692 at 10 waters and 0.593 at 7. So [0.5, 1.0] can agree at 10 of 10 or 9 of 10
+#   (lower bound 0.555), and at 7 of 7, and is unverifiable at 8 of 10 (interval [0.444, 0.975]).
+#   `fraction` resamples units, and its percentile interval collapses to [0, 0] at 0 of n, so the
+#   control ranges [0.0, 0.3] can agree only when the control recovers no water, or one of ten at
+#   most. Over the three runs a `fraction` claim can be refuted but never independently confirmed:
+#   3 of 3 gives a bootstrap [1, 1], while the exact interval on 3 units is [0.292, 1].
+#   `sign_test` is the paired comparison, one value per water, exact zeros dropped as ties: it
+#   answers "on how many waters does this arm win", which is a different question from either arm's
+#   own rate, and with fewer than about 5 non-tied waters it cannot resolve anything.
+#   `topn_recovery` is the right estimator for "the sites that sit on a deposited water are the
+#   high-occupancy ones": one row per site, the label is "within 1.5 A of a deposited water", the
+#   shortlist is occupancy >= 0.5, and its p is the exact hypergeometric one against the chance
+#   share N / M rather than against 0.5.
+# =============================================================================================
+
+[[variables]]
+dataset = "cost"
+name = "run"
+unit = "1"
+description = "The resampling unit of this table: one GCMC run, named for its target. Declared as a column because a resampling unit that is not a column of the file cannot be clustered on."
+
+[[variables]]
+dataset = "cost"
+name = "drift_waters"
+unit = "1"
+description = "Production second-half mean minus first-half mean, in waters, from the run's own receipt. The package's UNSETTLED criterion (gcmc_md_water/cluster/check_gcmc_md.py) is |drift| > 0.5."
+
+[[variables]]
+dataset = "cost"
+name = "production_drift_ok"
+unit = "1"
+description = "1 when |drift_waters| <= 0.5, the tolerance check_gcmc_md.py applies; 0 otherwise. A drifting pocket is still filling, which biases every late-filling site's occupancy low."
+
+[[variables]]
+dataset = "cost"
+name = "gcmc_moves_accepted"
+unit = "1"
+description = "Accepted insertion and deletion moves over the whole run, equilibration and production, from grand's own counter. The insertion/deletion split was never written out, only the total."
+
+[[variables]]
+dataset = "cost"
+name = "total_variation_prod"
+unit = "1"
+description = "Sum of |N(i+1) - N(i)| over the production cycles of trace.csv: the total movement of the water count that has to be accounted for."
+
+[[variables]]
+dataset = "cost"
+name = "exchange_covers_fluctuation"
+unit = "1"
+description = "1 when gcmc_moves_accepted >= total_variation_prod, so the accepted exchanges could account for the recorded movement of N; 0 when they cannot, in which case most of the fluctuation is water diffusing across the fixed sphere boundary. Threshold-free, after bestpractices mc-05 (Hatch et al., LiveCoMS 6(1):3289, Sec. 7.2)."
+
+[[variables]]
+dataset = "cost"
+name = "run_identity_ok"
+unit = "1"
+description = "1 when this run's sites, receipt and input SDF describe one target: placement.frame_ok reproduces every site's dist_to_centre from its x, y, z and the receipt's sphere centre within 0.05 A, AND the receipt's sphere centre equals the mean heavy atom of data/prepared/<target>/site.sdf within 1e-3 A."
+
+[[variables]]
+dataset = "cost"
+name = "acceptance_rate"
+unit = "1"
+description = "gcmc_moves_accepted / gcmc_moves_attempted, from the receipt."
+
+[[variables]]
+dataset = "cost"
+name = "adams_B"
+unit = "1"
+description = "The Adams value grand computed from the default excess chemical potential and standard volume, recorded per run; the chemical potential is not refitted here."
+
+[[relationships]]
+id = "W5_every_run_production_settled_within_half_a_water"
+x = "cost.production_drift_ok"
+y = "cost.production_drift_ok"
+kind = "value"
+method = "fraction"
+claimed_range = [0.99, 1.0]
+resampling_unit = "run"
+evidence.source = """NOT BLIND, and said so: thrombin's receipt was read before this was registered and gives a drift of +0.648 waters, above the 0.5 the package's own acceptance check (gcmc_md_water/cluster/check_gcmc_md.py, tol = 0.5) calls UNSETTLED. It is registered because the quarantine decision has to be adjudicated rather than asserted: an unsettled production run is one whose pocket was still filling, which biases the occupancy of every late-filling site low and so biases the occupancy >= 0.5 shortlist that W11, W6 and W7 all use. check_gcmc_md.check() itself cannot be called here: it FAILs any run with no md.log, and this experiment has no plain-MD stage, so the criterion is applied to the same receipt fields it reads. Whether a drift of this size should quarantine a target from W2 and W11 is the owner's decision and is not taken here; the drift is carried per run in the cost table either way."""
+evidence.locator = "data/gcmc_cost.csv :: production_drift_ok, drift_waters"
+
+[[relationships]]
+id = "W10_the_water_count_fluctuation_is_exchange_not_diffusion"
+x = "cost.exchange_covers_fluctuation"
+y = "cost.exchange_covers_fluctuation"
+kind = "value"
+method = "fraction"
+claimed_range = [0.99, 1.0]
+resampling_unit = "run"
+evidence.source = """NOT BLIND, and said so: thrombin's receipt records 18 accepted moves of 35,000 attempted (0.05 per cent) while grand's own log reports changes in N of up to +8 and -5 between batches, so a refutation is expected. It is registered because it decides what these water networks ARE. If the accepted exchange count cannot cover the total movement of N over production, then the sphere filled and emptied by water diffusing across a boundary fixed in space, and what was sampled is molecular dynamics with a grand canonical move that rarely fired, not grand canonical sampling. The criterion needs no threshold and is the one bestpractices mc-05 states (Hatch et al., LiveCoMS 6(1):3289, Sec. 7.2, detailed balance): accepted moves over the whole run against the total variation of N over production alone, which is the easier comparison for the claim to pass. This claim does not wrap the registry: the registry asks it of every cohort on disk, this asks it of these three runs, and the answer belongs in this experiment's table beside the recovery numbers it qualifies."""
+evidence.locator = "data/gcmc_cost.csv :: exchange_covers_fluctuation, gcmc_moves_accepted, total_variation_prod"
+
+[[relationships]]
+id = "K3_each_run_is_its_own_targets_run_KNOWN_ANSWER"
+x = "cost.run_identity_ok"
+y = "cost.run_identity_ok"
+kind = "value"
+method = "fraction"
+claimed_range = [0.99, 1.0]
+resampling_unit = "run"
+evidence.source = """KNOWN ANSWER, and it must come back 1. Two independent joins can silently go wrong and neither raises: the sites of one target can be read against another target's receipt or another target's deposited waters, and the sphere centre in the receipt can disagree with the SDF the run was given. Either produces a recovery of zero that looks like an honest null. placement.frame_ok recomputes every site's distance to the receipt's centre and compares it with the dist_to_centre column gcmc_apo.py wrote (tolerance 0.05 A, the package's FRAME_TOL), and the centre is checked against placement.sdf_heavy of data/prepared/<target>/site.sdf, the same file the run was launched with. If this is refuted, no recovery claim in this file means anything."""
+evidence.locator = "data/gcmc_cost.csv :: run_identity_ok"
+
+# ------------------------------------------------------------------- p38, amendment 1
+[[variables]]
+dataset = "recovery_p38"
+name = "on_receptor"
+unit = "1"
+description = "1 when the nearest heavy atom of data/prepared/p38/receptor.pdb, the file the simulation was given, is within 6.0 A of this deposited water oxygen. A crystallographic water sits in the structure's own hydration layer, so this is 1 for every water when the deposited PDB and the prepared receptor share a frame, and 0 when they do not."
+
+[[variables]]
+dataset = "recovery_p38"
+name = "dist_to_gcmc_site"
+unit = "A"
+description = "Distance from this deposited water oxygen to the nearest GCMC site of the run, every site, no occupancy floor."
+
+[[variables]]
+dataset = "recovery_p38"
+name = "dist_to_random_site"
+unit = "A"
+description = "Distance to the nearest point of the stage-1 control: as many points as there are sites, uniform in the same 8 A sphere, seed 20261112."
+
+[[variables]]
+dataset = "recovery_p38"
+name = "d_gcmc_occ50"
+unit = "A"
+description = "Distance to the nearest GCMC site of occupancy >= 0.5, the floor the run's own receipt counts as n_sites_occ_ge_0p5. Infinite when the run has no such site."
+
+[[variables]]
+dataset = "recovery_p38"
+name = "d_random_occ50"
+unit = "A"
+description = "Distance to the nearest point of the count-matched accessible control, first draw: as many points as there are sites at occupancy >= 0.5, uniform in the same sphere with no receptor heavy atom within 2.6 A (placement.accessible_points, placement.ACCESSIBLE), seed 20261113."
+
+[[variables]]
+dataset = "recovery_p38"
+name = "d_standard_occ50"
+unit = "A"
+description = "Distance to the nearest point of the polar-contact standard: the same number of points placed greedily by placement.polar_standard on a 0.5 A accessible grid at the positions with the most 2.5 to 3.3 A contacts to receptor N and O, kept 2.6 A apart. Deterministic."
+
+[[variables]]
+dataset = "recovery_p38"
+name = "recovered_occ50"
+unit = "1"
+description = "1 when d_gcmc_occ50 <= 1.5 A: the method arm of the dated replacement for W2."
+
+[[variables]]
+dataset = "recovery_p38"
+name = "recovered_occ50_14A"
+unit = "1"
+description = "The same at the 1.4 A cutoff the sibling experiments registered (water_placement, gcmc_placement_f1), carried as the sensitivity column for the cutoff choice. No claim is registered on it."
+
+[[variables]]
+dataset = "recovery_p38"
+name = "recovered_occ20"
+unit = "1"
+description = "The same at the 0.2 occupancy floor (placement.NOISE_FLOOR, Ben 2026-09-26) instead of 0.5, carried as the sensitivity column for the floor choice. No claim is registered on it."
+
+[[variables]]
+dataset = "recovery_p38"
+name = "p_random_recovered"
+unit = "1"
+description = "Share of the 200 seeded accessible control draws in which some control point lies within 1.5 A of this water. The per-water recovery probability of the control, which is what the control arm of a paired test needs: one draw would make the pairing a coin toss."
+
+[[variables]]
+dataset = "recovery_p38"
+name = "recovered_random_occ50"
+unit = "1"
+description = "1 when p_random_recovered >= 0.5, so the typical count-matched accessible draw recovers this water."
+
+[[variables]]
+dataset = "recovery_p38"
+name = "recovered_standard_occ50"
+unit = "1"
+description = "1 when d_standard_occ50 <= 1.5 A: the polar-contact standard recovers this water."
+
+[[variables]]
+dataset = "recovery_p38"
+name = "gcmc_beats_random_occ50"
+unit = "1"
+description = "recovered_occ50 - recovered_random_occ50: +1 where GCMC recovers this water and the typical control draw does not, -1 where the reverse, 0 where they agree (a tie, dropped and counted by the sign test)."
+
+[[variables]]
+dataset = "recovery_p38"
+name = "gcmc_beats_standard_occ50"
+unit = "1"
+description = "recovered_occ50 - recovered_standard_occ50, read the same way."
+
+[[relationships]]
+id = "K1_p38_the_deposited_waters_sit_on_the_prepared_receptor_KNOWN_ANSWER"
+x = "recovery_p38.on_receptor"
+y = "recovery_p38.on_receptor"
+kind = "value"
+method = "fraction"
+claimed_range = [0.9, 1.0]
+resampling_unit = "water"
+evidence.source = """KNOWN ANSWER, and it must come back 1. Every recovery claim for p38 compares coordinates from two files: the deposited waters in the PLBenchmark source PDB and the sites of a simulation built from funnel_pilot's prepared receptor. If those two files are not in one frame, every distance is meaningless and the recovery comes back zero while looking like an honest null, which is the failure RULES records as a ligand sitting in a different frame from its receptor without raising. The test is geometric: a crystallographic water lies in the hydration layer of the structure it was deposited with, so the nearest receptor heavy atom is within 6.0 A of it. 6.0 A is chosen to be loose on purpose, because a water in the middle of a large pocket can be 5 A from protein, and it is still tight enough that a frame offset of even a few angstrom fails it. `fraction` is the estimator rather than `binomial_count` because the exact interval at ten waters has a lower bound of 0.692 at 10 of 10 and so could never agree with a range starting at 0.9; the bootstrap collapses to [1, 1] at n of n, which is what makes this a known answer rather than a measurement."""
+evidence.locator = "data/water_recovery_p38.csv :: on_receptor"
+
+[[relationships]]
+id = "W8_p38_crystal_water_recovery_exact_interval"
+x = "recovery_p38.recovered"
+y = "recovery_p38.recovered"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+resampling_unit = "water"
+evidence.source = """The same quantity as W2_p38, which is registered as a `fraction`, with the exact Clopper-Pearson interval in its place. Registered 2026-11-13 and labelled a replacement, because a bootstrap over ten units collapses to [1, 1] at 10 of 10 and reports certainty the data do not carry, while the exact interval at 10 of 10 is [0.692, 1]. The verdicts will differ and both are on the record: that difference is the point. RULES gives binomial_count for exactly this shape, k of n units passing a rule, and the rule here is a GCMC site within 1.5 A. No occupancy floor, as W2 registered it, so this claim inherits W2's geometric weakness and W11 is the one to read for the placement."""
+evidence.locator = "data/water_recovery_p38.csv :: recovered"
+evidence.note = """NOTE added 2026-11-13; the claimed range is UNCHANGED. The reachability arithmetic above was written for about ten units a target and that was wrong: it came from a count of HETATM lines, three per deposited water. p38 deposits 3 waters, all 3 inside the sphere, so this claim is adjudicated on 3 units. Fewer than 3 units have no bootstrap interval at all and the exact interval on 3 units is [0.292, 1] at 3 of 3, so the claim can be refuted and cannot be confirmed. See the CORRECTION paragraph of the project description."""
+
+[[relationships]]
+id = "W11_p38_the_occupied_sites_recover_the_crystal_waters"
+x = "recovery_p38.recovered_occ50"
+y = "recovery_p38.recovered_occ50"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+resampling_unit = "water"
+evidence.source = """THE DATED REPLACEMENT FOR W2_p38, registered 2026-11-13 before any recovery number existed. A deposited water is recovered when a GCMC site of occupancy >= 0.5 lies within 1.5 A of it. The floor matters: W2 counts any of 80 to 131 sites, and that many uniform points cover a given position by chance with probability 0.4 to 0.6, so W2 can agree whatever the placement did. The floor is not invented here, it is the one gcmc_apo.py's own receipt counts (n_sites_occ_ge_0p5) and the one water_placement and gcmc_placement_f1 registered; 0.2 (placement.NOISE_FLOOR) is carried as a sensitivity column, and which floor should be the headline is the owner's decision. Half the waters inside 1.5 A stays the bar, as W2 set it. The interval is exact: at ten waters it can agree only at 9 or 10 of 10, and at seven only at 7 of 7, which is stated here so that an unverifiable verdict is read as a cohort of ten waters and not as a failure of the placement."""
+evidence.locator = "data/water_recovery_p38.csv :: recovered_occ50"
+
+[[relationships]]
+id = "W12_p38_the_matched_accessible_control_does_not_recover_them_CONTROL"
+x = "recovery_p38.recovered_random_occ50"
+y = "recovery_p38.recovered_random_occ50"
+kind = "value"
+method = "fraction"
+claimed_range = [0.0, 0.3]
+resampling_unit = "water"
+evidence.source = """RANDOM CONTROL, the dated replacement for W3_p38 and the harder test of the two. It differs from W3 in both ways that matter: the count is matched to the arm it is compared with (as many points as there are sites at occupancy >= 0.5, not as many as there are sites), and the points are drawn in the water-accessible volume, with no receptor heavy atom within 2.6 A, by placement.accessible_points. Matching the count removes W3's geometric saturation; restricting to accessible volume makes the control stronger, not weaker, because a point buried in the protein could never have held a water and so could never recover one. A water counts as recovered by the control when it is recovered in at least half of 200 seeded draws, so the pairing in W13 is against the control's typical behaviour rather than one lucky or unlucky draw. If this control recovers the waters too, W11 agreeing says nothing. `fraction` is the estimator because the exact interval at ten units cannot reach a range ending at 0.3 even at 0 of 10 (its upper bound is 0.308), so this range can only be adjudicated by the bootstrap, and it then agrees only when the control recovers no water or at most one of ten."""
+evidence.locator = "data/water_recovery_p38.csv :: recovered_random_occ50, p_random_recovered"
+evidence.note = """NOTE added 2026-11-13, after the first run of the analysis and before W15 existed; the claimed range is UNCHANGED and the claim is adjudicated as registered. THIS CONTROL CANNOT FIRE. `recovered_random_occ50` is 1 only when a water is recovered in at least half of 200 draws, and 6 to 9 points in an 8 A sphere recover a given water with probability about 0.06 in a draw, so the column is 0 whatever the placement did and this claim agrees by construction. It is W3's weakness mirrored: W3 could not fail, this cannot be refuted, and neither is evidence about the placement. The dated replacement is W15_p38, the mean of p_random_recovered over the waters, which is the control's actual per-water recovery rate and is the number to quote."""
+
+[[relationships]]
+id = "W13_p38_gcmc_beats_the_matched_control_water_by_water"
+x = "recovery_p38.gcmc_beats_random_occ50"
+y = "recovery_p38.gcmc_beats_random_occ50"
+kind = "value"
+method = "sign_test"
+event = "positive"
+claimed_range = [0.5, 1.0]
+resampling_unit = "water"
+evidence.source = """THE PAIRED COMPARISON, which is the question W11 and W12 answer only separately: on the waters where the two arms disagree, does GCMC win? One value per deposited water, +1 where the occupied GCMC sites recover it and the typical accessible control draw does not, -1 where the reverse, 0 where they agree and the water is dropped as a tie and counted. The claim is that GCMC wins on more than half of the non-tied waters. The row carries the exact two-sided binomial p against 0.5 as well, and the two answer different questions: at ten waters, if six are non-tied and all six go to GCMC, p = 0.031 and the interval agrees, while three non-tied waters cannot resolve anything whichever way they fall. `event = "positive"` is declared because the column's values are -1, 0 and +1 and a column that happened to be all zeros and ones would otherwise be read as boolean, which has no ties."""
+evidence.locator = "data/water_recovery_p38.csv :: gcmc_beats_random_occ50"
+evidence.note = """NOTE added 2026-11-13, as for W12_p38, and the claimed range is UNCHANGED. Because recovered_random_occ50 is 0 by construction (see W12_p38's note), gcmc_beats_random_occ50 can never be -1 and this sign test can only report wins and ties. The verdict stands as registered, but the paired comparison it was written to make is not available: W15_p38 beside W11_p38 is the comparison to read."""
+
+[[relationships]]
+id = "W14_p38_gcmc_beats_the_polar_contact_standard_water_by_water"
+x = "recovery_p38.gcmc_beats_standard_occ50"
+y = "recovery_p38.gcmc_beats_standard_occ50"
+kind = "value"
+method = "sign_test"
+event = "positive"
+claimed_range = [0.5, 1.0]
+resampling_unit = "water"
+evidence.source = """THE STANDARD, which says whether the simulation is worth its GPU-hours. A random control only says the test could have failed; the standard says whether anything cheap does the same job. Here it is placement.polar_standard: the same number of points as the GCMC arm, placed greedily at accessible grid positions with the most 2.5 to 3.3 A contacts to receptor N and O and kept 2.6 A apart. It costs CPU seconds and no simulation at all. One value per deposited water, read as in W13. A refutation, or GCMC merely drawing with it, would say the GCMC arm of the A/B is paying GPU-hours for a hydrogen-bond geometry rule, and that is the result this claim exists to be able to return: gcmc_placement_f1 already found GCMC against this standard unresolved on 14 PLA15 receptors by F1, so it is a live possibility and not a formality."""
+evidence.locator = "data/water_recovery_p38.csv :: gcmc_beats_standard_occ50"
+
+[[datasets]]
+id = "sites_p38"
+origin = "computed"
+level = "reference"
+files = ["data/gcmc_sites_p38.csv"]
+title = "p38: one row per GCMC hydration site of the run, with its occupancy, the distance to the nearest deposited water and to the nearest crystal-ligand heavy atom"
+resampling_unit = "site"
+
+[[variables]]
+dataset = "sites_p38"
+name = "site"
+unit = "1"
+description = "The site id gcmc_apo.py gave it (HS001 is the most occupied). The resampling unit of this table."
+
+[[variables]]
+dataset = "sites_p38"
+name = "occupancy"
+unit = "1"
+description = "Share of the production cycles in which this site held a water, as the run's sites.csv reports it. A site holds at most one water per cycle (same-cycle pairs are held at infinite distance in the clustering), so this is a fraction and not a count."
+
+[[variables]]
+dataset = "sites_p38"
+name = "occupancy_from_receipt"
+unit = "1"
+description = "n_obs divided by n_prod_cycles from the run's timing.json: the same quantity as occupancy, recomputed from the two numbers it is made of."
+
+[[variables]]
+dataset = "sites_p38"
+name = "n_obs"
+unit = "1"
+description = "Water oxygens in this site's cluster, one at most per production cycle."
+
+[[variables]]
+dataset = "sites_p38"
+name = "dist_to_centre"
+unit = "A"
+description = "Distance from the site to the GCMC sphere centre, as sites.csv reports it."
+
+[[variables]]
+dataset = "sites_p38"
+name = "d_crystal"
+unit = "A"
+description = "Distance from this site to the nearest deposited water oxygen inside the sphere. Infinite when the target has none."
+
+[[variables]]
+dataset = "sites_p38"
+name = "d_ligand"
+unit = "A"
+description = "Distance from this site to the nearest heavy atom of the crystal ligands the sphere was centred on. Carried because GCMC ran apo and fills the ligand's own volume, where the holo crystal cannot hold a water; no claim here drops those sites, as W2 registered."
+
+[[variables]]
+dataset = "sites_p38"
+name = "near_crystal"
+unit = "1"
+description = "1 when d_crystal <= 1.5 A: this site sits on a deposited water. The label of the topn_recovery claims."
+
+[[variables]]
+dataset = "sites_p38"
+name = "top_occupancy"
+unit = "1"
+description = "1 when occupancy >= 0.5: this site is in the shortlist a workflow would keep. The shortlist is cut by the rule that writes this table, never by the estimator."
+
+[[variables]]
+dataset = "sites_p38"
+name = "top_occupancy_permuted"
+unit = "1"
+description = "The same shortlist indicator permuted over the sites of this target with seed 20261113, so exactly as many sites are shortlisted and the structure of the table is unchanged."
+
+[[relationships]]
+id = "K2_p38_occupancy_is_n_obs_over_cycles_KNOWN_ANSWER"
+x = "sites_p38.occupancy"
+y = "sites_p38.occupancy_from_receipt"
+kind = "correlation"
+method = "spearman"
+claimed = 1.0
+tie_tol = 1e-9
+resampling_unit = "site"
+evidence.source = """KNOWN ANSWER, the same quantity two ways: the occupancy column gcmc_apo.py wrote, against n_obs divided by the n_prod_cycles in the run's own timing.json. It must be 1.0 because occupancy IS that ratio, and it is here because the two numbers come from two different files that the analysis has to join. A site table joined to another run's receipt, a receipt from the toy-length cost run, or a truncated production stage would all break this and nothing else in the file would notice: the occupancies would still be finite numbers in [0, 1] and the acceptance check would still pass. water_placement registered the same known answer for the same reason. tie_tol is 1e-9 because sites.csv rounds occupancy to six decimals, and rounding noise on tied occupancies would otherwise be read as discordance."""
+evidence.locator = "data/gcmc_sites_p38.csv :: occupancy, occupancy_from_receipt"
+
+[[relationships]]
+id = "W6_p38_the_sites_on_crystal_waters_are_the_occupied_ones"
+x = "sites_p38.near_crystal"
+y = "sites_p38.top_occupancy"
+kind = "value"
+method = "topn_recovery"
+claimed_range = [0.5, 1.0]
+resampling_unit = "site"
+evidence.source = """The other direction from W11, and the one a screening workflow needs: W11 asks whether the deposited waters were found, this asks whether occupancy tells you WHICH sites to keep. One row per site of the run, the label is the site sitting within 1.5 A of a deposited water, the shortlist is occupancy >= 0.5. The estimate is the share of the labelled sites that are in the shortlist, with the exact Clopper-Pearson interval, and the p is the exact hypergeometric one against the chance share of shortlist places among all sites, which for thrombin is 9 of 131, about 0.07. If a site that coincides with a crystallographic water is no more likely to be occupied than any other site, then occupancy is not a criterion for keeping a water and the selection step of the A/B needs a different one. The label count is small, so the interval will be wide: with 7 or fewer labelled sites it cannot exclude 0.5 unless every one of them is shortlisted."""
+evidence.locator = "data/gcmc_sites_p38.csv :: near_crystal, top_occupancy"
+
+[[relationships]]
+id = "W7_p38_a_permuted_shortlist_recovers_nothing_CONTROL"
+x = "sites_p38.near_crystal"
+y = "sites_p38.top_occupancy_permuted"
+kind = "value"
+method = "topn_recovery"
+claimed_range = [0.0, 0.3]
+resampling_unit = "site"
+evidence.source = """RANDOM CONTROL for W6, structurally matched: the same table, the same label, the same number of shortlist places, and the shortlist membership permuted over the sites with a declared seed. Its expected estimate is the chance share of shortlist places among all sites, which is 0.07 for a run with 9 shortlisted sites of 131, so a value near or above the method arm's would mean W6 is reporting how many sites are shortlisted rather than which. 0.3 as the upper bound is this experiment's own convention for a control range, set by W3 when the experiment was registered, and is not a new choice."""
+evidence.locator = "data/gcmc_sites_p38.csv :: near_crystal, top_occupancy_permuted"
+
+# ------------------------------------------------------------------- tyk2, amendment 1
+[[variables]]
+dataset = "recovery_tyk2"
+name = "on_receptor"
+unit = "1"
+description = "1 when the nearest heavy atom of data/prepared/tyk2/receptor.pdb, the file the simulation was given, is within 6.0 A of this deposited water oxygen. A crystallographic water sits in the structure's own hydration layer, so this is 1 for every water when the deposited PDB and the prepared receptor share a frame, and 0 when they do not."
+
+[[variables]]
+dataset = "recovery_tyk2"
+name = "dist_to_gcmc_site"
+unit = "A"
+description = "Distance from this deposited water oxygen to the nearest GCMC site of the run, every site, no occupancy floor."
+
+[[variables]]
+dataset = "recovery_tyk2"
+name = "dist_to_random_site"
+unit = "A"
+description = "Distance to the nearest point of the stage-1 control: as many points as there are sites, uniform in the same 8 A sphere, seed 20261112."
+
+[[variables]]
+dataset = "recovery_tyk2"
+name = "d_gcmc_occ50"
+unit = "A"
+description = "Distance to the nearest GCMC site of occupancy >= 0.5, the floor the run's own receipt counts as n_sites_occ_ge_0p5. Infinite when the run has no such site."
+
+[[variables]]
+dataset = "recovery_tyk2"
+name = "d_random_occ50"
+unit = "A"
+description = "Distance to the nearest point of the count-matched accessible control, first draw: as many points as there are sites at occupancy >= 0.5, uniform in the same sphere with no receptor heavy atom within 2.6 A (placement.accessible_points, placement.ACCESSIBLE), seed 20261113."
+
+[[variables]]
+dataset = "recovery_tyk2"
+name = "d_standard_occ50"
+unit = "A"
+description = "Distance to the nearest point of the polar-contact standard: the same number of points placed greedily by placement.polar_standard on a 0.5 A accessible grid at the positions with the most 2.5 to 3.3 A contacts to receptor N and O, kept 2.6 A apart. Deterministic."
+
+[[variables]]
+dataset = "recovery_tyk2"
+name = "recovered_occ50"
+unit = "1"
+description = "1 when d_gcmc_occ50 <= 1.5 A: the method arm of the dated replacement for W2."
+
+[[variables]]
+dataset = "recovery_tyk2"
+name = "recovered_occ50_14A"
+unit = "1"
+description = "The same at the 1.4 A cutoff the sibling experiments registered (water_placement, gcmc_placement_f1), carried as the sensitivity column for the cutoff choice. No claim is registered on it."
+
+[[variables]]
+dataset = "recovery_tyk2"
+name = "recovered_occ20"
+unit = "1"
+description = "The same at the 0.2 occupancy floor (placement.NOISE_FLOOR, Ben 2026-09-26) instead of 0.5, carried as the sensitivity column for the floor choice. No claim is registered on it."
+
+[[variables]]
+dataset = "recovery_tyk2"
+name = "p_random_recovered"
+unit = "1"
+description = "Share of the 200 seeded accessible control draws in which some control point lies within 1.5 A of this water. The per-water recovery probability of the control, which is what the control arm of a paired test needs: one draw would make the pairing a coin toss."
+
+[[variables]]
+dataset = "recovery_tyk2"
+name = "recovered_random_occ50"
+unit = "1"
+description = "1 when p_random_recovered >= 0.5, so the typical count-matched accessible draw recovers this water."
+
+[[variables]]
+dataset = "recovery_tyk2"
+name = "recovered_standard_occ50"
+unit = "1"
+description = "1 when d_standard_occ50 <= 1.5 A: the polar-contact standard recovers this water."
+
+[[variables]]
+dataset = "recovery_tyk2"
+name = "gcmc_beats_random_occ50"
+unit = "1"
+description = "recovered_occ50 - recovered_random_occ50: +1 where GCMC recovers this water and the typical control draw does not, -1 where the reverse, 0 where they agree (a tie, dropped and counted by the sign test)."
+
+[[variables]]
+dataset = "recovery_tyk2"
+name = "gcmc_beats_standard_occ50"
+unit = "1"
+description = "recovered_occ50 - recovered_standard_occ50, read the same way."
+
+[[relationships]]
+id = "K1_tyk2_the_deposited_waters_sit_on_the_prepared_receptor_KNOWN_ANSWER"
+x = "recovery_tyk2.on_receptor"
+y = "recovery_tyk2.on_receptor"
+kind = "value"
+method = "fraction"
+claimed_range = [0.9, 1.0]
+resampling_unit = "water"
+evidence.source = """KNOWN ANSWER, and it must come back 1. Every recovery claim for tyk2 compares coordinates from two files: the deposited waters in the PLBenchmark source PDB and the sites of a simulation built from funnel_pilot's prepared receptor. If those two files are not in one frame, every distance is meaningless and the recovery comes back zero while looking like an honest null, which is the failure RULES records as a ligand sitting in a different frame from its receptor without raising. The test is geometric: a crystallographic water lies in the hydration layer of the structure it was deposited with, so the nearest receptor heavy atom is within 6.0 A of it. 6.0 A is chosen to be loose on purpose, because a water in the middle of a large pocket can be 5 A from protein, and it is still tight enough that a frame offset of even a few angstrom fails it. `fraction` is the estimator rather than `binomial_count` because the exact interval at ten waters has a lower bound of 0.692 at 10 of 10 and so could never agree with a range starting at 0.9; the bootstrap collapses to [1, 1] at n of n, which is what makes this a known answer rather than a measurement."""
+evidence.locator = "data/water_recovery_tyk2.csv :: on_receptor"
+
+[[relationships]]
+id = "W8_tyk2_crystal_water_recovery_exact_interval"
+x = "recovery_tyk2.recovered"
+y = "recovery_tyk2.recovered"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+resampling_unit = "water"
+evidence.source = """The same quantity as W2_tyk2, which is registered as a `fraction`, with the exact Clopper-Pearson interval in its place. Registered 2026-11-13 and labelled a replacement, because a bootstrap over ten units collapses to [1, 1] at 10 of 10 and reports certainty the data do not carry, while the exact interval at 10 of 10 is [0.692, 1]. The verdicts will differ and both are on the record: that difference is the point. RULES gives binomial_count for exactly this shape, k of n units passing a rule, and the rule here is a GCMC site within 1.5 A. No occupancy floor, as W2 registered it, so this claim inherits W2's geometric weakness and W11 is the one to read for the placement."""
+evidence.locator = "data/water_recovery_tyk2.csv :: recovered"
+evidence.note = """NOTE added 2026-11-13; the claimed range is UNCHANGED. The reachability arithmetic above was written for about ten units a target and that was wrong: it came from a count of HETATM lines, three per deposited water. tyk2 deposits 2 waters, 1 of them inside the sphere, so this claim is adjudicated on ONE unit and no interval exists for it. See the CORRECTION paragraph of the project description."""
+
+[[relationships]]
+id = "W11_tyk2_the_occupied_sites_recover_the_crystal_waters"
+x = "recovery_tyk2.recovered_occ50"
+y = "recovery_tyk2.recovered_occ50"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+resampling_unit = "water"
+evidence.source = """THE DATED REPLACEMENT FOR W2_tyk2, registered 2026-11-13 before any recovery number existed. A deposited water is recovered when a GCMC site of occupancy >= 0.5 lies within 1.5 A of it. The floor matters: W2 counts any of 80 to 131 sites, and that many uniform points cover a given position by chance with probability 0.4 to 0.6, so W2 can agree whatever the placement did. The floor is not invented here, it is the one gcmc_apo.py's own receipt counts (n_sites_occ_ge_0p5) and the one water_placement and gcmc_placement_f1 registered; 0.2 (placement.NOISE_FLOOR) is carried as a sensitivity column, and which floor should be the headline is the owner's decision. Half the waters inside 1.5 A stays the bar, as W2 set it. The interval is exact: at ten waters it can agree only at 9 or 10 of 10, and at seven only at 7 of 7, which is stated here so that an unverifiable verdict is read as a cohort of ten waters and not as a failure of the placement."""
+evidence.locator = "data/water_recovery_tyk2.csv :: recovered_occ50"
+
+[[relationships]]
+id = "W12_tyk2_the_matched_accessible_control_does_not_recover_them_CONTROL"
+x = "recovery_tyk2.recovered_random_occ50"
+y = "recovery_tyk2.recovered_random_occ50"
+kind = "value"
+method = "fraction"
+claimed_range = [0.0, 0.3]
+resampling_unit = "water"
+evidence.source = """RANDOM CONTROL, the dated replacement for W3_tyk2 and the harder test of the two. It differs from W3 in both ways that matter: the count is matched to the arm it is compared with (as many points as there are sites at occupancy >= 0.5, not as many as there are sites), and the points are drawn in the water-accessible volume, with no receptor heavy atom within 2.6 A, by placement.accessible_points. Matching the count removes W3's geometric saturation; restricting to accessible volume makes the control stronger, not weaker, because a point buried in the protein could never have held a water and so could never recover one. A water counts as recovered by the control when it is recovered in at least half of 200 seeded draws, so the pairing in W13 is against the control's typical behaviour rather than one lucky or unlucky draw. If this control recovers the waters too, W11 agreeing says nothing. `fraction` is the estimator because the exact interval at ten units cannot reach a range ending at 0.3 even at 0 of 10 (its upper bound is 0.308), so this range can only be adjudicated by the bootstrap, and it then agrees only when the control recovers no water or at most one of ten."""
+evidence.locator = "data/water_recovery_tyk2.csv :: recovered_random_occ50, p_random_recovered"
+evidence.note = """NOTE added 2026-11-13, as for W12_p38: the column is 0 by construction because a water is counted as recovered by the control only when at least half of 200 draws recover it, against a per-draw chance near 0.06, so this claim agrees whatever the placement did. Range UNCHANGED, adjudicated as registered. The dated replacement is W15_tyk2."""
+
+[[relationships]]
+id = "W13_tyk2_gcmc_beats_the_matched_control_water_by_water"
+x = "recovery_tyk2.gcmc_beats_random_occ50"
+y = "recovery_tyk2.gcmc_beats_random_occ50"
+kind = "value"
+method = "sign_test"
+event = "positive"
+claimed_range = [0.5, 1.0]
+resampling_unit = "water"
+evidence.source = """THE PAIRED COMPARISON, which is the question W11 and W12 answer only separately: on the waters where the two arms disagree, does GCMC win? One value per deposited water, +1 where the occupied GCMC sites recover it and the typical accessible control draw does not, -1 where the reverse, 0 where they agree and the water is dropped as a tie and counted. The claim is that GCMC wins on more than half of the non-tied waters. The row carries the exact two-sided binomial p against 0.5 as well, and the two answer different questions: at ten waters, if six are non-tied and all six go to GCMC, p = 0.031 and the interval agrees, while three non-tied waters cannot resolve anything whichever way they fall. `event = "positive"` is declared because the column's values are -1, 0 and +1 and a column that happened to be all zeros and ones would otherwise be read as boolean, which has no ties."""
+evidence.locator = "data/water_recovery_tyk2.csv :: gcmc_beats_random_occ50"
+evidence.note = """NOTE added 2026-11-13, as for W13_p38: with the control column 0 by construction this sign test can only report wins and ties. Range UNCHANGED. Read W15_tyk2 beside W11_tyk2."""
+
+[[relationships]]
+id = "W14_tyk2_gcmc_beats_the_polar_contact_standard_water_by_water"
+x = "recovery_tyk2.gcmc_beats_standard_occ50"
+y = "recovery_tyk2.gcmc_beats_standard_occ50"
+kind = "value"
+method = "sign_test"
+event = "positive"
+claimed_range = [0.5, 1.0]
+resampling_unit = "water"
+evidence.source = """THE STANDARD, which says whether the simulation is worth its GPU-hours. A random control only says the test could have failed; the standard says whether anything cheap does the same job. Here it is placement.polar_standard: the same number of points as the GCMC arm, placed greedily at accessible grid positions with the most 2.5 to 3.3 A contacts to receptor N and O and kept 2.6 A apart. It costs CPU seconds and no simulation at all. One value per deposited water, read as in W13. A refutation, or GCMC merely drawing with it, would say the GCMC arm of the A/B is paying GPU-hours for a hydrogen-bond geometry rule, and that is the result this claim exists to be able to return: gcmc_placement_f1 already found GCMC against this standard unresolved on 14 PLA15 receptors by F1, so it is a live possibility and not a formality."""
+evidence.locator = "data/water_recovery_tyk2.csv :: gcmc_beats_standard_occ50"
+
+[[datasets]]
+id = "sites_tyk2"
+origin = "computed"
+level = "reference"
+files = ["data/gcmc_sites_tyk2.csv"]
+title = "tyk2: one row per GCMC hydration site of the run, with its occupancy, the distance to the nearest deposited water and to the nearest crystal-ligand heavy atom"
+resampling_unit = "site"
+
+[[variables]]
+dataset = "sites_tyk2"
+name = "site"
+unit = "1"
+description = "The site id gcmc_apo.py gave it (HS001 is the most occupied). The resampling unit of this table."
+
+[[variables]]
+dataset = "sites_tyk2"
+name = "occupancy"
+unit = "1"
+description = "Share of the production cycles in which this site held a water, as the run's sites.csv reports it. A site holds at most one water per cycle (same-cycle pairs are held at infinite distance in the clustering), so this is a fraction and not a count."
+
+[[variables]]
+dataset = "sites_tyk2"
+name = "occupancy_from_receipt"
+unit = "1"
+description = "n_obs divided by n_prod_cycles from the run's timing.json: the same quantity as occupancy, recomputed from the two numbers it is made of."
+
+[[variables]]
+dataset = "sites_tyk2"
+name = "n_obs"
+unit = "1"
+description = "Water oxygens in this site's cluster, one at most per production cycle."
+
+[[variables]]
+dataset = "sites_tyk2"
+name = "dist_to_centre"
+unit = "A"
+description = "Distance from the site to the GCMC sphere centre, as sites.csv reports it."
+
+[[variables]]
+dataset = "sites_tyk2"
+name = "d_crystal"
+unit = "A"
+description = "Distance from this site to the nearest deposited water oxygen inside the sphere. Infinite when the target has none."
+
+[[variables]]
+dataset = "sites_tyk2"
+name = "d_ligand"
+unit = "A"
+description = "Distance from this site to the nearest heavy atom of the crystal ligands the sphere was centred on. Carried because GCMC ran apo and fills the ligand's own volume, where the holo crystal cannot hold a water; no claim here drops those sites, as W2 registered."
+
+[[variables]]
+dataset = "sites_tyk2"
+name = "near_crystal"
+unit = "1"
+description = "1 when d_crystal <= 1.5 A: this site sits on a deposited water. The label of the topn_recovery claims."
+
+[[variables]]
+dataset = "sites_tyk2"
+name = "top_occupancy"
+unit = "1"
+description = "1 when occupancy >= 0.5: this site is in the shortlist a workflow would keep. The shortlist is cut by the rule that writes this table, never by the estimator."
+
+[[variables]]
+dataset = "sites_tyk2"
+name = "top_occupancy_permuted"
+unit = "1"
+description = "The same shortlist indicator permuted over the sites of this target with seed 20261113, so exactly as many sites are shortlisted and the structure of the table is unchanged."
+
+[[relationships]]
+id = "K2_tyk2_occupancy_is_n_obs_over_cycles_KNOWN_ANSWER"
+x = "sites_tyk2.occupancy"
+y = "sites_tyk2.occupancy_from_receipt"
+kind = "correlation"
+method = "spearman"
+claimed = 1.0
+tie_tol = 1e-9
+resampling_unit = "site"
+evidence.source = """KNOWN ANSWER, the same quantity two ways: the occupancy column gcmc_apo.py wrote, against n_obs divided by the n_prod_cycles in the run's own timing.json. It must be 1.0 because occupancy IS that ratio, and it is here because the two numbers come from two different files that the analysis has to join. A site table joined to another run's receipt, a receipt from the toy-length cost run, or a truncated production stage would all break this and nothing else in the file would notice: the occupancies would still be finite numbers in [0, 1] and the acceptance check would still pass. water_placement registered the same known answer for the same reason. tie_tol is 1e-9 because sites.csv rounds occupancy to six decimals, and rounding noise on tied occupancies would otherwise be read as discordance."""
+evidence.locator = "data/gcmc_sites_tyk2.csv :: occupancy, occupancy_from_receipt"
+
+[[relationships]]
+id = "W6_tyk2_the_sites_on_crystal_waters_are_the_occupied_ones"
+x = "sites_tyk2.near_crystal"
+y = "sites_tyk2.top_occupancy"
+kind = "value"
+method = "topn_recovery"
+claimed_range = [0.5, 1.0]
+resampling_unit = "site"
+evidence.source = """The other direction from W11, and the one a screening workflow needs: W11 asks whether the deposited waters were found, this asks whether occupancy tells you WHICH sites to keep. One row per site of the run, the label is the site sitting within 1.5 A of a deposited water, the shortlist is occupancy >= 0.5. The estimate is the share of the labelled sites that are in the shortlist, with the exact Clopper-Pearson interval, and the p is the exact hypergeometric one against the chance share of shortlist places among all sites, which for thrombin is 9 of 131, about 0.07. If a site that coincides with a crystallographic water is no more likely to be occupied than any other site, then occupancy is not a criterion for keeping a water and the selection step of the A/B needs a different one. The label count is small, so the interval will be wide: with 7 or fewer labelled sites it cannot exclude 0.5 unless every one of them is shortlisted."""
+evidence.locator = "data/gcmc_sites_tyk2.csv :: near_crystal, top_occupancy"
+
+[[relationships]]
+id = "W7_tyk2_a_permuted_shortlist_recovers_nothing_CONTROL"
+x = "sites_tyk2.near_crystal"
+y = "sites_tyk2.top_occupancy_permuted"
+kind = "value"
+method = "topn_recovery"
+claimed_range = [0.0, 0.3]
+resampling_unit = "site"
+evidence.source = """RANDOM CONTROL for W6, structurally matched: the same table, the same label, the same number of shortlist places, and the shortlist membership permuted over the sites with a declared seed. Its expected estimate is the chance share of shortlist places among all sites, which is 0.07 for a run with 9 shortlisted sites of 131, so a value near or above the method arm's would mean W6 is reporting how many sites are shortlisted rather than which. 0.3 as the upper bound is this experiment's own convention for a control range, set by W3 when the experiment was registered, and is not a new choice."""
+evidence.locator = "data/gcmc_sites_tyk2.csv :: near_crystal, top_occupancy_permuted"
+
+# ------------------------------------------------------------------- thrombin, amendment 1
+[[variables]]
+dataset = "recovery_thrombin"
+name = "on_receptor"
+unit = "1"
+description = "1 when the nearest heavy atom of data/prepared/thrombin/receptor.pdb, the file the simulation was given, is within 6.0 A of this deposited water oxygen. A crystallographic water sits in the structure's own hydration layer, so this is 1 for every water when the deposited PDB and the prepared receptor share a frame, and 0 when they do not."
+
+[[variables]]
+dataset = "recovery_thrombin"
+name = "dist_to_gcmc_site"
+unit = "A"
+description = "Distance from this deposited water oxygen to the nearest GCMC site of the run, every site, no occupancy floor."
+
+[[variables]]
+dataset = "recovery_thrombin"
+name = "dist_to_random_site"
+unit = "A"
+description = "Distance to the nearest point of the stage-1 control: as many points as there are sites, uniform in the same 8 A sphere, seed 20261112."
+
+[[variables]]
+dataset = "recovery_thrombin"
+name = "d_gcmc_occ50"
+unit = "A"
+description = "Distance to the nearest GCMC site of occupancy >= 0.5, the floor the run's own receipt counts as n_sites_occ_ge_0p5. Infinite when the run has no such site."
+
+[[variables]]
+dataset = "recovery_thrombin"
+name = "d_random_occ50"
+unit = "A"
+description = "Distance to the nearest point of the count-matched accessible control, first draw: as many points as there are sites at occupancy >= 0.5, uniform in the same sphere with no receptor heavy atom within 2.6 A (placement.accessible_points, placement.ACCESSIBLE), seed 20261113."
+
+[[variables]]
+dataset = "recovery_thrombin"
+name = "d_standard_occ50"
+unit = "A"
+description = "Distance to the nearest point of the polar-contact standard: the same number of points placed greedily by placement.polar_standard on a 0.5 A accessible grid at the positions with the most 2.5 to 3.3 A contacts to receptor N and O, kept 2.6 A apart. Deterministic."
+
+[[variables]]
+dataset = "recovery_thrombin"
+name = "recovered_occ50"
+unit = "1"
+description = "1 when d_gcmc_occ50 <= 1.5 A: the method arm of the dated replacement for W2."
+
+[[variables]]
+dataset = "recovery_thrombin"
+name = "recovered_occ50_14A"
+unit = "1"
+description = "The same at the 1.4 A cutoff the sibling experiments registered (water_placement, gcmc_placement_f1), carried as the sensitivity column for the cutoff choice. No claim is registered on it."
+
+[[variables]]
+dataset = "recovery_thrombin"
+name = "recovered_occ20"
+unit = "1"
+description = "The same at the 0.2 occupancy floor (placement.NOISE_FLOOR, Ben 2026-09-26) instead of 0.5, carried as the sensitivity column for the floor choice. No claim is registered on it."
+
+[[variables]]
+dataset = "recovery_thrombin"
+name = "p_random_recovered"
+unit = "1"
+description = "Share of the 200 seeded accessible control draws in which some control point lies within 1.5 A of this water. The per-water recovery probability of the control, which is what the control arm of a paired test needs: one draw would make the pairing a coin toss."
+
+[[variables]]
+dataset = "recovery_thrombin"
+name = "recovered_random_occ50"
+unit = "1"
+description = "1 when p_random_recovered >= 0.5, so the typical count-matched accessible draw recovers this water."
+
+[[variables]]
+dataset = "recovery_thrombin"
+name = "recovered_standard_occ50"
+unit = "1"
+description = "1 when d_standard_occ50 <= 1.5 A: the polar-contact standard recovers this water."
+
+[[variables]]
+dataset = "recovery_thrombin"
+name = "gcmc_beats_random_occ50"
+unit = "1"
+description = "recovered_occ50 - recovered_random_occ50: +1 where GCMC recovers this water and the typical control draw does not, -1 where the reverse, 0 where they agree (a tie, dropped and counted by the sign test)."
+
+[[variables]]
+dataset = "recovery_thrombin"
+name = "gcmc_beats_standard_occ50"
+unit = "1"
+description = "recovered_occ50 - recovered_standard_occ50, read the same way."
+
+[[relationships]]
+id = "K1_thrombin_the_deposited_waters_sit_on_the_prepared_receptor_KNOWN_ANSWER"
+x = "recovery_thrombin.on_receptor"
+y = "recovery_thrombin.on_receptor"
+kind = "value"
+method = "fraction"
+claimed_range = [0.9, 1.0]
+resampling_unit = "water"
+evidence.source = """KNOWN ANSWER, and it must come back 1. Every recovery claim for thrombin compares coordinates from two files: the deposited waters in the PLBenchmark source PDB and the sites of a simulation built from funnel_pilot's prepared receptor. If those two files are not in one frame, every distance is meaningless and the recovery comes back zero while looking like an honest null, which is the failure RULES records as a ligand sitting in a different frame from its receptor without raising. The test is geometric: a crystallographic water lies in the hydration layer of the structure it was deposited with, so the nearest receptor heavy atom is within 6.0 A of it. 6.0 A is chosen to be loose on purpose, because a water in the middle of a large pocket can be 5 A from protein, and it is still tight enough that a frame offset of even a few angstrom fails it. `fraction` is the estimator rather than `binomial_count` because the exact interval at ten waters has a lower bound of 0.692 at 10 of 10 and so could never agree with a range starting at 0.9; the bootstrap collapses to [1, 1] at n of n, which is what makes this a known answer rather than a measurement."""
+evidence.locator = "data/water_recovery_thrombin.csv :: on_receptor"
+
+[[relationships]]
+id = "W8_thrombin_crystal_water_recovery_exact_interval"
+x = "recovery_thrombin.recovered"
+y = "recovery_thrombin.recovered"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+resampling_unit = "water"
+evidence.source = """The same quantity as W2_thrombin, which is registered as a `fraction`, with the exact Clopper-Pearson interval in its place. Registered 2026-11-13 and labelled a replacement, because a bootstrap over ten units collapses to [1, 1] at 10 of 10 and reports certainty the data do not carry, while the exact interval at 10 of 10 is [0.692, 1]. The verdicts will differ and both are on the record: that difference is the point. RULES gives binomial_count for exactly this shape, k of n units passing a rule, and the rule here is a GCMC site within 1.5 A. No occupancy floor, as W2 registered it, so this claim inherits W2's geometric weakness and W11 is the one to read for the placement."""
+evidence.locator = "data/water_recovery_thrombin.csv :: recovered"
+evidence.note = """NOTE added 2026-11-13; the claimed range is UNCHANGED. The reachability arithmetic above was written for about ten units a target and that was wrong: it came from a count of HETATM lines, three per deposited water. thrombin deposits 3 waters, 2 of them inside the sphere, so this claim is adjudicated on 2 units and no bootstrap interval exists for it. See the CORRECTION paragraph of the project description."""
+
+[[relationships]]
+id = "W11_thrombin_the_occupied_sites_recover_the_crystal_waters"
+x = "recovery_thrombin.recovered_occ50"
+y = "recovery_thrombin.recovered_occ50"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+resampling_unit = "water"
+evidence.source = """THE DATED REPLACEMENT FOR W2_thrombin, registered 2026-11-13 before any recovery number existed. A deposited water is recovered when a GCMC site of occupancy >= 0.5 lies within 1.5 A of it. The floor matters: W2 counts any of 80 to 131 sites, and that many uniform points cover a given position by chance with probability 0.4 to 0.6, so W2 can agree whatever the placement did. The floor is not invented here, it is the one gcmc_apo.py's own receipt counts (n_sites_occ_ge_0p5) and the one water_placement and gcmc_placement_f1 registered; 0.2 (placement.NOISE_FLOOR) is carried as a sensitivity column, and which floor should be the headline is the owner's decision. Half the waters inside 1.5 A stays the bar, as W2 set it. The interval is exact: at ten waters it can agree only at 9 or 10 of 10, and at seven only at 7 of 7, which is stated here so that an unverifiable verdict is read as a cohort of ten waters and not as a failure of the placement."""
+evidence.locator = "data/water_recovery_thrombin.csv :: recovered_occ50"
+
+[[relationships]]
+id = "W12_thrombin_the_matched_accessible_control_does_not_recover_them_CONTROL"
+x = "recovery_thrombin.recovered_random_occ50"
+y = "recovery_thrombin.recovered_random_occ50"
+kind = "value"
+method = "fraction"
+claimed_range = [0.0, 0.3]
+resampling_unit = "water"
+evidence.source = """RANDOM CONTROL, the dated replacement for W3_thrombin and the harder test of the two. It differs from W3 in both ways that matter: the count is matched to the arm it is compared with (as many points as there are sites at occupancy >= 0.5, not as many as there are sites), and the points are drawn in the water-accessible volume, with no receptor heavy atom within 2.6 A, by placement.accessible_points. Matching the count removes W3's geometric saturation; restricting to accessible volume makes the control stronger, not weaker, because a point buried in the protein could never have held a water and so could never recover one. A water counts as recovered by the control when it is recovered in at least half of 200 seeded draws, so the pairing in W13 is against the control's typical behaviour rather than one lucky or unlucky draw. If this control recovers the waters too, W11 agreeing says nothing. `fraction` is the estimator because the exact interval at ten units cannot reach a range ending at 0.3 even at 0 of 10 (its upper bound is 0.308), so this range can only be adjudicated by the bootstrap, and it then agrees only when the control recovers no water or at most one of ten."""
+evidence.locator = "data/water_recovery_thrombin.csv :: recovered_random_occ50, p_random_recovered"
+evidence.note = """NOTE added 2026-11-13, as for W12_p38: the column is 0 by construction because a water is counted as recovered by the control only when at least half of 200 draws recover it, against a per-draw chance near 0.06, so this claim agrees whatever the placement did. Range UNCHANGED, adjudicated as registered. The dated replacement is W15_thrombin."""
+
+[[relationships]]
+id = "W13_thrombin_gcmc_beats_the_matched_control_water_by_water"
+x = "recovery_thrombin.gcmc_beats_random_occ50"
+y = "recovery_thrombin.gcmc_beats_random_occ50"
+kind = "value"
+method = "sign_test"
+event = "positive"
+claimed_range = [0.5, 1.0]
+resampling_unit = "water"
+evidence.source = """THE PAIRED COMPARISON, which is the question W11 and W12 answer only separately: on the waters where the two arms disagree, does GCMC win? One value per deposited water, +1 where the occupied GCMC sites recover it and the typical accessible control draw does not, -1 where the reverse, 0 where they agree and the water is dropped as a tie and counted. The claim is that GCMC wins on more than half of the non-tied waters. The row carries the exact two-sided binomial p against 0.5 as well, and the two answer different questions: at ten waters, if six are non-tied and all six go to GCMC, p = 0.031 and the interval agrees, while three non-tied waters cannot resolve anything whichever way they fall. `event = "positive"` is declared because the column's values are -1, 0 and +1 and a column that happened to be all zeros and ones would otherwise be read as boolean, which has no ties."""
+evidence.locator = "data/water_recovery_thrombin.csv :: gcmc_beats_random_occ50"
+evidence.note = """NOTE added 2026-11-13, as for W13_p38: with the control column 0 by construction this sign test can only report wins and ties. Range UNCHANGED. Read W15_thrombin beside W11_thrombin."""
+
+[[relationships]]
+id = "W14_thrombin_gcmc_beats_the_polar_contact_standard_water_by_water"
+x = "recovery_thrombin.gcmc_beats_standard_occ50"
+y = "recovery_thrombin.gcmc_beats_standard_occ50"
+kind = "value"
+method = "sign_test"
+event = "positive"
+claimed_range = [0.5, 1.0]
+resampling_unit = "water"
+evidence.source = """THE STANDARD, which says whether the simulation is worth its GPU-hours. A random control only says the test could have failed; the standard says whether anything cheap does the same job. Here it is placement.polar_standard: the same number of points as the GCMC arm, placed greedily at accessible grid positions with the most 2.5 to 3.3 A contacts to receptor N and O and kept 2.6 A apart. It costs CPU seconds and no simulation at all. One value per deposited water, read as in W13. A refutation, or GCMC merely drawing with it, would say the GCMC arm of the A/B is paying GPU-hours for a hydrogen-bond geometry rule, and that is the result this claim exists to be able to return: gcmc_placement_f1 already found GCMC against this standard unresolved on 14 PLA15 receptors by F1, so it is a live possibility and not a formality."""
+evidence.locator = "data/water_recovery_thrombin.csv :: gcmc_beats_standard_occ50"
+
+[[datasets]]
+id = "sites_thrombin"
+origin = "computed"
+level = "reference"
+files = ["data/gcmc_sites_thrombin.csv"]
+title = "thrombin: one row per GCMC hydration site of the run, with its occupancy, the distance to the nearest deposited water and to the nearest crystal-ligand heavy atom"
+resampling_unit = "site"
+
+[[variables]]
+dataset = "sites_thrombin"
+name = "site"
+unit = "1"
+description = "The site id gcmc_apo.py gave it (HS001 is the most occupied). The resampling unit of this table."
+
+[[variables]]
+dataset = "sites_thrombin"
+name = "occupancy"
+unit = "1"
+description = "Share of the production cycles in which this site held a water, as the run's sites.csv reports it. A site holds at most one water per cycle (same-cycle pairs are held at infinite distance in the clustering), so this is a fraction and not a count."
+
+[[variables]]
+dataset = "sites_thrombin"
+name = "occupancy_from_receipt"
+unit = "1"
+description = "n_obs divided by n_prod_cycles from the run's timing.json: the same quantity as occupancy, recomputed from the two numbers it is made of."
+
+[[variables]]
+dataset = "sites_thrombin"
+name = "n_obs"
+unit = "1"
+description = "Water oxygens in this site's cluster, one at most per production cycle."
+
+[[variables]]
+dataset = "sites_thrombin"
+name = "dist_to_centre"
+unit = "A"
+description = "Distance from the site to the GCMC sphere centre, as sites.csv reports it."
+
+[[variables]]
+dataset = "sites_thrombin"
+name = "d_crystal"
+unit = "A"
+description = "Distance from this site to the nearest deposited water oxygen inside the sphere. Infinite when the target has none."
+
+[[variables]]
+dataset = "sites_thrombin"
+name = "d_ligand"
+unit = "A"
+description = "Distance from this site to the nearest heavy atom of the crystal ligands the sphere was centred on. Carried because GCMC ran apo and fills the ligand's own volume, where the holo crystal cannot hold a water; no claim here drops those sites, as W2 registered."
+
+[[variables]]
+dataset = "sites_thrombin"
+name = "near_crystal"
+unit = "1"
+description = "1 when d_crystal <= 1.5 A: this site sits on a deposited water. The label of the topn_recovery claims."
+
+[[variables]]
+dataset = "sites_thrombin"
+name = "top_occupancy"
+unit = "1"
+description = "1 when occupancy >= 0.5: this site is in the shortlist a workflow would keep. The shortlist is cut by the rule that writes this table, never by the estimator."
+
+[[variables]]
+dataset = "sites_thrombin"
+name = "top_occupancy_permuted"
+unit = "1"
+description = "The same shortlist indicator permuted over the sites of this target with seed 20261113, so exactly as many sites are shortlisted and the structure of the table is unchanged."
+
+[[relationships]]
+id = "K2_thrombin_occupancy_is_n_obs_over_cycles_KNOWN_ANSWER"
+x = "sites_thrombin.occupancy"
+y = "sites_thrombin.occupancy_from_receipt"
+kind = "correlation"
+method = "spearman"
+claimed = 1.0
+tie_tol = 1e-9
+resampling_unit = "site"
+evidence.source = """KNOWN ANSWER, the same quantity two ways: the occupancy column gcmc_apo.py wrote, against n_obs divided by the n_prod_cycles in the run's own timing.json. It must be 1.0 because occupancy IS that ratio, and it is here because the two numbers come from two different files that the analysis has to join. A site table joined to another run's receipt, a receipt from the toy-length cost run, or a truncated production stage would all break this and nothing else in the file would notice: the occupancies would still be finite numbers in [0, 1] and the acceptance check would still pass. water_placement registered the same known answer for the same reason. tie_tol is 1e-9 because sites.csv rounds occupancy to six decimals, and rounding noise on tied occupancies would otherwise be read as discordance."""
+evidence.locator = "data/gcmc_sites_thrombin.csv :: occupancy, occupancy_from_receipt"
+
+[[relationships]]
+id = "W6_thrombin_the_sites_on_crystal_waters_are_the_occupied_ones"
+x = "sites_thrombin.near_crystal"
+y = "sites_thrombin.top_occupancy"
+kind = "value"
+method = "topn_recovery"
+claimed_range = [0.5, 1.0]
+resampling_unit = "site"
+evidence.source = """The other direction from W11, and the one a screening workflow needs: W11 asks whether the deposited waters were found, this asks whether occupancy tells you WHICH sites to keep. One row per site of the run, the label is the site sitting within 1.5 A of a deposited water, the shortlist is occupancy >= 0.5. The estimate is the share of the labelled sites that are in the shortlist, with the exact Clopper-Pearson interval, and the p is the exact hypergeometric one against the chance share of shortlist places among all sites, which for thrombin is 9 of 131, about 0.07. If a site that coincides with a crystallographic water is no more likely to be occupied than any other site, then occupancy is not a criterion for keeping a water and the selection step of the A/B needs a different one. The label count is small, so the interval will be wide: with 7 or fewer labelled sites it cannot exclude 0.5 unless every one of them is shortlisted."""
+evidence.locator = "data/gcmc_sites_thrombin.csv :: near_crystal, top_occupancy"
+
+[[relationships]]
+id = "W7_thrombin_a_permuted_shortlist_recovers_nothing_CONTROL"
+x = "sites_thrombin.near_crystal"
+y = "sites_thrombin.top_occupancy_permuted"
+kind = "value"
+method = "topn_recovery"
+claimed_range = [0.0, 0.3]
+resampling_unit = "site"
+evidence.source = """RANDOM CONTROL for W6, structurally matched: the same table, the same label, the same number of shortlist places, and the shortlist membership permuted over the sites with a declared seed. Its expected estimate is the chance share of shortlist places among all sites, which is 0.07 for a run with 9 shortlisted sites of 131, so a value near or above the method arm's would mean W6 is reporting how many sites are shortlisted rather than which. 0.3 as the upper bound is this experiment's own convention for a control range, set by W3 when the experiment was registered, and is not a new choice."""
+evidence.locator = "data/gcmc_sites_thrombin.csv :: near_crystal, top_occupancy_permuted"
+
+# ------------------------------------------------------------------- the records, no claims
+[[datasets]]
+id = "quarantine"
+origin = "computed"
+level = "reference"
+files = ["data/quarantine.csv"]
+title = "One row per GCMC run with its quarantine flag and reason, by gcmc_docking_waters/gcmc_quarantine.py's own classify(): zero_accepted_moves, equilibration_drift, or empty when neither applies. Nothing is dropped anywhere on the strength of this table; it is the record a reader needs to know which runs are a different method from the rest."
+resampling_unit = "run"
+
+[[datasets]]
+id = "excluded"
+origin = "computed"
+level = "reference"
+files = ["data/excluded_waters.csv"]
+title = "Every deposited water of every target that is NOT a row of a recovery table, with the count in, the count out and the reason (outside the 8 A sphere). No water is dropped silently and the counts in and out are both here."
+resampling_unit = "water"
+
+[[datasets]]
+id = "placement_summary"
+origin = "computed"
+level = "reference"
+files = ["data/placement_summary.csv"]
+title = "One row per target per arm: the one-to-one matched counts (TP, FP, FN), precision, one-to-one recall, F1 and the any-within recall, all from compute_f1.counts at the 1.5 A cutoff. Arms: every site, occupancy >= 0.5, occupancy >= 0.2, the count-matched accessible control, the polar-contact standard, and the deposited waters used as their own prediction (the known answer, F1 = 1). NO CLAIM IS REGISTERED ON F1 OR PRECISION: with three receptors there is no independent unit to resample an F1 over, and whether the cohort should be enlarged to support one is the owner's decision. The adjudicated recovery claims are W8, W11, W12, W13 and W14 per target, over waters, and W6 and W7 over sites."
+resampling_unit = "arm"
+
+[[relationships]]
+id = "W15_p38_the_matched_accessible_control_rate_CONTROL"
+x = "recovery_p38.p_random_recovered"
+y = "recovery_p38.p_random_recovered"
+kind = "value"
+method = "mean"
+claimed_range = [0.0, 0.3]
+resampling_unit = "water"
+evidence.source = """RANDOM CONTROL, the dated replacement for W12_p38, registered 2026-11-13 after the first run of the analysis showed that W12's column is 0 by construction and before this quantity was read. It adjudicates the control's RATE rather than a threshold on it: p_random_recovered is, for each deposited water, the share of the 200 seeded accessible draws in which some control point lands within 1.5 A of it, and this claim is its mean over the waters of p38. The expectation from geometry is 1 - (1 - (1.5/8)^3)^n for n the number of sites at occupancy >= 0.5, which is 0.04 at 6 points and 0.06 at 9, so a value near 0.3 or above would say the control is recovering waters by the size of the sphere and W11 agreeing would mean nothing. It is a mean of a per-water probability and not a count, so the estimator is the mean, with the bootstrap over the waters, and at one to three waters the interval cannot be narrow: the point of the claim is that the number is on the record with its interval rather than quoted bare. The 200-draw band of the target-level recall is in data/placement_summary.csv on the accessible_random_matched row."""
+evidence.locator = "data/water_recovery_p38.csv :: p_random_recovered"
+
+[[relationships]]
+id = "W15_tyk2_the_matched_accessible_control_rate_CONTROL"
+x = "recovery_tyk2.p_random_recovered"
+y = "recovery_tyk2.p_random_recovered"
+kind = "value"
+method = "mean"
+claimed_range = [0.0, 0.3]
+resampling_unit = "water"
+evidence.source = """RANDOM CONTROL, the dated replacement for W12_tyk2, registered 2026-11-13 after the first run of the analysis showed that W12's column is 0 by construction and before this quantity was read. It adjudicates the control's RATE rather than a threshold on it: p_random_recovered is, for each deposited water, the share of the 200 seeded accessible draws in which some control point lands within 1.5 A of it, and this claim is its mean over the waters of tyk2. The expectation from geometry is 1 - (1 - (1.5/8)^3)^n for n the number of sites at occupancy >= 0.5, which is 0.04 at 6 points and 0.06 at 9, so a value near 0.3 or above would say the control is recovering waters by the size of the sphere and W11 agreeing would mean nothing. It is a mean of a per-water probability and not a count, so the estimator is the mean, with the bootstrap over the waters, and at one to three waters the interval cannot be narrow: the point of the claim is that the number is on the record with its interval rather than quoted bare. The 200-draw band of the target-level recall is in data/placement_summary.csv on the accessible_random_matched row."""
+evidence.locator = "data/water_recovery_tyk2.csv :: p_random_recovered"
+
+[[relationships]]
+id = "W15_thrombin_the_matched_accessible_control_rate_CONTROL"
+x = "recovery_thrombin.p_random_recovered"
+y = "recovery_thrombin.p_random_recovered"
+kind = "value"
+method = "mean"
+claimed_range = [0.0, 0.3]
+resampling_unit = "water"
+evidence.source = """RANDOM CONTROL, the dated replacement for W12_thrombin, registered 2026-11-13 after the first run of the analysis showed that W12's column is 0 by construction and before this quantity was read. It adjudicates the control's RATE rather than a threshold on it: p_random_recovered is, for each deposited water, the share of the 200 seeded accessible draws in which some control point lands within 1.5 A of it, and this claim is its mean over the waters of thrombin. The expectation from geometry is 1 - (1 - (1.5/8)^3)^n for n the number of sites at occupancy >= 0.5, which is 0.04 at 6 points and 0.06 at 9, so a value near 0.3 or above would say the control is recovering waters by the size of the sphere and W11 agreeing would mean nothing. It is a mean of a per-water probability and not a count, so the estimator is the mean, with the bootstrap over the waters, and at one to three waters the interval cannot be narrow: the point of the claim is that the number is on the record with its interval rather than quoted bare. The 200-draw band of the target-level recall is in data/placement_summary.csv on the accessible_random_matched row."""
+evidence.locator = "data/water_recovery_thrombin.csv :: p_random_recovered"
+
+# =============================================================================================
+# CORRECTION, 2026-11-13, to the cohort size stated in [project] above and in the amendment-1
+# header. No claimed value or range anywhere in this file is changed by it.
+#
+# The [project] text says the deposited structures "carry 10, 7 and 10 water atoms", and the
+# amendment's reachability arithmetic was written for about ten units a target. Both are wrong.
+# 10, 7 and 10 are HETATM LINE counts: a deposited water is three lines, an oxygen and two
+# hydrogens, and the tenth line is the FORMUL record. The structures hold 3, 2 and 3 deposited
+# waters (their own FORMUL records read *3(H2 O), *2(H2 O), *3(H2 O)), of which 3, 1 and 2 lie
+# inside the 8 A GCMC sphere.
+#
+# WHAT THAT DOES TO THE CLAIMS, and it is the main result of the experiment rather than a
+# footnote: every per-target recovery claim rests on one to three units. A `fraction` over fewer
+# than 3 units has no bootstrap interval at all, and the exact interval on 3 units is [0.292, 1]
+# at 3 of 3, so W2, W8, W11, W12, W13, W14 and W15 can be refuted but cannot be confirmed, and
+# K1_tyk2 and K1_thrombin are unverifiable for the same reason with an estimate of 1.0. They are
+# adjudicated and published as registered; the verdicts say unverifiable and that is the honest
+# answer. Where the deposited waters should come from, given that PLBenchmark's prepared
+# protein.pdb is an FEP input that kept two or three of them, is a cohort decision for the owner
+# and is recorded in LOG.md with the other decisions returned.
+# =============================================================================================
+
+# =============================================================================================
+# AMENDMENT 3, 2026-11-13, registered BEFORE the `recovery_cohort` rule was run and before any
+# number it produces was read. Nothing above is edited and no claimed value or range is changed.
+#
+# WHY. The campaign's recovery verdicts rest on 3, 1 and 2 deposited waters. Two questions are
+# left open by them and both are arithmetic on intervals, not new simulation:
+#   (a) does the GCMC arm beat as many random accessible points AT THE SAME POINT COUNT, at every
+#       occupancy floor and not only at 0.5, and
+#   (b) how many deposited site waters a per-target recovery claim would need before its exact
+#       interval could clear anything.
+# W17 is also registered here: the exact twin of the W3 control, because W3's `fraction` gives a
+# zero-width bootstrap interval at 3 of 3 and 0 of 1, which is the artifact `binomial_count`
+# exists to remove. W3 stays exactly as registered with its verdict published; W17 is the dated
+# replacement and does not edit it.
+#
+# W16 IS RETROSPECTIVE AND SAYS SO. Its column already existed when it was written, which is why
+# it is a design check and not a prediction: it asks whether the cohort this campaign had reaches
+# the one claimcheck's own exact interval needs. Everything else in this amendment is registered
+# against files that did not exist when it was written.
+# =============================================================================================
+
+[[variables]]
+dataset = "cost"
+name = "n_deposited_in_sphere"
+unit = "1"
+description = "Deposited water oxygens of that target's PLBenchmark protein.pdb lying inside the 8 A GCMC sphere; the cohort every per-target recovery claim of this experiment rests on. Declared with amendment 3 because W16 reads it and an undeclared unit makes a claim unverifiable; the column itself is unchanged and was written by the first run of the water_tables rule"
+
+[[datasets]]
+id = "controls_all_sites"
+origin = "computed"
+level = "reference"
+files = ["data/control_rate_all_sites.csv"]
+title = "One row per target, the all-sites arm only: the GCMC recovery rate with its exact interval, and a count-matched accessible random control at the same point count. claimcheck has no row filter, so the subset a claim reads is its own file, written by the same rule as data/recovery_vs_count.csv"
+resampling_unit = "target"
+
+[[variables]]
+dataset = "controls_all_sites"
+name = "control_rate_mean"
+unit = "1"
+description = "Mean over 400 seeded draws of the share of that target's deposited waters recovered within 1.5 A by a random cloud of the same size as the arm, drawn in the water-accessible volume of the same sphere. Higher means the arm's point count alone recovers waters."
+
+[[variables]]
+dataset = "controls_all_sites"
+name = "n_points"
+unit = "1"
+description = "Points the arm placed in the 8 A sphere; the control is matched to it exactly"
+
+[[variables]]
+dataset = "controls_all_sites"
+name = "rate"
+unit = "1"
+description = "Share of that target's deposited waters with an arm point within 1.5 A"
+
+[[datasets]]
+id = "controls_zero"
+origin = "computed"
+level = "test_case"
+files = ["data/control_rate_zero_points.csv"]
+title = "One row per target, the degenerate arm that places no points at all: the failing twin of the control, whose rate must be exactly 0"
+resampling_unit = "target"
+
+[[variables]]
+dataset = "controls_zero"
+name = "control_rate_mean"
+unit = "1"
+description = "Mean recall over 400 draws of an arm that places no points. Exactly 0 by construction, and a number above 0 means the control sampler or the recovery test is broken"
+
+[[datasets]]
+id = "sweep_nofn"
+origin = "computed"
+level = "toy"
+files = ["data/recovery_cohort_nofn.csv"]
+title = "The exact two-sided 95% Clopper-Pearson interval at n of n, one row per cohort size, computed by claimcheck.relate.clopper_pearson"
+resampling_unit = "cohort_size"
+
+[[variables]]
+dataset = "sweep_nofn"
+name = "cp_lo"
+unit = "1"
+description = "Lower bound of the exact two-sided 95% interval at n of n, as claimcheck computes it"
+
+[[variables]]
+dataset = "sweep_nofn"
+name = "cp_lo_closed_form"
+unit = "1"
+description = "0.025 ** (1 / n), the closed form of the same bound, computed independently of claimcheck"
+
+[[variables]]
+dataset = "sweep_nofn"
+name = "cp_width"
+unit = "1"
+description = "Width of the exact interval at n of n; 0.975 at one unit, which is the degenerate case"
+
+[[relationships]]
+id = "K4_the_exact_bound_is_the_closed_form_two_ways_KNOWN_ANSWER"
+x = "sweep_nofn.cp_lo"
+y = "sweep_nofn.cp_lo_closed_form"
+kind = "correlation"
+method = "spearman"
+claimed = 1.0
+resampling_unit = "cohort_size"
+tie_tol = 1e-6
+evidence.source = """KNOWN ANSWER, the same quantity two ways. The cohort answer this amendment returns is arithmetic on claimcheck's own exact interval, so the interval function has to be the one the verdicts use. `claimcheck.relate.clopper_pearson(n, n)` is compared with its closed form 0.025 ** (1 / n) over every cohort size in the sweep, computed in the rule without calling claimcheck. They are equal in exact arithmetic, so the rank correlation is 1.0 and tie_tol removes the rounding noise that would otherwise order ties; a refutation means the bound being quoted is not the bound `binomial_count` adjudicates against, and every cohort number in this amendment would be wrong. A failing twin exists and is in tests/test_recovery_cohort.py: the ONE-sided bound 0.05 ** (1 / 9) = 0.717, which is the number gcmc_water_retention's C1 quotes as a two-sided one."""
+evidence.locator = "data/recovery_cohort_nofn.csv :: cp_lo, cp_lo_closed_form"
+evidence.note = """BADLY DESIGNED, recorded 2026-11-13 after the verdict and not edited. A rank correlation cannot tell the two-sided bound from the one-sided one: 0.05 ** (1/n) rises with n exactly as 0.025 ** (1/n) does, so spearman is 1.0 against either and this claim agreeing does NOT establish which interval claimcheck computes. What establishes it is the numerical test in tests/test_recovery_cohort.py, which asserts equality to 1e-9 and asserts that the value is not 0.717, together with the bounds claimcheck itself published on real data (W8_p38 gives 0.2924 at 3 of 3, which is 0.025 ** (1/3), and W8_thrombin gives 0.1581 at 2 of 2, which is 0.025 ** (1/2)). The claim stays as registered; the replacement, if one is wanted, is a value claim on the maximum absolute difference between the two columns."""
+
+[[relationships]]
+id = "K5_one_unit_cannot_resolve_anything_KNOWN_ANSWER"
+x = "sweep_nofn.cp_width"
+y = "sweep_nofn.cp_width"
+kind = "value"
+method = "mean"
+claimed_range = [0.0, 1.0]
+resampling_unit = "cohort_size"
+evidence.source = """KNOWN ANSWER on the degenerate end of the sweep, which is where this campaign is sitting. The exact interval at one unit is [0, 0.975] or [0.025, 1] whichever way the unit went, so its width is 0.975 and no observation can change it: tyk2's single deposited water can produce no narrower interval than the whole range however good or bad the placement is. The claim is the mean width over every cohort size in the sweep, which must lie inside [0, 1] because a width on [0, 1] cannot do otherwise; it is registered as the weakest possible range on purpose, so that it fires only if the interval function returns something that is not an interval. The number that matters is on the row and in the table, and the per-size widths are the figure."""
+evidence.locator = "data/recovery_cohort_nofn.csv :: cp_width"
+evidence.note = """WEAK BY CONSTRUCTION, recorded 2026-11-13 after the verdict and not edited. The range [0, 1] cannot be failed by a width on [0, 1], so this claim agreeing says only that the function returned an interval. It should not be counted as evidence for anything else. The number it exists to put on the record is the width at one unit, 0.975, which is the row at cohort_size 1 of data/recovery_cohort_nofn.csv."""
+
+[[relationships]]
+id = "K6_an_arm_that_places_no_points_recovers_nothing_KNOWN_ANSWER"
+x = "controls_zero.control_rate_mean"
+y = "controls_zero.control_rate_mean"
+kind = "value"
+method = "mean"
+claimed_range = [0.0, 0.0]
+resampling_unit = "target"
+evidence.source = """KNOWN ANSWER and the failing twin of W18. The table carries a fourth arm that places no points at all, and its control rate must be exactly 0 on every target: an empty point set recovers nothing. If this comes back above 0 then the control sampler is returning points it was not asked for, or the recovery test counts an empty set as a hit, and W18 and every control number beside it would be meaningless. Claimed as the exact range [0, 0] over the three targets, which a mean of zeros satisfies and nothing else does."""
+evidence.locator = "data/control_rate_zero_points.csv :: control_rate_mean"
+
+[[relationships]]
+id = "W18_a_random_cloud_the_size_gcmc_places_recovers_the_waters_by_itself_CONTROL"
+x = "controls_all_sites.control_rate_mean"
+y = "controls_all_sites.control_rate_mean"
+kind = "value"
+method = "mean"
+resampling_unit = "target"
+evidence.source = """RANDOM CONTROL, registered before the draws were made. W2 and W8 count a deposited water as recovered when ANY of the 83 to 131 GCMC sites lies within 1.5 A of it, and all six waters are recovered that way. This claim measures what a cloud of the same size recovers with no placement in it at all: as many points as the arm has sites, drawn uniformly in the water-accessible volume of the same sphere (no receptor heavy atom within 2.6 A), 400 seeded draws per target, seed 20261114, and the claim is the mean of the per-target recall over the three targets. The geometric expectation with no receptor is 1 - (1 - (1.5/8)^3)^n, which is 0.42 at 83 points and 0.58 at 131, and the accessible restriction can only raise it because it removes volume no water could occupy. The prediction is that it is at least 0.3, which would say the all-sites recovery test is saturated by the point count and that W2 and W8 agreeing means nothing about the placement. A refutation, a rate below 0.3, would say the opposite: that a cloud of that size does not find these waters by chance and the all-sites recovery is a real measurement after all. Three targets is a wide interval and this may come back unverifiable; the measured rate is the deliverable either way."""
+evidence.locator = "data/control_rate_all_sites.csv :: control_rate_mean"
+claimed_range = [0.3, 1.0]
+
+[[relationships]]
+id = "W16_the_campaign_cohort_reaches_the_six_waters_the_exact_interval_needs"
+x = "cost.n_deposited_in_sphere"
+y = "cost.n_deposited_in_sphere"
+kind = "value"
+method = "mean"
+claimed_range = [6.0, inf]
+resampling_unit = "run"
+evidence.source = """RETROSPECTIVE DESIGN CHECK, and it is labelled one because its column already existed when this was written: n_deposited_in_sphere is in data/gcmc_cost.csv from the first run of the water_tables rule. It is registered rather than remarked on because it is the number anyone reading these verdicts will want to quote. Six is not invented and is not a preference: a per-target recovery claim is adjudicated by whether the whole exact interval lies inside the registered range [0.5, 1.0], the exact two-sided lower bound at n of n is 0.025 ** (1 / n), and that first reaches 0.5 at n = 6 (0.541 at six, 0.478 at five). A target with fewer than six deposited site waters cannot carry a per-target recovery claim capable of agreeing, whatever the placement does. A refutation does not say the method is bad: it says the cohort has to change, by widening the sphere, by taking the waters from the deposited entry rather than from PLBenchmark's FEP input, or by pooling waters across targets with the target as a stratum, and which of those is the project owner's decision. Note for the reader: gcmc_water_retention's C1 states this requirement as nine, from 0.05 ** (1 / 9) = 0.717, which is the ONE-sided bound; claimcheck's interval is two-sided. C1 is published and is not edited here, and K4 is the known answer that decides which bound is the right one."""
+evidence.locator = "data/gcmc_cost.csv :: n_deposited_in_sphere"
+evidence.note = """CORRECTION to the reading of six, recorded 2026-11-13 after the verdict and not editing the claimed range. The source text above says K4 is "the known answer that decides which bound is the right one"; it is not. A rank correlation is 1.0 against the one-sided bound as well, so K4 cannot discriminate them. Six is established by tests/test_recovery_cohort.py (exact equality to 1e-9, and 0.025 ** (1/6) = 0.5407 against 0.025 ** (1/5) = 0.4783) and by the bounds claimcheck published on this experiment's own data (W8_p38 0.2924 at 3 of 3, W8_thrombin 0.1581 at 2 of 2). The verdict is unaffected: 2.0 waters a target is below six and below nine."""
+
+[[relationships]]
+id = "W17_p38_the_uniform_count_matched_control_exact_interval_CONTROL"
+x = "recovery_p38.recovered_random"
+y = "recovery_p38.recovered_random"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.3]
+resampling_unit = "water"
+evidence.source = """RANDOM CONTROL, the dated exact replacement for W3_p38, registered 2026-11-13. It reads the same column W3 reads and changes only the estimator, from `fraction` to `binomial_count`. W3's bootstrap over 3 waters collapses to zero width at 3 of 3 and returns [1.000, 1.000], which reads as a refutation of the range [0, 0.3] with no uncertainty at all; the exact interval at 3 of 3 is [0.292, 1], which straddles 0.3 and is therefore unverifiable. The distinction matters because W3 is the control that decides whether W2 means anything: on a zero-width interval the control looks decisively broken, and on the exact interval the honest answer is that three waters cannot tell. W3 stays as registered with its published verdict; this is the dated replacement, not an edit."""
+evidence.locator = "data/water_recovery_p38.csv :: recovered_random"
+
+[[relationships]]
+id = "W17_tyk2_the_uniform_count_matched_control_exact_interval_CONTROL"
+x = "recovery_tyk2.recovered_random"
+y = "recovery_tyk2.recovered_random"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.3]
+resampling_unit = "water"
+evidence.source = """RANDOM CONTROL, the dated exact replacement for W3_tyk2, registered 2026-11-13. It reads the same column W3 reads and changes only the estimator, from `fraction` to `binomial_count`. One water gives no bootstrap interval at all, so W3_tyk2 is unverifiable with an estimate of 0.0 and no bound; the exact interval at 0 of 1 is [0, 0.975], which is the same verdict reached with the interval written down. W3 stays as registered; this is the dated replacement, not an edit."""
+evidence.locator = "data/water_recovery_tyk2.csv :: recovered_random"
+
+[[relationships]]
+id = "W17_thrombin_the_uniform_count_matched_control_exact_interval_CONTROL"
+x = "recovery_thrombin.recovered_random"
+y = "recovery_thrombin.recovered_random"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.3]
+resampling_unit = "water"
+evidence.source = """RANDOM CONTROL, the dated exact replacement for W3_thrombin, registered 2026-11-13. It reads the same column W3 reads and changes only the estimator, from `fraction` to `binomial_count`. Two waters give no bootstrap interval; the exact interval at 0 of 2 is [0, 0.842], which straddles 0.3 and is unverifiable. W3 stays as registered; this is the dated replacement, not an edit."""
+evidence.locator = "data/water_recovery_thrombin.csv :: recovered_random"

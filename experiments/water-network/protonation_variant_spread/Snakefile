@@ -1,0 +1,66 @@
+# Compare recorded protonation states and formal charges across A71EV2A treatments.
+# Claims registered in context.toml before data/ or results/ exist.
+#
+#   /home/ben/miniforge3/envs/snakemake/bin/snakemake -n all
+#   CLAIMCHECK_PY=/home/ben/miniforge3/envs/croissant/bin/python \
+#     /home/ben/miniforge3/envs/snakemake/bin/snakemake -c1 all
+
+import sys as _sys
+from pathlib import Path
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+HERE = Path(workflow.basedir)
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+DATA_ROOT = "/home/ben/code/shared/data"
+TREATMENTS = "protonated,protonated_ionpair,protonated_ph50,protonated_ph80,protonated_propka"
+
+
+rule all:
+    input:
+        "data/structures.csv",
+        "data/pairs.csv",
+        "data/by_structure.csv",
+        "data/quarantine.csv",
+        "figures/protonation_spread.png",
+        "results/claims.json",
+        "results/croissant.json",
+        "results/graph.ttl",
+        "results/dcat.ttl",
+
+
+rule tests:
+    """Two-sided unit tests on synthetic protonation receipts before comparing the cohort."""
+    input:
+        script=HERE / "scripts" / "pvs_compare.py",
+        tests=HERE / "tests" / "test_protonation_variant_spread.py",
+    output:
+        "logs/tests.txt",
+    shell:
+        f"mkdir -p logs && {PY} -m pytest -q {{input.tests}} > {{output}} 2>&1 || (cat {{output}}; exit 1)"
+
+
+rule compare:
+    """Compare recorded states and formal charges across the five A71EV2A protonation treatments.
+    COST: seconds, CPU."""
+    input:
+        script=HERE / "scripts" / "pvs_compare.py",
+        tests="logs/tests.txt",
+    output:
+        structures="data/structures.csv",
+        pairs="data/pairs.csv",
+        by_structure="data/by_structure.csv",
+        quarantine="data/quarantine.csv",
+        figure="figures/protonation_spread.png",
+    log:
+        "logs/pvs_compare.log",
+    shell:
+        f"mkdir -p data figures logs && {PY} {{input.script}} --root {DATA_ROOT} "
+        f"--treatments {TREATMENTS} "
+        "--out-structures {output.structures} --out-pairs {output.pairs} "
+        "--out-quarantine {output.quarantine} --out-by-structure {output.by_structure} "
+        "--out-figure {output.figure} > {log} 2>&1"
+
+
+include: _CLAIMCHECK_RULES

@@ -1,0 +1,481 @@
+[project]
+name = "gcmc_water_retention"
+title = "Start from the deposited waters and ask whether the method keeps them, weighted by occupancy and with each water's own B-factor as its tolerance"
+description = """
+THE QUESTION, and why it is not gcmc_ab_targets' question. Project owner, 2026-11-13: "we want to
+start from xstal water and in reality its probability and arbitrarily assigned electron density can
+use that plus beta factors". A deposited water is not a ground-truth position. It is a model of a
+blob of electron density that a crystallographer decided was a water rather than leaving
+unmodelled, and it carries an occupancy, which says how much of a water is there, and a B-factor,
+which says how smeared it is. gcmc_ab_targets asked a hit-or-miss recovery question against a flat
+1.5 A, and that asks the wrong thing twice: it treats a probability as a point, and it treats the
+absence of a modelled water as evidence of no water when it is usually evidence that nobody
+modelled one. This experiment starts the simulation FROM the deposited waters and measures whether
+they are kept, with each water weighted by its occupancy and given a tolerance from its own
+B-factor.
+
+STAGE 1, REGISTERED HERE, is the input characterisation and the one thing about it that can be
+wrong without anything raising: the deposited entries (3FLY for p38, 4GIH for tyk2, 2ZFF for
+thrombin, from RCSB, named in PLBenchmark's own 00_data/target.yml and again in the HEADER of the
+prepared receptor) must be in the same frame as the receptor the simulation uses, or every distance
+in this experiment is meaningless. That is claim F1 per target, and it is registered before the
+tables are built.
+
+THE TOLERANCE AND ITS SOURCE. The wwPDB mmCIF dictionary defines the B column as Bij = 8 pi^2 Uij
+(_atom_site.B_iso_or_equiv, ref. Fischer, R. X. & Tillmanns, E. (1988), Acta Cryst. C44, 775-776),
+with U the mean square displacement in A^2, so the root mean square displacement along one axis is
+u = sqrt(B / (8 pi^2)): 0.616 A at B = 30 and 0.872 A at B = 60. `tolerance_A` is u, as the owner
+specified. Three alternatives are carried as columns and none is chosen here: sqrt(3) * u, the
+radial root mean square displacement in three dimensions, which is what a three-dimensional
+distance should arguably be compared against; sqrt(u^2 + dpi^2), which widens it by the structure's
+own coordinate error (PLBenchmark records dpi = 0.12, 0.15 and 0.15 A for these three); and 2u.
+
+STAGE 2, the retention measurement and its control, is registered in a dated amendment once the
+cohort size is known, and before any simulation exists. Registering it now would mean writing
+reachability arithmetic for a cohort size nobody has counted, which is exactly the error
+gcmc_ab_targets made.
+
+Registered 2026-11-13, before the entries were fetched.
+"""
+
+[belief]
+default_status = "unexamined"
+
+[[datasets]]
+id = "waters_p38"
+origin = "computed"
+level = "reference"
+files = ["data/site_waters_p38.csv"]
+title = "p38 (3FLY): one row per deposited water oxygen in and near the 8 A GCMC site, with its occupancy, B-factor, the tolerance derived from it, and whether it is excluded and why"
+resampling_unit = "water"
+
+[[variables]]
+dataset = "waters_p38"
+name = "occupancy"
+unit = "1"
+description = "The occupancy column of the deposited entry: how much of a water the crystallographer modelled at this position."
+
+[[variables]]
+dataset = "waters_p38"
+name = "b_factor"
+unit = "A^2"
+description = "The B column of the deposited entry, B = 8 pi^2 u^2."
+
+[[variables]]
+dataset = "waters_p38"
+name = "u_iso_A"
+unit = "A"
+description = "sqrt(B / (8 pi^2)): the root mean square displacement along one axis."
+
+[[variables]]
+dataset = "waters_p38"
+name = "frame_worst_ca_A"
+unit = "A"
+description = "The largest distance from a prepared-receptor C-alpha to the nearest C-alpha of the deposited entry. Constant within a table: it describes the pair of files, not the water."
+
+[[relationships]]
+id = "F1_p38_the_simulation_receptor_is_in_the_deposited_entrys_frame_KNOWN_ANSWER"
+x = "waters_p38.frame_worst_ca_A"
+y = "waters_p38.frame_worst_ca_A"
+kind = "value"
+method = "mean"
+claimed_range = [0.0, 0.05]
+resampling_unit = "water"
+evidence.source = """KNOWN ANSWER, and it must come back 0. Every number in this experiment is a distance between a water taken from the deposited entry and something taken from, or simulated in, the prepared receptor. If those two files are not in one frame, every one of those distances is meaningless, the retention comes back zero, and it looks like an honest null: the failure RULES records as a ligand sitting in a different frame from its receptor without raising. The test is the largest distance from a prepared-receptor C-alpha to the nearest C-alpha of the entry. 0.05 A is placement.FRAME_TOL, this repository's own frame tolerance, and the expected value is exactly 0 because the prepared receptor is the entry's own ATOM records with caps added and waters removed. The column is constant within a table, so the bootstrap interval collapses onto it, which is what makes this a known answer rather than a measurement: it can be refuted and it cannot be confirmed by its interval. If it is refuted, no later claim in this experiment means anything and the deposited waters must be superposed onto the receptor before anything else is done."""
+evidence.locator = "data/site_waters_p38.csv :: frame_worst_ca_A"
+evidence.note = """NOTE added 2026-11-13, after the first build of the table and before the matched columns existed; the claimed range is UNCHANGED and the claim is adjudicated as registered, REFUTED at 4.6877 A. THE STATISTIC WAS WRONG, not the frames. It is the largest distance from a prepared-receptor C-alpha to the NEAREST C-alpha of the entry, and the two files do not hold the same residues: 349 C-alpha in the prepared receptor against 347 in 3FLY, 286 against 296 for thrombin. An unmatched residue is therefore paired with whatever is closest and its distance is reported as a frame error. The frames do share an origin, which the matched comparison shows: the same atom in the two files, found by chain, residue number and atom name, agrees to about 0.05 A on this target. The dated replacements are F2_p38, the share of matched atoms agreeing within 0.5 A, and F3_p38, the per-water local environment, which is the one that decides whether a given water can be seeded."""
+
+[[datasets]]
+id = "waters_tyk2"
+origin = "computed"
+level = "reference"
+files = ["data/site_waters_tyk2.csv"]
+title = "tyk2 (4GIH): one row per deposited water oxygen in and near the 8 A GCMC site"
+resampling_unit = "water"
+
+[[variables]]
+dataset = "waters_tyk2"
+name = "occupancy"
+unit = "1"
+
+[[variables]]
+dataset = "waters_tyk2"
+name = "b_factor"
+unit = "A^2"
+
+[[variables]]
+dataset = "waters_tyk2"
+name = "u_iso_A"
+unit = "A"
+
+[[variables]]
+dataset = "waters_tyk2"
+name = "frame_worst_ca_A"
+unit = "A"
+
+[[relationships]]
+id = "F1_tyk2_the_simulation_receptor_is_in_the_deposited_entrys_frame_KNOWN_ANSWER"
+x = "waters_tyk2.frame_worst_ca_A"
+y = "waters_tyk2.frame_worst_ca_A"
+kind = "value"
+method = "mean"
+claimed_range = [0.0, 0.05]
+resampling_unit = "water"
+evidence.source = "KNOWN ANSWER, as F1 for p38, on 4GIH."
+evidence.locator = "data/site_waters_tyk2.csv :: frame_worst_ca_A"
+evidence.note = """NOTE added 2026-11-13, as for F1_p38; range UNCHANGED, adjudicated as registered, REFUTED at 0.4693 A. The nearest-neighbour maximum is the wrong statistic where the two files hold different residue sets. Replaced by F2_tyk2 and F3_tyk2."""
+
+[[datasets]]
+id = "waters_thrombin"
+origin = "computed"
+level = "reference"
+files = ["data/site_waters_thrombin.csv"]
+title = "thrombin (2ZFF): one row per deposited water oxygen in and near the 8 A GCMC site"
+resampling_unit = "water"
+
+[[variables]]
+dataset = "waters_thrombin"
+name = "occupancy"
+unit = "1"
+
+[[variables]]
+dataset = "waters_thrombin"
+name = "b_factor"
+unit = "A^2"
+
+[[variables]]
+dataset = "waters_thrombin"
+name = "u_iso_A"
+unit = "A"
+
+[[variables]]
+dataset = "waters_thrombin"
+name = "frame_worst_ca_A"
+unit = "A"
+
+[[relationships]]
+id = "F1_thrombin_the_simulation_receptor_is_in_the_deposited_entrys_frame_KNOWN_ANSWER"
+x = "waters_thrombin.frame_worst_ca_A"
+y = "waters_thrombin.frame_worst_ca_A"
+kind = "value"
+method = "mean"
+claimed_range = [0.0, 0.05]
+resampling_unit = "water"
+evidence.source = "KNOWN ANSWER, as F1 for p38, on 2ZFF, which is the 1.47 A structure of the three."
+evidence.locator = "data/site_waters_thrombin.csv :: frame_worst_ca_A"
+evidence.note = """NOTE added 2026-11-13, as for F1_p38; range UNCHANGED, adjudicated as registered, REFUTED at 8.3029 A, the largest of the three. 2ZFF holds 296 C-alpha against the prepared receptor's 286 and has three chains (H, I, L) against the prepared file's two, so the nearest-neighbour maximum is measuring which residues each file keeps, not where they are. Replaced by F2_thrombin and F3_thrombin."""
+
+# =============================================================================================
+# AMENDMENT 1, registered 2026-11-13 after the stage-1 tables were built once and before they
+# were rebuilt with the columns below, none of which existed when this was written. The stage-1
+# file is kept at data/context.stage1.toml.bak.
+#
+# WHAT HAD BEEN SEEN, so that nothing below is called blind that is not: the three entries were
+# fetched and the first stage-1 table was built, which gave `frame_worst_ca_A` of 4.69, 8.30 and
+# 0.47 A (F1 refuted on all three targets, see its notes), 287, 119 and 159 deposited waters per
+# entry with 5, 3 and 5 of them inside the 8 A sphere, every one of those at occupancy 1.00, and
+# B-factors of 31 to 53 A^2. Nothing about any simulation exists: no retention number, no
+# seeded run, and no cohort count for any target other than these three.
+#
+# OCCUPANCY WEIGHTING IS REGISTERED AND NOT USED YET. The owner asked for an occupancy-weighted
+# score. Every deposited water inside these three sites carries occupancy 1.00, so a weighted
+# score and an unweighted one are the same number here and a claim on the difference would be a
+# claim about nothing. The estimator is registered in context.pending.toml instead, and the
+# sweep below is what says whether any benchmark target has partially occupied site water.
+# =============================================================================================
+
+[[variables]]
+dataset = "waters_p38"
+name = "frac_matched_within_0p5A"
+unit = "1"
+description = "Share of the atoms the entry and the prepared receptor BOTH have (matched on chain, residue number and atom name) whose positions agree within 0.5 A. Constant within a table."
+
+[[variables]]
+dataset = "waters_p38"
+name = "local_env_ok"
+unit = "1"
+description = "1 when the matched heavy atoms within 5 A of THIS water moved by 0.5 A RMSD or less between the entry and the prepared receptor: the local frame this water would be seeded into is the one it was modelled in."
+
+[[variables]]
+dataset = "waters_p38"
+name = "dist_to_entry_ligand_A"
+unit = "A"
+description = "Distance from this water to the nearest heavy atom of the entry's own co-crystal ligand, the molecule that was bound when the water was modelled."
+
+[[variables]]
+dataset = "waters_tyk2"
+name = "frac_matched_within_0p5A"
+unit = "1"
+
+[[variables]]
+dataset = "waters_tyk2"
+name = "local_env_ok"
+unit = "1"
+
+[[variables]]
+dataset = "waters_tyk2"
+name = "dist_to_entry_ligand_A"
+unit = "A"
+
+[[variables]]
+dataset = "waters_thrombin"
+name = "frac_matched_within_0p5A"
+unit = "1"
+
+[[variables]]
+dataset = "waters_thrombin"
+name = "local_env_ok"
+unit = "1"
+
+[[variables]]
+dataset = "waters_thrombin"
+name = "dist_to_entry_ligand_A"
+unit = "A"
+
+[[relationships]]
+id = "F2_p38_the_two_files_agree_where_they_hold_the_same_atom_KNOWN_ANSWER"
+x = "waters_p38.frac_matched_within_0p5A"
+y = "waters_p38.frac_matched_within_0p5A"
+kind = "value"
+method = "mean"
+claimed_range = [0.95, 1.0]
+resampling_unit = "water"
+evidence.source = """KNOWN ANSWER and the dated replacement for F1_p38, registered 2026-11-13 before the column existed. F1 asked for the largest distance from a prepared C-alpha to the NEAREST entry C-alpha, and that statistic was the wrong one: the two files do not hold the same residues (349 C-alpha against 347 here, 286 against 296 for thrombin), so an unmatched residue is paired with whatever is closest and the mismatch is reported as a frame error. This matches on chain, residue number and atom name, compares only atoms that are the same atom, and asks what share of them agree within 0.5 A. It must be essentially 1 because the prepared receptor is the entry's own coordinates, minimised; if it is not, the deposited waters have to be superposed before anything else happens. 0.5 A is the agreement a minimisation is allowed; it is our choice, and the RMSD and the maximum over the same matched pairs are columns beside it."""
+evidence.locator = "data/site_waters_p38.csv :: frac_matched_within_0p5A, ca_rmsd_matched_A, ca_max_matched_A"
+
+[[relationships]]
+id = "F3_p38_each_water_sits_in_a_neighbourhood_that_did_not_move_KNOWN_ANSWER"
+x = "waters_p38.local_env_ok"
+y = "waters_p38.local_env_ok"
+kind = "value"
+method = "fraction"
+claimed_range = [0.9, 1.0]
+resampling_unit = "water"
+evidence.source = """KNOWN ANSWER, per water, and the one that decides whether a water is usable at all. A global frame statistic cannot say whether THIS water can be seeded: what matters is whether the atoms around it moved between the entry it was modelled in and the receptor it would be simulated in. The column is the RMSD of the matched heavy atoms within 5 A of the water, and the claim is that at least nine in ten waters sit in a neighbourhood that moved by at most 0.5 A. A water that fails it is not evidence against the method, it is a water whose target position belongs to a structure the simulation is not running, and the stage-2 claims will exclude it by name with this column as the reason."""
+evidence.locator = "data/site_waters_p38.csv :: local_env_ok, local_env_rmsd_A"
+evidence.note = """NOTE added 2026-11-13 after the first adjudication; the claimed range is UNCHANGED and the claim is adjudicated as registered, REFUTED at 0.861 [0.819, 0.899] over 287 waters. THE POPULATION IS WRONG, not the method and not the frames: this reads every deposited water in the entry, and 282 of the 287 are on the surface, where a side chain that moved during preparation makes the local RMSD exceed 0.5 A. It says nothing about the site. Of the five waters inside the 8 A sphere, all five have a local RMSD of 0.29 to 0.42 A and pass. The dated replacement, registered before its table existed, is F4_p38, over the in-sphere waters alone."""
+
+[[relationships]]
+id = "F2_tyk2_the_two_files_agree_where_they_hold_the_same_atom_KNOWN_ANSWER"
+x = "waters_tyk2.frac_matched_within_0p5A"
+y = "waters_tyk2.frac_matched_within_0p5A"
+kind = "value"
+method = "mean"
+claimed_range = [0.95, 1.0]
+resampling_unit = "water"
+evidence.source = "KNOWN ANSWER, as F2 for p38, on 4GIH."
+evidence.locator = "data/site_waters_tyk2.csv :: frac_matched_within_0p5A"
+
+[[relationships]]
+id = "F3_tyk2_each_water_sits_in_a_neighbourhood_that_did_not_move_KNOWN_ANSWER"
+x = "waters_tyk2.local_env_ok"
+y = "waters_tyk2.local_env_ok"
+kind = "value"
+method = "fraction"
+claimed_range = [0.9, 1.0]
+resampling_unit = "water"
+evidence.source = "KNOWN ANSWER, as F3 for p38. tyk2 has 3 waters in the sphere, so this cannot be confirmed by its interval, only refuted."
+evidence.locator = "data/site_waters_tyk2.csv :: local_env_ok, local_env_rmsd_A"
+
+[[relationships]]
+id = "F2_thrombin_the_two_files_agree_where_they_hold_the_same_atom_KNOWN_ANSWER"
+x = "waters_thrombin.frac_matched_within_0p5A"
+y = "waters_thrombin.frac_matched_within_0p5A"
+kind = "value"
+method = "mean"
+claimed_range = [0.95, 1.0]
+resampling_unit = "water"
+evidence.source = "KNOWN ANSWER, as F2 for p38, on 2ZFF, whose prepared receptor and entry differ most by the nearest-neighbour statistic F1 used (8.30 A), which is what makes the matched version worth having."
+evidence.locator = "data/site_waters_thrombin.csv :: frac_matched_within_0p5A"
+
+[[relationships]]
+id = "F3_thrombin_each_water_sits_in_a_neighbourhood_that_did_not_move_KNOWN_ANSWER"
+x = "waters_thrombin.local_env_ok"
+y = "waters_thrombin.local_env_ok"
+kind = "value"
+method = "fraction"
+claimed_range = [0.9, 1.0]
+resampling_unit = "water"
+evidence.source = "KNOWN ANSWER, as F3 for p38, on 2ZFF."
+evidence.locator = "data/site_waters_thrombin.csv :: local_env_ok, local_env_rmsd_A"
+evidence.note = """NOTE added 2026-11-13, as for F3_p38; range UNCHANGED, adjudicated as registered, REFUTED at 0.843 [0.786, 0.899] over 159 waters, almost all of them on the surface. All five waters inside the sphere pass at 0.13 to 0.24 A. Replaced by F4_thrombin."""
+
+# ---------------------------------------------------------------------------------------------
+# HOW MANY TARGETS A RETENTION EXPERIMENT NEEDS. One row per PLBenchmark target, counted before
+# any of them is simulated.
+# ---------------------------------------------------------------------------------------------
+
+[[datasets]]
+id = "cohort"
+origin = "computed"
+level = "reference"
+files = ["data/cohort_sizing.csv"]
+title = "One row per PLBenchmark target: its deposited entry, the resolution, the co-crystal ligand found in it, and the number of deposited waters within 6, 8, 10 and 12 A of that ligand's centroid, with their occupancy and B range"
+resampling_unit = "target"
+
+[[variables]]
+dataset = "cohort"
+name = "n_waters_8A"
+unit = "1"
+description = "Deposited water oxygens within 8 A of the co-crystal ligand's heavy-atom centroid: the cohort one target contributes to a retention experiment at the GCMC sphere radius."
+
+[[variables]]
+dataset = "cohort"
+name = "n_occ_below_1_8A"
+unit = "1"
+description = "Of those, how many carry an occupancy below 1.00. This is what says whether occupancy weighting has anything to weight."
+
+[[variables]]
+dataset = "cohort"
+name = "target"
+unit = "1"
+description = "The resampling unit of this table."
+
+[[relationships]]
+id = "C1_a_target_contributes_at_least_nine_site_waters"
+x = "cohort.n_waters_8A"
+y = "cohort.n_waters_8A"
+kind = "value"
+method = "mean"
+claimed_range = [9.0, inf]
+resampling_unit = "target"
+evidence.source = """THE DESIGN REQUIREMENT, registered as a claim before the sweep ran, and nine is not an invented threshold: it is the smallest n at which a per-target count claim can agree with a range starting at 0.5, because the exact Clopper-Pearson lower bound at n of n is 0.025^(1/n), which is 0.478 at 5 waters, 0.717 at 9 and 0.741 at 10. A target with fewer than nine site waters cannot carry a per-target retention claim that is capable of agreeing, whatever the method does. The claim is the mean over PLBenchmark's 15 targets, with the bootstrap over targets, and a refutation says the experiment must pool waters across targets with the target as a stratum, or move to structures that hold more site water, and NOT that the method is bad. Seen before registering: the three targets that have prepared receptors hold 5, 3 and 5. The other twelve had not been counted in any form."""
+evidence.locator = "data/cohort_sizing.csv :: n_waters_8A"
+
+[[relationships]]
+id = "C2_the_benchmark_entries_carry_partially_occupied_site_water"
+x = "cohort.n_occ_below_1_8A"
+y = "cohort.n_occ_below_1_8A"
+kind = "value"
+method = "mean"
+claimed_range = [1.0, inf]
+resampling_unit = "target"
+evidence.source = """Whether the owner's occupancy weighting has anything to weight in this benchmark, registered before the sweep. A deposited water at occupancy 0.5 is half a water and should count half; a cohort in which every water is modelled at 1.00 makes the weighted and the unweighted score the same number. The claim is that a target carries at least one partially occupied water inside its 8 A site, on average over the 15 targets. Seen before registering: all 13 site waters of the three prepared targets are at occupancy 1.00, which is why this is worth asking of the other twelve rather than assumed. A refutation says the occupancy dimension of the owner's design cannot be exercised on PLBenchmark and needs either another structure source or a different question; the weighted estimator stays registered in context.pending.toml until there is something to weight."""
+evidence.locator = "data/cohort_sizing.csv :: n_occ_below_1_8A"
+
+# =============================================================================================
+# AMENDMENT 2, registered 2026-11-13 before the in-sphere tables existed, after the first
+# adjudication showed F3's population is the whole entry rather than the site.
+# =============================================================================================
+
+[[datasets]]
+id = "site_p38"
+origin = "computed"
+level = "reference"
+files = ["data/site_waters_in_sphere_p38.csv"]
+title = "p38: the deposited waters INSIDE the 8 A GCMC sphere and not excluded, which is the cohort a retention experiment would seed. Same columns as the full table, rows restricted."
+resampling_unit = "water"
+
+[[variables]]
+dataset = "site_p38"
+name = "local_env_ok"
+unit = "1"
+description = "1 when the matched heavy atoms within 5 A of this water moved by at most 0.5 A RMSD between the entry and the prepared receptor."
+
+[[variables]]
+dataset = "site_p38"
+name = "contacts_entry_ligand"
+unit = "1"
+description = "1 when this water is within 4.5 A of a heavy atom of the entry's own co-crystal ligand: it was modelled in a pocket that held that molecule."
+
+[[relationships]]
+id = "F4_p38_every_seedable_water_sits_in_a_neighbourhood_that_did_not_move_KNOWN_ANSWER"
+x = "site_p38.local_env_ok"
+y = "site_p38.local_env_ok"
+kind = "value"
+method = "fraction"
+claimed_range = [0.99, 1.0]
+resampling_unit = "water"
+evidence.source = """KNOWN ANSWER, and the dated replacement for F3_p38, which was registered over the wrong population: F3 reads every water in the entry, 287 of them, almost all on the surface, and a surface water whose side chains moved during preparation refutes it without saying anything about the site. This reads the waters a retention run would actually seed, the ones inside the 8 A sphere. It must come back 1: a water whose own neighbourhood moved cannot be seeded into the prepared receptor at its deposited coordinate, and the stage-2 cohort is whatever passes this."""
+evidence.locator = "data/site_waters_in_sphere_p38.csv :: local_env_ok, local_env_rmsd_A"
+
+[[relationships]]
+id = "L1_p38_the_site_waters_were_modelled_against_the_ligand"
+x = "site_p38.contacts_entry_ligand"
+y = "site_p38.contacts_entry_ligand"
+kind = "value"
+method = "fraction"
+claimed_range = [0.5, 1.0]
+resampling_unit = "water"
+evidence.source = """WHAT PROTOCOL STAGE 2 HAS TO RUN, asked as a claim before the column existed. The deposited waters were modelled with the entry's own ligand bound, and the GCMC sphere is centred on the ligand series. If most site waters are in contact with that ligand, an apo run floods the volume the ligand occupied, and a water lost from such a run has been displaced by the removal of the ligand rather than by the method: the measurement would be of ligand removal, not of retention. The claim is that most of them are in contact, 4.5 A to a ligand heavy atom, which if it agrees means stage 2 must be holo (gcmc_apo.py takes --ligand-sdf, and thira's copy has it) or must restrict itself to the waters that are not. This is a claim about the INPUT, not about any method, and it is the one that decides whether the seeded runs can be apo."""
+evidence.locator = "data/site_waters_in_sphere_p38.csv :: contacts_entry_ligand, dist_to_entry_ligand_A"
+
+[[datasets]]
+id = "site_tyk2"
+origin = "computed"
+level = "reference"
+files = ["data/site_waters_in_sphere_tyk2.csv"]
+title = "tyk2: the deposited waters inside the 8 A GCMC sphere and not excluded"
+resampling_unit = "water"
+
+[[variables]]
+dataset = "site_tyk2"
+name = "local_env_ok"
+unit = "1"
+
+[[variables]]
+dataset = "site_tyk2"
+name = "contacts_entry_ligand"
+unit = "1"
+
+[[relationships]]
+id = "F4_tyk2_every_seedable_water_sits_in_a_neighbourhood_that_did_not_move_KNOWN_ANSWER"
+x = "site_tyk2.local_env_ok"
+y = "site_tyk2.local_env_ok"
+kind = "value"
+method = "fraction"
+claimed_range = [0.99, 1.0]
+resampling_unit = "water"
+evidence.source = "KNOWN ANSWER, as F4 for p38. tyk2's sphere holds 3 waters, so this can be refuted and cannot be confirmed by its interval."
+evidence.locator = "data/site_waters_in_sphere_tyk2.csv :: local_env_ok"
+
+[[relationships]]
+id = "L1_tyk2_the_site_waters_were_modelled_against_the_ligand"
+x = "site_tyk2.contacts_entry_ligand"
+y = "site_tyk2.contacts_entry_ligand"
+kind = "value"
+method = "fraction"
+claimed_range = [0.5, 1.0]
+resampling_unit = "water"
+evidence.source = "As L1 for p38, on tyk2."
+evidence.locator = "data/site_waters_in_sphere_tyk2.csv :: contacts_entry_ligand"
+
+[[datasets]]
+id = "site_thrombin"
+origin = "computed"
+level = "reference"
+files = ["data/site_waters_in_sphere_thrombin.csv"]
+title = "thrombin: the deposited waters inside the 8 A GCMC sphere and not excluded"
+resampling_unit = "water"
+
+[[variables]]
+dataset = "site_thrombin"
+name = "local_env_ok"
+unit = "1"
+
+[[variables]]
+dataset = "site_thrombin"
+name = "contacts_entry_ligand"
+unit = "1"
+
+[[relationships]]
+id = "F4_thrombin_every_seedable_water_sits_in_a_neighbourhood_that_did_not_move_KNOWN_ANSWER"
+x = "site_thrombin.local_env_ok"
+y = "site_thrombin.local_env_ok"
+kind = "value"
+method = "fraction"
+claimed_range = [0.99, 1.0]
+resampling_unit = "water"
+evidence.source = "KNOWN ANSWER, as F4 for p38, on 2ZFF."
+evidence.locator = "data/site_waters_in_sphere_thrombin.csv :: local_env_ok"
+
+[[relationships]]
+id = "L1_thrombin_the_site_waters_were_modelled_against_the_ligand"
+x = "site_thrombin.contacts_entry_ligand"
+y = "site_thrombin.contacts_entry_ligand"
+kind = "value"
+method = "fraction"
+claimed_range = [0.5, 1.0]
+resampling_unit = "water"
+evidence.source = "As L1 for p38, on thrombin, whose site holds the one water of the thirteen that is further than 4.5 A from the ligand."
+evidence.locator = "data/site_waters_in_sphere_thrombin.csv :: contacts_entry_ligand"

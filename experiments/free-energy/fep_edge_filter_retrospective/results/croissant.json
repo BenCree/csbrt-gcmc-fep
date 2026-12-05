@@ -1,0 +1,513 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "fep_edge_filter_retrospective",
+  "description": "Does rejecting FEP edges by a declared rule improve the EV-A71 network fit? A retrospective test against random edge removal",
+  "https://w3id.org/claimcheck/ns#context": "",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "version": "0.1.0",
+  "datePublished": "2026-11-28",
+  "citation": "Retrospective recomputation of the edge-rejection proposal in\n/home/ben/code/projects/free-energy/csbrt-gcmc-fep/FEP_SCATTER_DIAGNOSIS.md on the\ntables of /home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_filter_replicates_csv",
+      "name": "data_filter_replicates_csv",
+      "contentUrl": "../data/filter_replicates.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "a8b3249489e9e36fbefc18e3622c44511a9b6b5f8ff167c1c315db340a53899a",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_random_draws_csv",
+      "name": "data_random_draws_csv",
+      "contentUrl": "../data/random_draws.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "e27ce436e4f6e8ae47e221c00b69d1e343386c439c9d9290192b78e59f7af4c1",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_known_answer_csv",
+      "name": "data_known_answer_csv",
+      "contentUrl": "../data/known_answer.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "71f6c1badfdd7ec9c8888635b2288192dc47bdd095076a253ac88f16cac0a401",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_filter_replicates_csv_records",
+      "name": "data_filter_replicates_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "filter_replicates",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_filter_replicates_csv_records/delta_spearman",
+          "name": "delta_spearman",
+          "description": "Spearman of the filtered fit minus Spearman of the unfiltered fit, both over the same ligands (the largest connected component of the filtered network), predicted ligand dG against experimental dG, mean-centred. Positive means the filter helped.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_filter_replicates_csv"
+            },
+            "extract": {
+              "column": "delta_spearman"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_filter_replicates_csv_records/null_delta_spearman",
+          "name": "null_delta_spearman",
+          "description": "The same difference with both thresholds at infinity, so no edge is removed. Exactly 0 by construction; a non-zero value means the pipeline changes the fit by itself.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_filter_replicates_csv"
+            },
+            "extract": {
+              "column": "null_delta_spearman"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_filter_replicates_csv_records/null_delta_rmse",
+          "name": "null_delta_rmse",
+          "description": "RMSE difference with no edge removed. Exactly 0 by construction.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_filter_replicates_csv"
+            },
+            "extract": {
+              "column": "null_delta_rmse"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_filter_replicates_csv_records/spearman_improved",
+          "name": "spearman_improved",
+          "description": "1 when the filtered Spearman exceeds the unfiltered one in that replicate.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_filter_replicates_csv"
+            },
+            "extract": {
+              "column": "spearman_improved"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_filter_replicates_csv_records/rmse_improved",
+          "name": "rmse_improved",
+          "description": "1 when the filtered RMSE is below the unfiltered one in that replicate.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_filter_replicates_csv"
+            },
+            "extract": {
+              "column": "rmse_improved"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_filter_replicates_csv_records/rmse_gain",
+          "name": "rmse_gain",
+          "description": "Unfiltered RMSE minus filtered RMSE, mean-centred dG against experiment. Positive means the filter helped.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_filter_replicates_csv"
+            },
+            "extract": {
+              "column": "rmse_gain"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_filter_replicates_csv_records/const_one",
+          "name": "const_one",
+          "description": "A constant column for the degenerate control.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_filter_replicates_csv"
+            },
+            "extract": {
+              "column": "const_one"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per replicate: the network fit's Spearman and RMSE against experiment before and after the declared edge filter, and the null filter"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_random_draws_csv_records",
+      "name": "data_random_draws_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "random_draws",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_random_draws_csv_records/delta_spearman",
+          "name": "delta_spearman",
+          "description": "Spearman change from removing the same number of edges at random, over the same ligands, with the evaluation ligands kept connected.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_random_draws_csv"
+            },
+            "extract": {
+              "column": "delta_spearman"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_random_draws_csv_records/beats_filter_spearman",
+          "name": "beats_filter_spearman",
+          "description": "1 when this random removal changed Spearman by at least as much as the declared filter did in the same replicate.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_random_draws_csv"
+            },
+            "extract": {
+              "column": "beats_filter_spearman"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_random_draws_csv_records/beats_filter_rmse",
+          "name": "beats_filter_rmse",
+          "description": "1 when this random removal lowered RMSE by at least as much as the declared filter did in the same replicate.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_random_draws_csv"
+            },
+            "extract": {
+              "column": "beats_filter_rmse"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per random removal draw and replicate: the same number of edges removed as the filter removed, the change in Spearman and RMSE, and whether it matched or beat the filter"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_known_answer_csv_records",
+      "name": "data_known_answer_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "known_answer",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_known_answer_csv_records/abs_diff_to_document",
+          "name": "abs_diff_to_document",
+          "description": "Absolute difference between this experiment's unfiltered Spearman over all ligands and the value FEP_SCATTER_DIAGNOSIS.md quotes for the same replicate (0.696, -0.061, 0.042).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_known_answer_csv"
+            },
+            "extract": {
+              "column": "abs_diff_to_document"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per replicate: this experiment's unfiltered Spearman against the document's quoted value for the same replicate"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "filter_replicates.null_delta_spearman",
+      "y": "filter_replicates.null_delta_spearman",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.0,
+      "ciLow": 0.0,
+      "ciHigh": 0.0,
+      "nUnits": 3,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [0, 0] for mean = 0, resampling 3 replicate(s)",
+      "evidenceSource": "KNOWN ANSWER. With both thresholds at infinity no edge is removed, so the filtered fit is the unfiltered fit and the change must be exactly 0. A non-zero value means the scoring path alters the fit by itself and no delta in this file means anything.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "known_answer.abs_diff_to_document",
+      "y": "known_answer.abs_diff_to_document",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        0.001
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 0.001,
+      "estimate": 0.000186,
+      "ciLow": 0.00015,
+      "ciHigh": 0.000252,
+      "nUnits": 3,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.0001496, 0.0002522] for mean = 0.0001857, resampling 3 replicate(s) lies within the claimed range [0, 0.001]",
+      "evidenceSource": "KNOWN ANSWER. FEP_SCATTER_DIAGNOSIS.md quotes the unfiltered network Spearman per replicate to three decimals (0.696, -0.061, 0.042). This experiment's own weighted least-squares fit should land within a rounding of each. The range 0.001 is twice the rounding. If it is refuted, the weights or anchoring differ from the document's fit, and every filter result is on a different fit from the one the document describes.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "filter_replicates.const_one",
+      "y": "filter_replicates.delta_spearman",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 1.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": null,
+      "ciLow": null,
+      "ciHigh": null,
+      "nUnits": null,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "r is undefined on 3 usable pair(s)",
+      "evidenceSource": "DEGENERATE CONTROL. A rank correlation against a constant column is undefined and MUST come back unverifiable.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "random_draws.beats_filter_spearman",
+      "y": "random_draws.beats_filter_spearman",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        0.05
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 0.05,
+      "estimate": 0.207547,
+      "ciLow": 0.175347,
+      "ciHigh": 0.240204,
+      "nUnits": 529,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [0.1753, 0.2402] for fraction = 0.2075, resampling 529 draw(s) lies OUTSIDE the claimed range [0, 0.05]",
+      "evidenceSource": "POST-HOC. The share of 1000 random same-size edge removals, in each of three replicates, that change Spearman by at least as much as the declared filter. At most 0.05 means the filter did better than 95% of random removals, an empirical one-sided p. The expectation is that it does, because the document's own largest residuals identify edges that disagree with the rest of the network. A refutation means the filter picks no better than chance and the diagnosis's second proposed check does not help the fit.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "random_draws.beats_filter_rmse",
+      "y": "random_draws.beats_filter_rmse",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        0.05
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 0.05,
+      "estimate": 0.166381,
+      "ciLow": 0.137457,
+      "ciHigh": 0.196213,
+      "nUnits": 529,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [0.1375, 0.1962] for fraction = 0.1664, resampling 529 draw(s) lies OUTSIDE the claimed range [0, 0.05]",
+      "evidenceSource": "POST-HOC. The same comparison on mean-centred RMSE in kcal/mol. Registered beside M1 so a filter that helps rank and hurts error, or the reverse, is visible.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "filter_replicates.spearman_improved",
+      "y": "filter_replicates.spearman_improved",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 0.666667,
+      "ciLow": 0.094299,
+      "ciHigh": 0.991596,
+      "nUnits": 3,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the exact 95% Clopper-Pearson CI [0.0943, 0.9916] for the share = 0.6667 (2 of 3 replicate(s) pass, 0 dropped as missing; exact two-sided binomial p = 1 against 0.5), 3 independent replicate(s), nothing resampled straddles a bound of the claimed range [0.5, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "POST-HOC, AND EXPECTED UNVERIFIABLE. 3 of 3 gives a Clopper-Pearson interval of [0.292, 1.0], which straddles 0.5, so this claim cannot resolve however the numbers fall. Registered so that nobody reads 3 improvements out of 3 replicates as established. The resolving claims are M1 and M2.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "filter_replicates.rmse_improved",
+      "y": "filter_replicates.rmse_improved",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 0.666667,
+      "ciLow": 0.094299,
+      "ciHigh": 0.991596,
+      "nUnits": 3,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the exact 95% Clopper-Pearson CI [0.0943, 0.9916] for the share = 0.6667 (2 of 3 replicate(s) pass, 0 dropped as missing; exact two-sided binomial p = 1 against 0.5), 3 independent replicate(s), nothing resampled straddles a bound of the claimed range [0.5, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "POST-HOC, AND EXPECTED UNVERIFIABLE for the reason given in M3.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "random_draws.delta_spearman",
+      "y": "random_draws.delta_spearman",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        null,
+        0.05
+      ],
+      "claimedLow": null,
+      "claimedHigh": 0.05,
+      "estimate": -0.12674,
+      "ciLow": -0.148772,
+      "ciHigh": -0.106029,
+      "nUnits": 529,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [-0.1488, -0.106] for mean = -0.1267, resampling 529 draw(s) lies within the claimed range [-inf, 0.05]",
+      "evidenceSource": "RANDOM CONTROL. Removing edges at random, with the evaluation ligands kept connected, should not raise Spearman on average. If this is refuted the network fit improves just from having fewer edges and M1 and M2 are not measuring edge quality. Mean over draws and replicates pooled; a mean over replicates mixes three offsets, so it is the draw that is the unit.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    }
+  ]
+}

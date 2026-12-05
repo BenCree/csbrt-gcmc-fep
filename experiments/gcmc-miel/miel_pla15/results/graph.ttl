@@ -1,0 +1,133 @@
+@prefix cr: <http://mlcommons.org/croissant/> .
+@prefix evi: <https://w3id.org/EVI#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sc: <https://schema.org/> .
+@prefix tl: <https://w3id.org/claimcheck/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/exp/miel_pla15/verdict/K1_our_run_reproduces_the_published_run> a evi:Method ;
+    rdfs:label "recomputed pearson from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/miel_pla15/relationship/K1_our_run_reproduces_the_published_run> .
+
+<https://w3id.org/claimcheck/graph> a owl:Ontology ;
+    owl:imports <https://w3id.org/EVI> .
+
+<https://w3id.org/claimcheck/node/miel_orbmol> a tl:Node ;
+    rdfs:label "miel_orbmol" ;
+    tl:nodeKind "method" .
+
+<https://w3id.org/claimcheck/node/miel_rerun> a tl:Node ;
+    rdfs:label "miel_rerun" ;
+    tl:nodeKind "method" .
+
+<https://w3id.org/claimcheck/exp/miel_pla15/evidence/K1_our_run_reproduces_the_published_run> a evi:Evidence ;
+    rdfs:label "The known answer: same commit, same inputs, same configuration. Anything below 0.999 means a different environment or input, and nothing else here is read." ;
+    sc:identifier "data/dry.csv :: ours_kcal_mol, published_kcal_mol" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/miel_pla15/relationship/K1_our_run_reproduces_the_published_run> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/miel_pla15/evidence/K2_published_ranking_against_ccsdt> a evi:Evidence ;
+    rdfs:label "The published Spearman over 15 systems, recomputed on our run." ;
+    sc:identifier "data/dry.csv :: ours_kcal_mol, reference_kcal_mol" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/miel_pla15/relationship/K2_published_ranking_against_ccsdt> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/miel_pla15/evidence/R1_random_ranks_nothing> a evi:Evidence ;
+    rdfs:label "The random control; its interval is the width at 15 systems below which no ranking claim resolves." ;
+    sc:identifier "data/dry.csv :: random_u, reference_kcal_mol" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/miel_pla15/relationship/R1_random_ranks_nothing> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/miel_pla15/records/dry.published_kcal_mol> a cr:Field ;
+    rdfs:comment "The same quantity from miel_benchmarking's committed per-system JSON." ;
+    sc:name "published_kcal_mol" ;
+    tl:inDataset "dry" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/miel_pla15/file/data_dry_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/miel_pla15/records/dry.random_u> a cr:Field ;
+    rdfs:comment "One standard Gaussian draw per system, seeded 20260926." ;
+    sc:name "random_u" ;
+    tl:inDataset "dry" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/miel_pla15/file/data_dry_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/miel_pla15/relationship/K2_published_ranking_against_ccsdt> a tl:Relationship ;
+    rdfs:comment "claimed 0.886 lies within the 95% CI [0.585, 0.985] for r = 0.886, resampling 15 system(s)" ;
+    tl:ciHigh 9.85455e-01 ;
+    tl:ciLow 5.85455e-01 ;
+    tl:claimId "K2_published_ranking_against_ccsdt" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 8.86e-01 ;
+    tl:estimate 8.85714e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/miel_pla15> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "system" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/miel_pla15/evidence/K2_published_ranking_against_ccsdt> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/miel_pla15/records/dry.ours_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/miel_pla15/records/dry.reference_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/miel_pla15/relationship/R1_random_ranks_nothing> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.768, 0.052] for r = -0.439, resampling 15 system(s)" ;
+    tl:ciHigh 5.2252e-02 ;
+    tl:ciLow -7.68382e-01 ;
+    tl:claimId "R1_random_ranks_nothing" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -4.39286e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/miel_pla15> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "system" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/miel_pla15/evidence/R1_random_ranks_nothing> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/miel_pla15/records/dry.random_u> ;
+    tl:y <https://w3id.org/claimcheck/exp/miel_pla15/records/dry.reference_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/miel_pla15/records/dry.ours_kcal_mol> a cr:Field ;
+    rdfs:comment "miel mlp_interaction_energy, OrbMol-v2, this run." ;
+    sc:name "ours_kcal_mol" ;
+    tl:inDataset "dry" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/miel_pla15/file/data_dry_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/miel_pla15/records/dry.reference_kcal_mol> a cr:Field ;
+    rdfs:comment "PLA15 reference: CCSD(T)/CBS additive plus B3LYP-D3 non-additive (PLA15_source/reference_energies.txt)." ;
+    sc:name "reference_kcal_mol" ;
+    tl:inDataset "dry" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/miel_pla15/file/data_dry_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/miel_pla15/relationship/K1_our_run_reproduces_the_published_run> a tl:Relationship ;
+    rdfs:comment "claimed 0.999 lies OUTSIDE the 95% CI [1.000, 1.000] for r = 1.000, resampling 15 system(s)" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 9.99999e-01 ;
+    tl:claimId "K1_our_run_reproduces_the_published_run" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 9.99e-01 ;
+    tl:estimate 9.99999e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/miel_pla15> ;
+    tl:method "pearson" ;
+    tl:resamplingUnit "system" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/miel_pla15/evidence/K1_our_run_reproduces_the_published_run> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/miel_pla15/records/dry.ours_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/miel_pla15/records/dry.published_kcal_mol> .
+
+<https://w3id.org/claimcheck/project/miel_pla15> a sc:Dataset ;
+    sc:distribution <https://w3id.org/claimcheck/exp/miel_pla15/file/data_dry_csv> ;
+    sc:name "miel_pla15" .
+
+<https://w3id.org/claimcheck/exp/miel_pla15/file/data_dry_csv> a cr:FileObject ;
+    sc:name "data_dry_csv" ;
+    sc:sha256 "44246b80204f64f393729b329148cc10f79e6df8ec16bd44d069cba5510987a5" ;
+    tl:origin "computed" .
+

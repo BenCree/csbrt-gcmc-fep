@@ -1,0 +1,325 @@
+# Does water improve miel? And are the runs that produce the water any good?
+#
+#   snakemake -n verify          # ALWAYS first
+#   snakemake -c4 verify
+#   snakemake -c4 all
+#
+# Two halves, with different endpoints, because the cohorts support different
+# questions.
+#
+# PLA15, miel's own 15 receptors, has only a DRY QM interaction energy as its
+# reference. Adding water changes the quantity predicted, so that benchmark
+# cannot reward water by construction. What it can answer is how large a term
+# miel is ignoring, measured across an occupancy ladder.
+#
+# A71EV2A has pKD for 492 compounds over 176 Butina clusters, so it is where
+# "does water improve accuracy" is answerable against a physical observable.
+# Its 492 receptors give ONE water network, not 492: measured over 780 pairs,
+# the pocket C-alpha differ by a median of 0.195 A and the pocket side chains
+# by 0.499 A.
+#
+# Nothing here runs GCMC. That is a cluster campaign through `jobreg.py submit`
+# (81052), and these rules read what it produced.
+
+import pathlib
+import sys
+from pathlib import Path
+
+HERE = Path(workflow.basedir)
+sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as CLAIMCHECK_RULES
+
+PY = "/home/ben/miniforge3/envs/mdcath/bin/python"
+GCMC = config.get("gcmc_root", "data/gcmc_equil")
+GHOSTS = config.get("n_ghosts", 200)
+AL_MACE_COHORT = HERE.parent / "gcmc_water_rescore" / "data" / "cohort.csv"
+
+
+rule all:
+    input:
+        "data/verification.csv",
+        "figures/occupancy.png",
+        "data/water_networks.csv",
+
+
+rule verify:
+    """Is every run usable? Eight independent checks, each reporting its number.
+
+    THE POINT OF RUNNING THIS FIRST. Every trajectory failure on this project
+    has been silent: a task exits 0, the file is well formed, and the number
+    inside is wrong. A pocket still filling, a run against its ghost ceiling, a
+    ligand that left, a protein split across the periodic boundary, an energy
+    still relaxing. None is visible in a file count and all are visible in the
+    file's own contents.
+
+    A check whose input is absent SKIPS with a reason and never passes by
+    default, because the difference between "checked and fine" and "could not
+    be checked" is the whole value of the table.
+
+    `--n-ghosts` is supplied rather than defaulted: runs made before
+    gcmc_apo.py recorded the supply cannot be checked from their own files, and
+    a default would pass them against a number nobody verified.
+
+    COST. Seconds for the tabular checks; the structural ones read the
+    trajectory once at a stride. CPU, no GPU.
+    """
+    input:
+        script=HERE / "verify_runs.py",
+        gcmc=GCMC,
+    output:
+        csv="data/verification.csv",
+        report="logs/verification.txt",
+    shell:
+        f"{PY} {{input.script}} --root {{input.gcmc}} --n-ghosts {GHOSTS} "
+        "--out {output.csv} --report {output.report}"
+
+
+rule verify_strict:
+    """The same checks as a hard stop: exit 1 if any run fails one.
+
+    Separate from `verify` because the failures ARE that rule's output and a
+    rule that dies cannot write them. This target is for the place a failure
+    must actually stop something, which is before any water network built from
+    a run enters a comparison.
+    """
+    input:
+        script=HERE / "verify_runs.py",
+        gcmc=GCMC,
+    output:
+        touch("logs/verify_strict.ok"),
+    shell:
+        f"{PY} {{input.script}} --root {{input.gcmc}} --n-ghosts {GHOSTS} "
+        "--strict --out data/verification_strict.csv "
+        "--report logs/verification_strict.txt"
+
+
+rule figure_occupancy:
+    """Occupancy per structure, with the filling curve that produced it inset.
+
+    The two belong together: an occupancy is a fraction of production samples
+    and means nothing until the run had settled, because a pocket still filling
+    assigns low occupancies to sites that would have been wet. The inset is the
+    evidence for the number beside the number.
+    """
+    input:
+        script=HERE / "figure_occupancy.py",
+        gcmc=GCMC,
+    output:
+        png="figures/occupancy.png",
+        report="logs/occupancy.txt",
+    shell:
+        f"{PY} {{input.script}} --gcmc-root {{input.gcmc}} "
+        "--out {output.png} --report {output.report}"
+
+
+rule build_waters:
+    """The water network as a PDB per structure, at each occupancy threshold.
+
+    Molecules come from `waters_final.pdb`, the real waters inside the sphere at
+    the end of production with their hydrogens, NOT from `ghosts.pdb`, which is
+    written before the run with the sphere's waters converted to ghosts: 2OBF
+    has zero oxygens inside its 8 A sphere there where production averaged 13.1.
+    Site files are oxygens only, and an MLP handed a bare oxygen is not scoring
+    water.
+    """
+    input:
+        script=HERE / "build_waters.py",
+        verified="data/verification.csv",
+        gcmc=GCMC,
+    output:
+        csv="data/water_networks.csv",
+        report="logs/build_waters.txt",
+    shell:
+        f"{PY} {{input.script}} --gcmc-root {{input.gcmc}} --out data/networks "
+        "--report {output.report}"
+
+
+# ---------------------------------------------------------------------------
+# THE A71EV2A A/B, 492 COMPOUNDS OVER 176 BUTINA CLUSTERS.
+#
+# Registered as A1 to A5 in context.toml on 2026-09-23, before any compound was
+# scored. The 32-compound version of this comparison is in
+# `data/rowan_ab_arms.csv` and every one of its intervals contains zero, because
+# those 32 are ONE Butina cluster. This is the same comparison at a cohort that
+# can resolve.
+#
+# The cohort wildcard exists so a second campaign does not overwrite the first
+# one's verification table. `run_a71_ab.sh` used to rename the output afterwards
+# with `mv`, which works until two cohorts are built in one session.
+# ---------------------------------------------------------------------------
+
+
+rule verify_cohort:
+    """The eight soundness checks, for any staged GCMC campaign.
+
+    Same script and same thresholds as `verify`; only the root and the output
+    name change. Runs before anything is built from a campaign, because every
+    trajectory failure on this project has been silent and visible only in the
+    file's own contents.
+    """
+    input:
+        script=HERE / "verify_runs.py",
+        root="data/{cohort}",
+    output:
+        csv="data/verify_{cohort}.csv",
+        report="logs/verify_{cohort}.txt",
+    shell:
+        f"{PY} {{input.script}} --root {{input.root}} --n-ghosts {GHOSTS} "
+        "--out {output.csv} --report {output.report}"
+
+
+rule prepare_a71:
+    """The 493-compound cohort: receptors, ligands, formal charges and labels.
+
+    Reads `gcmc_water_rescore`'s cohort join rather than rebuilding it, so both
+    experiments score the same compounds and a difference between them is a
+    difference of method.
+    """
+    input:
+        script=HERE / "prepare_rowan_ab.py",
+        cohort=AL_MACE_COHORT,
+    output:
+        directory("data/a71_full"),
+        names="data/a71_names.txt",
+        report="logs/prepare_a71_full.txt",
+    run:
+        import csv
+        with open(input.cohort) as handle:
+            names = [r["compound_group"] for r in csv.DictReader(handle)]
+        clusters = set()
+        with open(input.cohort) as handle:
+            clusters = {r["butina_cluster"] for r in csv.DictReader(handle)}
+        pathlib.Path(output.names).write_text("\n".join(names) + "\n")
+        print(f"{len(names)} compounds, {len(clusters)} Butina clusters")
+        shell(f"{PY} {input.script} --cohort {input.cohort} "
+              f"--names {output.names} --out {output[0]} "
+              f"--report {output.report}")
+
+
+rule build_a71:
+    """The water network per receptor at each occupancy threshold.
+
+    Waters the ligand displaces are removed and counted, as are any clashing
+    with the receptor, so the arms differ in which waters are present and not in
+    whether a water is sitting inside the ligand.
+    """
+    input:
+        script=HERE / "build_waters.py",
+        root="data/a71_free",
+        verified="data/verify_a71_free.csv",
+        cohort="data/a71_full",
+    output:
+        networks=directory("data/networks_a71"),
+        csv="data/water_networks_a71.csv",
+        report="logs/build_a71.txt",
+    shell:
+        f"{PY} {{input.script}} --gcmc-root {{input.root}} "
+        "--ligands {input.cohort}/ligands.sdf "
+        "--receptors {input.cohort}/receptors "
+        "--out {output.networks} --report {output.report} && "
+        "mv -f data/water_networks.csv {output.csv}"
+
+
+rule merge_a71:
+    """One scored table from sixteen shards, with impossible energies quarantined.
+
+    Two of the 492 came back at order 1e7 kcal/mol against a median of -50.7,
+    which is a failed calculation and not a large interaction energy. They are
+    written to their own table with their values rather than dropped silently.
+    """
+    input:
+        script=HERE / "merge_shards.py",
+        shards="data/a71_shards",
+    output:
+        scored="data/a71_scored.csv",
+        quarantine="data/a71_quarantine.csv",
+        report="logs/merge_a71.txt",
+    shell:
+        f"{PY} {{input.script}} --shards {{input.shards}} "
+        "--out {output.scored} --quarantine {output.quarantine} "
+        "--report {output.report}"
+
+
+rule analyse_a71:
+    """The arms table and the per-compound table the registered claims read.
+
+    `claimcheck.relate` correlates two columns of ONE file, so the joined table
+    is what A1 to A5 point at; the arms table is the same numbers one row per
+    arm, for the figure and for a reader.
+
+    The bootstrap resamples Butina clusters, not compounds, because 492
+    compounds in 176 clusters are not 492 independent draws. Resampling
+    compounds i.i.d. where clusters exist was measured on this project to
+    understate a Spearman standard deviation by 4.04 times.
+    """
+    input:
+        script=HERE / "analyse_rowan_ab.py",
+        scored="data/a71_scored.csv",
+        labels="data/a71_full/labels.csv",
+    output:
+        arms="data/a71_ab_arms.csv",
+        joined="data/a71_joined.csv",
+        report="logs/a71_ab_arms.txt",
+    shell:
+        f"{PY} {{input.script}} --restrained {{input.scored}} "
+        "--labels {input.labels} "
+        "--out {output.arms} --joined {output.joined} --report {output.report}"
+
+
+rule figure_a71:
+    """Every arm against pK_D, and every arm's interval against the control.
+
+    Drawn by the same rule that would draw a confirmed result, because a
+    falsified prediction gets the same figure.
+    """
+    input:
+        script=HERE / "figure_arms.py",
+        joined="data/a71_joined.csv",
+        arms="data/a71_ab_arms.csv",
+    output:
+        png="figures/a71_arms.png",
+        report="logs/a71_arms_figure.txt",
+    shell:
+        f"{PY} {{input.script}} --joined {{input.joined}} --arms {{input.arms}} "
+        "--dataset 'A71EV2A, C-alpha-restrained GCMC network, job 81166' "
+        "--out {output.png} --report {output.report}"
+
+
+rule analyse_rowan:
+    """The same analysis on the 32, which is where the design was measured.
+
+    Kept as a rule rather than left in `run_rowan_ab.sh` so the table that says
+    "this cohort resolves nothing" has a producer, since that statement is the
+    reason the 492 campaign exists and it is quoted in context.toml.
+    """
+    input:
+        script=HERE / "analyse_rowan_ab.py",
+        frozen="data/rowan_scored_frozen.csv",
+        restrained="data/rowan_scored_free.csv",
+        labels="data/rowan_ab/labels.csv",
+    output:
+        arms="data/rowan_ab_arms.csv",
+        joined="data/rowan_joined.csv",
+        report="logs/rowan_ab_arms.txt",
+    shell:
+        f"{PY} {{input.script}} --frozen {{input.frozen}} "
+        "--restrained {input.restrained} --labels {input.labels} "
+        "--out {output.arms} --joined {output.joined} --report {output.report}"
+
+
+rule figure_rowan:
+    """The 32-compound arms figure, drawn the same way as the 492."""
+    input:
+        script=HERE / "figure_arms.py",
+        joined="data/rowan_joined.csv",
+        arms="data/rowan_ab_arms.csv",
+    output:
+        png="figures/rowan_arms.png",
+        report="logs/rowan_arms_figure.txt",
+    shell:
+        f"{PY} {{input.script}} --joined {{input.joined}} --arms {{input.arms}} "
+        "--dataset 'Rowan 32, one Butina cluster' "
+        "--out {output.png} --report {output.report}"
+
+
+include: CLAIMCHECK_RULES

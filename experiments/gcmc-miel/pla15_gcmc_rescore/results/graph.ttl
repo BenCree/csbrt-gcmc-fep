@@ -1,0 +1,203 @@
+@prefix cr: <http://mlcommons.org/croissant/> .
+@prefix evi: <https://w3id.org/EVI#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sc: <https://schema.org/> .
+@prefix tl: <https://w3id.org/claimcheck/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/records/scored.mace_random_kcal_mol> a cr:Field ;
+    rdfs:comment "MACE-OFF23 interaction energy with k randomly placed non-clashing waters (control)." ;
+    sc:name "mace_random_kcal_mol" ;
+    tl:inDataset "scored" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/file/scored_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/records/scored.system> a cr:Field ;
+    rdfs:comment "PDB code. The resampling unit, 15 systems." ;
+    sc:name "system" ;
+    tl:inDataset "scored" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/file/scored_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/records/scored.uma_crystal_kcal_mol> a cr:Field ;
+    rdfs:comment "UMA interaction energy with k deposited crystal waters with real formal charges." ;
+    sc:name "uma_crystal_kcal_mol" ;
+    tl:inDataset "scored" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/file/scored_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/records/scored.uma_dry_kcal_mol> a cr:Field ;
+    rdfs:comment "UMA interaction energy without waters with real formal charges." ;
+    sc:name "uma_dry_kcal_mol" ;
+    tl:inDataset "scored" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/file/scored_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/records/scored.uma_gcmc_kcal_mol> a cr:Field ;
+    rdfs:comment "UMA interaction energy with top k GCMC-equilibrated waters with real formal charges." ;
+    sc:name "uma_gcmc_kcal_mol" ;
+    tl:inDataset "scored" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/file/scored_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/records/scored.uma_random_kcal_mol> a cr:Field ;
+    rdfs:comment "UMA interaction energy with k randomly placed waters with real formal charges." ;
+    sc:name "uma_random_kcal_mol" ;
+    tl:inDataset "scored" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/file/scored_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/evidence/P0_mace_dry_tracks_qm> a evi:Evidence ;
+    rdfs:label """THE KNOWN-ANSWER CONTROL. MACE-OFF23 interaction energy without waters tracks
+the QM reference at rho ~ 0.88 on PLA15. If this does not hold, pairing or scoring
+is broken.
+""" ;
+    sc:identifier "data/scored.csv :: mace_dry_kcal_mol, reference_energy_kcal_mol" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/relationship/P0_mace_dry_tracks_qm> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/evidence/P1_mace_gcmc_tracks_qm> a evi:Evidence ;
+    rdfs:label """THE HYPOTHESIS. MACE-OFF23 with GCMC-equilibrated waters tracks the QM reference.
+Adjudicated beside the paired delta RMSE against dry.
+""" ;
+    sc:identifier "data/scored.csv :: mace_gcmc_kcal_mol, reference_energy_kcal_mol" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/relationship/P1_mace_gcmc_tracks_qm> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/evidence/P2_mace_crystal_tracks_qm> a evi:Evidence ;
+    rdfs:label """THE CEILING. MACE-OFF23 with true deposited crystal waters tracks the QM reference.
+""" ;
+    sc:identifier "data/scored.csv :: mace_crystal_kcal_mol, reference_energy_kcal_mol" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/relationship/P2_mace_crystal_tracks_qm> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/evidence/P3_random_control> a evi:Evidence ;
+    rdfs:label """THE RANDOM CONTROL. Seeded noise against the QM reference. Must contain zero.
+""" ;
+    sc:identifier "data/scored.csv :: random_control, reference_energy_kcal_mol" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/relationship/P3_random_control> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/records/scored.mace_crystal_kcal_mol> a cr:Field ;
+    rdfs:comment "MACE-OFF23 interaction energy with k deposited crystal waters (ceiling)." ;
+    sc:name "mace_crystal_kcal_mol" ;
+    tl:inDataset "scored" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/file/scored_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/records/scored.mace_dry_kcal_mol> a cr:Field ;
+    rdfs:comment "MACE-OFF23 interaction energy without waters (dry baseline)." ;
+    sc:name "mace_dry_kcal_mol" ;
+    tl:inDataset "scored" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/file/scored_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/records/scored.mace_gcmc_kcal_mol> a cr:Field ;
+    rdfs:comment "MACE-OFF23 interaction energy with top k GCMC-equilibrated waters." ;
+    sc:name "mace_gcmc_kcal_mol" ;
+    tl:inDataset "scored" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/file/scored_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/records/scored.random_control> a cr:Field ;
+    rdfs:comment "Seeded uniform random noise against the 15 references." ;
+    sc:name "random_control" ;
+    tl:inDataset "scored" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/file/scored_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/relationship/P0_mace_dry_tracks_qm> a tl:Relationship ;
+    rdfs:comment "claimed 0.85 lies within the 95% CI [0.490, 0.978] for r = 0.843, resampling 15 system(s)" ;
+    tl:ciHigh 9.77982e-01 ;
+    tl:ciLow 4.89908e-01 ;
+    tl:claimId "P0_mace_dry_tracks_qm" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 8.5e-01 ;
+    tl:estimate 8.42857e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/pla15_gcmc_rescore> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "system" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/evidence/P0_mace_dry_tracks_qm> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/records/scored.mace_dry_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/records/scored.reference_energy_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/relationship/P1_mace_gcmc_tracks_qm> a tl:Relationship ;
+    rdfs:comment "claimed 0.85 lies within the 95% CI [0.469, 0.935] for r = 0.786, resampling 15 system(s)" ;
+    tl:ciHigh 9.35135e-01 ;
+    tl:ciLow 4.69314e-01 ;
+    tl:claimId "P1_mace_gcmc_tracks_qm" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 8.5e-01 ;
+    tl:estimate 7.85714e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/pla15_gcmc_rescore> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "system" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/evidence/P1_mace_gcmc_tracks_qm> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/records/scored.mace_gcmc_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/records/scored.reference_energy_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/relationship/P2_mace_crystal_tracks_qm> a tl:Relationship ;
+    rdfs:comment "claimed 0.85 lies within the 95% CI [0.413, 0.985] for r = 0.832, resampling 15 system(s)" ;
+    tl:ciHigh 9.85401e-01 ;
+    tl:ciLow 4.13043e-01 ;
+    tl:claimId "P2_mace_crystal_tracks_qm" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 8.5e-01 ;
+    tl:estimate 8.32143e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/pla15_gcmc_rescore> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "system" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/evidence/P2_mace_crystal_tracks_qm> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/records/scored.mace_crystal_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/records/scored.reference_energy_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/relationship/P3_random_control> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.305, 0.722] for r = 0.279, resampling 15 system(s) — but that interval is 1.027 wide, over the 1.0 at which it stops discriminating. The data cannot tell, which is not the same as the claim holding" ;
+    tl:ciHigh 7.21612e-01 ;
+    tl:ciLow -3.05147e-01 ;
+    tl:claimId "P3_random_control" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 2.78571e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/pla15_gcmc_rescore> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "system" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/evidence/P3_random_control> ;
+    tl:status "untested" ;
+    tl:verdict "unverifiable" ;
+    tl:x <https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/records/scored.random_control> ;
+    tl:y <https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/records/scored.reference_energy_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/records/scored.reference_energy_kcal_mol> a cr:Field ;
+    rdfs:comment "PLA15 high-level CCSD(T)/CBS QM interaction energy. The ground truth reference." ;
+    sc:name "reference_energy_kcal_mol" ;
+    tl:inDataset "scored" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/file/scored_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/project/pla15_gcmc_rescore> a sc:Dataset ;
+    sc:distribution <https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/file/scored_csv> ;
+    sc:name "pla15_gcmc_rescore" .
+
+<https://w3id.org/claimcheck/exp/pla15_gcmc_rescore/file/scored_csv> a cr:FileObject ;
+    sc:name "scored_csv" ;
+    sc:sha256 "1636f6f4fa39d82e92bcd5a9700f9886c53fc5dfabd27165947d06f3e1d5543e" ;
+    tl:origin "computed" .
+

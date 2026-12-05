@@ -1,0 +1,44 @@
+# gcmc_md_classification: GCMC sites as a classifier of MD water occupancy (F1, MCC). Claims in
+# ./context.toml registered 2026-10-21 (sha256 in LOG.md); lab book in ./LOG.md. CPU only, seconds.
+#   SNAKE=/home/ben/miniforge3/envs/snakemake/bin/snakemake; $SNAKE -n; $SNAKE -c2
+import sys
+from pathlib import Path
+
+HERE = Path(workflow.basedir)
+sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as CLAIMCHECK_RULES, interpreter
+
+PY = "/home/ben/miniforge3/envs/flow-windows/bin/python"
+SITES = "/home/ben/code/projects/water-network/gcmc-miel/gcmc_md_water/data/md_sites.csv"
+
+
+rule all:
+    input:
+        "data/classification.csv",
+        "figures/classification.png",
+        "results/claims.json",
+
+
+rule classify:
+    input:
+        script=HERE / "scripts" / "classify.py",
+        sites=SITES,
+    output:
+        "data/classification.csv",
+    log:
+        "logs/classify.log",
+    shell:
+        f"{PY} {{input.script}} --sites {{input.sites}} --out {{output}} > {{log}} 2>&1"
+
+
+rule figure:
+    input:
+        script=HERE / "scripts" / "figure.py",
+        table="data/classification.csv",
+    output:
+        "figures/classification.png",
+    shell:
+        f"{PY} {{input.script}} --table {{input.table}} --out {{output}}"
+
+
+include: CLAIMCHECK_RULES

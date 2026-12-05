@@ -1,0 +1,631 @@
+@prefix cr: <http://mlcommons.org/croissant/> .
+@prefix evi: <https://w3id.org/EVI#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sc: <https://schema.org/> .
+@prefix tl: <https://w3id.org/claimcheck/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/records/sites.n_distinct_waters> a cr:Field ;
+    rdfs:comment "How many different water molecules occupy the site across 2500 frames. One means a structural water; several hundred means bulk solvent passing through." ;
+    sc:name "n_distinct_waters" ;
+    tl:inDataset "sites" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_water_network/file/energy_vs_dynamics_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/verdict/E1_energy_tracks_residence> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/ev71_water_network/relationship/E1_energy_tracks_residence> .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/verdict/P1_energy_tracks_residence_heldout> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/ev71_water_network/relationship/P1_energy_tracks_residence_heldout> .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/verdict/P1b_energy_tracks_residence_without_persistent_sites> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/ev71_water_network/relationship/P1b_energy_tracks_residence_without_persistent_sites> .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/verdict/P2_energy_vs_occupancy_heldout> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/ev71_water_network/relationship/P2_energy_vs_occupancy_heldout> .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/verdict/P3_bridge_control_heldout> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/ev71_water_network/relationship/P3_bridge_control_heldout> .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/verdict/P5_burial_standard_heldout> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/ev71_water_network/relationship/P5_burial_standard_heldout> .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/verdict/P6_energy_beyond_burial_heldout> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/ev71_water_network/relationship/P6_energy_beyond_burial_heldout> .
+
+<https://w3id.org/claimcheck/graph> a owl:Ontology ;
+    owl:imports <https://w3id.org/EVI> .
+
+<https://w3id.org/claimcheck/node/burial_count> a tl:Node ;
+    rdfs:label "burial_count" ;
+    tl:nodeKind "method" .
+
+<https://w3id.org/claimcheck/node/geometric_bridge> a tl:Node ;
+    rdfs:label "geometric_bridge" ;
+    tl:nodeKind "method" .
+
+<https://w3id.org/claimcheck/node/heldout_31_ligands> a tl:Node ;
+    rdfs:label "heldout_31_ligands" ;
+    tl:nodeKind "condition" .
+
+<https://w3id.org/claimcheck/node/mlp_water_eint> a tl:Node ;
+    rdfs:label "mlp_water_eint" ;
+    tl:nodeKind "method" .
+
+<https://w3id.org/claimcheck/node/single_frame_geometry> a tl:Node ;
+    rdfs:label "single_frame_geometry" ;
+    tl:nodeKind "representation" .
+
+<https://w3id.org/claimcheck/node/site_occupancy> a tl:Node ;
+    rdfs:label "site_occupancy" ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/node/water_residence> a tl:Node ;
+    rdfs:label "water_residence" ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/evidence/E1_energy_tracks_residence> a evi:Evidence ;
+    rdfs:label """E1. A DESCRIPTION, not a prediction: written after the numbers existed, on one
+ligand. Claimed at 0.0, the null that a single-frame energy carries no
+information about how long a water stays, and expected to be refuted.
+
+SUPERSEDED, AND THE COMPUTATION WAS WRONG. This reported rho = -0.613 over 28
+sites, and two things about it were faulty. It joined ONE ligand's energies to
+dynamics POOLED OVER ALL 192 RUNS rather than to that ligand's own, so it was
+never a per-ligand quantity. And x6738a is atypical: against its own dynamics it
+gives -0.745 where the held-out median is -0.455. The held-out test on the other
+31 ligands returned -0.447 CI [-0.483, -0.407], which refutes -0.613 while
+confirming the direction, and it is recorded as P1 in the same file. The original
+figure below is kept as written because a description is not improved by editing
+it once the answer is known; it is marked wrong instead.
+
+MEASURED (as computed, and superseded): rho = -0.613 over 28 sites. A more negative interaction energy goes
+with a longer residence, which is the direction physics requires. The two sites
+holding one molecule each, HS009 at -19.37 and HS004 at -18.12 kcal/mol, rank 1
+and 2 of 28, against a bulk mean of -6.14, a separation of 12.61 kcal/mol.
+
+THE PREDICTIVE TEST, which has not been run: the same correlation on the
+remaining 31 ligands of the series, scored the same way. If it holds there, a
+single-frame energy identifies kinetically trapped water without running
+dynamics, and the trajectory is needed only to establish the ground truth once.
+If it does not, this is one pocket's coincidence.
+""" ;
+    sc:identifier "data/energy_vs_dynamics.csv :: mean_e_int_kcal, median_residence_frames" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_water_network/relationship/E1_energy_tracks_residence> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/evidence/E2_occupancy_is_the_weaker_measure> a evi:Evidence ;
+    rdfs:label """E2. THE COMPARISON THAT MATTERS, and also a description rather than a prediction.
+Registered beside E1 so the two are read together: occupancy and residence are
+different quantities and the point is which one the energy tracks better.
+
+MEASURED: rho = -0.414 for occupancy against -0.613 for residence, on the same 28
+sites and the same energies. Occupancy is the weaker of the two because it counts
+a site wet by 490 different molecules the same way as a site wet by one, and that
+is the quantitative form of the whole finding.
+""" ;
+    sc:identifier "data/energy_vs_dynamics.csv :: mean_e_int_kcal, mean_occupancy" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_water_network/relationship/E2_occupancy_is_the_weaker_measure> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/evidence/E3_the_bridge_criterion_finds_nothing> a evi:Evidence ;
+    rdfs:label """E3. THE CONTROL, and the one place the null is expected to HOLD. If the geometric
+water-bridge criterion identified energetically important water, the energy would
+track it as it tracks residence.
+
+MEASURED: rho = -0.025, which is nothing. Across the whole 33-site catalogue the
+median bridge fraction is 0.0006 and exactly one site exceeds 0.10, so the
+criterion is close to constant and can carry almost no information. That single
+site is HS009, which is also the strongest by energy, so the criterion is not
+wrong where it fires; it simply almost never fires.
+""" ;
+    sc:identifier "data/energy_vs_dynamics.csv :: mean_e_int_kcal, bridge_fraction" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_water_network/relationship/E3_the_bridge_criterion_finds_nothing> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/evidence/P1_energy_tracks_residence_heldout> a evi:Evidence ;
+    rdfs:label """P1. THE PREDICTION. Not a null: the claimed value is -0.613, the number measured
+on x6738a alone against pooled dynamics, and the prediction is that the 31
+held-out ligands reproduce it. Registered before any held-out energy existed.
+
+EXPECTED DIRECTION. Negative. A more negative interaction energy should go with a
+longer residence, which is the direction physics requires: a water bound harder
+leaves more slowly.
+
+WHAT A REFUTATION MEANS. If the interval excludes -0.613 the description did not
+transfer, and the honest reading depends on where the interval sits. An interval
+excluding both -0.613 and zero says the effect is real and smaller than one
+ligand suggested, which is the ordinary fate of a number measured once. An
+interval containing zero says this design cannot tell the correlation from zero,
+which is UNRESOLVED and not the same as absent. Only an interval excluding zero
+on the positive side would contradict the physics.
+
+READ IT WITH P1b AND P6. P1 alone cannot separate "the energy ranks sites" from
+"the energy ranks the two sites holding a trapped water first", because 26 of 33
+sites are tied near a residence of 1 to 5 frames. P1b removes those two sites and
+P6 removes burial; a P1 that survives neither is the two-site result.
+""" ;
+    sc:identifier "data/heldout_31.csv :: mean_e_int_kcal, median_residence_frames" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_water_network/relationship/P1_energy_tracks_residence_heldout> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/evidence/P1b_energy_tracks_residence_without_persistent_sites> a evi:Evidence ;
+    rdfs:label """P1b. ADDED HERE, BECAUSE P1 IS CLOSE TO A TWO-POINT TEST. Twenty-six of the 33
+sites have a median residence of 1 to 5 frames and two have 494 and 699, so a
+rank correlation over sites is largely a test of whether HS009 and HS004 hold the
+two lowest energies, which is n = 2 dressed as n = 28. This removes those two
+sites and recomputes every rank residual and the permutation on what is left.
+
+EXPECTED DIRECTION. Unknown, which is why it is worth registering. Claimed at the
+null.
+
+WHAT AN AGREEMENT MEANS. That the energy ranks the two persistent-water sites
+first and says nothing about the ordering of the bulk sites. That is a real and
+useful result, it is what a hydration-site method is usually asked to do, and it
+rests on two sites; the 31 ligands are what give it any power at all.
+
+WHAT A REFUTATION MEANS. That the ordering is graded across ordinary sites too,
+which is the stronger claim and the one that would make the energy a general
+measure of residence rather than a detector for trapped water.
+""" ;
+    sc:identifier "data/heldout_31_no_persistent.csv :: mean_e_int_kcal, median_residence_frames" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_water_network/relationship/P1b_energy_tracks_residence_without_persistent_sites> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/evidence/P2_energy_vs_occupancy_heldout> a evi:Evidence ;
+    rdfs:label """P2. THE COMPARISON THAT MATTERS, registered as a prediction at the value measured
+on x6738a. Occupancy and residence are different quantities and the point is
+which one a single-frame energy tracks better.
+
+EXPECTED DIRECTION. Negative, and weaker in magnitude than P1. The quantitative
+form of the whole finding is |rho(P2)| < |rho(P1)|, because occupancy counts a
+site wet by 490 different molecules the same way as a site wet by one.
+
+WHAT A REFUTATION MEANS. If occupancy tracks the energy as well as residence does
+on the held-out ligands, the distinction this project rests on is not there, and
+occupancy alone would be the cheaper measurement to keep.
+""" ;
+    sc:identifier "data/heldout_31.csv :: mean_e_int_kcal, mean_occupancy" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_water_network/relationship/P2_energy_vs_occupancy_heldout> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/evidence/P3_bridge_control_heldout> a evi:Evidence ;
+    rdfs:label """P3. A CONTROL, and one of the two places the null is expected to HOLD. If the
+geometric water-bridge criterion identified energetically important water, the
+energy would track it as it tracks residence.
+
+EXPECTED DIRECTION. None. Across the catalogue the median bridge fraction is
+0.0006 and exactly one site exceeds 0.10, so the criterion is close to constant
+and can carry almost no information whichever way the physics runs.
+
+WHAT A REFUTATION MEANS. A bridge fraction that does track the energy on 31
+ligands would say the criterion is measuring something after all, and that the
+single site it fires on in x6738a was undersampling rather than a dead variable.
+""" ;
+    sc:identifier "data/heldout_31.csv :: mean_e_int_kcal, bridge_fraction" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_water_network/relationship/P3_bridge_control_heldout> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/evidence/P4_random_control_heldout> a evi:Evidence ;
+    rdfs:label """P4. THE RANDOM CONTROL, and the one verdict that can invalidate every other row
+of the table. The energies are permuted among the sites of the same ligand, so
+the per-ligand distribution and the tie structure are preserved exactly and only
+the pairing with a site is destroyed.
+
+EXPECTED DIRECTION. None. This must come back at zero.
+
+WHAT A REFUTATION MEANS. That the design cannot resolve anything: a correlation
+between a shuffled column and residence is produced by the joining, the
+aggregation or the bootstrap rather than by the physics, and no other verdict in
+this file means anything until it is found. If P4 is refuted the correct action
+is to stop and report that, not to interpret P1.
+
+ONE DRAW IS NOT A NULL. This column is a single seeded permutation, because
+`relate` correlates two columns of one file. The 2000-draw envelope is computed
+in the analysis rule and reported beside this verdict; a single draw landing near
+zero is necessary and not sufficient.
+""" ;
+    sc:identifier "data/heldout_31.csv :: e_int_permuted_within_ligand, median_residence_frames" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_water_network/relationship/P4_random_control_heldout> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/evidence/P4b_random_control_beyond_burial> a evi:Evidence ;
+    rdfs:label """P4b. ADDED HERE, BECAUSE P6 NEEDS ITS OWN RANDOM CONTROL. P4 shows that the raw
+join does not manufacture a correlation. It does not show that the rank-residual
+construction fails to manufacture one, and a residual regressed on a shared
+covariate is exactly the kind of derived quantity that can. So the permuted
+energy is carried through the identical residual machinery.
+
+EXPECTED DIRECTION. None. This must come back at zero.
+
+WHAT A REFUTATION MEANS. That the partial in P6 is an artefact of how the
+residuals are built rather than a fact about the energy, and P6 must be discarded
+whichever way it came out.
+""" ;
+    sc:identifier "data/heldout_31.csv :: rank_resid_permuted_given_burial, rank_resid_residence_given_burial" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_water_network/relationship/P4b_random_control_beyond_burial> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/evidence/P5_burial_standard_heldout> a evi:Evidence ;
+    rdfs:label """P5. THE STANDARD CONTROL, and the null here is expected to be REFUTED. Burial is
+a count of non-hydrogen pocket and ligand atoms within 5.0 A of the site water's
+oxygen: no MLP, no potential, no GPU.
+
+EXPECTED DIRECTION. Positive. A water with more atoms around it plausibly stays
+longer, and if it does then a counting rule already predicts residence and the
+interesting question is not whether the energy works but whether it adds
+anything.
+
+WHAT A REFUTATION OF THIS NULL MEANS. That the cheap baseline works, which is the
+expected outcome and raises rather than lowers the bar for the method. If instead
+P5 AGREES, burial carries no information about residence, and P6 then reduces to
+P1 with extra steps rather than being the number that decides anything.
+""" ;
+    sc:identifier "data/heldout_31.csv :: burial_5A, median_residence_frames" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_water_network/relationship/P5_burial_standard_heldout> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/evidence/P6_energy_beyond_burial_heldout> a evi:Evidence ;
+    rdfs:label """P6. THE NUMBER THAT DECIDES WHETHER THE MLP IS DOING ANYTHING A COUNTING RULE
+COULD NOT. Both columns are within-ligand rank residuals after removing burial,
+so the correlation between them is the partial correlation of energy with
+residence at fixed burial, and the within-ligand centring removes each ligand's
+offset at the same time.
+
+EXPECTED DIRECTION. Negative if the MLP earns its place, since the sign of P1
+survives the removal of the confound.
+
+WHAT A REFUTATION OF THIS NULL MEANS. That a single-frame MLP energy carries
+information about how long a water stays that is not explained by how many atoms
+are near it. That is the result worth having.
+
+WHAT AN AGREEMENT MEANS. That the whole of P1 is burial, and the honest sentence
+is that counting neighbouring atoms predicts residence and the potential adds
+nothing measurable on top. This project has been caught by exactly this shape
+before: a desolvation term correlating +0.422 with affinity was a size proxy, and
+it was obvious the moment it was plotted against heavy-atom count.
+
+AN INTERVAL CONTAINING ZERO IS UNRESOLVED. It is not evidence that the MLP adds
+nothing; it is evidence that 31 ligands could not tell.
+""" ;
+    sc:identifier "data/heldout_31.csv :: rank_resid_energy_given_burial, rank_resid_residence_given_burial" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/ev71_water_network/relationship/P6_energy_beyond_burial_heldout> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/records/heldout.bridge_fraction> a cr:Field ;
+    rdfs:comment "Fraction of frames in which this site's water bridges the ligand and the protein by the geometric criterion in ev71_density_sites.py, averaged over this ligand's replicates." ;
+    sc:name "bridge_fraction" ;
+    tl:inDataset "heldout" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_water_network/file/heldout_31_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/records/heldout.burial_5A> a cr:Field ;
+    rdfs:comment "THE STANDARD CONTROL. Count of non-hydrogen atoms of the pocket and the ligand within 5.0 A of this site water's oxygen, averaged over exactly the replicates that contributed an energy. The cheap counting rule that needs no MLP, computed over the same atom set the MLP was given." ;
+    sc:name "burial_5A" ;
+    tl:inDataset "heldout" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_water_network/file/heldout_31_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/records/heldout.e_int_permuted_within_ligand> a cr:Field ;
+    rdfs:comment "THE RANDOM CONTROL. The same energies permuted among the sites of the same ligand, seed 20260910, so the per-ligand distribution and the tie structure are preserved exactly and only the pairing with a site is destroyed." ;
+    sc:name "e_int_permuted_within_ligand" ;
+    tl:inDataset "heldout" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_water_network/file/heldout_31_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/records/heldout.mean_occupancy> a cr:Field ;
+    rdfs:comment "Fraction of frames in which this site holds any water, averaged over this ligand's replicates. The quantity every hydration-site method reports, and the one that counts a site wet by 490 different molecules the same way as a site wet by one." ;
+    sc:name "mean_occupancy" ;
+    tl:inDataset "heldout" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_water_network/file/heldout_31_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/records/heldout.rank_resid_energy_given_burial> a cr:Field ;
+    rdfs:comment "Within-ligand rank of the energy, less its least-squares fit on the within-ligand rank of burial_5A. A partial correlation is not a correlation between two columns, so it is MADE into two columns here rather than computed in the head of whoever reads the table." ;
+    sc:name "rank_resid_energy_given_burial" ;
+    tl:inDataset "heldout" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_water_network/file/heldout_31_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/records/heldout.rank_resid_permuted_given_burial> a cr:Field ;
+    rdfs:comment "The random control carried through the partial: the within-ligand rank of e_int_permuted_within_ligand, less its fit on the within-ligand rank of burial_5A. If the residual construction itself induces a correlation, this is where it shows." ;
+    sc:name "rank_resid_permuted_given_burial" ;
+    tl:inDataset "heldout" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_water_network/file/heldout_31_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/records/heldout_nopersist.mean_e_int_kcal> a cr:Field ;
+    rdfs:comment "As heldout.mean_e_int_kcal, over the sites that are not HS009 or HS004." ;
+    sc:name "mean_e_int_kcal" ;
+    tl:inDataset "heldout_nopersist" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_water_network/file/heldout_31_no_persistent_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/records/heldout_nopersist.median_residence_frames> a cr:Field ;
+    rdfs:comment "As heldout.median_residence_frames, over the sites that are not HS009 or HS004. Across the catalogue these run 1 to 5 frames, so this column is where the residence variable is at its most degenerate and the correlation at its hardest to establish." ;
+    sc:name "median_residence_frames" ;
+    tl:inDataset "heldout_nopersist" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_water_network/file/heldout_31_no_persistent_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/records/sites.bridge_fraction> a cr:Field ;
+    rdfs:comment "Fraction of frames in which the site's water bridges the ligand and the protein by the geometric criterion in ev71_density_sites.py." ;
+    sc:name "bridge_fraction" ;
+    tl:inDataset "sites" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_water_network/file/energy_vs_dynamics_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/records/sites.mean_occupancy> a cr:Field ;
+    rdfs:comment "Fraction of frames in which the site holds any water. The quantity every hydration-site method reports, and the one that conflates the two populations." ;
+    sc:name "mean_occupancy" ;
+    tl:inDataset "sites" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_water_network/file/energy_vs_dynamics_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/records/sites.median_residence_frames> a cr:Field ;
+    rdfs:comment "Median run length in frames over which the SAME molecule stays in the site. The frame interval is not recorded in these arrays, so this is in frames and not in time." ;
+    sc:name "median_residence_frames" ;
+    tl:inDataset "sites" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_water_network/file/energy_vs_dynamics_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/relationship/E2_occupancy_is_the_weaker_measure> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.742, 0.004] for r = -0.414, resampling 28 site_id(s)" ;
+    tl:ciHigh 3.848e-03 ;
+    tl:ciLow -7.419e-01 ;
+    tl:claimId "E2_occupancy_is_the_weaker_measure" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -4.1434e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_water_network> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "site_id" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_water_network/evidence/E2_occupancy_is_the_weaker_measure> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_water_network/records/sites.mean_e_int_kcal> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_water_network/records/sites.mean_occupancy> .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/relationship/E3_the_bridge_criterion_finds_nothing> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.425, 0.410] for r = -0.025, resampling 28 site_id(s)" ;
+    tl:ciHigh 4.10467e-01 ;
+    tl:ciLow -4.25126e-01 ;
+    tl:claimId "E3_the_bridge_criterion_finds_nothing" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -2.5377e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_water_network> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "site_id" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_water_network/evidence/E3_the_bridge_criterion_finds_nothing> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_water_network/records/sites.mean_e_int_kcal> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_water_network/records/sites.bridge_fraction> .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/relationship/P4_random_control_heldout> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.086, 0.037] for r = -0.026, resampling 31 ligand(s)" ;
+    tl:ciHigh 3.6799e-02 ;
+    tl:ciLow -8.6046e-02 ;
+    tl:claimId "P4_random_control_heldout" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -2.6458e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_water_network> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_water_network/evidence/P4_random_control_heldout> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_water_network/records/heldout.e_int_permuted_within_ligand> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_water_network/records/heldout.median_residence_frames> .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/relationship/P4b_random_control_beyond_burial> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.080, 0.042] for r = -0.019, resampling 31 ligand(s)" ;
+    tl:ciHigh 4.1955e-02 ;
+    tl:ciLow -7.9652e-02 ;
+    tl:claimId "P4b_random_control_beyond_burial" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -1.8846e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_water_network> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_water_network/evidence/P4b_random_control_beyond_burial> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_water_network/records/heldout.rank_resid_permuted_given_burial> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_water_network/records/heldout.rank_resid_residence_given_burial> .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/records/heldout.rank_resid_residence_given_burial> a cr:Field ;
+    rdfs:comment "Within-ligand rank of median_residence_frames, less its least-squares fit on the within-ligand rank of burial_5A." ;
+    sc:name "rank_resid_residence_given_burial" ;
+    tl:inDataset "heldout" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_water_network/file/heldout_31_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/relationship/E1_energy_tracks_residence> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies OUTSIDE the 95% CI [-0.807, -0.329] for r = -0.613, resampling 28 site_id(s)" ;
+    tl:ciHigh -3.29354e-01 ;
+    tl:ciLow -8.07314e-01 ;
+    tl:claimId "E1_energy_tracks_residence" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -6.12963e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_water_network> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "site_id" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_water_network/evidence/E1_energy_tracks_residence> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_water_network/records/sites.mean_e_int_kcal> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_water_network/records/sites.median_residence_frames> .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/relationship/P1_energy_tracks_residence_heldout> a tl:Relationship ;
+    rdfs:comment "claimed -0.613 lies OUTSIDE the 95% CI [-0.483, -0.407] for r = -0.447, resampling 31 ligand(s)" ;
+    tl:ciHigh -4.06718e-01 ;
+    tl:ciLow -4.83098e-01 ;
+    tl:claimId "P1_energy_tracks_residence_heldout" ;
+    tl:claimIdDeclared true ;
+    tl:claimed -6.13e-01 ;
+    tl:estimate -4.46904e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_water_network> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_water_network/evidence/P1_energy_tracks_residence_heldout> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_water_network/records/heldout.mean_e_int_kcal> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_water_network/records/heldout.median_residence_frames> .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/relationship/P1b_energy_tracks_residence_without_persistent_sites> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies OUTSIDE the 95% CI [-0.329, -0.229] for r = -0.281, resampling 31 ligand(s)" ;
+    tl:ciHigh -2.28796e-01 ;
+    tl:ciLow -3.28919e-01 ;
+    tl:claimId "P1b_energy_tracks_residence_without_persistent_sites" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -2.81391e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_water_network> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_water_network/evidence/P1b_energy_tracks_residence_without_persistent_sites> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_water_network/records/heldout_nopersist.mean_e_int_kcal> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_water_network/records/heldout_nopersist.median_residence_frames> .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/relationship/P2_energy_vs_occupancy_heldout> a tl:Relationship ;
+    rdfs:comment "claimed -0.414 lies OUTSIDE the 95% CI [-0.356, -0.279] for r = -0.317, resampling 31 ligand(s)" ;
+    tl:ciHigh -2.78565e-01 ;
+    tl:ciLow -3.55935e-01 ;
+    tl:claimId "P2_energy_vs_occupancy_heldout" ;
+    tl:claimIdDeclared true ;
+    tl:claimed -4.14e-01 ;
+    tl:estimate -3.17198e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_water_network> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_water_network/evidence/P2_energy_vs_occupancy_heldout> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_water_network/records/heldout.mean_e_int_kcal> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_water_network/records/heldout.mean_occupancy> .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/relationship/P3_bridge_control_heldout> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies OUTSIDE the 95% CI [-0.240, -0.114] for r = -0.173, resampling 31 ligand(s)" ;
+    tl:ciHigh -1.13968e-01 ;
+    tl:ciLow -2.3998e-01 ;
+    tl:claimId "P3_bridge_control_heldout" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -1.72837e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_water_network> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_water_network/evidence/P3_bridge_control_heldout> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_water_network/records/heldout.mean_e_int_kcal> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_water_network/records/heldout.bridge_fraction> .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/relationship/P5_burial_standard_heldout> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies OUTSIDE the 95% CI [0.522, 0.579] for r = 0.551, resampling 31 ligand(s)" ;
+    tl:ciHigh 5.7878e-01 ;
+    tl:ciLow 5.22166e-01 ;
+    tl:claimId "P5_burial_standard_heldout" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 5.5076e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_water_network> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_water_network/evidence/P5_burial_standard_heldout> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_water_network/records/heldout.burial_5A> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_water_network/records/heldout.median_residence_frames> .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/relationship/P6_energy_beyond_burial_heldout> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies OUTSIDE the 95% CI [-0.234, -0.144] for r = -0.189, resampling 31 ligand(s)" ;
+    tl:ciHigh -1.44152e-01 ;
+    tl:ciLow -2.33861e-01 ;
+    tl:claimId "P6_energy_beyond_burial_heldout" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate -1.89393e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/ev71_water_network> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/ev71_water_network/evidence/P6_energy_beyond_burial_heldout> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/ev71_water_network/records/heldout.rank_resid_energy_given_burial> ;
+    tl:y <https://w3id.org/claimcheck/exp/ev71_water_network/records/heldout.rank_resid_residence_given_burial> .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/file/heldout_31_no_persistent_csv> a cr:FileObject ;
+    sc:name "heldout_31_no_persistent_csv" ;
+    sc:sha256 "3ba8fdc9742730a456e7e0f528f3b8339c310dfc593c4dd50674d97133f328e8" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/records/heldout.mean_e_int_kcal> a cr:Field ;
+    rdfs:comment "E(pocket + ligand + water) - E(pocket + ligand) - E(water), computed with UMA uma-s-1p1 on frame 0 of each replicate, averaged over the replicates of this ligand in which this site was occupied and scored. More negative is more strongly bound." ;
+    sc:name "mean_e_int_kcal" ;
+    tl:inDataset "heldout" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_water_network/file/heldout_31_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/records/heldout.median_residence_frames> a cr:Field ;
+    rdfs:comment "Median over this ligand's six replicates of the per-replicate median run length, in FRAMES, over which the same water molecule stays in this site. The frame interval is not recorded in these arrays, so this is not a time." ;
+    sc:name "median_residence_frames" ;
+    tl:inDataset "heldout" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_water_network/file/heldout_31_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/records/sites.mean_e_int_kcal> a cr:Field ;
+    rdfs:comment "Interaction energy of the site's water with the pocket and ligand, E(pocket+ligand+water) - E(pocket+ligand) - E(water), computed with UMA uma-s-1p1 and averaged over the replicates in which that site is occupied." ;
+    sc:name "mean_e_int_kcal" ;
+    tl:inDataset "sites" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/ev71_water_network/file/energy_vs_dynamics_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/file/energy_vs_dynamics_csv> a cr:FileObject ;
+    sc:name "energy_vs_dynamics_csv" ;
+    sc:sha256 "4f9cfa37f7e7ad4a1579c193e7076755a96ff4d91997a32a706ee6dcf4d86dbc" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/ev71_water_network/file/heldout_31_csv> a cr:FileObject ;
+    sc:name "heldout_31_csv" ;
+    sc:sha256 "27b9a2c2633a88781e77d54edffb1751f604306c155a8fb5abd36f282f81b829" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/project/ev71_water_network> a sc:Dataset ;
+    sc:distribution <https://w3id.org/claimcheck/exp/ev71_water_network/file/energy_vs_dynamics_csv>,
+        <https://w3id.org/claimcheck/exp/ev71_water_network/file/heldout_31_csv>,
+        <https://w3id.org/claimcheck/exp/ev71_water_network/file/heldout_31_no_persistent_csv> ;
+    sc:name "ev71_water_network" .
+

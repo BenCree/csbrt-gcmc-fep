@@ -1,0 +1,138 @@
+{
+  "project": "miel_pla15",
+  "datasets": {
+    "dry": {
+      "origin": "computed",
+      "rows": 15,
+      "digests": {
+        "data/dry.csv": "44246b80204f64f393729b329148cc10f79e6df8ec16bd44d069cba5510987a5"
+      }
+    }
+  },
+  "joins": [],
+  "rows_read": 15,
+  "claims_without_a_figure": [
+    "K1_our_run_reproduces_the_published_run",
+    "K2_published_ranking_against_ccsdt",
+    "R1_random_ranks_nothing"
+  ],
+  "relationships": [
+    {
+      "id": "K1_our_run_reproduces_the_published_run",
+      "figure": "",
+      "figure_exists": false,
+      "x": "dry.ours_kcal_mol",
+      "y": "dry.published_kcal_mol",
+      "x_dataset": "dry",
+      "y_dataset": "dry",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "pearson",
+      "claimed": 0.999,
+      "evidence": {
+        "source": "The known answer: same commit, same inputs, same configuration. Anything below 0.999 means a different environment or input, and nothing else here is read.",
+        "locator": "data/dry.csv :: ours_kcal_mol, published_kcal_mol"
+      },
+      "x_unit": "kcal/mol",
+      "y_unit": "kcal/mol",
+      "resampling_unit": "system",
+      "n_rows": 15,
+      "dropped": 0,
+      "estimate": 0.999999,
+      "ci_lo": 0.999999,
+      "ci_hi": 1.0,
+      "ci_level": 0.95,
+      "n_units": 15,
+      "ci_width": 1e-06,
+      "r_squared": 0.999999,
+      "r_squared_is_on": "values",
+      "p_value": 0.0005,
+      "p_floor": 0.0005,
+      "p_at_floor": true,
+      "p_method": "two-sided permutation of 15 system(s), 2000 draws",
+      "verdict": "refuted",
+      "why": "claimed 0.999 lies OUTSIDE the 95% CI [1.000, 1.000] for r = 1.000, resampling 15 system(s)",
+      "status": "falsified"
+    },
+    {
+      "id": "K2_published_ranking_against_ccsdt",
+      "figure": "",
+      "figure_exists": false,
+      "x": "dry.ours_kcal_mol",
+      "y": "dry.reference_kcal_mol",
+      "x_dataset": "dry",
+      "y_dataset": "dry",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 0.886,
+      "evidence": {
+        "source": "The published Spearman over 15 systems, recomputed on our run.",
+        "locator": "data/dry.csv :: ours_kcal_mol, reference_kcal_mol"
+      },
+      "x_unit": "kcal/mol",
+      "y_unit": "kcal/mol",
+      "resampling_unit": "system",
+      "n_rows": 15,
+      "dropped": 0,
+      "estimate": 0.885714,
+      "ci_lo": 0.585455,
+      "ci_hi": 0.985455,
+      "ci_level": 0.95,
+      "n_units": 15,
+      "ci_width": 0.4,
+      "r_squared": 0.78449,
+      "r_squared_is_on": "ranks",
+      "p_value": 0.0005,
+      "p_floor": 0.0005,
+      "p_at_floor": true,
+      "p_method": "two-sided permutation of 15 system(s), 2000 draws",
+      "verdict": "agrees",
+      "why": "claimed 0.886 lies within the 95% CI [0.585, 0.985] for r = 0.886, resampling 15 system(s)",
+      "status": "measured"
+    },
+    {
+      "id": "R1_random_ranks_nothing",
+      "figure": "",
+      "figure_exists": false,
+      "x": "dry.random_u",
+      "y": "dry.reference_kcal_mol",
+      "x_dataset": "dry",
+      "y_dataset": "dry",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 0.0,
+      "evidence": {
+        "source": "The random control; its interval is the width at 15 systems below which no ranking claim resolves.",
+        "locator": "data/dry.csv :: random_u, reference_kcal_mol"
+      },
+      "x_unit": "1",
+      "y_unit": "kcal/mol",
+      "resampling_unit": "system",
+      "n_rows": 15,
+      "dropped": 0,
+      "estimate": -0.439286,
+      "ci_lo": -0.768382,
+      "ci_hi": 0.052252,
+      "ci_level": 0.95,
+      "n_units": 15,
+      "ci_width": 0.820635,
+      "r_squared": 0.192972,
+      "r_squared_is_on": "ranks",
+      "p_value": 0.109945,
+      "p_floor": 0.0005,
+      "p_at_floor": false,
+      "p_method": "two-sided permutation of 15 system(s), 2000 draws",
+      "verdict": "agrees",
+      "why": "claimed 0.0 lies within the 95% CI [-0.768, 0.052] for r = -0.439, resampling 15 system(s)",
+      "status": "measured"
+    }
+  ],
+  "verdicts": {
+    "refuted": 1,
+    "agrees": 2
+  },
+  "any_refuted": true,
+  "any_unverifiable": false
+}

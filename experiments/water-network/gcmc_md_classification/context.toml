@@ -1,0 +1,156 @@
+[project]
+name = "gcmc_md_classification"
+title = "Treated as a classifier, does a high GCMC site occupancy predict that plain MD keeps a water on the site? 15 PLA15 receptors"
+context = """
+REGISTERED 2026-10-21, BEFORE ANY CONFUSION MATRIX WAS COMPUTED. Owner instruction: use F1 (true and false
+positives and negatives), not only correlation.
+
+WHY. gcmc_md_water M1 asked whether GCMC occupancy ranks MD occupancy and found Spearman -0.014
+[-0.140, +0.119] over 15 receptors (refuted at the claimed +0.5). A correlation cannot count placed,
+missed and invented waters. This scores the same sites as a classification.
+
+WHAT I HAD SEEN BEFORE REGISTERING. The M1 result above. So these claims are NOT blind: they register the
+hypothesis that GCMC predicts MD occupancy, and a refutation is the expected outcome.
+
+DEFINITIONS, FIXED HERE. Universe per receptor: GCMC sites at occupancy >= 0.2 (below that is noise,
+water_placement amendment 1); rows of kind 'site' in data/md_sites.csv of gcmc_md_water. Predicted
+positive: GCMC occupancy >= 0.5 (the rung used throughout). True positive label: md_occupancy >= 0.5, the
+fraction of 1,000 MD frames with any real water oxygen within 1.4 A of the site. TP, FP, FN, TN follow;
+precision = TP/(TP+FP), recall = TP/(TP+FN), F1 = 2TP/(2TP+FP+FN), MCC, accuracy. LIMIT: a false negative
+here is a candidate site GCMC rated 0.2 to 0.5 that MD fills; MD water positions that were never GCMC
+candidates are not in the universe, so recall is bounded by it.
+
+CONTROLS. Random: 2,000 seeded permutations of the MD labels among a receptor's sites (the null F1 and MCC).
+Standard: predict every candidate site positive, F1 = 2p/(1+p) with p the share of MD-occupied sites.
+Known answers: the MD labels used as the predictions give F1 = 1; TP+FP+FN+TN equals the number of sites.
+Degenerate: a constant column must return unverifiable.
+
+UNITS. Counts of sites per receptor; F1, MCC, accuracy dimensionless. Resampling unit the receptor (15). A
+receptor with no predicted-positive site gets F1 = 0 (TP = 0); one with no MD-occupied site has recall
+undefined and F1 = 0 if any site is predicted. Headlines are sign tests over receptors (ties count as
+neither); the one mean (P2) carries its receptor bootstrap interval.
+"""
+
+[[datasets]]
+id = "cls"
+origin = "computed"
+level = "reference"
+files = ["data/classification.csv"]
+title = "One row per receptor: TP, FP, FN, TN, precision, recall, F1 and MCC of GCMC sites (occupancy >= 0.5) against MD-occupied sites (md_occupancy >= 0.5), with the permutation-null F1"
+
+[[variables]]
+dataset = "cls"
+name = "receptor"
+unit = "dimensionless"
+description = "PDB code; the resampling unit."
+
+[[variables]]
+dataset = "cls"
+name = "d_f1_vs_null"
+unit = "dimensionless"
+description = "F1 of the GCMC predictions minus the mean F1 over 2,000 label permutations."
+
+[[variables]]
+dataset = "cls"
+name = "d_prec_vs_base"
+unit = "dimensionless"
+description = "Precision of the GCMC predictions minus the share of MD-occupied sites (the base rate)."
+
+[[variables]]
+dataset = "cls"
+name = "mcc"
+unit = "dimensionless"
+description = "Matthews correlation coefficient of GCMC prediction against MD occupancy label."
+
+[[variables]]
+dataset = "cls"
+name = "f1_known"
+unit = "dimensionless"
+description = "Known answer: the MD labels used as predictions. Must be 1."
+
+[[variables]]
+dataset = "cls"
+name = "cells_sum_ok"
+unit = "dimensionless"
+description = "1 if TP + FP + FN + TN equals the number of candidate sites."
+
+[[variables]]
+dataset = "cls"
+name = "f1_gcmc"
+unit = "dimensionless"
+description = "F1 of the GCMC predictions."
+
+[[variables]]
+dataset = "cls"
+name = "constant_zero"
+unit = "dimensionless"
+description = "A constant column for the degenerate control."
+
+[[relationships]]
+id = "P1_gcmc_f1_beats_the_permutation_null"
+x = "cls.d_f1_vs_null"
+y = "cls.d_f1_vs_null"
+kind = "value"
+method = "sign_test"
+event = "positive"
+claimed_range = [0.5, 1.0]
+resampling_unit = "receptor"
+evidence.source = "HYPOTHESIS (not blind, see context). GCMC F1 exceeds the permutation null's mean F1 in more than half the receptors: high-occupancy GCMC sites are the ones MD keeps occupied. M1 found no rank relation, so a refutation or an unverifiable verdict is the expected outcome; it would show the null of M1 survives a classification score."
+evidence.locator = "data/classification.csv :: d_f1_vs_null"
+
+[[relationships]]
+id = "P2_mean_mcc_is_positive"
+x = "cls.mcc"
+y = "cls.mcc"
+kind = "value"
+method = "mean"
+claimed_range = [0.1, 1.0]
+resampling_unit = "receptor"
+evidence.source = "HYPOTHESIS (not blind). The mean Matthews correlation of the GCMC prediction with the MD label is at least 0.1 over receptors. MCC uses all four cells, so it is the check the owner asked for beyond F1."
+evidence.locator = "data/classification.csv :: mcc"
+
+[[relationships]]
+id = "P3_gcmc_precision_exceeds_the_base_rate"
+x = "cls.d_prec_vs_base"
+y = "cls.d_prec_vs_base"
+kind = "value"
+method = "sign_test"
+event = "positive"
+claimed_range = [0.5, 1.0]
+resampling_unit = "receptor"
+evidence.source = "HYPOTHESIS (not blind). Among sites GCMC rates 0.5 or more, the share that MD keeps occupied exceeds the share among all candidate sites, in more than half the receptors (precision above base rate)."
+evidence.locator = "data/classification.csv :: d_prec_vs_base"
+
+[[relationships]]
+id = "K1_md_labels_as_predictions_give_f1_one"
+x = "cls.f1_known"
+y = "cls.f1_known"
+kind = "value"
+method = "mean"
+claimed = 1.0
+resampling_unit = "receptor"
+evidence.source = "KNOWN ANSWER. The scorer applied to the MD labels as predictions must give F1 = 1 in every receptor; otherwise the counting is broken."
+evidence.locator = "data/classification.csv :: f1_known"
+
+[[relationships]]
+id = "K2_the_four_cells_sum_to_the_number_of_sites"
+x = "cls.cells_sum_ok"
+y = "cls.cells_sum_ok"
+kind = "value"
+method = "sign_test"
+event = "true"
+claimed = 1.0
+resampling_unit = "receptor"
+evidence.source = "KNOWN ANSWER by construction: TP + FP + FN + TN equals the candidate-site count in every receptor."
+evidence.locator = "data/classification.csv :: cells_sum_ok"
+
+[[relationships]]
+id = "U1_a_constant_column_is_unverifiable"
+x = "cls.constant_zero"
+y = "cls.f1_gcmc"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "receptor"
+evidence.source = "DEGENERATE CONTROL that must come back unverifiable."
+evidence.locator = "data/classification.csv :: constant_zero against f1_gcmc"

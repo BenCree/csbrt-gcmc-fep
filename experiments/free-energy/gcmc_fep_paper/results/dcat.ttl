@@ -1,0 +1,100 @@
+@prefix cc: <https://w3id.org/claimcheck/ns#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix spdx: <http://spdx.org/rdf/terms#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/dataset/gcmc_fep_paper> a dcat:Dataset ;
+    dct:description """REGISTERED 2026-11-29 before the first build of results/gcmc_fep_paper.md. Publishing experiment (PUB-PIPE-1 and PUB-PIPE-2 of
+/home/ben/code/shared/lib/publishing/PUBLISHING_RULES.md). It builds the draft from the atoms of
+/home/ben/code/projects/free-energy/experiments/gcmc_fep_paper_atoms (results/atoms.tsv, results/atom_claims.tsv), reading every estimate,
+interval, unit count, p, R squared and verdict from the live claims.json file that atom_claims.tsv names for the claim. It adjudicates
+document integrity only; the science is adjudicated in the upstream experiments and is read here, never written.
+
+Lab book.
+1. Question: does every number printed in the paper arrive through a token, does every claim key resolve to one row of atom_claims.tsv
+   and one relationship of its claims.json, does the whole stay within 10,000 words (Abstract within 300), and does the LaTeX build
+   finish with no undefined reference or citation?
+2. Data and units: templates/gcmc_fep_paper.md.tmpl, config/*.toml, the atoms outputs and the upstream claims.json files (read only).
+   Independent units are a claim key, a section and a planted fixture (10 bad, 8 clean).
+3. Method: the renderer wraps every token's output in markers; the checker strips marked spans, HTML comments, image targets, author-year
+   citations and the phrases of config/typed_ok.toml and refuses any remaining word that holds a digit and does not begin with a letter.
+   Choices that could have gone otherwise: protocol constants arrive through config/constants.toml with their source files; a verdict
+   that differs from the pinned one stops the build; the PENDING GCI pilot prints no number.
+4. Controls: ten planted defects that must be refused (known answer GP_K1) and eight clean token-only fixtures that must pass (random
+   control GP_R1).
+5. Units: dimensionless 0/1 indicators; no physical quantity is measured here.
+6. Cost: one CPU thread, under one minute plus the four-pass LaTeX build; no GPU, no cluster job. Digests of every upstream claims.json
+   read are recorded in results/digests.tsv, results/atom_claims.tsv and logs/upstream_sha256.txt.""" ;
+    dct:identifier "gcmc_fep_paper" ;
+    dct:license "CC-BY-4.0" ;
+    dct:title "Does the EV-A71 2A GCMC-FEP draft paper print only numbers that come from tokens, resolve every claim key exactly once, fit 10,000 words and compile with no undefined reference?" ;
+    dcat:distribution <https://w3id.org/claimcheck/distribution/data_keys.csv>,
+        <https://w3id.org/claimcheck/distribution/data_numbers.csv>,
+        <https://w3id.org/claimcheck/distribution/data_planted_bad.csv>,
+        <https://w3id.org/claimcheck/distribution/data_planted_clean.csv>,
+        <https://w3id.org/claimcheck/distribution/data_sections.csv> ;
+    cc:claimsChecked 5 ;
+    cc:claimsRefuted 0 ;
+    cc:claimsUnverifiable 0 .
+
+<https://w3id.org/claimcheck/checksum/data_keys.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "0a70c31d83a3b657edf0ef57ac4823d87345e0ea5496589fa20e3c99bd621abb" .
+
+<https://w3id.org/claimcheck/checksum/data_numbers.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "b926115f759570c017c24a91a0dce4a603b78805516a7e12decbc422b3293ddf" .
+
+<https://w3id.org/claimcheck/checksum/data_planted_bad.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "b7eb7ca0a3f5ee98cd8550df73bc9f21ea9c1fc0bfcd6c80fba774a3e149cd25" .
+
+<https://w3id.org/claimcheck/checksum/data_planted_clean.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "aa9f4a9702b5ac8355b78d3892c72fc909c7b08dc58c291b13c55206943b1032" .
+
+<https://w3id.org/claimcheck/checksum/data_sections.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "a3ced4a5134877ec20e28c3c87096b88f066b02c087da42b9f9e806a4c115af5" .
+
+<https://w3id.org/claimcheck/distribution/data_keys.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "keys.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_keys.csv> ;
+    dcat:byteSize "8088"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/keys.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_numbers.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "numbers.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_numbers.csv> ;
+    dcat:byteSize "23476"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/numbers.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_planted_bad.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "planted_bad.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_planted_bad.csv> ;
+    dcat:byteSize "295"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/planted_bad.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_planted_clean.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "planted_clean.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_planted_clean.csv> ;
+    dcat:byteSize "139"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/planted_clean.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_sections.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "sections.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_sections.csv> ;
+    dcat:byteSize "252"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/sections.csv" ;
+    dcat:mediaType "text/csv" .
+

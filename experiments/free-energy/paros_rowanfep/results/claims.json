@@ -1,0 +1,230 @@
+{
+  "project": "paros_rowanfep",
+  "datasets": {
+    "ligands": {
+      "origin": "computed",
+      "rows": 32,
+      "digests": {
+        "data/ligands.csv": "ed4d0959bf30a9b0d0e5b55000759b17226940b07482bee53f6d469d327ac12e"
+      }
+    },
+    "edges": {
+      "origin": "computed",
+      "rows": 157,
+      "digests": {
+        "data/edges.csv": "2adfcf1c0a99822a6a5a04d6b5636f8332b381c78c1cdfcd201aab83a2ba978a"
+      }
+    },
+    "cycles": {
+      "origin": "computed",
+      "rows": 242,
+      "digests": {
+        "data/cycles.csv": "b99463b317d471c4fbf19e6a72c147264c6b73b5c96b5f3a6e4477878e51bfa8"
+      }
+    },
+    "arms": {
+      "origin": "computed",
+      "rows": 16,
+      "digests": {
+        "data/arms.csv": "c60c1d3841b4138c2e7cc78d79d6d10afd183dd4349cc2a4a871002172332f49"
+      }
+    },
+    "quarantine": {
+      "origin": "computed",
+      "rows": 6,
+      "digests": {
+        "data/quarantine.csv": "fc793df00e670062d7022cbb06754aaaa3477fcade78a12b1f541be0974115b5"
+      }
+    }
+  },
+  "joins": [],
+  "rows_read": 453,
+  "relationships": [
+    {
+      "id": "",
+      "x": "ligands.dg_exp_kcal_mol",
+      "y": "ligands.fep_dg_kcal_mol",
+      "x_dataset": "ligands",
+      "y_dataset": "ligands",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "pearson",
+      "claimed": 0.761,
+      "evidence": {
+        "source": "published RBFE vs experiment on the fepbench corpus, r = 0.761 [0.631, 0.828] over 15 targets (Schindler et al. 2020, doi:10.1021/acs.jcim.0c00900, as adjudicated in datasets/claimcheck/fepbench_v1). Deliberately NOT 0.90: that value was pre-registered in fepbench_v1 and refuted, and a ceiling claimed at a level the method does not reach anywhere is not a ceiling.",
+        "locator": "context.toml#relationship-1",
+        "extracted_by": "human"
+      },
+      "x_unit": "kcal/mol",
+      "y_unit": "kcal/mol",
+      "resampling_unit": "ligand",
+      "n_rows": 32,
+      "dropped": 0,
+      "estimate": 0.438886,
+      "ci_lo": 0.169744,
+      "ci_hi": 0.645698,
+      "ci_level": 0.95,
+      "n_units": 32,
+      "ci_width": 0.475954,
+      "verdict": "refuted",
+      "why": "claimed 0.761 lies OUTSIDE the 95% CI [0.170, 0.646] for r = 0.439, resampling 32 ligand(s)",
+      "status": "falsified"
+    },
+    {
+      "id": "",
+      "x": "ligands.n_heavy",
+      "y": "ligands.dg_exp_kcal_mol",
+      "x_dataset": "ligands",
+      "y_dataset": "ligands",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "pearson",
+      "claimed": 0.0,
+      "evidence": {
+        "source": "heavy-atom count on the Rowan 32 was measured at r = +0.066 [-0.308, +0.399] against affinity -- consistent with zero. This project's standing bar is n_heavy (workflow/rules/paros/CONVENTIONS.md); on the fepbench corpus it reaches Spearman -0.379 [-0.600, -0.087], so its flatness HERE is a property of this congeneric series and not of the baseline.",
+        "locator": "context.toml#relationship-2",
+        "extracted_by": "human"
+      },
+      "x_unit": "1",
+      "y_unit": "kcal/mol",
+      "resampling_unit": "ligand",
+      "n_rows": 32,
+      "dropped": 0,
+      "estimate": 0.066367,
+      "ci_lo": -0.284133,
+      "ci_hi": 0.382711,
+      "ci_level": 0.95,
+      "n_units": 32,
+      "ci_width": 0.666844,
+      "verdict": "agrees",
+      "why": "claimed 0.0 lies within the 95% CI [-0.284, 0.383] for r = 0.066, resampling 32 ligand(s)",
+      "status": "measured"
+    },
+    {
+      "id": "",
+      "x": "ligands.n_heavy",
+      "y": "ligands.fep_dg_kcal_mol",
+      "x_dataset": "ligands",
+      "y_dataset": "ligands",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "pearson",
+      "claimed": 0.0,
+      "evidence": {
+        "source": "the confound this repo has measured before and found real elsewhere: md_vs_affinity found MACE interaction energy tracking ligand size (-0.589) MORE tightly than affinity (-0.450). Stated as a null because an alchemical DDG has no size term by construction, unlike an interaction energy.",
+        "locator": "context.toml#relationship-3",
+        "extracted_by": "human"
+      },
+      "x_unit": "1",
+      "y_unit": "kcal/mol",
+      "resampling_unit": "ligand",
+      "n_rows": 32,
+      "dropped": 0,
+      "estimate": -0.056018,
+      "ci_lo": -0.334277,
+      "ci_hi": 0.407319,
+      "ci_level": 0.95,
+      "n_units": 32,
+      "ci_width": 0.741596,
+      "verdict": "agrees",
+      "why": "claimed 0.0 lies within the 95% CI [-0.334, 0.407] for r = -0.056, resampling 32 ligand(s)",
+      "status": "measured"
+    },
+    {
+      "id": "",
+      "x": "edges.mbar_uncertainty_kcal_mol",
+      "y": "edges.replicate_sd_kcal_mol",
+      "x_dataset": "edges",
+      "y_dataset": "edges",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "pearson",
+      "claimed": 0.0,
+      "evidence": {
+        "source": "the null a stated uncertainty must beat to be worth printing. Standard result in alchemical free-energy practice that single-run MBAR errors underestimate run-to-run variance; here it is measurable directly because the same edges were run three times under one config hash.",
+        "locator": "context.toml#relationship-4",
+        "extracted_by": "human"
+      },
+      "x_unit": "kcal/mol",
+      "y_unit": "kcal/mol",
+      "resampling_unit": "edge",
+      "n_rows": 157,
+      "dropped": 0,
+      "estimate": 0.079434,
+      "ci_lo": -0.03883,
+      "ci_hi": 0.274936,
+      "ci_level": 0.95,
+      "n_units": 52,
+      "ci_width": 0.313765,
+      "verdict": "agrees",
+      "why": "claimed 0.0 lies within the 95% CI [-0.039, 0.275] for r = 0.079, resampling 52 edge(s)",
+      "status": "measured"
+    },
+    {
+      "id": "",
+      "x": "edges.min_adjacent_overlap",
+      "y": "edges.replicate_sd_kcal_mol",
+      "x_dataset": "edges",
+      "y_dataset": "edges",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "pearson",
+      "claimed": 0.0,
+      "evidence": {
+        "source": "genuinely open, and written down as open. Low adjacent overlap SHOULD mean a poorly-determined PMF, but the receipts' minimum-over-windows statistic may be dominated by the two end windows where the perturbation is largest and the estimator is least sensitive.",
+        "locator": "context.toml#relationship-5",
+        "extracted_by": "human"
+      },
+      "x_unit": "1",
+      "y_unit": "kcal/mol",
+      "resampling_unit": "edge",
+      "n_rows": 157,
+      "dropped": 0,
+      "estimate": -0.271428,
+      "ci_lo": -0.413628,
+      "ci_hi": -0.185016,
+      "ci_level": 0.95,
+      "n_units": 52,
+      "ci_width": 0.228611,
+      "verdict": "refuted",
+      "why": "claimed 0.0 lies OUTSIDE the 95% CI [-0.414, -0.185] for r = -0.271, resampling 52 edge(s)",
+      "status": "falsified"
+    },
+    {
+      "id": "",
+      "x": "cycles.expected_closure_kcal_mol",
+      "y": "cycles.abs_closure_kcal_mol",
+      "x_dataset": "cycles",
+      "y_dataset": "cycles",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "pearson",
+      "claimed": 0.0,
+      "evidence": {
+        "source": "the weakest possible test of a published error bar: not that it is the right SIZE, only that it is monotone in the error it is supposed to describe. A null result here means the printed uncertainties carry no information about the errors, not merely the wrong scale.",
+        "locator": "context.toml#relationship-6",
+        "extracted_by": "human"
+      },
+      "x_unit": "kcal/mol",
+      "y_unit": "kcal/mol",
+      "resampling_unit": "cycle",
+      "n_rows": 242,
+      "dropped": 0,
+      "estimate": 0.260225,
+      "ci_lo": 0.030493,
+      "ci_hi": 0.391964,
+      "ci_level": 0.95,
+      "n_units": 28,
+      "ci_width": 0.361472,
+      "verdict": "refuted",
+      "why": "claimed 0.0 lies OUTSIDE the 95% CI [0.030, 0.392] for r = 0.260, resampling 28 cycle(s)",
+      "status": "falsified"
+    }
+  ],
+  "verdicts": {
+    "refuted": 3,
+    "agrees": 3
+  },
+  "any_refuted": true,
+  "any_unverifiable": false
+}

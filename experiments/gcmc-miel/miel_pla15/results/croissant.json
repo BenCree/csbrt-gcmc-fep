@@ -1,0 +1,218 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "miel_pla15",
+  "description": "miel's own PLA15 benchmark, run as published (OrbMol-v2, all neutral), then with our GCMC-equilibrated water networks",
+  "https://w3id.org/claimcheck/ns#context": "REGISTERED 2026-09-26, BEFORE ANY RUN HERE. The `claimed` values are predictions.\n\nWHAT IS RUN. miel itself (cole-group/miel at b55469e, the commit the published\nrun records, pixi environment `runtime`), with the configuration and inputs of\ncole-group/miel_benchmarking at 3299e49, benchmarks/pla15: OrbMol-v2,\nfloat32-high, CUDA, complex, receptor and ligand all treated as neutral, the\nreceptors exactly as supplied (truncated active-site models). ONE CHANGE to the\npublished config, needed to run at all: receptor.unknown_residue_policy:\nzero_with_warning. miel b55469e refuses residues absent from its charge table\n(the bbn truncation caps) by default; the published run of 2026-08-24 predates\nthat default (its version string ends .d20260824, an uncommitted tree we do not\nhave), and miel documents zero_with_warning as restoring the old behaviour. The\ncaps are neutral groups and all_neutral ignores charges, so K1 tests whether the\nenergies are nonetheless identical. E_int =\nE(complex) - E(receptor) - E(ligand), kcal/mol, one single point per system.\n\nFIRST, THE KNOWN ANSWER. The same code on the same inputs must return the\npublished energies (miel_benchmarking's own per-system JSONs; its summary gives\nSpearman 0.886 and RMSE 27.54 kcal/mol against CCSD(T)/CBS over 15 systems).\nNothing below is read until K1 agrees.\n\nTHEN THE WATER. The wet arm adds the GCMC network from gcmc_md_water (C-alpha\nrestrained GCMC, equilibrated until pymser calls the water number stationary)\nto each receptor, through miel_water_ab/build_waters.py at the registered\noccupancy rung 0.5, and runs the same miel configuration. Its claims are\nregistered in this file before those networks exist. PLA15's reference is a\nDRY interaction energy, so this cannot reward water; W1 measures how far the\nwater moves miel's ranking, which is the question miel_water_ab asked.\n\nUNITS AND UNIT OF RESAMPLING. kcal/mol; the system (15), one number each.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_dry_csv",
+      "name": "data_dry_csv",
+      "contentUrl": "../data/dry.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "44246b80204f64f393729b329148cc10f79e6df8ec16bd44d069cba5510987a5",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_dry_csv_records",
+      "name": "data_dry_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "dry",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_dry_csv_records/ours_kcal_mol",
+          "name": "ours_kcal_mol",
+          "description": "miel mlp_interaction_energy, OrbMol-v2, this run.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_dry_csv"
+            },
+            "extract": {
+              "column": "ours_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_dry_csv_records/published_kcal_mol",
+          "name": "published_kcal_mol",
+          "description": "The same quantity from miel_benchmarking's committed per-system JSON.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_dry_csv"
+            },
+            "extract": {
+              "column": "published_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_dry_csv_records/reference_kcal_mol",
+          "name": "reference_kcal_mol",
+          "description": "PLA15 reference: CCSD(T)/CBS additive plus B3LYP-D3 non-additive (PLA15_source/reference_energies.txt).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_dry_csv"
+            },
+            "extract": {
+              "column": "reference_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_dry_csv_records/random_u",
+          "name": "random_u",
+          "description": "One standard Gaussian draw per system, seeded 20260926.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_dry_csv"
+            },
+            "extract": {
+              "column": "random_u"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per PLA15 system: our miel run, the published miel run, the CCSD(T)/CBS reference, a random control"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "dry.ours_kcal_mol",
+      "y": "dry.published_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "pearson",
+      "claimed": 0.999,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.999999,
+      "ciLow": 0.999999,
+      "ciHigh": 1.0,
+      "nUnits": 15,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 0.999 lies OUTSIDE the 95% CI [1.000, 1.000] for r = 1.000, resampling 15 system(s)",
+      "evidenceSource": "The known answer: same commit, same inputs, same configuration. Anything below 0.999 means a different environment or input, and nothing else here is read.",
+      "evidenceLocator": "data/dry.csv :: ours_kcal_mol, published_kcal_mol",
+      "extractedBy": null,
+      "level": null
+    },
+    {
+      "x": "dry.ours_kcal_mol",
+      "y": "dry.reference_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.886,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.885714,
+      "ciLow": 0.585455,
+      "ciHigh": 0.985455,
+      "nUnits": 15,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.886 lies within the 95% CI [0.585, 0.985] for r = 0.886, resampling 15 system(s)",
+      "evidenceSource": "The published Spearman over 15 systems, recomputed on our run.",
+      "evidenceLocator": "data/dry.csv :: ours_kcal_mol, reference_kcal_mol",
+      "extractedBy": null,
+      "level": null
+    },
+    {
+      "x": "dry.random_u",
+      "y": "dry.reference_kcal_mol",
+      "xUnit": "1",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": -0.439286,
+      "ciLow": -0.768382,
+      "ciHigh": 0.052252,
+      "nUnits": 15,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.768, 0.052] for r = -0.439, resampling 15 system(s)",
+      "evidenceSource": "The random control; its interval is the width at 15 systems below which no ranking claim resolves.",
+      "evidenceLocator": "data/dry.csv :: random_u, reference_kcal_mol",
+      "extractedBy": null,
+      "level": null
+    }
+  ]
+}

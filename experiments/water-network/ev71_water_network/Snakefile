@@ -1,0 +1,335 @@
+"""EV71 hydration: two kinds of site, one occupancy, and whether energy tells them apart.
+
+TWO EXPERIMENTS, IN ORDER, AND THEY ARE NOT THE SAME KIND OF THING.
+
+The first is a DESCRIPTION. E1, E2 and E3 in context.toml were registered after
+the numbers existed, on one ligand, x6738a, joined to dynamics pooled over all
+192 runs: 33 sites and n = 1 ligand. They are labelled as descriptions there and
+the label is the point.
+
+The second is a PREDICTION. P1 through P6, P1b and P4b were registered before any
+held-out energy existed, with the sha256 of context.toml and the UTC time
+appended to ledger/SESSION_LOG.jsonl so the ordering is checkable. They are
+adjudicated on the other 31 ligands, one row per (ligand, site), each ligand
+joined to ITS OWN dynamics, every interval resampling LIGANDS. P1 claims that the
+held-out ligands reproduce rho = -0.613. P6 asks the question that decides
+whether the method is worth anything: does the energy predict residence at fixed
+burial, or is the whole of P1 a count of neighbouring atoms?
+
+Nothing here needs a new simulation. `network_dynamics.py` reads only the
+recorded per-frame occupancy and water identity, and `prepare_sites_v2.py`
+selects each site's water by that recorded identity rather than by distance,
+which is what avoids the coordinate-frame mismatch entirely. The GPU is used only
+to evaluate an interaction energy on geometry that already exists.
+
+RUN IT. The scoring rule declares `gpu=1`, so GPU work serialises while the CPU
+rules still run in parallel, and one card is all this machine has:
+
+    setsid nohup snakemake -c8 --resources gpu=1 --keep-going \\
+      > logs/run_all32.log 2>&1 < /dev/null & disown
+"""
+import sys
+from pathlib import Path
+
+HERE = Path(workflow.basedir)
+
+#: The retired al_mace tree, reached through the compatibility link that
+#: `shared/LAB.md` lists under "Transitional paths". REPAIRED 2026-11-22: this
+#: was `HERE.parents[2]`, which was the al_mace root when this experiment lived
+#: in that tree and resolved to `/home/ben/code/projects` after the move, a
+#: directory with no `data/`. The cohort below is DISCOVERED by `FRAMES.iterdir()`
+#: while the DAG is being built, so the Snakefile did not load AT ALL and the
+#: corpus sweep of 2026-11-20 recorded this directory as having inputs missing
+#: outside the experiment. Nothing was missing; the root was wrong. Both paths
+#: are present under the link, checked before this edit.
+AL_MACE = Path("/home/ben/code/al_mace")
+FRAMES = AL_MACE / "data" / "ev71_gcmc_frames"
+
+sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as CLAIMCHECK_RULES
+
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+_UMA = "/home/ben/miniforge3/envs/paros-scratch"
+PY_UMA = f"LD_LIBRARY_PATH={_UMA}/lib {_UMA}/bin/python"
+
+#: The ligand the description was written on, held out of the predictive test.
+LIGAND = "x6738a"
+REPS = [f"rep{i}" for i in range(1, 7)]
+
+#: THE COHORT, DISCOVERED RATHER THAN LISTED. A rule that names its 32 ligands
+#: is a rule that works on one dataset, and the second time it is needed the
+#: cohort becomes an argument. Only runs that have BOTH the recorded per-frame
+#: identity and the restart file the energy is computed on are included, so a
+#: run still being copied is absent from the DAG rather than a broken job.
+LIGANDS = sorted(
+    d.name for d in FRAMES.iterdir()
+    if d.is_dir() and d.name.startswith("x")
+    and len(list(d.glob("rep*/common_site_analysis/*-frame-site-series.npz"))) == 6
+    and len(list(d.glob("rep*/production/*loch-ghosts.rst7"))) == 6
+)
+RUNS = [(lig, rep) for lig in LIGANDS for rep in REPS]
+
+#: THE PRIMARY BURIAL RADIUS, registered in context.toml before any held-out
+#: energy existed. The others travel in the table as sensitivity.
+BURIAL_COL = "burial_5A"
+
+#: DECLARED REFUSALS, fixed before the data. A ligand contributes rows only with
+#: at least this many sites carrying an energy, and a per-ligand rho only with
+#: at least eight. Below that it is `unverifiable`, which is never a pass.
+MIN_SITES_POOLED, MIN_SITES_RHO = 6, 8
+
+
+rule all:
+    input:
+        "data/sites.csv", "data/pairs_phi.csv", "data/runs_sites.csv",
+        "data/energy_vs_dynamics.csv",
+        "data/site_features_long.csv", "data/all_32.csv",
+        "data/heldout_31.csv", "data/heldout_31_no_persistent.csv",
+        "data/heldout_summary.csv", "data/per_ligand_rho.csv",
+        "figures/network_dynamics.png", "figures/energy_vs_dynamics.png",
+        "figures/heldout_energy_vs_residence.png",
+        "logs/tests.txt",
+        # Written out rather than `CLAIMCHECK_OUTPUTS`, which is defined by the
+        # include at the bottom of this file and so does not exist yet here.
+        # Moving the include up would make `check_claims` the first rule and
+        # therefore the default target, which is not what `snakemake` with no
+        # argument should build.
+        "results/claims.json", "results/belief.json", "results/croissant.json",
+        "results/graph.ttl", "results/dcat.ttl",
+
+
+rule dynamics:
+    """Exchange, residence and coupling, from the recorded per-frame identity.
+
+    `sites` pools all 192 runs into one row per site, which is what the
+    description was joined to. `runs` is the same quantities per (ligand,
+    replicate, site) and is what any per-ligand test has to read, because the
+    unit of analysis is the ligand and a pooled row carries every other ligand's
+    dynamics as well.
+    """
+    input:
+        script=HERE / "network_dynamics.py",
+    output:
+        sites="data/sites.csv", pairs="data/pairs_phi.csv",
+        runs="data/runs_sites.csv",
+        report="logs/network_dynamics.txt",
+    shell:
+        f"{PY} {{input.script}} --runs {FRAMES} --out-sites {{output.sites}} "
+        "--out-pairs {output.pairs} --out-runs {output.runs} "
+        "--report {output.report}"
+
+
+rule prepare_site_waters:
+    """One frame's site waters, selected by recorded residue index.
+
+    The frame is 0 because `-loch-ghosts.rst7` corresponds to it: frame 0 puts
+    the assigned waters a median 3.2 A from the ligand, frame 2499 puts them at
+    29.5 A. That is checked again inside the script, which refuses any water
+    further than 8 A from the pocket.
+    """
+    input:
+        script=HERE / "prepare_sites_v2.py",
+    output:
+        npz="data/prepared/{lig}__{rep}.npz",
+        report="logs/prepare_{lig}__{rep}.txt",
+    params:
+        d=lambda w: FRAMES / w.lig / w.rep,
+    shell:
+        f"{PY} {{input.script}} --prmtop {{params.d}}/production/*loch-ghosts.prmtop "
+        "--rst7 {params.d}/production/*loch-ghosts.rst7 "
+        "--series {params.d}/common_site_analysis/*-frame-site-series.npz "
+        "--frame 0 --out {output.npz} --report {output.report}"
+
+
+rule score_site_waters:
+    """Per-water interaction energy. UMA needs the GPU, declared as a resource."""
+    input:
+        script=HERE / "score_sites.py",
+        calculators=AL_MACE / "datasets" / "claimcheck" / "scoring_harness" / "score_combined_pdb.py",
+        npz="data/prepared/{lig}__{rep}.npz",
+    output:
+        csv="data/site_energies_{lig}__{rep}.csv",
+        report="logs/score_{lig}__{rep}.txt",
+    resources:
+        gpu=1,
+    shell:
+        # the radius check belongs to the v1 distance-matched selection; v2
+        # already refuses anything beyond 8 A of the pocket, so it is disabled
+        # here rather than applied to a field that now means something else.
+        f"{PY_UMA} {{input.script}} --prepared {{input.npz}} --method uma "
+        "--device cuda --assignment-radius 99 --label {wildcards.lig}_{wildcards.rep} "
+        "--out {output.csv} --report {output.report}"
+
+
+rule join:
+    input:
+        script=HERE / "join_energy_dynamics.py",
+        sites="data/sites.csv",
+        energies=expand("data/site_energies_{lig}__{rep}.csv", lig=LIGAND, rep=REPS),
+    output:
+        joined="data/energy_vs_dynamics.csv", report="logs/join.txt",
+    shell:
+        f"{PY} {{input.script}} --sites {{input.sites}} --energies {{input.energies}} "
+        "--out {output.joined} --report {output.report}"
+
+
+rule figure_dynamics:
+    input:
+        script=HERE / "figure_network.py",
+        sites="data/sites.csv", pairs="data/pairs_phi.csv",
+    output:
+        png="figures/network_dynamics.png", report="logs/figure_network.txt",
+    shell:
+        f"{PY} {{input.script}} --sites {{input.sites}} --pairs {{input.pairs}} "
+        "--png {output.png} --report {output.report}"
+
+
+rule figure_energy:
+    input:
+        script=HERE / "figure_energy_dynamics.py",
+        joined="data/energy_vs_dynamics.csv",
+    output:
+        png="figures/energy_vs_dynamics.png", report="logs/figure_energy.txt",
+    shell:
+        f"{PY} {{input.script}} --joined {{input.joined}} --png {{output.png}} "
+        "--report {output.report}"
+
+
+# ============================================================================
+# THE PREDICTIVE TEST: 31 held-out ligands
+# ============================================================================
+# Everything above tests one ligand and calls the result a description. What
+# follows asks whether the description transfers, on 31 ligands whose energies
+# did not exist when the eight predictions in context.toml were registered.
+#
+# WHAT THE RULES BELOW ARE FOR, in one line each. `site_features` turns the
+# prepared geometry into burial, which is the STANDARD control and costs no GPU
+# time. `build_heldout` aggregates to one row per (ligand, site), joins each
+# ligand to ITS OWN dynamics, and constructs the RANDOM control and the rank
+# residuals that make a partial correlation expressible as two columns.
+# `tests` runs the two-sided fixtures. `analyse_heldout` computes the p values,
+# the sign test and the two-site dependence that `relate` has no shape for.
+# `figure_heldout` draws it, whichever way it came out.
+
+
+rule site_features:
+    """Burial and geometry for every prepared site water, with its energy beside it.
+
+    Reads the arrays the scoring already wrote, so the STANDARD control costs no
+    GPU time and can be recomputed at another radius without rescoring anything.
+    """
+    input:
+        script=HERE / "site_features.py",
+        prepared=[f"data/prepared/{lig}__{rep}.npz" for lig, rep in RUNS],
+        energies=[f"data/site_energies_{lig}__{rep}.csv" for lig, rep in RUNS],
+        reports=[f"logs/prepare_{lig}__{rep}.txt" for lig, rep in RUNS],
+    output:
+        long="data/site_features_long.csv",
+        quarantine="data/quarantine_runs.csv",
+        report="logs/site_features.txt",
+    shell:
+        f"{PY} {{input.script}} --prepared {{input.prepared}} "
+        "--energies {input.energies} --reports {input.reports} "
+        "--out {output.long} --out-quarantine {output.quarantine} "
+        "--report {output.report}"
+
+
+rule build_heldout:
+    """One row per (ligand, site), each ligand joined to its own dynamics.
+
+    Three tables: all 32 for comparison, the held-out 31 that the predictions are
+    adjudicated on, and the held-out 31 with the two persistent-water sites
+    removed and every rank recomputed on what is left.
+    """
+    input:
+        script=HERE / "build_heldout.py",
+        stats=HERE / "stats_heldout.py",
+        features="data/site_features_long.csv",
+        runs="data/runs_sites.csv",
+    output:
+        all32="data/all_32.csv",
+        heldout="data/heldout_31.csv",
+        nopersist="data/heldout_31_no_persistent.csv",
+        quarantine="data/quarantine_ligands.csv",
+        report="logs/build_heldout.txt",
+    shell:
+        f"{PY} {{input.script}} --features {{input.features}} "
+        f"--runs {{input.runs}} --exclude {LIGAND} "
+        f"--burial-col {BURIAL_COL} --min-sites-pooled {MIN_SITES_POOLED} "
+        "--out-all {output.all32} --out-heldout {output.heldout} "
+        "--out-nopersist {output.nopersist} "
+        "--out-quarantine {output.quarantine} --report {output.report}"
+
+
+rule tests:
+    """The two-sided fixtures, run by the same rule graph as the experiment.
+
+    `analyse_heldout` takes this file as an input, so the analysis cannot
+    produce a number unless these passed. The held-out table is an input here
+    because one fixture checks that `claimcheck.relate` can actually READ the
+    published file: validating is not reading, and this project's own emitted
+    Croissant once validated cleanly and yielded zero records.
+    """
+    input:
+        tests=HERE / "test_heldout.py",
+        stats=HERE / "stats_heldout.py",
+        analyse=HERE / "analyse_heldout.py",
+        features=HERE / "site_features.py",
+        build=HERE / "build_heldout.py",
+        heldout="data/heldout_31.csv",
+    output:
+        report="logs/tests.txt",
+    shell:
+        f"{PY} -m pytest {{input.tests}} -q --no-header -p no:cacheprovider "
+        "> {output.report} 2>&1 || (cat {output.report}; exit 1)"
+
+
+rule analyse_heldout:
+    """The p values, the sign test and the two-site dependence.
+
+    `relate` computes correlations between two columns and nothing else, so a p
+    value, a count over ligands and a rank against a uniform null are computed
+    here and reported beside the verdicts with that fact stated.
+    """
+    input:
+        script=HERE / "analyse_heldout.py",
+        stats=HERE / "stats_heldout.py",
+        context=ancient(HERE / "context.toml"),
+        heldout="data/heldout_31.csv",
+        nopersist="data/heldout_31_no_persistent.csv",
+        all32="data/all_32.csv",
+        tests="logs/tests.txt",
+    output:
+        summary="data/heldout_summary.csv",
+        per_ligand="data/per_ligand_rho.csv",
+        report="logs/analysis.txt",
+    shell:
+        f"{PY} {{input.script}} --context {{input.context}} "
+        f"--heldout {{input.heldout}} --nopersist {{input.nopersist}} "
+        f"--all32 {{input.all32}} --description-ligand {LIGAND} "
+        f"--min-sites-rho {MIN_SITES_RHO} "
+        "--out-summary {output.summary} --out-per-ligand {output.per_ligand} "
+        "--report {output.report}"
+
+
+rule figure_heldout:
+    """Four panels, drawn by the same rule graph as the numbers.
+
+    A falsified prediction gets the same figure a confirmed one would.
+    """
+    input:
+        script=HERE / "figure_heldout.py",
+        stats=HERE / "stats_heldout.py",
+        heldout="data/heldout_31.csv",
+        per_ligand="data/per_ligand_rho.csv",
+        summary="data/heldout_summary.csv",
+    output:
+        png="figures/heldout_energy_vs_residence.png",
+        report="logs/figure_heldout.txt",
+    shell:
+        f"{PY} {{input.script}} --heldout {{input.heldout}} "
+        "--per-ligand {input.per_ligand} --summary {input.summary} "
+        "--png {output.png} --report {output.report}"
+
+
+include: CLAIMCHECK_RULES

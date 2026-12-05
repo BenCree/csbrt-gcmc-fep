@@ -1,0 +1,580 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "water_regime_atlas",
+  "description": "Crystallographic structural versus labile buried water regimes across Ross et al. water_set (8 targets, 89 edges) and EV-A71 2A (52 edges, 32 XChem holo structures)",
+  "https://w3id.org/claimcheck/ns#context": "",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "version": "0.1.0",
+  "datePublished": "2026-12-05",
+  "citation": "Derived from OpenFE IndustryBenchmarks2024\n(/home/ben/code/shared/data/benchmarks/IndustryBenchmarks2024), Schrodinger\nFEP+ 21-4 Ross et al. benchmark results, deposited RCSB reference crystal\nstructures, OpenBind EV-A71 2A XChem complex_ref structures\n(/home/ben/code/shared/data/OpenBind_EV-A71_2A/structures), and Loch S0\nhydration occupancy and residence tables.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_waterset_targets_csv",
+      "name": "data_waterset_targets_csv",
+      "contentUrl": "../data/waterset_targets.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "da5b615417e6bbc2a172d0cc091b2c49f6069fc7ac1a7d05525adf9fde126511",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_waterset_edges_csv",
+      "name": "data_waterset_edges_csv",
+      "contentUrl": "../data/waterset_edges.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "52636596615ed0f57f69f697c03bc3274b3c1c9cbf72a577a7d9311c3b322493",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_waterset_buried_edges_csv",
+      "name": "data_waterset_buried_edges_csv",
+      "contentUrl": "../data/waterset_buried_edges.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "4c000fe945e2518e26d355d0c4e25d4495aba6ad09fae7e9f3f426e3514140ea",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_ev71_edges_csv",
+      "name": "data_ev71_edges_csv",
+      "contentUrl": "../data/ev71_edges.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "f5fc9414182cbc60275614b1a1248d5ba1f1500784b13eb20d6c05457aadf45b",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_waterset_targets_csv_records",
+      "name": "data_waterset_targets_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "waterset_targets",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_waterset_targets_csv_records/target",
+          "name": "target",
+          "description": "Target identifier among the 8 Ross et al. water_set systems. The resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_waterset_targets_csv"
+            },
+            "extract": {
+              "column": "target"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_waterset_targets_csv_records/alignment_ok",
+          "name": "alignment_ok",
+          "description": "1 when Kabsch C-alpha RMSD between deposited RCSB chain(s) and prepared water_set protein.pdb is at most 1.0 angstrom, 0 otherwise.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_waterset_targets_csv"
+            },
+            "extract": {
+              "column": "alignment_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_waterset_targets_csv_records/self_edge_displaced",
+          "name": "self_edge_displaced",
+          "description": "Maximum count of displaced buried waters on any self-edge A -> A within the target (must be 0 by the steric-clash rule).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_waterset_targets_csv"
+            },
+            "extract": {
+              "column": "self_edge_displaced"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_waterset_targets_csv_records/openfe_minus_fepplus_dg_rmse",
+          "name": "openfe_minus_fepplus_dg_rmse",
+          "description": "Per-target OpenFE (no-GCMC) ligand dG RMSE minus Schrodinger FEP+ 21-4 (active-GCMC) ligand dG RMSE across identical ligands. Positive means OpenFE error exceeds FEP+ error.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_waterset_targets_csv"
+            },
+            "extract": {
+              "column": "openfe_minus_fepplus_dg_rmse"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Eight Ross et al. water_set targets: Kabsch superposition check, stripped pocket water counts, edge regime counts, and per-target OpenFE (no-GCMC) vs FEP+ 21-4 (active-GCMC) RMSE"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_waterset_edges_csv_records",
+      "name": "data_waterset_edges_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "waterset_edges",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_waterset_edges_csv_records/target",
+          "name": "target",
+          "description": "Target identifier among the 8 water_set systems. The resampling unit for water_set edge analyses.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_waterset_edges_csv"
+            },
+            "extract": {
+              "column": "target"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_waterset_edges_csv_records/fepplus_minus_openfe_abs_err_kcal",
+          "name": "fepplus_minus_openfe_abs_err_kcal",
+          "description": "|FEP+ 21-4 CCC ddG - exp ddG| minus |OpenFE ddG - exp ddG| for the edge. Negative means FEP+ active-GCMC has lower edge error than OpenFE no-GCMC.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_waterset_edges_csv"
+            },
+            "extract": {
+              "column": "fepplus_minus_openfe_abs_err_kcal"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_waterset_edges_csv_records/heavy_atom_diff",
+          "name": "heavy_atom_diff",
+          "description": "Absolute heavy-atom count difference |N_heavy(B) - N_heavy(A)| across the edge. The standard baseline comparator.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_waterset_edges_csv"
+            },
+            "extract": {
+              "column": "heavy_atom_diff"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_waterset_edges_csv_records/openfe_abs_err_kcal",
+          "name": "openfe_abs_err_kcal",
+          "description": "Absolute edge ddG error |OpenFE DDG_bind - exp DDG| in kcal/mol.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_waterset_edges_csv"
+            },
+            "extract": {
+              "column": "openfe_abs_err_kcal"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_waterset_edges_csv_records/n_buried_affected_permuted",
+          "name": "n_buried_affected_permuted",
+          "description": "Seeded permutation (seed 20261204) of n_buried_affected (n_displaced_buried + n_conserved_buried_stripped_in_input) across edges. Random control.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_waterset_edges_csv"
+            },
+            "extract": {
+              "column": "n_buried_affected_permuted"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "All 89 OpenFE water_set edges matched with FEP+ 21-4 CCC predictions, structural vs labile buried water counts, and regime labels"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_waterset_buried_edges_csv_records",
+      "name": "data_waterset_buried_edges_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "waterset_buried_edges",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_waterset_buried_edges_csv_records/target",
+          "name": "target",
+          "description": "Target identifier among water_set targets carrying labile or dewet_structural edges.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_waterset_buried_edges_csv"
+            },
+            "extract": {
+              "column": "target"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_waterset_buried_edges_csv_records/fepplus_minus_openfe_abs_err_kcal",
+          "name": "fepplus_minus_openfe_abs_err_kcal",
+          "description": "|FEP+ 21-4 CCC ddG - exp ddG| minus |OpenFE ddG - exp ddG| on labile and dewet_structural edges.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_waterset_buried_edges_csv"
+            },
+            "extract": {
+              "column": "fepplus_minus_openfe_abs_err_kcal"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Subset of water_set edges classified as labile or dewet_structural (edges where buried water sampling is challenged in no-GCMC input)"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_ev71_edges_csv_records",
+      "name": "data_ev71_edges_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "ev71_edges",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_ev71_edges_csv_records/edge_id",
+          "name": "edge_id",
+          "description": "EV-A71 2A edge identifier state_a_to_state_b across the 52 xtal RBFE edges. The resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_ev71_edges_csv"
+            },
+            "extract": {
+              "column": "edge_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ev71_edges_csv_records/xchem_pocket_water_count_diff",
+          "name": "xchem_pocket_water_count_diff",
+          "description": "Absolute difference between state A and state B holo XChem crystal water counts within 5.0 A of either ligand A or ligand B after C-alpha superposition onto x7339a template.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_ev71_edges_csv"
+            },
+            "extract": {
+              "column": "xchem_pocket_water_count_diff"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_ev71_edges_csv_records/hydration_z",
+          "name": "hydration_z",
+          "description": "Maximum Loch S0 six-replica hydration occupancy z-score across the 17 EV-A71 pocket neighbourhoods for the edge.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_ev71_edges_csv"
+            },
+            "extract": {
+              "column": "hydration_z"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "All 52 EV-A71 2A xtal RBFE edges classified against both x7339a reference crystal waters and direct A-vs-B holo XChem crystal waters (1.4 A matching), joined to Loch S0 hydration_z and residence sites"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "waterset_targets.alignment_ok",
+      "y": "waterset_targets.alignment_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.6,
+        1.0
+      ],
+      "claimedLow": 0.6,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.630583,
+      "ciHigh": 1.0,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 target(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent target(s), nothing resampled lies within the claimed range [0.6, 1]",
+      "evidenceSource": "KNOWN ANSWER. Every deposited RCSB reference structure\n(5I88, 2E9V, 3RLP, 2XJJ, 3STD, 5I1Q, 2ZFF, 1GJ7) must superpose onto the\nprepared water_set protein.pdb C-alpha frame with RMSD <= 1.0 A. At n = 8,\n8 of 8 gives exact Clopper-Pearson [0.631, 1.0], lying inside [0.6, 1.0].",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "waterset_targets.self_edge_displaced",
+      "y": "waterset_targets.self_edge_displaced",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.0,
+      "ciLow": 0.0,
+      "ciHigh": 0.0,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [0, 0] for mean = 0, resampling 8 target(s)",
+      "evidenceSource": "KNOWN ANSWER. On any self-edge A -> A, d(w, A) cannot\nsimultaneously satisfy d(w, A) >= 2.4 A and d(w, A) < 2.0 A, so zero buried\nwaters are classified as displaced across all 8 targets.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "waterset_edges.heavy_atom_diff",
+      "y": "waterset_edges.openfe_abs_err_kcal",
+      "xUnit": "1",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": -0.094737,
+      "ciLow": -0.428258,
+      "ciHigh": 0.13819,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.428, 0.138] for r = -0.095, resampling 8 target(s)",
+      "evidenceSource": "STANDARD COMPARATOR. Heavy-atom count change |dN_heavy|\nacross an alchemical edge is tested against OpenFE edge absolute error to\ncheck whether perturbation size alone accounts for edge errors.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "waterset_edges.n_buried_affected_permuted",
+      "y": "waterset_edges.fepplus_minus_openfe_abs_err_kcal",
+      "xUnit": "1",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": -0.029065,
+      "ciLow": -0.266901,
+      "ciHigh": 0.214043,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.267, 0.214] for r = -0.029, resampling 8 target(s)",
+      "evidenceSource": "RANDOM CONTROL. Seeded permutation (seed 20261204) of the\nburied-affected water count across water_set edges must show zero rank\ncorrelation with the FEP+ minus OpenFE edge error gap.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "waterset_targets.openfe_minus_fepplus_dg_rmse",
+      "y": "waterset_targets.openfe_minus_fepplus_dg_rmse",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "sign_test",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 0.875,
+      "ciLow": 0.625,
+      "ciHigh": 1.0,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.625, 1] for sign_test = 0.875 (7 of 8 target(s) are the event, exact two-sided binomial p = 0.0703 against 0.5), resampling 8 target(s) lies within the claimed range [0.5, 1]",
+      "evidenceSource": "PREDICTION. Active-GCMC Schrodinger FEP+ 21-4 achieves lower\nper-target ligand dG RMSE than no-GCMC OpenFE 2024 on most of the 8 Ross et\nal. water_set targets, so openfe_minus_fepplus_dg_rmse is positive on > 50%\nof targets.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "waterset_edges.fepplus_minus_openfe_abs_err_kcal",
+      "y": "waterset_edges.fepplus_minus_openfe_abs_err_kcal",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        null,
+        0.0
+      ],
+      "claimedLow": null,
+      "claimedHigh": 0.0,
+      "estimate": -0.329358,
+      "ciLow": -0.842422,
+      "ciHigh": 0.075004,
+      "nUnits": 8,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the 95% CI [-0.8424, 0.075] for mean = -0.3294, resampling 8 target(s) straddles a bound of the claimed range [-inf, 0]; the data cannot tell which side the value is on",
+      "evidenceSource": "PREDICTION. Across water_set edges, active-GCMC FEP+ 21-4\nreduces edge absolute error relative to no-GCMC OpenFE, so the target-resampled\nmean of fepplus_minus_openfe_abs_err_kcal is negative.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "waterset_buried_edges.fepplus_minus_openfe_abs_err_kcal",
+      "y": "waterset_buried_edges.fepplus_minus_openfe_abs_err_kcal",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        null,
+        0.0
+      ],
+      "claimedLow": null,
+      "claimedHigh": 0.0,
+      "estimate": -0.451775,
+      "ciLow": -1.716062,
+      "ciHigh": 0.042088,
+      "nUnits": 4,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the 95% CI [-1.716, 0.04209] for mean = -0.4518, resampling 4 target(s) straddles a bound of the claimed range [-inf, 0]; the data cannot tell which side the value is on",
+      "evidenceSource": "PREDICTION. Restricted to water_set edges carrying labile\ndisplaced buried waters or dewet_structural buried waters stripped from input\nPDBs, active-GCMC FEP+ 21-4 lowers edge absolute error relative to no-GCMC\nOpenFE.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "ev71_edges.xchem_pocket_water_count_diff",
+      "y": "ev71_edges.hydration_z",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        1.0
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 1.0,
+      "estimate": -0.005579,
+      "ciLow": -0.300732,
+      "ciHigh": 0.255775,
+      "nUnits": 52,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the 95% CI [-0.301, 0.256] for r = -0.006, resampling 52 edge_id(s) straddles a bound of the claimed range [0, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "PREDICTION. Across the 52 EV-A71 2A edges, the pocket\ncrystallographic water count difference between state A and state B holo\nXChem structures correlates positively with the Loch S0 GCMC hydration_z\nstatistic.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    }
+  ]
+}

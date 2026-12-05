@@ -1,0 +1,118 @@
+# csbrt_workflow_adoption: target-agnostic validation of csbrt v1.0 across the Ross et al. water_set benchmark
+#
+# Lab book (registered in context.toml before any data files existed):
+#   question  Does csbrt v1.0 parse, validate, map, and verify receptor-ligand-water
+#             inputs across all 8 Ross et al. water_set targets (brd4, chk1,
+#             hsp90_kung, hsp90_woodhead, scyt_dehyd, taf12, thrombin, urokinase)
+#             across unseeded_dry and crystal_retained modes (--allow-ring-breaking
+#             enabled), preserving exact crystal water counts, formal charges,
+#             edge connectivity, and deterministic seed derivation?
+#   data      /home/ben/code/shared/data/benchmarks/IndustryBenchmarks2024/
+#             industry_benchmarks/input_structures/prepared_structures/water_set
+#             (8 targets, 76 ligands, 89 edges). Outputs: data/targets.csv (8 rows,
+#             resampling unit target) and data/edges.csv (89 rows, resampling unit
+#             target).
+#   method    csbrt.prepare_system.normalize_receptor in unseeded_dry and
+#             crystal_retained modes, csbrt.openfe_network.parse_openfe_graphml,
+#             and csbrt.seeding.derive_seed / derive_loch_seed.
+#   controls  KA1 (crystal_retained preserves deposited water count), KA2
+#             (unseeded_dry retains 0 waters), RC1 (seeded uniform draw vs n_edges).
+#   units     Water counts in molecules; formal charges in e; edge counts and pass
+#             indicators dimensionless (1). Scored per target.
+#   cost      CPU seconds only, no GPU, no cluster.
+#
+#   SNAKE=/home/ben/miniforge3/envs/snakemake/bin/snakemake
+#   $SNAKE -n all croissant dcat graph
+#   $SNAKE -c1 all croissant dcat graph
+
+import sys as _sys
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+CSBRT_SRC = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/csbrt/src/csbrt"
+WATER_SET = "/home/ben/code/shared/data/benchmarks/IndustryBenchmarks2024/industry_benchmarks/input_structures/prepared_structures/water_set"
+
+include: _CLAIMCHECK_RULES
+
+
+rule all:
+    input:
+        CLAIMCHECK_OUTPUTS,
+        "logs/tests.txt",
+        "figures/waterset_readiness.png",
+        "figures/waterset_readiness.commentary.md",
+        "results/proposals.json",
+        "results/proposals.md",
+        "results/dashboard.html",
+        "results/grading.txt",
+
+
+rule tests:
+    """Two-sided unit fixtures for water_set validation, water modes, and seeding."""
+    input:
+        "tests/test_adoption.py",
+        "scripts/validate_waterset.py",
+        CSBRT_SRC + "/prepare_system.py",
+        CSBRT_SRC + "/openfe_network.py",
+        CSBRT_SRC + "/seeding.py",
+    output:
+        "logs/tests.txt",
+    shell:
+        "{PY} -m pytest -q tests > {output} 2>&1 || (cat {output}; exit 1)"
+
+
+rule validate_waterset:
+    """Validate all 8 Ross et al. water_set targets across unseeded_dry and crystal_retained,
+    emit data/targets.csv and data/edges.csv, and draw figures/waterset_readiness.png."""
+    input:
+        script="scripts/validate_waterset.py",
+        tests="logs/tests.txt",
+        prepare_system=CSBRT_SRC + "/prepare_system.py",
+        openfe_network=CSBRT_SRC + "/openfe_network.py",
+        seeding=CSBRT_SRC + "/seeding.py",
+    output:
+        targets="data/targets.csv",
+        edges="data/edges.csv",
+        png="figures/waterset_readiness.png",
+        commentary="figures/waterset_readiness.commentary.md",
+    log:
+        "logs/validate_waterset.log",
+    shell:
+        "{PY} {input.script} --water-set {WATER_SET} --csbrt-src {CSBRT_SRC} "
+        "--out-dir data --figure {output.png} --allow-ring-breaking > {log} 2>&1"
+
+
+rule proposals_and_dashboard:
+    """Open questions and local HTML dashboard from adjudicated claims."""
+    input:
+        claims="results/claims.json",
+        belief="results/belief.json",
+    output:
+        proposals_json="results/proposals.json",
+        proposals_md="results/proposals.md",
+        dashboard="results/dashboard.html",
+    shell:
+        "PYTHONPATH=/home/ben/code/claimcheck {PY} -m claimcheck.propose . && "
+        "PYTHONPATH=/home/ben/code/claimcheck {PY} -m claimcheck.dashboard . {output.dashboard}"
+
+
+rule grading:
+    """Record whether every output is quotable and in the system."""
+    input:
+        claims="results/claims.json",
+        croissant="results/croissant.json",
+        graph="results/graph.ttl",
+        dcat="results/dcat.ttl",
+        belief="results/belief.json",
+        proposals_json="results/proposals.json",
+        proposals_md="results/proposals.md",
+        dashboard="results/dashboard.html",
+        figure="figures/waterset_readiness.png",
+        commentary="figures/waterset_readiness.commentary.md",
+    output:
+        "results/grading.txt",
+    shell:
+        "PYTHONPATH=/home/ben/code/claimcheck {PY} -m claimcheck.grading . "
+        "> {output} 2>&1 || true; cat {output}"

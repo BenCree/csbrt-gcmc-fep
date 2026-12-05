@@ -1,0 +1,459 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "gcmc_fep_deck",
+  "description": "Does the PowerPoint deck on the EV-A71 2A GCMC-FEP campaign resolve every claim key once, print every number from a token, and meet the RIKEN template and the 25-word ASD-STE100 rule on every slide?",
+  "https://w3id.org/claimcheck/ns#context": "REGISTERED 2026-11-29 before the first build of results/gcmc_fep_deck.pptx. Publishing experiment (PUB-PIPE-1 and PUB-PIPE-2 of\n/home/ben/code/shared/lib/publishing/PUBLISHING_RULES.md). It builds a 10-slide introductory deck and its PDF from the atoms of\n/home/ben/code/projects/free-energy/experiments/gcmc_fep_paper_atoms and the claim keys of\n/home/ben/code/projects/free-energy/experiments/gcmc_fep_paper/config, reading every quantitative result at build time from live\nresults/claims.json files. It adjudicates document integrity only; the science is adjudicated upstream and is read here, never written.\n\nLab book.\n1. Question: does every claim key on a slide resolve to one row of atom_claims.tsv and one relationship of its live claims.json, does\n   every digit-bearing word arrive from a token or a listed identifier, and does every slide meet the RIKEN template layout and the\n   ASD-STE100 limit of 25 words per sentence?\n2. Data and units: the shared RIKEN template, gcmc_fep_paper_atoms/results/atom_claims.tsv, the paper's config/*.toml, the live\n   claims.json files and 9 figure files. Independent units are a claim key, a slide (10) and a fixture (8 bad, 8 clean).\n3. Method: scripts of /home/ben/code/shared/lib/publishing build the deck; slide 1 keeps the dark RIKEN theme and content slides carry\n   the seven named shapes of PUB-PPTX-3; PDF and 150 dpi PNGs render headless (PUB-PPTX-6).\n4. Controls: eight planted defective slides as known answer GD_K1; eight clean token-only slides as random control GD_R1.\n5. Units: dimensionless 0/1 indicators.\n6. Cost: one CPU thread, under one minute plus the headless render; no GPU, no cluster job.",
+  "license": "CC-BY-4.0",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_keys_csv",
+      "name": "data_keys_csv",
+      "contentUrl": "../data/keys.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "67f1c3c28854d7e999334796c90754c004043803634534fef341593844c8188f",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_numbers_csv",
+      "name": "data_numbers_csv",
+      "contentUrl": "../data/numbers.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "4724b4b16c9d775cde4085afe5f17b3d83cabc2ab39892ac7113cb11cbe7440d",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_slides_csv",
+      "name": "data_slides_csv",
+      "contentUrl": "../data/slides.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "6bf2102f9d340779371a03175fa2574b7f521de77a208f5371a078d0674ef926",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_planted_bad_csv",
+      "name": "data_planted_bad_csv",
+      "contentUrl": "../data/planted_bad.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "34983471f4a8ea2adf4b6751e4d0cef54d7a7bb530c83d3059429710438754cb",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "toy"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_planted_clean_csv",
+      "name": "data_planted_clean_csv",
+      "contentUrl": "../data/planted_clean.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "a90b6b197869c9e3eac737457ff3b7db84c2ac15dfcb936049c75d9201e88927",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "toy"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_keys_csv_records",
+      "name": "data_keys_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "keys",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_keys_csv_records/key",
+          "name": "key",
+          "description": "Claim key of gcmc_fep_paper/config/claims.toml; the resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_keys_csv"
+            },
+            "extract": {
+              "column": "key"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_keys_csv_records/resolves",
+          "name": "resolves",
+          "description": "1 when the key resolves uniquely in atom_claims.tsv and its live claims.json with the pinned verdict.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_keys_csv"
+            },
+            "extract": {
+              "column": "resolves"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per claim key used in config/slides.toml: resolves = 1 when it matches one row of atom_claims.tsv and one live claims.json relationship with the pinned verdict"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_numbers_csv_records",
+      "name": "data_numbers_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "numbers",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_numbers_csv_records/slide_id",
+          "name": "slide_id",
+          "description": "Slide identifier (s01 to s10); the resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_numbers_csv"
+            },
+            "extract": {
+              "column": "slide_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_numbers_csv_records/from_token",
+          "name": "from_token",
+          "description": "1 when printed inside a token span or an allowed identifier or phrase, 0 when typed.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_numbers_csv"
+            },
+            "extract": {
+              "column": "from_token"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per digit-bearing word rendered on any slide: from_token = 1 when printed by a token or a listed identifier"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_slides_csv_records",
+      "name": "data_slides_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "slides",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_slides_csv_records/slide_id",
+          "name": "slide_id",
+          "description": "Slide identifier (s01 to s10); the resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_slides_csv"
+            },
+            "extract": {
+              "column": "slide_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_slides_csv_records/layout_and_ste_ok",
+          "name": "layout_and_ste_ok",
+          "description": "1 when the slide has no layout, colour, overflow, token or ASD-STE100 violation.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_slides_csv"
+            },
+            "extract": {
+              "column": "layout_and_ste_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per slide: layout_and_ste_ok = 1 when template geometry, colours, text fit, tokens and ASD-STE100 rules all pass"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_planted_bad_csv_records",
+      "name": "data_planted_bad_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "planted_bad",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_planted_bad_csv_records/fixture",
+          "name": "fixture",
+          "description": "Planted bad fixture id; the resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_planted_bad_csv"
+            },
+            "extract": {
+              "column": "fixture"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_planted_bad_csv_records/detected",
+          "name": "detected",
+          "description": "1 when the checker returned a problem of the planted kind.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_planted_bad_csv"
+            },
+            "extract": {
+              "column": "detected"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Eight planted defective slide fixtures (config/planted.toml): detected = 1 when refused by the checker"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_planted_clean_csv_records",
+      "name": "data_planted_clean_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "planted_clean",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_planted_clean_csv_records/fixture",
+          "name": "fixture",
+          "description": "Planted clean fixture id; the resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_planted_clean_csv"
+            },
+            "extract": {
+              "column": "fixture"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_planted_clean_csv_records/flagged",
+          "name": "flagged",
+          "description": "1 when the checker returned any problem on a valid slide.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_planted_clean_csv"
+            },
+            "extract": {
+              "column": "flagged"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Eight clean token-only slide fixtures (config/planted.toml): flagged = 1 when falsely refused by the checker"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "keys.resolves",
+      "y": "keys.resolves",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        1.0,
+        1.0
+      ],
+      "claimedLow": 1.0,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 52,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [1, 1] for fraction = 1, resampling 52 key(s) lies within the claimed range [1, 1]",
+      "evidenceSource": "PREDICTION: every claim key used across all slides resolves to one row of atom_claims.tsv and one relationship of its live claims.json with the pinned verdict.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "numbers.from_token",
+      "y": "numbers.from_token",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        1.0,
+        1.0
+      ],
+      "claimedLow": 1.0,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 13,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [1, 1] for fraction = 1, resampling 13 slide_id(s) lies within the claimed range [1, 1]",
+      "evidenceSource": "PREDICTION: every digit-bearing word across all slides comes from a resolved token or an allowed identifier or phrase.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "slides.layout_and_ste_ok",
+      "y": "slides.layout_and_ste_ok",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.752947,
+      "ciHigh": 1.0,
+      "nUnits": 13,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.7529, 1] for the share = 1 (13 of 13 slide_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.000244 against 0.5), 13 independent slide_id(s), nothing resampled lies within the claimed range [0.5, 1]",
+      "evidenceSource": "PREDICTION: all 10 slides satisfy the RIKEN template layout, text-box fit and ASD-STE100 sentences of at most 25 words.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "planted_bad.detected",
+      "y": "planted_bad.detected",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.630583,
+      "ciHigh": 1.0,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 fixture(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture(s), nothing resampled lies within the claimed range [0.5, 1]",
+      "evidenceSource": "KNOWN ANSWER: all 8 planted slide defects (typed number, number word, typed verdict, em dash, banned word, over-long sentence, non-red conclusion, figure on the left) are refused. 8 of 8 gives an exact interval of [0.631, 1.0].",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "toy"
+    },
+    {
+      "x": "planted_clean.flagged",
+      "y": "planted_clean.flagged",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        0.5
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 0.5,
+      "estimate": 0.0,
+      "ciLow": 0.0,
+      "ciHigh": 0.369417,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 fixture(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture(s), nothing resampled lies within the claimed range [0, 0.5]",
+      "evidenceSource": "RANDOM CONTROL: all 8 clean token-only slides pass with 0 flags (exact Clopper-Pearson [0.0, 0.369] at 0 of 8 clears [0.0, 0.5]). Without it a checker that refused everything would pass GD_K1.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "toy"
+    }
+  ]
+}

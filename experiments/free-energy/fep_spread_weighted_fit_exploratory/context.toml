@@ -1,0 +1,223 @@
+# fep_spread_weighted_fit_exploratory: weighting the EV-A71 network fit by between-replicate spread
+#
+# ---------------------------------------------------------------------------
+# EXPLORATORY, A LABELLED REPLACEMENT, CHOSEN AFTER A REFUTATION
+# ---------------------------------------------------------------------------
+# /home/ben/code/projects/free-energy/experiments/fep_edge_filter_retrospective
+# registered a hard edge filter and it was refuted (M1: 0.208 [0.175, 0.240] of
+# random same-size removals matched or beat it; the filter removed 25 to 30 of 51
+# edges). This experiment replaces it with the diagnosis's third check, a fit
+# weighted by between-replicate spread, which removes nothing and has no free
+# parameter. It was chosen after that refutation and after the replicate
+# Spearman table of the unfiltered fit was seen (0.696, -0.061, 0.042), so it
+# carries no confirmatory weight whatever it returns. A positive here is a
+# method-development lead to be tested prospectively, not a result.
+#
+# THE QUESTION. Holding each replicate out in turn, does weighting its fit by the
+# between-replicate variance of the other two replicates (edge variance = formal
+# MBAR sigma^2 + d^2 / 2) raise Spearman against experiment, compared with the
+# same variances permuted across edges?
+#
+# WHAT CANNOT BE CONCLUDED. Nothing about GCMC: all replicates start from one
+# water placement. Three folds cannot resolve a claim whose unit is the fold (M3,
+# M4 say so). The permutation draws are a Monte Carlo null for one fixed set of
+# edges, not independent measurements of the protocol. The two training
+# replicates and the held-out one share a starting structure, so a spread
+# measured on them says where this protocol is noisy, not where a different one
+# would be.
+
+[project]
+name = "fep_spread_weighted_fit_exploratory"
+title = "Does weighting the EV-A71 FEP network fit by between-replicate spread improve it? An exploratory replacement for a refuted edge filter"
+version = "0.1.0"
+date_published = "2026-11-28"
+license = "https://creativecommons.org/publicdomain/zero/1.0/"
+citation = """Exploratory recomputation of the third check of
+/home/ben/code/projects/free-energy/csbrt-gcmc-fep/FEP_SCATTER_DIAGNOSIS.md on the
+tables of /home/ben/code/projects/free-energy/experiments/gcmc_fep_scatter/data."""
+
+[[datasets]]
+id = "spread_folds"
+origin = "computed"
+level = "reference"
+files = ["data/spread_folds.csv"]
+title = "One row per held-out replicate: Spearman and RMSE of the fit with formal MBAR weights and with spread-inflated weights, and the null"
+resampling_unit = "fold"
+resampling_note = "3 held-out replicates of one protocol; 3 units resolve nothing"
+
+[[datasets]]
+id = "permutation_draws"
+origin = "computed"
+level = "reference"
+files = ["data/permutation_draws.csv"]
+title = "One row per permutation draw and fold: the between-replicate variances shuffled across edges, the change in Spearman and RMSE, and whether it matched or beat the real weights"
+resampling_unit = "draw"
+resampling_note = "1000 permutations of one fixed edge set; a Monte Carlo null, not independent measurements of the protocol"
+
+[[datasets]]
+id = "known_answer"
+origin = "computed"
+level = "reference"
+files = ["data/known_answer.csv"]
+title = "One row per fold: the baseline Spearman against the document's quoted value for the same replicate"
+resampling_unit = "fold"
+resampling_note = "3 replicates; the document quotes Spearman to three decimals"
+
+[[variables]]
+dataset = "spread_folds"
+name = "delta_spearman"
+unit = "1"
+description = "Spearman with spread-inflated weights minus Spearman with formal MBAR weights, held-out replicate, 32 ligands, mean-centred dG against experiment. Positive means the spread weights helped."
+
+[[variables]]
+dataset = "spread_folds"
+name = "null_delta_spearman"
+unit = "1"
+description = "The same difference with zero between-replicate variance, so the weights equal the baseline. Exactly 0 by construction."
+
+[[variables]]
+dataset = "spread_folds"
+name = "spearman_improved"
+unit = "1"
+description = "1 when the spread-weighted Spearman exceeds the baseline in that fold."
+
+[[variables]]
+dataset = "spread_folds"
+name = "rmse_improved"
+unit = "1"
+description = "1 when the spread-weighted RMSE is below the baseline in that fold."
+
+[[variables]]
+dataset = "spread_folds"
+name = "const_one"
+unit = "1"
+description = "A constant column for the degenerate control."
+
+[[variables]]
+dataset = "permutation_draws"
+name = "delta_spearman"
+unit = "1"
+description = "Spearman change with the between-replicate variances permuted across edges."
+
+[[variables]]
+dataset = "permutation_draws"
+name = "beats_spearman"
+unit = "1"
+description = "1 when the permuted weights changed Spearman at least as much as the real spread weights in the same fold."
+
+[[variables]]
+dataset = "permutation_draws"
+name = "beats_rmse"
+unit = "1"
+description = "1 when the permuted weights lowered RMSE at least as much as the real spread weights in the same fold."
+
+[[variables]]
+dataset = "known_answer"
+name = "abs_diff_to_document"
+unit = "1"
+description = "Absolute difference between the baseline Spearman and the value FEP_SCATTER_DIAGNOSIS.md quotes for the same replicate (0.696, -0.061, 0.042)."
+
+[[relationships]]
+id = "K1_zero_spread_is_the_baseline_KNOWN_ANSWER"
+x = "spread_folds.null_delta_spearman"
+y = "spread_folds.null_delta_spearman"
+kind = "value"
+method = "mean"
+claimed = 0.0
+resampling_unit = "fold"
+evidence.source = """KNOWN ANSWER. With zero between-replicate variance the \
+weights are the baseline, so the change is exactly 0. A zero-width interval is \
+the point here, as for a column compared against a copy of itself."""
+
+[[relationships]]
+id = "K2_baseline_reproduces_document_spearman_KNOWN_ANSWER"
+x = "known_answer.abs_diff_to_document"
+y = "known_answer.abs_diff_to_document"
+kind = "value"
+method = "mean"
+claimed_range = [0.0, 0.001]
+resampling_unit = "fold"
+evidence.source = """KNOWN ANSWER. The baseline fit of each held-out replicate \
+is the document's own fit, 0.696, -0.061, 0.042 to three decimals; twice the \
+rounding is 0.001. Refuted would mean the baseline is not the fit the document \
+describes."""
+
+[[relationships]]
+id = "X1_degenerate_constant_column_resolves_nothing"
+x = "spread_folds.const_one"
+y = "spread_folds.delta_spearman"
+kind = "correlation"
+method = "spearman"
+claimed = 1.0
+resampling_unit = "fold"
+evidence.source = """DEGENERATE CONTROL. A rank correlation against a constant \
+column is undefined and MUST come back unverifiable."""
+
+[[relationships]]
+id = "M1_spread_weights_beat_permuted_weights_on_spearman_EXPLORATORY"
+x = "permutation_draws.beats_spearman"
+y = "permutation_draws.beats_spearman"
+kind = "value"
+method = "fraction"
+claimed_range = [0.0, 0.05]
+resampling_unit = "draw"
+evidence.source = """EXPLORATORY. The share of 1000 permutations per fold whose \
+shuffled variances change Spearman at least as much as the real ones. At most \
+0.05 would mean the real spread weights beat 95% of shuffles, an empirical \
+one-sided p. The expectation is that they do if between-replicate spread \
+identifies the unreliable edges, and it is written knowing the hard filter on \
+the same signal failed, so no confidence is attached to it."""
+
+[[relationships]]
+id = "M2_spread_weights_beat_permuted_weights_on_rmse_EXPLORATORY"
+x = "permutation_draws.beats_rmse"
+y = "permutation_draws.beats_rmse"
+kind = "value"
+method = "fraction"
+claimed_range = [0.0, 0.05]
+resampling_unit = "draw"
+evidence.source = """EXPLORATORY. The same comparison on mean-centred RMSE, \
+kcal/mol, so a gain in rank that costs error is visible."""
+
+[[relationships]]
+id = "M3_spread_weights_improve_spearman_in_every_fold_EXPLORATORY"
+x = "spread_folds.spearman_improved"
+y = "spread_folds.spearman_improved"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+resampling_unit = "fold"
+evidence.source = """EXPLORATORY, AND EXPECTED UNVERIFIABLE. 3 of 3 gives [0.292, \
+1.0], which straddles 0.5. Registered so 3 improvements out of 3 folds is not \
+read as established."""
+
+[[relationships]]
+id = "M4_spread_weights_lower_rmse_in_every_fold_EXPLORATORY"
+x = "spread_folds.rmse_improved"
+y = "spread_folds.rmse_improved"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+resampling_unit = "fold"
+evidence.source = """EXPLORATORY, AND EXPECTED UNVERIFIABLE for the reason in M3."""
+
+[[relationships]]
+id = "R1_permuted_weights_do_not_improve_spearman_on_average_CONTROL"
+x = "permutation_draws.delta_spearman"
+y = "permutation_draws.delta_spearman"
+kind = "value"
+method = "mean"
+claimed_range = [-inf, 0.05]
+resampling_unit = "draw"
+evidence.source = """RANDOM CONTROL. Shuffling which edge carries which \
+variance should not raise Spearman on average. If refuted, any reweighting \
+helps and M1 and M2 do not measure what the spread knows."""
+
+[belief]
+nodes = [
+  { id = "spread_weighted_fit", kind = "method", label = "Edge variance sigma^2 + d^2/2 from the two other replicates, no edge removed, held-out replicate fitted" },
+  { id = "network_fit_quality", kind = "quantity", label = "Spearman and RMSE of the weighted least-squares network fit against experiment, 32 ligands" },
+]
+claims = [
+  { subject = "spread_weighted_fit", predicate = "rescues_ranking_errors_of", object = "network_fit_quality", status = "falsified", evidence = "M1 in results/claims.json: 0.562 [0.545, 0.578] of 1000 permutations per fold match or beat the real spread weights on Spearman, against a claimed range of at most 0.05; M2 on RMSE is 0.204 [0.192, 0.216], also refuted. Per fold the Spearman change is -0.026, -0.023 and +0.009.", note = "exploratory replacement chosen after the hard filter was refuted; R1 is refuted too, permuted weights raise Spearman by 0.061 [0.052, 0.071] on average, so the baseline fit is not at a reweighting optimum and the control shows reweighting alone moves it" },
+]

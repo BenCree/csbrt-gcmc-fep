@@ -1,0 +1,95 @@
+{
+  "summary": {
+    "nodes": 4,
+    "claims": 2,
+    "artefacts": 0,
+    "recomputed": 2,
+    "by_status": {
+      "measured": 1,
+      "untested": 1
+    },
+    "stale_pairs": 2,
+    "open_questions": 1,
+    "caveats": 0,
+    "caveat_deliveries": 0,
+    "caveats_undeliverable": 1,
+    "contradictory_triples": 0,
+    "vocabulary": {
+      "predicates": 13,
+      "statuses": 7,
+      "node_kinds": 7,
+      "open_question_statuses": [
+        "assumed",
+        "contested",
+        "untested"
+      ],
+      "caveat_statuses": [
+        "assumed",
+        "contested",
+        "falsified",
+        "untested"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "fep_standard",
+      "kind": "method",
+      "label": "Audited EV-A71 2A standard fep-runs (5 ns/window, no replica exchange, 3 replicates)"
+    },
+    {
+      "id": "rowan_docking_am1bcc_0local",
+      "kind": "reference",
+      "label": "Rowan published reference docking_am1bcc_0local on EV-A71 2A"
+    },
+    {
+      "id": "heavy_atom_count",
+      "kind": "method",
+      "label": "Negated heavy-atom count baseline"
+    },
+    {
+      "id": "experimental_affinity",
+      "kind": "quantity",
+      "label": "Experimental binding free energy (32 EV-A71 2A pyrrolidines)"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "fep_standard --preserves_ordering_of--> experimental_affinity",
+      "subject": "fep_standard",
+      "predicate": "preserves_ordering_of",
+      "object": "experimental_affinity",
+      "status": "untested",
+      "evidence": "",
+      "note": "",
+      "recomputed_from": "P2_fep_pooled_vs_exp_spearman"
+    },
+    {
+      "claim": "fep_standard --preserves_ordering_of--> rowan_docking_am1bcc_0local",
+      "subject": "fep_standard",
+      "predicate": "preserves_ordering_of",
+      "object": "rowan_docking_am1bcc_0local",
+      "status": "measured",
+      "evidence": "claimed 0.0 lies within the 95% CI [-0.403, 0.101] for r = -0.129, resampling 32 ligand(s)",
+      "note": "",
+      "recomputed_from": "D2_fep_pooled_minus_rowan_spearman"
+    }
+  ],
+  "rests_on": {},
+  "open_questions": [
+    {
+      "claim": "fep_standard --preserves_ordering_of--> experimental_affinity",
+      "status": "untested",
+      "subject": "fep_standard",
+      "predicate": "preserves_ordering_of",
+      "object": "experimental_affinity",
+      "predicate_means": "subject reproduces object's ordering",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "",
+      "recomputed_from": "P2_fep_pooled_vs_exp_spearman",
+      "defined_in": ""
+    }
+  ],
+  "caveats": [],
+  "contradictions": []
+}

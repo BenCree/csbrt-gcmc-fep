@@ -1,0 +1,510 @@
+# Layer 2: what the columns MEAN, and what was predicted about them BEFORE the
+# numbers existed.
+#
+# ---------------------------------------------------------------------------
+# THE QUESTION
+# ---------------------------------------------------------------------------
+# The Rowan 32 (EV-A71 2A protease, 32 crystal ligands, pK_D 5.029-7.938,
+# `datasets/croissant/rowan_xtal_32.json`) is the set behind almost every
+# MD-descriptor result in this project, and IT HAS NEVER HAD A FREE-ENERGY
+# CEILING. Every descriptor measured on it has been compared against
+# heavy-atom count and nothing else, and `n_heavy` is FLAT there
+# (r = +0.066 [-0.308, +0.399]) -- which is exactly the regime in which a weak
+# descriptor looks respectable, because the only thing it has to beat is noise.
+#
+# 471 completed SOMD2 alchemical edges arrived from thira on 2026-08-19
+# (thira:/home/ben/_json_export, read-only). If they are converged they give
+# that set an upper bound for the first time. Whether they ARE converged is
+# question one, and it is answered before any correlation is computed --
+# `results/paros/rowanfep/verdict.txt` is a declared INPUT of every rule that
+# produces a correlation, so a corpus that fails integrity makes the
+# correlations unbuildable rather than merely caveated.
+#
+# ---------------------------------------------------------------------------
+# WHAT EXISTED WHEN THIS FILE WAS COMMITTED, STATED EXACTLY
+# ---------------------------------------------------------------------------
+# Pre-registration is worth nothing if it is vague about its own timing, so:
+#
+#   ALREADY COMPUTED at commit time, and used to CHOOSE the headline arm:
+#     * the integrity table and its verdict (`integrity.csv`, `verdict.txt`)
+#     * cycle closure per arm (`cycles.csv`, `cycles_summary.csv`)
+#     * the network solve and its reduced chi-square (`network_fit.csv`)
+#   All three are INTERNAL diagnostics. None of them involves an experimental
+#   number, so choosing the headline arm on them cannot select for agreement
+#   with experiment -- which is the thing pre-registration exists to prevent.
+#
+#   NOT COMPUTED at commit time, and predicted below:
+#     * every correlation with experiment
+#     * the replicate envelope
+#     * every relationship in this file
+#
+# THE HEADLINE ARM IS NAMED HERE, IN ADVANCE, AND ON A STATED RULE:
+#
+#   headline arm : `_fits/rex2-pooled-final` -- the mean over the three `rex2`
+#                  replica-exchange replicates. Chosen by BEST MEDIAN ABSOLUTE
+#                  CYCLE CLOSURE among arms covering all 32 ligands, an
+#                  experiment-blind criterion, computed before this file was
+#                  written. It is also the only family with 52 edges and 21
+#                  independent cycles.
+#   the bar      : `n_heavy` -- heavy-atom count, sign fixed a priori, free.
+#   the floor    : the replicate envelope measured from the arms themselves.
+#
+# ---------------------------------------------------------------------------
+# WHAT WOULD MAKE THIS WORK WRONG RATHER THAN NEGATIVE
+# ---------------------------------------------------------------------------
+#   * a ligand-level interval quoted without the sentence that the Rowan 32 is
+#     ONE Butina cluster, so 32 rows are not 32 independent draws
+#   * an RMSE computed without mean-centring both series -- a relative free
+#     energy has no absolute zero and the gauge would be reported as error
+#   * a DDG built from one leg. DDG_bind = DG_bound - DG_free, and this project
+#     found exactly that defect in its own RBFE array on 2026-08-19
+#   * an overlap threshold invented after seeing the overlap distribution
+#   * the pooled `_fits/*` receipts' overlap read as though it described the
+#     pooled estimate; it describes ONE replicate
+
+[project]
+name = "paros_rowanfep"
+title = "A free-energy ceiling for the Rowan 32, and the integrity check that has to pass before it means anything"
+version = "0.1.0-preregistered"
+date_published = "2026-08-19"
+license = "https://creativecommons.org/licenses/by/4.0/"
+citation = """Alchemical free energies computed with SOMD2 2026.1.0 / sire \
+2026.1.0 / BioSimSpace 2026.1.0 on the EV-A71 2A protease crystal series \
+(`datasets/croissant/rowan_xtal_32.json`), staged read-only from \
+thira:/home/ben/_json_export. The simulations and their receipts are the \
+upstream pipeline's; the integrity checks, the cycle-space closure analysis, \
+the weighted network solve, the replicate envelope and the matched baselines \
+are ours."""
+
+# ── DATASET 1: the headline. One row per LIGAND. ─────────────────────────────
+[[datasets]]
+id = "ligands"
+origin = "computed"
+files = ["data/ligands.csv"]
+title = "Per-ligand FEP dG from the headline arm beside experimental dG, the free heavy-atom baseline and the replicate spread"
+resampling_unit = "ligand"
+
+# ── DATASET 2: one row per EDGE of the replicate families ────────────────────
+[[datasets]]
+id = "edges"
+origin = "computed"
+files = ["data/edges.csv"]
+title = "Every edge computed more than once: the replicate mean, the seed-to-seed SD, the MBAR uncertainty that was claimed for it, and its worst adjacent-lambda overlap"
+resampling_unit = "edge"
+
+# ── DATASET 3: one row per INDEPENDENT CYCLE ─────────────────────────────────
+[[datasets]]
+id = "cycles"
+origin = "computed"
+files = ["data/cycles.csv"]
+title = "Cycle-space basis closure: E-V+C independent cycles per arm, each with its residual and the residual its own error bars predicted"
+resampling_unit = "cycle"
+
+# ── DATASET 4: one row per ARM ───────────────────────────────────────────────
+[[datasets]]
+id = "arms"
+origin = "computed"
+files = ["data/arms.csv"]
+title = "Per-arm protocol, completeness, network-fit chi-square and agreement with experiment"
+resampling_unit = "arm"
+
+# ── DATASET 5: what was NOT used, and why ────────────────────────────────────
+# THE ONE A SCEPTIC READS FIRST. No numeric columns; participates in no claim.
+[[datasets]]
+id = "quarantine"
+origin = "computed"
+files = ["data/quarantine.csv"]
+title = "Every receipt not read and every edge not scored, with the reason and the count"
+
+# ── VARIABLES ────────────────────────────────────────────────────────────────
+
+[[variables]]
+dataset = "ligands"
+name = "fep_dg_kcal_mol"
+unit = "kcal/mol"
+description = """THE CEILING. Per-ligand free energy from a weighted \
+least-squares solve of the headline arm's DDG network, gauge = component mean \
+zero. More negative is tighter. Relative only: there is no absolute zero and \
+the gauge is arbitrary, which is why every error metric here mean-centres \
+both series first."""
+
+[[variables]]
+dataset = "ligands"
+name = "dg_exp_kcal_mol"
+unit = "kcal/mol"
+description = """-RT ln10 * pK_D using `albench.units.RT_LN10_KCAL` = \
+1.364247 kcal/mol, the project's own constant, re-derived from SI defining \
+constants by `tests/known_answer/test_units.py` rather than typed. NOT truth: \
+one assay, no repeats, so the experimental noise floor on this set is \
+undeclared and bounds nothing."""
+
+[[variables]]
+dataset = "ligands"
+name = "n_heavy"
+unit = "1"
+description = """THE BAR. Heavy-atom count, one parse, free. Sign fixed a \
+priori (bigger binds tighter). On this set it is FLAT -- previously measured \
+at r = +0.066 [-0.308, +0.399] -- which is why a ceiling matters more here \
+than on a set where size already explains the ranking."""
+
+[[variables]]
+dataset = "ligands"
+name = "fep_dg_replicate_sd_kcal_mol"
+unit = "kcal/mol"
+description = """THE FLOOR, and it is measured rather than assumed: the \
+sample SD of this ligand's network-solved dG across the headline family's \
+three same-config replicates. Any method-vs-method difference smaller than \
+this is not a difference."""
+
+[[variables]]
+dataset = "edges"
+name = "replicate_sd_kcal_mol"
+unit = "kcal/mol"
+description = """Seed-to-seed SD of DDG for one edge across replicates that \
+share a config hash. The empirical reproducibility of the protocol, free, \
+because the replicates already exist."""
+
+[[variables]]
+dataset = "edges"
+name = "mbar_uncertainty_kcal_mol"
+unit = "kcal/mol"
+description = """What the receipt CLAIMS the uncertainty is: the quadrature \
+sum of the two legs' MBAR statistical errors. Whether it predicts the column \
+above is relationship 4, and it is the most consequential test in this file \
+-- every published error bar on these edges is this number."""
+
+[[variables]]
+dataset = "edges"
+name = "min_adjacent_overlap"
+unit = "1"
+description = """Smallest adjacent-lambda overlap over both legs and all \
+replicates of this edge. The minimum, not the mean: one bad neighbour pair \
+breaks the whole PMF. NO THRESHOLD IS APPLIED anywhere in this project -- the \
+receipts declare none and inventing one after seeing the distribution would \
+be choosing a pass mark."""
+
+[[variables]]
+dataset = "cycles"
+name = "abs_closure_kcal_mol"
+unit = "kcal/mol"
+description = """|sum of DDG around one independent cycle|. Must be zero for \
+a state function, so it is pure error, and it needs no experimental reference \
+-- the one diagnostic here the calculation cannot excuse."""
+
+[[variables]]
+dataset = "cycles"
+name = "expected_closure_kcal_mol"
+unit = "kcal/mol"
+description = """The closure the edges' own stated uncertainties predict, in \
+quadrature around the same cycle. The ratio of observed to this is a \
+unit-free measure of how much the published error bars understate the error."""
+
+[[variables]]
+dataset = "arms"
+name = "chi2_reduced"
+unit = "1"
+description = """Reduced chi-square of the weighted network solve. 1 means \
+the edge error bars explain the disagreement between overlapping edges. \
+Larger means they do not, by the square of the factor."""
+
+[[variables]]
+dataset = "arms"
+name = "pearson_vs_experiment"
+unit = "1"
+description = """Pearson r between this arm's network dG and dG_exp, on the \
+ligands the arm covers. Positive means skill (both are dG, same sign)."""
+
+[[variables]]
+dataset = "arms"
+name = "median_abs_cycle_closure_kcal_mol"
+unit = "kcal/mol"
+description = """The experiment-blind criterion the headline arm was chosen \
+on, recorded so the choice is auditable rather than asserted."""
+
+# ── PRE-REGISTERED RELATIONSHIPS ─────────────────────────────────────────────
+# Six, each with the prior written beside it so `agrees` and `refuted` both
+# carry information. `claimed` is a point value; claimcheck adjudicates it
+# against the interval it estimates.
+
+# CLAIM 1 -- THE HEADLINE. Does the ceiling track experiment, and by how much?
+# PRIOR: yes, at ABOUT the published-RBFE level and NOT above it. The number
+# claimed is 0.761, which is what published 20 ns RBFE actually achieves
+# against experiment on the fepbench corpus [0.631, 0.828]
+# (`datasets/claimcheck/fepbench_v1/results/claims.json`) -- the pre-registered
+# 0.90 in that project was REFUTED, and repeating it here would be repeating a
+# refuted claim. A result NEAR 0.761 confirms the ceiling is a real ceiling; a
+# result far below it says these particular runs are not converged enough to be
+# one, which the cycle closure already suggests.
+[[relationships]]
+x = "ligands.dg_exp_kcal_mol"
+y = "ligands.fep_dg_kcal_mol"
+kind = "correlation"
+method = "pearson"
+claimed = 0.761
+[relationships.evidence]
+source = "published RBFE vs experiment on the fepbench corpus, r = 0.761 [0.631, 0.828] over 15 targets (Schindler et al. 2020, doi:10.1021/acs.jcim.0c00900, as adjudicated in datasets/claimcheck/fepbench_v1). Deliberately NOT 0.90: that value was pre-registered in fepbench_v1 and refuted, and a ceiling claimed at a level the method does not reach anywhere is not a ceiling."
+locator = "context.toml#relationship-1"
+extracted_by = "human"
+
+# CLAIM 2 -- IS THE BAR FLAT HERE? PRIOR: yes, flat, and this re-measures it on
+# exactly the ligands the FEP covers so the comparison is matched rather than
+# quoted from another table.
+[[relationships]]
+x = "ligands.n_heavy"
+y = "ligands.dg_exp_kcal_mol"
+kind = "correlation"
+method = "pearson"
+claimed = 0.0
+[relationships.evidence]
+source = "heavy-atom count on the Rowan 32 was measured at r = +0.066 [-0.308, +0.399] against affinity -- consistent with zero. This project's standing bar is n_heavy (workflow/rules/paros/CONVENTIONS.md); on the fepbench corpus it reaches Spearman -0.379 [-0.600, -0.087], so its flatness HERE is a property of this congeneric series and not of the baseline."
+locator = "context.toml#relationship-2"
+extracted_by = "human"
+
+# CLAIM 3 -- THE CONFOUND. Is the ceiling just size in disguise?
+# PRIOR: no. Alchemical DDG on a congeneric series is dominated by the
+# perturbed substituent, not by total heavy-atom count, and the bar is flat
+# here anyway. If REFUTED, the ceiling is measuring the same thing the free
+# baseline measures and is worth its GPU-hours only as a check.
+[[relationships]]
+x = "ligands.n_heavy"
+y = "ligands.fep_dg_kcal_mol"
+kind = "correlation"
+method = "pearson"
+claimed = 0.0
+[relationships.evidence]
+source = "the confound this repo has measured before and found real elsewhere: md_vs_affinity found MACE interaction energy tracking ligand size (-0.589) MORE tightly than affinity (-0.450). Stated as a null because an alchemical DDG has no size term by construction, unlike an interaction energy."
+locator = "context.toml#relationship-3"
+extracted_by = "human"
+
+# CLAIM 4 -- DOES THE PUBLISHED ERROR BAR PREDICT REPRODUCIBILITY?
+# THE MOST CONSEQUENTIAL TEST HERE. Every error bar on every edge in this
+# corpus is the MBAR statistical error. If it does not predict how far a
+# re-run with a new seed actually moves, then every interval downstream of it
+# -- including the network solve's per-ligand uncertainties -- is decorative.
+# PRIOR: it does NOT. MBAR's error is a within-run variance estimate and is
+# blind to the slow degrees of freedom that differ between seeds.
+[[relationships]]
+x = "edges.mbar_uncertainty_kcal_mol"
+y = "edges.replicate_sd_kcal_mol"
+kind = "correlation"
+method = "pearson"
+claimed = 0.0
+[relationships.evidence]
+source = "the null a stated uncertainty must beat to be worth printing. Standard result in alchemical free-energy practice that single-run MBAR errors underestimate run-to-run variance; here it is measurable directly because the same edges were run three times under one config hash."
+locator = "context.toml#relationship-4"
+extracted_by = "human"
+
+# CLAIM 5 -- DOES POOR OVERLAP PREDICT IRREPRODUCIBILITY?
+# The receipts' only phase-space diagnostic. If overlap predicts nothing about
+# whether a re-run agrees, then it cannot be used to triage edges either.
+# PRIOR: genuinely open, so stated as a null and labelled as open.
+[[relationships]]
+x = "edges.min_adjacent_overlap"
+y = "edges.replicate_sd_kcal_mol"
+kind = "correlation"
+method = "pearson"
+claimed = 0.0
+[relationships.evidence]
+source = "genuinely open, and written down as open. Low adjacent overlap SHOULD mean a poorly-determined PMF, but the receipts' minimum-over-windows statistic may be dominated by the two end windows where the perturbation is largest and the estimator is least sensitive."
+locator = "context.toml#relationship-5"
+extracted_by = "human"
+
+# CLAIM 6 -- THE SAME QUESTION AT CYCLE LEVEL, where it needs no replicates.
+# PRIOR: refuted, i.e. a positive correlation. Cycles built from edges with
+# larger claimed errors should close worse if the claimed errors mean anything
+# at all -- so unlike relationship 4 this one is expected to show signal, and
+# its FAILING to would say the error bars carry no information whatsoever.
+[[relationships]]
+x = "cycles.expected_closure_kcal_mol"
+y = "cycles.abs_closure_kcal_mol"
+kind = "correlation"
+method = "pearson"
+claimed = 0.0
+[relationships.evidence]
+source = "the weakest possible test of a published error bar: not that it is the right SIZE, only that it is monotone in the error it is supposed to describe. A null result here means the printed uncertainties carry no information about the errors, not merely the wrong scale."
+locator = "context.toml#relationship-6"
+extracted_by = "human"
+
+# ── THE BELIEF GRAPH ─────────────────────────────────────────────────────────
+# Which belief node(s) each table rests on. WITHOUT THIS TABLE THE CLAIMS BELOW
+# REACH NOBODY: `caveats_on()` returns nothing for every artefact, which reads
+# exactly like "nothing in doubt" — 2 claims here carry a caveat and before
+# this table existed 0 of them were delivered. A list, because one table
+# commonly rests on several nodes.
+[belief.rests_on]
+ligands = ["alchemical_ceiling", "measured_affinity", "binding_free_energy", "ligand_size", "congeneric_single_cluster", "replicate_envelope"]
+edges = ["alchemical_ceiling", "mbar_uncertainty", "replicate_envelope"]
+cycles = ["alchemical_ceiling", "cycle_closure", "network_convergence"]
+arms = ["alchemical_ceiling", "network_convergence", "measured_affinity", "binding_free_energy"]
+quarantine = ["alchemical_ceiling", "network_convergence"]
+
+[[belief.nodes]]
+id = "alchemical_ceiling"
+kind = "method"
+label = "SOMD2 relative binding free energy, 11 or 21 lambda windows, 5 ns per window"
+
+[[belief.nodes]]
+id = "ligand_size"
+kind = "method"
+label = "Heavy-atom count -- the free bar every method here is measured against"
+
+[[belief.nodes]]
+id = "md_descriptor"
+kind = "method"
+label = "The MD descriptors already measured on these same 32 ligands, equilibration discarded"
+
+[[belief.nodes]]
+id = "measured_affinity"
+kind = "reference"
+label = "Experimental pK_D, 5.029-7.938, one assay, no repeats"
+
+[[belief.nodes]]
+id = "binding_free_energy"
+kind = "quantity"
+label = "The free energy of binding itself"
+
+[[belief.nodes]]
+id = "mbar_uncertainty"
+kind = "representation"
+label = "The MBAR statistical error, which is every published error bar on these edges"
+
+[[belief.nodes]]
+id = "replicate_envelope"
+kind = "quantity"
+label = "Seed-to-seed spread across same-config replicates -- the empirical noise floor"
+
+[[belief.nodes]]
+id = "cycle_closure"
+kind = "quantity"
+label = "Closure of the independent cycle basis -- internal error, no reference needed"
+
+[[belief.nodes]]
+id = "network_convergence"
+kind = "representation"
+label = "That the DDG network is converged enough for its per-ligand dG to be a ceiling"
+
+[[belief.nodes]]
+id = "congeneric_single_cluster"
+kind = "representation"
+label = "That 32 ligands in ONE Butina cluster are 32 independent draws -- they are not"
+
+# THE MACHINE-CHECKED CLAIMS. Each `tested_by` names a RELATIONSHIP above.
+[[belief.claims]]
+subject = "alchemical_ceiling"
+predicate = "approximates"
+object = "measured_affinity"
+tested_by = "ligands.dg_exp_kcal_mol ~ ligands.fep_dg_kcal_mol"
+
+[[belief.claims]]
+subject = "ligand_size"
+predicate = "preserves_ordering_of"
+object = "measured_affinity"
+tested_by = "ligands.n_heavy ~ ligands.dg_exp_kcal_mol"
+
+[[belief.claims]]
+subject = "alchemical_ceiling"
+predicate = "shares_approximation_with"
+object = "ligand_size"
+tested_by = "ligands.n_heavy ~ ligands.fep_dg_kcal_mol"
+
+[[belief.claims]]
+subject = "mbar_uncertainty"
+predicate = "approximates"
+object = "replicate_envelope"
+tested_by = "edges.mbar_uncertainty_kcal_mol ~ edges.replicate_sd_kcal_mol"
+
+[[belief.claims]]
+subject = "replicate_envelope"
+predicate = "depends_on"
+object = "network_convergence"
+tested_by = "edges.min_adjacent_overlap ~ edges.replicate_sd_kcal_mol"
+
+[[belief.claims]]
+subject = "mbar_uncertainty"
+predicate = "approximates"
+object = "cycle_closure"
+tested_by = "cycles.expected_closure_kcal_mol ~ cycles.abs_closure_kcal_mol"
+
+# ── CLAIMS MEASURED HERE THAT claimcheck's CORRELATION ESTIMATOR CANNOT
+#    EXPRESS ──────────────────────────────────────────────────────────────────
+# A distribution centred on zero, and a spread, are not correlations between
+# two columns. They are adjudicated in `results/paros/rowanfep/` and recorded
+# here with their evidence rather than dressed up as relationships.
+
+# Both pre-registered in the commit that created this file, before either was
+# computed; the vocabulary permits no `predicted` status, so each carries its
+# measured value with the evidence, and git holds the prediction.
+
+[[belief.claims]]
+subject = "cycle_closure"
+predicate = "dominates_error_of"
+object = "mbar_uncertainty"
+status = "measured"
+evidence = """PRE-REGISTERED and CONFIRMED. Around the independent cycle basis \
+the DDGs must sum to zero, so the residual is pure internal error needing no \
+experimental reference. Median absolute closure is 0.49-2.89 kcal/mol \
+depending on arm and the maximum is 21.7 kcal/mol, against expected closures \
+of order 0.1-0.5 kcal/mol from the edges' own MBAR uncertainties in \
+quadrature -- a median observed/expected of 1.2x to 11.2x. \
+results/paros/rowanfep/cycles_summary.csv, 14-21 independent cycles per arm."""
+
+[[belief.claims]]
+subject = "replicate_envelope"
+predicate = "dominates_error_of"
+object = "mbar_uncertainty"
+status = "measured"
+evidence = """PRE-REGISTERED and CONFIRMED. The seed-to-seed envelope is \
+non-zero at every level: median per-edge SD 0.18-0.27 kcal/mol with a p90 of \
+0.57-1.33 and a maximum of 6.09, and median per-ligand dG SD 0.38-0.67 \
+kcal/mol. On the plain `fep-runs` arm that SD is 2.18x the MBAR uncertainty \
+printed for the same edge. Any method-vs-method difference on this set below \
+the envelope is not a difference. \
+results/paros/rowanfep/replicate_envelope.csv, resampled over edges within \
+one config hash."""
+
+[[belief.claims]]
+subject = "alchemical_ceiling"
+predicate = "depends_on"
+object = "replicate_envelope"
+status = "measured"
+evidence = """THE HEADLINE, and it was not predicted in this form. Pearson r \
+against the same 32 experimental numbers moves from +0.686 to +0.083 across \
+three replicates of ONE protocol under ONE config hash (`fep-runs`), a spread \
+of 0.603 -- and the 0.686 replicate is the one the shipped \
+`rowan_comparison` summary was computed on. The three-replicate mean is \
++0.516. Spreads for the other families are 0.377 (`rex`), 0.315 (`rex2`) and \
+0.237 (`rex-lambda21`). results/paros/rowanfep/correlation.csv and report.md \
+section 6."""
+
+[[belief.claims]]
+subject = "alchemical_ceiling"
+predicate = "depends_on"
+object = "congeneric_single_cluster"
+status = "by_construction"
+evidence = """The Rowan 32 is ONE Butina cluster at the project's 0.4 cutoff. \
+Every interval in this project is therefore reported with resampling_unit = \
+ligand and n_effective_clusters = 1, and the interval is TOO NARROW by \
+construction. There is no wider unit available inside one target, one series \
+and one cluster -- the honest response is to say so, not to invent one."""
+
+[[belief.claims]]
+# Owned by `paros_objective`, which carries the note on what bounds
+# it. Read rather than re-asserted: the same statement was declared
+# `assumed` with no evidence in four projects, and every RMSE
+# against experiment here rests on it.
+subject = "measured_affinity"
+predicate = "approximates"
+object = "binding_free_energy"
+defined_in = "paros_objective"
+
+[[belief.claims]]
+subject = "alchemical_ceiling"
+predicate = "depends_on"
+object = "network_convergence"
+status = "by_construction"
+
+[[belief.claims]]
+subject = "md_descriptor"
+predicate = "is_cheaper_surrogate_for"
+object = "alchemical_ceiling"
+status = "assumed"

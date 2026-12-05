@@ -1,0 +1,132 @@
+# ---------------------------------------------------------------------------
+# REGISTERED 2026-09-19, BEFORE ANY GCMC RUN ON THESE STRUCTURES.
+# ---------------------------------------------------------------------------
+# WHAT THIS ADDS THAT `gcmc_docking_waters` CANNOT
+# -----------------------------------------------
+# Every hydration result this project holds is on ONE receptor family, A71EV2A.
+# Ben, 2026-08-18: "methods are only valid if they work with broad range of
+# targets". These 15 proteins share nothing except that PLA15 picked them, and
+# they span 1,071 to 13,528 atoms across glutathione transferase, kinases,
+# methyltransferases and more. If the A71EV2A hydration result does not
+# reproduce here, it was a statement about one pocket.
+#
+# WHY THE PLA15 FILES THEMSELVES ARE NOT USED DIRECTLY. They are truncated to
+# 325 to 584 atoms, small enough that the pocket is mostly cap. The 15 original
+# RCSB entries are used instead and cut with miel's own truncation at 10 A,
+# which is the same procedure at a larger radius; PLA15's files supply one thing
+# only: which residue is the ligand, found geometrically because several entries
+# carry three or more heterogens.
+#
+# THE PREDICTION IS THAT THE A71EV2A RESULT REPLICATES, INCLUDING ITS FAILURE.
+# On A71EV2A, over 145 receptors and 12,105 sites, site occupancy against
+# distance to the nearest deposited water came back rho = -0.047
+# [-0.067, -0.027], R2 = 0.002, with the relation NOT MONOTONE: the 0.7 to 0.9
+# occupancy decile closest to a deposited water at 2.72 A and the 0.9 to 1.0
+# decile FURTHEST at 3.84 A. The reverse direction was strong: for each
+# deposited water the nearest GCMC site sat at a median 0.70 A, 93.7% within
+# 1.5 A. So the map FINDS the crystal waters and cannot RANK them. G1 and G2
+# below predict both halves of that on a cohort that shares no protein with it.
+#
+# WHAT IS ALREADY KNOWN TO WEAKEN THE SAMPLING, AND IS NOT HIDDEN. In the
+# A71EV2A runs the grand canonical acceptance rate was 7 accepted moves of 8,000
+# attempted, 0.000875. The water count is therefore set largely by the initial
+# solvation and the molecular dynamics rather than by grand canonical exchange,
+# and `mean_waters_first_half` against `second_half` is what says it settled.
+# The same protocol is used here unchanged so the two cohorts are comparable; a
+# better sampler would confound the cohort with the settings.
+#
+# NOTHING IS MODELLED, AND THE CUT IS MIEL'S OWN.
+# An earlier version of this preparation built missing internal residues, which
+# put 71 built residues into 2P4Y: a quarter of a protein that was never
+# resolved. It does not any more. Gaps stay gaps, 51 of them across the cohort,
+# and the only atoms added are the hydrogens amber14 requires.
+#
+# The pocket is cut by `miel.io.truncation`, imported and called unmodified,
+# recovered from commit 6d59ca7^ where it was removed from miel for
+# architectural reasons: it was the largest file in the tree and the last path
+# pulling the OpenFF toolkit into a run. That commit says the receptor is "now
+# scored exactly as supplied" and keeps the BNC/BCC/BCB cap charges because "a
+# receptor truncated elsewhere and handed to miel still carries them". This is
+# that elsewhere. The cut keeps whole residues within 10 A of any ligand atom
+# and prunes boundary residues to caps whose recipe is per residue type.
+#
+# WHAT THE CUT COSTS, AND IT BEARS ON EVERY SITE FOUND. It was written to make
+# MOPAC and MLP single points cheap, which is a SCORING problem. Solvating its
+# output puts water where the protein interior used to be, and the GCMC sphere
+# then sits partly against formyl and methylamine caps rather than against real
+# protein. Sites found in a truncated pocket are partly a property of the cut
+# boundary. That is a limitation of the input, stated before the run rather than
+# discovered in the verdicts.
+#
+# One thing it buys: at 1,151 to 2,234 atoms the cut pockets are the size of the
+# A71EV2A receptors, 2,113, so the two cohorts are compared at the same scale
+# instead of one being up to thirteen times larger.
+#
+# n = 15 STRUCTURES, STATED BEFORE THE VERDICTS. That is the sign-test regime,
+# not the bootstrap regime: measured across this repository, 15 units give
+# interval widths of 0.59 to 0.86 and resolve little, while `fepmd_rescore`
+# reached 14 of 15 at p = 0.00098 with a sign test on the same n. The
+# per-structure recovery rate is therefore reported with a sign test across
+# structures and NOT as a bootstrap median, and that is decided here rather than
+# after seeing the spread.
+# ---------------------------------------------------------------------------
+
+[project]
+name = "pla15_water_sites"
+title = "GCMC hydration sites in the 15 PLA15 proteins, against their deposited waters, as a second cohort to A71EV2A"
+context = """
+The same grand canonical protocol that produced 493 A71EV2A hydration maps, run
+unchanged on 15 unrelated proteins, and measured against their own
+crystallographic waters. The question is whether the A71EV2A result generalises:
+that the map recovers deposited water positions and that occupancy does not rank
+them.
+"""
+
+[[datasets]]
+id = "structures"
+origin = "computed"
+files = ["data/structures.csv"]
+title = "One row per prepared structure: its ligand, its size, its deposited waters, what was removed and how many residues were modelled"
+
+[[variables]]
+dataset = "structures"
+name = "n_waters_in_sphere"
+unit = "count"
+description = "Deposited water oxygens within the 8 A GCMC sphere of the ligand centroid. The reference this cohort is measured against."
+
+[[variables]]
+dataset = "structures"
+name = "n_receptor_atoms"
+unit = "count"
+description = "Atoms of the receptor after miel 10 A cut: 1,151 to 2,234, against A71EV2A 2,113."
+
+[[variables]]
+dataset = "structures"
+name = "n_gaps_left_open"
+unit = "count"
+description = "Chain breaks in the deposited structure, left open rather than modelled. 51 across the cohort."
+
+[[variables]]
+dataset = "structures"
+name = "ligand_match_A"
+unit = "angstrom"
+description = "Distance from the matched heterogen's centroid to PLA15's own ligand centroid. A large value means the geometric match failed."
+
+# P1 and P2 MOVED TO context.pending.toml ON 2026-11-26: both resample `structure`, which no
+# declared dataset carries, so neither was ever adjudicated.
+[belief]
+nodes = [
+  { id = "gcmc_recovers_deposited_positions", kind = "strategy", status = "measured" },
+  { id = "gcmc_occupancy_ranks_sites", kind = "quantity", status = "falsified" },
+  { id = "one_receptor_family", kind = "condition", status = "contested" },
+  { id = "standard_gcmc_sampler", kind = "method", status = "contested" },
+  { id = "deposited_waters_as_reference", kind = "reference", status = "assumed" },
+  { id = "miel_truncated_pocket", kind = "representation", status = "assumed" },
+]
+edges = [
+  { subject = "gcmc_recovers_deposited_positions", predicate = "is_validated_against", object = "deposited_waters_as_reference" },
+  { subject = "gcmc_recovers_deposited_positions", predicate = "depends_on", object = "standard_gcmc_sampler" },
+  { subject = "gcmc_occupancy_ranks_sites", predicate = "depends_on", object = "standard_gcmc_sampler" },
+  { subject = "gcmc_recovers_deposited_positions", predicate = "supersedes", object = "one_receptor_family" },
+  { subject = "gcmc_recovers_deposited_positions", predicate = "depends_on", object = "miel_truncated_pocket" },
+]

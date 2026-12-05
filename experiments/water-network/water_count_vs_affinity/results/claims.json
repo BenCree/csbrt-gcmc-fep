@@ -1,0 +1,399 @@
+{
+  "project": "water_count_vs_affinity",
+  "relate_sha256": "3f8c9cd4527c8bec",
+  "context_sha256": "4fe8da9383ab67ff",
+  "datasets": {
+    "entries": {
+      "origin": "computed",
+      "level": "reference",
+      "rows": 30885,
+      "digests": {
+        "data/entries.csv": "1292884acedce9c43b1fe5dbcc195a1c0ddfd1218ea39afd781a48a63d5af504"
+      }
+    },
+    "residuals": {
+      "origin": "computed",
+      "level": "reference",
+      "rows": 21346,
+      "digests": {
+        "data/residuals.csv": "23159ff40718f81e2821055bb942ba5fa23ca39bd022ca1d3084a7ed247410e8"
+      }
+    },
+    "tierable": {
+      "origin": "computed",
+      "level": "reference",
+      "rows": 750,
+      "digests": {
+        "data/targets_tierable.csv": "2607b33ae649b88980889ae7561ffe55e33b89901737b504e53e6632af2ca65c"
+      }
+    },
+    "geometry": {
+      "origin": "computed",
+      "level": "reference",
+      "rows": 750,
+      "digests": {
+        "data/target_geometry.csv": "50e9f053f698e9d4c9bbbe5cb814d6ece5dd4f62b3aed4918ecbadde8531162f"
+      }
+    }
+  },
+  "joins": [],
+  "rows_read": 53731,
+  "claims_without_a_declared_figure": [
+    "W1_more_water_near_the_ligand_goes_with_tighter_binding_within_target",
+    "W2_the_permuted_water_counts_carry_nothing_RANDOM_CONTROL",
+    "W3_the_share_of_targets_whose_partial_reaches_point_three",
+    "W4_the_share_reaching_point_three_by_chance_RANDOM_CONTROL",
+    "GE1_buried_waters_make_a_target_positively_correlated",
+    "GE2_waters_bonded_to_the_protein_make_a_target_positively_correlated",
+    "GE3_resolution_does_not_drive_the_per_target_partial_CONFOUND_CHECK",
+    "GE4_geometry_against_the_permuted_partial_RANDOM_CONTROL"
+  ],
+  "relationships": [
+    {
+      "id": "W1_more_water_near_the_ligand_goes_with_tighter_binding_within_target",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "residuals.water_resid",
+      "y": "residuals.affinity_resid",
+      "x_dataset": "residuals",
+      "y_dataset": "residuals",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": null,
+      "claimed_range": [
+        0.05,
+        1.0
+      ],
+      "evidence": {
+        "source": "THE QUESTION, with ligand size held fixed and pooled over targets only AFTER the residual is formed within each one. PREDICTION [agrees, 45 percent]: a weak positive. The prior positives this tests are uncontrolled (crystallographic occupancy rho +0.359 and water count +0.403 on A71EV2A, neither with heavy-atom count or resolution held fixed), and the standing evidence against a water term is strong (a desolvation term made ranking worse on 490 complexes, median change in Spearman -0.15). A refutation below 0.05 says crystallographic water near the ligand carries no size-free ranking information across 750 targets, which would close this route and is worth more than the two uncontrolled positives it replaces. The interval is over TARGETS, not entries, because entries of one receptor are not independent.",
+        "locator": "data/residuals.csv :: water_resid, affinity_resid"
+      },
+      "x_unit": "rank",
+      "y_unit": "rank",
+      "resampling_unit": "uniprot",
+      "level": "reference",
+      "n_rows": 21346,
+      "dropped": 0,
+      "estimate": -0.025121,
+      "ci_lo": -0.064373,
+      "ci_hi": 0.015605,
+      "ci_level": 0.95,
+      "n_units": 801,
+      "ci_width": 0.079978,
+      "r_squared": 0.000631,
+      "r_squared_is_on": "ranks",
+      "p_value": 0.001,
+      "p_floor": 0.0005,
+      "p_at_floor": false,
+      "p_method": "two-sided permutation of 801 uniprot(s), 2000 draws",
+      "verdict": "refuted",
+      "why": "the 95% CI [-0.064, 0.016] for r = -0.025, resampling 801 uniprot(s) lies OUTSIDE the claimed range [0.05, 1]",
+      "status": "falsified"
+    },
+    {
+      "id": "W2_the_permuted_water_counts_carry_nothing_RANDOM_CONTROL",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "residuals.water_resid_permuted",
+      "y": "residuals.affinity_resid",
+      "x_dataset": "residuals",
+      "y_dataset": "residuals",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": null,
+      "claimed_range": [
+        -0.05,
+        0.05
+      ],
+      "evidence": {
+        "source": "THE RANDOM CONTROL. Water counts permuted WITHIN target, so each target keeps its own count distribution, its ligand count and its missing pattern, and only the pairing of count to ligand changes. It must sit at zero. If it does not, the residualising or the pooling is manufacturing a correlation and W1 means nothing; if W1's interval overlaps this one, the design cannot resolve the effect it was built for.",
+        "locator": "data/residuals.csv :: water_resid_permuted, affinity_resid"
+      },
+      "x_unit": "rank",
+      "y_unit": "rank",
+      "resampling_unit": "uniprot",
+      "level": "reference",
+      "n_rows": 21346,
+      "dropped": 0,
+      "estimate": -0.000455,
+      "ci_lo": -0.016128,
+      "ci_hi": 0.015135,
+      "ci_level": 0.95,
+      "n_units": 801,
+      "ci_width": 0.031263,
+      "r_squared": 0.0,
+      "r_squared_is_on": "ranks",
+      "p_value": 0.947026,
+      "p_floor": 0.0005,
+      "p_at_floor": false,
+      "p_method": "two-sided permutation of 801 uniprot(s), 2000 draws",
+      "verdict": "agrees",
+      "why": "the 95% CI [-0.016, 0.015] for r = -0.000, resampling 801 uniprot(s) lies within the claimed range [-0.05, 0.05]",
+      "status": "measured"
+    },
+    {
+      "id": "W3_the_share_of_targets_whose_partial_reaches_point_three",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "tierable.reaches_0_3",
+      "y": "tierable.reaches_0_3",
+      "x_dataset": "tierable",
+      "y_dataset": "tierable",
+      "cross_dataset": false,
+      "kind": "value",
+      "method": "fraction",
+      "claimed": null,
+      "claimed_range": [
+        0.0,
+        1.0
+      ],
+      "evidence": {
+        "source": "REPORTED, AND MEANINGLESS ALONE, which is why it is registered beside W4 and with a range that cannot fail. At 10 ligands the 95 percent critical Spearman is about 0.63 and at 30 about 0.36, so a 0.3 threshold is cleared by chance on a large share of small targets. This number is only interpretable as the difference from W4, and quoting it on its own would be the error this pair exists to prevent. The open range is deliberate and is flagged rather than hidden: claimcheck.scrutiny will mark it cannot_fail, and that is correct.",
+        "locator": "data/targets_tierable.csv :: reaches_0_3"
+      },
+      "x_unit": "indicator",
+      "y_unit": "indicator",
+      "resampling_unit": "uniprot",
+      "level": "reference",
+      "n_rows": 750,
+      "dropped": 0,
+      "estimate": 0.444,
+      "ci_lo": 0.40873,
+      "ci_hi": 0.47962,
+      "ci_level": 0.95,
+      "n_units": 580,
+      "ci_width": 0.070889,
+      "r_squared": null,
+      "p_value": null,
+      "p_method": "not applicable to a value claim",
+      "verdict": "agrees",
+      "why": "the 95% CI [0.4087, 0.4796] for fraction = 0.444, resampling 580 uniprot(s) lies within the claimed range [0, 1]",
+      "status": "measured"
+    },
+    {
+      "id": "W4_the_share_reaching_point_three_by_chance_RANDOM_CONTROL",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "tierable.reaches_0_3_permuted",
+      "y": "tierable.reaches_0_3_permuted",
+      "x_dataset": "tierable",
+      "y_dataset": "tierable",
+      "cross_dataset": false,
+      "kind": "value",
+      "method": "fraction",
+      "claimed": null,
+      "claimed_range": [
+        0.0,
+        1.0
+      ],
+      "evidence": {
+        "source": "THE RANDOM CONTROL FOR W3, and the number that gives W3 its meaning. The same |0.3| test on the permuted counts. If this sits near W3, then the 321 targets tiered as correlated are the chance rate and the tier means nothing; if it sits well below, the excess is real and its size is the finding. Same open range as W3 and for the same reason.",
+        "locator": "data/targets_tierable.csv :: reaches_0_3_permuted"
+      },
+      "x_unit": "indicator",
+      "y_unit": "indicator",
+      "resampling_unit": "uniprot",
+      "level": "reference",
+      "n_rows": 750,
+      "dropped": 0,
+      "estimate": 0.278667,
+      "ci_lo": 0.24767,
+      "ci_hi": 0.311432,
+      "ci_level": 0.95,
+      "n_units": 580,
+      "ci_width": 0.063763,
+      "r_squared": null,
+      "p_value": null,
+      "p_method": "not applicable to a value claim",
+      "verdict": "agrees",
+      "why": "the 95% CI [0.2477, 0.3114] for fraction = 0.2787, resampling 580 uniprot(s) lies within the claimed range [0, 1]",
+      "status": "measured"
+    },
+    {
+      "id": "GE1_buried_waters_make_a_target_positively_correlated",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "geometry.median_burial_4_5",
+      "y": "geometry.partial",
+      "x_dataset": "geometry",
+      "y_dataset": "geometry",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": null,
+      "claimed_range": [
+        0.1,
+        1.0
+      ],
+      "evidence": {
+        "source": "PREDICTION [agrees, 40 percent], and it is the mechanism made falsifiable. If a target's waters are buried, retaining them should help and that target's partial should be POSITIVE; if they are loose and surface-exposed, displacing them should help and it should be NEGATIVE. A refutation says the sign of a target's water effect is not predicted by how buried its waters are, which would mean the per-target effect has no geometric signature at this level of description and the useful summary is not a median over a target's waters.",
+        "locator": "data/target_geometry.csv :: median_burial_4_5, partial"
+      },
+      "x_unit": "atoms",
+      "y_unit": "dimensionless",
+      "resampling_unit": "uniprot",
+      "level": "reference",
+      "n_rows": 750,
+      "dropped": 0,
+      "estimate": 0.001581,
+      "ci_lo": -0.071992,
+      "ci_hi": 0.07438,
+      "ci_level": 0.95,
+      "n_units": 580,
+      "ci_width": 0.146372,
+      "r_squared": 3e-06,
+      "r_squared_is_on": "ranks",
+      "p_value": 0.970515,
+      "p_floor": 0.0005,
+      "p_at_floor": false,
+      "p_method": "two-sided permutation of 580 uniprot(s), 2000 draws",
+      "verdict": "refuted",
+      "why": "the 95% CI [-0.072, 0.074] for r = 0.002, resampling 580 uniprot(s) lies OUTSIDE the claimed range [0.1, 1]",
+      "status": "falsified"
+    },
+    {
+      "id": "GE2_waters_bonded_to_the_protein_make_a_target_positively_correlated",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "geometry.median_d_protein_polar",
+      "y": "geometry.partial",
+      "x_dataset": "geometry",
+      "y_dataset": "geometry",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": null,
+      "claimed_range": [
+        -1.0,
+        -0.1
+      ],
+      "evidence": {
+        "source": "PREDICTION [agrees, 40 percent]. The claimed range is NEGATIVE on purpose and the sign is the content: a SMALLER distance to the nearest protein polar atom means a better hydrogen-bonded water, which should go with a POSITIVE partial, so the correlation between the distance and the partial should be negative. Registering it with the sign stated stops a positive result being read as agreement.",
+        "locator": "data/target_geometry.csv :: median_d_protein_polar, partial"
+      },
+      "x_unit": "angstrom",
+      "y_unit": "dimensionless",
+      "resampling_unit": "uniprot",
+      "level": "reference",
+      "n_rows": 750,
+      "dropped": 0,
+      "estimate": -0.005286,
+      "ci_lo": -0.077213,
+      "ci_hi": 0.071469,
+      "ci_level": 0.95,
+      "n_units": 580,
+      "ci_width": 0.148683,
+      "r_squared": 2.8e-05,
+      "r_squared_is_on": "ranks",
+      "p_value": 0.893553,
+      "p_floor": 0.0005,
+      "p_at_floor": false,
+      "p_method": "two-sided permutation of 580 uniprot(s), 2000 draws",
+      "verdict": "refuted",
+      "why": "the 95% CI [-0.077, 0.071] for r = -0.005, resampling 580 uniprot(s) lies OUTSIDE the claimed range [-1, -0.1]",
+      "status": "falsified"
+    },
+    {
+      "id": "GE3_resolution_does_not_drive_the_per_target_partial_CONFOUND_CHECK",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "geometry.median_resolution",
+      "y": "geometry.partial",
+      "x_dataset": "geometry",
+      "y_dataset": "geometry",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": null,
+      "claimed_range": [
+        -0.1,
+        0.1
+      ],
+      "evidence": {
+        "source": "THE CONFOUND CHECK, and the one claim here whose agreement is load-bearing for everything else in this experiment. A better-resolved structure models more waters, so resolution could produce a per-target partial with no water physics in it. This asks whether it does. AGREEMENT here means the partial is not a crystallography artefact; a REFUTATION would mean the whole per-target result is about how well each target's structures were solved, and would invalidate W1, W3 and the tiering rather than merely qualifying them.",
+        "locator": "data/target_geometry.csv :: median_resolution, partial"
+      },
+      "x_unit": "angstrom",
+      "y_unit": "dimensionless",
+      "resampling_unit": "uniprot",
+      "level": "reference",
+      "n_rows": 750,
+      "dropped": 0,
+      "estimate": -0.047028,
+      "ci_lo": -0.121077,
+      "ci_hi": 0.023141,
+      "ci_level": 0.95,
+      "n_units": 580,
+      "ci_width": 0.144218,
+      "r_squared": 0.002212,
+      "r_squared_is_on": "ranks",
+      "p_value": 0.274863,
+      "p_floor": 0.0005,
+      "p_at_floor": false,
+      "p_method": "two-sided permutation of 580 uniprot(s), 2000 draws",
+      "verdict": "unverifiable",
+      "why": "the 95% CI [-0.121, 0.023] for r = -0.047, resampling 580 uniprot(s) straddles a bound of the claimed range [-0.1, 0.1]; the data cannot tell which side the value is on",
+      "status": "untested"
+    },
+    {
+      "id": "GE4_geometry_against_the_permuted_partial_RANDOM_CONTROL",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "geometry.median_burial_4_5",
+      "y": "geometry.partial_permuted",
+      "x_dataset": "geometry",
+      "y_dataset": "geometry",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": null,
+      "claimed_range": [
+        -0.1,
+        0.1
+      ],
+      "evidence": {
+        "source": "THE RANDOM CONTROL for GE1: the same feature against the partial computed on permuted water counts. It must sit at zero. If GE1 is refuted and this also sits at zero, the design resolved and found nothing, which is a result; if this is non-zero, the feature and the outcome share something structural and GE1 could not have meant anything either way.",
+        "locator": "data/target_geometry.csv :: median_burial_4_5, partial_permuted"
+      },
+      "x_unit": "atoms",
+      "y_unit": "dimensionless",
+      "resampling_unit": "uniprot",
+      "level": "reference",
+      "n_rows": 750,
+      "dropped": 0,
+      "estimate": 0.049722,
+      "ci_lo": -0.022498,
+      "ci_hi": 0.11898,
+      "ci_level": 0.95,
+      "n_units": 580,
+      "ci_width": 0.141478,
+      "r_squared": 0.002472,
+      "r_squared_is_on": "ranks",
+      "p_value": 0.248376,
+      "p_floor": 0.0005,
+      "p_at_floor": false,
+      "p_method": "two-sided permutation of 580 uniprot(s), 2000 draws",
+      "verdict": "unverifiable",
+      "why": "the 95% CI [-0.022, 0.119] for r = 0.050, resampling 580 uniprot(s) straddles a bound of the claimed range [-0.1, 0.1]; the data cannot tell which side the value is on",
+      "status": "untested"
+    }
+  ],
+  "verdicts": {
+    "refuted": 3,
+    "agrees": 3,
+    "unverifiable": 2
+  },
+  "levels": {
+    "reference": {
+      "total": 8,
+      "agrees": 3,
+      "refuted": 3,
+      "unverifiable": 2
+    }
+  },
+  "warnings": [],
+  "any_refuted": true,
+  "any_unverifiable": true
+}

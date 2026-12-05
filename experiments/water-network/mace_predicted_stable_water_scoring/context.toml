@@ -1,0 +1,93 @@
+[project]
+name = "mace_predicted_stable_water_scoring"
+title = "Evaluating MACE prediction of pocket stable hydration sites and bridging water energetics"
+
+[[datasets]]
+id = "mace_water"
+origin = "computed"
+files = ["data/mace_water_scores.csv"]
+title = "EV-A71 fragment scores under MACE predicted stable water models"
+
+[[variables]]
+dataset = "mace_water"
+name = "pkd"
+unit = "pKD"
+description = "Experimental binding affinity"
+
+[[variables]]
+dataset = "mace_water"
+name = "heavy_atom_count"
+unit = "count"
+description = "Ligand heavy-atom count"
+
+[[variables]]
+dataset = "mace_water"
+name = "dry"
+unit = "kcal/mol"
+description = "MACE-OFF23 interaction energy against bare receptor"
+
+[[variables]]
+dataset = "mace_water"
+name = "mace_stable_water_score"
+unit = "kcal/mol"
+description = "MACE interaction energy incorporating stable hydration network"
+
+[[variables]]
+dataset = "mace_water"
+name = "n_bridge_sites"
+unit = "count"
+description = "Number of bridging hydration sites within 2.5 A of ligand"
+
+[[variables]]
+dataset = "mace_water"
+name = "random_control"
+unit = "1"
+description = "Standard Gaussian draw per compound"
+
+[[relationships]]
+id = "K1_known_answer_size"
+figure = "figures/mace_water_prediction.png"
+x = "mace_water.heavy_atom_count"
+y = "mace_water.pkd"
+kind = "correlation"
+method = "spearman"
+claimed = 0.535
+resampling_unit = "butina_cluster"
+evidence.source = "Standard heavy-atom baseline check on EV-A71 fragments"
+evidence.locator = "data/mace_water_scores.csv :: heavy_atom_count, pkd"
+
+[[relationships]]
+id = "R1_random_control"
+figure = "figures/mace_water_prediction.png"
+x = "mace_water.random_control"
+y = "mace_water.pkd"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "butina_cluster"
+evidence.source = "Random control must have zero correlation with pkd"
+evidence.locator = "data/mace_water_scores.csv :: random_control, pkd"
+
+[[relationships]]
+id = "H1_stable_water_affinity"
+figure = "figures/mace_water_prediction.png"
+x = "mace_water.mace_stable_water_score"
+y = "mace_water.pkd"
+kind = "correlation"
+method = "spearman"
+claimed = -0.295
+resampling_unit = "butina_cluster"
+evidence.source = "MACE stable water score correlates negatively with pkd and excludes zero"
+evidence.locator = "data/mace_water_scores.csv :: mace_stable_water_score, pkd"
+
+[[relationships]]
+id = "H2_bridging_sites_association"
+figure = "figures/mace_water_prediction.png"
+x = "mace_water.n_bridge_sites"
+y = "mace_water.pkd"
+kind = "correlation"
+method = "spearman"
+claimed = -0.170
+resampling_unit = "butina_cluster"
+evidence.source = "Count of bridging hydration sites correlates with experimental affinity"
+evidence.locator = "data/mace_water_scores.csv :: n_bridge_sites, pkd"

@@ -1,0 +1,183 @@
+{
+  "project": "gcmc_md_water",
+  "datasets": {
+    "sites": {
+      "origin": "computed",
+      "rows": 1630,
+      "digests": {
+        "data/md_sites.csv": "82f24972198dad4aa6fcfd074867bb6de970ef12fd4eb071a7e435a65ef71265"
+      }
+    },
+    "waters": {
+      "origin": "computed",
+      "rows": 1748,
+      "digests": {
+        "data/md_waters.csv": "98b09f95863e3ce9377d4ae224766b8ec3fc06d22f34ff5bfae589e61b981c7b"
+      }
+    }
+  },
+  "joins": [],
+  "rows_read": 3378,
+  "claims_without_a_figure": [
+    "M1_gcmc_occupancy_predicts_md_occupancy",
+    "R1_random_draw_predicts_nothing",
+    "M2_buried_waters_stay",
+    "R2_random_draw_predicts_no_residence"
+  ],
+  "relationships": [
+    {
+      "id": "M1_gcmc_occupancy_predicts_md_occupancy",
+      "figure": "",
+      "figure_exists": false,
+      "x": "sites.gcmc_occupancy",
+      "y": "sites.md_occupancy",
+      "x_dataset": "sites",
+      "y_dataset": "sites",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 0.5,
+      "evidence": {
+        "source": "THE QUESTION, per site. Positive means the sites GCMC fills most often are the\nones plain MD keeps filled, so the network is a property of the pocket. Near\nzero means MD redistributes the water regardless of where GCMC put it. +0.5\nbecause GCMC occupancy is itself an MD-plus-exchange average in the same\npocket, but under a restraint and over 0.4 ns, against 10 ns unrestrained.\n",
+        "locator": "data/md_sites.csv :: gcmc_occupancy, md_occupancy"
+      },
+      "x_unit": "1",
+      "y_unit": "1",
+      "resampling_unit": "receptor",
+      "n_rows": 815,
+      "dropped": 815,
+      "estimate": -0.014091,
+      "ci_lo": -0.139913,
+      "ci_hi": 0.119161,
+      "ci_level": 0.95,
+      "n_units": 15,
+      "ci_width": 0.259074,
+      "r_squared": 0.000199,
+      "r_squared_is_on": "ranks",
+      "p_value": 0.810595,
+      "p_floor": 0.0005,
+      "p_at_floor": false,
+      "p_method": "two-sided permutation of 15 receptor(s), 2000 draws",
+      "verdict": "refuted",
+      "why": "claimed 0.5 lies OUTSIDE the 95% CI [-0.140, 0.119] for r = -0.014, resampling 15 receptor(s)",
+      "status": "falsified"
+    },
+    {
+      "id": "R1_random_draw_predicts_nothing",
+      "figure": "",
+      "figure_exists": false,
+      "x": "sites.random_u",
+      "y": "sites.md_occupancy",
+      "x_dataset": "sites",
+      "y_dataset": "sites",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 0.0,
+      "evidence": {
+        "source": "The random control for M1: same rows, a Gaussian in place of the GCMC occupancy.",
+        "locator": "data/md_sites.csv :: random_u, md_occupancy"
+      },
+      "x_unit": "1",
+      "y_unit": "1",
+      "resampling_unit": "receptor",
+      "n_rows": 815,
+      "dropped": 815,
+      "estimate": -0.021154,
+      "ci_lo": -0.077606,
+      "ci_hi": 0.038175,
+      "ci_level": 0.95,
+      "n_units": 15,
+      "ci_width": 0.11578,
+      "r_squared": 0.000448,
+      "r_squared_is_on": "ranks",
+      "p_value": 0.473763,
+      "p_floor": 0.0005,
+      "p_at_floor": false,
+      "p_method": "two-sided permutation of 15 receptor(s), 2000 draws",
+      "verdict": "agrees",
+      "why": "claimed 0.0 lies within the 95% CI [-0.078, 0.038] for r = -0.021, resampling 15 receptor(s)",
+      "status": "measured"
+    },
+    {
+      "id": "M2_buried_waters_stay",
+      "figure": "",
+      "figure_exists": false,
+      "x": "waters.n_buried",
+      "y": "waters.stay_fraction",
+      "x_dataset": "waters",
+      "y_dataset": "waters",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 0.4,
+      "evidence": {
+        "source": "Waters with more protein around them should stay longer. Over pocket and bulk\nwaters together, so it spans exposed to buried. Near zero would mean burial at\nthe start says nothing about residence over 10 ns.\n",
+        "locator": "data/md_waters.csv :: n_buried, stay_fraction"
+      },
+      "x_unit": "1",
+      "y_unit": "1",
+      "resampling_unit": "receptor",
+      "n_rows": 1748,
+      "dropped": 0,
+      "estimate": 0.541024,
+      "ci_lo": 0.470972,
+      "ci_hi": 0.604635,
+      "ci_level": 0.95,
+      "n_units": 15,
+      "ci_width": 0.133663,
+      "r_squared": 0.292707,
+      "r_squared_is_on": "ranks",
+      "p_value": 0.0005,
+      "p_floor": 0.0005,
+      "p_at_floor": true,
+      "p_method": "two-sided permutation of 15 receptor(s), 2000 draws",
+      "verdict": "refuted",
+      "why": "claimed 0.4 lies OUTSIDE the 95% CI [0.471, 0.605] for r = 0.541, resampling 15 receptor(s)",
+      "status": "falsified"
+    },
+    {
+      "id": "R2_random_draw_predicts_no_residence",
+      "figure": "",
+      "figure_exists": false,
+      "x": "waters.random_u",
+      "y": "waters.stay_fraction",
+      "x_dataset": "waters",
+      "y_dataset": "waters",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 0.0,
+      "evidence": {
+        "source": "The random control for M2.",
+        "locator": "data/md_waters.csv :: random_u, stay_fraction"
+      },
+      "x_unit": "1",
+      "y_unit": "1",
+      "resampling_unit": "receptor",
+      "n_rows": 1748,
+      "dropped": 0,
+      "estimate": 0.026646,
+      "ci_lo": -0.014665,
+      "ci_hi": 0.075365,
+      "ci_level": 0.95,
+      "n_units": 15,
+      "ci_width": 0.090029,
+      "r_squared": 0.00071,
+      "r_squared_is_on": "ranks",
+      "p_value": 0.242879,
+      "p_floor": 0.0005,
+      "p_at_floor": false,
+      "p_method": "two-sided permutation of 15 receptor(s), 2000 draws",
+      "verdict": "agrees",
+      "why": "claimed 0.0 lies within the 95% CI [-0.015, 0.075] for r = 0.027, resampling 15 receptor(s)",
+      "status": "measured"
+    }
+  ],
+  "verdicts": {
+    "refuted": 2,
+    "agrees": 2
+  },
+  "any_refuted": true,
+  "any_unverifiable": false
+}

@@ -1,0 +1,97 @@
+{
+  "summary": {
+    "nodes": 5,
+    "claims": 3,
+    "artefacts": 0,
+    "recomputed": 0,
+    "by_status": {
+      "falsified": 1,
+      "measured": 2
+    },
+    "stale_pairs": 4,
+    "open_questions": 0,
+    "caveats": 0,
+    "caveat_deliveries": 0,
+    "caveats_undeliverable": 1,
+    "contradictory_triples": 0,
+    "vocabulary": {
+      "predicates": 13,
+      "statuses": 7,
+      "node_kinds": 7,
+      "open_question_statuses": [
+        "assumed",
+        "contested",
+        "untested"
+      ],
+      "caveat_statuses": [
+        "assumed",
+        "contested",
+        "falsified",
+        "untested"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "replicates_fix_water_placement",
+      "kind": "condition",
+      "label": "B1: every edge of the fep-runs network starts from identical bound coordinates in all three replicates, so the design holds water placement fixed"
+    },
+    {
+      "id": "replicate_scatter_is_sampling_noise",
+      "kind": "quantity",
+      "label": "C1: the between-replicate range of one edge under an identical protocol, median 0.33 kcal/mol over 51 edges"
+    },
+    {
+      "id": "mbar_uncertainty_as_reproducibility",
+      "kind": "method",
+      "label": "D1: the within-run MBAR uncertainty read as a reproducibility, median 0.069 kcal/mol"
+    },
+    {
+      "id": "gcmc_seeded_campaign",
+      "kind": "condition",
+      "label": "A1 and A2: all twelve arms GCMC-seeded with GCMC off during the perturbation, so there is no no-GCMC control"
+    },
+    {
+      "id": "gcmc_improves_binding_prediction",
+      "kind": "strategy",
+      "label": "Goal 1: improve binding prediction with the GCMC water network"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "replicates_fix_water_placement --is_precondition_of--> replicate_scatter_is_sampling_noise",
+      "subject": "replicates_fix_water_placement",
+      "predicate": "is_precondition_of",
+      "object": "replicate_scatter_is_sampling_noise",
+      "status": "measured",
+      "evidence": "B1 agrees, 51 of 51 edges, estimate 1.0, 95% Clopper-Pearson [0.930, 1.0] over edges: every edge records one distinct bound_input_coordinates_sha256 across fep-runs-rep1, rep2 and rep3 (results/claims.json). Its failing twins hold the other way, B2 and B3 both 51 of 51 [0.930, 1.0], so the outputs and the ddG values do differ and this is three independent samplings of one structure rather than one computation reported three times.",
+      "note": "if the replicates did NOT fix the coordinates, the range would be part conformational and the median would not be a sampling-noise figure",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "gcmc_seeded_campaign --is_precondition_of--> gcmc_improves_binding_prediction",
+      "subject": "gcmc_seeded_campaign",
+      "predicate": "is_precondition_of",
+      "object": "gcmc_improves_binding_prediction",
+      "status": "measured",
+      "evidence": "A1 and A2 both agree, 12 of 12 arms, estimate 1.0, 95% Clopper-Pearson [0.735, 1.0] over arms: every arm's bound legs record signature.gcmc = false and every prepared edge seeds from runs/ev71-density-series. A3 agrees at 0 of 13, [0, 0.247]: no completed arm lacks GCMC seeding (results/claims.json).",
+      "note": "a campaign with no no-GCMC arm cannot attribute anything to GCMC; this is the document's fifth recommendation and the reason the existing design answers nothing about goal 1",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "mbar_uncertainty_as_reproducibility --approximates--> replicate_scatter_is_sampling_noise",
+      "subject": "mbar_uncertainty_as_reproducibility",
+      "predicate": "approximates",
+      "object": "replicate_scatter_is_sampling_noise",
+      "status": "falsified",
+      "evidence": "D1 against C1 in results/claims.json: the median within-run MBAR uncertainty is 0.0686 kcal/mol, 95% bootstrap [0.0662, 0.0719] over 153 edge-replicates, against a median between-replicate range of 0.3322 kcal/mol, [0.2477, 0.4107] over 51 edges. The two intervals do not overlap and are a factor of five apart at the median; data/pending_values.csv gives the worst edge at 12.176 kcal/mol against the same 0.069.",
+      "note": "so the formal uncertainty is not a reproducibility, and any acceptance step reading it will pass the failures",
+      "recomputed_from": ""
+    }
+  ],
+  "rests_on": {},
+  "open_questions": [],
+  "caveats": [],
+  "contradictions": []
+}

@@ -1,0 +1,355 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "ddg_features",
+  "description": "Which physical features carry affinity on A71EV2A beyond counting atoms? Water network, MACE-OFF interaction, espaloma strain and ECIF contacts in gradient-boosted trees, against a standard ML baseline",
+  "https://w3id.org/claimcheck/ns#context": "REGISTERED 2026-09-26, BEFORE ANY FEATURE WAS COMPUTED. The `claimed` values\nare predictions. Ben, 2026-09-26: water network features (per-water MACE\nfeatures, MD RMSD, water-ligand interaction graph), ligand dihedrals with\nespaloma, ECIF / ECIFGraph contacts, symbolic regression; random forest and\nXGBoost; feature importance for dG; \"baseline ml model\".\n\nTHE COHORT. A71EV2A: 490 compounds with pKD over 175 Butina clusters, one\nreceptor (miel_water_ab data/a71_joined.csv, the cohort gcmc_water_rescore\nbuilt). Each compound has its deposited receptor, ligand and a C-alpha\nrestrained GCMC hydration map (job 81166). The label is pKD; the unit of\nresampling and of cross-validation is the Butina cluster, so every prediction\nused below is OUT OF FOLD for its cluster (GroupKFold, 5 folds by cluster,\nrepeated with 5 seeds, predictions averaged per compound).\n\nTHE FEATURE BLOCKS (each a block, so its contribution is measured by removing\nit; nothing is selected by looking at pKD):\n  size      heavy-atom count. THE STANDARD. On this cohort it ranks pKD at\n            +0.535 [0.139, 0.679] over 175 clusters (miel_water_ab A1).\n  ecfp      ECFP4 2048-bit on the ligand alone. THE BASELINE ML MODEL: what a\n            standard ligand-only learner gets with no structure.\n  ecif      ECIF contact counts (Sanchez-Cruz et al. 2021): ligand-protein\n            atom-type pair counts within 6 A.\n  mace      MACE-OFF23 (float64, miel's scorer) ligand-pocket interaction\n            energy, dry, and its per-residue split over pocket residues.\n  strain    espaloma (0.4) torsion energy of the bound pose minus that of the\n            relaxed ligand, per rotatable torsion and summed.\n  water     from the GCMC map: sites the ligand displaces at occupancy >= 0.2\n            and >= 0.5, their summed occupancy, water-ligand hydrogen-bond\n            count and geometry to retained sites, and the MACE-OFF\n            water-ligand interaction energy of the retained network.\n            HydraMap is not installed; the GCMC map is the hydration map.\n            Per-water MD RMSD is NOT in this first version: it needs holo MD\n            per complex (about 500 to 1,000 GPU hours) and is a later block.\n  random    a dimension-matched Gaussian block, same width as the full set.\n            THE RANDOM CONTROL.\n\nTHE MODELS. XGBoost and random forest, hyperparameters fixed in advance\n(no tuning on pKD): XGBoost 400 trees, depth 4, learning rate 0.05, subsample\n0.8; random forest 500 trees, min leaf 3. The full model uses every block but\nrandom; the ablations drop one block at a time.\n\nWHAT IS REPORTED, BESIDE THE VERDICTS: permutation importance per block with\ncluster-bootstrap intervals, SHAP and MDI+ (imodels) per feature. These are\nATTRIBUTIONS OF THE MODEL, not a decomposition of the binding free energy:\nfree energy has no unique per-term split (Mark and van Gunsteren 1994), and\ncorrelated features share attribution arbitrarily. So no SHAP value is quoted\nas \"kcal/mol gained by displacing a water\". Recursive feature elimination and\nsymbolic regression (PySR) run only after the verdicts, as description.\n\nTHE PREDICTION, stated because every earlier attempt here says it: nothing\nbeats counting atoms by much. Interaction energies out of fold have trailed\nheavy-atom count on three cohorts, a desolvation term made ranking worse (exp7),\nand the GCMC network did not beat dry on this cohort (miel_water_ab A4). The\nwater block is predicted to add a small size-free signal, not to lead.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_oof_csv",
+      "name": "data_oof_csv",
+      "contentUrl": "../data/oof.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "76dbcb1e4ba5f7a8176ee3e9cf5117b6eeea3b47a72e34546c36fd6039398298",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_oof_csv_records",
+      "name": "data_oof_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "oof",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_oof_csv_records/pkd",
+          "name": "pkd",
+          "description": "Experimental affinity, OpenBind EV-A71 2A.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_oof_csv"
+            },
+            "extract": {
+              "column": "pkd"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "pKD",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_oof_csv_records/n_heavy",
+          "name": "n_heavy",
+          "description": "Ligand heavy-atom count (a count, declared dimensionless).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_oof_csv"
+            },
+            "extract": {
+              "column": "n_heavy"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_oof_csv_records/pred_full",
+          "name": "pred_full",
+          "description": "Out-of-fold XGBoost prediction from every block but random.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_oof_csv"
+            },
+            "extract": {
+              "column": "pred_full"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "pKD",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_oof_csv_records/pred_ecfp",
+          "name": "pred_ecfp",
+          "description": "Out-of-fold XGBoost prediction from ECFP4 alone: the baseline ML model.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_oof_csv"
+            },
+            "extract": {
+              "column": "pred_ecfp"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "pKD",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_oof_csv_records/pred_random",
+          "name": "pred_random",
+          "description": "Out-of-fold XGBoost prediction from the random block alone.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_oof_csv"
+            },
+            "extract": {
+              "column": "pred_random"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "pKD",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_oof_csv_records/pkd_size_resid",
+          "name": "pkd_size_resid",
+          "description": "Rank of pKD minus the rank predicted from heavy-atom count (rank residual): the size-free part of the label.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_oof_csv"
+            },
+            "extract": {
+              "column": "pkd_size_resid"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_oof_csv_records/pred_water_resid",
+          "name": "pred_water_resid",
+          "description": "Out-of-fold XGBoost prediction of pkd_size_resid from the water block alone.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_oof_csv"
+            },
+            "extract": {
+              "column": "pred_water_resid"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_oof_csv_records/pred_random_resid",
+          "name": "pred_random_resid",
+          "description": "The same from the random block alone.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_oof_csv"
+            },
+            "extract": {
+              "column": "pred_random_resid"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per A71EV2A compound: pKD, Butina cluster, heavy-atom count and the out-of-fold prediction of every model"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "oof.n_heavy",
+      "y": "oof.pkd",
+      "xUnit": "1",
+      "yUnit": "pKD",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.535,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.535128,
+      "ciLow": 0.130733,
+      "ciHigh": 0.67753,
+      "nUnits": 175,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.535 lies within the 95% CI [0.131, 0.678] for r = 0.535, resampling 175 butina_cluster(s)",
+      "evidenceSource": "THE KNOWN ANSWER: miel_water_ab A1 on the same 490 rows. A different value means a different join.",
+      "evidenceLocator": "data/oof.csv :: n_heavy, pkd",
+      "extractedBy": null,
+      "level": null
+    },
+    {
+      "x": "oof.pred_full",
+      "y": "oof.pkd",
+      "xUnit": "pKD",
+      "yUnit": "pKD",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.55,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.63102,
+      "ciLow": 0.321735,
+      "ciHigh": 0.730493,
+      "nUnits": 175,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.55 lies within the 95% CI [0.322, 0.730] for r = 0.631, resampling 175 butina_cluster(s)",
+      "evidenceSource": "THE QUESTION. Predicted to reach about the size standard and not clearly beyond\nit. A value clearly above 0.535 with an interval excluding it would be the\nfirst structure-based model here to beat counting atoms out of fold.\n",
+      "evidenceLocator": "data/oof.csv :: pred_full, pkd",
+      "extractedBy": null,
+      "level": null
+    },
+    {
+      "x": "oof.pred_ecfp",
+      "y": "oof.pkd",
+      "xUnit": "pKD",
+      "yUnit": "pKD",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.45,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.557179,
+      "ciLow": 0.35267,
+      "ciHigh": 0.65092,
+      "nUnits": 175,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.45 lies within the 95% CI [0.353, 0.651] for r = 0.557, resampling 175 butina_cluster(s)",
+      "evidenceSource": "The ligand-only baseline ML model across held-out clusters, predicted below size because scaffolds do not transfer across clusters.",
+      "evidenceLocator": "data/oof.csv :: pred_ecfp, pkd",
+      "extractedBy": null,
+      "level": null
+    },
+    {
+      "x": "oof.pred_random",
+      "y": "oof.pkd",
+      "xUnit": "pKD",
+      "yUnit": "pKD",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": -0.205823,
+      "ciLow": -0.438545,
+      "ciHigh": 0.106776,
+      "nUnits": 175,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.439, 0.107] for r = -0.206, resampling 175 butina_cluster(s)",
+      "evidenceSource": "The random control: its interval is the width below which no model claim here resolves.",
+      "evidenceLocator": "data/oof.csv :: pred_random, pkd",
+      "extractedBy": null,
+      "level": null
+    },
+    {
+      "x": "oof.pred_water_resid",
+      "y": "oof.pkd_size_resid",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.1,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.020465,
+      "ciLow": -0.050218,
+      "ciHigh": 0.132607,
+      "nUnits": 175,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.1 lies within the 95% CI [-0.050, 0.133] for r = 0.020, resampling 175 butina_cluster(s)",
+      "evidenceSource": "THE WATER QUESTION, size removed. Positive means the water block predicts the\npart of pKD that heavy-atom count does not, out of fold. +0.10 because the\nnetwork did not beat dry here (A4) but a displacement signal, not an energy\nterm, is a different quantity. An interval containing zero is unresolved.\n",
+      "evidenceLocator": "data/oof.csv :: pred_water_resid, pkd_size_resid",
+      "extractedBy": null,
+      "level": null
+    },
+    {
+      "x": "oof.pred_random_resid",
+      "y": "oof.pkd_size_resid",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": -0.031163,
+      "ciLow": -0.129844,
+      "ciHigh": 0.091334,
+      "nUnits": 175,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.130, 0.091] for r = -0.031, resampling 175 butina_cluster(s)",
+      "evidenceSource": "The random control for W1.",
+      "evidenceLocator": "data/oof.csv :: pred_random_resid, pkd_size_resid",
+      "extractedBy": null,
+      "level": null
+    }
+  ]
+}

@@ -1,0 +1,1056 @@
+# Does running GCMC inside the FEP change the answer, and does it change it
+# where the water moves?
+#
+# ---------------------------------------------------------------------------
+# WHY THIS EXISTS
+# ---------------------------------------------------------------------------
+# The claim under test is that Loch's grand canonical Monte Carlo water sampling
+# improves relative binding free energies. No completed run in this project has
+# ever had it on. All 96 FEP legs under /work/ben/fep_ladder record
+# `"gcmc": false` in their own checkpoint signature, and the twelve arms of the
+# colleague's EV-A71 campaign seed their bound leg from a Loch GCMC production
+# frame with the sampler OFF during the perturbation itself. Those are two
+# different interventions and they have been reported as one.
+#
+# The replicates that exist cannot separate them: the three manifests
+# `_fits/fep-runs-rep{1,2,3}_manifest.tsv` are identical apart from the row
+# index, so every edge starts from the same bound coordinates in all three and
+# water placement is the one quantity held constant.
+#
+# ---------------------------------------------------------------------------
+# WHY SIX EDGES, AND HOW THEY WERE CHOSEN
+# ---------------------------------------------------------------------------
+# Per-edge endpoint hydration change was measured at 0 GPU-h by joining the
+# 32-ligand x 6-replica hydration profiles against the 52-edge list
+# (LOCH_AUDIT.md section 4.3). Median net occupancy change 0.414 waters, maximum
+# 1.446, against 6.4 waters for the CB7:B2 case that motivated the method. Three
+# edges sit at the top of that distribution and three at the bottom:
+#
+#   high  x7247a_to_x7501a  z 7.61
+#   high  x7026a_to_x7247a  z 6.62, net 1.446 waters, the largest
+#   high  x7247a_to_x7433a  z 5.70
+#   null  x7026a_to_x7257a  z 1.75
+#   null  x7011a_to_x7147a  z 1.62
+#   null  x7127a_to_x7533a  z 1.28
+#
+# If GCMC moves the high edges and leaves the nulls alone, that is a mechanism
+# result. If it moves both equally it is an artefact of adding 45 ghost waters.
+# The contrast is the experiment; a pooled difference is not.
+#
+# ---------------------------------------------------------------------------
+# WHAT THIS DESIGN CANNOT DO, STATED BEFORE IT RUNS
+# ---------------------------------------------------------------------------
+# Six edges is six independent units. Every cohort in this repository has shown
+# that interval width tracks independent units and not row count: 32 congeneric
+# ligands resolve nothing, 176 Butina clusters give 0.303, 184 proteins give
+# 0.055. A Spearman over six edges will have an interval wide enough that
+# `unverifiable` is the likely verdict on the two correlation claims below, and
+# that is registered as an expectation rather than discovered as a
+# disappointment. The claims are written anyway so the outcome is a VERDICT
+# rather than a description chosen after the fact.
+#
+# The quantity this design does resolve is the PAIRED per-edge difference read
+# against the within-arm replicate spread, which is a sign test over six edges
+# and is computed in `analyse_gcmc_ab.py` alongside these correlations.
+#
+# ---------------------------------------------------------------------------
+# THE NOISE FLOOR THIS IS READ AGAINST
+# ---------------------------------------------------------------------------
+# Three replicates of ONE protocol on this network gave ligand-level Pearson
+# 0.686, 0.083 and 0.178, median per-edge replicate range 0.33 kcal/mol, 90th
+# percentile 1.69, worst edge 12.18. Median per-edge MBAR uncertainty is
+# 0.069 kcal/mol, so the reported error understates reproducibility by about a
+# factor of five at the median. Any GCMC effect smaller than the replicate range
+# is not measurable by this design and must not be reported as one.
+#
+# Registered 2026-09-07, before any GCMC run had produced a free energy. The G0
+# pilot (job 78637, x7026a_to_x7247a) was running when this was written and had
+# not reached its bound leg.
+
+[project]
+name = "gcmc_ab"
+title = "Loch GCMC on and off inside the FEP, six EV-A71 2A edges, three replicates each"
+context = """
+Six edges of the EV-A71 2A pyrrolidine series, run twice through the same
+pipeline at 2.5 ns per lambda window over 11 windows, differing only in whether
+Loch's GCMCSampler is active in each bound-leg lambda window. Three replicates
+per arm, because a single pair cannot be told apart from a draw out of the
+known replicate spread. Three edges chosen for large endpoint hydration change
+and three as null controls.
+"""
+
+[[datasets]]
+id = "pairs"
+origin = "computed"
+files = ["data/pairs.csv"]
+title = "One row per edge and replicate: the free energy with GCMC on and with it off"
+
+[[datasets]]
+id = "edges"
+origin = "computed"
+files = ["data/edges.csv"]
+title = "One row per edge: arm means, the difference between them, the within-arm replicate range and the endpoint hydration change"
+
+[[variables]]
+dataset = "pairs"
+name = "edge"
+unit = "1"
+description = "Edge identifier. The resampling unit: three replicates of one edge are not independent of each other."
+
+[[variables]]
+dataset = "pairs"
+name = "ddg_off"
+unit = "kcal/mol"
+description = "Relative binding free energy with the GCMC sampler off in the bound leg. The control arm."
+
+[[variables]]
+dataset = "pairs"
+name = "ddg_on"
+unit = "kcal/mol"
+description = "Relative binding free energy with Loch's GCMCSampler active in each of the 11 bound-leg lambda windows, 45 ghost waters, 10 A sphere, all sampling in the sphere and none in bulk."
+
+[[variables]]
+dataset = "edges"
+name = "hydration_z"
+unit = "1"
+description = "Largest standardised endpoint occupancy difference between the two ligands of the edge across 17 pocket neighbourhoods, from six replicas per ligand. The quantity the edges were selected on."
+
+[[variables]]
+dataset = "edges"
+name = "abs_arm_diff"
+unit = "kcal/mol"
+description = "Absolute difference between the two arm means for the edge. What GCMC did to this edge."
+
+[[variables]]
+dataset = "edges"
+name = "replicate_range"
+unit = "kcal/mol"
+description = "Largest within-arm spread across the three replicates, pooled over both arms. How noisy this edge is irrespective of GCMC."
+
+[[variables]]
+dataset = "edges"
+name = "random_control"
+unit = "1"
+description = "A seeded uniform draw, one per edge. The control."
+
+[[relationships]]
+id = "G1_gcmc_does_not_reorder"
+x = "pairs.ddg_on"
+y = "pairs.ddg_off"
+kind = "correlation"
+method = "spearman"
+claimed = 1.0
+resampling_unit = "edge"
+evidence.source = """
+G1. Registered at 1.0 and PREDICTED TO HOLD. If GCMC changes nothing that the
+funnel would act on, the two arms rank the same edges the same way and the
+paired free energies fall on the identity line. A refutation says the sampler
+reorders edges, which is the form the claim would have to take to matter for
+ranking compounds. Note this is a weaker test than agreement: two arms can rank
+identically while differing by a constant offset, and the offset is reported
+separately as the paired median difference.
+"""
+evidence.locator = "data/pairs.csv :: ddg_on, ddg_off"
+
+[[relationships]]
+id = "G2_effect_tracks_hydration"
+x = "edges.abs_arm_diff"
+y = "edges.hydration_z"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "edge"
+evidence.source = """
+G2. Registered at 0.0. THIS IS THE MECHANISM CLAIM and the reason the six edges
+were chosen rather than sampled. A positive refutation says GCMC changed the
+answer most where the water actually moves, which is what the method asserts
+about itself. Expected verdict is `unverifiable` at six units; that is a
+statement about the design's power and not about the method, and it is recorded
+here so the wide interval is read as such rather than as a null.
+"""
+evidence.locator = "data/edges.csv :: abs_arm_diff, hydration_z"
+
+[[relationships]]
+id = "G3_effect_is_just_noise"
+x = "edges.abs_arm_diff"
+y = "edges.replicate_range"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "edge"
+evidence.source = """
+G3. Registered at 0.0 and PREDICTED TO BE REFUTED, positively. G2 and G3 are the
+discriminator and must be read together. An apparent GCMC effect that tracks how
+noisy an edge is, rather than how much its hydration changes, is the replicate
+spread reappearing under a new name. Four edges of 51 in this network move by
+more than 2 kcal/mol between replicates of an identical protocol, so the null
+hypothesis here is not "no difference" but "a difference indistinguishable from
+the one an identical protocol already produces".
+"""
+evidence.locator = "data/edges.csv :: abs_arm_diff, replicate_range"
+
+[[relationships]]
+id = "G4_control_finds_nothing"
+x = "edges.random_control"
+y = "edges.abs_arm_diff"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "edge"
+evidence.source = """
+G4. Registered at 0.0 and REQUIRED TO HOLD. A seeded uniform draw against the
+same six differences. At six units this control is also the honest display of
+how wide an interval six units buys, which makes it readable beside G2's
+expected `unverifiable`.
+"""
+evidence.locator = "data/edges.csv :: random_control, abs_arm_diff"
+
+# ---------------------------------------------------------------------------
+# THE SETTINGS SWEEP, REGISTERED 2026-09-07 BEFORE ANY ARM FINISHED AN EDGE
+# ---------------------------------------------------------------------------
+# The pipeline's GCMC settings are not somd2's. Three of the six differ from the
+# package defaults and were hand-set with no recorded comparison:
+#
+#   parameter                        somd2 default   pipeline
+#   gcmc_radius                      4 A             10 A     (15x the volume)
+#   gcmc_num_waters                  20              45
+#   gcmc_bulk_sampling_probability   0.1             0.0      (no bulk moves)
+#
+# Each sweep arm changes ONE of those, or the rate at which moves are attempted,
+# and nothing else: every arm sources one shared base file and overrides a single
+# line, so the difference between two arms is the experiment.
+#
+# ONE REPLICATE PER ARM, AND WHAT THAT LICENSES. Cost is near deterministic and
+# one run measures it. Accuracy is not: the median per-edge range between three
+# replicates of one protocol is 0.33 kcal/mol and the worst edge is 12.18, so a
+# single arm landing 1 kcal/mol from the baseline has shown nothing. An arm
+# inside the baseline's own replicate spread is reported as UNRESOLVED, not as a
+# null, and only an arm outside it earns three replicates.
+#
+# ONE THING THE SWEEP ALREADY ESTABLISHED, AT NO COST. somd2 refuses a
+# gcmc_frequency that is not a multiple of energy_frequency. An arm at 0.5 ps
+# against an energy_frequency of 1 ps was refused outright with zero moves
+# attempted, so 1 ps is the DENSEST GCMC this estimator setup permits and the
+# ratio can only be swept towards cheaper. Sampling water more often than
+# energies are recorded would mean changing the estimator's input as well, which
+# is a different experiment.
+
+[[datasets]]
+id = "sweep"
+origin = "computed"
+files = ["data/sweep.csv"]
+title = "One row per settings arm and edge: the free energy, its difference from the shipped baseline, and the bound-leg wall time"
+
+[[datasets]]
+id = "frequency"
+origin = "computed"
+files = ["data/frequency.csv"]
+title = "The sampling-rate ladder alone: arms identical in every parameter except how often a GCMC move is attempted"
+
+[[variables]]
+dataset = "sweep"
+name = "arm"
+unit = "1"
+description = "The settings arm. Each changes exactly one parameter from the shipped baseline."
+
+[[variables]]
+dataset = "sweep"
+name = "abs_diff_from_baseline"
+unit = "kcal/mol"
+description = "Absolute difference between this arm's free energy and the shipped baseline's, same edge. How much the setting changed the answer."
+
+[[variables]]
+dataset = "sweep"
+name = "hydration_z"
+unit = "1"
+description = "Largest standardised endpoint occupancy difference across 17 pocket neighbourhoods. Three edges are high and one is a null control."
+
+[[variables]]
+dataset = "frequency"
+name = "moves_per_window"
+unit = "1"
+description = "GCMC insertion and deletion attempts per lambda window over 2.5 ns, which is 2500 divided by the attempt period in ps. The amount of water sampling bought."
+
+[[variables]]
+dataset = "frequency"
+name = "bound_seconds"
+unit = "s"
+description = "Bound-leg wall time from the somd2 log's own first and last timestamp. The bound leg is the only part GCMC changes, so timing it apart from preparation and the free leg is what makes arms comparable."
+
+[[variables]]
+dataset = "frequency"
+name = "abs_diff_from_baseline"
+unit = "kcal/mol"
+description = "Absolute difference from the 1 ps baseline on the same edge."
+
+[[relationships]]
+id = "S1_setting_matters_where_water_moves"
+x = "sweep.abs_diff_from_baseline"
+y = "sweep.hydration_z"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "edge"
+evidence.source = """
+S1. Registered at 0.0. A GCMC setting should matter most on the edges where the
+water actually moves. If instead the settings move the null control edge as much
+as the high-hydration edges, they are perturbing the system rather than tuning
+the sampling, and the 45 ghost waters are the obvious suspect. Four edges is a
+small number of units and `unverifiable` is a likely verdict; that is registered
+as the design's power, not discovered afterwards as a null.
+"""
+evidence.locator = "data/sweep.csv :: abs_diff_from_baseline, hydration_z"
+
+[[relationships]]
+id = "S2_more_sampling_changes_the_answer"
+x = "frequency.moves_per_window"
+y = "frequency.abs_diff_from_baseline"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "edge"
+evidence.source = """
+S2. Registered at 0.0 and PREDICTED TO HOLD, and it is the claim with the
+clearest consequence either way. The frequency arms are identical in every
+parameter except how often a move is attempted, so on this ladder the number of
+moves IS the amount of water sampling and nothing else varies with it. If more
+sampling does not change the free energy, then attempting a move every 10 ps is
+as good as every 1 ps, and GCMC costs a tenth of what the shipped settings
+charge: measured here at 43.5 s per bound-leg block against 14.4 s without the
+sampler, a factor of 3.0. If it is refuted, the shipped 1 ps is not converged and
+every GCMC number in this project is a function of a setting nobody varied.
+"""
+evidence.locator = "data/frequency.csv :: moves_per_window, abs_diff_from_baseline"
+
+[[relationships]]
+id = "S3_cost_buys_change"
+x = "frequency.bound_seconds"
+y = "frequency.abs_diff_from_baseline"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "edge"
+evidence.source = """
+S3. Registered at 0.0. The same question as S2 in the units a campaign is
+budgeted in. It is registered separately because seconds and attempted moves are
+not the same quantity: a move that is rejected instantly costs less than one that
+is accepted and forces a re-evaluation, so wall time carries the acceptance rate
+as well as the attempt rate. Agreement between S2 and S3 says the sampler's cost
+is set by attempts; disagreement says it is set by what the pocket does.
+"""
+evidence.locator = "data/frequency.csv :: bound_seconds, abs_diff_from_baseline"
+
+[[datasets]]
+id = "paired_vs_standard"
+origin = "computed"
+files = ["data/paired_vs_standard.csv"]
+title = "One row per edge: the free energy with GCMC on, and the standard Rowan benchmark's value for the same edge"
+
+[[variables]]
+dataset = "paired_vs_standard"
+name = "ddg_gcmc"
+unit = "kcal/mol"
+description = "Relative binding free energy with Loch GCMC running inside each lambda window of the bound leg, averaged over the replicates that edge has."
+
+[[variables]]
+dataset = "paired_vs_standard"
+name = "ddg_standard"
+unit = "kcal/mol"
+description = "The same edge from the standard Rowan benchmark, arms fep-runs-rep1/2/3, GCMC off, averaged the same way."
+
+[[datasets]]
+id = "standard_replicate_null"
+origin = "computed"
+files = ["data/standard_replicate_null.csv"]
+title = "The standard protocol against itself, replicate against replicate, on the same edges: the noise floor any GCMC effect has to beat"
+
+[[variables]]
+dataset = "standard_replicate_null"
+name = "ddg_rep_a"
+unit = "kcal/mol"
+description = "One replicate of the standard protocol."
+
+[[variables]]
+dataset = "standard_replicate_null"
+name = "ddg_rep_b"
+unit = "kcal/mol"
+description = "A different replicate of the SAME protocol on the same edge. Nothing differs but the seed."
+
+[[relationships]]
+id = "R1_gcmc_matches_the_standard"
+x = "paired_vs_standard.ddg_gcmc"
+y = "paired_vs_standard.ddg_standard"
+kind = "correlation"
+method = "spearman"
+claimed = 1.0
+resampling_unit = "edge_id"
+evidence.source = """
+R1. Registered 2026-09-09, BEFORE the 51-edge triplicate campaign finished, with
+147 of its 153 runs still queued. Claimed at 1.0 because that is what "the
+sampler changes nothing" predicts exactly, so a value below it is informative
+rather than excusable.
+
+THE COMPARISON, AND A CORRECTION TO WHAT IT COMPARES. An earlier version of
+this claim called `paros_rowanfep` arm `_fits/rex2-pooled-final` "the standard,
+GCMC off". IT IS NOT. All twelve of those arms are SEEDED from GCMC-placed
+waters with the sampler off only during the perturbation
+(`~/lab/projects/ev71_gcmc_fep.md`), so differencing against them measures
+sampling DURING the perturbation, not GCMC against no GCMC. The genuine
+no-GCMC control is a separate arm being brought up at
+`thira:/work/ben/ev71_nogcmc`, which is what the `_nogcmc_smoke__` receipts in
+the export are, and until it lands this pair has no true control. The project
+note states it plainly: "There is no control. No completed arm runs without
+GCMC, so nothing attributes any of the above to water placement."
+
+The external reference is Rowan's published run `docking_am1bcc_0local`:
+Pearson 0.639, Spearman 0.665, MAE 0.672, RMSE 0.913 kcal/mol on the same 32
+compounds. Our pooled FEP reaches 0.516, 0.390, 0.810 and 0.971, so it is BELOW
+the published result and that is the number to beat, not our own internal fit.
+
+The internal arm remains useful as a same-pipeline reference, and its figures
+are: 32 ligands, 52 edges, 21 independent cycles, Pearson 0.4389 and Spearman
+0.3827 against experiment, RMSE 1.149 kcal/mol, chi2_reduced 5.789, median
+|cycle closure| 0.5076 kcal/mol. Four of its edges move 4 to 12 kcal/mol between
+replicates while reporting formal uncertainties near 0.069, on a series whose
+whole experimental range is 3.97, and cycle closure catches them at standardised
+residuals of 48 to 68 with no acceptance step reading it.
+
+WHAT WOULD MAKE THIS UNREADABLE. R2 is the empirical null and must be read
+first. Three replicates of the standard protocol span Spearman -0.061 to +0.696
+against experiment on this network, and on the six edges already returned the
+GCMC difference is 0.351 kcal/mol in median absolute terms against a
+replicate-against-replicate floor of 0.147. If R1 and R2 land in the same place,
+GCMC has moved the free energy no further than rerunning the same protocol does,
+which is what the earlier six-edge A/B already found: paired median +0.026
+kcal/mol, CI [-0.176, +3.395], sign test 3 of 6 at p = 1.0.
+"""
+evidence.locator = "data/paired_vs_standard.csv :: ddg_gcmc, ddg_standard"
+
+[[relationships]]
+id = "R2_the_standard_against_itself"
+x = "standard_replicate_null.ddg_rep_a"
+y = "standard_replicate_null.ddg_rep_b"
+kind = "correlation"
+method = "spearman"
+claimed = 1.0
+resampling_unit = "edge_id"
+evidence.source = """
+R2. THE EMPIRICAL NULL, registered beside R1 and on the same edges. Two
+replicates of one protocol differing only by seed must agree, so this is also
+claimed at 1.0, and whatever it falls short by is the width of the instrument
+rather than an effect of anything.
+
+This is the control the earlier six-edge design lacked: its random control G4
+came back `unverifiable` at CI [-1.000, +0.806], so no verdict in that design
+could be read. A null measured from repeats of the real protocol cannot fail
+that way, because it is made of the same runs the effect is measured on.
+
+Reading rule: R1 below R2 is the only pattern that means GCMC changed something.
+R1 at or above R2 means the sampler moved the answer less than the seed does,
+and the 3.2x cost of running it, 3.12 h against 1.01 h on the bound leg, buys
+nothing.
+"""
+evidence.locator = "data/standard_replicate_null.csv :: ddg_rep_a, ddg_rep_b"
+
+# ---------------------------------------------------------------------------
+# CYCLE CLOSURE ON THE 48-EDGE NETWORK.
+#
+# REGISTERED 2026-09-11, AND HERE IS EXACTLY WHAT THAT IS WORTH. The raw free
+# energies already exist on disk: `gcmc_on` was complete at 144 runs and
+# `gcmc_off` at 118 of 144 when these were written. The CLOSURE STATISTIC does
+# not exist and nobody has computed it, in this project or anywhere else, so
+# these four claims are written before the number they are about and after the
+# data they are computed from. That is weaker than G1 to G4, which predate the
+# campaign entirely, and stronger than a description written knowing the answer.
+# A reader is entitled to know which, so it is stated here rather than implied.
+#
+# WHY CLOSURE AND NOT CORRELATION WITH EXPERIMENT. Around any closed loop of
+# edges the free energies must sum to zero, because the sum is a difference of
+# state functions. The residual is therefore error the calculation cannot blame
+# on an assay, and it needs no experimental label at all. The alternative is
+# ruled out by measurement rather than by preference: three replicates of ONE
+# protocol on this network span Spearman -0.061 to +0.696 against experiment, so
+# at this sample size a correlation with experiment cannot separate a method
+# effect from a seed effect.
+#
+# THE DESIGN'S POWER, STATED BEFORE IT RUNS. The planned 51-edge network carries
+# 20 independent cycles. Three edges are unreachable by any array task
+# (`ledger/ERRORS.md` #307) and both arms lose the same three, so the reachable
+# network is 31 ligands, 48 edges and 18 independent cycles: `data/ab_topology.csv`
+# derives that by replaying the lookup rather than asserting it. EIGHTEEN
+# INDEPENDENT CYCLES IS THE RESAMPLING UNIT for every closure interval here, and
+# on this project's own measured scale that is between the 15-target case, where
+# bootstrap intervals run 0.59 to 0.86 wide and resolve little, and the
+# 176-cluster case at 0.303. A wide interval on these claims is the design's
+# power and is recorded here so it is not read afterwards as a null. What 18
+# cycles DOES resolve is the paired sign test, whose floor is 2/2^18 = 7.6e-6.
+# ---------------------------------------------------------------------------
+
+[[datasets]]
+id = "cycle_pairs"
+origin = "computed"
+files = ["data/ab_cycle_pairs.csv"]
+title = "One row per independent cycle: |closure| in each arm averaged over the three replicates, the improvement between them, the within-arm replicate spread, the permutation null and the random control"
+
+[[datasets]]
+id = "cycles"
+origin = "computed"
+files = ["data/ab_cycles.csv"]
+title = "One row per independent cycle, arm and replicate: the signed closure residual, the closure the stated MBAR uncertainties predict, and the same cycle under a within-replicate permutation of the edge free energies"
+
+[[variables]]
+dataset = "cycle_pairs"
+name = "cycle_index"
+unit = "1"
+description = "The cycle, indexed on the ONE basis both arms are scored on, built on the edges common to all six arm-replicates. The resampling unit: three replicates of a cycle are not three independent observations of it, and basis cycles are the smallest set that spans every closed loop in the graph."
+
+[[variables]]
+dataset = "cycle_pairs"
+name = "abs_closure_gcmc_on"
+unit = "kcal/mol"
+description = "Absolute closure residual of this cycle with GCMC on, averaged over the three replicates. Zero is a perfectly consistent network."
+
+[[variables]]
+dataset = "cycle_pairs"
+name = "abs_closure_gcmc_off"
+unit = "kcal/mol"
+description = "The same cycle with the sampler off. The arms differ in FEP_GCMC and in nothing else, verified per run from its own bound-leg signature and config digest."
+
+[[variables]]
+dataset = "cycle_pairs"
+name = "improvement"
+unit = "kcal/mol"
+description = "abs_closure_gcmc_off minus abs_closure_gcmc_on. POSITIVE MEANS GCMC CLOSES BETTER."
+
+[[variables]]
+dataset = "cycle_pairs"
+name = "abs_improvement"
+unit = "kcal/mol"
+description = "How much GCMC changed this cycle's closure, irrespective of direction."
+
+[[variables]]
+dataset = "cycle_pairs"
+name = "within_arm_spread"
+unit = "kcal/mol"
+description = "Largest within-arm range of |closure| across the three replicates, pooled over both arms. How much this cycle already moves when nothing changes but the seed."
+
+[[variables]]
+dataset = "cycle_pairs"
+name = "abs_free_improvement"
+unit = "kcal/mol"
+description = "The same improvement computed on the FREE leg, which neither arm samples water in. Seed noise by construction, on the same cycles and the same estimator."
+
+[[variables]]
+dataset = "cycle_pairs"
+name = "random_control"
+unit = "1"
+description = "A seeded uniform draw, one per cycle. The control."
+
+[[variables]]
+dataset = "cycles"
+name = "cycle_index"
+unit = "1"
+description = "The cycle, on the shared basis. The resampling unit."
+
+[[variables]]
+dataset = "cycles"
+name = "abs_closure_kcal_mol"
+unit = "kcal/mol"
+description = "Absolute closure residual of one cycle in one arm and replicate."
+
+[[variables]]
+dataset = "cycles"
+name = "abs_closure_permuted_kcal_mol"
+unit = "kcal/mol"
+description = "The same cycle after the replicate's edge free energies are dealt onto the same topology in random order, median over 1000 draws. The permutation keeps the marginal distribution of edge magnitudes and destroys the thermodynamic consistency that makes a cycle close, so this is what a cycle closes to when nothing holds it together."
+
+[[variables]]
+dataset = "cycles"
+name = "expected_closure_kcal_mol"
+unit = "kcal/mol"
+description = "Quadrature sum of the edges' own stated MBAR uncertainties around the loop: the closure error the reported error bars predict, if they mean what they say."
+
+[[relationships]]
+id = "C1_closure_change_is_replicate_noise"
+x = "cycle_pairs.abs_improvement"
+y = "cycle_pairs.within_arm_spread"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "cycle_index"
+evidence.source = """
+C1. Registered at 0.0 and PREDICTED TO BE REFUTED, positively. This is G3's
+discriminator applied to closure, and it is the claim that decides how the whole
+comparison reads.
+
+If the amount GCMC changes a cycle's closure tracks how much that cycle's
+closure ALREADY moves between replicates of one protocol, then the between-arm
+change is the seed reappearing under another name and there is no sampler effect
+to report. A positive refutation is therefore the unwelcome result, not the
+welcome one. The result that would make GCMC interesting is agreement: a change
+unrelated to how noisy a cycle is, which would then have to be explained by
+something the sampler did.
+
+The earlier six-edge A/B found a paired median difference of +0.026 kcal/mol
+with CI [-0.176, +3.395] and a sign test of 3 of 6 at p = 1.0, which resolved
+nothing at all. This design has 48 edges and 18 cycles and should resolve
+considerably more; if it still cannot, the honest report is that it could not,
+and what would.
+"""
+evidence.locator = "data/ab_cycle_pairs.csv :: abs_improvement, within_arm_spread"
+
+[[relationships]]
+id = "C2_same_cycles_close_badly_in_both_arms"
+x = "cycle_pairs.abs_closure_gcmc_on"
+y = "cycle_pairs.abs_closure_gcmc_off"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "cycle_index"
+evidence.source = """
+C2. Registered at 0.0 and PREDICTED TO BE REFUTED, positively, and registered at
+zero rather than at one deliberately.
+
+`ledger/ERRORS.md` #310 records that a claim at exactly 1.0 returns a verdict
+measuring the bootstrap's resolution rather than the science, because a
+resampled correlation reaches the boundary only when some resamples are
+perfectly monotone. G1 was registered at 1.0 before that was understood and is
+left alone, since editing a claimed value after the data exists converts a
+prediction into a description. This claim is the same question asked at a value
+inside the achievable range, so that its verdict can be read.
+
+WHAT EACH OUTCOME MEANS. Refuted positively: the same cycles close badly in both
+arms, so whatever spoils closure here is not something water sampling touches,
+and the sampler is not changing the network's internal consistency. Agreement at
+zero: the two arms disagree about which cycles are bad, which would mean either
+that GCMC genuinely re-samples the water that was spoiling those cycles, or that
+closure on this network is so seed-dominated that nothing is stable between two
+runs. Those two are separated by C1 and by the free-leg null, not by C2 alone,
+which is why all three are registered together.
+"""
+evidence.locator = "data/ab_cycle_pairs.csv :: abs_closure_gcmc_on, abs_closure_gcmc_off"
+
+[[relationships]]
+id = "C3_the_closure_control_finds_nothing"
+x = "cycle_pairs.random_control"
+y = "cycle_pairs.abs_improvement"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "cycle_index"
+evidence.source = """
+C3. Registered at 0.0 and REQUIRED TO HOLD. A seeded uniform draw against the
+same per-cycle changes.
+
+This exists for two reasons and the second is the one that matters. It says the
+pipeline is not manufacturing structure, which is the usual job of a random
+control. And at 18 cycles it is the honest display of how wide an interval this
+many resampling units buys, which is what makes C1's and C2's verdicts readable:
+a correlation of the same magnitude as this control's interval half-width has
+not been resolved, whatever its point estimate says. The six-edge design's
+equivalent control, G4, returned CI [-1.000, +0.806], an interval covering nine
+tenths of the possible range, and no verdict in that design could be read
+against it.
+"""
+evidence.locator = "data/ab_cycle_pairs.csv :: random_control, abs_improvement"
+
+[[relationships]]
+id = "C4_the_error_bars_predict_the_closure"
+x = "cycles.abs_closure_kcal_mol"
+y = "cycles.expected_closure_kcal_mol"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "cycle_index"
+evidence.source = """
+C4. Registered at 0.0, with no prediction either way, and it is the one claim
+here whose refutation would be good news.
+
+MBAR reports an uncertainty per edge. Summed in quadrature around a loop those
+give the closure error the calculation predicts for itself, and comparing that
+against the closure observed is a direct, unit-free test of whether the stated
+error bars mean anything. If they do, cycles whose edges claim large
+uncertainties are the cycles that close worst, and this is refuted positively.
+If they do not, the two are unrelated and a reader learns that the formal error
+on this network carries no information about where the calculation actually
+went wrong.
+
+The prior from this pipeline is unflattering and is recorded rather than
+assumed: median per-edge MBAR uncertainty is 0.069 kcal/mol against a median
+per-edge replicate range of 0.33, so the reported error already understates
+reproducibility by about a factor of five at the median, and the standard arm's
+network fit reaches standardised residuals of 48 to 68 on four edges. This claim
+asks whether that failure is at least INFORMATIVE about which cycles are bad,
+which is a different question from whether it is correctly scaled.
+"""
+evidence.locator = "data/ab_cycles.csv :: abs_closure_kcal_mol, expected_closure_kcal_mol"
+
+[[variables]]
+dataset = "edges"
+name = "free_arm_diff"
+unit = "kcal/mol"
+description = "The same on-minus-off difference computed on the FREE leg, which neither arm samples water in. Seed noise by construction, on the same edges: the scale arm_diff has to beat before it means anything."
+
+[[variables]]
+dataset = "edges"
+name = "is_bench"
+unit = "1"
+description = "1 where this edge came from the earlier six-edge bench rather than from the 51-edge arrays. Same config digest and same source digests, different submission, so provenance is recorded per row and checked rather than assumed away."
+
+[[variables]]
+dataset = "pairs"
+name = "diff_free"
+unit = "kcal/mol"
+description = "Free-leg free energy, GCMC on minus off, for one edge and replicate. The internal control: bound_pmf minus free_pmf reproduces the reported relative binding free energy exactly, and the free leg runs without GCMC in both arms."
+
+[[variables]]
+dataset = "pairs"
+name = "diff_bound"
+unit = "kcal/mol"
+description = "Bound-leg free energy, GCMC on minus off, for one edge and replicate. The leg the sampler actually runs in."
+
+# ---------------------------------------------------------------------------
+# WHAT ELSE IS IN DOUBT ONCE SOMETHING HERE IS REFUTED.
+#
+# Added 2026-09-11. The project had no belief table until now, which is why
+# `results/belief.json` had never been built: the package refuses a project
+# without one, because an empty belief graph would read as a clean bill of
+# health. Two things in this graph are worth reading before the verdicts.
+#
+# `gcmc_seeded_waters` is CONTESTED rather than untested, and the edge saying it
+# is a cheaper surrogate for the sampler is the correction this project most
+# needs to carry: all twelve `paros_rowanfep` arms seed their bound leg from
+# GCMC-placed waters with the sampler OFF during the perturbation, and they were
+# reported as a GCMC-off control. They are not one. `no_gcmc_control` is the
+# control, and it is `by_construction` because FEP_GCMC=0 on an otherwise
+# identical config is a definition of the contrast rather than evidence for it.
+#
+# `mbar_edge_uncertainty` is CONTESTED on measurement, not on principle: the
+# median per-edge MBAR uncertainty on this network is 0.069 kcal/mol against a
+# median per-edge replicate range of 0.33, so anything resting on those error
+# bars carries the caveat, including the closure-over-expected ratio.
+# ---------------------------------------------------------------------------
+
+[belief]
+nodes = [
+  { id = "loch_gcmc_sampler", kind = "method", status = "untested" },
+  { id = "no_gcmc_control", kind = "condition", status = "by_construction" },
+  { id = "gcmc_seeded_waters", kind = "representation", status = "contested" },
+  { id = "gcmc_shipped_settings", kind = "parameter", status = "contested" },
+  { id = "somd2_2p5ns_config", kind = "parameter", status = "by_construction" },
+  { id = "cycle_closure", kind = "quantity", status = "measured" },
+  { id = "correlation_with_experiment", kind = "quantity", status = "contested" },
+  { id = "shared_cycle_basis", kind = "method", status = "by_construction" },
+  { id = "rowanfep_cycle_basis", kind = "method", status = "published" },
+  { id = "reachable_48_edge_network", kind = "condition", status = "measured" },
+  { id = "free_leg_null", kind = "strategy", status = "by_construction" },
+  { id = "within_arm_replicate_null", kind = "strategy", status = "measured" },
+  { id = "permuted_edge_null", kind = "strategy", status = "by_construction" },
+  { id = "seeded_uniform_control", kind = "strategy", status = "by_construction" },
+  { id = "mbar_edge_uncertainty", kind = "quantity", status = "contested" },
+  { id = "endpoint_hydration_change", kind = "quantity", status = "measured" },
+  { id = "errors_307_unreachable_edges", kind = "reference", status = "published" },
+  { id = "rowan_docking_am1bcc_0local", kind = "reference", status = "published" },
+]
+edges = [
+  { subject = "loch_gcmc_sampler", predicate = "is_validated_against", object = "no_gcmc_control" },
+  { subject = "loch_gcmc_sampler", predicate = "is_validated_against", object = "free_leg_null" },
+  { subject = "loch_gcmc_sampler", predicate = "depends_on", object = "gcmc_shipped_settings" },
+  { subject = "loch_gcmc_sampler", predicate = "depends_on", object = "somd2_2p5ns_config" },
+  { subject = "no_gcmc_control", predicate = "depends_on", object = "somd2_2p5ns_config" },
+  { subject = "gcmc_seeded_waters", predicate = "is_cheaper_surrogate_for", object = "loch_gcmc_sampler" },
+  { subject = "cycle_closure", predicate = "supersedes", object = "correlation_with_experiment" },
+  { subject = "cycle_closure", predicate = "depends_on", object = "shared_cycle_basis" },
+  { subject = "cycle_closure", predicate = "is_validated_against", object = "permuted_edge_null" },
+  { subject = "cycle_closure", predicate = "is_validated_against", object = "within_arm_replicate_null" },
+  { subject = "cycle_closure", predicate = "is_validated_against", object = "seeded_uniform_control" },
+  { subject = "cycle_closure", predicate = "depends_on", object = "mbar_edge_uncertainty" },
+  { subject = "shared_cycle_basis", predicate = "is_distilled_from", object = "rowanfep_cycle_basis" },
+  { subject = "shared_cycle_basis", predicate = "depends_on", object = "reachable_48_edge_network" },
+  { subject = "reachable_48_edge_network", predicate = "depends_on", object = "errors_307_unreachable_edges" },
+  { subject = "correlation_with_experiment", predicate = "is_validated_against", object = "rowan_docking_am1bcc_0local" },
+  { subject = "endpoint_hydration_change", predicate = "is_precondition_of", object = "loch_gcmc_sampler" },
+]
+claims = [
+  # Each names the relationship whose RECOMPUTED verdict sets its status, so a
+  # status here can never drift from the number. None carries a hand-written
+  # status: the package refuses both together, and correctly.
+  { subject = "loch_gcmc_sampler", predicate = "preserves_ordering_of", object = "no_gcmc_control", tested_by = "G1_gcmc_does_not_reorder", note = "G1, registered 2026-09-07 on six edges and recomputed on the whole network. Registered at claimed = 1.0, which ERRORS #310 records as a boundary a percentile bootstrap almost never reaches, so read the estimate and its interval rather than the verdict." },
+  { subject = "endpoint_hydration_change", predicate = "is_precondition_of", object = "loch_gcmc_sampler", tested_by = "edges.abs_arm_diff ~ edges.hydration_z", note = "G2, the mechanism claim. Six edges carry a hydration_z and no other does, so this stays the six-edge test it was registered as however wide the network grows." },
+  { subject = "within_arm_replicate_null", predicate = "dominates_error_of", object = "loch_gcmc_sampler", tested_by = "cycle_pairs.abs_improvement ~ cycle_pairs.within_arm_spread", note = "C1. A positive refutation says the between-arm change in closure tracks how much a cycle already moves between seeds, which is the unwelcome result rather than the welcome one." },
+  { subject = "loch_gcmc_sampler", predicate = "preserves_ordering_of", object = "cycle_closure", tested_by = "cycle_pairs.abs_closure_gcmc_on ~ cycle_pairs.abs_closure_gcmc_off", note = "C2. Refuted positively means the same cycles close badly in both arms, so whatever spoils closure here is not something water sampling touches." },
+  { subject = "mbar_edge_uncertainty", predicate = "dominates_error_of", object = "cycle_closure", tested_by = "cycles.abs_closure_kcal_mol ~ cycles.expected_closure_kcal_mol", note = "C4. Asks whether the stated error bars are INFORMATIVE about which cycles close badly, which is a different question from whether they are correctly scaled. They are not correctly scaled: median 0.069 kcal/mol per edge against a median per-edge replicate range of 0.33." },
+]
+
+# ---------------------------------------------------------------------------
+# DATED REPLACEMENT AND MATCHED CLAIMS, 2026-12-02. RETROSPECTIVE: every number
+# below already existed when these were written, and the claimed ranges were
+# CHOSEN AFTER SEEING the G1, R1 and R2 rows of results/claims.json (G1 0.685
+# [0.496, 0.818], R1 0.845 [0.608, 0.967], R2 0.751 [0.509, 0.927]). They are
+# PROVISIONAL and the range is the project owner's call.
+#
+# WHY A REPLACEMENT. G1, R1 and R2 were claimed at exactly 1.0. A rank
+# correlation between two stochastic free-energy estimates is below 1.0 whenever
+# any two edges are closer together than the seed noise, so 1.0 is refuted by
+# any noise at all and the refutation says nothing about GCMC. The originals
+# stay as they are; these are labelled replacements.
+#
+# WHY NOT [0.9999, 1.0]. That range is for a known answer whose two columns are
+# equal in exact arithmetic (RULES.md). These columns are not, so it would
+# refute for the same reason 1.0 did.
+#
+# THE RANGE, AND WHAT IT CAN DO. [0.5, 1.0] reads "the ranking of edges is
+# largely preserved". At 51 edges these intervals are 0.3 to 0.45 wide, so the
+# range can agree (whole interval above 0.5), refute (whole interval below 0.5)
+# or be unverifiable. On the rows already seen it would give: G1r unverifiable
+# (0.496 straddles), R1r agrees, R2r agrees by 0.009, and that last one is
+# close to circular, since 0.5 sits next to R2's own lower bound. No source fixes
+# 0.5; it is our choice, made after the data.
+#
+# WHY THE MATCHED PAIR. R1 correlates a MEAN of three GCMC runs with a MEAN of
+# three standard runs; R2 correlates ONE run with ONE run. Averaging removes seed
+# noise, so "R1 above R2" partly measured the averaging. R1m and R2m are one run
+# against one run on identical edges and share the column ddg_std_rep2, so they
+# differ only in the partner run (GCMC rep1 against standard rep1). What cannot
+# be matched with existing data: GCMC ran 2.5 ns per window and the standard
+# 5 ns. M1 and M2 make the same comparison at ONE window length (2.5 ns on both
+# sides) with gcmc_off as the partner, sharing ddg_off_rep2.
+#
+# WHAT THIS CANNOT ADJUDICATE. "R1m below R2m" is a difference of two
+# correlations on identical rows, and two separately adjudicated intervals
+# cannot answer it (most of each width is the shared variance of drawing the
+# edges). claimcheck has a paired difference for AUROC and BEDROC and none for
+# Spearman, so the difference waits in context.pending.toml.
+# ---------------------------------------------------------------------------
+
+[[datasets]]
+id = "matched"
+origin = "computed"
+files = ["data/matched_single_runs.csv"]
+title = "One row per edge with every run below present: single GCMC run, two single standard runs, and single 2.5 ns GCMC-on and GCMC-off runs (added 2026-12-02)"
+
+[[variables]]
+dataset = "matched"
+name = "edge_id"
+unit = "1"
+description = "Edge identifier. The resampling unit."
+
+[[variables]]
+dataset = "matched"
+name = "ddg_gcmc_rep1"
+unit = "kcal/mol"
+description = "gcmc_on-rep1 from data/gcmc_on_edges.csv: Loch GCMC in every bound-leg window, 2.5 ns per window, one run."
+
+[[variables]]
+dataset = "matched"
+name = "ddg_std_rep1"
+unit = "kcal/mol"
+description = "fep-runs-rep1 of the standard campaign, GCMC off during the perturbation, 5 ns per window, one run."
+
+[[variables]]
+dataset = "matched"
+name = "ddg_std_rep2"
+unit = "kcal/mol"
+description = "fep-runs-rep2, one run. The column R1m and R2m share."
+
+[[variables]]
+dataset = "matched"
+name = "ddg_on_rep1"
+unit = "kcal/mol"
+description = "data/pairs.csv replicate 1, GCMC on, 2.5 ns per window. The same run as ddg_gcmc_rep1, read by analyse_gcmc_ab.py instead of export_edges_rowanfep.py."
+
+[[variables]]
+dataset = "matched"
+name = "ddg_off_rep1"
+unit = "kcal/mol"
+description = "data/pairs.csv replicate 1, GCMC off, 2.5 ns per window."
+
+[[variables]]
+dataset = "matched"
+name = "ddg_off_rep2"
+unit = "kcal/mol"
+description = "data/pairs.csv replicate 2, GCMC off, 2.5 ns per window. The column M1 and M2 share."
+
+[[variables]]
+dataset = "matched"
+name = "ddg_std_rep1_rotated"
+unit = "kcal/mol"
+description = "ddg_std_rep1 rotated by half the rows in edge order, a fixed derangement with no RNG. The random control."
+
+[[relationships]]
+id = "G1r_2026_12_02_gcmc_does_not_reorder_RANGE_REPLACEMENT"
+x = "pairs.ddg_on"
+y = "pairs.ddg_off"
+kind = "correlation"
+method = "spearman"
+claimed_range = [0.5, 1.0]
+resampling_unit = "edge"
+evidence.source = """DATED REPLACEMENT for G1, 2026-12-02, retrospective, \
+range chosen after seeing G1's row and provisional (header above). Same \
+columns, rows and unit as G1; only the claimed value changes, from 1.0 to the \
+range [0.5, 1.0], read as: GCMC on and off rank the edges largely the same way."""
+
+[[relationships]]
+id = "R1r_2026_12_02_gcmc_matches_the_standard_RANGE_REPLACEMENT"
+x = "paired_vs_standard.ddg_gcmc"
+y = "paired_vs_standard.ddg_standard"
+kind = "correlation"
+method = "spearman"
+claimed_range = [0.5, 1.0]
+resampling_unit = "edge_id"
+evidence.source = """DATED REPLACEMENT for R1, 2026-12-02, retrospective, \
+range chosen after seeing R1's row and provisional. Still a mean of three runs \
+against a mean of three; R1m below is the single-run version."""
+
+[[relationships]]
+id = "R2r_2026_12_02_the_standard_against_itself_RANGE_REPLACEMENT"
+x = "standard_replicate_null.ddg_rep_a"
+y = "standard_replicate_null.ddg_rep_b"
+kind = "correlation"
+method = "spearman"
+claimed_range = [0.5, 1.0]
+resampling_unit = "edge_id"
+evidence.source = """DATED REPLACEMENT for R2, 2026-12-02, retrospective, \
+range chosen after seeing R2's row and provisional. Its lower bound sits 0.009 \
+below R2's own interval, so an agreement here is close to built in and is not \
+evidence about the standard protocol."""
+
+[[relationships]]
+id = "KA_R1m_one_gcmc_run_read_by_two_producers_KNOWN_ANSWER"
+x = "matched.ddg_gcmc_rep1"
+y = "matched.ddg_on_rep1"
+kind = "correlation"
+method = "spearman"
+claimed_range = [0.9999, 1.0]
+resampling_unit = "edge_id"
+evidence.source = """KNOWN ANSWER, 2026-12-02. The same gcmc_on rep1 runs, \
+parsed by export_edges_rowanfep.py and by analyse_gcmc_ab.py and joined by edge \
+in matched_single_runs.py. Equal up to rounding, so the ranks agree. If not, the \
+join of the matched table is broken and R1m, R2m, M1 and M2 do not describe \
+the runs they name."""
+
+[[relationships]]
+id = "RC_R2m_rotated_standard_run_finds_nothing_RANDOM_CONTROL"
+x = "matched.ddg_std_rep1_rotated"
+y = "matched.ddg_std_rep2"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "edge_id"
+evidence.source = """RANDOM CONTROL, 2026-12-02. One standard run with its edges \
+shifted by half the table, against another. 0.0 should lie inside the interval; \
+if it does not, the edge order alone carries a correlation and R1m and R2m \
+cannot be read."""
+
+[[relationships]]
+id = "R1m_2026_12_02_one_gcmc_run_against_one_standard_run"
+x = "matched.ddg_gcmc_rep1"
+y = "matched.ddg_std_rep2"
+kind = "correlation"
+method = "spearman"
+claimed_range = [0.5, 1.0]
+resampling_unit = "edge_id"
+evidence.source = """MATCHED R1, 2026-12-02, retrospective, provisional range \
+as G1r. One GCMC run (2.5 ns per window) against one standard run (5 ns), on \
+the same edges as R2m and against the same standard column. Window length is \
+NOT matched."""
+
+[[relationships]]
+id = "R2m_2026_12_02_one_standard_run_against_another"
+x = "matched.ddg_std_rep1"
+y = "matched.ddg_std_rep2"
+kind = "correlation"
+method = "spearman"
+claimed_range = [0.5, 1.0]
+resampling_unit = "edge_id"
+evidence.source = """MATCHED R2, 2026-12-02, retrospective, provisional range. \
+The empirical null for R1m on identical rows: the partner of ddg_std_rep2 is a \
+second standard run rather than a GCMC run."""
+
+[[relationships]]
+id = "M1_2026_12_02_one_gcmc_on_run_against_one_gcmc_off_run_2p5ns"
+x = "matched.ddg_on_rep1"
+y = "matched.ddg_off_rep2"
+kind = "correlation"
+method = "spearman"
+claimed_range = [0.5, 1.0]
+resampling_unit = "edge_id"
+evidence.source = """MATCHED AT ONE WINDOW LENGTH, 2026-12-02, retrospective, \
+provisional range. GCMC on against GCMC off, one run each, both 2.5 ns per \
+window on somd2_2.5ns.yaml, differing only in FEP_GCMC. Replicate 1 against \
+replicate 2, so the two runs share no seed index."""
+
+[[relationships]]
+id = "M2_2026_12_02_one_gcmc_off_run_against_another_2p5ns"
+x = "matched.ddg_off_rep1"
+y = "matched.ddg_off_rep2"
+kind = "correlation"
+method = "spearman"
+claimed_range = [0.5, 1.0]
+resampling_unit = "edge_id"
+evidence.source = """THE NULL FOR M1, 2026-12-02, retrospective, provisional \
+range. Two GCMC-off runs at 2.5 ns per window on identical rows, sharing \
+ddg_off_rep2 with M1."""
+
+[[relationships]]
+id = "D1_gcmc_partner_lowers_agreement_with_a_standard_run"
+x = "matched.ddg_std_rep2"
+y = "matched.ddg_gcmc_rep1"
+baseline = "matched.ddg_std_rep1"
+kind = "correlation"
+method = "spearman_difference"
+claimed = 0.0
+resampling_unit = "edge_id"
+evidence.source = """G1 and R1 as registered predict that the sampler changes \
+nothing, so swapping the partner of a standard run from a standard run to a \
+GCMC run changes the agreement by nothing: 0.0 inside the paired interval. \
+R2's reading rule: a difference whose interval lies below 0 is the only \
+pattern that means GCMC changed something. Window length differs (2.5 against \
+5 ns). Moved from context.pending.toml after adding spearman_difference to \
+claimcheck."""
+evidence.locator = "data/matched_single_runs.csv :: ddg_std_rep2, ddg_gcmc_rep1, ddg_std_rep1"
+
+[[relationships]]
+id = "D2_gcmc_on_partner_lowers_agreement_at_2p5ns"
+x = "matched.ddg_off_rep2"
+y = "matched.ddg_on_rep1"
+baseline = "matched.ddg_off_rep1"
+kind = "correlation"
+method = "spearman_difference"
+claimed = 0.0
+resampling_unit = "edge_id"
+evidence.source = """The same null prediction and reading rule as D1, at one \
+window length (2.5 ns on both sides). Moved from context.pending.toml after \
+adding spearman_difference to claimcheck."""
+evidence.locator = "data/matched_single_runs.csv :: ddg_off_rep2, ddg_on_rep1, ddg_off_rep1"
+
+[[relationships]]
+id = "KA_D2_on_rep1_against_itself_is_zero_KNOWN_ANSWER"
+x = "matched.ddg_off_rep2"
+y = "matched.ddg_on_rep1"
+baseline = "matched.ddg_on_rep1"
+kind = "correlation"
+method = "spearman_difference"
+claimed = 0.0
+resampling_unit = "edge_id"
+evidence.source = """KNOWN ANSWER. A column compared against a copy of itself \
+under spearman_difference must return exactly 0.0 with a zero-width paired \
+bootstrap interval [0, 0], proving the resampling pairs all three columns on \
+identical drawn edges."""
+evidence.locator = "data/matched_single_runs.csv :: ddg_off_rep2, ddg_on_rep1, ddg_on_rep1"
+
+[[relationships]]
+id = "RC_D2_rotated_partner_difference_RANDOM_CONTROL"
+x = "matched.ddg_std_rep1_rotated"
+y = "matched.ddg_on_rep1"
+baseline = "matched.ddg_off_rep1"
+kind = "correlation"
+method = "spearman_difference"
+claimed = 0.0
+resampling_unit = "edge_id"
+evidence.source = """RANDOM CONTROL. Difference in Spearman correlation between \
+ddg_on_rep1 and ddg_off_rep1 against the edge-rotated standard run \
+ddg_std_rep1_rotated. Both correlations against the deranged column should be \
+near zero, so their difference should hold at 0.0 and measure the resolution \
+floor of spearman_difference on 48 edges."""
+evidence.locator = "data/matched_single_runs.csv :: ddg_std_rep1_rotated, ddg_on_rep1, ddg_off_rep1"

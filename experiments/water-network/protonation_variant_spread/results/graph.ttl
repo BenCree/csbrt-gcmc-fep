@@ -1,0 +1,387 @@
+@prefix cr: <http://mlcommons.org/croissant/> .
+@prefix evi: <https://w3id.org/EVI#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sc: <https://schema.org/> .
+@prefix tl: <https://w3id.org/claimcheck/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/records/by_structure.structure> a cr:Field ;
+    rdfs:comment "A71EV2A crystal structure identifier. The independent resampling unit." ;
+    sc:name "structure" ;
+    tl:inDataset "by_structure" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/protonation_variant_spread/file/data_by_structure_csv> ;
+    tl:unit "identifier" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/records/pairs.n_states_differing> a cr:Field ;
+    rdfs:comment "Count of shared residues differing between treatment_a and treatment_b." ;
+    sc:name "n_states_differing" ;
+    tl:inDataset "pairs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/protonation_variant_spread/file/data_pairs_csv> ;
+    tl:unit "residues" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/records/pairs.net_charge_difference> a cr:Field ;
+    rdfs:comment "Signed formal charge difference: net_charge_b minus net_charge_a." ;
+    sc:name "net_charge_difference" ;
+    tl:inDataset "pairs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/protonation_variant_spread/file/data_pairs_csv> ;
+    tl:unit "elementary_charge" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/records/pairs.structure> a cr:Field ;
+    rdfs:comment "A71EV2A crystal structure identifier." ;
+    sc:name "structure" ;
+    tl:inDataset "pairs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/protonation_variant_spread/file/data_pairs_csv> ;
+    tl:unit "identifier" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/records/structures.net_charge> a cr:Field ;
+    rdfs:comment "Recorded net formal charge of the prepared protein structure." ;
+    sc:name "net_charge" ;
+    tl:inDataset "structures" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/protonation_variant_spread/file/data_structures_csv> ;
+    tl:unit "elementary_charge" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/records/structures.structure> a cr:Field ;
+    rdfs:comment "A71EV2A crystal structure identifier." ;
+    sc:name "structure" ;
+    tl:inDataset "structures" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/protonation_variant_spread/file/data_structures_csv> ;
+    tl:unit "identifier" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/verdict/S1_ph80_differs_from_ph70> a evi:Method ;
+    rdfs:label "recomputed fraction from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/protonation_variant_spread/relationship/S1_ph80_differs_from_ph70> .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/evidence/KA1_charge_parts_agree_KNOWN_ANSWER> a evi:Evidence ;
+    rdfs:label """KNOWN ANSWER. The pH 5.0 minus pH 7.0 formal charge shift computed from total
+`net_charge` must rank-correlate at 1.0 with the same shift computed from
+`net_charge_sidechains + net_charge_termini`. A refutation or unverifiable result
+indicates a broken parser, inconsistent charge fields, or a broken join.
+""" ;
+    sc:identifier "data/by_structure.csv :: ph50_net_charge_diff, ph50_parts_charge_diff" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/protonation_variant_spread/relationship/KA1_charge_parts_agree_KNOWN_ANSWER> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/evidence/KA2_self_comparison_is_zero_KNOWN_ANSWER> a evi:Evidence ;
+    rdfs:label """KNOWN ANSWER. Comparing the `protonated` treatment receipt against itself must yield
+zero differing residue states on every paired structure (fraction = 0.0). Any non-zero
+fraction would indicate a bug in residue key matching or state comparison.
+""" ;
+    sc:identifier "data/by_structure.csv :: self_any_state_differs" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/protonation_variant_spread/relationship/KA2_self_comparison_is_zero_KNOWN_ANSWER> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/evidence/RC1_random_control_is_flat_CONTROL> a evi:Evidence ;
+    rdfs:label """RANDOM CONTROL. A seeded standard Gaussian draw per structure correlated against the
+pH 5.0 formal charge shift must remain near zero. Its 95% confidence interval measures
+the noise floor of the cohort size.
+""" ;
+    sc:identifier "data/by_structure.csv :: random_control, ph50_net_charge_diff" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/protonation_variant_spread/relationship/RC1_random_control_is_flat_CONTROL> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/evidence/S1_ph80_differs_from_ph70> a evi:Evidence ;
+    rdfs:label """Tests whether `protonated_ph80` (pH 8.0) produces distinct residue protonation states
+from `protonated` (pH 7.0) in at least 5% of structures. Refutation at 0.0 establishes
+that pH 8.0 assigns the same states as pH 7.0 across the cohort and provides no treatment axis.
+""" ;
+    sc:identifier "data/by_structure.csv :: ph80_any_state_differs" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/protonation_variant_spread/relationship/S1_ph80_differs_from_ph70> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/evidence/S2_ph50_differs_from_ph70> a evi:Evidence ;
+    rdfs:label """Tests whether `protonated_ph50` (pH 5.0) alters residue protonation states relative to
+`protonated` (pH 7.0) in at least half of the structures.
+""" ;
+    sc:identifier "data/by_structure.csv :: ph50_any_state_differs" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/protonation_variant_spread/relationship/S2_ph50_differs_from_ph70> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/evidence/S3_ionpair_differs_from_neutral> a evi:Evidence ;
+    rdfs:label """Tests whether switching dyad mode from neutral (`protonated`) to ion-pair
+(`protonated_ionpair`) alters at least one residue state in at least half of structures.
+""" ;
+    sc:identifier "data/by_structure.csv :: ionpair_any_state_differs" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/protonation_variant_spread/relationship/S3_ionpair_differs_from_neutral> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/evidence/S4_propka_differs_from_ph70> a evi:Evidence ;
+    rdfs:label """Tests whether `protonated_propka` assigns distinct residue states from `protonated`
+in at least 5% of structures. Refutation near 0.0 indicates both treatments produced
+identical state assignments.
+""" ;
+    sc:identifier "data/by_structure.csv :: propka_any_state_differs" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/protonation_variant_spread/relationship/S4_propka_differs_from_ph70> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/evidence/S5_ph50_charge_shift_mean> a evi:Evidence ;
+    rdfs:label """Quantifies the mean net formal charge shift (in elementary charge units) between pH 5.0
+and pH 7.0 across paired structures. Lowering pH to 5.0 is expected to protonate basic
+and acidic groups and shift net charge positively by at least +0.5 e.
+""" ;
+    sc:identifier "data/by_structure.csv :: ph50_net_charge_diff" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/protonation_variant_spread/relationship/S5_ph50_charge_shift_mean> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/evidence/S6_ph50_states_drive_charge> a evi:Evidence ;
+    rdfs:label """Tests whether structures with more differing residue states at pH 5.0 vs pH 7.0 also
+exhibit larger positive net formal charge shifts.
+""" ;
+    sc:identifier "data/by_structure.csv :: ph50_n_states_differing, ph50_net_charge_diff" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/protonation_variant_spread/relationship/S6_ph50_states_drive_charge> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/records/by_structure.ph50_n_states_differing> a cr:Field ;
+    rdfs:comment "Count of shared residues whose assigned state differs between `protonated_ph50` and `protonated`." ;
+    sc:name "ph50_n_states_differing" ;
+    tl:inDataset "by_structure" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/protonation_variant_spread/file/data_by_structure_csv> ;
+    tl:unit "residues" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/records/by_structure.ph50_parts_charge_diff> a cr:Field ;
+    rdfs:comment "Signed net formal charge shift computed independently from (net_charge_sidechains + net_charge_termini) between `protonated_ph50` and `protonated`." ;
+    sc:name "ph50_parts_charge_diff" ;
+    tl:inDataset "by_structure" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/protonation_variant_spread/file/data_by_structure_csv> ;
+    tl:unit "elementary_charge" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/records/by_structure.random_control> a cr:Field ;
+    rdfs:comment "Seeded standard normal draw per structure (seed 20261205) for the random control." ;
+    sc:name "random_control" ;
+    tl:inDataset "by_structure" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/protonation_variant_spread/file/data_by_structure_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/relationship/KA1_charge_parts_agree_KNOWN_ANSWER> a tl:Relationship ;
+    rdfs:comment "claimed 1.0 lies within the 95% CI [1.000, 1.000] for r = 1.000, resampling 922 structure(s)" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 1e+00 ;
+    tl:claimId "KA1_charge_parts_agree_KNOWN_ANSWER" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 1e+00 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/protonation_variant_spread> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "structure" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/protonation_variant_spread/evidence/KA1_charge_parts_agree_KNOWN_ANSWER> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/protonation_variant_spread/records/by_structure.ph50_net_charge_diff> ;
+    tl:y <https://w3id.org/claimcheck/exp/protonation_variant_spread/records/by_structure.ph50_parts_charge_diff> .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/relationship/KA2_self_comparison_is_zero_KNOWN_ANSWER> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [0, 0] for fraction = 0, resampling 922 structure(s)" ;
+    tl:ciHigh 0e+00 ;
+    tl:ciLow 0e+00 ;
+    tl:claimId "KA2_self_comparison_is_zero_KNOWN_ANSWER" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 0e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/protonation_variant_spread> ;
+    tl:method "fraction" ;
+    tl:resamplingUnit "structure" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/protonation_variant_spread/evidence/KA2_self_comparison_is_zero_KNOWN_ANSWER> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/protonation_variant_spread/records/by_structure.self_any_state_differs> ;
+    tl:y <https://w3id.org/claimcheck/exp/protonation_variant_spread/records/by_structure.self_any_state_differs> .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/relationship/RC1_random_control_is_flat_CONTROL> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.052, 0.077] for r = 0.013, resampling 922 structure(s)" ;
+    tl:ciHigh 7.731e-02 ;
+    tl:ciLow -5.2158e-02 ;
+    tl:claimId "RC1_random_control_is_flat_CONTROL" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 1.3435e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/protonation_variant_spread> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "structure" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/protonation_variant_spread/evidence/RC1_random_control_is_flat_CONTROL> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/protonation_variant_spread/records/by_structure.random_control> ;
+    tl:y <https://w3id.org/claimcheck/exp/protonation_variant_spread/records/by_structure.ph50_net_charge_diff> .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/relationship/S2_ph50_differs_from_ph70> a tl:Relationship ;
+    rdfs:comment "the 95% CI [1, 1] for fraction = 1, resampling 922 structure(s) lies within the claimed range [0.5, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 1e+00 ;
+    tl:claimId "S2_ph50_differs_from_ph70" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 5e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/protonation_variant_spread> ;
+    tl:method "fraction" ;
+    tl:resamplingUnit "structure" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/protonation_variant_spread/evidence/S2_ph50_differs_from_ph70> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/protonation_variant_spread/records/by_structure.ph50_any_state_differs> ;
+    tl:y <https://w3id.org/claimcheck/exp/protonation_variant_spread/records/by_structure.ph50_any_state_differs> .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/relationship/S3_ionpair_differs_from_neutral> a tl:Relationship ;
+    rdfs:comment "the 95% CI [1, 1] for fraction = 1, resampling 922 structure(s) lies within the claimed range [0.5, 1]" ;
+    tl:ciHigh 1e+00 ;
+    tl:ciLow 1e+00 ;
+    tl:claimId "S3_ionpair_differs_from_neutral" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 5e-01 ;
+    tl:estimate 1e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/protonation_variant_spread> ;
+    tl:method "fraction" ;
+    tl:resamplingUnit "structure" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/protonation_variant_spread/evidence/S3_ionpair_differs_from_neutral> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/protonation_variant_spread/records/by_structure.ionpair_any_state_differs> ;
+    tl:y <https://w3id.org/claimcheck/exp/protonation_variant_spread/records/by_structure.ionpair_any_state_differs> .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/relationship/S4_propka_differs_from_ph70> a tl:Relationship ;
+    rdfs:comment "the 95% CI [0.8742, 0.9132] for fraction = 0.8937, resampling 922 structure(s) lies within the claimed range [0.05, 1]" ;
+    tl:ciHigh 9.13232e-01 ;
+    tl:ciLow 8.74187e-01 ;
+    tl:claimId "S4_propka_differs_from_ph70" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 5e-02 ;
+    tl:estimate 8.93709e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/protonation_variant_spread> ;
+    tl:method "fraction" ;
+    tl:resamplingUnit "structure" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/protonation_variant_spread/evidence/S4_propka_differs_from_ph70> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/protonation_variant_spread/records/by_structure.propka_any_state_differs> ;
+    tl:y <https://w3id.org/claimcheck/exp/protonation_variant_spread/records/by_structure.propka_any_state_differs> .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/relationship/S5_ph50_charge_shift_mean> a tl:Relationship ;
+    rdfs:comment "the 95% CI [4.344, 4.411] for mean = 4.377, resampling 922 structure(s) lies within the claimed range [0.5, 10]" ;
+    tl:ciHigh 4.411063e+00 ;
+    tl:ciLow 4.343818e+00 ;
+    tl:claimId "S5_ph50_charge_shift_mean" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+01 ;
+    tl:claimedLow 5e-01 ;
+    tl:estimate 4.37744e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/protonation_variant_spread> ;
+    tl:method "mean" ;
+    tl:resamplingUnit "structure" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/protonation_variant_spread/evidence/S5_ph50_charge_shift_mean> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/protonation_variant_spread/records/by_structure.ph50_net_charge_diff> ;
+    tl:y <https://w3id.org/claimcheck/exp/protonation_variant_spread/records/by_structure.ph50_net_charge_diff> .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/relationship/S6_ph50_states_drive_charge> a tl:Relationship ;
+    rdfs:comment "r is undefined on 922 usable pair(s)" ;
+    tl:claimId "S6_ph50_states_drive_charge" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 3e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/protonation_variant_spread> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "structure" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/protonation_variant_spread/evidence/S6_ph50_states_drive_charge> ;
+    tl:status "untested" ;
+    tl:verdict "unverifiable" ;
+    tl:x <https://w3id.org/claimcheck/exp/protonation_variant_spread/records/by_structure.ph50_n_states_differing> ;
+    tl:y <https://w3id.org/claimcheck/exp/protonation_variant_spread/records/by_structure.ph50_net_charge_diff> .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/records/by_structure.ionpair_any_state_differs> a cr:Field ;
+    rdfs:comment "Binary indicator (0 or 1) whether `protonated_ionpair` differs in any residue state from `protonated`." ;
+    sc:name "ionpair_any_state_differs" ;
+    tl:inDataset "by_structure" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/protonation_variant_spread/file/data_by_structure_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/records/by_structure.ph50_any_state_differs> a cr:Field ;
+    rdfs:comment "Binary indicator (0 or 1) whether `protonated_ph50` differs in any residue state from `protonated`." ;
+    sc:name "ph50_any_state_differs" ;
+    tl:inDataset "by_structure" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/protonation_variant_spread/file/data_by_structure_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/records/by_structure.ph80_any_state_differs> a cr:Field ;
+    rdfs:comment "Binary indicator (0 or 1) whether `protonated_ph80` differs in any residue state from `protonated`." ;
+    sc:name "ph80_any_state_differs" ;
+    tl:inDataset "by_structure" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/protonation_variant_spread/file/data_by_structure_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/records/by_structure.propka_any_state_differs> a cr:Field ;
+    rdfs:comment "Binary indicator (0 or 1) whether `protonated_propka` differs in any residue state from `protonated`." ;
+    sc:name "propka_any_state_differs" ;
+    tl:inDataset "by_structure" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/protonation_variant_spread/file/data_by_structure_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/records/by_structure.self_any_state_differs> a cr:Field ;
+    rdfs:comment "Binary indicator (0 or 1) whether `protonated` differs in any residue state when compared against itself. Known answer: must be 0 across all structures." ;
+    sc:name "self_any_state_differs" ;
+    tl:inDataset "by_structure" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/protonation_variant_spread/file/data_by_structure_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/relationship/S1_ph80_differs_from_ph70> a tl:Relationship ;
+    rdfs:comment "the 95% CI [0, 0] for fraction = 0, resampling 922 structure(s) lies OUTSIDE the claimed range [0.05, 1]" ;
+    tl:ciHigh 0e+00 ;
+    tl:ciLow 0e+00 ;
+    tl:claimId "S1_ph80_differs_from_ph70" ;
+    tl:claimIdDeclared true ;
+    tl:claimedHigh 1e+00 ;
+    tl:claimedLow 5e-02 ;
+    tl:estimate 0e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/protonation_variant_spread> ;
+    tl:method "fraction" ;
+    tl:resamplingUnit "structure" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/protonation_variant_spread/evidence/S1_ph80_differs_from_ph70> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/protonation_variant_spread/records/by_structure.ph80_any_state_differs> ;
+    tl:y <https://w3id.org/claimcheck/exp/protonation_variant_spread/records/by_structure.ph80_any_state_differs> .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/file/data_structures_csv> a cr:FileObject ;
+    sc:name "data_structures_csv" ;
+    sc:sha256 "21a5a1eafa471e5a6394a4edf61b90fffcdc060e1023a8563ced66384a38b9e2" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/file/data_pairs_csv> a cr:FileObject ;
+    sc:name "data_pairs_csv" ;
+    sc:sha256 "338e57ac76429c58cbe29661bba889f04742e6a4df8314f9e5dfc0915e05806d" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/records/by_structure.ph50_net_charge_diff> a cr:Field ;
+    rdfs:comment "Signed net formal charge shift: net_charge(protonated_ph50) minus net_charge(protonated). Positive means more positive at pH 5.0." ;
+    sc:name "ph50_net_charge_diff" ;
+    tl:inDataset "by_structure" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/protonation_variant_spread/file/data_by_structure_csv> ;
+    tl:unit "elementary_charge" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/project/protonation_variant_spread> a sc:Dataset ;
+    sc:distribution <https://w3id.org/claimcheck/exp/protonation_variant_spread/file/data_by_structure_csv>,
+        <https://w3id.org/claimcheck/exp/protonation_variant_spread/file/data_pairs_csv>,
+        <https://w3id.org/claimcheck/exp/protonation_variant_spread/file/data_structures_csv> ;
+    sc:name "protonation_variant_spread" .
+
+<https://w3id.org/claimcheck/exp/protonation_variant_spread/file/data_by_structure_csv> a cr:FileObject ;
+    sc:name "data_by_structure_csv" ;
+    sc:sha256 "cda15ef12988c9b0ea7bfd29012a8caa8832fbb587d25773e963a6ac090fc381" ;
+    tl:origin "computed" .
+

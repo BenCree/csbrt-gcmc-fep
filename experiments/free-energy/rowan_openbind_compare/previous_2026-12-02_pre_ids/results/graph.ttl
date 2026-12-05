@@ -1,0 +1,418 @@
+@prefix cr: <http://mlcommons.org/croissant/> .
+@prefix evi: <https://w3id.org/EVI#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sc: <https://schema.org/> .
+@prefix tl: <https://w3id.org/claimcheck/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/claim/10> a evi:Claim ;
+    rdfs:comment "Three seeds of one config on one graph move Spearman by 0.757 (fep-runs: +0.696, -0.061, +0.042). Rowan's eight-run protocol sweep spans 0.474 in total with one seed each. The seed term is larger than every protocol effect the sweep reports, so Table 2 cannot resolve the comparisons it is used to make. This is asserted rather than tested because it compares a spread to a spread, which no correlation estimator adjudicates." ;
+    evi:supports <https://w3id.org/claimcheck/node/published_headline>,
+        <https://w3id.org/claimcheck/node/replicate_envelope> ;
+    tl:object <https://w3id.org/claimcheck/node/published_headline> ;
+    tl:predicate "dominates_error_of" ;
+    tl:status "measured" ;
+    tl:subject <https://w3id.org/claimcheck/node/replicate_envelope> .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/claim/6> a evi:Claim ;
+    rdfs:comment "NOT TESTED HERE, and claims 4 and 5 make it doubtful: two engines whose error bars are 0.09 and 0.12 kcal/mol disagree by a mean unsigned 0.626 kcal/mol on the same 52 edges, which is 3.0x our own seed-to-seed edge SD. At least one side's published uncertainty does not describe its own error." ;
+    evi:supports <https://w3id.org/claimcheck/node/reported_edge_uncertainty> ;
+    tl:object <https://w3id.org/claimcheck/node/binding_free_energy> ;
+    tl:predicate "approximates" ;
+    tl:status "contested" ;
+    tl:subject <https://w3id.org/claimcheck/node/reported_edge_uncertainty> .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/claim/7> a evi:Claim ;
+    rdfs:comment "PUBLISHED AND UNCHECKABLE. post 2 Table 2 run 13 has no released per-compound predictions; the repository predates the post by 8 days. Its Pearson 0.426 sits inside the interval of every released run that reaches a comparable value, and no interval can be computed for it." ;
+    evi:supports <https://w3id.org/claimcheck/node/published_headline> ;
+    tl:object <https://w3id.org/claimcheck/node/measured_affinity> ;
+    tl:predicate "is_validated_against" ;
+    tl:status "published" ;
+    tl:subject <https://w3id.org/claimcheck/node/published_headline> .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/claim/8> a evi:Claim ;
+    rdfs:comment "The 32 were selected because docking_am1bcc_0local restricted to them scored Spearman 0.6646, quoted in post 2 as 0.67. All eight subsequent runs scored below it; the same protocol re-run gave 0.361. The headline is a post-selection measurement and inherits that shrinkage." ;
+    evi:supports <https://w3id.org/claimcheck/node/published_headline> ;
+    tl:object <https://w3id.org/claimcheck/node/published_headline> ;
+    tl:predicate "is_precondition_of" ;
+    tl:status "by_construction" ;
+    tl:subject <https://w3id.org/claimcheck/node/selected_subset> .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/claim/9> a evi:Claim ;
+    rdfs:comment "Every interval in this project resamples ligands, and the Rowan 32 are one Butina cluster at 0.4 with an 86% common core. Each interval is therefore a LOWER BOUND on its true width -- including the ones that support our own conclusions." ;
+    evi:supports <https://w3id.org/claimcheck/node/congeneric_single_cluster>,
+        <https://w3id.org/claimcheck/node/measured_affinity> ;
+    tl:object <https://w3id.org/claimcheck/node/measured_affinity> ;
+    tl:predicate "is_invalidated_by" ;
+    tl:status "by_construction" ;
+    tl:subject <https://w3id.org/claimcheck/node/congeneric_single_cluster> .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/records/edges.our_unc_kcal_mol> a cr:Field ;
+    rdfs:comment "The uncertainty our pipeline reports for this edge. Median 0.1176 kcal/mol over the 52; the largest is 3.4745, which is a failed edge declaring itself." ;
+    sc:name "our_unc_kcal_mol" ;
+    tl:inDataset "edges" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/rowan_openbind_compare/file/edges_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/records/edges.rowan_err_kcal_mol> a cr:Field ;
+    rdfs:comment "The uncertainty Rowan report for the same edge. Median 0.0895, maximum 0.115 -- a much tighter and much flatter distribution than ours. Together with ours this is where claims 4 and 5 get their claimed value." ;
+    sc:name "rowan_err_kcal_mol" ;
+    tl:inDataset "edges" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/rowan_openbind_compare/file/edges_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/records/published.verdict> a cr:Field ;
+    rdfs:comment "MATCH: the published number is within half a unit in its last printed place of a recomputation from the released per-compound data. DIFFERS: it is not, and the two R-squared rows are the only cases -- post 1 prints the squared Pearson of a fitted line while the release also carries the coefficient of determination, which is -1.164 and -0.482 for those two runs. NOT_IN_RELEASE: post 2 Table 2, for which no released data exists." ;
+    sc:name "verdict" ;
+    tl:inDataset "published" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/rowan_openbind_compare/file/published_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/records/runs.interval_computable> a cr:Field ;
+    rdfs:comment "`no` marks a run that exists only as a printed row in post 2 Table 2. The per-compound predictions behind those eight runs are not in the release, which predates the post by 8 days, so no interval can be put on them and none is invented. This column exists so that a blank CI is never read as a narrow one." ;
+    sc:name "interval_computable" ;
+    tl:inDataset "runs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/rowan_openbind_compare/file/runs_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/verdict/unnamed-05698da31a40> a evi:Method ;
+    rdfs:label "recomputed pearson from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/rowan_openbind_compare/relationship/unnamed-05698da31a40> .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/verdict/unnamed-5909314dce9b> a evi:Method ;
+    rdfs:label "recomputed pearson from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/rowan_openbind_compare/relationship/unnamed-5909314dce9b> .
+
+<https://w3id.org/claimcheck/graph> a owl:Ontology ;
+    owl:imports <https://w3id.org/EVI> .
+
+<https://w3id.org/claimcheck/node/shared_graph> a tl:Node ;
+    rdfs:label "That both engines ran the SAME 52-edge graph on the SAME crystal poses -- 52 of 52 edges shared, orientation verified from each side's own solve" ;
+    evi:supports <https://w3id.org/claimcheck/artefact/edges> ;
+    tl:nodeKind "condition" .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/claim/1> a evi:Claim ;
+    rdfs:comment "claimed 0.426 lies within the 95% CI [0.404, 0.808] for r = 0.639, resampling 32 ligand(s)" ;
+    evi:supports <https://w3id.org/claimcheck/node/rowan_engine> ;
+    tl:object <https://w3id.org/claimcheck/node/measured_affinity> ;
+    tl:predicate "approximates" ;
+    tl:status "measured" ;
+    tl:subject <https://w3id.org/claimcheck/node/rowan_engine> .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/claim/2> a evi:Claim ;
+    rdfs:comment "claimed 0.426 lies within the 95% CI [0.170, 0.646] for r = 0.439, resampling 32 ligand(s)" ;
+    evi:supports <https://w3id.org/claimcheck/node/our_engine> ;
+    tl:object <https://w3id.org/claimcheck/node/measured_affinity> ;
+    tl:predicate "approximates" ;
+    tl:status "measured" ;
+    tl:subject <https://w3id.org/claimcheck/node/our_engine> .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/claim/3> a evi:Claim ;
+    rdfs:comment "claimed 0.066 lies within the 95% CI [-0.284, 0.383] for r = 0.066, resampling 32 ligand(s)" ;
+    evi:supports <https://w3id.org/claimcheck/node/ligand_size> ;
+    tl:object <https://w3id.org/claimcheck/node/measured_affinity> ;
+    tl:predicate "preserves_ordering_of" ;
+    tl:status "measured" ;
+    tl:subject <https://w3id.org/claimcheck/node/ligand_size> .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/claim/4> a evi:Claim ;
+    rdfs:comment "claimed 0.9 lies OUTSIDE the 95% CI [-0.245, 0.587] for r = 0.029, resampling 52 edge(s)" ;
+    evi:supports <https://w3id.org/claimcheck/node/our_engine>,
+        <https://w3id.org/claimcheck/node/rowan_engine> ;
+    tl:object <https://w3id.org/claimcheck/node/our_engine> ;
+    tl:predicate "shares_approximation_with" ;
+    tl:status "falsified" ;
+    tl:subject <https://w3id.org/claimcheck/node/rowan_engine> .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/claim/5> a evi:Claim ;
+    rdfs:comment "claimed 0.9 lies OUTSIDE the 95% CI [-0.375, 0.724] for r = -0.026, resampling 32 ligand(s)" ;
+    evi:supports <https://w3id.org/claimcheck/node/our_engine>,
+        <https://w3id.org/claimcheck/node/rowan_engine> ;
+    tl:object <https://w3id.org/claimcheck/node/rowan_engine> ;
+    tl:predicate "shares_approximation_with" ;
+    tl:status "falsified" ;
+    tl:subject <https://w3id.org/claimcheck/node/our_engine> .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/evidence/unnamed-05698da31a40> a evi:Evidence ;
+    rdfs:label "each engine's own reported per-edge uncertainty: Rowan median 0.0895 kcal/mol (max 0.115), ours median 0.1176, over the same 52 edges. Two engines converged to that, on one graph with one pose set, must agree to about 0.15 kcal/mol; against a ddG spread of 0.582 (theirs) and 1.211 (ours) kcal/mol that is a Pearson above 0.9. If this is refuted then at least one side's uncertainties do not describe its own error, and the released numbers say which side." ;
+    sc:identifier "results/paros/rowancmp/network_quality.csv" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/rowan_openbind_compare/relationship/unnamed-05698da31a40> ;
+    tl:extractedBy "human" .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/evidence/unnamed-190bc4e50c9b> a evi:Evidence ;
+    rdfs:label "datasets/provenance/rowan_xtal_32.md, written 2026-08-02: heavy-atom count on the Rowan 32 reads r = +0.066 [-0.308, +0.399], and 'every scorer's Spearman CI on this set spans zero'. Sign convention differs between that record and this table's oriented column; the magnitude is the claim." ;
+    sc:identifier "datasets/provenance/rowan_xtal_32.md#gotcha-5" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/rowan_openbind_compare/relationship/unnamed-190bc4e50c9b> ;
+    tl:extractedBy "human" .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/evidence/unnamed-2058ca11c2a7> a evi:Evidence ;
+    rdfs:label "Rowan Scientific, 'Improving Rowan's Performance on the OpenBind EV-A71 Release', 2026-05-20, Table 2 row 13 (crystal poses, rigorous/AM1-BCC, 20.06 h): Pearson 0.426, Spearman 0.464, RMSE 1.026 kcal/mol. Carried in this repository since 2026-08-02 as ROWAN_REFERENCE at benchmark.py:65. The run itself is NOT in the released repository." ;
+    sc:identifier "https://www.rowansci.com/blog/improving-rowan-on-openbind#table-2-row-13" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/rowan_openbind_compare/relationship/unnamed-2058ca11c2a7> ;
+    tl:extractedBy "human" .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/evidence/unnamed-5909314dce9b> a evi:Evidence ;
+    rdfs:label "the same reported uncertainties as claim 4, propagated through a 52-edge weighted least-squares solve over 32 ligands with 21 independent cycles. A network solve averages per-edge noise, so ligand-level agreement between two engines on one graph should exceed edge-level agreement. Stating the same claimed value at both levels is deliberate: if claim 4 fails and claim 5 passes, the disagreement is edge noise; if both fail, it is systematic." ;
+    sc:identifier "results/paros/rowancmp/network_quality.csv" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/rowan_openbind_compare/relationship/unnamed-5909314dce9b> ;
+    tl:extractedBy "human" .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/evidence/unnamed-c6298ea2859b> a evi:Evidence ;
+    rdfs:label "the same published headline as claim 1, used as a common target. Our arm is `_fits/rex2-pooled-final`, the headline pre-registered in datasets/claimcheck/paros_rowanfep on an experiment-blind cycle-closure criterion." ;
+    sc:identifier "https://www.rowansci.com/blog/improving-rowan-on-openbind#table-2-row-13" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/rowan_openbind_compare/relationship/unnamed-c6298ea2859b> ;
+    tl:extractedBy "human" .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/records/edges.our_ddg_kcal_mol> a cr:Field ;
+    rdfs:comment "DDG(A->B) = DG(B) - DG(A) for the bound minus free legs, mean over the three `rex2` replicates. Orientation verified against our own per-ligand solve in `orientation.csv`, not assumed." ;
+    sc:name "our_ddg_kcal_mol" ;
+    tl:inDataset "edges" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/rowan_openbind_compare/file/edges_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/records/edges.rowan_ddg_kcal_mol> a cr:Field ;
+    rdfs:comment "Rowan's `xtal_nagl` ddG for the same edge, sign-aligned to our orientation where the released pair is written the other way round. Same convention on both sides, verified the same way." ;
+    sc:name "rowan_ddg_kcal_mol" ;
+    tl:inDataset "edges" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/rowan_openbind_compare/file/edges_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/records/ligands.n_heavy> a cr:Field ;
+    rdfs:comment "THE BAR. Heavy-atom count, one parse, free, sign fixed a priori. Flat on this set: r = -0.0664 [-0.3907, +0.2913], statistically indistinguishable from a permutation control at -0.003 [-0.344, +0.324]." ;
+    sc:name "n_heavy" ;
+    tl:inDataset "ligands" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/rowan_openbind_compare/file/ligands_csv> ;
+    tl:unit "1" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/records/ligands.rowan_best_dg_kcal_mol> a cr:Field ;
+    rdfs:comment "Rowan's `docking_am1bcc_0local` prediction. Their best released run on these 32 -- and the statistic that SELECTED this 32-compound subset, which post 2 quotes in prose as Spearman 0.67 and which recomputes from the release as 0.6646. Every one of the eight runs post 2 then reported on the selected subset scored below it." ;
+    sc:name "rowan_best_dg_kcal_mol" ;
+    tl:inDataset "ligands" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/rowan_openbind_compare/file/ligands_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/records/ligands.rowan_xtal_dg_kcal_mol> a cr:Field ;
+    rdfs:comment "Rowan's `xtal_nagl` per-compound prediction, mean-shifted to the experimental mean by them and mean-centred again here. THE MATCHED RUN: it is the only released run that shares our crystal poses AND our 52-edge graph, so it is selected by matching rather than by score." ;
+    sc:name "rowan_xtal_dg_kcal_mol" ;
+    tl:inDataset "ligands" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/rowan_openbind_compare/file/ligands_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/relationship/unnamed-190bc4e50c9b> a tl:Relationship ;
+    rdfs:comment "claimed 0.066 lies within the 95% CI [-0.284, 0.383] for r = 0.066, resampling 32 ligand(s)" ;
+    evi:supports <https://w3id.org/claimcheck/exp/rowan_openbind_compare/claim/3> ;
+    tl:ciHigh 3.82711e-01 ;
+    tl:ciLow -2.84133e-01 ;
+    tl:claimId "unnamed-190bc4e50c9b" ;
+    tl:claimIdDeclared false ;
+    tl:claimed 6.6e-02 ;
+    tl:estimate 6.6367e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/rowan_openbind_compare> ;
+    tl:method "pearson" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/rowan_openbind_compare/evidence/unnamed-190bc4e50c9b> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/rowan_openbind_compare/records/ligands.dg_exp_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/rowan_openbind_compare/records/ligands.n_heavy> .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/relationship/unnamed-2058ca11c2a7> a tl:Relationship ;
+    rdfs:comment "claimed 0.426 lies within the 95% CI [0.404, 0.808] for r = 0.639, resampling 32 ligand(s)" ;
+    evi:supports <https://w3id.org/claimcheck/exp/rowan_openbind_compare/claim/1> ;
+    tl:ciHigh 8.08405e-01 ;
+    tl:ciLow 4.04037e-01 ;
+    tl:claimId "unnamed-2058ca11c2a7" ;
+    tl:claimIdDeclared false ;
+    tl:claimed 4.26e-01 ;
+    tl:estimate 6.38885e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/rowan_openbind_compare> ;
+    tl:method "pearson" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/rowan_openbind_compare/evidence/unnamed-2058ca11c2a7> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/rowan_openbind_compare/records/ligands.dg_exp_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/rowan_openbind_compare/records/ligands.rowan_best_dg_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/relationship/unnamed-c6298ea2859b> a tl:Relationship ;
+    rdfs:comment "claimed 0.426 lies within the 95% CI [0.170, 0.646] for r = 0.439, resampling 32 ligand(s)" ;
+    evi:supports <https://w3id.org/claimcheck/exp/rowan_openbind_compare/claim/2> ;
+    tl:ciHigh 6.45698e-01 ;
+    tl:ciLow 1.6975e-01 ;
+    tl:claimId "unnamed-c6298ea2859b" ;
+    tl:claimIdDeclared false ;
+    tl:claimed 4.26e-01 ;
+    tl:estimate 4.38889e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/rowan_openbind_compare> ;
+    tl:method "pearson" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/rowan_openbind_compare/evidence/unnamed-c6298ea2859b> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/rowan_openbind_compare/records/ligands.dg_exp_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/rowan_openbind_compare/records/ligands.our_dg_kcal_mol> .
+
+<https://w3id.org/claimcheck/node/binding_free_energy> a tl:Node ;
+    rdfs:label "The free energy of binding itself" ;
+    evi:supports <https://w3id.org/claimcheck/artefact/ligands>,
+        <https://w3id.org/claimcheck/node/reported_edge_uncertainty> ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/node/selected_subset> a tl:Node ;
+    rdfs:label "That the 32 pyrrolidines are a fair test set -- they were chosen BECAUSE a run scored 0.665 on them" ;
+    evi:supports <https://w3id.org/claimcheck/artefact/ligands>,
+        <https://w3id.org/claimcheck/artefact/published>,
+        <https://w3id.org/claimcheck/artefact/runs>,
+        <https://w3id.org/claimcheck/node/published_headline> ;
+    tl:nodeKind "condition" .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/file/published_csv> a cr:FileObject ;
+    sc:name "published_csv" ;
+    sc:sha256 "571184339f089401a859ab110ef0785a4c72187bfd99dee4e3666c595fdb7709" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/file/runs_csv> a cr:FileObject ;
+    sc:name "runs_csv" ;
+    sc:sha256 "68b1f9a02c08481d5dd3c8b5559762ba716cbe703a0bf84bb6dde220174e023a" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/records/ligands.our_dg_kcal_mol> a cr:Field ;
+    rdfs:comment "Per-ligand dG from a weighted least-squares solve of our `_fits/rex2-pooled-final` 52-edge network, gauge = component mean, then mean-centred. THE HEADLINE ARM IS INHERITED, not re-chosen: it is the arm pre-registered in `datasets/claimcheck/paros_rowanfep/context.toml` on median absolute cycle closure, an experiment-blind criterion." ;
+    sc:name "our_dg_kcal_mol" ;
+    tl:inDataset "ligands" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/rowan_openbind_compare/file/ligands_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/relationship/unnamed-05698da31a40> a tl:Relationship ;
+    rdfs:comment "claimed 0.9 lies OUTSIDE the 95% CI [-0.245, 0.587] for r = 0.029, resampling 52 edge(s)" ;
+    evi:supports <https://w3id.org/claimcheck/exp/rowan_openbind_compare/claim/4> ;
+    tl:ciHigh 5.87302e-01 ;
+    tl:ciLow -2.44832e-01 ;
+    tl:claimId "unnamed-05698da31a40" ;
+    tl:claimIdDeclared false ;
+    tl:claimed 9e-01 ;
+    tl:estimate 2.9235e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/rowan_openbind_compare> ;
+    tl:method "pearson" ;
+    tl:resamplingUnit "edge" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/rowan_openbind_compare/evidence/unnamed-05698da31a40> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/rowan_openbind_compare/records/edges.rowan_ddg_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/rowan_openbind_compare/records/edges.our_ddg_kcal_mol> .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/relationship/unnamed-5909314dce9b> a tl:Relationship ;
+    rdfs:comment "claimed 0.9 lies OUTSIDE the 95% CI [-0.375, 0.724] for r = -0.026, resampling 32 ligand(s)" ;
+    evi:supports <https://w3id.org/claimcheck/exp/rowan_openbind_compare/claim/5> ;
+    tl:ciHigh 7.24266e-01 ;
+    tl:ciLow -3.75355e-01 ;
+    tl:claimId "unnamed-5909314dce9b" ;
+    tl:claimIdDeclared false ;
+    tl:claimed 9e-01 ;
+    tl:estimate -2.5855e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/rowan_openbind_compare> ;
+    tl:method "pearson" ;
+    tl:resamplingUnit "ligand" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/rowan_openbind_compare/evidence/unnamed-5909314dce9b> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/rowan_openbind_compare/records/ligands.rowan_xtal_dg_kcal_mol> ;
+    tl:y <https://w3id.org/claimcheck/exp/rowan_openbind_compare/records/ligands.our_dg_kcal_mol> .
+
+<https://w3id.org/claimcheck/node/congeneric_single_cluster> a tl:Node ;
+    rdfs:label "That 32 ligands in ONE Butina cluster at 0.4 are 32 independent draws -- they are not" ;
+    evi:supports <https://w3id.org/claimcheck/artefact/ligands> ;
+    tl:nodeKind "representation" .
+
+<https://w3id.org/claimcheck/node/replicate_envelope> a tl:Node ;
+    rdfs:label "Seed-to-seed spread across same-config replicates: 0.757 in Spearman, wider than Rowan's whole eight-run protocol sweep" ;
+    evi:supports <https://w3id.org/claimcheck/artefact/runs> ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/artefact/published> a tl:Artefact ;
+    sc:name "published" .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/records/ligands.dg_exp_kcal_mol> a cr:Field ;
+    rdfs:comment "-RT ln10 * pK_D at 298.15 K using `albench.units.RT_LN10_KCAL` = 1.364247, then mean-centred. Rowan derive the same quantity with the same convention and the two agree to 5e-5 kcal/mol, which is the constant's last digit; `arena.py` refuses to run if the underlying pK_D differ at all." ;
+    sc:name "dg_exp_kcal_mol" ;
+    tl:inDataset "ligands" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/rowan_openbind_compare/file/ligands_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/node/ligand_size> a tl:Node ;
+    rdfs:label "Heavy-atom count -- the free bar every method here is measured against" ;
+    evi:supports <https://w3id.org/claimcheck/artefact/ligands> ;
+    tl:nodeKind "method" .
+
+<https://w3id.org/claimcheck/node/reported_edge_uncertainty> a tl:Node ;
+    rdfs:label "The per-edge error bars both engines publish: theirs median 0.0895, ours 0.1176 kcal/mol" ;
+    evi:supports <https://w3id.org/claimcheck/artefact/edges> ;
+    tl:nodeKind "representation" .
+
+<https://w3id.org/claimcheck/artefact/edges> a tl:Artefact ;
+    sc:name "edges" .
+
+<https://w3id.org/claimcheck/artefact/runs> a tl:Artefact ;
+    sc:name "runs" .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/file/edges_csv> a cr:FileObject ;
+    sc:name "edges_csv" ;
+    sc:sha256 "ba06af810aa26595e1e9b557634a485cb65bc007db932751afd75f9e493edb08" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/project/rowan_openbind_compare> a sc:Dataset ;
+    sc:distribution <https://w3id.org/claimcheck/exp/rowan_openbind_compare/file/edges_csv>,
+        <https://w3id.org/claimcheck/exp/rowan_openbind_compare/file/ligands_csv>,
+        <https://w3id.org/claimcheck/exp/rowan_openbind_compare/file/published_csv>,
+        <https://w3id.org/claimcheck/exp/rowan_openbind_compare/file/runs_csv> ;
+    sc:name "rowan_openbind_compare" .
+
+<https://w3id.org/claimcheck/exp/rowan_openbind_compare/file/ligands_csv> a cr:FileObject ;
+    sc:name "ligands_csv" ;
+    sc:sha256 "6926cd1094416bcff320f5af39fee5de951c4544f125231d5b93a997b3139582" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/node/measured_affinity> a tl:Node ;
+    rdfs:label "Experimental pK_D, 5.029-7.938, one assay, no repeats, identical on both sides" ;
+    evi:supports <https://w3id.org/claimcheck/artefact/ligands>,
+        <https://w3id.org/claimcheck/node/ligand_size>,
+        <https://w3id.org/claimcheck/node/our_engine>,
+        <https://w3id.org/claimcheck/node/published_headline>,
+        <https://w3id.org/claimcheck/node/rowan_engine> ;
+    tl:nodeKind "reference" .
+
+<https://w3id.org/claimcheck/artefact/ligands> a tl:Artefact ;
+    sc:name "ligands" .
+
+<https://w3id.org/claimcheck/node/our_engine> a tl:Node ;
+    rdfs:label "SOMD2 2026.1.0 / sire, 11 lambda windows with replica exchange, three seeds" ;
+    evi:supports <https://w3id.org/claimcheck/artefact/edges>,
+        <https://w3id.org/claimcheck/artefact/ligands>,
+        <https://w3id.org/claimcheck/artefact/runs> ;
+    tl:nodeKind "method" .
+
+<https://w3id.org/claimcheck/node/rowan_engine> a tl:Node ;
+    rdfs:label "Rowan's RBFE workflow -- TMD, OpenFF, NAGL or AM1BCC charges, 2 ns per window" ;
+    evi:supports <https://w3id.org/claimcheck/artefact/edges>,
+        <https://w3id.org/claimcheck/artefact/ligands>,
+        <https://w3id.org/claimcheck/artefact/published>,
+        <https://w3id.org/claimcheck/artefact/runs> ;
+    tl:nodeKind "method" .
+
+<https://w3id.org/claimcheck/node/published_headline> a tl:Node ;
+    rdfs:label "post 2 Table 2 run 13 -- Pearson 0.426 / Spearman 0.464 / RMSE 1.026, carried at benchmark.py:65, with no released per-compound data behind it" ;
+    evi:supports <https://w3id.org/claimcheck/artefact/published> ;
+    tl:nodeKind "representation" .
+

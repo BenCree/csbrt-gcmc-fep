@@ -1,0 +1,290 @@
+{
+  "project": "siap_water_ddg",
+  "datasets": {
+    "waters": {
+      "origin": "computed",
+      "rows": 379,
+      "digests": {
+        "data/waters.csv": "c538022270e3c17c2cfbf5fc4fbe40b68ae2dd827df9ced5aa7b9c24be04bde8"
+      }
+    },
+    "mechanism": {
+      "origin": "computed",
+      "rows": 14,
+      "digests": {
+        "data/mechanism.csv": "c13b97b39aef9219e4ad84f4f59cda5050b5375f2c6da046d05fa022e287a14d"
+      }
+    },
+    "mechanism_cells": {
+      "origin": "computed",
+      "rows": 168,
+      "digests": {
+        "data/mechanism_cells.csv": "0d3657c2826ff69c1fe41fb530f7aa8a51fe0e905f5ca51d55b34807a8481975"
+      }
+    },
+    "route_contacts": {
+      "origin": "computed",
+      "rows": 28,
+      "digests": {
+        "data/route_contacts.csv": "1fd6c60602a46b4c0542c084718c83f40d30e7072db947298c917dc19aec3432"
+      }
+    },
+    "method_agreement": {
+      "origin": "computed",
+      "rows": 7,
+      "digests": {
+        "data/method_agreement.csv": "6889b2220aa3123135ece23bf452f719d6b28e7e0288a90c49360474ebde1981"
+      }
+    },
+    "random_control": {
+      "origin": "computed",
+      "rows": 7,
+      "digests": {
+        "data/random_control.csv": "89390e35500285084c3490ba5e2ab4981a61e7ca40d6d042f47c30fe20196b96"
+      }
+    }
+  },
+  "joins": [],
+  "rows_read": 603,
+  "relationships": [
+    {
+      "id": "S1_two_potentials_agree_about_which_waters_are_bound",
+      "x": "waters.e_int_uma",
+      "y": "waters.e_int_mace_off",
+      "x_dataset": "waters",
+      "y_dataset": "waters",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 1.0,
+      "evidence": {
+        "source": "S1. THE METHOD CONTROL, registered before either potential was run on this\ncohort. UMA and MACE-OFF23 are independent potentials trained on different data.\nIf the per-water interaction energy is a physical quantity they should order the\nwaters of a pocket the same way, so this is claimed at 1.0.\n\nA LOW VALUE IS THE INFORMATIVE OUTCOME. It would mean the per-water term is\nmethod dependent, and neither potential's ranking of waters could then be used\nto say which water matters, which is precisely what this project would want to\ndo with it. This project has already measured that a MACE water interaction term\ncan be large, real and useless: mean -4.86 kcal/mol with sd 6.63 and Wilcoxon\np = 2.5e-49 that it is nonzero, while hits@25 moved +1 with CI [-3, +5]\n(FINDINGS 2.16). S1 asks whether two potentials at least agree with each other,\nwhich is a weaker and more basic question than whether either is right.\n",
+        "locator": "data/waters.csv :: e_int_uma, e_int_mace_off"
+      },
+      "x_unit": "kcal/mol",
+      "y_unit": "kcal/mol",
+      "resampling_unit": "pdb",
+      "n_rows": 379,
+      "dropped": 0,
+      "estimate": 0.954933,
+      "ci_lo": 0.939294,
+      "ci_hi": 0.968263,
+      "ci_level": 0.95,
+      "n_units": 7,
+      "ci_width": 0.02897,
+      "verdict": "refuted",
+      "why": "claimed 1.0 lies OUTSIDE the 95% CI [0.939, 0.968] for r = 0.955, resampling 7 pdb(s)",
+      "status": "falsified"
+    },
+    {
+      "id": "S2_the_energy_reads_the_geometry",
+      "x": "waters.e_int_uma",
+      "y": "waters.d_to_ligand_A",
+      "x_dataset": "waters",
+      "y_dataset": "waters",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 0.0,
+      "evidence": {
+        "source": "S2. THE KNOWN-ANSWER CHECK ON THE PIPELINE, registered at 0.0 and PREDICTED TO\nBE REFUTED. A water further from the ligand should interact with the complex\nless strongly, so a positive correlation between the interaction energy, which is\nnegative for a bound water, and the distance is what a working pipeline must\nproduce. A value near zero would mean the per-water energies do not depend on\nwhere the water is, which would indicate a broken join between the geometry and\nthe energy rather than a discovery about water.\n\nThis is the cheap check that the join is right, in the same role the oracle and\ninverted controls play elsewhere in this project. It cannot be passed by a\npipeline that shuffles its rows.\n",
+        "locator": "data/waters.csv :: e_int_uma, d_to_ligand_A"
+      },
+      "x_unit": "kcal/mol",
+      "y_unit": "angstrom",
+      "resampling_unit": "pdb",
+      "n_rows": 365,
+      "dropped": 14,
+      "estimate": -0.121718,
+      "ci_lo": -0.243257,
+      "ci_hi": -0.011935,
+      "ci_level": 0.95,
+      "n_units": 7,
+      "ci_width": 0.231322,
+      "verdict": "refuted",
+      "why": "claimed 0.0 lies OUTSIDE the 95% CI [-0.243, -0.012] for r = -0.122, resampling 7 pdb(s)",
+      "status": "falsified"
+    },
+    {
+      "id": "W1_the_swing_survives_on_matched_atoms",
+      "x": "mechanism.swing_total",
+      "y": "mechanism.swing_geometry",
+      "x_dataset": "mechanism",
+      "y_dataset": "mechanism",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "pearson",
+      "claimed": 1.0,
+      "evidence": {
+        "source": "W1. THE DECISIVE CLAIM, and the reason the intersection sets were built.\nClaimed at 1.0: the prediction is that the route-to-route swing survives when\nthe two routes are matched heavy atom for heavy atom, which would make it\nINVENTED HYDROGEN GEOMETRY and not set membership.\n\nA REFUTATION IS AS INFORMATIVE AS AGREEMENT and would mean the opposite: that\nthe swing is carried by which waters and which pocket residues each route\nhappened to keep, so E_WL under the two routes is a different quantity rather\nthan a different answer to the same question. Pearson rather than Spearman\nbecause the magnitudes are the point: a rank agreement between two components\nof a sum is nearly guaranteed and would say nothing.\n\nNote the construction, so the number is read correctly: swing_total is the sum\nof swing_geometry and swing_set, so this correlation is near 1 exactly when the\nvariance of the geometry part dominates. That IS the question, and the variance\nshares and the per-structure numbers are reported beside it rather than left\nimplicit.\n",
+        "locator": "data/mechanism.csv :: swing_total, swing_geometry"
+      },
+      "x_unit": "kcal/mol",
+      "y_unit": "kcal/mol",
+      "resampling_unit": "pdb",
+      "n_rows": 14,
+      "dropped": 0,
+      "estimate": 0.999783,
+      "ci_lo": 0.99095,
+      "ci_hi": 0.999849,
+      "ci_level": 0.95,
+      "n_units": 7,
+      "ci_width": 0.008899,
+      "verdict": "refuted",
+      "why": "claimed 1.0 lies OUTSIDE the 95% CI [0.991, 1.000] for r = 1.000, resampling 7 pdb(s)",
+      "status": "falsified"
+    },
+    {
+      "id": "W2_set_membership_does_not_carry_the_swing",
+      "x": "mechanism.swing_total",
+      "y": "mechanism.swing_set",
+      "x_dataset": "mechanism",
+      "y_dataset": "mechanism",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "pearson",
+      "claimed": 0.0,
+      "evidence": {
+        "source": "W2. THE COMPLEMENT OF W1, registered separately so that neither can be read\nwithout the other. Claimed at 0.0: the prediction is that what each route\nhappened to keep does not track the swing.\n\nW1 and W2 cannot both agree and cannot both be refuted, because their two y\ncolumns sum to the shared x. Registering both is what stops a single high\ncorrelation being reported as though the alternative had been tested.\n",
+        "locator": "data/mechanism.csv :: swing_total, swing_set"
+      },
+      "x_unit": "kcal/mol",
+      "y_unit": "kcal/mol",
+      "resampling_unit": "pdb",
+      "n_rows": 14,
+      "dropped": 0,
+      "estimate": -0.138295,
+      "ci_lo": -0.409531,
+      "ci_hi": 0.584588,
+      "ci_level": 0.95,
+      "n_units": 7,
+      "ci_width": 0.994119,
+      "verdict": "agrees",
+      "why": "claimed 0.0 lies within the 95% CI [-0.410, 0.585] for r = -0.138, resampling 7 pdb(s)",
+      "status": "measured"
+    },
+    {
+      "id": "W3_water_count_does_not_predict_the_swing",
+      "x": "mechanism.d_n_waters",
+      "y": "mechanism.swing_total",
+      "x_dataset": "mechanism",
+      "y_dataset": "mechanism",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 0.0,
+      "evidence": {
+        "source": "W3. THE STANDARD CONTROL, and it is the INCUMBENT account's own prediction.\nThe existing reading of `data/pairs_wetdry.csv` holds that the water count\ncontributes nothing, on the argument that several conditions have identical\ncounts either side and swing anyway. Claimed at 0.0 because that is what the\nincumbent predicts, so an interval excluding zero refutes it and an interval\ncontaining zero leaves it unresolved rather than confirmed.\n\nThe WET/DRY decomposition is supposed to make this true by construction, since\nevery water enters both terms of the wet arm and the protein-water interaction\ncancels. Whether it does is a measurement, not an assumption, which is why it is\nregistered.\n",
+        "locator": "data/mechanism.csv :: d_n_waters, swing_total"
+      },
+      "x_unit": "count",
+      "y_unit": "kcal/mol",
+      "resampling_unit": "pdb",
+      "n_rows": 14,
+      "dropped": 0,
+      "estimate": 0.408486,
+      "ci_lo": -0.307217,
+      "ci_hi": 0.9012,
+      "ci_level": 0.95,
+      "n_units": 7,
+      "ci_width": 1.208416,
+      "verdict": "unverifiable",
+      "why": "claimed 0.0 lies within the 95% CI [-0.307, 0.901] for r = 0.408, resampling 7 pdb(s) \u2014 but that interval is 1.208 wide, over the 1.0 at which it stops discriminating. The data cannot tell, which is not the same as the claim holding",
+      "status": "untested"
+    },
+    {
+      "id": "W4_the_energy_reads_the_invented_hydrogens",
+      "x": "route_contacts.min_wH_ligany_A",
+      "y": "route_contacts.e_wl_kcal",
+      "x_dataset": "route_contacts",
+      "y_dataset": "route_contacts",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 0.0,
+      "evidence": {
+        "source": "W4. THE MECHANISM CHECK, registered at 0.0 and PREDICTED TO BE REFUTED with a\nNEGATIVE estimate. If candidate B is right, a water hydrogen pointing into the\nligand at close range gives a repulsion that appears in E_PWL and has no\ncounterpart in E_PW, so it does not cancel; the closer the closest invented\nhydrogen sits to the ligand, the higher E_WL should be, which is a negative\ncorrelation between distance and energy.\n\nA value near zero would mean the water term does not depend on where the\ninvented hydrogens are, which would refute candidate B directly and leave set\nmembership as the remaining explanation. The relation is not monotone over all\ndistances, since a hydrogen at 1.8 angstrom is a hydrogen bond and one at 1.2 is\na clash, so this is registered as the marker it is rather than as a law.\n",
+        "locator": "data/route_contacts.csv :: min_wH_ligany_A, e_wl_kcal"
+      },
+      "x_unit": "angstrom",
+      "y_unit": "kcal/mol",
+      "resampling_unit": "pdb",
+      "n_rows": 28,
+      "dropped": 0,
+      "estimate": -0.826983,
+      "ci_lo": -0.9721,
+      "ci_hi": -0.588835,
+      "ci_level": 0.95,
+      "n_units": 7,
+      "ci_width": 0.383264,
+      "verdict": "refuted",
+      "why": "claimed 0.0 lies OUTSIDE the 95% CI [-0.972, -0.589] for r = -0.827, resampling 7 pdb(s)",
+      "status": "falsified"
+    },
+    {
+      "id": "W5_two_potentials_agree_about_the_swing",
+      "x": "method_agreement.swing_uma",
+      "y": "method_agreement.swing_mace_off",
+      "x_dataset": "method_agreement",
+      "y_dataset": "method_agreement",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "spearman",
+      "claimed": 1.0,
+      "evidence": {
+        "source": "W5. THE METHOD CONTROL. UMA and MACE-OFF23 are independent potentials trained\non different data and given identical geometries here. A swing caused by a\ngeometric artefact must appear in both; a swing caused by one model\nextrapolating badly at short range need not. Claimed at 1.0.\n\nThis is stronger than S1, which asked whether the two potentials rank a pocket's\nwaters the same way. Here they are asked whether they agree about a DIFFERENCE\nbetween two preparations, which is the quantity actually being reported.\n",
+        "locator": "data/method_agreement.csv :: swing_uma, swing_mace_off"
+      },
+      "x_unit": "kcal/mol",
+      "y_unit": "kcal/mol",
+      "resampling_unit": "pdb",
+      "n_rows": 7,
+      "dropped": 0,
+      "estimate": 0.892857,
+      "ci_lo": 0.4,
+      "ci_hi": 1.0,
+      "ci_level": 0.95,
+      "n_units": 7,
+      "ci_width": 0.6,
+      "verdict": "agrees",
+      "why": "claimed 1.0 lies within the 95% CI [0.400, 1.000] for r = 0.893, resampling 7 pdb(s)",
+      "status": "measured"
+    },
+    {
+      "id": "W6_the_water_hydrogens_carry_the_geometry",
+      "x": "mechanism.swing_geometry",
+      "y": "mechanism.geo_waterH",
+      "x_dataset": "mechanism",
+      "y_dataset": "mechanism",
+      "cross_dataset": false,
+      "kind": "correlation",
+      "method": "pearson",
+      "claimed": 1.0,
+      "evidence": {
+        "source": "W6. WHICH hydrogens, given that geometry carries it. Claimed at 1.0: the\nprediction is that the two invented WATER hydrogens alone account for the part\nmeasured on matched atoms, with the pocket's own hydrogens contributing little.\n\nA refutation would mean the pocket's hydrogen placement, the histidine tautomers\nand hydroxyl rotamers PROPKA assigns and PDBFixer does not, is doing the work\ninstead. That is a different repair: the water hydrogens can be sampled, while\na tautomer assignment has to be chosen.\n",
+        "locator": "data/mechanism.csv :: swing_geometry, geo_waterH"
+      },
+      "x_unit": "kcal/mol",
+      "y_unit": "kcal/mol",
+      "resampling_unit": "pdb",
+      "n_rows": 14,
+      "dropped": 0,
+      "estimate": 0.999592,
+      "ci_lo": 0.897765,
+      "ci_hi": 0.999927,
+      "ci_level": 0.95,
+      "n_units": 7,
+      "ci_width": 0.102162,
+      "verdict": "refuted",
+      "why": "claimed 1.0 lies OUTSIDE the 95% CI [0.898, 1.000] for r = 1.000, resampling 7 pdb(s)",
+      "status": "falsified"
+    }
+  ],
+  "verdicts": {
+    "refuted": 5,
+    "agrees": 2,
+    "unverifiable": 1
+  },
+  "any_refuted": true,
+  "any_unverifiable": true
+}

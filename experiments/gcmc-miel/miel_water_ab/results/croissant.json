@@ -1,0 +1,470 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "miel_water_ab",
+  "description": "Does a GCMC water network change what miel predicts, and are the runs that produce it sound",
+  "https://w3id.org/claimcheck/ns#context": "Two questions, and they need different cohorts because the cohorts carry\ndifferent endpoints.\n\nPLA15, the 15 receptors miel benchmarks on, has only a dry QM interaction\nenergy as its reference. Adding water to the receptor changes the quantity\nbeing predicted, so that benchmark cannot reward water by construction. What it\ncan answer is how large a term is being ignored: the interaction energy against\na dry receptor against the same energy with the hydration network present,\nacross an occupancy ladder so the answer is a curve rather than one arm.\n\nA71EV2A carries pKD for 492 compounds over 176 Butina clusters, so it is where\n\"does water improve accuracy\" can be asked of a physical observable. Its 492\nreceptors do not give 492 networks: measured over 780 pairs of 40 of them, the\npocket C-alpha differ by a median of 0.195 angstrom and the pocket side chains\nby 0.499, which is crystallographic noise. One network, 492 ligands.\n\nBefore either question, the runs have to be shown sound, which is what most of\nthis project is. Every trajectory failure here has been silent. A task exits 0,\nthe file is well formed, and the number inside is wrong: twenty mdCATH tasks\ncompleted in nine seconds with every row a 404; a scorer wrote fifteen rows with\nan empty energy column; 118 of 1,262 fepbench runs had the protein split across\nthe periodic boundary; a pocket still filling looked converged because a rising\nseries is flat over any short window. None is visible in a file count. All are\nvisible in the file's own contents, which is what `verify_runs.py` reads.\n\nTwo errors found while building this, both of which would have produced a\nconfident wrong A/B. `ghosts.pdb` is written BEFORE the GCMC run with the\nsphere's waters converted to ghosts, so 2OBF has zero water oxygens inside its\n8 angstrom sphere there where production averaged 13.1; a network built from it\nwould have been bulk solvent. And a half-to-half drift computed over the whole\ntrace rather than over production alone includes equilibration, which starts at\nzero waters, so every run looked unsettled: the production-only drift at 240\ncycles is +0.46, -2.48, -0.23, -0.30 and -0.10 waters, four of five settled.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_verification_csv",
+      "name": "data_verification_csv",
+      "contentUrl": "../data/verification.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "47ea0c68af2201378be4283d365019283b73671c0e32902caf9a5699f667052e",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_water_networks_a71_csv",
+      "name": "data_water_networks_a71_csv",
+      "contentUrl": "../data/water_networks_a71.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "ec4ff9cda31fcf601b2d9241a90ccb977fd53c998395cb35ae02900d053de469",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_a71_joined_csv",
+      "name": "data_a71_joined_csv",
+      "contentUrl": "../data/a71_joined.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "5e886de92fcce8a03d5cffe23d85a31455bedda5025f187b8c26655c42de54df",
+      "https://w3id.org/claimcheck/ns#origin": "computed"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_verification_csv_records",
+      "name": "data_verification_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "verification",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_verification_csv_records/value",
+          "name": "value",
+          "description": "The number the check measured. Its meaning depends on the check and is stated in the reason column: waters of drift, angstrom of contact or extent, standard deviations of energy shift, or a count.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_verification_csv"
+            },
+            "extract": {
+              "column": "value"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_verification_csv_records/threshold",
+          "name": "threshold",
+          "description": "The limit this value was judged against, written into the row so a verdict can be re-read against a different one later.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_verification_csv"
+            },
+            "extract": {
+              "column": "threshold"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per run per check: the verdict, the number measured and the threshold"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_water_networks_a71_csv_records",
+      "name": "data_water_networks_a71_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "networks",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_water_networks_a71_csv_records/occupancy_threshold",
+          "name": "occupancy_threshold",
+          "description": "Fraction of production samples a site must hold a water to enter the network. 0.9, 0.7, 0.5 and 0.3 are emitted so the A/B is a curve.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_water_networks_a71_csv"
+            },
+            "extract": {
+              "column": "occupancy_threshold"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_water_networks_a71_csv_records/n_sites_above",
+          "name": "n_sites_above",
+          "description": "Hydration sites clearing the threshold in sites.csv.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_water_networks_a71_csv"
+            },
+            "extract": {
+              "column": "n_sites_above"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "count",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_water_networks_a71_csv_records/n_waters_placed",
+          "name": "n_waters_placed",
+          "description": "Sites for which a real water molecule, hydrogens included, was found within the match distance in waters_final.pdb.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_water_networks_a71_csv"
+            },
+            "extract": {
+              "column": "n_waters_placed"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "count",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_water_networks_a71_csv_records/n_unmatched",
+          "name": "n_unmatched",
+          "description": "Sites that cleared the threshold and had no water molecule to take. Their occupancy was partial and the final frame happened to be dry there.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_water_networks_a71_csv"
+            },
+            "extract": {
+              "column": "n_unmatched"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "count",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per structure per occupancy threshold: how many sites cleared it and how many waters were placed. The 489 C-alpha-restrained A71EV2A networks of job 81166."
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_a71_joined_csv_records",
+      "name": "data_a71_joined_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "a71",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_a71_joined_csv_records/pkd",
+          "name": "pkd",
+          "description": "Experimental affinity from the OpenBind EV-A71 2A set, higher is tighter binding.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_a71_joined_csv"
+            },
+            "extract": {
+              "column": "pkd"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "pKD",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_a71_joined_csv_records/n_heavy",
+          "name": "n_heavy",
+          "description": "Ligand heavy-atom count. The standard this project carries in every ranking comparison, because it out-predicts every interaction energy tested here out of fold.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_a71_joined_csv"
+            },
+            "extract": {
+              "column": "n_heavy"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "count",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_a71_joined_csv_records/random_control",
+          "name": "random_control",
+          "description": "One draw per compound from a standard Gaussian, seeded. Not shuffled labels: a dimension-matched control that says what this design resolves when there is nothing to find.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_a71_joined_csv"
+            },
+            "extract": {
+              "column": "random_control"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_a71_joined_csv_records/dry",
+          "name": "dry",
+          "description": "MACE-OFF23 interaction energy against the bare receptor, which is the quantity miel computes. The paired control for every wet arm.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_a71_joined_csv"
+            },
+            "extract": {
+              "column": "dry"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_a71_joined_csv_records/restrained_occ0.9",
+          "name": "restrained_occ0.9",
+          "description": "The same energy with the C-alpha-restrained GCMC network present at occupancy 0.9 or above. Waters appear in both the complex and the receptor term, so their internal energy cancels.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_a71_joined_csv"
+            },
+            "extract": {
+              "column": "restrained_occ0.9"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_a71_joined_csv_records/restrained_occ0.7",
+          "name": "restrained_occ0.7",
+          "description": "As above at occupancy 0.7 or above.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_a71_joined_csv"
+            },
+            "extract": {
+              "column": "restrained_occ0.7"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_a71_joined_csv_records/restrained_occ0.5",
+          "name": "restrained_occ0.5",
+          "description": "As above at occupancy 0.5 or above. The middle of the ladder and the arm the claims below are registered on, chosen before the data because picking the best-performing threshold afterwards would be selection on the answer.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_a71_joined_csv"
+            },
+            "extract": {
+              "column": "restrained_occ0.5"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_a71_joined_csv_records/restrained_occ0.3",
+          "name": "restrained_occ0.3",
+          "description": "As above at occupancy 0.3 or above, the most permissive rung and the one closest to bulk solvent.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_a71_joined_csv"
+            },
+            "extract": {
+              "column": "restrained_occ0.3"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per A71EV2A compound: experimental pK_D, heavy-atom count, Butina cluster and every arm's MACE-OFF23 interaction energy"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "a71.n_heavy",
+      "y": "a71.pkd",
+      "xUnit": "count",
+      "yUnit": "pKD",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.45,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.535128,
+      "ciLow": 0.139168,
+      "ciHigh": 0.679194,
+      "nUnits": 175,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.45 lies within the 95% CI [0.139, 0.679] for r = 0.535, resampling 175 butina_cluster(s)",
+      "evidenceSource": "THE KNOWN ANSWER. Heavy-atom count correlates with affinity in every cohort\nthis project has measured, at +0.4732 out of fold across three of them, and\n`gcmc_water_rescore` registered +0.45 for this same cohort on 2026-09-19. If\nthis comes back near zero the join is broken and no other verdict in this block\nmeans anything, which is what a known answer is for.\n\nA refutation here is a broken join or a mislabelled cohort, not a discovery\nabout chemistry.\n",
+      "evidenceLocator": "data/a71_joined.csv :: n_heavy, pkd",
+      "extractedBy": null,
+      "level": null
+    },
+    {
+      "x": "a71.random_control",
+      "y": "a71.pkd",
+      "xUnit": "1",
+      "yUnit": "pKD",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.006893,
+      "ciLow": -0.068946,
+      "ciHigh": 0.121769,
+      "nUnits": 175,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-0.069, 0.122] for r = 0.007, resampling 175 butina_cluster(s)",
+      "evidenceSource": "THE RANDOM CONTROL, and the number that says what this design can resolve. Its\ninterval is the width below which no arm's result is a result. On the 32\ncompound version that width was about 0.8 and nothing could be concluded; over\n176 Butina clusters it should fall to about 0.3.\n\nA refutation, meaning a control that correlates, would say the bootstrap or the\nseeding is wrong rather than anything about water.\n",
+      "evidenceLocator": "data/a71_joined.csv :: random_control, pkd",
+      "extractedBy": null,
+      "level": null
+    },
+    {
+      "x": "a71.dry",
+      "y": "a71.pkd",
+      "xUnit": "kcal/mol",
+      "yUnit": "pKD",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": -0.35,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": -0.253422,
+      "ciLow": -0.413692,
+      "ciHigh": -0.025744,
+      "nUnits": 175,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed -0.35 lies within the 95% CI [-0.414, -0.026] for r = -0.253, resampling 175 butina_cluster(s)",
+      "evidenceSource": "THE NULL EVERY WET ARM MUST BEAT. A more negative interaction energy should mean\ntighter binding, so a useful scorer gives a NEGATIVE rho. The sign is stated\nrather than assumed because this project has shipped it backwards before.\n\n-0.35 is the value `gcmc_water_rescore` registered for its own energy arms on\nthis cohort, used here so the two experiments can be read side by side. It is\nexpected to sit below heavy-atom count at +0.45, which is the standing result\nthis whole line of work has to answer.\n",
+      "evidenceLocator": "data/a71_joined.csv :: dry, pkd",
+      "extractedBy": null,
+      "level": null
+    },
+    {
+      "x": "a71.restrained_occ0.5",
+      "y": "a71.pkd",
+      "xUnit": "kcal/mol",
+      "yUnit": "pKD",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": -0.35,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": -0.250741,
+      "ciLow": -0.417039,
+      "ciHigh": -0.031926,
+      "nUnits": 164,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed -0.35 lies within the 95% CI [-0.417, -0.032] for r = -0.251, resampling 164 butina_cluster(s)",
+      "evidenceSource": "THE PREDICTION IS NO CHANGE, registered at the same value as the dry arm because\nthat is what the measured evidence points to. A PM6/COSMO desolvation term made\nranking on this same cohort WORSE, median change in Spearman -0.148 with all ten\nvariants inside [-0.381, -0.031] (`fep_value` exp7, 490 complexes over 175\nButina clusters). GCMC-placed waters made cross-docking worse by -4.89\npercentage points [-7.12, -2.72] over 476 ligands. And `ev71_water_network`\nfound no coupled network in this pocket to model: the mean phi between site\noccupancies is +0.001.\n\nWHAT WOULD REFUTE IT EITHER WAY. An arm reaching -0.50 or beyond, clear of the\ndry arm's interval, is the first positive water result this project has and\nwould need checking as a bug before being read as one. An arm at -0.20 or\nweaker, clear of dry the other way, says explicit waters subtract exactly as a\nbulk penalty did, and goal 1 is in serious trouble. An interval overlapping the\ndry arm's is UNRESOLVED and must be written that way, not as \"no effect\".\n",
+      "evidenceLocator": "data/a71_joined.csv :: restrained_occ0.5, pkd",
+      "extractedBy": null,
+      "level": null
+    },
+    {
+      "x": "a71.dry",
+      "y": "a71.restrained_occ0.5",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 0.95,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.919674,
+      "ciLow": 0.890561,
+      "ciHigh": 0.943683,
+      "nUnits": 164,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "claimed 0.95 lies OUTSIDE the 95% CI [0.891, 0.944] for r = 0.920, resampling 164 butina_cluster(s)",
+      "evidenceSource": "THE MECHANISM CHECK, and the one that distinguishes a null from a broken arm.\nThe waters enter both the complex and the receptor term, so what survives is the\nligand's interaction with those waters alone, a small term on top of a large\none. The two arms should therefore rank the compounds almost identically.\n\nA value near 1.0 with A4 unresolved means the water term is real but too small\nto move the ranking. A value well below 0.9 means the arms differ substantially\nwhile ranking no better, which points at placement noise rather than a signal.\nRegistered at 0.95 and not 1.0 because a claim at the boundary measures the\nbootstrap's resolution rather than the science (`ledger/ERRORS.md` #310).\n",
+      "evidenceLocator": "data/a71_joined.csv :: dry, restrained_occ0.5",
+      "extractedBy": null,
+      "level": null
+    }
+  ]
+}

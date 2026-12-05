@@ -1,0 +1,447 @@
+@prefix cr: <http://mlcommons.org/croissant/> .
+@prefix evi: <https://w3id.org/EVI#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sc: <https://schema.org/> .
+@prefix tl: <https://w3id.org/claimcheck/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/records/cohort.water_hydrogens_sampled> a cr:Field ;
+    rdfs:comment "CRITERION A7. How many hydrogen orientations per ordered water were sampled before the term was computed. 1 means a single placed geometry, which is what every preparation tool produces and what no pair may be admitted on: swapping only those invented hydrogens moves the SiaP term by 15 to 17 kcal/mol per structure against a measured effect of 4.4. It is 1 for every pair here, which is why the admitted cohort ready to contribute to a calibration is empty." ;
+    sc:name "water_hydrogens_sampled" ;
+    tl:inDataset "cohort" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_known_answers/file/cohort_csv> ;
+    tl:unit "count" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/records/pairs.ca_rmsd_A> a cr:Field ;
+    rdfs:comment "RMSD of the common C-alpha atoms after superposition. Criterion A4 admits below 1.0 A." ;
+    sc:name "ca_rmsd_A" ;
+    tl:inDataset "pairs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_known_answers/file/pair_geometry_csv> ;
+    tl:unit "angstrom" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/records/pairs.delta_temp_K> a cr:Field ;
+    rdfs:comment "Absolute difference in collection temperature between the two structures. Criterion A5 admits 20 K or less." ;
+    sc:name "delta_temp_K" ;
+    tl:inDataset "pairs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_known_answers/file/pair_geometry_csv> ;
+    tl:unit "kelvin" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/records/pairs.ligand_rmsd_A> a cr:Field ;
+    rdfs:comment "Heavy-atom RMSD of the shared ligand between the two structures, after superposing the common C-alpha atoms of the two protein chains. Criterion A4 admits below 0.5 A." ;
+    sc:name "ligand_rmsd_A" ;
+    tl:inDataset "pairs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_known_answers/file/pair_geometry_csv> ;
+    tl:unit "angstrom" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/records/pairs.mut_polar_contact_A> a cr:Field ;
+    rdfs:comment "Shortest distance from any nitrogen or oxygen of the mutated residue to any nitrogen or oxygen of the ligand, taken as the smaller of the two structures' values and computed from the deposited coordinates. Criterion A3 admits above 3.5 A." ;
+    sc:name "mut_polar_contact_A" ;
+    tl:inDataset "pairs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_known_answers/file/pair_geometry_csv> ;
+    tl:unit "angstrom" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/records/pairs.n_water_5A_wt> a cr:Field ;
+    rdfs:comment "Ordered water oxygens within 5.0 A of any ligand heavy atom in the wild-type structure. Criterion A5 admits five or more." ;
+    sc:name "n_water_5A_wt" ;
+    tl:inDataset "pairs" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_known_answers/file/pair_geometry_csv> ;
+    tl:unit "count" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/records/power.ci_width_median> a cr:Field ;
+    rdfs:comment "Median width of the 95 per cent bootstrap interval on Spearman's rho at this many units, simulated at a true rho of 0.8. Spearman spans 2.0, so a width above 1.0 is `claimcheck.relate`'s own threshold for calling a claim unverifiable." ;
+    sc:name "ci_width_median" ;
+    tl:inDataset "power" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_known_answers/file/power_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/records/power.detectable_log_ratio> a cr:Field ;
+    rdfs:comment "The smallest difference in ln(computed/measured) between two systems that this many systems could separate at 80 per cent power, given the within-system spread of the water term measured on the SiaP snapshot. Multiply by e to read it as a fold change in the calibration factor." ;
+    sc:name "detectable_log_ratio" ;
+    tl:inDataset "power" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_known_answers/file/power_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/records/power.gpu_hours_per_pair> a cr:Field ;
+    rdfs:comment "The cost of that averaging for one pair, at two structures per pair and 10 GPU-seconds per orientation set. The 10 s is half of the 21 s that `siap_water_ddg/logs/wd_6H76__pdb2pqr__uma.txt` records for a whole wet-dry decomposition of a 636-atom pocket, because only the two wet terms depend on the water hydrogens." ;
+    sc:name "gpu_hours_per_pair" ;
+    tl:inDataset "power" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_known_answers/file/power_csv> ;
+    tl:unit "hour" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/records/power.min_two_sided_p> a cr:Field ;
+    rdfs:comment "The smallest two-sided p value a PERFECT Spearman correlation can attain with this many independent units, from the exact permutation null. At four units it is 0.083, so no cohort of four can reach 0.05 however well the method works." ;
+    sc:name "min_two_sided_p" ;
+    tl:inDataset "power" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_known_answers/file/power_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/records/power.n_systems> a cr:Field ;
+    rdfs:comment "Number of independent systems, meaning distinct protein-publication-assay combinations, not pairs." ;
+    sc:name "n_systems" ;
+    tl:inDataset "power" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_known_answers/file/power_csv> ;
+    tl:unit "count" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/records/power.orientations_needed_per_structure> a cr:Field ;
+    rdfs:comment "How many sampled water-hydrogen orientation sets would have to be averaged per structure to bring the 16.37 kcal/mol placement artifact below `tolerable_artifact_kcal`, on the assumption that the orientations are independent draws so the error falls as one over the square root of the count. A hydrogen-bond network is correlated, so this is a lower bound and the report gives the cost at 100 orientations beside it." ;
+    sc:name "orientations_needed_per_structure" ;
+    tl:inDataset "power" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_known_answers/file/power_csv> ;
+    tl:unit "count" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/records/power.tolerable_artifact_kcal> a cr:Field ;
+    rdfs:comment "The largest per-structure hydrogen-placement artifact this many systems could tolerate and still separate a constant factor from a system-specific one, assuming the artifact cancels in the paired difference only to the degree measured on SiaP, where 15.58 and 17.15 kcal/mol left a residue of 1.57. Compare it against the 15 to 17 kcal/mol actually present." ;
+    sc:name "tolerable_artifact_kcal" ;
+    tl:inDataset "power" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_known_answers/file/power_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/verdict/W1_better_resolution_models_more_water> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/water_known_answers/relationship/W1_better_resolution_models_more_water> .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/verdict/W2_cryogenic_structures_model_more_water> a evi:Method ;
+    rdfs:label "recomputed spearman from the data" ;
+    evi:directlyChallenges <https://w3id.org/claimcheck/exp/water_known_answers/relationship/W2_cryogenic_structures_model_more_water> .
+
+<https://w3id.org/claimcheck/graph> a owl:Ontology ;
+    owl:imports <https://w3id.org/EVI> .
+
+<https://w3id.org/claimcheck/node/constant_factor> a tl:Node ;
+    rdfs:label "constant_factor" ;
+    tl:nodeKind "strategy" .
+
+<https://w3id.org/claimcheck/node/crystallographic_water> a tl:Node ;
+    rdfs:label "crystallographic_water" ;
+    tl:nodeKind "representation" .
+
+<https://w3id.org/claimcheck/node/ligand_displacement_series> a tl:Node ;
+    rdfs:label "ligand_displacement_series" ;
+    tl:nodeKind "method" .
+
+<https://w3id.org/claimcheck/node/noncontact_mutation> a tl:Node ;
+    rdfs:label "noncontact_mutation" ;
+    tl:nodeKind "condition" .
+
+<https://w3id.org/claimcheck/node/paired_water_term> a tl:Node ;
+    rdfs:label "paired_water_term" ;
+    tl:nodeKind "quantity" .
+
+<https://w3id.org/claimcheck/node/protonation_route> a tl:Node ;
+    rdfs:label "protonation_route" ;
+    tl:nodeKind "parameter" .
+
+<https://w3id.org/claimcheck/node/siap_itc_4p4> a tl:Node ;
+    rdfs:label "siap_itc_4p4" ;
+    tl:nodeKind "reference" .
+
+<https://w3id.org/claimcheck/node/temperature_matching> a tl:Node ;
+    rdfs:label "temperature_matching" ;
+    tl:nodeKind "condition" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/evidence/W1_better_resolution_models_more_water> a evi:Evidence ;
+    rdfs:label """W1. THE PIPELINE KNOWN-ANSWER, predicted to agree. A structure solved at better
+resolution resolves and models more ordered water per residue, so the
+correlation between resolution in angstrom, where smaller is better, and waters
+per residue must be clearly negative. Claimed at -0.40.
+
+A value near zero is the informative failure: it would mean the census joined
+water counts to the wrong entries, and every downstream count of ordered water
+would then be a number about nothing. This is the check that cannot be passed by
+a pipeline that shuffles its rows, and it is cheap because both quantities come
+from the deposition itself.
+""" ;
+    sc:identifier "data/pdb_entities.csv :: resolution_A, water_per_residue" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/water_known_answers/relationship/W1_better_resolution_models_more_water> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/evidence/W2_cryogenic_structures_model_more_water> a evi:Evidence ;
+    rdfs:label """W2. THE SIZE OF THE TEMPERATURE CONFOUND, measured rather than assumed, because
+criterion A5 rests on it. Cryogenic collection at about 100 K should model more
+ordered water per residue than room-temperature collection at about 290 K, so the
+correlation is claimed negative at -0.20. The claim is deliberately modest:
+resolution and temperature are themselves correlated, and the marginal
+correlation is not the causal effect.
+
+WHAT EITHER OUTCOME MEANS. A clearly negative value says a cryo-against-room-
+temperature pair cannot be used, and A5 stays. A value spanning zero says the
+temperature match costs cohort size for nothing, and A5 should be relaxed to
+recover pairs. On SiaP the single observation is 1172 water records in 2XA5 at
+cryogenic temperature against 355 in 6H76 at room temperature, which is one pair
+and not a measurement.
+""" ;
+    sc:identifier "data/pdb_entities.csv :: ambient_temp_K, water_per_residue" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/water_known_answers/relationship/W2_cryogenic_structures_model_more_water> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/evidence/W3_random_control_on_the_water_count> a evi:Evidence ;
+    rdfs:label """W3. THE RANDOM CONTROL for W1 and W2, claimed at 0.0 and predicted to agree. The
+permuted column has the same marginal distribution, the same ties and the same
+row count as the real one, and differs only in that its link to every other
+column is broken. Structurally matched rather than a reshuffled label.
+
+If W3 does not come back at zero, the resampling is wrong, not the biology, and
+neither W1 nor W2 may be quoted. The entities are clustered by UniProt accession
+and a bootstrap that resampled rows instead of accessions would understate every
+interval here by a large factor, since a single well-studied protein contributes
+hundreds of entries.
+""" ;
+    sc:identifier "data/pdb_entities.csv :: resolution_A, water_per_residue_permuted" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/water_known_answers/relationship/W3_random_control_on_the_water_count> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/evidence/W4_the_water_term_is_a_constant_factor_times_the_measurement> a evi:Evidence ;
+    rdfs:label """W4. THE CALIBRATION CLAIM. Registered now, before the water term is stable enough
+to compute.
+
+WHY A CONSTANT FACTOR IS A CLAIM ABOUT RANK. If the sevenfold overestimate seen
+on SiaP is a constant factor k, the computed term is k times the measurement for
+every system, and a constant positive multiplier preserves rank exactly. The
+hypothesis is therefore testable with no fit at all: it predicts a perfect
+ranking whatever k turns out to be.
+
+WHY IT IS REGISTERED AT 0.90 AND NOT AT 1.0. A percentile bootstrap interval on a
+correlation essentially never contains the boundary value 1.0, so a claim written
+there comes back `refuted` however well the data agree, and the verdict then
+measures the bootstrap's resolution rather than the science. Measured in this
+repository on 2026-09-10: a relationship holding at +0.9998 was refuted against a
+claim of 1.0 because the interval's upper bound was +0.9998. So W4 is registered
+at the value a constant factor actually produces at the smallest cohort that
+could reach p = 0.05. Spearman with one adjacent pair inverted is
+1 - 12 / (N(N^2-1)), which at N = 5 systems is exactly 0.90. That is the
+prediction: a constant factor, with one rank inversion allowed for the
+reproducibility of the measured free energies themselves, which is a few tenths
+of a kcal/mol.
+
+WHAT REFUTES IT. A system-specific factor reorders the pairs further and rho
+falls below the interval around 0.90.
+
+WHY THE COLUMN IS EMPTY. Two reasons, and the second is the harder one. The
+paired water term runs from -22.77 to +29.36 kcal/mol across three SiaP structure
+pairs under a protonation choice that should not matter. And the swing is
+invented water-hydrogen geometry rather than physics: swapping only the hydrogens
+reproduces 91.2 per cent of it, at a per-structure magnitude of 15 to 17 kcal/mol
+against a measured effect of 4.4. Criterion A7 therefore excludes every pair
+until the water hydrogens are sampled, and `claimcheck.relate` returns
+`unverifiable`, which is the correct verdict and not a failure.
+""" ;
+    sc:identifier "data/cohort.csv :: measured_ddg_kcal, water_term_kcal" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/water_known_answers/relationship/W4_the_water_term_is_a_constant_factor_times_the_measurement> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/evidence/W5_the_factor_does_not_depend_on_the_size_of_the_effect> a evi:Evidence ;
+    rdfs:label """W5. THE SHAPE OF THE FAILURE, if there is one, registered at 0.0. A constant
+factor means the ratio of computed to measured does not depend on how large the
+measured effect is. A positive correlation would say the term overestimates large
+effects more than small ones, which is a saturating or superlinear map and not a
+calibration; a negative one would say it overestimates small effects more, which
+is what a fixed offset added to a proportional term looks like.
+
+W4 and W5 answer different questions and are both needed. W4 asks whether any
+monotone map exists; W5 asks whether it is the proportional one that the word
+`calibration` implies. A cohort can refute W5 while W4 still agrees, and that
+combination would be the useful outcome: a stable but nonlinear relationship
+worth fitting, rather than a single number to divide by.
+""" ;
+    sc:identifier "data/cohort.csv :: measured_ddg_kcal, ratio_computed_over_measured" ;
+    evi:directlySupports <https://w3id.org/claimcheck/exp/water_known_answers/relationship/W5_the_factor_does_not_depend_on_the_size_of_the_effect> ;
+    tl:extractedBy "unknown" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/file/candidate_table_csv> a cr:FileObject ;
+    sc:name "candidate_table_csv" ;
+    sc:sha256 "9bf6fab643a1b0e751452ca8b3be884e54e5f0b761ef0e1ef94fe849c6090b86" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/file/literature_ddg_csv> a cr:FileObject ;
+    sc:name "literature_ddg_csv" ;
+    sc:sha256 "ebf1aaaa7a816d2c5884bbedb816a7d2c488a2a42b16b9de9da0835af23bf862" ;
+    tl:manualSource "Transcribed by hand on 2026-09-10 from the publications named in the `doi` column. A blank `measured_ddg_kcal` means the number was not retrieved from a source that could be cited, not that no number exists; the reason is in `note`." ;
+    tl:origin "manual" ;
+    tl:retrieved "2026-09-10" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/file/siap_pairs_wetdry_snapshot_csv> a cr:FileObject ;
+    sc:name "siap_pairs_wetdry_snapshot_csv" ;
+    sc:sha256 "ad3f966f6b112ce4aef56dfd867ab21158b1b0fd8f7bace2d548f35514d74477" ;
+    tl:manualSource "Copied from datasets/claimcheck/siap_water_ddg/data/pairs_wetdry.csv, sha256 ad3f966f6b112ce4aef56dfd867ab21158b1b0fd8f7bace2d548f35514d74477, produced by that project's `wetdry` rule. It is the term whose calibration is in question, and the spread within it is the noise floor the power statement uses." ;
+    tl:origin "manual" ;
+    tl:retrieved "2026-09-10" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/records/cohort.ratio_computed_over_measured> a cr:Field ;
+    rdfs:comment "water_term_kcal divided by measured_ddg_kcal. On SiaP with Neu5Ac this is 6.5 to 7.2. A constant factor across systems is the hypothesis under test; empty while `water_term_kcal` is empty." ;
+    sc:name "ratio_computed_over_measured" ;
+    tl:inDataset "cohort" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_known_answers/file/cohort_csv> ;
+    tl:unit "dimensionless" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/records/cohort.water_term_kcal> a cr:Field ;
+    rdfs:comment "The paired water term for this pair, E_WL(wt) - E_WL(mut), on the same convention as the SiaP snapshot. EMPTY UNTIL THE TERM IS STABLE: the same quantity moves from -22.77 to +29.36 kcal/mol across three SiaP structure pairs under a protonation choice, so filling this column now would calibrate an artefact." ;
+    sc:name "water_term_kcal" ;
+    tl:inDataset "cohort" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_known_answers/file/cohort_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/records/entities.ambient_temp_K> a cr:Field ;
+    rdfs:comment "Diffraction collection temperature as deposited, from `diffrn.ambient_temp`. About 100 K for a cryogenic experiment and about 290 K for a room-temperature one; blank where the deposition did not record it." ;
+    sc:name "ambient_temp_K" ;
+    tl:inDataset "entities" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_known_answers/file/pdb_entities_csv> ;
+    tl:unit "kelvin" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/records/entities.water_per_residue_permuted> a cr:Field ;
+    rdfs:comment "THE RANDOM CONTROL. The `water_per_residue` column permuted across all rows with a fixed seed, so it has the same marginal distribution, the same tie structure and the same number of rows, and no relationship to any other column. Structurally matched rather than merely shuffled labels." ;
+    sc:name "water_per_residue_permuted" ;
+    tl:inDataset "entities" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_known_answers/file/pdb_entities_csv> ;
+    tl:unit "count" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/relationship/W3_random_control_on_the_water_count> a tl:Relationship ;
+    rdfs:comment "claimed 0.0 lies within the 95% CI [-0.003, 0.009] for r = 0.002, resampling 24496 uniprot(s)" ;
+    tl:ciHigh 8.995e-03 ;
+    tl:ciLow -3.497e-03 ;
+    tl:claimId "W3_random_control_on_the_water_count" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:estimate 2.359e-03 ;
+    tl:inProject <https://w3id.org/claimcheck/project/water_known_answers> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "uniprot" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/water_known_answers/evidence/W3_random_control_on_the_water_count> ;
+    tl:status "measured" ;
+    tl:verdict "agrees" ;
+    tl:x <https://w3id.org/claimcheck/exp/water_known_answers/records/entities.resolution_A> ;
+    tl:y <https://w3id.org/claimcheck/exp/water_known_answers/records/entities.water_per_residue_permuted> .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/relationship/W4_the_water_term_is_a_constant_factor_times_the_measurement> a tl:Relationship ;
+    rdfs:comment "r is undefined on 0 usable pair(s)" ;
+    tl:claimId "W4_the_water_term_is_a_constant_factor_times_the_measurement" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 9e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/water_known_answers> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "system" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/water_known_answers/evidence/W4_the_water_term_is_a_constant_factor_times_the_measurement> ;
+    tl:status "untested" ;
+    tl:verdict "unverifiable" ;
+    tl:x <https://w3id.org/claimcheck/exp/water_known_answers/records/cohort.measured_ddg_kcal> ;
+    tl:y <https://w3id.org/claimcheck/exp/water_known_answers/records/cohort.water_term_kcal> .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/relationship/W5_the_factor_does_not_depend_on_the_size_of_the_effect> a tl:Relationship ;
+    rdfs:comment "r is undefined on 0 usable pair(s)" ;
+    tl:claimId "W5_the_factor_does_not_depend_on_the_size_of_the_effect" ;
+    tl:claimIdDeclared true ;
+    tl:claimed 0e+00 ;
+    tl:inProject <https://w3id.org/claimcheck/project/water_known_answers> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "system" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/water_known_answers/evidence/W5_the_factor_does_not_depend_on_the_size_of_the_effect> ;
+    tl:status "untested" ;
+    tl:verdict "unverifiable" ;
+    tl:x <https://w3id.org/claimcheck/exp/water_known_answers/records/cohort.measured_ddg_kcal> ;
+    tl:y <https://w3id.org/claimcheck/exp/water_known_answers/records/cohort.ratio_computed_over_measured> .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/records/cohort.measured_ddg_kcal> a cr:Field ;
+    rdfs:comment "The published change in binding free energy on mutation, mutant minus wild type, positive meaning the mutant binds more weakly. From one assay at one temperature, named in `assay` and `assay_temp_k`." ;
+    sc:name "measured_ddg_kcal" ;
+    tl:inDataset "cohort" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_known_answers/file/cohort_csv> ;
+    tl:unit "kcal/mol" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/records/entities.resolution_A> a cr:Field ;
+    rdfs:comment "The entry's combined diffraction resolution. Smaller is better, so a NEGATIVE correlation with water count is the expected direction." ;
+    sc:name "resolution_A" ;
+    tl:inDataset "entities" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_known_answers/file/pdb_entities_csv> ;
+    tl:unit "angstrom" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/records/entities.water_per_residue> a cr:Field ;
+    rdfs:comment "Deposited solvent atoms divided by deposited polymer monomers, for the whole entry. Normalised because the raw solvent atom count scales with how much protein is in the asymmetric unit, which is not a fact about hydration." ;
+    sc:name "water_per_residue" ;
+    tl:inDataset "entities" ;
+    tl:inFile <https://w3id.org/claimcheck/exp/water_known_answers/file/pdb_entities_csv> ;
+    tl:unit "count" ;
+    tl:unitSystem "UDUNITS-2" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/relationship/W1_better_resolution_models_more_water> a tl:Relationship ;
+    rdfs:comment "claimed -0.4 lies OUTSIDE the 95% CI [-0.549, -0.495] for r = -0.522, resampling 24496 uniprot(s)" ;
+    tl:ciHigh -4.95403e-01 ;
+    tl:ciLow -5.48636e-01 ;
+    tl:claimId "W1_better_resolution_models_more_water" ;
+    tl:claimIdDeclared true ;
+    tl:claimed -4e-01 ;
+    tl:estimate -5.2217e-01 ;
+    tl:inProject <https://w3id.org/claimcheck/project/water_known_answers> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "uniprot" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/water_known_answers/evidence/W1_better_resolution_models_more_water> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/water_known_answers/records/entities.resolution_A> ;
+    tl:y <https://w3id.org/claimcheck/exp/water_known_answers/records/entities.water_per_residue> .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/relationship/W2_cryogenic_structures_model_more_water> a tl:Relationship ;
+    rdfs:comment "claimed -0.2 lies OUTSIDE the 95% CI [-0.088, -0.050] for r = -0.069, resampling 24126 uniprot(s)" ;
+    tl:ciHigh -5.0412e-02 ;
+    tl:ciLow -8.8163e-02 ;
+    tl:claimId "W2_cryogenic_structures_model_more_water" ;
+    tl:claimIdDeclared true ;
+    tl:claimed -2e-01 ;
+    tl:estimate -6.9006e-02 ;
+    tl:inProject <https://w3id.org/claimcheck/project/water_known_answers> ;
+    tl:method "spearman" ;
+    tl:resamplingUnit "uniprot" ;
+    tl:restsOn <https://w3id.org/claimcheck/exp/water_known_answers/evidence/W2_cryogenic_structures_model_more_water> ;
+    tl:status "falsified" ;
+    tl:verdict "refuted" ;
+    tl:x <https://w3id.org/claimcheck/exp/water_known_answers/records/entities.ambient_temp_K> ;
+    tl:y <https://w3id.org/claimcheck/exp/water_known_answers/records/entities.water_per_residue> .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/file/cohort_csv> a cr:FileObject ;
+    sc:name "cohort_csv" ;
+    sc:sha256 "f20527a1f1ad63bfa8e7734267c1e810748a37092190a3fd8b26fbf6641650f1" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/file/pdb_entities_csv> a cr:FileObject ;
+    sc:name "pdb_entities_csv" ;
+    sc:sha256 "7f62a73c5adfe2a68f56697c0becc0690d1219f16224408ff7ae51fa3083c215" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/project/water_known_answers> a sc:Dataset ;
+    sc:distribution <https://w3id.org/claimcheck/exp/water_known_answers/file/candidate_table_csv>,
+        <https://w3id.org/claimcheck/exp/water_known_answers/file/cohort_csv>,
+        <https://w3id.org/claimcheck/exp/water_known_answers/file/literature_ddg_csv>,
+        <https://w3id.org/claimcheck/exp/water_known_answers/file/pair_geometry_csv>,
+        <https://w3id.org/claimcheck/exp/water_known_answers/file/pdb_entities_csv>,
+        <https://w3id.org/claimcheck/exp/water_known_answers/file/power_csv>,
+        <https://w3id.org/claimcheck/exp/water_known_answers/file/siap_pairs_wetdry_snapshot_csv> ;
+    sc:name "water_known_answers" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/file/pair_geometry_csv> a cr:FileObject ;
+    sc:name "pair_geometry_csv" ;
+    sc:sha256 "5807fd5136a02b8de5b6b41e9eda92e902e188e442e257554aa2c4fc6c73fc2e" ;
+    tl:origin "computed" .
+
+<https://w3id.org/claimcheck/exp/water_known_answers/file/power_csv> a cr:FileObject ;
+    sc:name "power_csv" ;
+    sc:sha256 "576c4a706e177f797f1a3f44bd2d3a25d2f9c67990f5e616d409adcad552ede5" ;
+    tl:origin "computed" .
+

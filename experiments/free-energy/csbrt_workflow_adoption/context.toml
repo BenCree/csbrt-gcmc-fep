@@ -1,0 +1,261 @@
+# csbrt_workflow_adoption: target-agnostic validation of csbrt v1.0 across the Ross et al. water_set benchmark
+#
+# ---------------------------------------------------------------------------
+# LAB BOOK, written 2026-12-05 before any data files or scripts were created
+# ---------------------------------------------------------------------------
+# question  Does csbrt v1.0 parse, validate, map, and verify receptor-ligand-water
+#           inputs across all 8 Ross et al. water_set targets (brd4, chk1,
+#           hsp90_kung, hsp90_woodhead, scyt_dehyd, taf12, thrombin, urokinase)
+#           across unseeded_dry and crystal_retained modes (--allow-ring-breaking
+#           enabled), preserving exact crystal water counts, formal charges,
+#           edge connectivity, and deterministic seed derivation?
+# data      /home/ben/code/shared/data/benchmarks/IndustryBenchmarks2024/
+#           industry_benchmarks/input_structures/prepared_structures/water_set
+#           (8 protein-ligand benchmark targets, 76 ligands, 89 edges). Outputs:
+#           data/targets.csv (8 rows, resampling unit target) and data/edges.csv
+#           (89 rows, resampling unit target).
+# method    csbrt.prepare_system.normalize_receptor in both unseeded_dry and
+#           crystal_retained modes; csbrt.openfe_network.parse_openfe_graphml for
+#           ligand 3D conformers, formal/partial charges, edges, and cycle basis
+#           with --allow-ring-breaking enabled; csbrt.seeding.derive_seed and
+#           derive_loch_seed across 3 replicates x 11 lambda windows x bound/free.
+#           Alternative not taken: re-planning networks from scratch with OpenFE
+#           LOMAP rather than auditing the published IndustryBenchmarks2024
+#           graphml mappings.
+# controls  Known answers: KA1 (crystal_retained preserves exact PDB crystal
+#           water count) and KA2 (unseeded_dry retains zero waters). Random
+#           control: RC1 (seeded uniform draw per target vs n_edges).
+# units     Water counts in molecules; formal charges in e; edge counts and
+#           pass indicators dimensionless (1). Scored per target; never averaged
+#           across targets.
+# cost      CPU seconds only, no GPU, no cluster.
+# ---------------------------------------------------------------------------
+
+[project]
+name = "csbrt_workflow_adoption"
+title = "Validation of csbrt v1.0 receptor-ligand-water preparation, OpenFE network parsing, and deterministic seeding across the 8 water_set targets"
+version = "0.1.0"
+date_published = "2026-12-05"
+license = "https://creativecommons.org/publicdomain/zero/1.0/"
+citation = """Validation of csbrt v1.0 (release/csbrt-v1) on the 8 Ross et al. water_set
+benchmark targets in /home/ben/code/shared/data/benchmarks/IndustryBenchmarks2024."""
+
+[[datasets]]
+id = "targets"
+origin = "computed"
+level = "reference"
+files = ["data/targets.csv"]
+title = "One row per water_set target: receptor water counts under crystal_retained and unseeded_dry, ligand formal charge conservation, edge connectivity, seed determinism, and random control"
+resampling_unit = "target"
+
+[[datasets]]
+id = "edges"
+origin = "computed"
+level = "reference"
+files = ["data/edges.csv"]
+title = "One row per OpenFE perturbation edge across the 8 water_set targets: mapped atom counts, mapped heavy atom counts, and formal charge difference"
+resampling_unit = "target"
+
+[[variables]]
+dataset = "targets"
+name = "target"
+unit = "1"
+description = "Benchmark target identifier (brd4, chk1, hsp90_kung, hsp90_woodhead, scyt_dehyd, taf12, thrombin, urokinase). The resampling unit."
+
+[[variables]]
+dataset = "targets"
+name = "n_ligands"
+unit = "1"
+description = "Number of ligands in the target OpenFE network."
+
+[[variables]]
+dataset = "targets"
+name = "n_edges"
+unit = "1"
+description = "Number of perturbation edges in the target OpenFE network."
+
+[[variables]]
+dataset = "targets"
+name = "n_cycles"
+unit = "1"
+description = "Number of independent cycles in the target OpenFE network cycle basis."
+
+[[variables]]
+dataset = "targets"
+name = "n_waters_deposited_pdb"
+unit = "molecules"
+description = "Unique crystallographic water molecules counted in the deposited protein.pdb."
+
+[[variables]]
+dataset = "targets"
+name = "n_waters_retained"
+unit = "molecules"
+description = "Water molecules retained by prepare_system.normalize_receptor under water_mode=crystal_retained."
+
+[[variables]]
+dataset = "targets"
+name = "n_waters_dry"
+unit = "molecules"
+description = "Water molecules retained by prepare_system.normalize_receptor under water_mode=unseeded_dry."
+
+[[variables]]
+dataset = "targets"
+name = "crystal_water_exact_match"
+unit = "1"
+description = "1 when n_waters_retained equals n_waters_deposited_pdb and is positive."
+
+[[variables]]
+dataset = "targets"
+name = "all_edges_zero_chg_diff"
+unit = "1"
+description = "1 when every OpenFE edge in the target network has formal charge change chg_diff == 0."
+
+[[variables]]
+dataset = "targets"
+name = "graph_connected"
+unit = "1"
+description = "1 when the target perturbation graph is a single connected component with --allow-ring-breaking enabled."
+
+[[variables]]
+dataset = "targets"
+name = "all_ligands_charge_conserved"
+unit = "1"
+description = "1 when every ligand node preserves formal charge against RDKit molecular graph and partial charge sum within 0.01 e."
+
+[[variables]]
+dataset = "targets"
+name = "seeds_unique_and_reproducible"
+unit = "1"
+description = "1 when csbrt.seeding produces identical seeds on repeated calls and distinct non-zero seeds across 3 replicates x 11 windows x 2 legs."
+
+[[variables]]
+dataset = "targets"
+name = "target_ok"
+unit = "1"
+description = "1 when receptor parses in both unseeded_dry and crystal_retained, all edges load with chg_diff == 0, graph_connected == 1, and formal charge conservation holds on every ligand."
+
+[[variables]]
+dataset = "targets"
+name = "random_draw"
+unit = "1"
+description = "Seeded uniform random draw per target (numpy default_rng(20261205))."
+
+[[variables]]
+dataset = "edges"
+name = "target"
+unit = "1"
+description = "Benchmark target identifier. The resampling unit."
+
+[[variables]]
+dataset = "edges"
+name = "edge_index"
+unit = "1"
+description = "Zero-based edge index within the target network."
+
+[[variables]]
+dataset = "edges"
+name = "source_id"
+unit = "1"
+description = "Source ligand node identifier."
+
+[[variables]]
+dataset = "edges"
+name = "target_id"
+unit = "1"
+description = "Target ligand node identifier."
+
+[[variables]]
+dataset = "edges"
+name = "source_name"
+unit = "1"
+description = "Source ligand name."
+
+[[variables]]
+dataset = "edges"
+name = "target_name"
+unit = "1"
+description = "Target ligand name."
+
+[[variables]]
+dataset = "edges"
+name = "n_mapped_atoms"
+unit = "1"
+description = "Total mapped atoms in the OpenFE edge."
+
+[[variables]]
+dataset = "edges"
+name = "n_mapped_heavy_atoms"
+unit = "1"
+description = "Mapped heavy atoms in the OpenFE edge."
+
+[[variables]]
+dataset = "edges"
+name = "chg_diff"
+unit = "e"
+description = "Formal charge change from source_id to target_id."
+
+[[relationships]]
+id = "P1_all_waterset_targets_pass_csbrt_validation"
+x = "targets.target_ok"
+y = "targets.target_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.6, 1.0]
+resampling_unit = "target"
+evidence.source = "PREDICTION. All 8 Ross et al. water_set targets pass receptor normalization in unseeded_dry and crystal_retained modes, OpenFE graphml loading with chg_diff == 0, connected graph topology with --allow-ring-breaking, and ligand formal charge conservation. 8 of 8 gives Clopper-Pearson [0.631, 1.0]."
+evidence.locator = "data/targets.csv :: target_ok"
+
+[[relationships]]
+id = "KA1_crystal_retained_preserves_deposited_water_count_KNOWN_ANSWER"
+x = "targets.crystal_water_exact_match"
+y = "targets.crystal_water_exact_match"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.6, 1.0]
+resampling_unit = "target"
+evidence.source = "KNOWN ANSWER. Under water_mode=crystal_retained, normalize_receptor must preserve the exact number of unique water molecules deposited in protein.pdb for all 8 targets."
+evidence.locator = "data/targets.csv :: crystal_water_exact_match"
+
+[[relationships]]
+id = "KA2_unseeded_dry_retains_zero_receptor_waters_KNOWN_ANSWER"
+x = "targets.n_waters_dry"
+y = "targets.n_waters_dry"
+kind = "value"
+method = "mean"
+claimed = 0.0
+resampling_unit = "target"
+evidence.source = "KNOWN ANSWER. Under water_mode=unseeded_dry, normalize_receptor strips all crystallographic waters so n_waters_dry must be identically 0.0."
+evidence.locator = "data/targets.csv :: n_waters_dry"
+
+[[relationships]]
+id = "P2_seed_derivation_is_deterministic_and_collision_free"
+x = "targets.seeds_unique_and_reproducible"
+y = "targets.seeds_unique_and_reproducible"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.6, 1.0]
+resampling_unit = "target"
+evidence.source = "PREDICTION. csbrt.seeding derives reproducible, collision-free positive 31-bit integer seeds across replicates, legs, and lambda windows for every target."
+evidence.locator = "data/targets.csv :: seeds_unique_and_reproducible"
+
+[[relationships]]
+id = "RC1_random_draw_does_not_track_edge_count_RANDOM_CONTROL"
+x = "targets.random_draw"
+y = "targets.n_edges"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "target"
+evidence.source = "RANDOM CONTROL. A seeded uniform draw per target does not correlate with n_edges across the 8 water_set targets."
+evidence.locator = "data/targets.csv :: random_draw, n_edges"
+
+[belief]
+nodes = [
+  { id = "receptor_water_fidelity", kind = "condition", label = "KA1 and KA2: crystal_retained preserves exact deposited water counts and unseeded_dry retains zero waters" },
+  { id = "seed_determinism", kind = "condition", label = "P2: deterministic OpenMM/SOMD2/Loch seed derivation is reproducible and collision-free" },
+  { id = "waterset_adoption_ready", kind = "quantity", label = "P1: all 8 Ross et al. water_set targets validate end-to-end in csbrt v1.0" },
+]
+claims = [
+  { subject = "receptor_water_fidelity", predicate = "is_precondition_of", object = "waterset_adoption_ready", status = "untested", note = "water_mode must preserve or strip crystal waters exactly before FEP solvation" },
+  { subject = "seed_determinism", predicate = "is_precondition_of", object = "waterset_adoption_ready", status = "untested", note = "multi-replicate FEP requires deterministic, distinct RNG seeds" },
+]

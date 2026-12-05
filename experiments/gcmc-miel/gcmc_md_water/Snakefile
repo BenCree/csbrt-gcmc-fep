@@ -1,0 +1,109 @@
+# Do GCMC-placed pocket waters stay where GCMC put them in plain MD?
+# Claims registered in context.toml before any run.
+#
+#   snakemake -n validate && snakemake -c1 validate    # 2XB8, 5+5 cycles, 20 ps MD
+#   snakemake -n runs     && snakemake -c1 runs        # all 15, 1500+500 cycles, 10 ns
+
+import sys as _sys
+from pathlib import Path
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+HERE = Path(workflow.basedir)
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+CODE = [HERE / "code" / "gcmc_apo.py", HERE / "cluster" / "gcmc_md.sbatch",
+        HERE / "cluster" / "check_gcmc_md.py", HERE / "cluster" / "remote.py"]
+
+
+rule validate:
+    """2XB8 (task 7, 17,832 atoms) at toy length: the plain-MD stage runs, the
+    restraint is released, frames and ghost ids are written, the check reads them."""
+    input:
+        CODE,
+    output:
+        fetched=directory("data/validate"),
+        report="logs/validate.txt",
+    shell:
+        f"{PY} cluster/remote.py --array 7 --root /work/ben/gcmc_md_water/validate "
+        "--env N_EQUIL=50 --env N_PROD=5 --env EQUIL_BLOCK=25 --env N_EQUIL_MAX=150 --env MD_PS=20 --n-prod 5 --codes 2XB8 "
+        "--question 'gcmc_md_water validation: 2XB8, 5+5 GCMC cycles then 20 ps plain MD' "
+        "--poll 60 --fetch-to {output.fetched} --report {output.report}"
+
+
+rule runs:
+    """All 15 receptors, 1,500 + 500 GCMC cycles then 10 ns plain MD."""
+    input:
+        CODE,
+        validated="logs/validate.txt",
+    output:
+        fetched=directory("data/runs"),
+        report="logs/runs.txt",
+    shell:
+        f"{PY} cluster/remote.py --array 0-14 --root /work/ben/gcmc_md_water "
+        "--question 'gcmc_md_water: do GCMC-placed pocket waters stay in plain MD? 15 PLA15 receptors' "
+        "--fetch-to {output.fetched} --report {output.report}"
+
+
+rule analyse_validate:
+    """md_water.py on the validation run, on thira: the analysis reads a real DCD."""
+    input:
+        HERE / "code" / "md_water.py", HERE / "cluster" / "analyse.sbatch",
+        HERE / "cluster" / "check_analyse.py", validated="logs/validate.txt",
+    output:
+        fetched=directory("data/analysis_validate"),
+        report="logs/analyse_validate.txt",
+    shell:
+        f"{PY} cluster/remote.py --analyse --array 7 --root /work/ben/gcmc_md_water/validate "
+        "--question 'gcmc_md_water: analysis of the 2XB8 validation run' --poll 30 "
+        "--fetch-to {output.fetched} --report {output.report}"
+
+
+rule gather_validate:
+    input:
+        script=HERE / "code" / "gather.py", analysis="data/analysis_validate",
+    output:
+        summary="results/validate_summary.json", report="logs/gather_validate.txt",
+        figure="figures/validate_sites.png", figure_time="figures/validate_time.png",
+        sites="data/validate_sites.csv", waters="data/validate_waters.csv",
+    shell:
+        f"{PY} {{input.script}} --analysis {{input.analysis}} --sites {{output.sites}} "
+        "--waters {output.waters} --summary {output.summary} --figure {output.figure} "
+        "--figure-time {output.figure_time} --report {output.report}"
+
+
+rule analyse:
+    input:
+        HERE / "code" / "md_water.py", HERE / "cluster" / "analyse.sbatch",
+        HERE / "cluster" / "check_analyse.py", runs="logs/runs.txt",
+    output:
+        fetched=directory("data/analysis"),
+        report="logs/analyse.txt",
+    shell:
+        f"{PY} cluster/remote.py --analyse --array 0-14 --root /work/ben/gcmc_md_water "
+        "--question 'gcmc_md_water: analysis of the 15 GCMC-then-MD runs' "
+        "--fetch-to {output.fetched} --report {output.report}"
+
+
+rule gather:
+    """The registered tables, sign tests and figures. Receptors the run check
+    called UNSETTLED are quarantined by name."""
+    input:
+        script=HERE / "code" / "gather.py", analysis="data/analysis", runs="logs/runs.txt",
+    output:
+        sites="data/md_sites.csv", waters="data/md_waters.csv",
+        summary="results/summary.json", report="logs/gather.txt",
+        figure="figures/01_sites_in_md.png", figure_time="figures/02_displacement_time.png",
+    shell:
+        f"{PY} {{input.script}} --analysis {{input.analysis}} "
+        "--unsettled $(grep '^UNSETTLED' {input.runs} | awk '{{print $2}}' | tr -d ':' | paste -sd, -) "
+        "--sites {output.sites} --waters {output.waters} --summary {output.summary} "
+        "--figure {output.figure} --figure-time {output.figure_time} --report {output.report}"
+
+
+rule all:
+    input:
+        "results/claims.json", "results/belief.json", "results/summary.json",
+
+
+include: _CLAIMCHECK_RULES

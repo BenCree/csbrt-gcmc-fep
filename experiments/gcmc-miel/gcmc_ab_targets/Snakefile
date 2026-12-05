@@ -1,0 +1,246 @@
+# gcmc_ab_targets: GCMC water placement in the hidden-hit bench receptors, and what it costs.
+#
+# This is step 1 of the water A/B designed in ../GCMC_AB_TARGETS_DESIGN.md. That design has four
+# arms (dry, crystal, GCMC, MD-equilibrated) scored per target against matched decoys, and it is
+# unpriced: "GCMC and MD equilibration per target per arm must be measured on one target first, as
+# docking was, and the number brought back before the full set." This places the waters and measures
+# the number. It commits to no arm and docks nothing.
+#
+# The GCMC itself is gcmc_md_water/code/gcmc_apo.py, by absolute path on the cluster, never copied:
+# one GCMC implementation, several experiments.
+#
+#   snakemake -n all
+#   snakemake -c4 sites                      # the site SDFs, CPU, seconds
+#   snakemake -c1 data/staged.txt            # copy to thira
+#   GCMC_SUBMIT=1 snakemake -c1 data/cost_submitted.txt    # ONE target, toy length, timed
+#   GCMC_SUBMIT=1 snakemake -c1 data/runs_submitted.txt    # all three, production length
+import sys as _sys
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+include: _CLAIMCHECK_RULES
+
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+JOBREG = PY + " /home/ben/code/al_mace/jobreg.py"
+FUNNEL = "/home/ben/code/projects/targets/cry1/experiments/funnel_pilot"
+REMOTE = "/work/ben/gcmc_ab_targets"
+
+#: The bench receptors the A/B can actually be scored on: a target needs matched decoys, and
+#: charged_bench showed the ITBM library cannot charge-match an anionic series, which rules out
+#: ptp1b and mcl1 until generated decoys exist. thrombin is the cation arm and matched (SMD +0.025).
+TARGETS = ["p38", "tyk2", "thrombin"]
+#: The target the cost is measured on first. p38 is the largest bench receptor and so the slowest,
+#: which makes it the right one to price: an estimate from the smallest would understate every other.
+COST_TARGET = "p38"
+
+
+#: The analysis code this experiment calls instead of writing its own, by absolute path and never
+#: copied, exactly as the GCMC itself is. They are rule inputs so that a change to one of them
+#: makes the tables stale, which is the only way a reader can tell which version produced a number.
+PACKAGE = [
+    "/home/ben/code/projects/water-network/gcmc-miel/water_placement/placement.py",
+    "/home/ben/code/projects/water-network/experiments/gcmc_placement_f1/scripts/compute_f1.py",
+    "/home/ben/code/projects/water-network/gcmc-miel/gcmc_md_water/code/gcmc_apo.py",
+    "/home/ben/code/projects/water-network/gcmc-miel/gcmc_docking_waters/gcmc_quarantine.py",
+]
+PLBENCH = "/home/ben/code/shared/data/fepbench/plbenchmark/data"
+
+
+rule all:
+    input:
+        "data/gcmc_cost.csv",
+        expand("data/water_recovery_{t}.csv", t=TARGETS),
+        expand("data/gcmc_sites_{t}.csv", t=TARGETS),
+        "data/quarantine.csv",
+        "data/excluded_waters.csv",
+        "data/placement_summary.csv",
+        "figures/water_recovery.png",
+        "figures/site_occupancy.png",
+        "figures/n_trace.png",
+        "data/recovery_vs_count.csv",
+        "data/recovery_cohort.csv",
+        "figures/recovery_vs_points.png",
+        "figures/recovery_cohort.png",
+        CLAIMCHECK_OUTPUTS,
+
+
+rule sites:
+    """The site SDFs: one per target, the union of its crystal ligands. CPU, seconds."""
+    input:
+        expand("data/prepared/{t}/site.sdf", t=TARGETS),
+
+
+rule site_sdf:
+    """Where the 8 A GCMC sphere goes. See scripts/make_site_sdf.py for why it is the union."""
+    input:
+        script="scripts/make_site_sdf.py",
+        ligands=FUNNEL + "/data/targets/{target}/ligands.sdf",
+        receptor=FUNNEL + "/data/targets/{target}/receptor.pdb",
+    output:
+        sdf="data/prepared/{target}/site.sdf",
+        receptor="data/prepared/{target}/receptor.pdb",
+    log:
+        "logs/site_sdf_{target}.log",
+    shell:
+        "{PY} {input.script} --ligands {input.ligands} --out {output.sdf} "
+        "--target {wildcards.target} > {log} 2>&1 && cp {input.receptor} {output.receptor}"
+
+
+rule stage:
+    """Copy the prepared receptors, the site SDFs and the content check to thira."""
+    input:
+        expand("data/prepared/{t}/{f}", t=TARGETS, f=["site.sdf", "receptor.pdb"]),
+        check="cluster/check_gcmc_targets.py",
+        sbatch="cluster/gcmc_targets.sbatch",
+    output:
+        "data/staged.txt",
+    shell:
+        "ssh thira 'mkdir -p {REMOTE}/logs {REMOTE}/runs {REMOTE}/prepared /work/ben/al_mace/cluster' && "
+        "rsync -a --delete data/prepared/ thira:{REMOTE}/prepared/ && "
+        "scp -q {input.check} thira:/work/ben/al_mace/cluster/check_gcmc_targets.py && "
+        "ssh thira 'ls -d {REMOTE}/prepared/*/ | wc -l; ls {REMOTE}/prepared/*/site.sdf | wc -l' > {output}"
+
+
+rule cost_submitted:
+    """LATCHED (GCMC_SUBMIT=1). ONE target at toy length, to measure the rate before the full set.
+
+    50 equilibration cycles in blocks of 25, capped at 150, then 25 production cycles. That is a
+    rate measurement and a mechanism check, not a water network: nothing from this run is used as a
+    water position anywhere.
+    """
+    input:
+        "data/staged.txt",
+        sbatch="cluster/gcmc_targets.sbatch",
+    output:
+        "data/cost_submitted.txt",
+    params:
+        index=lambda w: TARGETS.index(COST_TARGET),
+    shell:
+        "[ \"$GCMC_SUBMIT\" = 1 ] || {{ echo 'latched: set GCMC_SUBMIT=1'; exit 1; }}; "
+        "{JOBREG} submit {input.sbatch} --sbatch-arg=--array={params.index}-{params.index} "
+        "--env ROOT={REMOTE}/cost --env N_EQUIL=50 --env N_PROD=25 --env EQUIL_BLOCK=25 "
+        "--env N_EQUIL_MAX=150 --env EQUIL_MAX_HOURS=4 "
+        "--expect '{REMOTE}/cost/runs/*/sites.csv' "
+        "--check 'python3 /work/ben/al_mace/cluster/check_gcmc_targets.py --root {REMOTE}/cost --min-sites 3' "
+        "--question 'what does GCMC water placement cost per bench receptor, and does it place "
+        "occupied sites in the bench pocket at all' "
+        "> {output} 2>&1"
+
+
+rule runs_submitted:
+    """LATCHED (GCMC_SUBMIT=1). All three bench receptors at production length.
+
+    Do not run this before reading the cost run's timing.json: gcmc_md_water measured a 60-fold
+    spread in equilibration time across 15 pockets, so the production length is a decision taken
+    with the measured rate in hand, not before it.
+    """
+    input:
+        "data/cost_submitted.txt",
+        sbatch="cluster/gcmc_targets.sbatch",
+    output:
+        "data/runs_submitted.txt",
+    shell:
+        "[ \"$GCMC_SUBMIT\" = 1 ] || {{ echo 'latched: set GCMC_SUBMIT=1'; exit 1; }}; "
+        "{JOBREG} submit {input.sbatch} --resume --sbatch-arg=--array=0-" + str(len(TARGETS) - 1) +
+        " --env ROOT={REMOTE} "
+        "--expect '{REMOTE}/runs/*/sites.csv' "
+        "--check 'python3 /work/ben/al_mace/cluster/check_gcmc_targets.py --root {REMOTE} --min-sites 5' "
+        "--question 'the GCMC water network of each bench receptor, which the water A/B arms are built from' "
+        "> {output} 2>&1"
+
+
+rule fetch:
+    """Copy the sites, traces and timing receipts back. Run after the job passed its check."""
+    output:
+        directory("data/runs"),
+    shell:
+        "mkdir -p {output} && rsync -a --include='*/' --include='sites.csv' --include='timing.json' "
+        "--include='trace.csv' --include='waters_final.pdb' --exclude='*' thira:{REMOTE}/runs/ {output}/"
+
+
+rule water_tables:
+    """Every table and every figure of the analysis, in one rule because the figures are drawn
+    from the tables and a figure drawn in a second rule can disagree with the table it describes.
+
+    What it writes: the cost and diagnostics table (W1, W4, W5, W10, K3), the per-water recovery
+    table per target (W2, W3, W8, W11 to W14, K1), the per-site table per target (K2, W6, W7), the
+    quarantine record, the excluded-water record with the counts in and out, the placement summary
+    (one-to-one TP/FP/FN, precision and F1 per arm, reported and not claimed), and the three
+    figures with a companion commentary each.
+
+    The analysis functions are `PACKAGE`, called by absolute path: this experiment adds the joins,
+    the per-water indicators a claim table needs and the figures, and reimplements nothing. The
+    prepared receptor and site SDF are `ancient` because the GCMC run already consumed them: their
+    timestamps must not restage or rerun anything, while a missing one is still an error.
+    """
+    input:
+        script="scripts/water_tables.py",
+        package=PACKAGE,
+        check="cluster/check_gcmc_targets.py",
+        runs="data/runs",
+        prepared=ancient(expand("data/prepared/{t}/{f}", t=TARGETS, f=["site.sdf", "receptor.pdb"])),
+        sources=expand(PLBENCH + "/{t}/01_protein/crd/protein.pdb", t=TARGETS),
+    output:
+        cost="data/gcmc_cost.csv",
+        recovery=expand("data/water_recovery_{t}.csv", t=TARGETS),
+        sites=expand("data/gcmc_sites_{t}.csv", t=TARGETS),
+        quarantine="data/quarantine.csv",
+        excluded="data/excluded_waters.csv",
+        summary="data/placement_summary.csv",
+        f_recovery="figures/water_recovery.png",
+        f_occupancy="figures/site_occupancy.png",
+        f_trace="figures/n_trace.png",
+        c_recovery="figures/water_recovery.commentary.md",
+        c_occupancy="figures/site_occupancy.commentary.md",
+        c_trace="figures/n_trace.commentary.md",
+    log:
+        "logs/water_tables.log",
+    shell:
+        "{PY} {input.script} --runs {input.runs} --prepared data/prepared --targets " +
+        ",".join(TARGETS) + " --sources " + PLBENCH +
+        " --cost {output.cost} --recovery-dir data --figure-dir figures > {log} 2>&1"
+
+
+rule recovery_cohort:
+    """What cohort the recovery question needs, and what the arms recovered against a control
+    matched to them point for point. CPU seconds, no GPU, nothing submitted.
+
+    It reads the tables `water_tables` already wrote and does not rewrite any of them, so the
+    published verdicts of amendments 1 and 2 are untouched. Two questions, both arithmetic on
+    intervals: whether the GCMC arm beats as many random accessible points at the SAME point
+    count at every occupancy floor (W18, K6, and the per-target rows beside them), and how many
+    deposited site waters a per-target recovery claim would need before its exact interval could
+    clear anything (W16, K4, K5, and the sweep table the figure is drawn from).
+
+    The intervals are claimcheck's own `relate.clopper_pearson`, imported rather than
+    reimplemented, so the numbers here are the ones `binomial_count` adjudicates against. K4 is
+    the known answer that checks exactly that.
+    """
+    input:
+        script="scripts/recovery_cohort.py",
+        package=PACKAGE[0],
+        relate="/home/ben/code/claimcheck/claimcheck/relate.py",
+        cost="data/gcmc_cost.csv",
+        recovery=expand("data/water_recovery_{t}.csv", t=TARGETS),
+        runs="data/runs",
+        prepared=ancient(expand("data/prepared/{t}/receptor.pdb", t=TARGETS)),
+    output:
+        controls="data/recovery_vs_count.csv",
+        all_sites="data/control_rate_all_sites.csv",
+        zero="data/control_rate_zero_points.csv",
+        sweep="data/recovery_cohort.csv",
+        nofn="data/recovery_cohort_nofn.csv",
+        minimum="data/recovery_cohort_minimum.csv",
+        f_points="figures/recovery_vs_points.png",
+        f_cohort="figures/recovery_cohort.png",
+        c_points="figures/recovery_vs_points.commentary.md",
+        c_cohort="figures/recovery_cohort.commentary.md",
+    log:
+        "logs/recovery_cohort.log",
+    shell:
+        "{PY} {input.script} --runs {input.runs} --prepared data/prepared "
+        "--recovery-dir data --cost {input.cost} --targets " + ",".join(TARGETS) +
+        " --out-controls {output.controls} --out-all-sites {output.all_sites} "
+        "--out-zero {output.zero} --out-sweep {output.sweep} --out-nofn {output.nofn} "
+        "--out-minimum {output.minimum} --figure-dir figures > {log} 2>&1"
