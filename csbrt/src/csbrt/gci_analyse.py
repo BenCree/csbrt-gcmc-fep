@@ -247,7 +247,8 @@ def integrate_titration(
         n_at_upper = max(float(n_points[-1] + slope * (b_upper - b_max)), 0.0)
         b_int = np.concatenate([b_points, [b_upper]])
         n_int = np.concatenate([n_points, [n_at_upper]])
-    return float(np.trapezoid(np.clip(n_int, 0.0, None), b_int)), extrapolated
+    trapezoid = getattr(np, "trapezoid", None) or getattr(np, "trapz")
+    return float(trapezoid(np.clip(n_int, 0.0, None), b_int)), extrapolated
 
 
 def compute_df_bind(

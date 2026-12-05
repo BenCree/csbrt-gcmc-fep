@@ -33,6 +33,7 @@ from prepare_system import WATER_MODES, water_mode_gcmc_enabled  # noqa: E402
 from seeding import derive_loch_seed  # noqa: E402
 
 STAGES = ("preprocess", "equilibrate", "gcmc", "fep", "analysis")
+EXTRA_STAGES = ("gci-rex",)
 
 
 def load_config(path: Path) -> dict:
@@ -221,6 +222,47 @@ def stage_gcmc(cfg: dict, out: Path, dry: bool) -> None:
     run(density, dry=dry)
 
 
+def stage_gci_rex(cfg: dict, out: Path, dry: bool) -> None:
+    """Run adjacent-B replica-exchange Grand Canonical Integration via ``gci_rex.py``."""
+    rex_cfg = cfg.get("gci_rex", {})
+    ligand = need(cfg, "ligand_name", "gci-rex")
+    prefix = str(cfg.get("prefix", ligand))
+    prmtop = Path(need(rex_cfg if "prmtop" in rex_cfg else cfg, "prmtop", "gci-rex"))
+    rst7 = Path(need(rex_cfg if "rst7" in rex_cfg else cfg, "rst7", "gci-rex"))
+    centre = need(rex_cfg, "sphere_centre", "gci-rex")
+    radius = need(rex_cfg, "sphere_radius", "gci-rex")
+    rex_out = Path(rex_cfg.get("output_dir", out / "gci_rex"))
+    cmd = script("gci_rex.py") + [
+        "--prmtop", prmtop,
+        "--rst7", rst7,
+        "--output-dir", rex_out,
+        "--prefix", prefix,
+        "--sphere-centre", *[str(v) for v in centre],
+        "--sphere-radius", str(radius),
+    ]
+    if "b_values" in rex_cfg:
+        cmd += ["--b-values", *[str(v) for v in rex_cfg["b_values"]]]
+    else:
+        cmd += [
+            "--b-min", str(need(rex_cfg, "b_min", "gci-rex")),
+            "--b-max", str(need(rex_cfg, "b_max", "gci-rex")),
+            "--num-windows", str(need(rex_cfg, "num_windows", "gci-rex")),
+        ]
+    for cfg_key, flag in (
+        ("cycles", "--cycles"),
+        ("attempts", "--attempts"),
+        ("md_steps", "--md-steps"),
+        ("swap_interval", "--swap-interval"),
+        ("num_workers", "--num-workers"),
+        ("devices", "--devices"),
+        ("num_ghosts", "--num-ghosts"),
+        ("rex_seed", "--rex-seed"),
+    ):
+        if cfg_key in rex_cfg and rex_cfg[cfg_key] is not None:
+            cmd += [flag, str(rex_cfg[cfg_key])]
+    run(cmd, dry=dry)
+
+
 def stage_fep(cfg: dict, out: Path, dry: bool) -> None:
     from prepare_fep import validate_openfe_water_mode
 
@@ -295,6 +337,7 @@ RUNNERS = {
     "preprocess": stage_preprocess,
     "equilibrate": stage_equilibrate,
     "gcmc": stage_gcmc,
+    "gci-rex": stage_gci_rex,
     "fep": stage_fep,
     "analysis": stage_analysis,
 }
@@ -330,13 +373,14 @@ def _single_stage(stage: str):
 preprocess = _single_stage("preprocess")
 equilibrate = _single_stage("equilibrate")
 gcmc = _single_stage("gcmc")
+gci_rex = _single_stage("gci-rex")
 fep = _single_stage("fep")
 analysis = _single_stage("analysis")
 
 
 def main(argv: list | None = None) -> None:
     p = _base_parser(__doc__)
-    p.add_argument("stage", nargs="?", choices=STAGES,
+    p.add_argument("stage", nargs="?", choices=(*STAGES, *EXTRA_STAGES),
                    help="Run exactly this stage (omit with --all/--from/--through)")
     p.add_argument("--all", action="store_true", help="Run every stage in order")
     p.add_argument("--from", dest="start", choices=STAGES)
