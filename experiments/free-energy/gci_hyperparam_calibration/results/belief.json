@@ -1,0 +1,117 @@
+{
+  "summary": {
+    "nodes": 4,
+    "claims": 3,
+    "artefacts": 0,
+    "recomputed": 3,
+    "by_status": {
+      "falsified": 1,
+      "untested": 2
+    },
+    "stale_pairs": 3,
+    "open_questions": 2,
+    "caveats": 0,
+    "caveat_deliveries": 0,
+    "caveats_undeliverable": 3,
+    "contradictory_triples": 0,
+    "vocabulary": {
+      "predicates": 13,
+      "statuses": 7,
+      "node_kinds": 7,
+      "open_question_statuses": [
+        "assumed",
+        "contested",
+        "untested"
+      ],
+      "caveat_statuses": [
+        "assumed",
+        "contested",
+        "falsified",
+        "untested"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "bulk_tip3p_known_good",
+      "kind": "method",
+      "label": "Impermeable 4.0 A bulk TIP3P water sphere GCI validation"
+    },
+    {
+      "id": "bulk_boundary_leak",
+      "kind": "quantity",
+      "label": "Low-B MD diffusion leak across an unrestrained permeable 4.0 A bulk boundary"
+    },
+    {
+      "id": "hs001_hysteresis",
+      "kind": "quantity",
+      "label": "Forward-versus-reverse B(t) switching hysteresis on EV-A71 2A HS001"
+    },
+    {
+      "id": "hs001_cadence_neff",
+      "kind": "quantity",
+      "label": "Effective sample size and monotonicity across the 2 x 2 MD-cadence by GCMC-attempt grid on EV-A71 2A HS001"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "bulk_boundary_leak --depends_on--> bulk_tip3p_known_good",
+      "subject": "bulk_boundary_leak",
+      "predicate": "depends_on",
+      "object": "bulk_tip3p_known_good",
+      "status": "falsified",
+      "evidence": "the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 seed_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent seed_id(s), nothing resampled lies OUTSIDE the claimed range [0.6, 1]",
+      "note": "",
+      "recomputed_from": "KA1_bulk_restrained_recovers_dg_zero_KNOWN_ANSWER"
+    },
+    {
+      "claim": "hs001_hysteresis --depends_on--> bulk_tip3p_known_good",
+      "subject": "hs001_hysteresis",
+      "predicate": "depends_on",
+      "object": "bulk_tip3p_known_good",
+      "status": "untested",
+      "evidence": "",
+      "note": "",
+      "recomputed_from": "H_neq_slow_shrinks_hysteresis_vs_fast"
+    },
+    {
+      "claim": "hs001_cadence_neff --depends_on--> bulk_tip3p_known_good",
+      "subject": "hs001_cadence_neff",
+      "predicate": "depends_on",
+      "object": "bulk_tip3p_known_good",
+      "status": "untested",
+      "evidence": "",
+      "note": "",
+      "recomputed_from": "H_cadence_8ps_beats_0p5ps_neff"
+    }
+  ],
+  "rests_on": {},
+  "open_questions": [
+    {
+      "claim": "hs001_hysteresis --depends_on--> bulk_tip3p_known_good",
+      "status": "untested",
+      "subject": "hs001_hysteresis",
+      "predicate": "depends_on",
+      "object": "bulk_tip3p_known_good",
+      "predicate_means": "subject's value changes if object changes",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "",
+      "recomputed_from": "H_neq_slow_shrinks_hysteresis_vs_fast",
+      "defined_in": ""
+    },
+    {
+      "claim": "hs001_cadence_neff --depends_on--> bulk_tip3p_known_good",
+      "status": "untested",
+      "subject": "hs001_cadence_neff",
+      "predicate": "depends_on",
+      "object": "bulk_tip3p_known_good",
+      "predicate_means": "subject's value changes if object changes",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "",
+      "recomputed_from": "H_cadence_8ps_beats_0p5ps_neff",
+      "defined_in": ""
+    }
+  ],
+  "caveats": [],
+  "contradictions": []
+}

@@ -32,30 +32,34 @@
 
 \title{\vspace{-1.0cm}\textbf{Automated workflow for water preparation for MD/RBFE calculations in drug discovery}}
 \author{Authors to be decided}
-\date{\small Draft of 5 December 2026}
+\date{\small Draft of 6 December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-\noindent Buried water can change relative binding free energies. We consolidate a scripted `csbrt` workflow for receptor water modes, GCMC placement, frame selection, `openfe 1.10.0` relative free-energy legs and network fitting. Across the public `water\_set` benchmark, the pipeline passes validation on 8 of 8 targets, registered at 0.6 to 1 (agrees). \textbf{What the tests show.} On a separate receptor cohort, placed sites beat random points on 11 of 14 receptors, registered at 0.5 to 1 (agrees). They also predict wet MD sites on 8 of 9 receptors. On the EV-A71 2A protease, the pooled standard-series fit beats heavy-atom count on Pearson (0.59) and Spearman (0.601) differences, matching a published docking run within error. Rerunning failing edges recovers 9 of 9 edges, registered at 0.6 to 1 (agrees). Two-seed GCI titration falsifies pooled monotonicity (0.743). Stage-1 OpenFE validation on hsp90\_kung (3RLP) stages 13 of 13 edges and accepts 9 of 9 tasks, registered at 0.65 to 1 (agrees). On `water\_set`, active-GCMC FEP+ 21-4 lowers per-target RMSE against no-GCMC OpenFE 2024 on 7 of 8 targets, registered at 0.5 to 1 (agrees). \textbf{What is not shown.} Placement F1 is low (0.244). No completed protease arm ran without GCMC seeding (0 of 13 arms). Replicates started from one bound frame (51 of 51 edges). Median range is 0.332 kcal/mol, exceeding 2 kcal/mol on 5 of 51 edges against formal error 0.0686 kcal/mol. Paired GCMC differences track replicate spread (0.631), and paired Spearman differences stay within noise. No completed test isolates water preparation in one engine.
+\noindent Buried water can shift relative binding free energies. We consolidate a scripted `csbrt` workflow for receptor water modes, GCMC placement, frame selection, `openfe 1.10.0` relative free-energy legs and network fitting. Across `water\_set`, the pipeline passes validation on 8 of 8 targets, registered at 0.6 to 1 (agrees).
+
+Placed sites beat random points on 11 of 14 receptors, registered at 0.5 to 1 (agrees). They also predict wet MD sites on 8 of 9 receptors. On EV-A71 2A, the pooled standard-series fit beats heavy-atom count on Pearson (0.59) and Spearman (0.601) differences. Rerunning failing edges recovers 9 of 9 edges, registered at 0.6 to 1 (agrees). Stage-1 OpenFE on hsp90\_kung (3RLP) stages 13 of 13 edges and accepts 9 of 9 tasks, registered at 0.65 to 1 (agrees). On `water\_set`, active-GCMC FEP+ 21-4 lowers ligand RMSE against OpenFE 2024 on 7 of 8 targets, registered at 0.5 to 1 (agrees). Two-seed GCI titration falsifies monotonicity (0.743). Adams replica exchange restores 35 of 35 pairs against 0.9 to 1 (agrees). Bulk calibration shows permeable-boundary leaks (8 of 8 seeds). Multi-replica EV-A71 2A runs reproduce site ranks (0.727) against 0.65 to 1 (agrees).
+
+Placement F1 stays low (0.244). No protease arm ran without GCMC seeding (0 of 13 arms). Replicates started from one bound frame (51 of 51 edges), with median range 0.332 kcal/mol against 0.0686 kcal/mol formal error. Paired GCMC differences track replicate spread (0.631). No completed test isolates water preparation in one engine.
 \end{abstract}
 
 \section{Introduction}
-Relative free-energy perturbation estimates the difference in binding free energy between two similar ligands \citep{wang2015accurate,mey2020best}. Buried water molecules change that difference. When a ligand change displaces or admits water, the calculation must sample the water count as well as the ligand. Plain molecular dynamics exchanges buried water slowly. Grand canonical Monte Carlo (GCMC) inserts and deletes water in a defined region, so it samples the water count directly \citep{ross2015enhancing}.
+Relative free-energy perturbation estimates binding free-energy differences between similar ligands \citep{wang2015accurate,mey2020best,baumann2026openfe}. Buried water networks can alter affinity when ligand changes displace or admit pocket waters \citep{darby2019water,brucemacdonald2018ligand,wahl2019assessing}. Plain molecular dynamics exchanges occluded waters slowly. Grand canonical Monte Carlo (GCMC) inserts and deletes water directly at a target chemical potential \citep{adams1974chemical,adams1975grand,woo2004grand,deng2008computation,ross2015enhancing,samways2020grand}.
 
-Water preparation can therefore enter a calculation in two places. A GCMC run can place the water once before the perturbation, which we call seeding. A sampler can also run inside each window of the bound leg, which we call sampling. These are two interventions, and a test of either needs a control without it.
+Water preparation enters a calculation in two places. GCMC can seed starting frames before alchemical sampling, or run inside bound-leg windows \citep{ross2020enhancing,hui2026grandfep}. Testing either intervention requires an unseeded control within the same engine \citep{hahn2022best,ge2022enhancing}.
 
-This draft has three parts (Fig.~\ref{fig:F1}). First, we describe the workflow stage by stage and say what it automates and what it leaves to the user. Second, we score its water placement against deposited crystal waters. Third, we report the first full campaign that used it, on the protease, and state what that campaign can and cannot decide.
+This draft has three parts (Fig.~\ref{fig:F1}). First, we document the `csbrt` workflow, GCMC site consistency, and GCI calibration \citep{ross2017replica,hatch2025best}. Second, we score water placement against crystal waters and plain MD \citep{samways2020grand}. Third, we audit the EV-A71 2A campaign, cross-engine `water\_set` comparisons, and Stage-1 `openfe 1.10.0` validation \citep{ross2023maximal,amaro2025fair}.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\textwidth,height=0.52\textheight,keepaspectratio]{figures/F1.png}
-\caption{\textbf{Stages of the water-preparation workflow.} Solid boxes show stages with results on disk. Dashed boxes show planned stages. Schematic; no data.}
+\caption{\textbf{Stages of the water-preparation workflow.} Solid boxes show completed stages; dashed boxes show pending stages. Schematic; no data.}
 \label{fig:F1}
 \end{figure}
 
-Best-practice guides ask each edge to report its MBAR uncertainty \citep{shirts2008statistically}, its adjacent lambda overlap and its cycle-closure residual \citep{mey2020best}. These are within-run diagnostics, and a within-run diagnostic cannot show variation that appears only between independent runs. Table~\ref{tab:T1} states where each standard diagnostic stops and what this work adds.
+Best-practice guides recommend reporting MBAR uncertainty \citep{shirts2008statistically}, adjacent lambda overlap, and cycle-closure residuals \citep{mey2020best,hahn2022best}. Those are within-run diagnostics that miss variation between independent runs. Table~\ref{tab:T1} states where standard diagnostics stop and what this work adds.
 
 \begin{table}[htbp]
 \centering
@@ -84,129 +88,129 @@ how accurate is the fit against experiment? & one published correlation & our fi
 
 The consolidated `csbrt` pipeline (release/csbrt-v1, commit e8f29ce) runs the stages below. Each writes a record that the next stage reads.
 
-\textbf{Receptor and ligand preparation.} Receptor preparation normalises proteins under explicit water modes (`unseeded\_dry`, `crystal\_retained` or `gcmc\_seeded`), solvates in a truncated octahedron or dodecahedron and neutralises the box. OpenFE graph parsing verifies ligand coordinates, formal charge conservation and connected topology.
+\textbf{Receptor and ligand preparation.} Preparation normalises proteins under `unseeded\_dry`, `crystal\_retained` or `gcmc\_seeded` modes, solvates in an octahedron or dodecahedron, and neutralises the box. OpenFE parsing verifies ligand coordinates, formal charge conservation, and connected topology.
 
-\textbf{Water placement.} A GCMC run samples water in a 10 \AA{} sphere around the ligand, with 45 buffer waters and an excess chemical potential of -6.09 kcal/mol. The run repeats for 6 replicas of each of 32 ligands. Hydration sites are clustered and merged into one catalogue.
+\textbf{Water placement.} GCMC samples water in a 10 \AA{} ligand sphere with 45 buffers at -6.09 kcal/mol. Runs repeat for 6 replicas of 32 ligands before clustering hydration sites.
 
-\textbf{Frame selection.} The workflow takes either the medoid replica or distinct seeded replicas for independent starting frames. Its final frame becomes the bound starting structure. Averaging water coordinates is invalid because water molecules are indistinguishable.
+\textbf{Frame selection.} The workflow selects the medoid replica or distinct seeded replicas for independent starting frames. Its final frame becomes the bound starting structure. Averaging water coordinates is invalid because water molecules are indistinguishable.
 
-\textbf{Free-energy legs.} Each edge of a supplied network is mapped and run as bound and free `openfe 1.10.0` `RelativeHybridTopologyProtocol` legs across `unseeded\_dry`, `crystal\_retained` and `gcmc\_seeded` with MBAR, replacing SOMD2 in `csbrt`. Unmasked `gcmc\_active` inside NPT `MultiStateSampler` is refused, while historical EV-A71 2A SOMD2 records remain intact. Consolidated preparation enforces leg frame checks and derives deterministic seeds per replicate, leg and window.
+\textbf{Free-energy legs.} Each edge runs bound and free openfe 1.10.0 `RelativeHybridTopologyProtocol` legs with MBAR, replacing SOMD2 in `csbrt`. Legs span `unseeded\_dry`, `crystal\_retained` and `gcmc\_seeded` modes. Unmasked `gcmc\_active` inside NPT `MultiStateSampler` is refused, while historical EV-A71 2A SOMD2 records remain intact. Preparation enforces leg frame checks and deterministic seeds per replicate, leg and window.
 
 \textbf{Network fit.} A weighted least-squares solve converts edge free energies into per-ligand values with one anchor ligand.
 
-\textbf{What is automated, and what is not.} Every step from prepared inputs to fitted values is scripted and writes digests. Receptor protonation, ligand poses and network topology remain supplied inputs. Earlier replicate pooling had no script, and the earlier engine wrote no random seed.
+\textbf{What is automated, and what is not.} Every step from prepared inputs to fitted values is scripted and writes digests. Receptor protonation \citep{olsson2011propka3}, ligand poses \citep{bieniek2022fegrow}, and network topology remain supplied inputs. Earlier replicate pooling had no script, and the earlier engine wrote no random seed.
 
 \subsection{Consolidated workflow validation on the water\_set benchmark}
 
-The consolidated `csbrt` pipeline validates end to end across 8 of 8 targets of the public `water\_set` benchmark, registered at 0.6 to 1 (agrees). Under `crystal\_retained` mode, receptor preparation preserves the exact deposited crystallographic water count in 8 of 8 targets (exact 95\% CI 0.631 to 1, p = 0.00781; agrees), registered at 0.6 to 1. Under `unseeded\_dry` mode, it retains 0 molecules (95\% CI 0 to 0, 8 targets; agrees), registered at 0 molecules. Deterministic seed derivation is reproducible and collision-free across replicates, legs and windows in 8 of 8 targets (exact 95\% CI 0.631 to 1, p = 0.00781; agrees), registered at 0.6 to 1. A seeded uniform draw against edge count is unresolved at 0.217 (95\% CI -0.641 to 0.899, 8 targets, p = 0.599, R\textsuperscript{2} = 0.047; unverifiable), registered at 0, reflecting the small target cohort.
+The consolidated `csbrt` pipeline validates end to end across 8 of 8 targets of the public `water\_set` benchmark, registered at 0.6 to 1 (agrees). Under `crystal\_retained` mode, preparation preserves the exact crystallographic water count in 8 of 8 targets (exact 95\% CI 0.631 to 1, p = 0.00781; agrees), registered at 0.6 to 1. Under `unseeded\_dry` mode, it retains 0 molecules (95\% CI 0 to 0, 8 targets; agrees), registered at 0 molecules. Deterministic seed derivation is reproducible and collision-free across replicates, legs and windows in 8 of 8 targets (exact 95\% CI 0.631 to 1, p = 0.00781; agrees), registered at 0.6 to 1. A seeded uniform draw against edge count is unresolved at 0.217 (95\% CI -0.641 to 0.899, 8 targets, p = 0.599, R\textsuperscript{2} = 0.047; unverifiable), registered at 0, reflecting the small target cohort.
 
 \subsection{Placed water against deposited crystal waters}
 
-The placed water sites match deposited crystal waters better than random points, and the match is weak in absolute terms (Fig.~\ref{fig:F2}). This test uses a separate receptor cohort, not the protease campaign. A predicted point is a site present in at least half of the production samples. A true positive is a one-to-one match to a deposited water within 1.4 \AA{}, a false positive an unmatched point, a false negative an unmatched water. The score is F1, because recall alone rises when water is placed everywhere. The reference waters sit inside a 8 \AA{} sphere of the holo structure, while the placement ran on the apo receptor, so a site in the ligand volume cannot match.
+Placed water sites match crystal waters better than random points, though absolute F1 stays low (Fig.~\ref{fig:F2}). This cohort excludes the protease. Predicted points appear in half of samples. A true positive matches within 1.4 \AA{}. Unmatched predictions are false positives; unmatched waters are false negatives. We score F1 because recall alone rises everywhere. Reference waters sit within 8 \AA{} of holo structures, whereas placement ran on apo receptors, excluding ligand-volume sites.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.80\textwidth,height=0.54\textheight,keepaspectratio]{figures/F2.png}
-\caption{\textbf{Water placement against deposited crystal waters, free run.} One point is one receptor of 14 receptors with deposited waters, from a separate receptor cohort and not from the protease campaign. The axes are the F1 of the placed water sites and of the random control against the deposited waters, matched one to one within 1.4 \AA{}. The placement wins on 11 of 14 receptors, against a registered share of 0.5 to 1 (agrees).}
+\caption{\textbf{Water placement against deposited crystal waters, free run.} Separate receptor cohort, 14 receptors with deposited waters. One point is one receptor plotting placed-site F1 against random F1 within 1.4 \AA{}. No error bars are drawn. Placement wins on 11 of 14 receptors against 0.5 to 1 (agrees).}
 \label{fig:F2}
 \end{figure}
 
-The placement beats the random control on 11 of 14 receptors (95\% CI 0.571 to 1, p = 0.0574; agrees), registered at 0.5 to 1, and on 6 of 7 receptors (95\% CI 0.571 to 1, p = 0.125; agrees) of the frozen run, registered at 0.5 to 1. Against a polar-contact standard it wins on 4 of 4 receptors (95\% CI 1 to 1, p = 0.125; agrees) of the frozen run, registered at 0.5 to 1, while the free run is unresolved at 7 of 9 receptors (95\% CI 0.444 to 1, p = 0.18; unverifiable), registered at 0.5 to 1. The mean F1 is 0.244 (95\% CI 0.155 to 0.331, 14 receptors; agrees) free, registered at 0 to 0.5, and 0.223 (95\% CI 0.129 to 0.313, 7 receptors; agrees) frozen, registered at 0 to 0.5 (Extended Data Fig.~\ref{fig:ED1}, Extended Data Fig.~\ref{fig:ED2}). The deposited waters as their own predictions return 1 (95\% CI 1 to 1, 14 receptors; agrees), registered at 1, and a matched random column is unresolved at 0.535 (95\% CI -0.1 to 0.955, 14 receptors, p = 0.056, R\textsuperscript{2} = 0.286; unverifiable), registered at 0.
+Free-run placement beats random on 11 of 14 receptors (95\% CI 0.571 to 1, p = 0.0574; agrees) against 0.5 to 1. Frozen placement wins on 6 of 7 receptors (95\% CI 0.571 to 1, p = 0.125; agrees) against 0.5 to 1. Against polar contacts, frozen placement wins on 4 of 4 receptors (95\% CI 1 to 1, p = 0.125; agrees) against 0.5 to 1. The free run is unresolved at 0.778 (95\% CI 0.444 to 1, 9 receptors, p = 0.18; unverifiable) against 0.5 to 1. Mean F1 is 0.244 (95\% CI 0.155 to 0.331, 14 receptors; agrees) free against 0 to 0.5, and 0.223 (95\% CI 0.129 to 0.313, 7 receptors; agrees) frozen against 0 to 0.5 (Extended Data Fig.~\ref{fig:ED1}, Extended Data Fig.~\ref{fig:ED2}). Crystal self-prediction returns 1 (95\% CI 1 to 1, 14 receptors; agrees) against 1. Random ranking is unresolved at 0.535 (95\% CI -0.1 to 0.955, 14 receptors, p = 0.056, R\textsuperscript{2} = 0.286; unverifiable) against 0.
 
-As a classifier of which sites plain molecular dynamics keeps wet, the placement beats a label permutation on 8 of 9 receptors (95\% CI 0.667 to 1, p = 0.0391; agrees), registered at 0.5 to 1, and its precision exceeds the base rate on 8 of 9 receptors (95\% CI 0.667 to 1, p = 0.0391; agrees), registered at 0.5 to 1 (Extended Data Fig.~\ref{fig:ED3}). The mean Matthews correlation is unresolved at 0.174 (95\% CI 0.0793 to 0.28, 15 receptors; unverifiable), registered at 0.1 to 1, and the label known answer returns 1 (95\% CI 1 to 1, 9 receptors; agrees), registered at 1. The candidate sites are the only universe here. None of these scores is a binding prediction.
+Against wet MD sites, placement beats label permutation on 8 of 9 receptors (95\% CI 0.667 to 1, p = 0.0391; agrees) against 0.5 to 1 (Extended Data Fig.~\ref{fig:ED3}). Precision exceeds the base rate on 8 of 9 receptors (95\% CI 0.667 to 1, p = 0.0391; agrees) against 0.5 to 1. Mean Matthews correlation is unresolved at 0.174 (95\% CI 0.0793 to 0.28, 15 receptors; unverifiable) against 0.1 to 1. Label self-prediction returns 1 (95\% CI 1 to 1, 9 receptors; agrees) against 1. Only candidate sites enter here; none tests binding affinity.
 
 \subsection{The campaign seeded from GCMC and sampled without it}
 
-Every completed arm of the protease campaign seeds its bound leg from a GCMC water placement and runs the perturbation with the sampler off. The bound-leg records show the sampler off in 12 of 12 arms (exact 95\% CI 0.735 to 1, p = 0.000488; agrees), against a registered share of 0.5 to 1. The bound leg seeds from the placement run in 12 of 12 arms (exact 95\% CI 0.735 to 1, p = 0.000488; agrees), against a registered share of 0.5 to 1. The arms are three replicates each of several protocols, so they are not independent protocols. One further arm, a test without GCMC, has no completed edge, so no arm completed without GCMC seeding: 0 of 13 arms (exact 95\% CI 0 to 0.247, p = 0.000244; agrees), registered at 0 to 0.3. The campaign therefore contains no control for the water stage.
+Every completed arm of the protease campaign seeds its bound leg from GCMC placement and runs perturbation sampling with GCMC off. Bound-leg records show GCMC off in 12 of 12 arms (exact 95\% CI 0.735 to 1, p = 0.000488; agrees), against a registered share of 0.5 to 1. Bound legs seed from placement runs in 12 of 12 arms (exact 95\% CI 0.735 to 1, p = 0.000488; agrees), against a registered share of 0.5 to 1. The arms are three replicates each of several protocols, so they are not independent protocols. No arm completed without GCMC seeding: 0 of 13 arms (exact 95\% CI 0 to 0.247, p = 0.000244; agrees), registered at 0 to 0.3. The campaign therefore contains no control for the water stage.
 
 \subsection{All replicates of an edge start from one water frame}
 
-All replicates of an edge start from the same bound coordinates, so the campaign does not vary the water placement. The per-edge preparation records give one bound-coordinate digest for all replicates in 51 of 51 edges (exact 95\% CI 0.93 to 1, p = 8.88e-16; agrees), against a registered share of 0.9 to 1. This claim was registered after the replicate manifests had been compared, so it is not blind. The bound-leg outputs differ between replicates in 51 of 51 edges (exact 95\% CI 0.93 to 1, p = 8.88e-16; agrees), registered at 0.9 to 1, and the replicate free energies differ in 51 of 51 edges (exact 95\% CI 0.93 to 1, p = 8.88e-16; agrees), registered at 0.9 to 1. A rank correlation registered at 1 on a constant column gives no estimate (unverifiable), as this known answer requires. No record holds a random seed, and the leg script takes no seed argument. Water still moves during each window, so one starting frame does not fix the water during sampling. The scatter below is run-to-run variation from one starting structure, and nobody can reproduce it exactly.
+All replicates of an edge start from the same bound coordinates, so the campaign does not vary water placement. Per-edge preparation records give one bound-coordinate digest across replicates in 51 of 51 edges (exact 95\% CI 0.93 to 1, p = 8.88e-16; agrees), against 0.9 to 1. This claim was registered after replicate manifests had been compared, so it is not blind. Bound-leg outputs differ across replicates in 51 of 51 edges (exact 95\% CI 0.93 to 1, p = 8.88e-16; agrees), registered at 0.9 to 1. Replicate free energies differ in 51 of 51 edges (exact 95\% CI 0.93 to 1, p = 8.88e-16; agrees), registered at 0.9 to 1. A rank correlation registered at 1 on a constant column gives no estimate (unverifiable), as required. No record holds a random seed, and the leg script takes no seed argument. Water still moves during sampling, so one starting frame does not fix water positions. The scatter below is run-to-run variation from one structure and cannot be reproduced exactly.
 
 \subsection{A few outlier edges dominate the scatter}
 
-Most edges reproduce closely, and a few vary by more than half of the experimental affinity span (Fig.~\ref{fig:F3}). The median between-replicate range is 0.332 kcal/mol (95\% CI 0.248 to 0.411, 51 edges; agrees), registered at 0.33 kcal/mol. The range exceeds 2 kcal/mol on 5 of 51 edges (exact 95\% CI 0.0326 to 0.214, p = 2.33e-09; agrees), registered as a share of 0.098. The hand-written diagnosis that this audit reproduces gives the experimental span of the series as 3.97 kcal/mol. The median formal MBAR standard error is 0.0686 kcal/mol over 153 edge-replicates (Extended Data Fig.~\ref{fig:ED4}). Resampling edges instead gives 0.0686 kcal/mol (95\% CI 0.0637 to 0.0802, 51 edges; agrees), registered at 0.069 kcal/mol. A range of three runs is not a standard error, so the two medians give no calibration factor. They do show that the formal error is smaller than the run-to-run variation. The smallest adjacent overlap is below 0.03 in 18 of 153 edge-replicates (exact 95\% CI 0.0712 to 0.18, p = 2.35e-23; agrees), registered as a share of 0.118. That interval treats each edge-replicate as independent, so its width is a lower bound.
+Most edges reproduce closely, whereas a few vary by more than half the experimental affinity span (Fig.~\ref{fig:F3}). Median between-replicate range is 0.332 kcal/mol (95\% CI 0.248 to 0.411, 51 edges; agrees), registered at 0.33 kcal/mol. The range exceeds 2 kcal/mol on 5 of 51 edges (exact 95\% CI 0.0326 to 0.214, p = 2.33e-09; agrees), registered at 0.098. The hand-written diagnosis gives the experimental span as 3.97 kcal/mol. Median formal MBAR standard error is 0.0686 kcal/mol over 153 edge-replicates (Extended Data Fig.~\ref{fig:ED4}). Resampling edges instead gives 0.0686 kcal/mol (95\% CI 0.0637 to 0.0802, 51 edges; agrees), registered at 0.069 kcal/mol. A three-run range is not a standard error, so these medians yield no calibration factor. Formal error is nonetheless smaller than run-to-run variation. Smallest adjacent overlap falls below 0.03 in 18 of 153 edge-replicates (exact 95\% CI 0.0712 to 0.18, p = 2.35e-23; agrees), registered at 0.118. That interval treats edge-replicates as independent, so its width is a lower bound.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.80\textwidth,height=0.54\textheight,keepaspectratio]{figures/F3.png}
-\caption{\textbf{Replicate against replicate in the standard series.} Standard series, one point per edge of 51 edges. The horizontal axis is the relative binding free energy in the first replicate. The vertical axis is the same edge in the second replicate (blue circles) or the third replicate (red squares). The grey line is y = x. No error bars are drawn. The median between-replicate range is 0.332 kcal/mol, registered at 0.33 kcal/mol (agrees). The range exceeds 2 kcal/mol on 5 of 51 edges.}
+\caption{\textbf{Replicate against replicate in the standard series.} Standard EV-A71 2A series, 51 edges. One point is one edge plotting replicate one against replicate two (blue circles) or replicate three (red squares); grey line is y = x. No error bars are drawn. Median range is 0.332 kcal/mol against 0.33 kcal/mol (agrees); 5 of 51 edges exceed 2 kcal/mol.}
 \label{fig:F3}
 \end{figure}
 
-The recomputed tables reproduce the hand-written diagnosis document. Every registered value in this section was transcribed from that document, so these claims test reproduction and not prediction. The document gives potency bounds of pK\_D 5.029 to 7.938. All compounds lie inside them, in 32 of 32 ligands (exact 95\% CI 0.891 to 1, p = 4.66e-10; agrees), against a registered share of 0.85 to 1. Both bounds are attained, in 2 of 32 ligands (exact 95\% CI 0.00766 to 0.208, p = 2.46e-07; agrees), registered as a share of 0.0625. Every outlier-edge value of the document reproduces, in 15 of 15 document values (exact 95\% CI 0.782 to 1, p = 0.000061; agrees), against a registered share of 0.75 to 1. A shuffled pairing reproduces none of them, in 0 of 15 document values (exact 95\% CI 0 to 0.218, p = 0.000061; agrees), against a registered share of 0 to 0.3. The network table matches the raw analysis in 51 of 51 edges (exact 95\% CI 0.93 to 1, p = 8.88e-16; agrees), against a registered share of 0.9 to 1.
+Recomputed tables reproduce the hand-written diagnosis document. Every registered value in this section was transcribed from that document, testing reproduction rather than prediction. The document gives potency bounds of pK\_D 5.029 to 7.938. All compounds lie inside them in 32 of 32 ligands (exact 95\% CI 0.891 to 1, p = 4.66e-10; agrees), against 0.85 to 1. Both bounds are attained in 2 of 32 ligands (exact 95\% CI 0.00766 to 0.208, p = 2.46e-07; agrees), registered at 0.0625. Every documented outlier-edge value reproduces in 15 of 15 document values (exact 95\% CI 0.782 to 1, p = 0.000061; agrees), against 0.75 to 1. A shuffled pairing reproduces none of them in 0 of 15 document values (exact 95\% CI 0 to 0.218, p = 0.000061; agrees), against 0 to 0.3. The network table matches raw analysis in 51 of 51 edges (exact 95\% CI 0.93 to 1, p = 8.88e-16; agrees), against 0.9 to 1.
 
 \subsection{Free-leg failures do not explain the outlier edges}
 
-The free-leg minimisation failures of the standard series do not explain its outlier edges (Extended Data Fig.~\ref{fig:ED6}). The series built its free legs with the first preparation script, which the pipeline later corrected, and its free-leg logs carry constraint-class minimisation failures. The direct form of the hypothesis does not hold. Of the outlier edges, 0 of 5 edges (exact 95\% CI 0 to 0.522, p = 0.0625; refuted) carry such a failure, against a registered share of 0.8 to 1. The weaker form, that failed edges rank high on replicate range, is unresolved at 0.333 (95\% CI 0 to 0.68, 51 edges, p = 0.375; unverifiable), registered at 0.5 to 1, because only three edges carry a failure. Whether the spread of an outlier sits in its free leg is also unresolved, 3 of 5 edges (exact 95\% CI 0.147 to 0.947, p = 1; unverifiable), registered at 0.8 to 1. No bound leg carries a constraint-class failure, 0 (95\% CI 0 to 0, 52 edges; agrees), registered at 0, so the degenerate control on the bound class returns no estimate (unverifiable, registered at 0.5). The range table reproduces the audited scatter, 1 (95\% CI 1 to 1, 51 edges, p = 0.0005, R\textsuperscript{2} = 1; agrees), registered at 1 to 1, and a rotated failure column ranks at chance, 0.356 (95\% CI 0.0957 to 0.564, 51 edges, p = 0.371; agrees), registered at 0.5. This test is narrow: it reads one class of log line, so it does not exclude a misplacement that left no such line.
+Free-leg minimisation failures of the standard series do not explain its outlier edges (Extended Data Fig.~\ref{fig:ED6}). That series built free legs with the initial preparation script, and its free-leg logs record constraint-class minimisation failures. The direct hypothesis fails. Among outlier edges, 0 of 5 edges (exact 95\% CI 0 to 0.522, p = 0.0625; refuted) carry such a failure, against 0.8 to 1. Failed edges ranking high on range is unresolved at 0.333 (95\% CI 0 to 0.68, 51 edges, p = 0.375; unverifiable), registered at 0.5 to 1. Only three edges carry such a failure. Whether outlier spread sits in the free leg is also unresolved, 3 of 5 edges (exact 95\% CI 0.147 to 0.947, p = 1; unverifiable), registered at 0.8 to 1. No bound leg carries a constraint-class failure, 0 (95\% CI 0 to 0, 52 edges; agrees), registered at 0. The degenerate bound-class control returns no estimate (unverifiable, registered at 0.5). The range table reproduces the audited scatter, 1 (95\% CI 1 to 1, 51 edges, p = 0.0005, R\textsuperscript{2} = 1; agrees), registered at 1 to 1. A rotated failure column ranks at chance, 0.356 (95\% CI 0.0957 to 0.564, 51 edges, p = 0.371; agrees), registered at 0.5. This test reads one log class only and cannot rule out unlogged misplacement.
 
-In the replica-exchange series the same failures remove the edge instead of widening it. Its failed edges lost their estimate in 6 of 6 edges (exact 95\% CI 0.541 to 1, p = 0.0312; agrees), against a registered share of 0.5 to 1; that claim was registered after the data existed.
+In the replica-exchange series, the same failures remove edges rather than widening them. Failed edges lost their estimate in 6 of 6 edges (exact 95\% CI 0.541 to 1, p = 0.0312; agrees), against 0.5 to 1; this was registered after the data existed.
 
-Two recorded alternatives were tested beside the failure hypothesis (Extended Data Fig.~\ref{fig:ED5}). Edges with a smaller adjacent overlap have wider replicate ranges, -0.388 (95\% CI -0.593 to -0.132, 51 edges, p = 0.005, R\textsuperscript{2} = 0.15; agrees), registered at -1 to 0. The count of rotatable anchor bonds is unresolved, 0.169 (95\% CI -0.129 to 0.448, 51 edges, p = 0.234, R\textsuperscript{2} = 0.0284; unverifiable), registered at 0 to 1. Doubling the number of lambda windows narrows the range on most of a small selection of edges, 6 of 8 edges (95\% CI 0.5 to 1, p = 0.289; agrees), registered at 0.5 to 1, while the mean reduction is unresolved, 0.723 kcal/mol (95\% CI -0.0784 to 1.55, 8 edges; unverifiable), registered at at least 0 kcal/mol. How those edges were selected is not recorded, so part of any narrowing may be regression to the mean, and the sign-flipped control is unresolved at 0.238 kcal/mol (95\% CI -0.807 to 1.02, 8 edges; agrees), registered at 0 kcal/mol.
+Two recorded alternatives were tested beside the failure hypothesis (Extended Data Fig.~\ref{fig:ED5}). Edges with smaller adjacent overlap have wider replicate ranges, -0.388 (95\% CI -0.593 to -0.132, 51 edges, p = 0.005, R\textsuperscript{2} = 0.15; agrees), registered at -1 to 0. Rotatable anchor bonds are unresolved, 0.169 (95\% CI -0.129 to 0.448, 51 edges, p = 0.234, R\textsuperscript{2} = 0.0284; unverifiable), registered at 0 to 1. Doubling lambda windows narrows the range on 6 of 8 edges (95\% CI 0.5 to 1, p = 0.289; agrees), registered at 0.5 to 1. Mean reduction is unresolved at 0.723 kcal/mol (95\% CI -0.0784 to 1.55, 8 edges; unverifiable), registered at at least 0 kcal/mol. Edge selection is unrecorded, so narrowing may reflect regression to the mean. The sign-flipped control is unresolved at 0.238 kcal/mol (95\% CI -0.807 to 1.02, 8 edges; agrees), registered at 0 kcal/mol.
 
 \subsection{Two network remedies fail their nulls}
 
-An outlier-edge filter does not separate from random removal of the same number of edges (Extended Data Fig.~\ref{fig:ED7}). The filter removes edges by magnitude and closure rules, in an evaluation registered after the data existed. It removes about half of the network edges in each replicate, and the fit is then scored on a subset of the ligands. For rank correlation, the share of random removals that match or beat the filter is 0.208 (95\% CI 0.175 to 0.24, 529 draws; refuted), against a registered bound of 0 to 0.05. For error the share is 0.166 (95\% CI 0.137 to 0.196, 529 draws; refuted), registered at 0 to 0.05. These intervals resample Monte Carlo draws, not replicates, so they give the precision of the null and not the uncertainty of the experiment. The independent unit is the replicate: rank correlation improves in 2 of 3 replicates (exact 95\% CI 0.0943 to 0.992, p = 1; unverifiable), registered at 0.5 to 1, and error improves in 2 of 3 replicates (exact 95\% CI 0.0943 to 0.992, p = 1; unverifiable), registered at 0.5 to 1. Random removal itself changes rank correlation by -0.127 (95\% CI -0.149 to -0.106, 529 draws; agrees), registered at at most 0.05.
+An outlier-edge filter does not separate from random edge removal of equal size (Extended Data Fig.~\ref{fig:ED7}). The filter drops edges by magnitude and closure rules in an evaluation registered after the data existed. It removes about half the edges per replicate, then scores a ligand subset. For rank correlation, the share of random removals matching or beating the filter is 0.208 (95\% CI 0.175 to 0.24, 529 draws; refuted), against 0 to 0.05. For error, that share is 0.166 (95\% CI 0.137 to 0.196, 529 draws; refuted), registered at 0 to 0.05. These intervals resample Monte Carlo draws rather than replicates, measuring null precision only. Over replicates, rank correlation improves in 2 of 3 replicates (exact 95\% CI 0.0943 to 0.992, p = 1; unverifiable), registered at 0.5 to 1. Error improves in 2 of 3 replicates (exact 95\% CI 0.0943 to 0.992, p = 1; unverifiable), registered at 0.5 to 1. Random removal itself shifts rank correlation by -0.127 (95\% CI -0.149 to -0.106, 529 draws; agrees), registered at at most 0.05.
 
-The filter code passes its known answers. A null filter leaves the fit unchanged, with a mean change of 0 (95\% CI 0 to 0, 3 replicates; agrees), registered at 0. Every replicate returns the same value, so this check shows only that the null path does nothing. The unfiltered fit reproduces the documented replicate rank correlations to within 0.000186 (95\% CI 0.00015 to 0.000252, 3 replicates; agrees), against a registered range of 0 to 0.001.
+The filter code passes its known answers. A null filter leaves the fit unchanged, with mean change 0 (95\% CI 0 to 0, 3 replicates; agrees), registered at 0. Every replicate returns the same value, confirming only that the null path does nothing. The unfiltered fit reproduces documented replicate rank correlations within 0.000186 (95\% CI 0.00015 to 0.000252, 3 replicates; agrees), against 0 to 0.001.
 
-A fit weighted by between-replicate spread does not separate from the same weights permuted across edges (Extended Data Fig.~\ref{fig:ED8}). This experiment is exploratory and was registered after the data existed after the filter result, so its own registration gives it no confirmatory weight. For rank correlation, the share of permutations that match or beat the real weights is 0.562 (95\% CI 0.545 to 0.578, 1000 draws; refuted), against a registered bound of 0 to 0.05. For error the share is 0.204 (95\% CI 0.192 to 0.216, 1000 draws; refuted), registered at 0 to 0.05. The permuted-weight control registered a mean change of at most 0.05 and reads 0.0615 (95\% CI 0.0521 to 0.0708, 1000 draws; refuted), so by its own registration any reweighting raises the rank correlation and the spread comparison is unreadable. Per fold the counts are unresolved: 1 of 3 folds (exact 95\% CI 0.0084 to 0.906, p = 1; unverifiable), registered at 0.5 to 1, and 2 of 3 folds (exact 95\% CI 0.0943 to 0.992, p = 1; unverifiable), registered at 0.5 to 1.
+A fit weighted by between-replicate spread does not separate from permuted weights (Extended Data Fig.~\ref{fig:ED8}). This experiment is exploratory and was registered after the data existed after the filter result, carrying no confirmatory weight. For rank correlation, the share of permutations matching or beating spread weights is 0.562 (95\% CI 0.545 to 0.578, 1000 draws; refuted), against 0 to 0.05. For error, that share is 0.204 (95\% CI 0.192 to 0.216, 1000 draws; refuted), registered at 0 to 0.05. The permuted-weight control registered at most 0.05 and reads 0.0615 (95\% CI 0.0521 to 0.0708, 1000 draws; refuted). Any reweighting thus raises rank correlation, making the spread comparison unreadable. Per fold, rank improvement is unresolved at 1 of 3 folds (exact 95\% CI 0.0084 to 0.906, p = 1; unverifiable), registered at 0.5 to 1. Error reduction is also unresolved at 2 of 3 folds (exact 95\% CI 0.0943 to 0.992, p = 1; unverifiable), registered at 0.5 to 1.
 
-The spread-weight code passes its known answers. Zero spread weight returns the baseline fit, with a mean change of 0 (95\% CI 0 to 0, 3 folds; agrees), registered at 0. The baseline reproduces the documented replicate rank correlations to within 0.000186 (95\% CI 0.00015 to 0.000252, 3 folds; agrees), against a registered range of 0 to 0.001.
+The spread-weight code passes its known answers. Zero spread weight returns the baseline fit, with mean change 0 (95\% CI 0 to 0, 3 folds; agrees), registered at 0. The baseline reproduces documented replicate rank correlations within 0.000186 (95\% CI 0.00015 to 0.000252, 3 folds; agrees), against 0 to 0.001.
 
 \subsection{Water sampling inside the perturbation does not separate from replicate noise}
 
-The paired series does not show an effect of water sampling beyond replicate noise (Fig.~\ref{fig:F4}). Each edge ran three times with the sampler on and three times with it off inside each bound-leg window, at 2.5 ns per window. The registration stated the reading of each claim before the runs, and we follow those readings. The rank correlation of on against off is 0.685 (95\% CI 0.496 to 0.818, 51 edges, p = 0.0005, R\textsuperscript{2} = 0.47; refuted), registered at 1. The rows are edge-replicates and the resampling unit is the edge. A registration at perfect rank agreement fails at any noise, so this result shows only that the arms differ. The absolute difference between the arm means tracks the replicate range of the edge, 0.631 (95\% CI 0.416 to 0.795, 51 edges, p = 0.0005, R\textsuperscript{2} = 0.398; refuted), registered at 0, which the registration defines as the replicate spread under a new name (Extended Data Fig.~\ref{fig:ED9}). A random control gives -0.0786 (95\% CI -0.339 to 0.177, 51 edges, p = 0.57, R\textsuperscript{2} = 0.00619; agrees), registered at 0. The hydration test uses the selected edges only and gives 0.771 (95\% CI 0 to 1, 6 edges, p = 0.0965, R\textsuperscript{2} = 0.595; agrees), registered at 0, with an interval that covers the whole positive range.
+The paired series shows no water-sampling effect beyond replicate noise (Fig.~\ref{fig:F4}). Each edge ran three replicates with GCMC on and three with GCMC off at 2.5 ns per window. We follow the pre-run claim registrations. Rank correlation of on against off is 0.685 (95\% CI 0.496 to 0.818, 51 edges, p = 0.0005, R\textsuperscript{2} = 0.47; refuted), registered at 1. Rows are edge-replicates and the resampling unit is the edge. Registering perfect rank agreement fails at any noise, showing only that the arms differ. The mean arm difference tracks the edge replicate range, 0.631 (95\% CI 0.416 to 0.795, 51 edges, p = 0.0005, R\textsuperscript{2} = 0.398; refuted), registered at 0 (Extended Data Fig.~\ref{fig:ED9}). The registration treats this as replicate spread under another name. A random control gives -0.0786 (95\% CI -0.339 to 0.177, 51 edges, p = 0.57, R\textsuperscript{2} = 0.00619; agrees), registered at 0. The hydration test uses selected edges only and gives 0.771 (95\% CI 0 to 1, 6 edges, p = 0.0965, R\textsuperscript{2} = 0.595; agrees), registered at 0, spanning the whole positive range.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.80\textwidth,height=0.54\textheight,keepaspectratio]{figures/F4.png}
-\caption{\textbf{Water sampling on against off in the paired series.} Paired series, 51 edges. One point is one edge-replicate: the relative binding free energy with water sampling on (horizontal) against off (vertical). The line is y = x. No error bars are drawn. The rank correlation is 0.685, registered at 1 (refuted); a registration at perfect agreement fails at any noise, so this shows only that the arms differ.}
+\caption{\textbf{Water sampling on against off in the paired series.} Paired EV-A71 2A series, 51 edges. One point is one edge-replicate plotting GCMC-on against GCMC-off free energy; line is y = x. No error bars are drawn. Rank correlation is 0.685 against 1 (refuted), reflecting noise rather than reordering.}
 \label{fig:F4}
 \end{figure}
 
-Dated replacements and single-run comparisons were registered on the same data, with ranges chosen after seeing it. They are provisional, and the range is the owner's choice. Read as largely rank-preserving, the sampler against the standard protocol gives 0.845 (95\% CI 0.608 to 0.967, 51 edges, p = 0.0005, R\textsuperscript{2} = 0.714; agrees), registered at 0.5 to 1, and the standard against its own replicate gives 0.751 (95\% CI 0.509 to 0.927, 51 edges, p = 0.0005, R\textsuperscript{2} = 0.564; agrees), registered at 0.5 to 1, while the on-off pair is unresolved at 0.685 (95\% CI 0.496 to 0.818, 51 edges, p = 0.0005, R\textsuperscript{2} = 0.47; unverifiable), registered at 0.5 to 1. One sampler run against one standard run gives 0.711 (95\% CI 0.469 to 0.879, 51 edges, p = 0.0005, R\textsuperscript{2} = 0.506; unverifiable), registered at 0.5 to 1, against its own null of one standard run against another, 0.751 (95\% CI 0.509 to 0.927, 51 edges, p = 0.0005, R\textsuperscript{2} = 0.564; agrees), registered at 0.5 to 1. At one window length, one run with the sampler against one without gives 0.626 (95\% CI 0.355 to 0.829, 51 edges, p = 0.0005, R\textsuperscript{2} = 0.392; unverifiable), registered at 0.5 to 1, against 0.769 (95\% CI 0.595 to 0.882, 51 edges, p = 0.0005, R\textsuperscript{2} = 0.591; agrees), registered at 0.5 to 1. The join is sound: one run read by two producers gives 1 (95\% CI 1 to 1, 51 edges, p = 0.0005, R\textsuperscript{2} = 1; agrees), registered at 1 to 1, and a rotated standard run finds nothing, 0.218 (95\% CI -0.0601 to 0.465, 51 edges, p = 0.128, R\textsuperscript{2} = 0.0474; agrees), registered at 0.
+Dated replacements and single-run comparisons used post-data ranges and are provisional. Against the standard protocol, active sampling gives 0.845 (95\% CI 0.608 to 0.967, 51 edges, p = 0.0005, R\textsuperscript{2} = 0.714; agrees) against 0.5 to 1. Standard replicates give 0.751 (95\% CI 0.509 to 0.927, 51 edges, p = 0.0005, R\textsuperscript{2} = 0.564; agrees) against 0.5 to 1. The on-off pair is unresolved at 0.685 (95\% CI 0.496 to 0.818, 51 edges, p = 0.0005, R\textsuperscript{2} = 0.47; unverifiable) against 0.5 to 1. One sampler run against one standard run gives 0.711 (95\% CI 0.469 to 0.879, 51 edges, p = 0.0005, R\textsuperscript{2} = 0.506; unverifiable) against 0.5 to 1. Two standard runs give 0.751 (95\% CI 0.509 to 0.927, 51 edges, p = 0.0005, R\textsuperscript{2} = 0.564; agrees) against 0.5 to 1. At matched window length, one on-off pair gives 0.626 (95\% CI 0.355 to 0.829, 51 edges, p = 0.0005, R\textsuperscript{2} = 0.392; unverifiable) against 0.5 to 1. Two off runs give 0.769 (95\% CI 0.595 to 0.882, 51 edges, p = 0.0005, R\textsuperscript{2} = 0.591; agrees) against 0.5 to 1. Reading one run across two producers gives 1 (95\% CI 1 to 1, 51 edges, p = 0.0005, R\textsuperscript{2} = 1; agrees) against 1 to 1. A rotated standard run finds nothing, 0.218 (95\% CI -0.0601 to 0.465, 51 edges, p = 0.128, R\textsuperscript{2} = 0.0474; agrees) against 0.
 
-Paired Spearman difference tests evaluate correlation changes directly on the same edges. Swapping a standard-run partner from another standard run to a GCMC run changes rank agreement by -0.0397 (95\% CI -0.358 to 0.276, 51 edges, p = 0.833; agrees), registered at 0. At matched window length, swapping a GCMC-off partner to a GCMC-on run gives -0.143 (95\% CI -0.357 to 0.0473, 51 edges, p = 0.185; agrees), registered at 0. The self-copy known answer returns 0 (95\% CI 0 to 0, 51 edges, p = 1; agrees), registered at 0, and the rotated-partner control returns -0.0076 (95\% CI -0.199 to 0.183, 51 edges, p = 0.932; agrees), registered at 0.
+Paired Spearman differences test correlation changes directly. Swapping a standard partner to GCMC changes agreement by -0.0397 (95\% CI -0.358 to 0.276, 51 edges, p = 0.833; agrees) against 0. At matched window length, swapping GCMC-off to GCMC-on gives -0.143 (95\% CI -0.357 to 0.0473, 51 edges, p = 0.185; agrees) against 0. Self-copy returns 0 (95\% CI 0 to 0, 51 edges, p = 1; agrees) against 0. Rotated-partner control returns -0.0076 (95\% CI -0.199 to 0.183, 51 edges, p = 0.932; agrees) against 0.
 
-The closure claims use 20 cycles, every independent cycle of the network. The same cycles close badly with the sampler on and off, 0.845 (95\% CI 0.585 to 0.961, 20 cycles, p = 0.0005, R\textsuperscript{2} = 0.714; refuted), registered at 0, which by its registration means that what spoils closure is not something water sampling touches. The change in closure against the within-arm spread gives 0.471 (95\% CI -0.044 to 0.871, 20 cycles, p = 0.045, R\textsuperscript{2} = 0.222; agrees), registered at 0, with an interval about as wide as that of the control, 0.0602 (95\% CI -0.432 to 0.535, 20 cycles, p = 0.785, R\textsuperscript{2} = 0.00362; agrees), registered at 0. By the registration of that control a correlation of this size is unresolved, so the closure change is shown to be neither seed noise nor a sampler effect. Cycles whose edges report larger formal errors close worse, 0.537 (95\% CI 0.233 to 0.736, 20 cycles, p = 0.0015, R\textsuperscript{2} = 0.288; refuted), registered at 0; that is informative about which cycles are bad and says nothing about the scale of the errors.
+Closure claims use 20 cycles, every independent cycle of the network. The same cycles close badly with sampling on and off, 0.845 (95\% CI 0.585 to 0.961, 20 cycles, p = 0.0005, R\textsuperscript{2} = 0.714; refuted), registered at 0. What spoils closure is therefore untouched by water sampling. Closure change against within-arm spread gives 0.471 (95\% CI -0.044 to 0.871, 20 cycles, p = 0.045, R\textsuperscript{2} = 0.222; agrees), registered at 0. Its interval matches the control width, 0.0602 (95\% CI -0.432 to 0.535, 20 cycles, p = 0.785, R\textsuperscript{2} = 0.00362; agrees), registered at 0. Under that control registration, this correlation is unresolved and establishes neither seed noise nor a sampler effect. Cycles with larger formal errors close worse, 0.537 (95\% CI 0.233 to 0.736, 20 cycles, p = 0.0015, R\textsuperscript{2} = 0.288; refuted), registered at 0. This identifies bad cycles without calibrating error scale.
 
-In the attempt-rate sweep each arm has one replicate on a few edges, and the sweep includes the reference arm, whose difference from itself is zero by construction at the highest rate. The negative correlations of the difference with attempts, -0.731 (95\% CI -0.929 to -0.596, 6 edges, p = 0.0005, R\textsuperscript{2} = 0.535; refuted), registered at 0, and with wall time, -0.528 (95\% CI -0.809 to -0.281, 6 edges, p = 0.0085, R\textsuperscript{2} = 0.278; refuted), registered at 0, are therefore partly built in. By its registration this refutation also means that the reference rate of one move every 1 ps is not shown to be converged. The setting sweep against hydration gives 0.801 (95\% CI 0.174 to 0.893, 6 edges, p = 0.019, R\textsuperscript{2} = 0.641; refuted), registered at 0, from one replicate per arm.
+In the attempt-rate sweep, each arm runs one replicate on a few edges. The sweep includes the reference arm at zero self-difference by construction. Difference correlations with attempts, -0.731 (95\% CI -0.929 to -0.596, 6 edges, p = 0.0005, R\textsuperscript{2} = 0.535; refuted), registered at 0, are thus partly built in. Correlations with wall time behave alike, -0.528 (95\% CI -0.809 to -0.281, 6 edges, p = 0.0085, R\textsuperscript{2} = 0.278; refuted), registered at 0. By registration, the reference rate of one move every 1 ps is not shown to be converged. The setting sweep against hydration gives 0.801 (95\% CI 0.174 to 0.893, 6 edges, p = 0.019, R\textsuperscript{2} = 0.641; refuted), registered at 0, from one replicate per arm.
 
 \subsection{Accuracy against experiment}
 
-Against experiment, our replica-exchange pooled fit and a published reference run both contain the published reference correlation in their intervals. The cohort is the compound series, and the quantity is the Pearson correlation of predicted against measured binding free energy. Our replica-exchange fit gives 0.439 (95\% CI 0.17 to 0.646, 32 ligands, p = 0.004, R\textsuperscript{2} = 0.193; agrees), registered at 0.426, and the published run gives 0.639 (95\% CI 0.404 to 0.808, 32 ligands, p = 0.0005, R\textsuperscript{2} = 0.408; agrees), registered at 0.426; both values come from that publication. The two intervals overlap, and no difference test was registered, so this comparison does not rank the two engines. On the same network the two disagree: per edge 0.0292 (95\% CI -0.245 to 0.587, 52 edges, p = 0.833, R\textsuperscript{2} = 0.000855; refuted), registered at 0.9, and per ligand -0.0259 (95\% CI -0.375 to 0.724, 32 ligands, p = 0.888, R\textsuperscript{2} = 0.000668; refuted), registered at 0.9. Both registrations derived that value from the uncertainties the two engines publish for themselves, so a refutation says that at least one set of uncertainties does not describe its own error.
+Against experiment, our replica-exchange pooled fit and a published reference run both include the published correlation in their intervals. The cohort is the compound series, scored by Pearson correlation against measured binding free energy. Our replica-exchange fit gives 0.439 (95\% CI 0.17 to 0.646, 32 ligands, p = 0.004, R\textsuperscript{2} = 0.193; agrees), registered at 0.426. The published run gives 0.639 (95\% CI 0.404 to 0.808, 32 ligands, p = 0.0005, R\textsuperscript{2} = 0.408; agrees), registered at 0.426. Their intervals overlap without a difference test, so this comparison cannot rank engines. On the same network they disagree: per edge 0.0292 (95\% CI -0.245 to 0.587, 52 edges, p = 0.833, R\textsuperscript{2} = 0.000855; refuted), registered at 0.9, and per ligand -0.0259 (95\% CI -0.375 to 0.724, 32 ligands, p = 0.888, R\textsuperscript{2} = 0.000668; refuted), registered at 0.9. Both registrations used the published engine uncertainties. Refutation implies that at least one engine uncertainty estimate misstates its own error.
 
 \subsection{Standard-series accuracy against experiment and size baseline}
 
-Against experiment on the audited standard EV-A71 2A series (Fig.~\ref{fig:F6}), the pooled fit exceeds heavy-atom count. The paired difference is 0.59 (95\% CI 0.113 to 1.01, 32 ligands, p = 0.048; refuted) on Pearson, registered at 0, and 0.601 (95\% CI 0.0404 to 1.05, 32 ligands, p = 0.035; refuted) on Spearman, registered at 0. Against published docking on the same ligands, differences remain unresolved. Pearson difference is -0.115 (95\% CI -0.388 to 0.122, 32 ligands, p = 0.334; agrees), registered at 0. Spearman difference is -0.129 (95\% CI -0.403 to 0.101, 32 ligands, p = 0.268; agrees), registered at 0, and MAE difference is 0.185 (95\% CI -0.00336 to 0.377, 32 ligands, p = 0.0715; agrees), registered at 0. Controls and individual correlations sit below.
+Against experiment on standard EV-A71 2A (Fig.~\ref{fig:F6}), pooled FEP exceeds size. Paired differences are 0.59 (95\% CI 0.113 to 1.01, 32 ligands, p = 0.048; refuted) on Pearson against 0, and 0.601 (95\% CI 0.0404 to 1.05, 32 ligands, p = 0.035; refuted) on Spearman against 0. Against docking, Pearson (-0.115 (95\% CI -0.388 to 0.122, 32 ligands, p = 0.334; agrees) vs 0), Spearman (-0.129 (95\% CI -0.403 to 0.101, 32 ligands, p = 0.268; agrees) vs 0) and MAE (0.185 (95\% CI -0.00336 to 0.377, 32 ligands, p = 0.0715; agrees) vs 0) differences stay unresolved.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.80\textwidth,height=0.54\textheight,keepaspectratio]{figures/F6.png}
-\caption{\textbf{Standard-series pooled fit and published reference against experiment.} One point is one ligand of 32 ligands. Horizontal: measured binding free energy. Vertical: mean-centred predicted binding free energy from the pooled standard-series fit (filled circles) or the published docking reference run (grey triangles). The solid line is y = x. No error bars are drawn. Against experiment, the paired Pearson difference between our pooled fit and the published run is -0.115, registered at 0 (agrees).}
+\caption{\textbf{Standard-series pooled fit and published reference against experiment.} EV-A71 2A standard series, 32 ligands. One point is one ligand: measured versus mean-centred pooled FEP (circles) or published docking (grey triangles); solid line is y = x. No error bars are drawn. Paired Pearson difference is -0.115 against 0 (agrees).}
 \label{fig:F6}
 \end{figure}
 
 | check or series | estimate [95\% CI] verdict | registered |
 |---|---|---|
-| self-copy MAE diff | 0 [0, 0, p = 1] agrees | 0 |
-| replicate one Spearman check | 0.696 [0.432, 0.86, p = 0.0005] agrees | 0.696 |
-| permuted exp control | -0.0513 [-0.414, 0.332, p = 0.793] agrees | 0 |
+| self-copy MAE | 0 [0, 0, p = 1] agrees | 0 |
+| rep1 Spearman | 0.696 [0.432, 0.86, p = 0.0005] agrees | 0.696 |
+| permuted exp | -0.0513 [-0.414, 0.332, p = 0.793] agrees | 0 |
 | size Spearman | -0.0663 [-0.399, 0.309, p = 0.72] agrees | 0 |
 | size Pearson | -0.0664 [-0.381, 0.287, p = 0.719] agrees | 0 |
 | docking Spearman | 0.665 [0.345, 0.861, p = 0.0005] agrees | 0.665 |
 | docking Pearson | 0.639 [0.404, 0.808, p = 0.0005] agrees | 0.639 |
 | pooled Pearson | 0.524 [0.259, 0.708, p = 0.0015] unverifiable | 0.4 to 1 |
 | pooled Spearman | 0.535 [0.199, 0.774, p = 0.0035] unverifiable | 0.4 to 1 |
-| replicate one Pearson | 0.686 [0.483, 0.836, p = 0.0005] agrees | 0.4 to 1 |
-| replicate one Spearman | 0.696 [0.432, 0.86, p = 0.0005] agrees | 0.4 to 1 |
-| replicate two Pearson | 0.0828 [-0.424, 0.449, p = 0.68] unverifiable | 0.4 to 1 |
-| replicate two Spearman | -0.0609 [-0.454, 0.344, p = 0.743] refuted | 0.4 to 1 |
-| replicate three Pearson | 0.178 [-0.218, 0.488, p = 0.343] unverifiable | 0.4 to 1 |
-| replicate three Spearman | 0.0422 [-0.354, 0.423, p = 0.81] unverifiable | 0.4 to 1 |
-| pooled partial given size | 0.538 [0.226, 0.767, p = 0.0025] unverifiable | 0.3 to 1 |
-| docking partial given size | 0.664 [0.375, 0.873, p = 0.0005] agrees | 0.3 to 1 |
+| rep1 Pearson | 0.686 [0.483, 0.836, p = 0.0005] agrees | 0.4 to 1 |
+| rep1 Spearman | 0.696 [0.432, 0.86, p = 0.0005] agrees | 0.4 to 1 |
+| rep2 Pearson | 0.0828 [-0.424, 0.449, p = 0.68] unverifiable | 0.4 to 1 |
+| rep2 Spearman | -0.0609 [-0.454, 0.344, p = 0.743] refuted | 0.4 to 1 |
+| rep3 Pearson | 0.178 [-0.218, 0.488, p = 0.343] unverifiable | 0.4 to 1 |
+| rep3 Spearman | 0.0422 [-0.354, 0.423, p = 0.81] unverifiable | 0.4 to 1 |
+| pooled partial | 0.538 [0.226, 0.767, p = 0.0025] unverifiable | 0.3 to 1 |
+| docking partial | 0.664 [0.375, 0.873, p = 0.0005] agrees | 0.3 to 1 |
 
 \subsection{Water regimes and cross-engine benchmark across water\_set}
 
@@ -215,7 +219,7 @@ Across `water\_set` (Fig.~\ref{fig:F7}), active-GCMC FEP+ 21-4 lowers per-target
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.80\textwidth,height=0.54\textheight,keepaspectratio]{figures/F7.png}
-\caption{\textbf{No-GCMC OpenFE versus active-GCMC FEP+ edge errors by water regime.} One point is one edge across 8 targets of the public water\_set benchmark. Horizontal: OpenFE 2024 (no-GCMC) absolute edge error. Vertical: FEP+ 21-4 (active-GCMC) cycle-closed absolute edge error. Markers show crystallographic water regime: vermilion circles for labile, orange squares for dewet structural and blue triangles for intact structural edges. The dashed line is y = x. Active-GCMC FEP+ lowers per-target ligand RMSE on 7 of 8 targets, against a registered share of 0.5 to 1 (agrees).}
+\caption{\textbf{No-GCMC OpenFE versus active-GCMC FEP+ edge errors by water regime.} Public water\_set benchmark, 8 targets. One point is one edge plotting OpenFE 2024 against FEP+ 21-4 error; dashed line is y = x. Markers: vermilion circles labile, orange squares dewet, blue triangles intact. FEP+ lowers ligand RMSE on 7 of 8 targets against 0.5 to 1 (agrees).}
 \label{fig:F7}
 \end{figure}
 
@@ -223,16 +227,16 @@ All benchmark targets pass C-alpha superposition within one \AA{} (8 of 8 target
 
 \subsection{Seeded rerun recovery of previously failing edges}
 
-Rerunning the failing EV-A71 2A edges under the seeded pipeline recovers every edge. All rerun edges exist in the manifest (9 of 9 edges (exact 95\% CI 0.664 to 1, p = 0.00391; agrees), registered at 0.6 to 1). Every failing edge yields three accepted replicates in 9 of 9 edges (exact 95\% CI 0.664 to 1, p = 0.00391; agrees), registered at 0.6 to 1. Free-leg minimisation failures never recur in 9 of 9 edges (exact 95\% CI 0.664 to 1, p = 0.00391; agrees), registered at 0.6 to 1. Replicates carry distinct seeds and frames in 9 of 9 edges (exact 95\% CI 0.664 to 1, p = 0.00391; agrees), registered at 0.6 to 1. Because all edges passed, the acceptance control is undefined (unverifiable, registered at 0).
+Rerunning failing EV-A71 2A edges under the seeded pipeline recovers every edge. All rerun edges exist in the manifest (9 of 9 edges (exact 95\% CI 0.664 to 1, p = 0.00391; agrees), registered at 0.6 to 1). Every failing edge yields three accepted replicates in 9 of 9 edges (exact 95\% CI 0.664 to 1, p = 0.00391; agrees), registered at 0.6 to 1. Free-leg minimisation failures never recur in 9 of 9 edges (exact 95\% CI 0.664 to 1, p = 0.00391; agrees), registered at 0.6 to 1. Replicates carry distinct seeds and frames in 9 of 9 edges (exact 95\% CI 0.664 to 1, p = 0.00391; agrees), registered at 0.6 to 1. Because all edges passed, the acceptance control is undefined (unverifiable, registered at 0).
 
 \subsection{Titration pilot on one buried water site}
 
-A two-seed Grand Canonical Integration titration on buried water site HS001 of structure x7259a exposes kinetic hydration trapping within single windows (Fig.~\ref{fig:F5}). The titration probes a 4 \AA{} sphere across 36 windows. At strongly unfavourable Adams values, the first seed passes its leak bound (0.024 waters (95\% CI 0.014 to 0.0347, 15 blocks; agrees) against at most 0.1 waters), whereas the second seed leaves the leak bound unresolved (0.0613 waters (95\% CI 0.022 to 0.113, 15 blocks; unverifiable) against at most 0.1 waters). Near equilibrium -8.04, water fills the site in 5 of 5 blocks (95\% CI 1 to 1; agrees) against 0.9 to 1. Single-seed monotonicity bounds remain unresolved, whereas pooling both seeds falsifies adjacent-window monotonicity (0.743 (95\% CI 0.6 to 0.886, 35 pairs; refuted) against 0.9 to 1), showing kinetic trapping rather than pure seed noise. Across 36 windows, seed agreement and mean offset stay unresolved against the shuffled control.
+A two-seed Grand Canonical Integration titration on buried water site HS001 of structure x7259a exposes kinetic trapping within single windows (Fig.~\ref{fig:F5}). The titration probes a 4 \AA{} sphere across 36 windows. At low Adams values, the first seed passes its leak bound (0.024 waters (95\% CI 0.014 to 0.0347, 15 blocks; agrees) against at most 0.1 waters). The second seed leaves that leak bound unresolved (0.0613 waters (95\% CI 0.022 to 0.113, 15 blocks; unverifiable) against at most 0.1 waters). Near equilibrium -8.04, water fills the site in 5 of 5 blocks (95\% CI 1 to 1; agrees) against 0.9 to 1. Single-seed monotonicity bounds remain unresolved, whereas pooling seeds falsifies adjacent-window monotonicity (0.743 (95\% CI 0.6 to 0.886, 35 pairs; refuted) against 0.9 to 1). This confirms kinetic trapping rather than pure seed noise. Across 36 windows, seed agreement and mean offset stay unresolved against the shuffled control.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\textwidth,height=0.52\textheight,keepaspectratio]{figures/F5.png}
-\caption{\textbf{Grand Canonical Integration titration of buried water site HS001.} One replica of the protease structure x7259a. One point is the mean water count in a 4 \AA{} sphere around site HS001 for one Adams window. Error bars are the standard deviation across the blocks of that window. The red dashed line marks the Adams value -8.04. The grey dotted line marks the 0.1 waters leak bound. Low-B mean occupancy is 0.024 waters against a registered bound of at most 0.1 waters (agrees).}
+\caption{\textbf{Grand Canonical Integration titration of buried water site HS001.} EV-A71 2A x7259a, site HS001 (4 \AA{} sphere, 36 windows). One point is mean water count; error bars are block standard deviations. Red dashed line marks -8.04; grey dotted line marks 0.1 waters. Low-Adams mean is 0.024 waters against at most 0.1 waters (agrees).}
 \label{fig:F5}
 \end{figure}
 
@@ -246,12 +250,12 @@ A two-seed Grand Canonical Integration titration on buried water site HS001 of s
 
 \subsection{Stage-1 OpenFE RelativeHybridTopologyProtocol validation on hsp90\_kung}
 
-Stage-1 `openfe 1.10.0` `RelativeHybridTopologyProtocol` validation on hsp90\_kung (3RLP) stages all edges across `unseeded\_dry`, `crystal\_retained` and `gcmc\_seeded` with zero formal charge change (13 of 13 edges (exact 95\% CI 0.753 to 1, p = 0.000244; agrees), registered at 0.7 to 1). Calibrated Loch placement runs (2,000 attempts per cycle, 0.2 ps cadence, 0.5 ns) achieve mean exchange of 470 (95\% CI 427 to 509, 8 S0 runs; agrees) against at least 50, with 8 of 8 S0 runs (exact 95\% CI 0.631 to 1, p = 0.00781; agrees) exceeding the floor (0.6 to 1). Across the 9 tasks slice (Fig.~\ref{fig:F8}), 9 of 9 tasks (exact 95\% CI 0.664 to 1, p = 0.00391; agrees) pass every acceptance check against 0.65 to 1 at 4.44 GPU-h total measured runtime. Minimum adjacent overlap clears 0.03 on 8 of 9 tasks (exact 95\% CI 0.518 to 0.997, p = 0.0391; unverifiable) against 0.65 to 1; one `gcmc\_seeded` ring-breaking task falls below the floor.
+Stage-1 `openfe 1.10.0` validation on hsp90\_kung (3RLP) stages 13 of 13 edges (exact 95\% CI 0.753 to 1, p = 0.000244; agrees) across three hydration modes with zero charge change, registered at 0.7 to 1. Calibrated Loch placement (2,000 attempts per cycle, 0.2 ps cadence, 0.5 ns) averages 470 (95\% CI 427 to 509, 8 S0 runs; agrees) moves against at least 50. All placement runs clear the exchange floor (8 of 8 S0 runs (exact 95\% CI 0.631 to 1, p = 0.00781; agrees) against 0.6 to 1). Across the 9 tasks slice (Fig.~\ref{fig:F8}), 9 of 9 tasks (exact 95\% CI 0.664 to 1, p = 0.00391; agrees) pass acceptance checks against 0.65 to 1 in 4.44 GPU-h. Minimum adjacent overlap clears 0.03 on 8 of 9 tasks (exact 95\% CI 0.518 to 0.997, p = 0.0391; unverifiable) against 0.65 to 1, missing one `gcmc\_seeded` ring-breaking task.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\textwidth,height=0.52\textheight,keepaspectratio]{figures/F8.png}
-\caption{\textbf{Minimum adjacent MBAR state overlap across Stage-1 OpenFE slice tasks.} Target hsp90\_kung (3RLP), 9 tasks across three perturbation edges and three hydration modes. One bar is the minimum first off-diagonal MBAR state overlap across bound and free legs; no error bars are drawn. Grey marks unseeded\_dry, blue marks crystal\_retained and red marks gcmc\_seeded. The dashed horizontal line marks the 0.03 overlap floor. Tasks exceed that floor on 8 of 9 tasks against a registered share of 0.65 to 1 (unverifiable).}
+\caption{\textbf{Minimum adjacent MBAR state overlap across Stage-1 OpenFE slice tasks.} Target hsp90\_kung (3RLP), 9 tasks. One bar is minimum adjacent MBAR overlap; no error bars are drawn. Grey is unseeded\_dry, blue is crystal\_retained, red is gcmc\_seeded; dashed line is 0.03. Tasks clear the floor on 8 of 9 tasks against 0.65 to 1 (unverifiable).}
 \label{fig:F8}
 \end{figure}
 
@@ -261,6 +265,72 @@ Stage-1 `openfe 1.10.0` `RelativeHybridTopologyProtocol` validation on hsp90\_ku
 | clean twin acceptance | 0 of 8 [0, 0.369, p = 0.00781] agrees | 0 to 0.4 |
 | staging random control | 0.253 [-0.443, 0.739, p = 0.406] unverifiable | 0 |
 | slice random control | -0.0667 [-0.893, 0.744, p = 0.888] unverifiable | 0 |
+
+\subsection{Grand Canonical Integration regime diagnostic and replica exchange}
+
+Archived independent GCI sweeps suffer non-monotonic inversions that shift integrated binding free energies, whereas adjacent Adams replica exchange restores monotonic transitions \citep{ross2017replica,hatch2025best}. Every archived 5 ns sweep across EV-A71 2A and CRY1 (6KX6) shows strict inversions (9 of 9 sweeps (exact 95\% CI 0.664 to 1, p = 0.00391; agrees) against 0.65 to 1). These shift integrated free energies by 0.55 kcal/mol (95\% CI 0.289 to 0.813, 9 sweeps; agrees) against at least 0.05 kcal/mol. Adjacent Adams replica exchange on HS001 restores monotonic pairs in 35 of 35 pairs (95\% CI 1 to 1; agrees) against 0.9 to 1.
+
+Across independent protein families (Extended Data Fig.~\ref{fig:ED10}), crystallographic sites map with zero solute clash (9 of 9 receptors (exact 95\% CI 0.664 to 1, p = 0.00391; agrees) against 0.65 to 1). A three-receptor 1.0 ns slice completes cleanly (3 of 3 receptors (95\% CI 1 to 1; agrees) against 0.9 to 1), with 108 of 108 windows (95\% CI 1 to 1; agrees) passing handoff checks (0.9 to 1). On EV-A71 2A HS005 (Extended Data Fig.~\ref{fig:ED11}), 36 of 36 windows (exact 95\% CI 0.903 to 1, p = 2.91e-11; agrees) pass validity checks (0.85 to 1). HS005 fails low-Adams leak (0.742 waters (95\% CI 0.355 to 1.08, 3 windows; refuted) against at most 0.1 waters) and monotonicity (24 of 35 pairs (95\% CI 0.514 to 0.829; refuted) against 0.9 to 1). Leak differences between groove taf12 and enclosed cavities remain unresolved (0.25 waters (95\% CI -0.0274 to 0.522, 9 windows; unverifiable) against at least 0.05 waters).
+
+| GCI diagnostic control | estimate [95\% CI] verdict | registered |
+|---|---|---|
+| analytical recovery | 8 of 8 [0.631, 1, p = 0.00781] agrees | 0.6 to 1 |
+| inverted refusal | 8 of 8 [0.631, 1, p = 0.00781] agrees | 0.6 to 1 |
+| enclosure vs angle | -0.521 [-0.974, 0.309, p = 0.161] unverifiable | -1 to -0.2 |
+| permuted control | 0.0756 [-0.821, 0.763, p = 0.853] unverifiable | 0 |
+
+\subsection{Grand Canonical Integration boundary and hyperparameter calibration}
+
+On a 30 \AA{} bulk TIP3P water sphere, an unrestrained permeable boundary leaks at low Adams values, whereas an impermeable wall fails physical calibration (Fig.~\ref{fig:F9}). The unrestrained sphere leaks in 8 of 8 seeds (exact 95\% CI 0.631 to 1, p = 0.00781; agrees) against 0.6 to 1. It exceeds the restrained sphere by 2.11 waters (95\% CI 1.59 to 2.76, 8 seeds; agrees) against at least 1 waters. Adding an impermeable wall fails zero-transfer recovery (0 of 8 seeds (exact 95\% CI 0 to 0.369, p = 0.00781; refuted) against 0.6 to 1). It also fails bulk-density calibration (1 of 8 seeds (exact 95\% CI 0.00316 to 0.527, p = 0.0703; refuted) against 0.6 to 1), leaving low-Adams leak unresolved (5 of 8 seeds (exact 95\% CI 0.245 to 0.915, p = 0.727; unverifiable) against 0.6 to 1).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth,height=0.52\textheight,keepaspectratio]{figures/F9.png}
+\caption{\textbf{Bulk TIP3P water sphere calibration with and without boundary walls.} Cubic 30 \AA{} TIP3P box, 8 seeds, 4 \AA{} sphere. Green circles (solid) show impermeable wall; purple squares (dashed) show permeable boundary; dotted line is -8.04 (8.834 waters). Error bars are seed standard deviations. Permeable sphere leaks in 8 of 8 seeds against 0.6 to 1 (agrees).}
+\label{fig:F9}
+\end{figure}
+
+Bidirectional switching on HS001 reveals hysteresis that slower switching reduces (Fig.~\ref{fig:F10}). Fast 5 cycles switching leaves a window gap of 1.11 waters (95\% CI 0.924 to 1.28, 36 windows; agrees) against at least 0.05 waters. Slow 25 cycles switching lowers it by 0.417 waters (95\% CI 0.243 to 0.598, 36 windows; agrees) against at least 0.02 waters. Equilibration truncation \citep{grossfield2019uncertainty} shifts transition occupancy by 0.112 waters (95\% CI 0.0495 to 0.179, 8 seeds; agrees) against at least 0.01 waters. At 8.0 ps, 400 attempts achieves 0.893 (95\% CI 0.821 to 0.946, 8 seeds; agrees) monotonicity against 0.7 to 1. At 2,000 attempts, monotonicity is 0.839 (95\% CI 0.768 to 0.911, 8 seeds; agrees) against 0.75 to 1. Raising attempts fails to boost effective sample count, -4.48 (95\% CI -8.94 to 0.224, 8 seeds; refuted) against at least 1, showing protein relaxation is rate-limiting. Degenerate bulk (`unverifiable` vs 1) and hysteresis (`unverifiable` vs 1) checks return no estimate.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth,height=0.52\textheight,keepaspectratio]{figures/F10.png}
+\caption{\textbf{Bidirectional Adams switching hysteresis on EV-A71 2A site HS001.} EV-A71 2A x7259a HS001, 36 windows and 8 seeds. Points are seed-mean occupancies; no error bars are drawn. Orange circles: fast ramp (5 cycles); blue squares: slow ramp (25 cycles); solid forward, dashed reverse. Fast gap is 1.11 waters against at least 0.05 waters (agrees).}
+\label{fig:F10}
+\end{figure}
+
+| GCI calibration check | estimate [95\% CI] verdict | registered |
+|---|---|---|
+| cadence 8.0 ps vs 0.5 ps Neff | 1.09 [-3.37, 5.71] unverifiable | at least 1 |
+| slow ramp hysteresis count | 6 of 8 [0.349, 0.968, p = 0.289] unverifiable | 0.6 to 1 |
+| hysteresis area reduction | 4.46 waters [-1.87, 10.2] unverifiable | at least 0.5 waters |
+| self-identity dG | 1 [1, 1, p = 0.0005] agrees | 1 |
+| shuffled window control | 0.126 [-0.193, 0.439, p = 0.45] agrees | -0.5 to 0.5 |
+
+\subsection{Multi-replica GCMC site consistency on EV-A71 2A and CRY1}
+
+Multi-replica GCMC runs on EV-A71 2A reproduce site occupancy ranks across replicas and show ligand-discriminating signal in localized pocket neighborhoods (Fig.~\ref{fig:F11}). Protocol audits pass across 32 of 32 ligands (exact 95\% CI 0.891 to 1, p = 4.66e-10; agrees) against 0.85 to 1. Across 33 sites, pairwise rank correlation averages 0.727 (95\% CI 0.688 to 0.764, 32 ligands; agrees) against 0.65 to 1. Three-replica half-averages correlate at 0.862 (95\% CI 0.839 to 0.886, 32 ligands; agrees) against 0.75 to 1. Within-ligand pooled standard deviation of total occupancy is 0.809 (95\% CI 0.729 to 0.908, 32 ligands; agrees) against 0.4 to 2.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\textwidth,height=0.54\textheight,keepaspectratio]{figures/F11.png}
+\caption{\textbf{Multi-replica GCMC site-rank reproducibility on EV-A71 2A.} EV-A71 2A series, 32 ligands, 33 sites, 6 replicas. One point is one ligand: pairwise versus split-half Spearman; dashed line is y = x. Blue circles exceed 1/32 chance; vermilion squares do not. No error bars. Mean pairwise rank correlation is 0.727 against 0.65 to 1 (agrees).}
+\label{fig:F11}
+\end{figure}
+
+Whole-pocket fingerprints fail leave-one-replica-out identification at 0.125 (95\% CI 0.0573 to 0.193, 32 ligands; refuted) against 0.5 to 1. Ligands beat 1/32 chance on 11 of 32 ligands (exact 95\% CI 0.186 to 0.532, p = 0.11; agrees) against 0.15 to 0.65. Localized neighborhoods discriminate ligands above replicate noise in 5 of 17 neighborhoods (95\% CI 0.118 to 0.529; agrees) against 0.1 to 0.7. On cryptochrome CRY1 (6KX6), replicas recover 9 crystal waters within 1.5 \AA{} in 15 of 16 replicas (exact 95\% CI 0.698 to 0.998, p = 0.000519; agrees) against 0.6 to 1. Cluster precision stays low at 0.031 (95\% CI 0.0295 to 0.0321, 16 replicas; agrees) against 0 to 0.1. Consensus occupancies across 98 Loch and 124 grand sites \citep{samways2020grand} agree within 0.0161 (95\% CI -0.00689 to 0.0404, 222 sites; agrees) against -0.08 to 0.08.
+
+| site consistency check | estimate [95\% CI] verdict | registered |
+|---|---|---|
+| EV-A71 overlap vs ICC | 0.481 [0.135, 0.747, p = 0.005] unverifiable | 0.2 to 1 |
+| CRY1 support vs occ | 0.219 [0.0865, 0.345, p = 0.0015] unverifiable | 0.15 to 1 |
+| EV-A71 total occ check | 1 [1, 1, p = 0.0005] agrees | 1 |
+| EV-A71 site occ check | 1 [1, 1, p = 0.0005] agrees | 1 |
+| CRY1 F1 check | 1 [1, 1, p = 0.0005] agrees | 0.95 to 1 |
+| CRY1 member check | 222 of 222 [1, 1] agrees | 1 |
+| EV-A71 ligand control | -0.124 [-0.461, 0.232, p = 0.515] agrees | 0 |
+| EV-A71 site control | 0.0638 [-0.3, 0.425, p = 0.729] agrees | 0 |
+| CRY1 site control | 0.026 [-0.101, 0.163, p = 0.7] agrees | 0 |
 
 \begin{table}[htbp]
 \centering
@@ -298,40 +368,38 @@ The standard series carries a free-leg frame defect from preparation script 3195
 
 Receptor protonation is not recorded, and no pKa prediction was used.
 
-Neither network remedy separates from its null. The paired comparison with the standard protocol compares replicate means with single runs and confounds the sampler with window length and preparation version, while paired Spearman difference tests stay within replicate noise.
+Neither network remedy separates from its null. The paired comparison with the standard protocol mixes replicate means with single runs and confounds window length and preparation version. Paired Spearman difference tests stay within replicate noise.
 
 The water sampling cost is measured at 2.39x whole-task runtime from accounting records rather than adjudicated as a claim.
 
 \subsection{Work needed, and what each piece would decide}
 
-The standard-series accuracy evaluation, paired Spearman difference tests, seeded rerun recovery, `csbrt` validation, water-regime atlas and Stage-1 OpenFE slice validation on hsp90\_kung (3RLP, 13 of 13 edges, 9 of 9 tasks at 4.44 GPU-h) are complete. Two controlled tests remain to isolate water-stage effects within one engine.
+Standard-series accuracy, paired Spearman difference tests, seeded rerun recovery, `csbrt` validation, and the water-regime atlas are complete. Stage-1 OpenFE on hsp90\_kung (3RLP, 13 of 13 edges, 9 of 9 tasks at 4.44 GPU-h), GCI calibration, and site consistency are also complete. Two controlled tests remain to isolate water-stage effects within one engine.
 
-First, the Stage-2 multi-replicate OpenFE campaign on hsp90\_kung (3RLP) across `unseeded\_dry`, `crystal\_retained` and `gcmc\_seeded`, carrying 3 labile, 6 dewet structural and 4 intact structural edges (projected 1,047 to 1,170 GPU-h). Because Stage-1 found low adjacent overlap on one `gcmc\_seeded` ring-breaking task, Stage-2 launch awaits an owner decision on lambda-window count for the two ring-breaking edges.
+First, the Stage-2 multi-replicate OpenFE campaign on hsp90\_kung (3RLP) across `unseeded\_dry`, `crystal\_retained` and `gcmc\_seeded`. It carries 3 labile, 6 dewet structural and 4 intact structural edges (projected 1,047 to 1,170 GPU-h). Stage-2 uses 22 lambda windows on the two ring-breaking edges to resolve the Stage-1 overlap shortfall.
 
-Second, an unseeded EV-A71 2A baseline without GCMC. Extending seeded replicates across the full network will also isolate water placement on the protease, at measured per-run SOMD2 costs of 3.62 GPU h (95\% CI 3.54 to 3.7, 51 edges; agrees), registered at 2 to 6 GPU h, and 1.68 GPU h (95\% CI 1.6 to 1.76, 42 edges; agrees), registered at 1 to 3 GPU h.
+Second, an unseeded EV-A71 2A baseline without GCMC. Extending seeded replicates across the full network will isolate water placement on the protease. Measured per-run SOMD2 costs are 3.62 GPU-h (95\% CI 3.54 to 3.7, 51 edges; agrees) against 2 to 6 GPU-h, and 1.68 GPU-h (95\% CI 1.6 to 1.76, 42 edges; agrees) against 1 to 3 GPU-h.
 
-The seeded replicate design starts each replicate from its own placement run rather than from one shared frame, and a shim applies a recorded seed. The first chosen frame is the completed campaign's own frame in 25 of 25 ligands (exact 95\% CI 0.863 to 1, p = 5.96e-08; agrees), registered at 0.8 to 1, bridging back to it. Each ligand has three distinct placement runs in 25 of 25 ligands (exact 95\% CI 0.863 to 1, p = 5.96e-08; agrees), registered at 0.8 to 1, and their final frames differ in which sites hold water in 25 of 25 ligands (exact 95\% CI 0.863 to 1, p = 5.96e-08; agrees), registered at 0.5 to 1. The mean number of differing sites per pair is 12.2 sites (95\% CI 11.5 to 13, 25 ligands; agrees), registered at at least 1 sites. A frame against itself differs nowhere, 0 sites (95\% CI 0 to 0, 25 ligands; agrees), registered at 0 sites, and a random control does not track the difference, -0.245 (95\% CI -0.601 to 0.166, 25 ligands, p = 0.234, R\textsuperscript{2} = 0.06; agrees), registered at 0.
+The seeded replicate design starts each replicate from its own placement run rather than one shared frame, applying a recorded seed. The first chosen frame matches the completed campaign's frame in 25 of 25 ligands (exact 95\% CI 0.863 to 1, p = 5.96e-08; agrees), registered at 0.8 to 1. Each ligand has three distinct placement runs in 25 of 25 ligands (exact 95\% CI 0.863 to 1, p = 5.96e-08; agrees), registered at 0.8 to 1. Their final frames differ in site occupancy in 25 of 25 ligands (exact 95\% CI 0.863 to 1, p = 5.96e-08; agrees), registered at 0.5 to 1. Mean differing sites per pair is 12.2 sites (95\% CI 11.5 to 13, 25 ligands; agrees), registered at at least 1 sites. A frame against itself differs nowhere, 0 sites (95\% CI 0 to 0, 25 ligands; agrees), registered at 0 sites. A random control does not track that difference, -0.245 (95\% CI -0.601 to 0.166, 25 ligands, p = 0.234, R\textsuperscript{2} = 0.06; agrees), registered at 0.
 
-The Stage-2 multi-replicate OpenFE campaign on hsp90\_kung (3RLP) across `unseeded\_dry`, `crystal\_retained` and `gcmc\_seeded` is staged (1,047 to 1,170 GPU-h) and awaits the owner decision on ring-breaking lambda windows before execution.
+The Stage-2 multi-replicate OpenFE campaign on hsp90\_kung (3RLP) across `unseeded\_dry`, `crystal\_retained` and `gcmc\_seeded` is staged (1,047 to 1,170 GPU-h) with 22 lambda windows on the two ring-breaking edges.
 
 A control without GCMC on the full EV-A71 2A network is planned, and it has no result yet.
 
-The `csbrt` workflow validates 8 of 8 targets of the public benchmark against 0.6 to 1 (agrees). Rerunning failing protease edges recovers 9 of 9 edges against 0.6 to 1 (agrees). Completed replicates started from one frame in 51 of 51 edges against 0.9 to 1 (agrees), with median range 0.332 kcal/mol against 0.33 kcal/mol (agrees). No completed test isolates the water stage in one engine.
+The `csbrt` workflow validates 8 of 8 targets of `water\_set` against 0.6 to 1 (agrees). Rerunning failing protease edges recovers 9 of 9 edges against 0.6 to 1 (agrees). Completed replicates started from one frame in 51 of 51 edges against 0.9 to 1 (agrees), with median range 0.332 kcal/mol against 0.33 kcal/mol (agrees). Adams replica exchange restores 35 of 35 pairs against 0.9 to 1 (agrees). Multi-replica EV-A71 2A runs reproduce site ranks (0.727) against 0.65 to 1 (agrees). No completed test isolates the water stage in one engine.
 
 \section{Methods}
-\textbf{Series, kept apart.} The water placement series samples water around each ligand before any perturbation. The standard series runs three replicates of each edge without replica exchange. The paired series runs each edge with the sampler on and off. A replica-exchange series carries the accuracy comparison. Values are read from each series' own records and are never merged.
+\textbf{Series, kept apart.} Water placement samples water around each ligand before perturbation. The standard series runs three replicates without replica exchange; the paired series runs GCMC on and off; a replica-exchange series carries the accuracy comparison. Records are never merged.
 
-\textbf{Water placement series.} The sampler runs in a 10 \AA{} sphere with 45 buffer waters, an excess chemical potential of -6.09 kcal/mol and a standard volume read from the same record, with no bulk moves. Dynamics use a 2 fs timestep, particle-mesh Ewald with a 12 \AA{} cutoff and a switching function, and the pressure stage runs at 1 bar. Production writes one frame per cycle, and hydration sites are clustered from those frames.
+\textbf{Water placement and site consistency.} Placement runs in a 10 \AA{} sphere with 45 buffers at -6.09 kcal/mol without bulk moves, using a 2 fs timestep, PME (12 \AA{} cutoff) and 1 bar pressure stage. Site consistency compares 6 EV-A71 2A replicas across 33 sites and 12 `grand` \citep{samways2020grand} against 4 Loch replicas on CRY1 (6KX6).
 
-\textbf{Settings shared by the EV-A71 2A SOMD2 series.} Ligands carry AM1-BCC charges and GAFF2 parameters, and the protein uses ff14SB in TIP3P water with 10 \AA{} truncated-octahedron padding. Preparation uses BioSimSpace 2026.1.0 and AmberTools 24.8. Legs run in somd2 2026.1.0 (NPT, 300 K, 1 atm, Langevin middle integrator, barostat every 25 steps, 4 fs timestep, HMR 1.5, PME 7.5 \AA{} cutoff). Each leg uses 11 windows, 100 ps equilibration at 2 fs, and 1 ps energy writes.
+\textbf{SOMD2 settings (EV-A71 2A).} Ligands use AM1-BCC and GAFF2; protein uses ff14SB in TIP3P with 10 \AA{} padding via BioSimSpace 2026.1.0 and AmberTools 24.8. Legs run in somd2 2026.1.0 (NPT, 300 K, 1 atm, barostat 25 steps, 4 fs timestep, HMR 1.5 \citep{hopkins2015hmr}, PME 7.5 \AA{}, 11 windows, 100 ps equilibration at 2 fs, 1 ps writes). Standard runs 5 ns (3195ef9b); paired runs 2.5 ns (8c5add16) with GCMC in a 10 \AA{} sphere (45 buffers, -6.09 kcal/mol, 30.345 cubic \AA{}, 1 ps interval).
 
-\textbf{Per SOMD2 series.} The standard series runs 5 ns per window (3195ef9b). The paired series runs 2.5 ns per window (8c5add16), with GCMC active in a 10 \AA{} sphere (45 buffers, -6.09 kcal/mol, standard volume 30.345 cubic \AA{}, move interval 1 ps).
+\textbf{OpenFE RelativeHybridTopologyProtocol (3RLP).} Consolidated `csbrt` (e8f29ce) runs `openfe 1.10.0` HREX in OpenMM \citep{eastman2017openmm7} across `unseeded\_dry`, `crystal\_retained` and `gcmc\_seeded` (1.0 nm complex, 1.5 nm solvent, 3.0 amu HMR); `gcmc\_active` inside NPT `MultiStateSampler` is refused. Stage-1 runs 0.1 ns plus 0.25 ns; Stage-2 uses 1.0 ns plus 5.0 ns and 22 windows on ring-breaking edges. Calibrated Loch seeding runs 2,000 attempts every 0.2 ps for 0.5 ns.
 
-\textbf{OpenFE RelativeHybridTopologyProtocol (3RLP).} Consolidated `csbrt` (e8f29ce) runs `openfe 1.10.0` HREX across `unseeded\_dry`, `crystal\_retained` and `gcmc\_seeded` with 1.0 nm complex padding, 1.5 nm solvent padding and 3.0 amu HMR; `gcmc\_active` inside NPT `MultiStateSampler` is refused. Stage-1 slice tasks run 0.1 ns equilibration plus 0.25 ns production; Stage-2 uses 1.0 ns plus 5.0 ns. Calibrated Loch GCMC seeding runs 2,000 attempts per cycle every 0.2 ps over 0.5 ns.
+\textbf{Grand Canonical Integration.} Titrations follow Adams formalism \citep{adams1974chemical,adams1975grand,ross2017replica} in 4 \AA{} spheres with 100 buffers across 5 ns archived sweeps and 1.0 ns Stage-B sweeps. Bulk calibration compares impermeable walls against permeable boundaries in a 30 \AA{} box; HS001 sweeps vary cadence (0.5 ps vs 8.0 ps), attempts (400 vs 2,000), equilibration truncation \citep{grossfield2019uncertainty}, and switching rate (5 cycles vs 25 cycles).
 
-\textbf{Analysis.} Edge free energies use MBAR \citep{shirts2008statistically}, and ligand values come from weighted least-squares network fits. Water sampling follows grand canonical formalism \citep{ross2015enhancing}. EV-A71 2A SOMD2 legs wrote no seed.
-
-\textbf{Claims and statistics.} Claims register in context.toml and adjudicate via claimcheck in Snakemake \citep{molder2021snakemake}, with post-data claims marked. Intervals use 95\% bootstrap over the resampling unit or exact Clopper-Pearson bounds \citep{clopper1934use} with two-sided binomial p against one half. A claim \textit{agrees}, is \textit{refuted} or is \textit{unverifiable} against its registered target, printed in the same paragraph. We read every result in this document at build time from the claims.json files named in atom\_claims.tsv: 150 claims from 14 claims files. Protocol constants live in \nolinkurl{config/constants.toml} with each source path. The verdicts use these digests of claimcheck relate.py: 03129ffa0ca72065 (claimcheck commit 7203a90; 3 files), 0675db6ae7ceaf7c (claimcheck commit bf6af30; 3 files), 06a53c4bf7088d50 (claimcheck commit 96b9697; 2 files), 34b19117227b60b0 (claimcheck commit 37339cc; 2 files), b25c2aed2a2ccd2a (claimcheck commit afc00fa; 2 files), a9d417e6b019eb09 (claimcheck commit 7211614; 2 files). \nolinkurl{Results/digests.tsv} lists each checker and context.toml digest. \nolinkurl{Results/tokens.tsv} lists every printed token and its source. Each rebuild re-reads every claims file and stops if any verdict changes.
+\textbf{Analysis and statistics.} Edge free energies use MBAR \citep{shirts2008statistically}; ligand values use weighted least squares. Claims register in context.toml and adjudicate via claimcheck in Snakemake \citep{molder2021snakemake}. Intervals use 95\% bootstrap or exact Clopper-Pearson bounds \citep{clopper1934use} with two-sided binomial p against one half. A claim \textit{agrees}, is \textit{refuted} or is \textit{unverifiable} against its registered target. We read every result in this document at build time from the claims.json files named in atom\_claims.tsv: 201 claims from 17 claims files. Protocol constants live in \nolinkurl{config/constants.toml} with each source path. The verdicts use these digests of claimcheck relate.py: 34b19117227b60b0 (claimcheck commit 37339cc; 5 files), 03129ffa0ca72065 (claimcheck commit 7203a90; 3 files), 0675db6ae7ceaf7c (claimcheck commit bf6af30; 3 files), 06a53c4bf7088d50 (claimcheck commit 96b9697; 2 files), b25c2aed2a2ccd2a (claimcheck commit afc00fa; 2 files), a9d417e6b019eb09 (claimcheck commit 7211614; 2 files). \nolinkurl{Results/digests.tsv} lists each checker and context.toml digest. \nolinkurl{Results/tokens.tsv} lists every printed token and its source. Each rebuild re-reads every claims file and stops if any verdict changes.
 
 \section*{Data and Code Availability}
 No public deposit exists yet, and the choice of repository is a decision of the project owner. The file \nolinkurl{results/tokens.tsv} of this experiment names the source claims file of every printed number. The staged run records of each series are in the data directories of the experiments named in the Methods.
@@ -348,7 +416,7 @@ No public deposit exists yet, and the choice of repository is a decision of the 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.80\textwidth,height=0.54\textheight,keepaspectratio]{figures/ED1.png}
-\caption{\textbf{Water placement F1 in absolute terms, free run.} F1 of the placed water sites per receptor, 14 receptors. The mean is 0.244 against a registered range of 0 to 0.5 (agrees), so the placement is a weak classifier of deposited waters in absolute terms.}
+\caption{\textbf{Water placement F1 in absolute terms, free run.} Free-run water placement F1 per receptor across 14 receptors. Mean is 0.244 against 0 to 0.5 (agrees), showing weak absolute recovery.}
 \label{fig:ED1}
 \end{figure}
 
@@ -357,7 +425,7 @@ No public deposit exists yet, and the choice of repository is a decision of the 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.80\textwidth,height=0.54\textheight,keepaspectratio]{figures/ED2.png}
-\caption{\textbf{Water placement against deposited crystal waters, frozen run.} Frozen-protein run, 4 receptors. The placement beats the polar-contact standard on 4 of 4 receptors, against a registered share of 0.5 to 1 (agrees). The cohort is small, so the same comparison on the free run is unresolved.}
+\caption{\textbf{Water placement against deposited crystal waters, frozen run.} Frozen-protein placement versus polar-contact standard, 4 receptors. Placement wins on 4 of 4 receptors against 0.5 to 1 (agrees).}
 \label{fig:ED2}
 \end{figure}
 
@@ -366,7 +434,7 @@ No public deposit exists yet, and the choice of repository is a decision of the 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.80\textwidth,height=0.54\textheight,keepaspectratio]{figures/ED3.png}
-\caption{\textbf{Placed sites against the sites plain molecular dynamics keeps wet.} One point is one receptor of 9 receptors. The placement beats the label permutation on 8 of 9 receptors, against a registered share of 0.5 to 1 (agrees). The universe of sites is the candidate sites only, so a water that was never a candidate cannot be recalled.}
+\caption{\textbf{Placed sites against the sites plain molecular dynamics keeps wet.} One point is one receptor of 9 receptors over candidate sites only. Placement beats label permutation on 8 of 9 receptors against 0.5 to 1 (agrees).}
 \label{fig:ED3}
 \end{figure}
 
@@ -375,7 +443,7 @@ No public deposit exists yet, and the choice of repository is a decision of the 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.80\textwidth,height=0.54\textheight,keepaspectratio]{figures/ED4.png}
-\caption{\textbf{Formal MBAR standard errors across edge-replicates of the standard series.} Formal MBAR standard error of each of 153 edge-replicates. The median is 0.0686 kcal/mol, registered at 0.069 kcal/mol (agrees). The edge-replicates of one edge are not independent; the interval clustered on the edge is in the text.}
+\caption{\textbf{Formal MBAR standard errors across edge-replicates of the standard series.} Formal MBAR standard error across 153 edge-replicates. Median is 0.0686 kcal/mol against 0.069 kcal/mol (agrees); edge-clustered interval appears in text.}
 \label{fig:ED4}
 \end{figure}
 
@@ -384,7 +452,7 @@ No public deposit exists yet, and the choice of repository is a decision of the 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.80\textwidth,height=0.54\textheight,keepaspectratio]{figures/ED5.png}
-\caption{\textbf{Lambda overlap against replicate range in the standard series.} One point is one edge of 51 edges. Horizontal: the smallest adjacent-window overlap of the edge. Vertical: the between-replicate range. The rank correlation is -0.388 against a registered range of -1 to 0 (agrees).}
+\caption{\textbf{Lambda overlap against replicate range in the standard series.} One point is one edge of 51 edges: minimum adjacent overlap versus replicate range. Rank correlation is -0.388 against -1 to 0 (agrees).}
 \label{fig:ED5}
 \end{figure}
 
@@ -393,7 +461,7 @@ No public deposit exists yet, and the choice of repository is a decision of the 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.80\textwidth,height=0.54\textheight,keepaspectratio]{figures/ED6.png}
-\caption{\textbf{Outlier edges against free-leg minimisation failures.} The outlier edges of the standard series, 5 edges. The count that carry a constraint-class free-leg failure is 0 of 5 edges, against a registered share of 0.8 to 1 (refuted). At this cohort size the count can refute and can never agree.}
+\caption{\textbf{Outlier edges against free-leg minimisation failures.} Standard-series outlier edges, 5 edges. Edges carrying a constraint-class free-leg failure total 0 of 5 edges against 0.8 to 1 (refuted).}
 \label{fig:ED6}
 \end{figure}
 
@@ -402,7 +470,7 @@ No public deposit exists yet, and the choice of repository is a decision of the 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.80\textwidth,height=0.54\textheight,keepaspectratio]{figures/ED7.png}
-\caption{\textbf{Outlier-edge filter against random edge removal on rank correlation.} The share of random same-size removals that match or beat the filter, an empirical one-sided p registered after the data existed. It is 0.208 against a registered bound of 0 to 0.05 (refuted). The interval resamples Monte Carlo draws, not replicates.}
+\caption{\textbf{Outlier-edge filter against random edge removal on rank correlation.} Share of random same-size removals beating the filter, registered after the data existed. Share is 0.208 against 0 to 0.05 (refuted), resampling Monte Carlo draws.}
 \label{fig:ED7}
 \end{figure}
 
@@ -411,7 +479,7 @@ No public deposit exists yet, and the choice of repository is a decision of the 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.80\textwidth,height=0.54\textheight,keepaspectratio]{figures/ED8.png}
-\caption{\textbf{Spread-weighted network fit against permuted weights on rank correlation.} Exploratory experiment, chosen after the filter result, registered after the data existed. The share of permutations that match or beat the real spread weights is 0.562 against a registered bound of 0 to 0.05 (refuted).}
+\caption{\textbf{Spread-weighted network fit against permuted weights on rank correlation.} Exploratory spread weighting, registered after the data existed. Share of permutations beating spread weights is 0.562 against 0 to 0.05 (refuted).}
 \label{fig:ED8}
 \end{figure}
 
@@ -420,8 +488,26 @@ No public deposit exists yet, and the choice of repository is a decision of the 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.80\textwidth,height=0.54\textheight,keepaspectratio]{figures/ED9.png}
-\caption{\textbf{On-off difference against replicate range in the paired series.} Paired series, one point per edge of 51 edges. Horizontal: the absolute difference between the arm means. Vertical: the largest within-arm replicate range of the same edge. The line is y = x; most edges lie above it, where the on-off difference is smaller than the replicate range. The rank correlation is 0.631, registered at 0 (refuted).}
+\caption{\textbf{On-off difference against replicate range in the paired series.} Paired series, 51 edges. One point is one edge: mean arm difference versus max replicate range; line is y = x. Rank correlation is 0.631 against 0 (refuted).}
 \label{fig:ED9}
+\end{figure}
+
+\clearpage
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth,height=0.52\textheight,keepaspectratio]{figures/ED10.png}
+\caption{\textbf{Pocket enclosure versus boundary open solid angle across independent protein families.} Pocket sites (4 \AA{} sphere) across 9 receptors: solute heavy atoms versus open solid-angle fraction out to 6.0 \AA{}. Green circles: single-water cavities; blue squares: multi-water networks; red triangles: open grooves. No error bars. Zero solute clash holds in 9 of 9 receptors against 0.65 to 1 (agrees).}
+\label{fig:ED10}
+\end{figure}
+
+\clearpage
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth,height=0.52\textheight,keepaspectratio]{figures/ED11.png}
+\caption{\textbf{Stage-B GCI titration on EV-A71 2A ligand-bridging site HS005.} EV-A71 2A x7259a HS005 (4 \AA{} sphere, 36 windows at 1.0 ns). Blue circles show tail-half mean occupancy; dotted line marks 0.1 waters. No error bars. Low-Adams occupancy is 0.742 waters against at most 0.1 waters (refuted).}
+\label{fig:ED11}
 \end{figure}
 
 \clearpage

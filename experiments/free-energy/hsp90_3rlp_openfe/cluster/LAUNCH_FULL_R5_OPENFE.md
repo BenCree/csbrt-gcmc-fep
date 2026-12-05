@@ -17,33 +17,46 @@ Computed strictly from `thira` SLURM `sacct` `Elapsed` and `AllocTRES` (`gres/gp
 - **Stage-2 S0 (`55` runs, `11` ligands x `R = 5`)**: `55 * 0.1753 = 9.64 GPU-h` (`9.18` to `10.18 GPU-h`, ~`1.2` to `1.3 h` wall clock on `8` RTX 4000 Ada GPUs).
 - **Stage-2 OpenFE (`195` tasks, `6.0 ns/window` total MD = `17.143x` Stage-1 MD)**: subtracting ~`90 s` fixed setup/serialization overhead per task gives ~`5.37 GPU-h/task` (`4.54` to `5.99 GPU-h/task` uncertainty band). Total at `11` lambda windows = **`1,047` to `1,170 GPU-h`** (~`5.5` to `6.1 days` at `%8` concurrency across `8` idle GPUs on `k0,k1,k2,l0`). Increasing the `30` ring-breaking tasks to `22` windows adds ~`162` to `180 GPU-h` (~`+0.9 days` wall clock).
 
+## Stage-2 Owner-Approved Configuration and Pinned SHA256s
+
+- **Ring-breaking lambda windows**: Owner approved `22` lambda windows (`openfe_full_rb22_settings.yaml`) on the `2` ring-breaking edges (`cmpd 9 -> cmpd 8` and `cmpd 9 -> cmpd 7`, `allow_ring_breaking == 1`, `30` tasks in `data/manifests/full_195_tasks.tsv`). The remaining `11` non-ring-breaking edges (`allow_ring_breaking == 0`, `165` tasks) use `11` lambda windows (`openfe_full_settings.yaml`).
+- **Pinned file SHA256s**:
+  - `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_openfe/cluster/configs/openfe_full_settings.yaml`: `0b351411582f73fcc5b972966fd6a5863f0cfd84626ffb4f5073a799b1cf2024`
+  - `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_openfe/cluster/configs/openfe_full_rb22_settings.yaml`: `b141afe48d30b03f42199ba4ea76c27602f27c6071f310a555183ee176755343`
+  - `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_openfe/context.pending.toml`: `424cef5bd9f6477791ef472a6365811350713969a6ff1f25665a4f249ce80442`
+
 ## Ready-to-Paste Stage-2 Submission Commands
 
-Inputs: `/home/ben/code/projects/free-energy/experiments/hsp90_3rlp_openfe/data/manifests/s0_55_runs.tsv`, `/home/ben/code/projects/free-energy/experiments/hsp90_3rlp_openfe/data/manifests/full_195_tasks.tsv`, and `/home/ben/code/projects/free-energy/experiments/hsp90_3rlp_openfe/cluster/configs/openfe_full_settings.yaml`. Remote root: `thira:/work/ben/hsp90_3rlp_openfe`.
+Inputs: `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_openfe/data/manifests/prep_11_ligands.tsv`, `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_openfe/data/manifests/s0_55_runs.tsv`, `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_openfe/data/manifests/full_195_tasks.tsv`, `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_openfe/cluster/configs/openfe_full_settings.yaml`, and `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_openfe/cluster/configs/openfe_full_rb22_settings.yaml`. Remote root: `thira:/work/ben/hsp90_3rlp_openfe`.
 
 ```bash
-# 1. Record the pre-submission note in /home/ben/code/shared/ledger/SESSION_LOG.jsonl
-#    and move full-campaign claims from context.pending.toml into context.toml
-#    BEFORE creating any Stage-2 files.
-printf '%s\n' '{"event":"note","ts":"2026-12-05T12:00:00Z","note":"hsp90_3rlp_openfe Stage-2 full campaign launch on thira: 55 S0 Loch GCMC runs + 195 OpenFE RelativeHybridTopologyProtocol tasks (13 edges x R=5 x 3 modes at 5.0 ns/window)."}' >> /home/ben/code/shared/ledger/SESSION_LOG.jsonl
-
-# 2. Step A: 55 calibrated S0 GCMC runs (11 hsp90_kung ligands x R=5 replicates)
+# 1. Step A: Idempotent AmberTools prep for all 11 hsp90_kung ligands (CPU-only)
 /home/ben/miniforge3/envs/al_mace/bin/python /home/ben/code/al_mace/jobreg.py submit \
-  /home/ben/code/projects/free-energy/experiments/hsp90_3rlp_openfe/cluster/hsp90_openfe_s0_full.sbatch \
+  /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_openfe/cluster/hsp90_openfe_prep_all.sbatch \
+  --resume \
+  --sbatch-arg=--array=0-10%8 \
+  --remote-script /work/ben/hsp90_3rlp_openfe/hsp90_openfe_prep_all.sbatch \
+  --question "Stage-2 idempotent AmberTools preparation for all 11 hsp90_kung ligands" \
+  --expect "/work/ben/hsp90_3rlp_openfe/prep/*/hsp90_*_solvated.prmtop" \
+  --check "ssh thira 'ls -1 /work/ben/hsp90_3rlp_openfe/prep/*/hsp90_*_solvated.prmtop | wc -l | grep -qx 11'"
+
+# 2. Step B: 55 calibrated S0 GCMC runs (11 hsp90_kung ligands x R=5 replicates)
+/home/ben/miniforge3/envs/al_mace/bin/python /home/ben/code/al_mace/jobreg.py submit \
+  /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_openfe/cluster/hsp90_openfe_s0_full.sbatch \
   --sbatch-arg=--array=0-54%8 \
+  --sbatch-arg=--dependency=afterok:<PREP_JOBID> \
   --remote-script /work/ben/hsp90_3rlp_openfe/hsp90_openfe_s0_full.sbatch \
   --question "Stage-2 55 S0 Loch GCMC runs (11 hsp90_kung ligands x R=5 replicates, 2,000 attempts/cycle) for gcmc_seeded OpenFE frames" \
   --expect "/work/ben/hsp90_3rlp_openfe/s0_full/*/*/prod/production.complete.json" \
   --check "ssh thira 'grep -l completed /work/ben/hsp90_3rlp_openfe/s0_full/*/*/prod/production.complete.json | wc -l | grep -qx 55'"
 
-# 3. Step B: 195 OpenFE RelativeHybridTopologyProtocol tasks (13 edges x R=5 x 3 modes, 5.0 ns/window)
-#    Replace <S0_FULL_JOBID> with the Step A job ID returned by jobreg.py.
+# 3. Step C: 195 OpenFE RelativeHybridTopologyProtocol tasks (13 edges x R=5 x 3 modes, 5.0 ns/window, 22 windows on ring-breaking edges)
 /home/ben/miniforge3/envs/al_mace/bin/python /home/ben/code/al_mace/jobreg.py submit \
-  /home/ben/code/projects/free-energy/experiments/hsp90_3rlp_openfe/cluster/hsp90_openfe_full.sbatch \
-  --sbatch-arg=--array=0-194%8 \
+  /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_openfe/cluster/hsp90_openfe_full.sbatch \
+  --sbatch-arg=--array=0-194%10 \
   --sbatch-arg=--dependency=afterok:<S0_FULL_JOBID> \
   --remote-script /work/ben/hsp90_3rlp_openfe/hsp90_openfe_full.sbatch \
-  --question "Stage-2 full hsp90_kung OpenFE campaign: 13 edges x R=5 replicates x 3 hydration modes at 5.0 ns/window" \
+  --question "Stage-2 full hsp90_kung OpenFE campaign: 13 edges x R=5 replicates x 3 hydration modes at 5.0 ns/window (22 windows on 2 ring-breaking edges)" \
   --expect "/work/ben/hsp90_3rlp_openfe/runs_full/*/*/*/analysis.json" \
   --check "ssh thira '/home/ben/miniforge3/envs/openfe2/bin/python /work/ben/hsp90_3rlp_openfe/check_hsp90_openfe_run.py --root /work/ben/hsp90_3rlp_openfe --manifest /work/ben/hsp90_3rlp_openfe/manifests/full_195_tasks.tsv --runs-subdir runs_full --all'"
 ```

@@ -6,21 +6,25 @@
 <!-- section:abstract -->
 ## Abstract
 
-Buried water can change relative binding free energies. We consolidate a scripted `csbrt` workflow for receptor water modes, GCMC placement, frame selection, `{{c:OPENFE_VERSION}}` relative free-energy legs and network fitting. Across the public `water_set` benchmark, the pipeline passes validation on {{kn:CSBRT_P1}}, registered at {{reg:CSBRT_P1}} ({{v:CSBRT_P1}}). **What the tests show.** On a separate receptor cohort, placed sites beat random points on {{kn:WF1_P1F}}, registered at {{reg:WF1_P1F}} ({{v:WF1_P1F}}). They also predict wet MD sites on {{kn:MDC_P1}}. On the EV-A71 2A protease, the pooled standard-series fit beats heavy-atom count on Pearson ({{est:ST_D4}}) and Spearman ({{est:ST_D5}}) differences, matching a published docking run within error. Rerunning failing edges recovers {{kn:SR_X1}}, registered at {{reg:SR_X1}} ({{v:SR_X1}}). Two-seed GCI titration falsifies pooled monotonicity ({{est:GCI_M3}}). Stage-1 OpenFE validation on hsp90_kung ({{c:RLP_PDB}}) stages {{kn:HO_P1}} and accepts {{kn:HO_S1}}, registered at {{reg:HO_S1}} ({{v:HO_S1}}). On `water_set`, active-GCMC FEP+ 21-4 lowers per-target RMSE against no-GCMC OpenFE 2024 on {{kn:WR_P1}}, registered at {{reg:WR_P1}} ({{v:WR_P1}}). **What is not shown.** Placement F1 is low ({{est:WF1_P3F}}). No completed protease arm ran without GCMC seeding ({{kn:SC_A3}}). Replicates started from one bound frame ({{kn:SC_B1}}). Median range is {{est:SC_C1}}, exceeding {{c:RANGE_CUT}} on {{kn:SC_C2}} against formal error {{est:SC_D1}}. Paired GCMC differences track replicate spread ({{est:AB_G3}}), and paired Spearman differences stay within noise. No completed test isolates water preparation in one engine.
+Buried water can shift relative binding free energies. We consolidate a scripted `csbrt` workflow for receptor water modes, GCMC placement, frame selection, `{{c:OPENFE_VERSION}}` relative free-energy legs and network fitting. Across `water_set`, the pipeline passes validation on {{kn:CSBRT_P1}}, registered at {{reg:CSBRT_P1}} ({{v:CSBRT_P1}}).
+
+Placed sites beat random points on {{kn:WF1_P1F}}, registered at {{reg:WF1_P1F}} ({{v:WF1_P1F}}). They also predict wet MD sites on {{kn:MDC_P1}}. On EV-A71 2A, the pooled standard-series fit beats heavy-atom count on Pearson ({{est:ST_D4}}) and Spearman ({{est:ST_D5}}) differences. Rerunning failing edges recovers {{kn:SR_X1}}, registered at {{reg:SR_X1}} ({{v:SR_X1}}). Stage-1 OpenFE on hsp90_kung ({{c:RLP_PDB}}) stages {{kn:HO_P1}} and accepts {{kn:HO_S1}}, registered at {{reg:HO_S1}} ({{v:HO_S1}}). On `water_set`, active-GCMC FEP+ 21-4 lowers ligand RMSE against OpenFE 2024 on {{kn:WR_P1}}, registered at {{reg:WR_P1}} ({{v:WR_P1}}). Two-seed GCI titration falsifies monotonicity ({{est:GCI_M3}}). Adams replica exchange restores {{kn:GRX_REX1}} against {{reg:GRX_REX1}} ({{v:GRX_REX1}}). Bulk calibration shows permeable-boundary leaks ({{kn:GHC_KA2}}). Multi-replica EV-A71 2A runs reproduce site ranks ({{est:GSC_E2}}) against {{reg:GSC_E2}} ({{v:GSC_E2}}).
+
+Placement F1 stays low ({{est:WF1_P3F}}). No protease arm ran without GCMC seeding ({{kn:SC_A3}}). Replicates started from one bound frame ({{kn:SC_B1}}), with median range {{est:SC_C1}} against {{est:SC_D1}} formal error. Paired GCMC differences track replicate spread ({{est:AB_G3}}). No completed test isolates water preparation in one engine.
 
 <!-- section:introduction -->
 ## Introduction
 
 <!-- atom:Q_GCMC_FEP -->
-Relative free-energy perturbation estimates the difference in binding free energy between two similar ligands {{cite:wang2015accurate; mey2020best}}. Buried water molecules change that difference. When a ligand change displaces or admits water, the calculation must sample the water count as well as the ligand. Plain molecular dynamics exchanges buried water slowly. Grand canonical Monte Carlo (GCMC) inserts and deletes water in a defined region, so it samples the water count directly {{cite:ross2015enhancing}}.
+Relative free-energy perturbation estimates binding free-energy differences between similar ligands {{cite:wang2015accurate; mey2020best; baumann2026openfe}}. Buried water networks can alter affinity when ligand changes displace or admit pocket waters {{cite:darby2019water; brucemacdonald2018ligand; wahl2019assessing}}. Plain molecular dynamics exchanges occluded waters slowly. Grand canonical Monte Carlo (GCMC) inserts and deletes water directly at a target chemical potential {{cite:adams1974chemical; adams1975grand; woo2004grand; deng2008computation; ross2015enhancing; samways2020grand}}.
 
-Water preparation can therefore enter a calculation in two places. A GCMC run can place the water once before the perturbation, which we call seeding. A sampler can also run inside each window of the bound leg, which we call sampling. These are two interventions, and a test of either needs a control without it.
+Water preparation enters a calculation in two places. GCMC can seed starting frames before alchemical sampling, or run inside bound-leg windows {{cite:ross2020enhancing; hui2026grandfep}}. Testing either intervention requires an unseeded control within the same engine {{cite:hahn2022best; ge2022enhancing}}.
 
-This draft has three parts ({{fig:F1}}). First, we describe the workflow stage by stage and say what it automates and what it leaves to the user. Second, we score its water placement against deposited crystal waters. Third, we report the first full campaign that used it, on the protease, and state what that campaign can and cannot decide.
+This draft has three parts ({{fig:F1}}). First, we document the `csbrt` workflow, GCMC site consistency, and GCI calibration {{cite:ross2017replica; hatch2025best}}. Second, we score water placement against crystal waters and plain MD {{cite:samways2020grand}}. Third, we audit the EV-A71 2A campaign, cross-engine `water_set` comparisons, and Stage-1 `{{c:OPENFE_VERSION}}` validation {{cite:ross2023maximal; amaro2025fair}}.
 <!-- /atom -->
 
 <!-- atom:Q_LITERATURE_BASELINE -->
-Best-practice guides ask each edge to report its MBAR uncertainty {{cite:shirts2008statistically}}, its adjacent lambda overlap and its cycle-closure residual {{cite:mey2020best}}. These are within-run diagnostics, and a within-run diagnostic cannot show variation that appears only between independent runs. {{tab:T1}} states where each standard diagnostic stops and what this work adds.
+Best-practice guides recommend reporting MBAR uncertainty {{cite:shirts2008statistically}}, adjacent lambda overlap, and cycle-closure residuals {{cite:mey2020best; hahn2022best}}. Those are within-run diagnostics that miss variation between independent runs. {{tab:T1}} states where standard diagnostics stop and what this work adds.
 <!-- /atom -->
 
 <!-- section:results -->
@@ -31,135 +35,135 @@ Best-practice guides ask each edge to report its MBAR uncertainty {{cite:shirts2
 <!-- atom:WF_STAGES -->
 The consolidated `csbrt` pipeline ({{c:CSBRT_BRANCH}}, commit {{c:CSBRT_COMMIT}}) runs the stages below. Each writes a record that the next stage reads.
 
-**Receptor and ligand preparation.** Receptor preparation normalises proteins under explicit water modes (`unseeded_dry`, `crystal_retained` or `gcmc_seeded`), solvates in a truncated octahedron or dodecahedron and neutralises the box. OpenFE graph parsing verifies ligand coordinates, formal charge conservation and connected topology.
+**Receptor and ligand preparation.** Preparation normalises proteins under `unseeded_dry`, `crystal_retained` or `gcmc_seeded` modes, solvates in an octahedron or dodecahedron, and neutralises the box. OpenFE parsing verifies ligand coordinates, formal charge conservation, and connected topology.
 
-**Water placement.** A GCMC run samples water in a {{c:S0_RADIUS}} sphere around the ligand, with {{c:S0_GHOSTS}} buffer waters and an excess chemical potential of {{c:S0_MU}}. The run repeats for {{c:S0_REPLICAS}} replicas of each of {{c:S0_LIGANDS}} ligands. Hydration sites are clustered and merged into one catalogue.
+**Water placement.** GCMC samples water in a {{c:S0_RADIUS}} ligand sphere with {{c:S0_GHOSTS}} buffers at {{c:S0_MU}}. Runs repeat for {{c:S0_REPLICAS}} replicas of {{c:S0_LIGANDS}} ligands before clustering hydration sites.
 
-**Frame selection.** The workflow takes either the medoid replica or distinct seeded replicas for independent starting frames. Its final frame becomes the bound starting structure. Averaging water coordinates is invalid because water molecules are indistinguishable.
+**Frame selection.** The workflow selects the medoid replica or distinct seeded replicas for independent starting frames. Its final frame becomes the bound starting structure. Averaging water coordinates is invalid because water molecules are indistinguishable.
 
-**Free-energy legs.** Each edge of a supplied network is mapped and run as bound and free `{{c:OPENFE_VERSION}}` `RelativeHybridTopologyProtocol` legs across `unseeded_dry`, `crystal_retained` and `gcmc_seeded` with MBAR, replacing SOMD2 in `csbrt`. Unmasked `gcmc_active` inside NPT `MultiStateSampler` is refused, while historical EV-A71 2A SOMD2 records remain intact. Consolidated preparation enforces leg frame checks and derives deterministic seeds per replicate, leg and window.
+**Free-energy legs.** Each edge runs bound and free {{c:OPENFE_VERSION}} `RelativeHybridTopologyProtocol` legs with MBAR, replacing SOMD2 in `csbrt`. Legs span `unseeded_dry`, `crystal_retained` and `gcmc_seeded` modes. Unmasked `gcmc_active` inside NPT `MultiStateSampler` is refused, while historical EV-A71 2A SOMD2 records remain intact. Preparation enforces leg frame checks and deterministic seeds per replicate, leg and window.
 
 **Network fit.** A weighted least-squares solve converts edge free energies into per-ligand values with one anchor ligand.
 
-**What is automated, and what is not.** Every step from prepared inputs to fitted values is scripted and writes digests. Receptor protonation, ligand poses and network topology remain supplied inputs. Earlier replicate pooling had no script, and the earlier engine wrote no random seed.
+**What is automated, and what is not.** Every step from prepared inputs to fitted values is scripted and writes digests. Receptor protonation {{cite:olsson2011propka3}}, ligand poses {{cite:bieniek2022fegrow}}, and network topology remain supplied inputs. Earlier replicate pooling had no script, and the earlier engine wrote no random seed.
 <!-- /atom -->
 
 ### Consolidated workflow validation on the water_set benchmark
 
 <!-- atom:CSBRT_ADOPTION -->
-The consolidated `csbrt` pipeline validates end to end across {{kn:CSBRT_P1}} of the public `water_set` benchmark, registered at {{reg:CSBRT_P1}} ({{v:CSBRT_P1}}). Under `crystal_retained` mode, receptor preparation preserves the exact deposited crystallographic water count in {{fullk:CSBRT_KA1}}, registered at {{reg:CSBRT_KA1}}. Under `unseeded_dry` mode, it retains {{full:CSBRT_KA2}}, registered at {{reg:CSBRT_KA2}}. Deterministic seed derivation is reproducible and collision-free across replicates, legs and windows in {{fullk:CSBRT_P2}}, registered at {{reg:CSBRT_P2}}. A seeded uniform draw against edge count is unresolved at {{full:CSBRT_RC1}}, registered at {{reg:CSBRT_RC1}}, reflecting the small target cohort.
+The consolidated `csbrt` pipeline validates end to end across {{kn:CSBRT_P1}} of the public `water_set` benchmark, registered at {{reg:CSBRT_P1}} ({{v:CSBRT_P1}}). Under `crystal_retained` mode, preparation preserves the exact crystallographic water count in {{fullk:CSBRT_KA1}}, registered at {{reg:CSBRT_KA1}}. Under `unseeded_dry` mode, it retains {{full:CSBRT_KA2}}, registered at {{reg:CSBRT_KA2}}. Deterministic seed derivation is reproducible and collision-free across replicates, legs and windows in {{fullk:CSBRT_P2}}, registered at {{reg:CSBRT_P2}}. A seeded uniform draw against edge count is unresolved at {{full:CSBRT_RC1}}, registered at {{reg:CSBRT_RC1}}, reflecting the small target cohort.
 <!-- /atom -->
 
 ### Placed water against deposited crystal waters
 
 <!-- atom:WP_F1 -->
-The placed water sites match deposited crystal waters better than random points, and the match is weak in absolute terms ({{fig:F2}}). This test uses a separate receptor cohort, not the protease campaign. A predicted point is a site present in at least half of the production samples. A true positive is a one-to-one match to a deposited water within {{c:F1_MATCH_CUT}}, a false positive an unmatched point, a false negative an unmatched water. The score is F1, because recall alone rises when water is placed everywhere. The reference waters sit inside a {{c:F1_SPHERE}} sphere of the holo structure, while the placement ran on the apo receptor, so a site in the ligand volume cannot match.
+Placed water sites match crystal waters better than random points, though absolute F1 stays low ({{fig:F2}}). This cohort excludes the protease. Predicted points appear in half of samples. A true positive matches within {{c:F1_MATCH_CUT}}. Unmatched predictions are false positives; unmatched waters are false negatives. We score F1 because recall alone rises everywhere. Reference waters sit within {{c:F1_SPHERE}} of holo structures, whereas placement ran on apo receptors, excluding ligand-volume sites.
 
-The placement beats the random control on {{fullk:WF1_P1F}}, registered at {{reg:WF1_P1F}}, and on {{fullk:WF1_P1Z}} of the frozen run, registered at {{reg:WF1_P1Z}}. Against a polar-contact standard it wins on {{fullk:WF1_P2Z}} of the frozen run, registered at {{reg:WF1_P2Z}}, while the free run is unresolved at {{fullk:WF1_P2F}}, registered at {{reg:WF1_P2F}}. The mean F1 is {{full:WF1_P3F}} free, registered at {{reg:WF1_P3F}}, and {{full:WF1_P3Z}} frozen, registered at {{reg:WF1_P3Z}} ({{fig:ED1}}, {{fig:ED2}}). The deposited waters as their own predictions return {{full:WF1_K1F}}, registered at {{reg:WF1_K1F}}, and a matched random column is unresolved at {{full:WF1_R1F}}, registered at {{reg:WF1_R1F}}.
+Free-run placement beats random on {{fullk:WF1_P1F}} against {{reg:WF1_P1F}}. Frozen placement wins on {{fullk:WF1_P1Z}} against {{reg:WF1_P1Z}}. Against polar contacts, frozen placement wins on {{fullk:WF1_P2Z}} against {{reg:WF1_P2Z}}. The free run is unresolved at {{full:WF1_P2F}} against {{reg:WF1_P2F}}. Mean F1 is {{full:WF1_P3F}} free against {{reg:WF1_P3F}}, and {{full:WF1_P3Z}} frozen against {{reg:WF1_P3Z}} ({{fig:ED1}}, {{fig:ED2}}). Crystal self-prediction returns {{full:WF1_K1F}} against {{reg:WF1_K1F}}. Random ranking is unresolved at {{full:WF1_R1F}} against {{reg:WF1_R1F}}.
 
-As a classifier of which sites plain molecular dynamics keeps wet, the placement beats a label permutation on {{fullk:MDC_P1}}, registered at {{reg:MDC_P1}}, and its precision exceeds the base rate on {{fullk:MDC_P3}}, registered at {{reg:MDC_P3}} ({{fig:ED3}}). The mean Matthews correlation is unresolved at {{full:MDC_P2}}, registered at {{reg:MDC_P2}}, and the label known answer returns {{full:MDC_K1}}, registered at {{reg:MDC_K1}}. The candidate sites are the only universe here. None of these scores is a binding prediction.
+Against wet MD sites, placement beats label permutation on {{fullk:MDC_P1}} against {{reg:MDC_P1}} ({{fig:ED3}}). Precision exceeds the base rate on {{fullk:MDC_P3}} against {{reg:MDC_P3}}. Mean Matthews correlation is unresolved at {{full:MDC_P2}} against {{reg:MDC_P2}}. Label self-prediction returns {{full:MDC_K1}} against {{reg:MDC_K1}}. Only candidate sites enter here; none tests binding affinity.
 <!-- /atom -->
 
 ### The campaign seeded from GCMC and sampled without it
 
 <!-- atom:SC_GCMC_SEEDING -->
-Every completed arm of the protease campaign seeds its bound leg from a GCMC water placement and runs the perturbation with the sampler off. The bound-leg records show the sampler off in {{fullk:SC_A1}}, against a registered share of {{reg:SC_A1}}. The bound leg seeds from the placement run in {{fullk:SC_A2}}, against a registered share of {{reg:SC_A2}}. The arms are three replicates each of several protocols, so they are not independent protocols. One further arm, a test without GCMC, has no completed edge, so no arm completed without GCMC seeding: {{fullk:SC_A3}}, registered at {{reg:SC_A3}}. The campaign therefore contains no control for the water stage.
+Every completed arm of the protease campaign seeds its bound leg from GCMC placement and runs perturbation sampling with GCMC off. Bound-leg records show GCMC off in {{fullk:SC_A1}}, against a registered share of {{reg:SC_A1}}. Bound legs seed from placement runs in {{fullk:SC_A2}}, against a registered share of {{reg:SC_A2}}. The arms are three replicates each of several protocols, so they are not independent protocols. No arm completed without GCMC seeding: {{fullk:SC_A3}}, registered at {{reg:SC_A3}}. The campaign therefore contains no control for the water stage.
 <!-- /atom -->
 
 ### All replicates of an edge start from one water frame
 
 <!-- atom:SC_FIXED_WATER -->
-All replicates of an edge start from the same bound coordinates, so the campaign does not vary the water placement. The per-edge preparation records give one bound-coordinate digest for all replicates in {{fullk:SC_B1}}, against a registered share of {{reg:SC_B1}}. This claim was registered after the replicate manifests had been compared, so it is not blind. The bound-leg outputs differ between replicates in {{fullk:SC_B2}}, registered at {{reg:SC_B2}}, and the replicate free energies differ in {{fullk:SC_B3}}, registered at {{reg:SC_B3}}. A rank correlation registered at {{reg:SC_B4}} on a constant column gives no estimate ({{v:SC_B4}}), as this known answer requires. No record holds a random seed, and the leg script takes no seed argument. Water still moves during each window, so one starting frame does not fix the water during sampling. The scatter below is run-to-run variation from one starting structure, and nobody can reproduce it exactly.
+All replicates of an edge start from the same bound coordinates, so the campaign does not vary water placement. Per-edge preparation records give one bound-coordinate digest across replicates in {{fullk:SC_B1}}, against {{reg:SC_B1}}. This claim was registered after replicate manifests had been compared, so it is not blind. Bound-leg outputs differ across replicates in {{fullk:SC_B2}}, registered at {{reg:SC_B2}}. Replicate free energies differ in {{fullk:SC_B3}}, registered at {{reg:SC_B3}}. A rank correlation registered at {{reg:SC_B4}} on a constant column gives no estimate ({{v:SC_B4}}), as required. No record holds a random seed, and the leg script takes no seed argument. Water still moves during sampling, so one starting frame does not fix water positions. The scatter below is run-to-run variation from one structure and cannot be reproduced exactly.
 <!-- /atom -->
 
 ### A few outlier edges dominate the scatter
 
 <!-- atom:SC_OUTLIER_SCATTER -->
-Most edges reproduce closely, and a few vary by more than half of the experimental affinity span ({{fig:F3}}). The median between-replicate range is {{full:SC_C1}}, registered at {{reg:SC_C1}}. The range exceeds {{c:RANGE_CUT}} on {{fullk:SC_C2}}, registered as a share of {{reg:SC_C2}}. The hand-written diagnosis that this audit reproduces gives the experimental span of the series as {{c:EXP_RANGE}}. The median formal MBAR standard error is {{est:SC_D1}} over {{n:SC_D1}} ({{fig:ED4}}). Resampling edges instead gives {{full:SC_D1B}}, registered at {{reg:SC_D1B}}. A range of three runs is not a standard error, so the two medians give no calibration factor. They do show that the formal error is smaller than the run-to-run variation. The smallest adjacent overlap is below {{c:OVERLAP_CUT}} in {{fullk:SC_D2}}, registered as a share of {{reg:SC_D2}}. That interval treats each edge-replicate as independent, so its width is a lower bound.
+Most edges reproduce closely, whereas a few vary by more than half the experimental affinity span ({{fig:F3}}). Median between-replicate range is {{full:SC_C1}}, registered at {{reg:SC_C1}}. The range exceeds {{c:RANGE_CUT}} on {{fullk:SC_C2}}, registered at {{reg:SC_C2}}. The hand-written diagnosis gives the experimental span as {{c:EXP_RANGE}}. Median formal MBAR standard error is {{est:SC_D1}} over {{n:SC_D1}} ({{fig:ED4}}). Resampling edges instead gives {{full:SC_D1B}}, registered at {{reg:SC_D1B}}. A three-run range is not a standard error, so these medians yield no calibration factor. Formal error is nonetheless smaller than run-to-run variation. Smallest adjacent overlap falls below {{c:OVERLAP_CUT}} in {{fullk:SC_D2}}, registered at {{reg:SC_D2}}. That interval treats edge-replicates as independent, so its width is a lower bound.
 <!-- /atom -->
 
 <!-- atom:SC_REPRODUCTION_AUDIT -->
-The recomputed tables reproduce the hand-written diagnosis document. Every registered value in this section was transcribed from that document, so these claims test reproduction and not prediction. The document gives potency bounds of pK_D {{c:PKD_LO}} to {{c:PKD_HI}}. All compounds lie inside them, in {{fullk:SC_C3}}, against a registered share of {{reg:SC_C3}}. Both bounds are attained, in {{fullk:SC_C4}}, registered as a share of {{reg:SC_C4}}. Every outlier-edge value of the document reproduces, in {{fullk:SC_C5}}, against a registered share of {{reg:SC_C5}}. A shuffled pairing reproduces none of them, in {{fullk:SC_C6}}, against a registered share of {{reg:SC_C6}}. The network table matches the raw analysis in {{fullk:SC_C7}}, against a registered share of {{reg:SC_C7}}.
+Recomputed tables reproduce the hand-written diagnosis document. Every registered value in this section was transcribed from that document, testing reproduction rather than prediction. The document gives potency bounds of pK_D {{c:PKD_LO}} to {{c:PKD_HI}}. All compounds lie inside them in {{fullk:SC_C3}}, against {{reg:SC_C3}}. Both bounds are attained in {{fullk:SC_C4}}, registered at {{reg:SC_C4}}. Every documented outlier-edge value reproduces in {{fullk:SC_C5}}, against {{reg:SC_C5}}. A shuffled pairing reproduces none of them in {{fullk:SC_C6}}, against {{reg:SC_C6}}. The network table matches raw analysis in {{fullk:SC_C7}}, against {{reg:SC_C7}}.
 <!-- /atom -->
 
 ### Free-leg failures do not explain the outlier edges
 
 <!-- atom:OD_FREE_LEG -->
-The free-leg minimisation failures of the standard series do not explain its outlier edges ({{fig:ED6}}). The series built its free legs with the first preparation script, which the pipeline later corrected, and its free-leg logs carry constraint-class minimisation failures. The direct form of the hypothesis does not hold. Of the outlier edges, {{fullk:OD_O2}} carry such a failure, against a registered share of {{reg:OD_O2}}. The weaker form, that failed edges rank high on replicate range, is unresolved at {{full:OD_O1}}, registered at {{reg:OD_O1}}, because only three edges carry a failure. Whether the spread of an outlier sits in its free leg is also unresolved, {{fullk:OD_O8}}, registered at {{reg:OD_O8}}. No bound leg carries a constraint-class failure, {{full:OD_O4}}, registered at {{reg:OD_O4}}, so the degenerate control on the bound class returns no estimate ({{v:OD_DG1}}, registered at {{reg:OD_DG1}}). The range table reproduces the audited scatter, {{full:OD_KA1}}, registered at {{reg:OD_KA1}}, and a rotated failure column ranks at chance, {{full:OD_RC1}}, registered at {{reg:OD_RC1}}. This test is narrow: it reads one class of log line, so it does not exclude a misplacement that left no such line.
+Free-leg minimisation failures of the standard series do not explain its outlier edges ({{fig:ED6}}). That series built free legs with the initial preparation script, and its free-leg logs record constraint-class minimisation failures. The direct hypothesis fails. Among outlier edges, {{fullk:OD_O2}} carry such a failure, against {{reg:OD_O2}}. Failed edges ranking high on range is unresolved at {{full:OD_O1}}, registered at {{reg:OD_O1}}. Only three edges carry such a failure. Whether outlier spread sits in the free leg is also unresolved, {{fullk:OD_O8}}, registered at {{reg:OD_O8}}. No bound leg carries a constraint-class failure, {{full:OD_O4}}, registered at {{reg:OD_O4}}. The degenerate bound-class control returns no estimate ({{v:OD_DG1}}, registered at {{reg:OD_DG1}}). The range table reproduces the audited scatter, {{full:OD_KA1}}, registered at {{reg:OD_KA1}}. A rotated failure column ranks at chance, {{full:OD_RC1}}, registered at {{reg:OD_RC1}}. This test reads one log class only and cannot rule out unlogged misplacement.
 
-In the replica-exchange series the same failures remove the edge instead of widening it. Its failed edges lost their estimate in {{fullk:OD_O3}}, against a registered share of {{reg:OD_O3}}; that claim was {{ph:OD_O3}}.
+In the replica-exchange series, the same failures remove edges rather than widening them. Failed edges lost their estimate in {{fullk:OD_O3}}, against {{reg:OD_O3}}; this was {{ph:OD_O3}}.
 <!-- /atom -->
 
 <!-- atom:OD_ALTERNATIVES -->
-Two recorded alternatives were tested beside the failure hypothesis ({{fig:ED5}}). Edges with a smaller adjacent overlap have wider replicate ranges, {{full:OD_O6}}, registered at {{reg:OD_O6}}. The count of rotatable anchor bonds is unresolved, {{full:OD_O7}}, registered at {{reg:OD_O7}}. Doubling the number of lambda windows narrows the range on most of a small selection of edges, {{fullk:OD_W2}}, registered at {{reg:OD_W2}}, while the mean reduction is unresolved, {{full:OD_W1}}, registered at {{reg:OD_W1}}. How those edges were selected is not recorded, so part of any narrowing may be regression to the mean, and the sign-flipped control is unresolved at {{full:OD_RCW}}, registered at {{reg:OD_RCW}}.
+Two recorded alternatives were tested beside the failure hypothesis ({{fig:ED5}}). Edges with smaller adjacent overlap have wider replicate ranges, {{full:OD_O6}}, registered at {{reg:OD_O6}}. Rotatable anchor bonds are unresolved, {{full:OD_O7}}, registered at {{reg:OD_O7}}. Doubling lambda windows narrows the range on {{fullk:OD_W2}}, registered at {{reg:OD_W2}}. Mean reduction is unresolved at {{full:OD_W1}}, registered at {{reg:OD_W1}}. Edge selection is unrecorded, so narrowing may reflect regression to the mean. The sign-flipped control is unresolved at {{full:OD_RCW}}, registered at {{reg:OD_RCW}}.
 <!-- /atom -->
 
 ### Two network remedies fail their nulls
 
 <!-- atom:EF_FILTER_FAILS -->
-An outlier-edge filter does not separate from random removal of the same number of edges ({{fig:ED7}}). The filter removes edges by magnitude and closure rules, in an evaluation {{ph:EF_M1}}. It removes about half of the network edges in each replicate, and the fit is then scored on a subset of the ligands. For rank correlation, the share of random removals that match or beat the filter is {{full:EF_M1}}, against a registered bound of {{reg:EF_M1}}. For error the share is {{full:EF_M2}}, registered at {{reg:EF_M2}}. These intervals resample Monte Carlo draws, not replicates, so they give the precision of the null and not the uncertainty of the experiment. The independent unit is the replicate: rank correlation improves in {{fullk:EF_M3}}, registered at {{reg:EF_M3}}, and error improves in {{fullk:EF_M4}}, registered at {{reg:EF_M4}}. Random removal itself changes rank correlation by {{full:EF_R1}}, registered at {{reg:EF_R1}}.
+An outlier-edge filter does not separate from random edge removal of equal size ({{fig:ED7}}). The filter drops edges by magnitude and closure rules in an evaluation {{ph:EF_M1}}. It removes about half the edges per replicate, then scores a ligand subset. For rank correlation, the share of random removals matching or beating the filter is {{full:EF_M1}}, against {{reg:EF_M1}}. For error, that share is {{full:EF_M2}}, registered at {{reg:EF_M2}}. These intervals resample Monte Carlo draws rather than replicates, measuring null precision only. Over replicates, rank correlation improves in {{fullk:EF_M3}}, registered at {{reg:EF_M3}}. Error improves in {{fullk:EF_M4}}, registered at {{reg:EF_M4}}. Random removal itself shifts rank correlation by {{full:EF_R1}}, registered at {{reg:EF_R1}}.
 <!-- /atom -->
 
 <!-- atom:EF_KNOWN_ANSWERS -->
-The filter code passes its known answers. A null filter leaves the fit unchanged, with a mean change of {{full:EF_K1}}, registered at {{reg:EF_K1}}. Every replicate returns the same value, so this check shows only that the null path does nothing. The unfiltered fit reproduces the documented replicate rank correlations to within {{full:EF_K2}}, against a registered range of {{reg:EF_K2}}.
+The filter code passes its known answers. A null filter leaves the fit unchanged, with mean change {{full:EF_K1}}, registered at {{reg:EF_K1}}. Every replicate returns the same value, confirming only that the null path does nothing. The unfiltered fit reproduces documented replicate rank correlations within {{full:EF_K2}}, against {{reg:EF_K2}}.
 <!-- /atom -->
 
 <!-- atom:SW_SPREAD_FAILS -->
-A fit weighted by between-replicate spread does not separate from the same weights permuted across edges ({{fig:ED8}}). This experiment is exploratory and was {{ph:SW_M1}} after the filter result, so its own registration gives it no confirmatory weight. For rank correlation, the share of permutations that match or beat the real weights is {{full:SW_M1}}, against a registered bound of {{reg:SW_M1}}. For error the share is {{full:SW_M2}}, registered at {{reg:SW_M2}}. The permuted-weight control registered a mean change of {{reg:SW_R1}} and reads {{full:SW_R1}}, so by its own registration any reweighting raises the rank correlation and the spread comparison is unreadable. Per fold the counts are unresolved: {{fullk:SW_M3}}, registered at {{reg:SW_M3}}, and {{fullk:SW_M4}}, registered at {{reg:SW_M4}}.
+A fit weighted by between-replicate spread does not separate from permuted weights ({{fig:ED8}}). This experiment is exploratory and was {{ph:SW_M1}} after the filter result, carrying no confirmatory weight. For rank correlation, the share of permutations matching or beating spread weights is {{full:SW_M1}}, against {{reg:SW_M1}}. For error, that share is {{full:SW_M2}}, registered at {{reg:SW_M2}}. The permuted-weight control registered {{reg:SW_R1}} and reads {{full:SW_R1}}. Any reweighting thus raises rank correlation, making the spread comparison unreadable. Per fold, rank improvement is unresolved at {{fullk:SW_M3}}, registered at {{reg:SW_M3}}. Error reduction is also unresolved at {{fullk:SW_M4}}, registered at {{reg:SW_M4}}.
 <!-- /atom -->
 
 <!-- atom:SW_KNOWN_ANSWERS -->
-The spread-weight code passes its known answers. Zero spread weight returns the baseline fit, with a mean change of {{full:SW_K1}}, registered at {{reg:SW_K1}}. The baseline reproduces the documented replicate rank correlations to within {{full:SW_K2}}, against a registered range of {{reg:SW_K2}}.
+The spread-weight code passes its known answers. Zero spread weight returns the baseline fit, with mean change {{full:SW_K1}}, registered at {{reg:SW_K1}}. The baseline reproduces documented replicate rank correlations within {{full:SW_K2}}, against {{reg:SW_K2}}.
 <!-- /atom -->
 
 ### Water sampling inside the perturbation does not separate from replicate noise
 
 <!-- atom:AB_GCMC_REORDERS -->
-The paired series does not show an effect of water sampling beyond replicate noise ({{fig:F4}}). Each edge ran three times with the sampler on and three times with it off inside each bound-leg window, at {{c:AB_WINDOW_TIME}} per window. The registration stated the reading of each claim before the runs, and we follow those readings. The rank correlation of on against off is {{full:AB_G1}}, registered at {{reg:AB_G1}}. The rows are edge-replicates and the resampling unit is the edge. A registration at perfect rank agreement fails at any noise, so this result shows only that the arms differ. The absolute difference between the arm means tracks the replicate range of the edge, {{full:AB_G3}}, registered at {{reg:AB_G3}}, which the registration defines as the replicate spread under a new name ({{fig:ED9}}). A random control gives {{full:AB_G4}}, registered at {{reg:AB_G4}}. The hydration test uses the selected edges only and gives {{full:AB_G2}}, registered at {{reg:AB_G2}}, with an interval that covers the whole positive range.
+The paired series shows no water-sampling effect beyond replicate noise ({{fig:F4}}). Each edge ran three replicates with GCMC on and three with GCMC off at {{c:AB_WINDOW_TIME}} per window. We follow the pre-run claim registrations. Rank correlation of on against off is {{full:AB_G1}}, registered at {{reg:AB_G1}}. Rows are edge-replicates and the resampling unit is the edge. Registering perfect rank agreement fails at any noise, showing only that the arms differ. The mean arm difference tracks the edge replicate range, {{full:AB_G3}}, registered at {{reg:AB_G3}} ({{fig:ED9}}). The registration treats this as replicate spread under another name. A random control gives {{full:AB_G4}}, registered at {{reg:AB_G4}}. The hydration test uses selected edges only and gives {{full:AB_G2}}, registered at {{reg:AB_G2}}, spanning the whole positive range.
 <!-- /atom -->
 
 <!-- atom:AB_MATCHED -->
-Dated replacements and single-run comparisons were registered on the same data, with ranges chosen after seeing it. They are provisional, and the range is the owner's choice. Read as largely rank-preserving, the sampler against the standard protocol gives {{full:AB_R1R}}, registered at {{reg:AB_R1R}}, and the standard against its own replicate gives {{full:AB_R2R}}, registered at {{reg:AB_R2R}}, while the on-off pair is unresolved at {{full:AB_G1R}}, registered at {{reg:AB_G1R}}. One sampler run against one standard run gives {{full:AB_R1M}}, registered at {{reg:AB_R1M}}, against its own null of one standard run against another, {{full:AB_R2M}}, registered at {{reg:AB_R2M}}. At one window length, one run with the sampler against one without gives {{full:AB_M1}}, registered at {{reg:AB_M1}}, against {{full:AB_M2}}, registered at {{reg:AB_M2}}. The join is sound: one run read by two producers gives {{full:AB_KA}}, registered at {{reg:AB_KA}}, and a rotated standard run finds nothing, {{full:AB_RC}}, registered at {{reg:AB_RC}}.
+Dated replacements and single-run comparisons used post-data ranges and are provisional. Against the standard protocol, active sampling gives {{full:AB_R1R}} against {{reg:AB_R1R}}. Standard replicates give {{full:AB_R2R}} against {{reg:AB_R2R}}. The on-off pair is unresolved at {{full:AB_G1R}} against {{reg:AB_G1R}}. One sampler run against one standard run gives {{full:AB_R1M}} against {{reg:AB_R1M}}. Two standard runs give {{full:AB_R2M}} against {{reg:AB_R2M}}. At matched window length, one on-off pair gives {{full:AB_M1}} against {{reg:AB_M1}}. Two off runs give {{full:AB_M2}} against {{reg:AB_M2}}. Reading one run across two producers gives {{full:AB_KA}} against {{reg:AB_KA}}. A rotated standard run finds nothing, {{full:AB_RC}} against {{reg:AB_RC}}.
 
-Paired Spearman difference tests evaluate correlation changes directly on the same edges. Swapping a standard-run partner from another standard run to a GCMC run changes rank agreement by {{full:AB_D1}}, registered at {{reg:AB_D1}}. At matched window length, swapping a GCMC-off partner to a GCMC-on run gives {{full:AB_D2}}, registered at {{reg:AB_D2}}. The self-copy known answer returns {{full:AB_KA_D2}}, registered at {{reg:AB_KA_D2}}, and the rotated-partner control returns {{full:AB_RC_D2}}, registered at {{reg:AB_RC_D2}}.
+Paired Spearman differences test correlation changes directly. Swapping a standard partner to GCMC changes agreement by {{full:AB_D1}} against {{reg:AB_D1}}. At matched window length, swapping GCMC-off to GCMC-on gives {{full:AB_D2}} against {{reg:AB_D2}}. Self-copy returns {{full:AB_KA_D2}} against {{reg:AB_KA_D2}}. Rotated-partner control returns {{full:AB_RC_D2}} against {{reg:AB_RC_D2}}.
 <!-- /atom -->
 
 <!-- atom:AB_SAMPLING_CLOSURE -->
-The closure claims use {{n:AB_C1}}, every independent cycle of the network. The same cycles close badly with the sampler on and off, {{full:AB_C2}}, registered at {{reg:AB_C2}}, which by its registration means that what spoils closure is not something water sampling touches. The change in closure against the within-arm spread gives {{full:AB_C1}}, registered at {{reg:AB_C1}}, with an interval about as wide as that of the control, {{full:AB_C3}}, registered at {{reg:AB_C3}}. By the registration of that control a correlation of this size is unresolved, so the closure change is shown to be neither seed noise nor a sampler effect. Cycles whose edges report larger formal errors close worse, {{full:AB_C4}}, registered at {{reg:AB_C4}}; that is informative about which cycles are bad and says nothing about the scale of the errors.
+Closure claims use {{n:AB_C1}}, every independent cycle of the network. The same cycles close badly with sampling on and off, {{full:AB_C2}}, registered at {{reg:AB_C2}}. What spoils closure is therefore untouched by water sampling. Closure change against within-arm spread gives {{full:AB_C1}}, registered at {{reg:AB_C1}}. Its interval matches the control width, {{full:AB_C3}}, registered at {{reg:AB_C3}}. Under that control registration, this correlation is unresolved and establishes neither seed noise nor a sampler effect. Cycles with larger formal errors close worse, {{full:AB_C4}}, registered at {{reg:AB_C4}}. This identifies bad cycles without calibrating error scale.
 
-In the attempt-rate sweep each arm has one replicate on a few edges, and the sweep includes the reference arm, whose difference from itself is zero by construction at the highest rate. The negative correlations of the difference with attempts, {{full:AB_S2}}, registered at {{reg:AB_S2}}, and with wall time, {{full:AB_S3}}, registered at {{reg:AB_S3}}, are therefore partly built in. By its registration this refutation also means that the reference rate of one move every {{c:AB_PERIOD}} is not shown to be converged. The setting sweep against hydration gives {{full:AB_S1}}, registered at {{reg:AB_S1}}, from one replicate per arm.
+In the attempt-rate sweep, each arm runs one replicate on a few edges. The sweep includes the reference arm at zero self-difference by construction. Difference correlations with attempts, {{full:AB_S2}}, registered at {{reg:AB_S2}}, are thus partly built in. Correlations with wall time behave alike, {{full:AB_S3}}, registered at {{reg:AB_S3}}. By registration, the reference rate of one move every {{c:AB_PERIOD}} is not shown to be converged. The setting sweep against hydration gives {{full:AB_S1}}, registered at {{reg:AB_S1}}, from one replicate per arm.
 <!-- /atom -->
 
 ### Accuracy against experiment
 
 <!-- atom:ACC_EXPERIMENT -->
-Against experiment, our replica-exchange pooled fit and a published reference run both contain the published reference correlation in their intervals. The cohort is the compound series, and the quantity is the Pearson correlation of predicted against measured binding free energy. Our replica-exchange fit gives {{full:ACC_OURS}}, registered at {{reg:ACC_OURS}}, and the published run gives {{full:ACC_ROWAN}}, registered at {{reg:ACC_ROWAN}}; both values come from that publication. The two intervals overlap, and no difference test was registered, so this comparison does not rank the two engines. On the same network the two disagree: per edge {{full:ACC_EDGE}}, registered at {{reg:ACC_EDGE}}, and per ligand {{full:ACC_LIG}}, registered at {{reg:ACC_LIG}}. Both registrations derived that value from the uncertainties the two engines publish for themselves, so a refutation says that at least one set of uncertainties does not describe its own error.
+Against experiment, our replica-exchange pooled fit and a published reference run both include the published correlation in their intervals. The cohort is the compound series, scored by Pearson correlation against measured binding free energy. Our replica-exchange fit gives {{full:ACC_OURS}}, registered at {{reg:ACC_OURS}}. The published run gives {{full:ACC_ROWAN}}, registered at {{reg:ACC_ROWAN}}. Their intervals overlap without a difference test, so this comparison cannot rank engines. On the same network they disagree: per edge {{full:ACC_EDGE}}, registered at {{reg:ACC_EDGE}}, and per ligand {{full:ACC_LIG}}, registered at {{reg:ACC_LIG}}. Both registrations used the published engine uncertainties. Refutation implies that at least one engine uncertainty estimate misstates its own error.
 <!-- /atom -->
 
 ### Standard-series accuracy against experiment and size baseline
 
 <!-- atom:ACC_STANDARD -->
-Against experiment on the audited standard EV-A71 2A series ({{fig:F6}}), the pooled fit exceeds heavy-atom count. The paired difference is {{full:ST_D4}} on Pearson, registered at {{reg:ST_D4}}, and {{full:ST_D5}} on Spearman, registered at {{reg:ST_D5}}. Against published docking on the same ligands, differences remain unresolved. Pearson difference is {{full:ST_D1}}, registered at {{reg:ST_D1}}. Spearman difference is {{full:ST_D2}}, registered at {{reg:ST_D2}}, and MAE difference is {{full:ST_D3}}, registered at {{reg:ST_D3}}. Controls and individual correlations sit below.
+Against experiment on standard EV-A71 2A ({{fig:F6}}), pooled FEP exceeds size. Paired differences are {{full:ST_D4}} on Pearson against {{reg:ST_D4}}, and {{full:ST_D5}} on Spearman against {{reg:ST_D5}}. Against docking, Pearson ({{full:ST_D1}} vs {{reg:ST_D1}}), Spearman ({{full:ST_D2}} vs {{reg:ST_D2}}) and MAE ({{full:ST_D3}} vs {{reg:ST_D3}}) differences stay unresolved.
 
 | check or series | estimate [{{c:CI_LEVEL}} CI] verdict | registered |
 |---|---|---|
-| self-copy MAE diff | {{cell:ST_KA1}} | {{reg:ST_KA1}} |
-| replicate one Spearman check | {{cell:ST_KA2}} | {{reg:ST_KA2}} |
-| permuted exp control | {{cell:ST_RC1}} | {{reg:ST_RC1}} |
+| self-copy MAE | {{cell:ST_KA1}} | {{reg:ST_KA1}} |
+| rep1 Spearman | {{cell:ST_KA2}} | {{reg:ST_KA2}} |
+| permuted exp | {{cell:ST_RC1}} | {{reg:ST_RC1}} |
 | size Spearman | {{cell:ST_C1}} | {{reg:ST_C1}} |
 | size Pearson | {{cell:ST_C2}} | {{reg:ST_C2}} |
 | docking Spearman | {{cell:ST_C3}} | {{reg:ST_C3}} |
 | docking Pearson | {{cell:ST_C4}} | {{reg:ST_C4}} |
 | pooled Pearson | {{cell:ST_P1}} | {{reg:ST_P1}} |
 | pooled Spearman | {{cell:ST_P2}} | {{reg:ST_P2}} |
-| replicate one Pearson | {{cell:ST_R1}} | {{reg:ST_R1}} |
-| replicate one Spearman | {{cell:ST_R2}} | {{reg:ST_R2}} |
-| replicate two Pearson | {{cell:ST_R3}} | {{reg:ST_R3}} |
-| replicate two Spearman | {{cell:ST_R4}} | {{reg:ST_R4}} |
-| replicate three Pearson | {{cell:ST_R5}} | {{reg:ST_R5}} |
-| replicate three Spearman | {{cell:ST_R6}} | {{reg:ST_R6}} |
-| pooled partial given size | {{cell:ST_S1}} | {{reg:ST_S1}} |
-| docking partial given size | {{cell:ST_S2}} | {{reg:ST_S2}} |
+| rep1 Pearson | {{cell:ST_R1}} | {{reg:ST_R1}} |
+| rep1 Spearman | {{cell:ST_R2}} | {{reg:ST_R2}} |
+| rep2 Pearson | {{cell:ST_R3}} | {{reg:ST_R3}} |
+| rep2 Spearman | {{cell:ST_R4}} | {{reg:ST_R4}} |
+| rep3 Pearson | {{cell:ST_R5}} | {{reg:ST_R5}} |
+| rep3 Spearman | {{cell:ST_R6}} | {{reg:ST_R6}} |
+| pooled partial | {{cell:ST_S1}} | {{reg:ST_S1}} |
+| docking partial | {{cell:ST_S2}} | {{reg:ST_S2}} |
 <!-- /atom -->
 
 ### Water regimes and cross-engine benchmark across water_set
@@ -173,13 +177,13 @@ All benchmark targets pass C-alpha superposition within one Å ({{fullk:WR_K1}},
 ### Seeded rerun recovery of previously failing edges
 
 <!-- atom:SR_RERUN_RECOVERED -->
-Rerunning the failing EV-A71 2A edges under the seeded pipeline recovers every edge. All rerun edges exist in the manifest ({{fullk:SR_E1}}, registered at {{reg:SR_E1}}). Every failing edge yields three accepted replicates in {{fullk:SR_X1}}, registered at {{reg:SR_X1}}. Free-leg minimisation failures never recur in {{fullk:SR_X2}}, registered at {{reg:SR_X2}}. Replicates carry distinct seeds and frames in {{fullk:SR_X3}}, registered at {{reg:SR_X3}}. Because all edges passed, the acceptance control is undefined ({{v:SR_X4}}, registered at {{reg:SR_X4}}).
+Rerunning failing EV-A71 2A edges under the seeded pipeline recovers every edge. All rerun edges exist in the manifest ({{fullk:SR_E1}}, registered at {{reg:SR_E1}}). Every failing edge yields three accepted replicates in {{fullk:SR_X1}}, registered at {{reg:SR_X1}}. Free-leg minimisation failures never recur in {{fullk:SR_X2}}, registered at {{reg:SR_X2}}. Replicates carry distinct seeds and frames in {{fullk:SR_X3}}, registered at {{reg:SR_X3}}. Because all edges passed, the acceptance control is undefined ({{v:SR_X4}}, registered at {{reg:SR_X4}}).
 <!-- /atom -->
 
 ### Titration pilot on one buried water site
 
 <!-- atom:GCI_PILOT_RESULT -->
-A two-seed Grand Canonical Integration titration on buried water site HS001 of structure x7259a exposes kinetic hydration trapping within single windows ({{fig:F5}}). The titration probes a {{c:GCI_RADIUS}} sphere across {{n:GCI_S1}}. At strongly unfavourable Adams values, the first seed passes its leak bound ({{full:GCI_L1}} against {{reg:GCI_L1}}), whereas the second seed leaves the leak bound unresolved ({{full:GCI_L2}} against {{reg:GCI_L2}}). Near equilibrium {{c:GCI_BEQUIL}}, water fills the site in {{fullk:GCI_K1}} against {{reg:GCI_K1}}. Single-seed monotonicity bounds remain unresolved, whereas pooling both seeds falsifies adjacent-window monotonicity ({{full:GCI_M3}} against {{reg:GCI_M3}}), showing kinetic trapping rather than pure seed noise. Across {{n:GCI_S1}}, seed agreement and mean offset stay unresolved against the shuffled control.
+A two-seed Grand Canonical Integration titration on buried water site HS001 of structure x7259a exposes kinetic trapping within single windows ({{fig:F5}}). The titration probes a {{c:GCI_RADIUS}} sphere across {{n:GCI_S1}}. At low Adams values, the first seed passes its leak bound ({{full:GCI_L1}} against {{reg:GCI_L1}}). The second seed leaves that leak bound unresolved ({{full:GCI_L2}} against {{reg:GCI_L2}}). Near equilibrium {{c:GCI_BEQUIL}}, water fills the site in {{fullk:GCI_K1}} against {{reg:GCI_K1}}. Single-seed monotonicity bounds remain unresolved, whereas pooling seeds falsifies adjacent-window monotonicity ({{full:GCI_M3}} against {{reg:GCI_M3}}). This confirms kinetic trapping rather than pure seed noise. Across {{n:GCI_S1}}, seed agreement and mean offset stay unresolved against the shuffled control.
 
 | GCI titration check | estimate [{{c:CI_LEVEL}} CI] verdict | registered |
 |---|---|---|
@@ -193,7 +197,7 @@ A two-seed Grand Canonical Integration titration on buried water site HS001 of s
 ### Stage-1 OpenFE RelativeHybridTopologyProtocol validation on hsp90_kung
 
 <!-- atom:HO_OPENFE_STAGE1 -->
-Stage-1 `{{c:OPENFE_VERSION}}` `RelativeHybridTopologyProtocol` validation on hsp90_kung ({{c:RLP_PDB}}) stages all edges across `unseeded_dry`, `crystal_retained` and `gcmc_seeded` with zero formal charge change ({{fullk:HO_P1}}, registered at {{reg:HO_P1}}). Calibrated Loch placement runs ({{c:S0_CAL_ATTEMPTS}} attempts per cycle, {{c:S0_CAL_CADENCE}} cadence, {{c:S0_CAL_PROD}}) achieve mean exchange of {{full:HO_W10}} against {{reg:HO_W10}}, with {{fullk:HO_W11}} exceeding the floor ({{reg:HO_W11}}). Across the {{n:HO_S1}} slice ({{fig:F8}}), {{fullk:HO_S1}} pass every acceptance check against {{reg:HO_S1}} at {{c:HO_STAGE1_GPUH}} total measured runtime. Minimum adjacent overlap clears {{c:OVERLAP_CUT}} on {{fullk:HO_O1}} against {{reg:HO_O1}}; one `gcmc_seeded` ring-breaking task falls below the floor.
+Stage-1 `{{c:OPENFE_VERSION}}` validation on hsp90_kung ({{c:RLP_PDB}}) stages {{fullk:HO_P1}} across three hydration modes with zero charge change, registered at {{reg:HO_P1}}. Calibrated Loch placement ({{c:S0_CAL_ATTEMPTS}} attempts per cycle, {{c:S0_CAL_CADENCE}} cadence, {{c:S0_CAL_PROD}}) averages {{full:HO_W10}} moves against {{reg:HO_W10}}. All placement runs clear the exchange floor ({{fullk:HO_W11}} against {{reg:HO_W11}}). Across the {{n:HO_S1}} slice ({{fig:F8}}), {{fullk:HO_S1}} pass acceptance checks against {{reg:HO_S1}} in {{c:HO_STAGE1_GPUH}}. Minimum adjacent overlap clears {{c:OVERLAP_CUT}} on {{fullk:HO_O1}} against {{reg:HO_O1}}, missing one `gcmc_seeded` ring-breaking task.
 
 | validation control | estimate [{{c:CI_LEVEL}} CI] verdict | registered |
 |---|---|---|
@@ -201,6 +205,57 @@ Stage-1 `{{c:OPENFE_VERSION}}` `RelativeHybridTopologyProtocol` validation on hs
 | clean twin acceptance | {{cell:HO_KA2}} | {{reg:HO_KA2}} |
 | staging random control | {{cell:HO_RC1}} | {{reg:HO_RC1}} |
 | slice random control | {{cell:HO_RCS}} | {{reg:HO_RCS}} |
+<!-- /atom -->
+
+### Grand Canonical Integration regime diagnostic and replica exchange
+
+<!-- atom:GCI_REGIME_REX -->
+Archived independent GCI sweeps suffer non-monotonic inversions that shift integrated binding free energies, whereas adjacent Adams replica exchange restores monotonic transitions {{cite:ross2017replica; hatch2025best}}. Every archived {{c:GCI_ARCHIVE_WIN_TIME}} sweep across EV-A71 2A and CRY1 ({{c:GCI_CRY1_PDB}}) shows strict inversions ({{fullk:GRX_A1}} against {{reg:GRX_A1}}). These shift integrated free energies by {{full:GRX_A2}} against {{reg:GRX_A2}}. Adjacent Adams replica exchange on HS001 restores monotonic pairs in {{fullk:GRX_REX1}} against {{reg:GRX_REX1}}.
+
+Across independent protein families ({{fig:ED10}}), crystallographic sites map with zero solute clash ({{fullk:GRX_P1}} against {{reg:GRX_P1}}). A three-receptor {{c:GCI_STAGEB_WIN_TIME}} slice completes cleanly ({{fullk:GRX_B1}} against {{reg:GRX_B1}}), with {{fullk:GRX_B2}} passing handoff checks ({{reg:GRX_B2}}). On EV-A71 2A HS005 ({{fig:ED11}}), {{fullk:GRX_HS005_B1}} pass validity checks ({{reg:GRX_HS005_B1}}). HS005 fails low-Adams leak ({{full:GRX_HS005_L1}} against {{reg:GRX_HS005_L1}}) and monotonicity ({{fullk:GRX_HS005_M1}} against {{reg:GRX_HS005_M1}}). Leak differences between groove taf12 and enclosed cavities remain unresolved ({{full:GRX_B3}} against {{reg:GRX_B3}}).
+
+| GCI diagnostic control | estimate [{{c:CI_LEVEL}} CI] verdict | registered |
+|---|---|---|
+| analytical recovery | {{cell:GRX_KA1}} | {{reg:GRX_KA1}} |
+| inverted refusal | {{cell:GRX_KA2}} | {{reg:GRX_KA2}} |
+| enclosure vs angle | {{cell:GRX_STD1}} | {{reg:GRX_STD1}} |
+| permuted control | {{cell:GRX_RC1}} | {{reg:GRX_RC1}} |
+<!-- /atom -->
+
+### Grand Canonical Integration boundary and hyperparameter calibration
+
+<!-- atom:GCI_HPARAM_CALIB -->
+On a {{c:GCI_BULK_BOX}} bulk TIP3P water sphere, an unrestrained permeable boundary leaks at low Adams values, whereas an impermeable wall fails physical calibration ({{fig:F9}}). The unrestrained sphere leaks in {{fullk:GHC_KA2}} against {{reg:GHC_KA2}}. It exceeds the restrained sphere by {{full:GHC_KA2B}} against {{reg:GHC_KA2B}}. Adding an impermeable wall fails zero-transfer recovery ({{fullk:GHC_KA1}} against {{reg:GHC_KA1}}). It also fails bulk-density calibration ({{fullk:GHC_KA1C}} against {{reg:GHC_KA1C}}), leaving low-Adams leak unresolved ({{fullk:GHC_KA1B}} against {{reg:GHC_KA1B}}).
+
+Bidirectional switching on HS001 reveals hysteresis that slower switching reduces ({{fig:F10}}). Fast {{c:GCI_FAST_RAMP}} switching leaves a window gap of {{full:GHC_FAST_GAP}} against {{reg:GHC_FAST_GAP}}. Slow {{c:GCI_SLOW_RAMP}} switching lowers it by {{full:GHC_SLOW_GAP}} against {{reg:GHC_SLOW_GAP}}. Equilibration truncation {{cite:grossfield2019uncertainty}} shifts transition occupancy by {{full:GHC_TRUNC}} against {{reg:GHC_TRUNC}}. At {{c:GCI_CAD_LONG}}, {{c:GCI_ATT_LOW}} attempts achieves {{full:GHC_STD1}} monotonicity against {{reg:GHC_STD1}}. At {{c:S0_CAL_ATTEMPTS}} attempts, monotonicity is {{full:GHC_2000}} against {{reg:GHC_2000}}. Raising attempts fails to boost effective sample count, {{full:GHC_ATT_NEFF}} against {{reg:GHC_ATT_NEFF}}, showing protein relaxation is rate-limiting. Degenerate bulk (`{{v:GHC_X1}}` vs {{reg:GHC_X1}}) and hysteresis (`{{v:GHC_X2}}` vs {{reg:GHC_X2}}) checks return no estimate.
+
+| GCI calibration check | estimate [{{c:CI_LEVEL}} CI] verdict | registered |
+|---|---|---|
+| cadence {{c:GCI_CAD_LONG}} vs {{c:GCI_CAD_SHORT}} Neff | {{cell:GHC_CAD_NEFF}} | {{reg:GHC_CAD_NEFF}} |
+| slow ramp hysteresis count | {{cell:GHC_SLOW_SHRINKS}} | {{reg:GHC_SLOW_SHRINKS}} |
+| hysteresis area reduction | {{cell:GHC_AREA_RED}} | {{reg:GHC_AREA_RED}} |
+| self-identity dG | {{cell:GHC_KA3}} | {{reg:GHC_KA3}} |
+| shuffled window control | {{cell:GHC_RC1}} | {{reg:GHC_RC1}} |
+<!-- /atom -->
+
+### Multi-replica GCMC site consistency on EV-A71 2A and CRY1
+
+<!-- atom:GCMC_SITE_CONSISTENCY -->
+Multi-replica GCMC runs on EV-A71 2A reproduce site occupancy ranks across replicas and show ligand-discriminating signal in localized pocket neighborhoods ({{fig:F11}}). Protocol audits pass across {{fullk:GSC_E1}} against {{reg:GSC_E1}}. Across {{c:GSC_EV71_SITES}} sites, pairwise rank correlation averages {{full:GSC_E2}} against {{reg:GSC_E2}}. Three-replica half-averages correlate at {{full:GSC_E3}} against {{reg:GSC_E3}}. Within-ligand pooled standard deviation of total occupancy is {{full:GSC_E4}} against {{reg:GSC_E4}}.
+
+Whole-pocket fingerprints fail leave-one-replica-out identification at {{full:GSC_E5}} against {{reg:GSC_E5}}. Ligands beat {{c:GSC_CHANCE}} chance on {{fullk:GSC_E6B}} against {{reg:GSC_E6B}}. Localized neighborhoods discriminate ligands above replicate noise in {{fullk:GSC_E8}} against {{reg:GSC_E8}}. On cryptochrome CRY1 ({{c:GCI_CRY1_PDB}}), replicas recover {{c:GSC_CRY1_CWAT}} crystal waters within {{c:GSC_CRY1_MATCH_CUT}} in {{fullk:GSC_C1}} against {{reg:GSC_C1}}. Cluster precision stays low at {{full:GSC_C2}} against {{reg:GSC_C2}}. Consensus occupancies across {{c:GSC_CRY1_LOCH_SITES}} Loch and {{c:GSC_CRY1_GRAND_SITES}} grand sites {{cite:samways2020grand}} agree within {{full:GSC_C4}} against {{reg:GSC_C4}}.
+
+| site consistency check | estimate [{{c:CI_LEVEL}} CI] verdict | registered |
+|---|---|---|
+| EV-A71 overlap vs ICC | {{cell:GSC_E7}} | {{reg:GSC_E7}} |
+| CRY1 support vs occ | {{cell:GSC_C3}} | {{reg:GSC_C3}} |
+| EV-A71 total occ check | {{cell:GSC_KA1}} | {{reg:GSC_KA1}} |
+| EV-A71 site occ check | {{cell:GSC_KA2}} | {{reg:GSC_KA2}} |
+| CRY1 F1 check | {{cell:GSC_KA3}} | {{reg:GSC_KA3}} |
+| CRY1 member check | {{cell:GSC_KA4}} | {{reg:GSC_KA4}} |
+| EV-A71 ligand control | {{cell:GSC_RC1}} | {{reg:GSC_RC1}} |
+| EV-A71 site control | {{cell:GSC_RC2}} | {{reg:GSC_RC2}} |
+| CRY1 site control | {{cell:GSC_RC3}} | {{reg:GSC_RC3}} |
 <!-- /atom -->
 
 <!-- section:discussion -->
@@ -219,7 +274,7 @@ The standard series carries a free-leg frame defect from preparation script {{c:
 
 Receptor protonation is not recorded, and no pKa prediction was used.
 
-Neither network remedy separates from its null. The paired comparison with the standard protocol compares replicate means with single runs and confounds the sampler with window length and preparation version, while paired Spearman difference tests stay within replicate noise.
+Neither network remedy separates from its null. The paired comparison with the standard protocol mixes replicate means with single runs and confounds window length and preparation version. Paired Spearman difference tests stay within replicate noise.
 
 The water sampling cost is measured at {{c:TASK_MULT}} whole-task runtime from accounting records rather than adjudicated as a claim.
 <!-- /atom -->
@@ -227,19 +282,19 @@ The water sampling cost is measured at {{c:TASK_MULT}} whole-task runtime from a
 ### Work needed, and what each piece would decide
 
 <!-- atom:D_FUTURE_WORK -->
-The standard-series accuracy evaluation, paired Spearman difference tests, seeded rerun recovery, `csbrt` validation, water-regime atlas and Stage-1 OpenFE slice validation on hsp90_kung ({{c:RLP_PDB}}, {{kn:HO_P1}}, {{kn:HO_S1}} at {{c:HO_STAGE1_GPUH}}) are complete. Two controlled tests remain to isolate water-stage effects within one engine.
+Standard-series accuracy, paired Spearman difference tests, seeded rerun recovery, `csbrt` validation, and the water-regime atlas are complete. Stage-1 OpenFE on hsp90_kung ({{c:RLP_PDB}}, {{kn:HO_P1}}, {{kn:HO_S1}} at {{c:HO_STAGE1_GPUH}}), GCI calibration, and site consistency are also complete. Two controlled tests remain to isolate water-stage effects within one engine.
 
-First, the Stage-2 multi-replicate OpenFE campaign on hsp90_kung ({{c:RLP_PDB}}) across `unseeded_dry`, `crystal_retained` and `gcmc_seeded`, carrying {{c:RLP_LABILE}} labile, {{c:RLP_DEWET}} dewet structural and {{c:RLP_INTACT}} intact structural edges (projected {{c:HO_STAGE2_EST}}). Because Stage-1 found low adjacent overlap on one `gcmc_seeded` ring-breaking task, Stage-2 launch awaits an owner decision on lambda-window count for the two ring-breaking edges.
+First, the Stage-2 multi-replicate OpenFE campaign on hsp90_kung ({{c:RLP_PDB}}) across `unseeded_dry`, `crystal_retained` and `gcmc_seeded`. It carries {{c:RLP_LABILE}} labile, {{c:RLP_DEWET}} dewet structural and {{c:RLP_INTACT}} intact structural edges (projected {{c:HO_STAGE2_EST}}). Stage-2 uses {{c:HO_RING_LAMBDA}} lambda windows on the two ring-breaking edges to resolve the Stage-1 overlap shortfall.
 
-Second, an unseeded EV-A71 2A baseline without GCMC. Extending seeded replicates across the full network will also isolate water placement on the protease, at measured per-run SOMD2 costs of {{full:SR_K1}}, registered at {{reg:SR_K1}}, and {{full:SR_K2}}, registered at {{reg:SR_K2}}.
+Second, an unseeded EV-A71 2A baseline without GCMC. Extending seeded replicates across the full network will isolate water placement on the protease. Measured per-run SOMD2 costs are {{full:SR_K1}} against {{reg:SR_K1}}, and {{full:SR_K2}} against {{reg:SR_K2}}.
 <!-- /atom -->
 
 <!-- atom:SR_SEEDED_DESIGN -->
-The seeded replicate design starts each replicate from its own placement run rather than from one shared frame, and a shim applies a recorded seed. The first chosen frame is the completed campaign's own frame in {{fullk:SR_F1}}, registered at {{reg:SR_F1}}, bridging back to it. Each ligand has three distinct placement runs in {{fullk:SR_F2}}, registered at {{reg:SR_F2}}, and their final frames differ in which sites hold water in {{fullk:SR_F3}}, registered at {{reg:SR_F3}}. The mean number of differing sites per pair is {{full:SR_F6}}, registered at {{reg:SR_F6}}. A frame against itself differs nowhere, {{full:SR_F4}}, registered at {{reg:SR_F4}}, and a random control does not track the difference, {{full:SR_F5}}, registered at {{reg:SR_F5}}.
+The seeded replicate design starts each replicate from its own placement run rather than one shared frame, applying a recorded seed. The first chosen frame matches the completed campaign's frame in {{fullk:SR_F1}}, registered at {{reg:SR_F1}}. Each ligand has three distinct placement runs in {{fullk:SR_F2}}, registered at {{reg:SR_F2}}. Their final frames differ in site occupancy in {{fullk:SR_F3}}, registered at {{reg:SR_F3}}. Mean differing sites per pair is {{full:SR_F6}}, registered at {{reg:SR_F6}}. A frame against itself differs nowhere, {{full:SR_F4}}, registered at {{reg:SR_F4}}. A random control does not track that difference, {{full:SR_F5}}, registered at {{reg:SR_F5}}.
 <!-- /atom -->
 
 <!-- atom:WS_SINGLE_TARGET_PENDING -->
-The Stage-2 multi-replicate OpenFE campaign on hsp90_kung ({{c:RLP_PDB}}) across `unseeded_dry`, `crystal_retained` and `gcmc_seeded` is staged ({{c:HO_STAGE2_EST}}) and awaits the owner decision on ring-breaking lambda windows before execution.
+The Stage-2 multi-replicate OpenFE campaign on hsp90_kung ({{c:RLP_PDB}}) across `unseeded_dry`, `crystal_retained` and `gcmc_seeded` is staged ({{c:HO_STAGE2_EST}}) with {{c:HO_RING_LAMBDA}} lambda windows on the two ring-breaking edges.
 <!-- /atom -->
 
 <!-- atom:D_UNSEEDED_BASELINE_PENDING -->
@@ -249,25 +304,23 @@ A control without GCMC on the full EV-A71 2A network is planned, and it has no r
 <!-- section:closing -->
 ## Closing
 
-The `csbrt` workflow validates {{kn:CSBRT_P1}} of the public benchmark against {{reg:CSBRT_P1}} ({{v:CSBRT_P1}}). Rerunning failing protease edges recovers {{kn:SR_X1}} against {{reg:SR_X1}} ({{v:SR_X1}}). Completed replicates started from one frame in {{kn:SC_B1}} against {{reg:SC_B1}} ({{v:SC_B1}}), with median range {{est:SC_C1}} against {{reg:SC_C1}} ({{v:SC_C1}}). No completed test isolates the water stage in one engine.
+The `csbrt` workflow validates {{kn:CSBRT_P1}} of `water_set` against {{reg:CSBRT_P1}} ({{v:CSBRT_P1}}). Rerunning failing protease edges recovers {{kn:SR_X1}} against {{reg:SR_X1}} ({{v:SR_X1}}). Completed replicates started from one frame in {{kn:SC_B1}} against {{reg:SC_B1}} ({{v:SC_B1}}), with median range {{est:SC_C1}} against {{reg:SC_C1}} ({{v:SC_C1}}). Adams replica exchange restores {{kn:GRX_REX1}} against {{reg:GRX_REX1}} ({{v:GRX_REX1}}). Multi-replica EV-A71 2A runs reproduce site ranks ({{est:GSC_E2}}) against {{reg:GSC_E2}} ({{v:GSC_E2}}). No completed test isolates the water stage in one engine.
 
 <!-- section:methods -->
 ## Methods
 
 <!-- atom:M_PROTOCOLS -->
-**Series, kept apart.** The water placement series samples water around each ligand before any perturbation. The standard series runs three replicates of each edge without replica exchange. The paired series runs each edge with the sampler on and off. A replica-exchange series carries the accuracy comparison. Values are read from each series' own records and are never merged.
+**Series, kept apart.** Water placement samples water around each ligand before perturbation. The standard series runs three replicates without replica exchange; the paired series runs GCMC on and off; a replica-exchange series carries the accuracy comparison. Records are never merged.
 
-**Water placement series.** The sampler runs in a {{c:S0_RADIUS}} sphere with {{c:S0_GHOSTS}} buffer waters, an excess chemical potential of {{c:S0_MU}} and a standard volume read from the same record, with no bulk moves. Dynamics use a {{c:S0_TIMESTEP}} timestep, particle-mesh Ewald with a {{c:S0_CUTOFF}} cutoff and a switching function, and the pressure stage runs at {{c:S0_PRESSURE}}. Production writes one frame per cycle, and hydration sites are clustered from those frames.
+**Water placement and site consistency.** Placement runs in a {{c:S0_RADIUS}} sphere with {{c:S0_GHOSTS}} buffers at {{c:S0_MU}} without bulk moves, using a {{c:S0_TIMESTEP}} timestep, PME ({{c:S0_CUTOFF}} cutoff) and {{c:S0_PRESSURE}} pressure stage. Site consistency compares {{c:S0_REPLICAS}} EV-A71 2A replicas across {{c:GSC_EV71_SITES}} sites and {{c:GSC_CRY1_REPS_GRAND}} `grand` {{cite:samways2020grand}} against {{c:GSC_CRY1_REPS_LOCH}} Loch replicas on CRY1 ({{c:GCI_CRY1_PDB}}).
 
-**Settings shared by the EV-A71 2A SOMD2 series.** Ligands carry AM1-BCC charges and GAFF2 parameters, and the protein uses ff14SB in TIP3P water with {{c:PADDING}} truncated-octahedron padding. Preparation uses {{c:BSS_VERSION}} and {{c:AMBERTOOLS_VERSION}}. Legs run in {{c:SOMD2_VERSION}} (NPT, {{c:TEMPERATURE}}, {{c:PRESSURE}}, Langevin middle integrator, barostat every {{c:BARO_FREQ}}, {{c:TIMESTEP}} timestep, HMR {{c:HMR_FACTOR}}, PME {{c:CUTOFF}} cutoff). Each leg uses {{c:N_LAMBDA}} windows, {{c:EQ_TIME}} equilibration at {{c:EQ_TIMESTEP}}, and {{c:ENERGY_FREQ}} energy writes.
+**SOMD2 settings (EV-A71 2A).** Ligands use AM1-BCC and GAFF2; protein uses ff14SB in TIP3P with {{c:PADDING}} padding via {{c:BSS_VERSION}} and {{c:AMBERTOOLS_VERSION}}. Legs run in {{c:SOMD2_VERSION}} (NPT, {{c:TEMPERATURE}}, {{c:PRESSURE}}, barostat {{c:BARO_FREQ}}, {{c:TIMESTEP}} timestep, HMR {{c:HMR_FACTOR}} {{cite:hopkins2015hmr}}, PME {{c:CUTOFF}}, {{c:N_LAMBDA}} windows, {{c:EQ_TIME}} equilibration at {{c:EQ_TIMESTEP}}, {{c:ENERGY_FREQ}} writes). Standard runs {{c:WINDOW_TIME}} ({{c:S1_PREP_VERSION}}); paired runs {{c:AB_WINDOW_TIME}} ({{c:S5_PREP_VERSION}}) with GCMC in a {{c:AB_RADIUS}} sphere ({{c:AB_GHOSTS}} buffers, {{c:AB_MU_EX}}, {{c:AB_STD_VOLUME}}, {{c:AB_PERIOD}} interval).
 
-**Per SOMD2 series.** The standard series runs {{c:WINDOW_TIME}} per window ({{c:S1_PREP_VERSION}}). The paired series runs {{c:AB_WINDOW_TIME}} per window ({{c:S5_PREP_VERSION}}), with GCMC active in a {{c:AB_RADIUS}} sphere ({{c:AB_GHOSTS}} buffers, {{c:AB_MU_EX}}, standard volume {{c:AB_STD_VOLUME}}, move interval {{c:AB_PERIOD}}).
+**OpenFE RelativeHybridTopologyProtocol (3RLP).** Consolidated `csbrt` ({{c:CSBRT_COMMIT}}) runs `{{c:OPENFE_VERSION}}` HREX in OpenMM {{cite:eastman2017openmm7}} across `unseeded_dry`, `crystal_retained` and `gcmc_seeded` ({{c:OPENFE_COMPLEX_PAD}} complex, {{c:OPENFE_SOLVENT_PAD}} solvent, {{c:OPENFE_HMR_MASS}} HMR); `gcmc_active` inside NPT `MultiStateSampler` is refused. Stage-1 runs {{c:OPENFE_SLICE_EQ}} plus {{c:OPENFE_SLICE_PROD}}; Stage-2 uses {{c:OPENFE_FULL_EQ}} plus {{c:OPENFE_FULL_PROD}} and {{c:HO_RING_LAMBDA}} windows on ring-breaking edges. Calibrated Loch seeding runs {{c:S0_CAL_ATTEMPTS}} attempts every {{c:S0_CAL_CADENCE}} for {{c:S0_CAL_PROD}}.
 
-**OpenFE RelativeHybridTopologyProtocol (3RLP).** Consolidated `csbrt` ({{c:CSBRT_COMMIT}}) runs `{{c:OPENFE_VERSION}}` HREX across `unseeded_dry`, `crystal_retained` and `gcmc_seeded` with {{c:OPENFE_COMPLEX_PAD}} complex padding, {{c:OPENFE_SOLVENT_PAD}} solvent padding and {{c:OPENFE_HMR_MASS}} HMR; `gcmc_active` inside NPT `MultiStateSampler` is refused. Stage-1 slice tasks run {{c:OPENFE_SLICE_EQ}} equilibration plus {{c:OPENFE_SLICE_PROD}} production; Stage-2 uses {{c:OPENFE_FULL_EQ}} plus {{c:OPENFE_FULL_PROD}}. Calibrated Loch GCMC seeding runs {{c:S0_CAL_ATTEMPTS}} attempts per cycle every {{c:S0_CAL_CADENCE}} over {{c:S0_CAL_PROD}}.
+**Grand Canonical Integration.** Titrations follow Adams formalism {{cite:adams1974chemical; adams1975grand; ross2017replica}} in {{c:GCI_RADIUS}} spheres with {{c:GCI_LOCH_GHOSTS}} buffers across {{c:GCI_ARCHIVE_WIN_TIME}} archived sweeps and {{c:GCI_STAGEB_WIN_TIME}} Stage-B sweeps. Bulk calibration compares impermeable walls against permeable boundaries in a {{c:GCI_BULK_BOX}} box; HS001 sweeps vary cadence ({{c:GCI_CAD_SHORT}} vs {{c:GCI_CAD_LONG}}), attempts ({{c:GCI_ATT_LOW}} vs {{c:S0_CAL_ATTEMPTS}}), equilibration truncation {{cite:grossfield2019uncertainty}}, and switching rate ({{c:GCI_FAST_RAMP}} vs {{c:GCI_SLOW_RAMP}}).
 
-**Analysis.** Edge free energies use MBAR {{cite:shirts2008statistically}}, and ligand values come from weighted least-squares network fits. Water sampling follows grand canonical formalism {{cite:ross2015enhancing}}. EV-A71 2A SOMD2 legs wrote no seed.
-
-**Claims and statistics.** Claims register in context.toml and adjudicate via claimcheck in Snakemake {{cite:molder2021snakemake}}, with post-data claims marked. Intervals use {{c:CI_LEVEL}} bootstrap over the resampling unit or exact Clopper-Pearson bounds {{cite:clopper1934use}} with two-sided binomial p against one half. A claim {{vw:agrees}}, is {{vw:refuted}} or is {{vw:unverifiable}} against its registered target, printed in the same paragraph. {{repro:all}}
+**Analysis and statistics.** Edge free energies use MBAR {{cite:shirts2008statistically}}; ligand values use weighted least squares. Claims register in context.toml and adjudicate via claimcheck in Snakemake {{cite:molder2021snakemake}}. Intervals use {{c:CI_LEVEL}} bootstrap or exact Clopper-Pearson bounds {{cite:clopper1934use}} with two-sided binomial p against one half. A claim {{vw:agrees}}, is {{vw:refuted}} or is {{vw:unverifiable}} against its registered target. {{repro:all}}
 <!-- /atom -->
 
 <!-- section:main_figure_legends -->
@@ -288,6 +341,12 @@ The `csbrt` workflow validates {{kn:CSBRT_P1}} of the public benchmark against {
 {{figure:F7}}
 
 {{figure:F8}}
+
+{{figure:F9}}
+
+{{figure:F10}}
+
+{{figure:F11}}
 
 <!-- section:tables -->
 ## Tables
@@ -339,6 +398,10 @@ The `csbrt` workflow validates {{kn:CSBRT_P1}} of the public benchmark against {
 {{figure:ED8}}
 
 {{figure:ED9}}
+
+{{figure:ED10}}
+
+{{figure:ED11}}
 
 <!-- section:supplementary_text -->
 ## Supplementary text

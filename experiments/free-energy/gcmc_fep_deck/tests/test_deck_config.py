@@ -7,10 +7,11 @@ import decklib as dl
 HERE = Path(__file__).resolve().parent.parent
 CFG = tomllib.loads((HERE / "config" / "slides.toml").read_text())
 SLIDES = CFG["slide"]
-PAPER = HERE.parent / "gcmc_fep_paper"
-KEYS = dl.load_keys(PAPER / "config" / "claims.toml")
-CONSTS = {k for k, v in tomllib.loads((PAPER / "config" / "constants.toml").read_text()).items() if isinstance(v, dict) and "value" in v}
+KEYS = dl.load_keys(HERE / "config" / "claims.toml")
+CONSTS = {k for k, v in tomllib.loads((HERE / "config" / "constants.toml").read_text()).items() if isinstance(v, dict) and "value" in v}
+PHRASES = tomllib.loads((HERE / "config" / "typed_ok.toml").read_text()).get("phrases", [])
 REQUIRED = ("banner", "title", "bullets", "figure", "caption", "conclusion")
+STALE_PHRASES = ("beyond replicate noise", "tracks pocket hydration", "pending gci", "confirms")
 
 
 def missing_fields(slide: dict) -> list[str]:
@@ -66,8 +67,17 @@ def test_every_printed_token_is_declared():
 def test_no_sentence_of_a_slide_exceeds_the_ste_cap_and_a_planted_one_does():
     for s in SLIDES:
         if s["kind"] == "content":
-            probs, _ = dl.check_marked_strings(s["id"], [dl.clean_plain(x) for x in s["bullets"]], [])
-            assert not any(p[1] == "long_sentence" for p in probs), s["id"]
+            probs, _ = dl.check_marked_strings(s["id"], [dl.clean_plain(x) for x in strings_of(s)], PHRASES)
+            assert not any(p[1] == "long_sentence" for p in probs), (s["id"], probs)
     long = " ".join(["word"] * 30) + "."
     probs, _ = dl.check_marked_strings("planted", [long], [])
     assert any(p[1] == "long_sentence" for p in probs)
+
+
+def test_no_stale_draft_phrases_remain_and_planted_stale_phrase_is_detected():
+    for s in SLIDES:
+        texts = strings_of(s) if s["kind"] == "content" else [s["title"], s["subtitle"]] + list(s["agenda"])
+        joined = " ".join(texts).lower()
+        for phrase in STALE_PHRASES:
+            assert phrase not in joined, (s["id"], phrase)
+    assert any(p in "Active GCMC shifts beyond replicate noise." for p in STALE_PHRASES)

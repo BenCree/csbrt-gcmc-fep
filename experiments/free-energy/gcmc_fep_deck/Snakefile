@@ -3,10 +3,9 @@
 # Shared code: /home/ben/code/shared/lib/publishing.
 #
 #   SNAKE=/home/ben/miniforge3/envs/snakemake/bin/snakemake
-#   cd /home/ben/code/projects/free-energy/experiments/gcmc_fep_deck
-#   $SNAKE -n all croissant graph dcat      ALWAYS first
-#   $SNAKE -c1 all croissant graph dcat     writes results/gcmc_fep_deck.{pptx,pdf}, results/render/slide-*.png, results/crops/*.png,
-#                                           results/claims.json, results/graph.ttl and logs/*
+#   cd /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/gcmc_fep_deck
+#   $SNAKE -n all check_claims croissant graph dcat      ALWAYS first
+#   CLAIMCHECK_PY=/home/ben/miniforge3/envs/croissant/bin/python $SNAKE -c1 all check_claims croissant graph dcat
 
 import csv as _csv
 import sys as _sys
@@ -20,7 +19,6 @@ SOFFICE = "/usr/bin/soffice"
 PDFTOPPM = "/usr/bin/pdftoppm"
 PUB = "/home/ben/code/shared/lib/publishing"
 ATOMS = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_paper_atoms"
-PAPER = "/home/ben/code/projects/free-energy/experiments/gcmc_fep_paper"
 CLAIMCHECK = "/home/ben/code/claimcheck"
 
 with open("config/slides.toml", "rb") as _fh:
@@ -37,7 +35,7 @@ _sys.path.insert(0, CLAIMCHECK)
 from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
 include: _CLAIMCHECK_RULES
 
-_PAPER_CFGS = [PAPER + "/config/claims.toml", PAPER + "/config/constants.toml", PAPER + "/config/typed_ok.toml"]
+_DECK_CFGS = ["config/claims.toml", "config/constants.toml", "config/typed_ok.toml"]
 
 
 rule all:
@@ -59,7 +57,7 @@ rule all:
 rule tests:
     input:
         "tests/conftest.py", "tests/test_deck_config.py", "config/slides.toml", "config/planted.toml",
-        PUB + "/decklib.py", PUB + "/build_deck.py", _PAPER_CFGS, _FIGURES,
+        PUB + "/decklib.py", PUB + "/build_deck.py", _DECK_CFGS, _FIGURES,
     output: "logs/pytest.log"
     shell: "PYTHONDONTWRITEBYTECODE=1 " + TEST_PY + " -m pytest tests -q -p no:cacheprovider > {output} 2>&1"
 
@@ -74,7 +72,7 @@ rule upstream_digests:
 rule build:
     input:
         script = PUB + "/build_deck.py", lib = PUB + "/decklib.py", slides = "config/slides.toml",
-        template = _TEMPLATE_PPTX, paper_cfgs = _PAPER_CFGS, atom_claims = ATOMS + "/results/atom_claims.tsv",
+        template = _TEMPLATE_PPTX, deck_cfgs = _DECK_CFGS, atom_claims = ATOMS + "/results/atom_claims.tsv",
         claims = _CLAIMS, figs = _FIGURES, tests_ok = "logs/pytest.log",
     output:
         pptx = f"results/{STEM}.pptx", tokens = "results/tokens.tsv", problems = "results/problems.tsv",
@@ -83,16 +81,16 @@ rule build:
     log: "logs/build.log"
     shell:
         PPTX_PY + " {input.script} build --work-dir . --slides {input.slides}"
-        " --claims-toml " + PAPER + "/config/claims.toml"
-        " --constants-toml " + PAPER + "/config/constants.toml"
-        " --typed-ok-toml " + PAPER + "/config/typed_ok.toml"
+        " --claims-toml config/claims.toml"
+        " --constants-toml config/constants.toml"
+        " --typed-ok-toml config/typed_ok.toml"
         " --atom-claims {input.atom_claims} --out-pptx {output.pptx} --crops-dir results/crops > {log} 2>&1"
 
 
 rule planted:
     input:
         script = PUB + "/build_deck.py", lib = PUB + "/decklib.py", slides = "config/slides.toml",
-        planted = "config/planted.toml", template = _TEMPLATE_PPTX, paper_cfgs = _PAPER_CFGS,
+        planted = "config/planted.toml", template = _TEMPLATE_PPTX, deck_cfgs = _DECK_CFGS,
         atom_claims = ATOMS + "/results/atom_claims.tsv", claims = _CLAIMS,
     output:
         "data/planted_bad.csv",
@@ -100,9 +98,9 @@ rule planted:
     log: "logs/planted.log"
     shell:
         PPTX_PY + " {input.script} planted --work-dir . --slides {input.slides} --planted {input.planted}"
-        " --claims-toml " + PAPER + "/config/claims.toml"
-        " --constants-toml " + PAPER + "/config/constants.toml"
-        " --typed-ok-toml " + PAPER + "/config/typed_ok.toml"
+        " --claims-toml config/claims.toml"
+        " --constants-toml config/constants.toml"
+        " --typed-ok-toml config/typed_ok.toml"
         " --atom-claims {input.atom_claims} > {log} 2>&1"
 
 

@@ -1,0 +1,1382 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "gci_hyperparam_calibration",
+  "description": "GCI Physical Known-Good Bulk TIP3P Sphere and EV-A71 2A HS001 Hyperparameter and Bidirectional Switching Calibration",
+  "https://w3id.org/claimcheck/ns#context": "",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "version": "0.1.0",
+  "datePublished": "2026-12-05",
+  "citation": "Loch 2026.1.0 + OpenMM 8.4.0 CUDA GCI calibration on a 30 A bulk TIP3P\nwater box and equilibrated EV-A71 2A x7259a HS001 (ev71_2a_x7259a_uvt2), integrating\nvia Ross et al. JACS 2015 eq. 19 in csbrt gci_analyse.py.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_bulk_known_good_csv",
+      "name": "data_bulk_known_good_csv",
+      "contentUrl": "../data/bulk_known_good.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "c58246f6ae8a8cc43211c0239e3a8cdb44f2b8cc928e3027be639d849ab3242b",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_hyperparam_sweeps_csv",
+      "name": "data_hyperparam_sweeps_csv",
+      "contentUrl": "../data/hyperparam_sweeps.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "3874fc3ed6c4d599e64072010ab25acc644fae25c77af11de0fa891a5694ebc1",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_hysteresis_windows_csv",
+      "name": "data_hysteresis_windows_csv",
+      "contentUrl": "../data/hysteresis_windows.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "4794860ad529243c919cb51569e5ce14c488ae44224601f6b1efb57d633e728b",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_bulk_known_good_csv_records",
+      "name": "data_bulk_known_good_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "bulk_known_good",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_bulk_known_good_csv_records/seed_id",
+          "name": "seed_id",
+          "description": "Independent random seed identifier (seed_00 to seed_07). Resampling unit for bulk_known_good.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_bulk_known_good_csv"
+            },
+            "extract": {
+              "column": "seed_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_bulk_known_good_csv_records/restrained_dg_bind_kcal",
+          "name": "restrained_dg_bind_kcal",
+          "description": "Discrete GCI net transfer free energy dG_bind(N*) on the impermeable 4.0 A bulk TIP3P sphere in kcal/mol.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_bulk_known_good_csv"
+            },
+            "extract": {
+              "column": "restrained_dg_bind_kcal"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_bulk_known_good_csv_records/restrained_dg_copy_kcal",
+          "name": "restrained_dg_copy_kcal",
+          "description": "Exact copy of restrained_dg_bind_kcal for the self-identity known-answer check.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_bulk_known_good_csv"
+            },
+            "extract": {
+              "column": "restrained_dg_copy_kcal"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_bulk_known_good_csv_records/restrained_abs_dg_le_1p5",
+          "name": "restrained_abs_dg_le_1p5",
+          "description": "Indicator (1 or 0) that |restrained_dg_bind_kcal| <= 1.5 kcal/mol.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_bulk_known_good_csv"
+            },
+            "extract": {
+              "column": "restrained_abs_dg_le_1p5"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_bulk_known_good_csv_records/restrained_low_b_mean_n",
+          "name": "restrained_low_b_mean_n",
+          "description": "Mean occupancy across the three lowest-B windows (-30, -28.5, -27) on the impermeable 4.0 A bulk TIP3P sphere in waters.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_bulk_known_good_csv"
+            },
+            "extract": {
+              "column": "restrained_low_b_mean_n"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_bulk_known_good_csv_records/restrained_leak_le_0p10",
+          "name": "restrained_leak_le_0p10",
+          "description": "Indicator (1 or 0) that restrained_low_b_mean_n <= 0.10 waters.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_bulk_known_good_csv"
+            },
+            "extract": {
+              "column": "restrained_leak_le_0p10"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_bulk_known_good_csv_records/restrained_n_at_bequil",
+          "name": "restrained_n_at_bequil",
+          "description": "Interpolated occupancy <N(B_equil)> at B_equil = -8.037 on the impermeable 4.0 A bulk TIP3P sphere in waters.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_bulk_known_good_csv"
+            },
+            "extract": {
+              "column": "restrained_n_at_bequil"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_bulk_known_good_csv_records/restrained_nequil_in_band",
+          "name": "restrained_nequil_in_band",
+          "description": "Indicator (1 or 0) that 7.5 <= restrained_n_at_bequil <= 10.2 waters.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_bulk_known_good_csv"
+            },
+            "extract": {
+              "column": "restrained_nequil_in_band"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_bulk_known_good_csv_records/restrained_n_star",
+          "name": "restrained_n_star",
+          "description": "Optimal integer water count N* minimizing dG_bind(N) on the impermeable 4.0 A bulk TIP3P sphere.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_bulk_known_good_csv"
+            },
+            "extract": {
+              "column": "restrained_n_star"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_bulk_known_good_csv_records/permeable_low_b_mean_n",
+          "name": "permeable_low_b_mean_n",
+          "description": "Mean occupancy across the three lowest-B windows (-30, -28.5, -27) on the unrestrained permeable 4.0 A bulk TIP3P sphere in waters.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_bulk_known_good_csv"
+            },
+            "extract": {
+              "column": "permeable_low_b_mean_n"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_bulk_known_good_csv_records/permeable_leak_gt_0p50",
+          "name": "permeable_leak_gt_0p50",
+          "description": "Indicator (1 or 0) that permeable_low_b_mean_n > 0.50 waters.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_bulk_known_good_csv"
+            },
+            "extract": {
+              "column": "permeable_leak_gt_0p50"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_bulk_known_good_csv_records/permeable_minus_restrained_low_b",
+          "name": "permeable_minus_restrained_low_b",
+          "description": "Paired low-B occupancy excess (permeable_low_b_mean_n - restrained_low_b_mean_n) in waters.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_bulk_known_good_csv"
+            },
+            "extract": {
+              "column": "permeable_minus_restrained_low_b"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_bulk_known_good_csv_records/const_one",
+          "name": "const_one",
+          "description": "Constant column equal to 1 for the degenerate control X1.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_bulk_known_good_csv"
+            },
+            "extract": {
+              "column": "const_one"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Eight independent seeded 36-window GCI sweeps on a 4.0 A sphere in a 30 A bulk TIP3P water box comparing impermeable restrained walls against an unrestrained permeable boundary"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_hyperparam_sweeps_csv_records",
+      "name": "data_hyperparam_sweeps_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "hyperparam_sweeps",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_hyperparam_sweeps_csv_records/seed_id",
+          "name": "seed_id",
+          "description": "Independent random seed identifier (seed_00 to seed_07). Resampling unit for hyperparam_sweeps.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_hyperparam_sweeps_csv"
+            },
+            "extract": {
+              "column": "seed_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hyperparam_sweeps_csv_records/c05_400_monotone_frac",
+          "name": "c05_400_monotone_frac",
+          "description": "Fraction of 7 adjacent transition pairs not falling by > 0.10 waters for 0.5 ps MD and 400 GCMC attempts.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hyperparam_sweeps_csv"
+            },
+            "extract": {
+              "column": "c05_400_monotone_frac"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hyperparam_sweeps_csv_records/c05_2000_monotone_frac",
+          "name": "c05_2000_monotone_frac",
+          "description": "Fraction of 7 adjacent transition pairs not falling by > 0.10 waters for 0.5 ps MD and 2,000 GCMC attempts.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hyperparam_sweeps_csv"
+            },
+            "extract": {
+              "column": "c05_2000_monotone_frac"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hyperparam_sweeps_csv_records/c80_400_monotone_frac",
+          "name": "c80_400_monotone_frac",
+          "description": "Fraction of 7 adjacent transition pairs not falling by > 0.10 waters for Ludovic baseline 8.0 ps MD and 400 GCMC attempts.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hyperparam_sweeps_csv"
+            },
+            "extract": {
+              "column": "c80_400_monotone_frac"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hyperparam_sweeps_csv_records/c80_2000_monotone_frac",
+          "name": "c80_2000_monotone_frac",
+          "description": "Fraction of 7 adjacent transition pairs not falling by > 0.10 waters for 8.0 ps MD and 2,000 GCMC attempts.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hyperparam_sweeps_csv"
+            },
+            "extract": {
+              "column": "c80_2000_monotone_frac"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hyperparam_sweeps_csv_records/c05_400_neff_mean",
+          "name": "c05_400_neff_mean",
+          "description": "Mean Chodera effective sample size Neff across the 8 transition windows for 0.5 ps MD and 400 GCMC attempts.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hyperparam_sweeps_csv"
+            },
+            "extract": {
+              "column": "c05_400_neff_mean"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hyperparam_sweeps_csv_records/c05_2000_neff_mean",
+          "name": "c05_2000_neff_mean",
+          "description": "Mean Chodera effective sample size Neff across the 8 transition windows for 0.5 ps MD and 2,000 GCMC attempts.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hyperparam_sweeps_csv"
+            },
+            "extract": {
+              "column": "c05_2000_neff_mean"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hyperparam_sweeps_csv_records/c80_400_neff_mean",
+          "name": "c80_400_neff_mean",
+          "description": "Mean Chodera effective sample size Neff across the 8 transition windows for 8.0 ps MD and 400 GCMC attempts.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hyperparam_sweeps_csv"
+            },
+            "extract": {
+              "column": "c80_400_neff_mean"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hyperparam_sweeps_csv_records/c80_2000_neff_mean",
+          "name": "c80_2000_neff_mean",
+          "description": "Mean Chodera effective sample size Neff across the 8 transition windows for 8.0 ps MD and 2,000 GCMC attempts.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hyperparam_sweeps_csv"
+            },
+            "extract": {
+              "column": "c80_2000_neff_mean"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hyperparam_sweeps_csv_records/c80_400_t0_ps_mean",
+          "name": "c80_400_t0_ps_mean",
+          "description": "Mean Chodera detect_equilibration burn-in time t0 in ps across the 8 transition windows for 8.0 ps MD and 400 GCMC attempts.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hyperparam_sweeps_csv"
+            },
+            "extract": {
+              "column": "c80_400_t0_ps_mean"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "ps",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hyperparam_sweeps_csv_records/c80_2000_t0_ps_mean",
+          "name": "c80_2000_t0_ps_mean",
+          "description": "Mean Chodera detect_equilibration burn-in time t0 in ps across the 8 transition windows for 8.0 ps MD and 2,000 GCMC attempts.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hyperparam_sweeps_csv"
+            },
+            "extract": {
+              "column": "c80_2000_t0_ps_mean"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "ps",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hyperparam_sweeps_csv_records/c80_400_minus_c05_400_neff",
+          "name": "c80_400_minus_c05_400_neff",
+          "description": "Paired Chodera Neff gain from lengthening MD interval from 0.5 ps to 8.0 ps at fixed 400 GCMC attempts.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hyperparam_sweeps_csv"
+            },
+            "extract": {
+              "column": "c80_400_minus_c05_400_neff"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hyperparam_sweeps_csv_records/c80_2000_minus_c80_400_neff",
+          "name": "c80_2000_minus_c80_400_neff",
+          "description": "Paired Chodera Neff gain from increasing GCMC attempts from 400 to 2,000 at fixed 8.0 ps MD interval.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hyperparam_sweeps_csv"
+            },
+            "extract": {
+              "column": "c80_2000_minus_c80_400_neff"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hyperparam_sweeps_csv_records/c80_2000_minus_c05_400_neff",
+          "name": "c80_2000_minus_c05_400_neff",
+          "description": "Paired Chodera Neff gain from moving from 0.5 ps / 400 attempts to 8.0 ps / 2,000 attempts.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hyperparam_sweeps_csv"
+            },
+            "extract": {
+              "column": "c80_2000_minus_c05_400_neff"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hyperparam_sweeps_csv_records/c80_400_trunc_shift_waters",
+          "name": "c80_400_trunc_shift_waters",
+          "description": "Mean absolute occupancy shift |mean_full - mean_chodera_trunc| across the 8 transition windows for 8.0 ps MD and 400 attempts in waters.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hyperparam_sweeps_csv"
+            },
+            "extract": {
+              "column": "c80_400_trunc_shift_waters"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hyperparam_sweeps_csv_records/neq_fast_hyst_area",
+          "name": "neq_fast_hyst_area",
+          "description": "Integrated bidirectional hysteresis area (trapezoid over B) for fast B(t) switching (5 cycles/rung) in waters.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hyperparam_sweeps_csv"
+            },
+            "extract": {
+              "column": "neq_fast_hyst_area"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hyperparam_sweeps_csv_records/neq_slow_hyst_area",
+          "name": "neq_slow_hyst_area",
+          "description": "Integrated bidirectional hysteresis area (trapezoid over B) for slow B(t) switching (25 cycles/rung) in waters.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hyperparam_sweeps_csv"
+            },
+            "extract": {
+              "column": "neq_slow_hyst_area"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hyperparam_sweeps_csv_records/neq_fast_minus_slow_area",
+          "name": "neq_fast_minus_slow_area",
+          "description": "Paired hysteresis area reduction (neq_fast_hyst_area - neq_slow_hyst_area) in waters.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hyperparam_sweeps_csv"
+            },
+            "extract": {
+              "column": "neq_fast_minus_slow_area"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hyperparam_sweeps_csv_records/neq_slow_lt_fast",
+          "name": "neq_slow_lt_fast",
+          "description": "Indicator (1 or 0) that neq_slow_hyst_area < neq_fast_hyst_area for that seed.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_hyperparam_sweeps_csv"
+            },
+            "extract": {
+              "column": "neq_slow_lt_fast"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hyperparam_sweeps_csv_records/neq_fast_mean_gap",
+          "name": "neq_fast_mean_gap",
+          "description": "Mean per-window |N_fwd(B) - N_rev(B)| across 36 rungs for fast switching in waters.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hyperparam_sweeps_csv"
+            },
+            "extract": {
+              "column": "neq_fast_mean_gap"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hyperparam_sweeps_csv_records/neq_slow_mean_gap",
+          "name": "neq_slow_mean_gap",
+          "description": "Mean per-window |N_fwd(B) - N_rev(B)| across 36 rungs for slow switching in waters.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hyperparam_sweeps_csv"
+            },
+            "extract": {
+              "column": "neq_slow_mean_gap"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hyperparam_sweeps_csv_records/neq_slow_max_gap",
+          "name": "neq_slow_max_gap",
+          "description": "Maximum per-window |N_fwd(B) - N_rev(B)| across 36 rungs for slow switching in waters.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hyperparam_sweeps_csv"
+            },
+            "extract": {
+              "column": "neq_slow_max_gap"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Eight independent seeded runs per protocol on EV-A71 2A HS001 across the 2 x 2 (0.5 ps vs 8.0 ps MD x 400 vs 2,000 GCMC attempts) schedule, Chodera equilibration truncation, and fast vs slow bidirectional B(t) switching"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_hysteresis_windows_csv_records",
+      "name": "data_hysteresis_windows_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "hysteresis_windows",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_hysteresis_windows_csv_records/window",
+          "name": "window",
+          "description": "Adams B window index (00 to 35). Resampling unit for hysteresis_windows.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_hysteresis_windows_csv"
+            },
+            "extract": {
+              "column": "window"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hysteresis_windows_csv_records/target_b",
+          "name": "target_b",
+          "description": "Adams parameter B at this rung.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hysteresis_windows_csv"
+            },
+            "extract": {
+              "column": "target_b"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hysteresis_windows_csv_records/fast_fwd_mean_n",
+          "name": "fast_fwd_mean_n",
+          "description": "Seed-mean occupancy during fast forward B(t) ramp (-30 -> -4, 5 cycles/rung) in waters.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hysteresis_windows_csv"
+            },
+            "extract": {
+              "column": "fast_fwd_mean_n"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hysteresis_windows_csv_records/fast_rev_mean_n",
+          "name": "fast_rev_mean_n",
+          "description": "Seed-mean occupancy during fast reverse B(t) ramp (-4 -> -30, 5 cycles/rung) in waters.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hysteresis_windows_csv"
+            },
+            "extract": {
+              "column": "fast_rev_mean_n"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hysteresis_windows_csv_records/fast_abs_gap_n",
+          "name": "fast_abs_gap_n",
+          "description": "Absolute forward-minus-reverse occupancy gap |fast_fwd_mean_n - fast_rev_mean_n| in waters.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hysteresis_windows_csv"
+            },
+            "extract": {
+              "column": "fast_abs_gap_n"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hysteresis_windows_csv_records/slow_fwd_mean_n",
+          "name": "slow_fwd_mean_n",
+          "description": "Seed-mean occupancy during slow forward B(t) ramp (-30 -> -4, 25 cycles/rung) in waters.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hysteresis_windows_csv"
+            },
+            "extract": {
+              "column": "slow_fwd_mean_n"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hysteresis_windows_csv_records/slow_rev_mean_n",
+          "name": "slow_rev_mean_n",
+          "description": "Seed-mean occupancy during slow reverse B(t) ramp (-4 -> -30, 25 cycles/rung) in waters.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hysteresis_windows_csv"
+            },
+            "extract": {
+              "column": "slow_rev_mean_n"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hysteresis_windows_csv_records/slow_abs_gap_n",
+          "name": "slow_abs_gap_n",
+          "description": "Absolute forward-minus-reverse occupancy gap |slow_fwd_mean_n - slow_rev_mean_n| in waters.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hysteresis_windows_csv"
+            },
+            "extract": {
+              "column": "slow_abs_gap_n"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hysteresis_windows_csv_records/fast_minus_slow_gap_n",
+          "name": "fast_minus_slow_gap_n",
+          "description": "Per-window hysteresis gap reduction (fast_abs_gap_n - slow_abs_gap_n) in waters.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hysteresis_windows_csv"
+            },
+            "extract": {
+              "column": "fast_minus_slow_gap_n"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hysteresis_windows_csv_records/slow_lt_fast_gap",
+          "name": "slow_lt_fast_gap",
+          "description": "Indicator (1 or 0) that slow_abs_gap_n < fast_abs_gap_n at this window.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_hysteresis_windows_csv"
+            },
+            "extract": {
+              "column": "slow_lt_fast_gap"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hysteresis_windows_csv_records/shuffled_fast_fwd_n",
+          "name": "shuffled_fast_fwd_n",
+          "description": "Fast forward occupancy permuted across windows with fixed seed 20261205 for the random control RC1.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hysteresis_windows_csv"
+            },
+            "extract": {
+              "column": "shuffled_fast_fwd_n"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hysteresis_windows_csv_records/const_one",
+          "name": "const_one",
+          "description": "Constant column equal to 1 for the degenerate control X2.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_hysteresis_windows_csv"
+            },
+            "extract": {
+              "column": "const_one"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Per-window forward (-30 -> -4) and reverse (-4 -> -30) occupancy and hysteresis gaps across 36 Adams B rungs on EV-A71 2A HS001 averaged over 8 seeds for fast (5 cycles/rung) and slow (25 cycles/rung) ramps"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "bulk_known_good.restrained_abs_dg_le_1p5",
+      "y": "bulk_known_good.restrained_abs_dg_le_1p5",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.6,
+        1.0
+      ],
+      "claimedLow": 0.6,
+      "claimedHigh": 1.0,
+      "estimate": 0.0,
+      "ciLow": 0.0,
+      "ciHigh": 0.369417,
+      "nUnits": 8,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 seed_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent seed_id(s), nothing resampled lies OUTSIDE the claimed range [0.6, 1]",
+      "evidenceSource": "PHYSICAL KNOWN ANSWER KA1. On an impermeable 4.0 A sphere in a\n30 A bulk TIP3P water box (outer wall excluding bulk MD waters from r < 4.0 A, inner\nwall confining GCMC pool waters inside r <= 4.0 A), transferring waters from bulk\nTIP3P into bulk-solvated TIP3P must yield net transfer |dG_bind(N*)| <= 1.5 kcal/mol\nacross 8/8 independent seeds (Clopper-Pearson [0.631, 1.0] inside [0.6, 1.0]).",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "bulk_known_good.restrained_leak_le_0p10",
+      "y": "bulk_known_good.restrained_leak_le_0p10",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.6,
+        1.0
+      ],
+      "claimedLow": 0.6,
+      "claimedHigh": 1.0,
+      "estimate": 0.625,
+      "ciLow": 0.244863,
+      "ciHigh": 0.914767,
+      "nUnits": 8,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the exact 95% Clopper-Pearson CI [0.2449, 0.9148] for the share = 0.625 (5 of 8 seed_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.727 against 0.5), 8 independent seed_id(s), nothing resampled straddles a bound of the claimed range [0.6, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "PHYSICAL KNOWN ANSWER KA1 (leak check). The impermeable boundary\nwall prevents bulk MD diffusion into r < 4.0 A, so low-B mean occupancy (-30, -28.5,\n-27) remains <= 0.10 waters across 8/8 independent seeds.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "bulk_known_good.restrained_nequil_in_band",
+      "y": "bulk_known_good.restrained_nequil_in_band",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.6,
+        1.0
+      ],
+      "claimedLow": 0.6,
+      "claimedHigh": 1.0,
+      "estimate": 0.125,
+      "ciLow": 0.00316,
+      "ciHigh": 0.52651,
+      "nUnits": 8,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the exact 95% Clopper-Pearson CI [0.00316, 0.5265] for the share = 0.125 (1 of 8 seed_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.0703 against 0.5), 8 independent seed_id(s), nothing resampled lies OUTSIDE the claimed range [0.6, 1]",
+      "evidenceSource": "PHYSICAL KNOWN ANSWER KA1 (bulk density). At B_equil = -8.037 for\n4.0 A TIP3P (V_sphere / V_0 = 268.08 / 30.345 = 8.834 waters), the impermeable\nbulk TIP3P sphere must yield <N(B_equil)> in [7.5, 10.2] waters across 8/8 seeds.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "bulk_known_good.permeable_leak_gt_0p50",
+      "y": "bulk_known_good.permeable_leak_gt_0p50",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.6,
+        1.0
+      ],
+      "claimedLow": 0.6,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.630583,
+      "ciHigh": 1.0,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 seed_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent seed_id(s), nothing resampled lies within the claimed range [0.6, 1]",
+      "evidenceSource": "PHYSICAL KNOWN ANSWER KA2 (permeable boundary leak). Removing the\nboundary wall on the same 4.0 A bulk TIP3P sphere allows surrounding MD waters to\ndiffuse back into the sphere immediately after deletion, driving low-B occupancy\nabove 0.50 waters across 8/8 independent seeds.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "bulk_known_good.permeable_minus_restrained_low_b",
+      "y": "bulk_known_good.permeable_minus_restrained_low_b",
+      "xUnit": "waters",
+      "yUnit": "waters",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        1.0,
+        null
+      ],
+      "claimedLow": 1.0,
+      "claimedHigh": null,
+      "estimate": 2.105209,
+      "ciLow": 1.59375,
+      "ciHigh": 2.764583,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [1.594, 2.765] for mean = 2.105, resampling 8 seed_id(s) lies within the claimed range [1, inf]",
+      "evidenceSource": "Paired low-B occupancy excess (unrestrained permeable minus\nrestrained impermeable) across 8 seeds exceeds 1.0 water, quantifying boundary\ndiffusion contamination when no wall separates GCMC and bulk MD solvent.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "bulk_known_good.restrained_dg_bind_kcal",
+      "y": "bulk_known_good.restrained_dg_copy_kcal",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "pearson",
+      "claimed": 1.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 1.0 lies within the 95% CI [1.000, 1.000] for r = 1.000, resampling 8 seed_id(s)",
+      "evidenceSource": "KNOWN ANSWER identity control: restrained_dg_bind_kcal against\nan exact copy of itself must yield Pearson r = 1.0.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "bulk_known_good.const_one",
+      "y": "bulk_known_good.restrained_dg_bind_kcal",
+      "xUnit": "1",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 1.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": null,
+      "ciLow": null,
+      "ciHigh": null,
+      "nUnits": null,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "r is undefined on 8 usable pair(s)",
+      "evidenceSource": "DEGENERATE CONTROL: rank correlation against a constant column\nis undefined and MUST return unverifiable.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "hyperparam_sweeps.neq_slow_lt_fast",
+      "y": "hyperparam_sweeps.neq_slow_lt_fast",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.6,
+        1.0
+      ],
+      "claimedLow": 0.6,
+      "claimedHigh": 1.0,
+      "estimate": 0.75,
+      "ciLow": 0.349144,
+      "ciHigh": 0.968146,
+      "nUnits": 8,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the exact 95% Clopper-Pearson CI [0.3491, 0.9681] for the share = 0.75 (6 of 8 seed_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.289 against 0.5), 8 independent seed_id(s), nothing resampled straddles a bound of the claimed range [0.6, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "Slow continuous B(t) switching (25 cycles/rung) shrinks the\nintegrated forward-versus-reverse hysteresis area relative to fast switching\n(5 cycles/rung) on EV-A71 2A HS001 across 8/8 independent seeds.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "hyperparam_sweeps.neq_fast_minus_slow_area",
+      "y": "hyperparam_sweeps.neq_fast_minus_slow_area",
+      "xUnit": "waters",
+      "yUnit": "waters",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        null
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": null,
+      "estimate": 4.463125,
+      "ciLow": -1.870312,
+      "ciHigh": 10.248125,
+      "nUnits": 8,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the 95% CI [-1.87, 10.25] for mean = 4.463, resampling 8 seed_id(s) straddles a bound of the claimed range [0.5, inf]; the data cannot tell which side the value is on",
+      "evidenceSource": "Mean bidirectional hysteresis area reduction (fast minus slow)\nacross 8 seeds exceeds 0.5 waters on EV-A71 2A HS001.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "hysteresis_windows.fast_abs_gap_n",
+      "y": "hysteresis_windows.fast_abs_gap_n",
+      "xUnit": "waters",
+      "yUnit": "waters",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.05,
+        null
+      ],
+      "claimedLow": 0.05,
+      "claimedHigh": null,
+      "estimate": 1.109028,
+      "ciLow": 0.924306,
+      "ciHigh": 1.279167,
+      "nUnits": 36,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.9243, 1.279] for mean = 1.109, resampling 36 window(s) lies within the claimed range [0.05, inf]",
+      "evidenceSource": "Fast B(t) switching (5 cycles/rung) leaves a measurable mean\nforward-versus-reverse occupancy gap >= 0.05 waters across the 36 B rungs.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "hysteresis_windows.fast_minus_slow_gap_n",
+      "y": "hysteresis_windows.fast_minus_slow_gap_n",
+      "xUnit": "waters",
+      "yUnit": "waters",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.02,
+        null
+      ],
+      "claimedLow": 0.02,
+      "claimedHigh": null,
+      "estimate": 0.416528,
+      "ciLow": 0.242778,
+      "ciHigh": 0.597778,
+      "nUnits": 36,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.2428, 0.5978] for mean = 0.4165, resampling 36 window(s) lies within the claimed range [0.02, inf]",
+      "evidenceSource": "Slow B(t) switching (25 cycles/rung) reduces mean per-window\nhysteresis gap relative to fast switching by at least 0.02 waters across the 36 rungs.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "hyperparam_sweeps.c80_400_minus_c05_400_neff",
+      "y": "hyperparam_sweeps.c80_400_minus_c05_400_neff",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        1.0,
+        null
+      ],
+      "claimedLow": 1.0,
+      "claimedHigh": null,
+      "estimate": 1.094257,
+      "ciLow": -3.365725,
+      "ciHigh": 5.714639,
+      "nUnits": 8,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the 95% CI [-3.366, 5.715] for mean = 1.094, resampling 8 seed_id(s) straddles a bound of the claimed range [1, inf]; the data cannot tell which side the value is on",
+      "evidenceSource": "At fixed 400 GCMC attempts/cycle, lengthening the MD interval\nfrom 0.5 ps (250 steps) to 8.0 ps (4,000 steps) increases mean Chodera Neff across\nthe 8 transition windows of EV-A71 2A HS001 by at least 1.0 effective sample.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "hyperparam_sweeps.c80_2000_minus_c80_400_neff",
+      "y": "hyperparam_sweeps.c80_2000_minus_c80_400_neff",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        1.0,
+        null
+      ],
+      "claimedLow": 1.0,
+      "claimedHigh": null,
+      "estimate": -4.475176,
+      "ciLow": -8.936928,
+      "ciHigh": 0.223916,
+      "nUnits": 8,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [-8.937, 0.2239] for mean = -4.475, resampling 8 seed_id(s) lies OUTSIDE the claimed range [1, inf]",
+      "evidenceSource": "At fixed 8.0 ps MD interval, increasing GCMC attempts/cycle from\n400 (Ludovic STD1) to 2,000 tests whether extra GCMC moves further raise Chodera\nNeff across the 8 transition windows by at least 1.0 effective sample (if protein\nrelaxation rather than GCMC attempts is rate-limiting, this will be refuted).",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "hyperparam_sweeps.c80_400_trunc_shift_waters",
+      "y": "hyperparam_sweeps.c80_400_trunc_shift_waters",
+      "xUnit": "waters",
+      "yUnit": "waters",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.01,
+        null
+      ],
+      "claimedLow": 0.01,
+      "claimedHigh": null,
+      "estimate": 0.111906,
+      "ciLow": 0.049532,
+      "ciHigh": 0.179046,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.04953, 0.179] for mean = 0.1119, resampling 8 seed_id(s) lies within the claimed range [0.01, inf]",
+      "evidenceSource": "Applying Chodera detect_equilibration burn-in truncation shifts\nmean transition-window occupancy relative to un-truncated averaging by at least\n0.01 waters under Ludovic's 8.0 ps / 400-attempt schedule.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "hyperparam_sweeps.c80_400_monotone_frac",
+      "y": "hyperparam_sweeps.c80_400_monotone_frac",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.7,
+        1.0
+      ],
+      "claimedLow": 0.7,
+      "claimedHigh": 1.0,
+      "estimate": 0.892857,
+      "ciLow": 0.821429,
+      "ciHigh": 0.946429,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.8214, 0.9464] for mean = 0.8929, resampling 8 seed_id(s) lies within the claimed range [0.7, 1]",
+      "evidenceSource": "STANDARD BASELINE STD1: Ludovic's 400-attempt / 8.0 ps schedule\nacross the 8 transition windows of EV-A71 2A HS001 (100 cycles/window) achieves\nmean adjacent-pair monotonicity fraction in [0.7, 1.0].",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "hyperparam_sweeps.c80_2000_monotone_frac",
+      "y": "hyperparam_sweeps.c80_2000_monotone_frac",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.75,
+        1.0
+      ],
+      "claimedLow": 0.75,
+      "claimedHigh": 1.0,
+      "estimate": 0.839286,
+      "ciLow": 0.767857,
+      "ciHigh": 0.910714,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.7679, 0.9107] for mean = 0.8393, resampling 8 seed_id(s) lies within the claimed range [0.75, 1]",
+      "evidenceSource": "High-attempt schedule (2,000 GCMC attempts / 8.0 ps MD, 100\ncycles/window) achieves mean adjacent-pair monotonicity fraction in [0.75, 1.0]\nacross the 8 transition windows of EV-A71 2A HS001.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "hysteresis_windows.fast_fwd_mean_n",
+      "y": "hysteresis_windows.shuffled_fast_fwd_n",
+      "xUnit": "waters",
+      "yUnit": "waters",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": null,
+      "claimedRange": [
+        -0.5,
+        0.5
+      ],
+      "claimedLow": -0.5,
+      "claimedHigh": 0.5,
+      "estimate": 0.126272,
+      "ciLow": -0.193409,
+      "ciHigh": 0.438504,
+      "nUnits": 36,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [-0.193, 0.439] for r = 0.126, resampling 36 window(s) lies within the claimed range [-0.5, 0.5]",
+      "evidenceSource": "RANDOM CONTROL RC1: permuting the fast forward titration curve\nacross the 36 Adams B windows with a fixed seed (20261205) preserves marginals\nand tie structure while breaking window ordering, yielding null rank correlation\ninside [-0.5, 0.5].",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "hysteresis_windows.const_one",
+      "y": "hysteresis_windows.fast_abs_gap_n",
+      "xUnit": "1",
+      "yUnit": "waters",
+      "crossDataset": false,
+      "method": "spearman",
+      "claimed": 1.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": null,
+      "ciLow": null,
+      "ciHigh": null,
+      "nUnits": null,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "r is undefined on 36 usable pair(s)",
+      "evidenceSource": "DEGENERATE CONTROL: rank correlation against a constant column\nis undefined and MUST return unverifiable.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    }
+  ]
+}

@@ -14,7 +14,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch  # noqa: E402
 
-DONE = ["GCMC\ndensity", "bound\nseed", "FEP\nedges", "scatter\naudit", "edge\nfilter", "spread\nfit", "GCMC\nA/B", "GCI\npilot", "seeded\nrerun", "standard\naccuracy", "csbrt\nv1.0", "water\natlas", "OpenFE\nslice"]
+DONE = ["GCMC\ndensity", "bound\nseed", "FEP\nedges", "scatter\naudit", "edge\nfilter", "spread\nfit", "GCMC\nA/B", "GCI\npilot", "seeded\nrerun", "standard\naccuracy", "csbrt\nv1.0", "water\natlas", "OpenFE\nslice", "GCI\nREX", "GCI\ncalib", "site\nconsistency"]
 TODO = ["3RLP\n3-mode", "unseeded\nbaseline"]
 NAVY = "#111987"
 GREY = "#8a8a8a"

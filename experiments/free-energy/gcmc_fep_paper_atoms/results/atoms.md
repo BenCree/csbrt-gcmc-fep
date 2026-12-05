@@ -96,7 +96,7 @@ The paired GCMC on and off series does not show an effect beyond replicate noise
 
 ### 8. GCI_PILOT_RESULT
 
-*main result; results; 320 words; CLAIM*
+*main result; results; 270 words; CLAIM*
 
 A two-seed Grand Canonical Integration titration on buried EV-A71 2A site HS001 passes the first-seed leak check, leaves the second-seed leak check and single-seed monotonicity bounds unresolved, and refutes the pooled adjacent-window monotonicity bound, showing kinetic hydration trapping within single windows rather than pure seed noise.
 
@@ -126,13 +126,13 @@ Would be expressed by: A synthesis of the scatter audit and of the gaps it expos
 
 *future work; discussion; 250 words; NOT_A_CLAIM*
 
-With Stage-1 OpenFE validation on hsp90_kung (3RLP) completed alongside the standard-series accuracy evaluation, paired Spearman difference tests, seeded rerun recovery, csbrt validation and water-regime atlas, the open prospective tests are the Stage-2 multi-replicate OpenFE campaign on 3RLP comparing unseeded_dry, crystal_retained and gcmc_seeded and an unseeded EV-A71 2A baseline.
+With Stage-1 OpenFE validation on hsp90_kung (3RLP), Grand Canonical Integration regime and hyperparameter calibration, multi-replica site consistency, standard-series accuracy, paired Spearman difference tests, seeded rerun recovery, csbrt validation and the water-regime atlas completed, the open prospective tests are the Stage-2 multi-replicate OpenFE campaign on 3RLP comparing unseeded_dry, crystal_retained and gcmc_seeded and an unseeded EV-A71 2A baseline.
 
 Would be expressed by: A roadmap of the remaining controlled experiments needed to isolate water-stage effects; each experiment registers its own context.toml before running.
 
 ### 11. WF_STAGES
 
-*method; results; 280 words; NOT_A_CLAIM*
+*method; results; 240 words; NOT_A_CLAIM*
 
 The consolidated csbrt pipeline runs OpenFE RelativeHybridTopologyProtocol relative FEP legs across unseeded_dry, crystal_retained and gcmc_seeded modes while refusing unmasked gcmc_active inside NPT MultiStateSampler, replacing SOMD2 in csbrt while preserving historical EV-A71 2A SOMD2 records.
 
@@ -140,7 +140,7 @@ Would be expressed by: A description of the consolidated csbrt codebase (origin/
 
 ### 12. OD_FREE_LEG
 
-*failure; results; 320 words; CLAIM*
+*failure; results; 270 words; CLAIM*
 
 The free-leg minimisation failures of the standard series do not explain its outlier edges: none of the outliers carries a constraint-class failure, the failed edges do not resolve as ranking high on range, and no bound leg carries such a failure.
 
@@ -170,7 +170,7 @@ Against experiment on the series, the pooled network fit of one replicate series
 
 ### 14. WP_F1
 
-*main result; results; 430 words; CLAIM*
+*main result; results; 330 words; CLAIM*
 
 On a separate cohort of PLA15 receptors, GCMC water sites match deposited crystal waters by F1 better than random points on most receptors, the F1 stays low in absolute terms, the polar-contact standard is beaten only on the frozen run, and GCMC sites predict where plain MD keeps water better than a label permutation; none of this tests binding prediction.
 
@@ -222,7 +222,7 @@ Across the public water_set benchmark, active-GCMC FEP+ outperforms no-GCMC Open
 
 ### 17. ACC_STANDARD
 
-*main result; results; 320 words; CLAIM*
+*main result; results; 270 words; CLAIM*
 
 On the audited standard EV-A71 2A series against experiment, the inverse-variance pooled fit exceeds the heavy-atom size baseline in paired correlation differences and matches the published reference run within paired correlation and MAE uncertainty.
 
@@ -267,7 +267,7 @@ Rerunning every previously failing EV-A71 2A edge under the seeded pipeline with
 
 ### 19. HO_OPENFE_STAGE1
 
-*main result; results; 320 words; CLAIM*
+*main result; results; 260 words; CLAIM*
 
 Stage-1 OpenFE RelativeHybridTopologyProtocol validation on hsp90_kung (3RLP) stages all edges across three hydration modes with zero formal charge change, delivers active calibrated Loch GCMC exchange across all placement runs, passes all slice acceptance checks, and leaves the slice overlap floor unresolved on one ring-breaking gcmc_seeded task.
 
@@ -283,11 +283,89 @@ Stage-1 OpenFE RelativeHybridTopologyProtocol validation on hsp90_kung (3RLP) st
 |  | `RC1_random_draw_does_not_track_displaced_waters_RANDOM_CONTROL` | unverifiable | 0.253 [-0.443, 0.739], n = 13 edge_id; registered 0; p = 0.406; R2 = 0.0642 | unknown | /home/ben/code/projects/free-energy/experiments/hsp90_3rlp_openfe/results/claims.json |
 |  | `RC_slice_random_draw_does_not_track_ddg_RANDOM_CONTROL` | unverifiable | -0.0667 [-0.893, 0.744], n = 9 task_id; registered 0; p = 0.888; R2 = 0.00444 | unknown | /home/ben/code/projects/free-energy/experiments/hsp90_3rlp_openfe/results/claims.json |
 
+### 20. GCI_REGIME_REX
+
+*main result; results; 200 words; CLAIM; closing candidate*
+
+Archived independent Grand Canonical Integration sweeps suffer non-monotonic inversions that shift integrated binding free energies, whereas adjacent chemical-potential replica exchange restores monotonic transitions on EV-A71 2A while Stage-B pocket sweeps across enclosed cavities and open grooves complete cleanly with unresolved boundary-leak differences.
+
+| primary | claim | verdict | estimate [95% CI], n, registered | post hoc | claims file |
+|---|---|---|---|---|---|
+| yes | `REX1_b_exchange_achieves_0p90_monotonic_pairs` | agrees | 1 [1, 1], n = 35 pair; registered [0.9, 1] | unknown | /home/ben/code/projects/free-energy/experiments/gci_regime_diagnostic/results/claims.json |
+| yes | `A1_archived_independent_sweeps_fail_strict_monotonicity` | agrees | 1 [0.664, 1], n = 9 sweep_id; registered [0.65, 1]; p = 0.00391 | unknown | /home/ben/code/projects/free-energy/experiments/gci_regime_diagnostic/results/claims.json |
+| yes | `A2_isotonic_vs_raw_dg_shift_exceeds_noise_on_inverted_sweeps` | agrees | 0.55 [0.289, 0.813], n = 9 sweep_id; registered [0.05, inf] | unknown | /home/ben/code/projects/free-energy/experiments/gci_regime_diagnostic/results/claims.json |
+|  | `P1_all_9_receptors_mapped_with_zero_solute_clash` | agrees | 1 [0.664, 1], n = 9 receptor_id; registered [0.65, 1]; p = 0.00391 | unknown | /home/ben/code/projects/free-energy/experiments/gci_regime_diagnostic/results/claims.json |
+|  | `B1_stage_b_slice_all_3_receptors_complete_cleanly` | agrees | 1 [1, 1], n = 3 receptor_id; registered [0.9, 1] | unknown | /home/ben/code/projects/free-energy/experiments/gci_regime_diagnostic/results/claims.json |
+|  | `B2_stage_b_all_108_windows_pass_handoff_and_ghost_pool` | agrees | 1 [1, 1], n = 108 window_uid; registered [0.9, 1] | unknown | /home/ben/code/projects/free-energy/experiments/gci_regime_diagnostic/results/claims.json |
+|  | `HS005_B1_all_36_windows_valid` | agrees | 1 [0.903, 1], n = 36 window_uid; registered [0.85, 1]; p = 2.91e-11 | unknown | /home/ben/code/projects/free-energy/experiments/gci_regime_diagnostic/results/claims.json |
+|  | `HS005_L1_low_b_leak_check` | refuted | 0.742 [0.355, 1.08], n = 3 window_uid; registered [-inf, 0.1] | unknown | /home/ben/code/projects/free-energy/experiments/gci_regime_diagnostic/results/claims.json |
+|  | `HS005_M1_adjacent_pair_monotonicity` | refuted | 0.686 [0.514, 0.829], n = 35 pair; registered [0.9, 1] | unknown | /home/ben/code/projects/free-energy/experiments/gci_regime_diagnostic/results/claims.json |
+|  | `B3_open_groove_taf12_leaks_more_than_enclosed_cavities` | unverifiable | 0.25 [-0.0274, 0.522], n = 9 window_uid; registered [0.05, inf] | unknown | /home/ben/code/projects/free-energy/experiments/gci_regime_diagnostic/results/claims.json |
+|  | `KA1_analytical_isotherms_recover_exact_dg_KNOWN_ANSWER` | agrees | 1 [0.631, 1], n = 8 curve_id; registered [0.6, 1]; p = 0.00781 | unknown | /home/ben/code/projects/free-energy/experiments/gci_regime_diagnostic/results/claims.json |
+|  | `KA2_inverted_isotherms_refused_by_strict_gci_KNOWN_ANSWER` | agrees | 1 [0.631, 1], n = 8 curve_id; registered [0.6, 1]; p = 0.00781 | unknown | /home/ben/code/projects/free-energy/experiments/gci_regime_diagnostic/results/claims.json |
+|  | `STD1_enclosure_anti_correlates_with_open_solid_angle_STANDARD` | unverifiable | -0.521 [-0.974, 0.309], n = 9 receptor_id; registered [-1, -0.2]; p = 0.161; R2 = 0.271 | unknown | /home/ben/code/projects/free-energy/experiments/gci_regime_diagnostic/results/claims.json |
+|  | `RC1_permuted_receptor_does_not_track_enclosure_RANDOM_CONTROL` | unverifiable | 0.0756 [-0.821, 0.763], n = 9 receptor_id; registered 0; p = 0.853; R2 = 0.00572 | unknown | /home/ben/code/projects/free-energy/experiments/gci_regime_diagnostic/results/claims.json |
+
+### 21. GCI_HPARAM_CALIB
+
+*main result; results; 200 words; CLAIM*
+
+Grand Canonical Integration hyperparameter calibration establishes that permeable bulk boundaries leak water at low chemical potential while an impermeable wall fails bulk-density and zero-transfer calibration, fast non-equilibrium ramps create per-window hysteresis reduced by slower switching, equilibration truncation shifts transition occupancy, and raising move attempts at fixed interval fails to increase effective sample count because protein relaxation is rate-limiting.
+
+| primary | claim | verdict | estimate [95% CI], n, registered | post hoc | claims file |
+|---|---|---|---|---|---|
+| yes | `KA2_bulk_unrestrained_leaks_at_low_b_KNOWN_ANSWER` | agrees | 1 [0.631, 1], n = 8 seed_id; registered [0.6, 1]; p = 0.00781 | unknown | /home/ben/code/projects/free-energy/experiments/gci_hyperparam_calibration/results/claims.json |
+| yes | `KA2b_permeable_exceeds_restrained_low_b_occupancy` | agrees | 2.11 [1.59, 2.76], n = 8 seed_id; registered [1, inf] | unknown | /home/ben/code/projects/free-energy/experiments/gci_hyperparam_calibration/results/claims.json |
+| yes | `H_neq_window_gap_positive_for_fast_ramp` | agrees | 1.11 [0.924, 1.28], n = 36 window; registered [0.05, inf] | unknown | /home/ben/code/projects/free-energy/experiments/gci_hyperparam_calibration/results/claims.json |
+| yes | `H_neq_slow_reduces_window_gap` | agrees | 0.417 [0.243, 0.598], n = 36 window; registered [0.02, inf] | unknown | /home/ben/code/projects/free-energy/experiments/gci_hyperparam_calibration/results/claims.json |
+| yes | `H_chodera_truncation_shifts_transition_occupancy` | agrees | 0.112 [0.0495, 0.179], n = 8 seed_id; registered [0.01, inf] | unknown | /home/ben/code/projects/free-energy/experiments/gci_hyperparam_calibration/results/claims.json |
+| yes | `STD1_ludovic_400_8ps_monotonicity_baseline` | agrees | 0.893 [0.821, 0.946], n = 8 seed_id; registered [0.7, 1] | unknown | /home/ben/code/projects/free-energy/experiments/gci_hyperparam_calibration/results/claims.json |
+| yes | `H_2000_8ps_monotone_frac` | agrees | 0.839 [0.768, 0.911], n = 8 seed_id; registered [0.75, 1] | unknown | /home/ben/code/projects/free-energy/experiments/gci_hyperparam_calibration/results/claims.json |
+|  | `KA1_bulk_restrained_recovers_dg_zero_KNOWN_ANSWER` | refuted | 0 [0, 0.369], n = 8 seed_id; registered [0.6, 1]; p = 0.00781 | unknown | /home/ben/code/projects/free-energy/experiments/gci_hyperparam_calibration/results/claims.json |
+|  | `KA1b_bulk_restrained_zero_low_b_leak_KNOWN_ANSWER` | unverifiable | 0.625 [0.245, 0.915], n = 8 seed_id; registered [0.6, 1]; p = 0.727 | unknown | /home/ben/code/projects/free-energy/experiments/gci_hyperparam_calibration/results/claims.json |
+|  | `KA1c_bulk_restrained_matches_tip3p_density_KNOWN_ANSWER` | refuted | 0.125 [0.00316, 0.527], n = 8 seed_id; registered [0.6, 1]; p = 0.0703 | unknown | /home/ben/code/projects/free-energy/experiments/gci_hyperparam_calibration/results/claims.json |
+|  | `H_attempts_2000_beats_400_neff_at_8ps` | refuted | -4.48 [-8.94, 0.224], n = 8 seed_id; registered [1, inf] | unknown | /home/ben/code/projects/free-energy/experiments/gci_hyperparam_calibration/results/claims.json |
+|  | `H_cadence_8ps_beats_0p5ps_neff` | unverifiable | 1.09 [-3.37, 5.71], n = 8 seed_id; registered [1, inf] | unknown | /home/ben/code/projects/free-energy/experiments/gci_hyperparam_calibration/results/claims.json |
+|  | `H_neq_slow_shrinks_hysteresis_vs_fast` | unverifiable | 0.75 [0.349, 0.968], n = 8 seed_id; registered [0.6, 1]; p = 0.289 | unknown | /home/ben/code/projects/free-energy/experiments/gci_hyperparam_calibration/results/claims.json |
+|  | `H_neq_hysteresis_area_reduction_positive` | unverifiable | 4.46 [-1.87, 10.2], n = 8 seed_id; registered [0.5, inf] | unknown | /home/ben/code/projects/free-energy/experiments/gci_hyperparam_calibration/results/claims.json |
+|  | `KA3_self_identity_dg_correlation_KNOWN_ANSWER` | agrees | 1 [1, 1], n = 8 seed_id; registered 1; p = 0.0005; R2 = 1 | unknown | /home/ben/code/projects/free-energy/experiments/gci_hyperparam_calibration/results/claims.json |
+|  | `RC1_shuffled_window_order_breaks_hysteresis_correlation_RANDOM_CONTROL` | agrees | 0.126 [-0.193, 0.439], n = 36 window; registered [-0.5, 0.5]; p = 0.45; R2 = 0.0159 | unknown | /home/ben/code/projects/free-energy/experiments/gci_hyperparam_calibration/results/claims.json |
+|  | `X1_degenerate_constant_column_bulk` | unverifiable | no estimate; registered 1 | unknown | /home/ben/code/projects/free-energy/experiments/gci_hyperparam_calibration/results/claims.json |
+|  | `X2_degenerate_constant_column_hysteresis` | unverifiable | no estimate; registered 1 | unknown | /home/ben/code/projects/free-energy/experiments/gci_hyperparam_calibration/results/claims.json |
+
+### 22. GCMC_SITE_CONSISTENCY
+
+*main result; results; 200 words; CLAIM; closing candidate*
+
+Multi-replica Grand Canonical Monte Carlo runs on EV-A71 2A reproduce pocket site occupancy ranks across replicates and show ligand-discriminating signal in localized spatial neighborhoods rather than whole-pocket fingerprints, while on cryptochrome CRY1 both LOCH and GRAND match in consensus occupancy with high crystal-water recall and low cluster precision.
+
+| primary | claim | verdict | estimate [95% CI], n, registered | post hoc | claims file |
+|---|---|---|---|---|---|
+| yes | `E1_ev71_protocol_audit_pass` | agrees | 1 [0.891, 1], n = 32 ligand; registered [0.85, 1]; p = 4.66e-10 | unknown | /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/corpus/ev71_gcmc_consistency/results/claims.json |
+| yes | `E2_ev71_within_ligand_rank_reproducibility` | agrees | 0.727 [0.688, 0.764], n = 32 ligand; registered [0.65, 1] | unknown | /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/corpus/ev71_gcmc_consistency/results/claims.json |
+| yes | `E3_ev71_split_half_rank_reproducibility` | agrees | 0.862 [0.839, 0.886], n = 32 ligand; registered [0.75, 1] | unknown | /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/corpus/ev71_gcmc_consistency/results/claims.json |
+| yes | `E4_ev71_within_ligand_pooled_sd` | agrees | 0.809 [0.729, 0.908], n = 32 ligand; registered [0.4, 2] | unknown | /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/corpus/ev71_gcmc_consistency/results/claims.json |
+| yes | `E8_ev71_neighborhood_signal_exceeds_noise` | agrees | 0.294 [0.118, 0.529], n = 17 neighborhood_id; registered [0.1, 0.7] | unknown | /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/corpus/ev71_gcmc_consistency/results/claims.json |
+| yes | `C1_cry1_crystal_water_recall_1_5A` | agrees | 0.938 [0.698, 0.998], n = 16 replica; registered [0.6, 1]; p = 0.000519 | unknown | /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/corpus/ev71_gcmc_consistency/results/claims.json |
+| yes | `C2_cry1_low_crystal_precision_1_5A` | agrees | 0.031 [0.0295, 0.0321], n = 16 replica; registered [0, 0.1] | unknown | /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/corpus/ev71_gcmc_consistency/results/claims.json |
+| yes | `C4_cry1_loch_vs_grand_site_occupancy` | agrees | 0.0161 [-0.00689, 0.0404], n = 222 site_uid; registered [-0.08, 0.08] | unknown | /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/corpus/ev71_gcmc_consistency/results/claims.json |
+|  | `E5_ev71_loo_whole_pocket_fingerprint` | refuted | 0.125 [0.0573, 0.193], n = 32 ligand; registered [0.5, 1] | unknown | /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/corpus/ev71_gcmc_consistency/results/claims.json |
+|  | `E6b_ev71_loo_beats_chance_count_2026_12_05` | agrees | 0.344 [0.186, 0.532], n = 32 ligand; registered [0.15, 0.65]; p = 0.11 | unknown | /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/corpus/ev71_gcmc_consistency/results/claims.json |
+|  | `E7_ev71_site_overlap_drives_ligand_icc` | unverifiable | 0.481 [0.135, 0.747], n = 33 site_id; registered [0.2, 1]; p = 0.005; R2 = 0.231 | unknown | /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/corpus/ev71_gcmc_consistency/results/claims.json |
+|  | `C3_cry1_common_site_support_vs_occupancy` | unverifiable | 0.219 [0.0865, 0.345], n = 222 site_uid; registered [0.15, 1]; p = 0.0015; R2 = 0.0479 | unknown | /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/corpus/ev71_gcmc_consistency/results/claims.json |
+|  | `KA1_ev71_total_occ_recomputed_KNOWN_ANSWER` | agrees | 1 [1, 1], n = 32 ligand; registered 1; p = 0.0005; R2 = 1 | unknown | /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/corpus/ev71_gcmc_consistency/results/claims.json |
+|  | `KA2_ev71_site_occ_recomputed_KNOWN_ANSWER` | agrees | 1 [1, 1], n = 33 site_id; registered 1; p = 0.0005; R2 = 1 | unknown | /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/corpus/ev71_gcmc_consistency/results/claims.json |
+|  | `KA3_cry1_f1_recomputed_KNOWN_ANSWER` | agrees | 1 [1, 1], n = 16 replica; registered [0.95, 1]; p = 0.0005; R2 = 1 | unknown | /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/corpus/ev71_gcmc_consistency/results/claims.json |
+|  | `KA4_cry1_members_ge_replicas_KNOWN_ANSWER` | agrees | 1 [1, 1], n = 222 site_uid; registered 1 | unknown | /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/corpus/ev71_gcmc_consistency/results/claims.json |
+|  | `RC1_ev71_ligand_random_CONTROL` | agrees | -0.124 [-0.461, 0.232], n = 32 ligand; registered 0; p = 0.515; R2 = 0.0154 | unknown | /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/corpus/ev71_gcmc_consistency/results/claims.json |
+|  | `RC2_ev71_site_random_CONTROL` | agrees | 0.0638 [-0.3, 0.425], n = 33 site_id; registered 0; p = 0.729; R2 = 0.00407 | unknown | /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/corpus/ev71_gcmc_consistency/results/claims.json |
+|  | `RC3_cry1_site_random_CONTROL` | agrees | 0.026 [-0.101, 0.163], n = 222 site_uid; registered 0; p = 0.7; R2 = 0.000674 | unknown | /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/corpus/ev71_gcmc_consistency/results/claims.json |
+
 ## Tier 2
 
 ### AB_MATCHED
 
-*control or standard; results; 380 words; CLAIM*
+*control or standard; results; 300 words; CLAIM*
 
 Dated retrospective range replacements, single-run matched comparisons, and paired Spearman difference tests show that swapping a replicate partner to an active-GCMC run does not reduce rank agreement beyond the replicate-noise floor.
 
@@ -309,7 +387,7 @@ Dated retrospective range replacements, single-run matched comparisons, and pair
 
 ### AB_SAMPLING_CLOSURE
 
-*control or standard; results; 330 words; CLAIM*
+*control or standard; results; 260 words; CLAIM*
 
 On all independent cycles the same cycles close badly in both arms, the closure change is unresolved against its control, the MBAR errors rank the bad cycles, and the sampling-rate claims include the reference arm at zero difference by construction.
 

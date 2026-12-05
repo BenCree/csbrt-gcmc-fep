@@ -92,7 +92,10 @@ rule pull_thira_runs:
         """
         mkdir -p {output.runs_dir} logs
         ssh thira "python3 - --work-dir {THIRA_WORK} --tasks 0-47" < {input.checker} > {log} 2>&1
-        ssh thira "cd {THIRA_WORK} && tar -czf - runs" | tar -xzf - -C inputs/thira_runs 2>> {log}
+        rsync -az --delete \
+            --exclude='*.bin' --exclude='*.dcd' --exclude='*.nc' \
+            --exclude='*.rst7' --exclude='*.prmtop' \
+            thira:{THIRA_WORK}/runs/ {output.runs_dir}/ >> {log} 2>&1
         {{
             echo "# host: thira -> $(hostname)"
             echo "# utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
