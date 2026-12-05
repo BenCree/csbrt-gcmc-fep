@@ -1,0 +1,534 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../figures/}}
+
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\kT}{k_{\mathrm{B}}T}
+\newcommand{\Neq}{N^{*}}
+\newcommand{\Beq}{B_{\mathrm{equil}}}
+% A value that must come from data not held in this repository.
+\newcommand{\pending}[1]{\textcolor{red!60!black}{[\textit{#1}]}}
+
+\title{Grand canonical integration and hydration-site analysis on a GPU engine:\\
+a validated port of the GRAND workflow to Loch}
+\author{\pending{Authors and affiliations to be completed}}
+\date{Draft, \today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Grand canonical Monte Carlo (GCMC) water sampling locates hydration sites in a binding pocket, and
+grand canonical integration (GCI) turns a titration of the water chemical potential into a free
+energy for filling them. Our in-house GCI and site-clustering scripts were built on the CPU library
+\code{grand}, while the rest of our workflow runs on the GPU engine Loch. We ported both analyses to
+Loch and checked the port against archived output for one system (CRY1/AN139). Three structural
+weaknesses of the in-house implementation were removed rather than carried across: the chemical
+potential was tied to one sphere radius, the titration observable existed only in scheduler logs, and
+nothing tied the sphere centre to the structure being simulated. Re-analysing the archived
+titration data, correcting the hard-coded radius changes the equilibrium Adams value by $1.68$ (a
+closed-form consequence of $r$), and the corrected notebook and the port give $\Delta F(\Neq)$ values that
+differ by $2.4$~kcal/mol, reflecting how a non-monotone titration curve is handled together with other
+implementation differences; no analysis, including the original, reproduces the published $\Neq$ and
+$\Delta F$ exactly. Clustering the same 2500-frame trajectory with both implementations gives a mean
+separation of $0.36$~\AA{} between matched persistent sites and identical site sets over a band of
+occupancy cuts, but the in-house clustering reports 302 clusters against 176, the excess having median
+occupancy zero. A cross-engine comparison on two Loch replicas gives Tanimoto similarities of
+$0.53$--$0.62$ against $0.57$ between the replicas, which is too little data to establish equivalence.
+A 36-window CRY1/KL101 titration demonstrates the full code path only: its sphere centre was a
+placeholder, its schedule was short, and its curve required a monotone fit.
+\end{abstract}
+
+\section{Introduction}
+
+Ordered water molecules in a protein binding pocket affect ligand affinity, and they are hard
+to place by hand. GCMC simulation addresses this by inserting and deleting waters in a defined
+region at a fixed chemical potential, so that occupied hydration sites emerge from the sampling
+rather than from a crystallographic model \cite{Ross2015}. Two analyses follow from such a
+simulation. Clustering the sampled waters gives hydration sites and their occupancies. Grand
+canonical integration (GCI) answers a different question: how favourable is it for $N$ waters to
+occupy a region at all. GCI runs one simulation per value of the Adams parameter $B$, records the
+mean occupancy $\langle N\rangle$ in each, and integrates the resulting titration curve into
+a binding free energy for the water network \cite{Ross2015}.
+
+The \code{grand} library \cite{Samways2020} provides GCMC sampling on the CPU through OpenMM
+\cite{Eastman2017}. Our earlier GCI study \pending{cite the original CRY1/AN139 study report} used in-house
+analysis scripts on top of it; ``the original'' below means those scripts and that study, not
+\code{grand} itself. Our workflow for water-aware relative free-energy calculations uses the GPU engine
+Loch \pending{cite Loch} throughout, so we needed the same analyses there. We did not wish to port the
+code line for line: reading the in-house scripts against the study they produced showed several places
+where a number was fixed by convention and nothing checked it. This
+paper describes the port, what it changed and why, and how it was validated against archived output.
+We are explicit throughout about what the validation does and does not establish, because
+the evidence rests on one system and one set of archived trajectories.
+
+Our contributions are:
+\begin{itemize}[nosep,leftmargin=1.4em]
+\item a GCI implementation on Loch in which $\mu$ is derived from the radius actually used, the
+titration observable is a first-class output, and the sphere centre is validated against the
+structure being simulated (Section~\ref{sec:methods});
+\item a hydration-site clustering that excludes inactive ghost waters frame by frame, and a
+comparison against the original on identical frames (Section~\ref{sec:validation});
+\item a demonstration titration on a second system, with a candid account of its limits
+(Section~\ref{sec:application}).
+\end{itemize}
+
+\section{Methods}\label{sec:methods}
+
+\subsection{Grand canonical integration}
+
+Insertion and deletion moves are accepted with a probability that depends on the Adams parameter
+\cite{Adams1974,Adams1975},
+\begin{equation}
+B = \frac{\mu}{\kT} + \ln\frac{V_{\mathrm{GCMC}}}{V^{\circ}},
+\qquad V_{\mathrm{GCMC}} = \tfrac{4}{3}\pi r^{3},
+\label{eq:adams}
+\end{equation}
+where $\mu$ is the (excess) water chemical potential relative to the standard state, $r$ the sphere radius and
+$V^{\circ}=30.345$~\AA$^{3}$ the standard-state volume per water. Sweeping $B$ is the titration. For a bulk-water chemical potential
+$\mu_{\mathrm{hyd}}$, the corresponding value $\Beq$ marks the occupancy at equilibrium with bulk
+solvent. With $\mu_{\mathrm{hyd}}=-6.09$~kcal/mol, $\kT=0.596$~kcal/mol at 300~K, and $r=4$~\AA,
+Eq.~\ref{eq:adams} gives $\Beq=-8.04$.
+
+Given the titration curve $\langle N\rangle(B)$, and $B_N$ defined by $\langle N\rangle(B_N)=N$, the
+binding free energy of $N$ waters is \cite{Ross2015}
+\begin{equation}
+\Delta F_{\mathrm{bind}}(N) = \kT\Big[N B_N - \ln N! - \int_{-\infty}^{B_N}\langle N\rangle(B)\,\mathrm{d}B\Big]
+- N\mu_{\mathrm{hyd}},
+\label{eq:gci}
+\end{equation}
+and $\Neq$ is the $N$ that minimises it. Evaluating $B_N$ requires inverting $\langle N\rangle(B)$,
+so the curve must be non-decreasing; we return to this in Section~\ref{sec:validation}. Eq.~\ref{eq:gci} is
+reproduced here from the implementation (\code{gci_analyse.py}), which follows eq.~19 of
+\cite{Ross2015}. \pending{Verify the form of Eq.~\ref{eq:gci}, including the $\ln N!$ and volume terms, verbatim against Ross et al.\ before submission}
+
+\subsection{Fixing the sphere with a massless dummy atom}
+
+GCI needs a sphere on an arbitrary fixed point, such as a hydration site found by clustering, and
+no atom selection reproduces that. Loch accepts a selection string as the sphere reference and has
+no coordinate argument. Its sampler constructor also ends in \code{**kwargs} and reads only two keys
+from it, so a call such as \code{GCMCSampler(..., sphere_centre=[x, y, z])} succeeds, ignores the
+coordinates and raises nothing: the run would sample around the ligand instead of the requested
+site. We therefore follow the original's approach and add a single massless atom to the topology at the
+chosen point and select it by name. Loch recomputes the sphere centre at each move as the centre of
+geometry of the reference atoms. An atom of zero mass is never integrated by OpenMM, and constant
+$\mu VT$ has no barostat to rescale it, so the centre stays fixed.
+
+The original built this atom by editing a PDB file and supplying a one-atom OpenMM force-field file.
+On Loch's AMBER/Sire representation we instead construct a one-atom molecule (charge 0, mass 0,
+Lennard-Jones $\sigma=1$~\AA, $\varepsilon=0$, element ``Xx'') and append it to the system. The
+resulting OpenMM particle matches the original's (mass 0~Da, charge 0~$e$, $\sigma=0.1$~nm,
+$\varepsilon=0$~kJ/mol), and the sphere centre drifted by $2.8\times10^{-14}$~\AA{} over a run.
+The selection is by residue and atom name without a residue number, because an AMBER topology does
+not store residue numbers and a numeric selection would not survive being written and reloaded.
+
+\subsection{Three weaknesses of the original, and their fixes}
+
+\paragraph{The chemical potential was calibrated to one radius.}
+The original swept $\mu$ over a hard-coded list of 36 values that had been computed for a
+4~\AA{} sphere. The study used two spheres (7~\AA{} and 4~\AA), and its report states that the same $B$
+ladder was used for both. Applying the 4~\AA{} list to the 7~\AA{} sphere shifts every window: a
+value of $\mu=-19.1837$~kcal/mol corresponds to $B=-30.00$ at $r=4$~\AA{} but $B=-28.32$ at
+$r=7$~\AA{} (Eq.~\ref{eq:adams}). The port takes the target $B$ as input and derives $\mu$ from the radius
+that was requested. Because Loch silently ignores unknown arguments, deriving $\mu$ correctly is
+not sufficient, so we also read back the value the sampler holds ($\ln$ of its stored $e^{B}$) and
+require agreement with the target to $10^{-9}$. A request for $B=-6.0$ yielded
+$-6.00000000000234$.
+
+\paragraph{The titration observable was never written to a file.}
+In the original, $\langle N\rangle$ existed only in prose log lines, and the analysis notebook
+recovered it by regular-expression parsing of scheduler output; no file recorded $N$ against $B$.
+The port writes an all-numeric per-window record (occupancy, accepted moves, insertions,
+deletions and the remaining ghost pool at every checkpoint) together with a metadata file holding
+$B$, the verified $B$, $\mu$, the radius, $V^{\circ}$, $\kT$, $\Beq$, the sphere centre and the number of GCMC
+attempts per checkpoint. The last item matters: the original notebook hard-coded the checkpoint
+interval as 200 attempts when the simulation used 400, averaging over twice the intended window.
+Recording it removes the assumption. Occupancy is read with an explicit simulation context, because
+the no-argument call returns a value cached at the start of the last GCMC batch and is blind to waters that
+diffused across the boundary during the intervening dynamics.
+
+\paragraph{Nothing tied the sphere centre to the structure.}
+A hydration-site coordinate belongs to the frame in which it was measured, and each equilibration
+produces its own frame. Reusing a centre in another frame places the sphere arbitrarily, and the
+run still completes and yields a valid-looking curve for the wrong region. The original study
+reports this outcome for its apo system, where the sampled regions ``primarily sampled bulk solvent
+rather than the hydration sites of interest''. For the same coordinate in two equilibrated frames of
+one protein we measured:
+\begin{center}\small
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+Frame & nearest solute atom & solute atoms in sphere & waters in sphere \\
+\midrule
+frame the centre came from & 3.05~\AA & 8 & 2 \\
+a different equilibration & 1.08~\AA & 20 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+At 1.08~\AA{} the centre lies inside a heavy atom and no water can occupy it. The port rejects a
+centre that is buried in solute (default clearance 2~\AA) or far into bulk (default radius plus
+4~\AA), and warns when the sphere starts dry. A helper carries a site between frames by superposing
+protein C$\alpha$ atoms and applying the rigid transform, rejects fits above a C$\alpha$ RMSD
+threshold (default 3~\AA), corrects the Kabsch solution for improper rotations, and establishes
+correspondence from the ordered sequence of residue names rather than numbers, since numbering
+differs between PDB and AMBER conventions and is not a constant offset when loops have been
+modelled. For the two spheres of the AN139 study, 476 C$\alpha$ atoms superposed with RMSD
+1.25~\AA, and both mapped centres passed the guard.
+
+\subsection{What is unchanged}
+
+The simulation physics follows the original (Table~\ref{tab:physics}). Three independent sources
+agree on the production schedule: the study report's methods, the headers of the archived output
+files, and the spacing of the archived log records (exactly 400 moves apart, 625 records). A shorter
+schedule present in the script on disk was a leftover test.
+
+\begin{table}[h]
+\centering\small
+\caption{Simulation settings, identical in the original and the port.}\label{tab:physics}
+\begin{tabular}{@{}l l@{}}
+\toprule
+Temperature, friction, time step & 300~K, 1~ps$^{-1}$, 2~fs \\
+Electrostatics, cutoff, switch & PME, 12~\AA, 10~\AA \\
+Constraints & hydrogen bonds \\
+Standard volume $V^{\circ}$ & 30.345~\AA$^{3}$ \\
+C$\alpha$ restraints & 100~kJ\,mol$^{-1}$\,nm$^{-2}$, plus the dummy atom \\
+Ensemble & $\mu VT$, no barostat \\
+Schedule per window & $625\times(400$ GCMC attempts $+$ 8~ps MD$)$ \\
+Total per window & 5.0~ns, 250\,000 attempts \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Ghost waters and the insertion buffer}
+
+GCMC in Loch keeps a pool of non-interacting ``ghost'' waters in the topology; inserting a water
+switches one on, so the pool caps how many can be inserted. The pool drains cumulatively over a run, because a water inserted into the sphere can diffuse out and
+remain physical, so what must be provisioned is the cumulative demand over the full schedule, not the
+instantaneous bulk-equivalent occupancy of the sphere (Section~\ref{sec:application}). A pool that
+empties clips the top of the titration curve, and the integral in Eq.~\ref{eq:gci} is sensitive to that
+tail. The port raises an error if the pool empties during a window.
+
+\subsection{Hydration-site clustering}
+
+Waters within a sphere around the ligand are collected frame by frame, clustered by
+average-linkage hierarchical clustering with a 2.4~\AA{} cutoff, and each cluster is reported with its
+occupancy (fraction of frames in which it is occupied). The one substantive difference from
+\code{grand} is ghost handling: the original shifts inactive ghost waters before imaging, which can
+bring non-interacting molecules back toward the ligand, whereas our implementation images first,
+shifts afterwards, and excludes inactive ghosts frame by frame. A stride option subsamples frames:
+stride~1 is needed for parity with the original and costs 20.2~GB and 16~min for 71\,050 water
+observations; stride~5 recovered the same persistent sites in 30~s and 0.6~GB, and the stride is
+written to the output metadata so the approximation is never silent.
+
+\subsection{Failing loudly}
+
+The workflow's convention is to raise rather than proceed. Per window the code audits the input waters
+and ligand, validates the dummy atom and sphere, checks the Adams value against Loch, audits the
+sampler topology's water count, verifies the dummy survives a save-and-reload, checks in OpenMM
+that the particle is frozen and the realised centre is correct, guards the ghost pool every cycle,
+and audits the water arithmetic at the end. Output files are hash-recorded, and a window's
+checkpoint is re-validated by re-hashing every output before the analysis reads it.
+
+\section{Validation against archived GRAND output}\label{sec:validation}
+
+\subsection{Re-analysing archived titration data}
+
+The same archived CRY1/AN139 data was analysed by the original notebook and by the port, using a
+converter that turns \code{grand}'s scheduler output into the window format so that only the
+analysis differs (Table~\ref{tab:gci}). The converter recovers the radius (4.000~\AA) and the
+$625\times(400+4000)$ schedule from the logs alone, independently confirming the protocol.
+
+\begin{table}[h]
+\centering\small
+\caption{Re-analysis of archived CRY1/AN139 titration data. ``Tail'' is the number of checkpoints
+averaged per window. Free energies in kcal/mol.}\label{tab:gci}
+\begin{tabular}{@{}l l l r r r@{}}
+\toprule
+Analysis & radius & tail & $\Beq$ & $\Neq$ & $\Delta F(\Neq)$ \\
+\midrule
+original notebook, as shipped & 7~\AA{} (wrong) & 125 & $-6.359$ & 3 & $-11.413$ \\
+original notebook, corrected  & 4~\AA & 62 & $-8.038$ & 4 & $-12.399$ \\
+port, default & 4.000~\AA{} (derived) & 312 & $-8.037$ & \multicolumn{2}{c}{refuses} \\
+port, isotonic fit & 4.000~\AA{} (derived) & 62 & $-8.037$ & 3 & $-9.991$ \\
+\midrule
+published~\pending{cite} & 4~\AA & --- & $-8.038$ & 2 & $-9.397$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Four points follow. First, the shift in $\Beq$ between the first two rows ($1.68$) equals $3\ln(7/4)$ and
+is therefore entirely the radius: $\Beq$ is a closed-form function of $\mu_{\mathrm{hyd}}$, $r$,
+$V^{\circ}$ and $T$, and the agreement of the port's $-8.037$ with the published $-8.038$ shows that the port reads
+the right radius and constants, not that the sampling or integration is correct. The other hard-coded
+constant, the checkpoint interval, does not enter $\Beq$ but changes which part of each window is
+averaged; the port cannot make either error because it reads both from the window metadata. Second,
+the published $\Neq=2$ and $\Delta F=-9.397$ are not reproduced by any row of Table~\ref{tab:gci},
+including the original notebook with corrected constants. Third, the corrected notebook and the
+isotonic port differ by $2.4$~kcal/mol in $\Delta F(\Neq)$ ($-12.399$ at $\Neq=4$ against $-9.991$ at
+$\Neq=3$). The two rows share radius and tail, but they also differ in their integration and
+interpolation, and the free energies are evaluated at different $N$, so this difference cannot be attributed to
+monotonicity alone. Isolating that effect would need an ablation (the port with and without the monotone fit, at fixed
+$N$) that we have not done. Fourth, the titration curve has 13--15 inversions, \code{np.interp} returns a
+wrong $B_N$ on non-monotone input without complaint, and the in-house analysis never checked. The port
+therefore refuses such input by default and offers a monotone least-squares (isotonic) fit as an explicit
+option; the isotonic fit produces flat steps, on which $B_N$ is not unique, and its tie rule matters when
+$\langle N\rangle$ is flat near an integer. We do not compare with how other GCI implementations treat
+noisy curves. We also cannot compare per-window energies, because no topology exists for the frame the
+historical data used, and we report no uncertainty on Table~\ref{tab:gci}.
+
+\subsection{Clustering: same trajectory, two implementations}
+
+Both clusterings were run on the identical 2500-frame CRY1/AN139 production trajectory with the same
+sphere (10~\AA{} on the ligand), cutoff and frame sampling, so any difference is due to the analysis.
+The new method reports 176 clusters against 302 (Table~\ref{tab:clusters}, Fig.~\ref{fig:occ}).
+Of these, 168 match; 134 occur only in the original and 8 only in the new analysis. The 134
+original-only clusters have median occupancy $0.00$, that is, they are occupied in about one frame
+of 2500, and their median distance to the ligand (3.8~\AA) is the same as that of matched
+sites, so they have no spatial signature (Fig.~\ref{fig:dis}).
+
+\begin{table}[h]
+\centering\small
+\caption{Cluster counts, old (GRAND) vs new, same trajectory.}\label{tab:clusters}
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+& all clusters & occupancy $\ge0.2$ & median occupancy of the extras \\
+\midrule
+old (GRAND) & 302 & 49 & \\
+new & 176 & 44 & \\
+matched & 168 & 39 & \\
+old only & 134 & & 0.00 \\
+new only & 8 & & 0.08 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\linewidth]{AN139method_occupancy.png}
+\caption{Clusters ranked by occupancy (left) and binned on a log scale (right). The two methods agree
+on the first $\sim$130 sites; the original continues with a long low-occupancy tail.}\label{fig:occ}
+\end{figure}
+
+Matched persistent sites (occupancy $\ge0.2$, $n=39$) coincide to a mean separation of $0.36$~\AA{}
+(Fig.~\ref{fig:agree}), below the $0.58$~\AA{} found between two Loch replicas (Table~\ref{tab:engine}).
+Sweeping the occupancy cut (Table~\ref{tab:cut}) shows precision of $0.955$ with no cut, so almost every
+site the new method reports is also in the old set. The site sets are identical over a band of cuts
+(about $0.35$--$0.55$, with 9 sites each at 0.4, and again from about $0.75$ upward) but not at every cut:
+read from Fig.~\ref{fig:agree}, the Tanimoto similarity falls to about 0.75, 0.67 and 0.50 at cuts of 0.60,
+0.65 and 0.70, where the sets are a handful of sites and a single unmatched site matters. At a cut of 0.2,
+10 of the 49 old and 5 of the 44 new sites are unmatched, and at 0.3 the new method has more sites than
+the old (18 against 11), which means it assigns higher occupancies to some clusters; we have not
+explained this, and it is the opposite of what ghost exclusion alone would predict.
+
+\begin{table}[h]
+\centering\small
+\caption{Agreement between site sets as a function of the occupancy cut (old as reference); see
+Fig.~\ref{fig:agree} for the full sweep to a cut of 0.9.}\label{tab:cut}
+\begin{tabular}{@{}r r r r r r r@{}}
+\toprule
+cut & $n_{\mathrm{old}}$ & $n_{\mathrm{new}}$ & matched & recall & precision & Tanimoto \\
+\midrule
+0.00 & 302 & 176 & 168 & 0.556 & 0.955 & 0.542 \\
+0.10 & 133 & 125 & 122 & 0.917 & 0.976 & 0.897 \\
+0.20 & 49 & 44 & 39 & 0.796 & 0.886 & 0.722 \\
+0.30 & 11 & 18 & 11 & 1.000 & 0.611 & 0.611 \\
+0.40 & 9 & 9 & 9 & 1.000 & 1.000 & 1.000 \\
+0.50 & 4 & 4 & 4 & 1.000 & 1.000 & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\linewidth]{AN139method_agreement.png}
+\caption{Left: the 39 matched persistent sites. Right: agreement as the occupancy cut is varied; agreement is
+perfect over a band of cuts but drops again near 0.6--0.7.}\label{fig:agree}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\linewidth]{AN139method_disagreement.png}
+\caption{Original-only clusters (red) lie at the bottom of the occupancy axis across the same range of
+ligand distances as matched sites.}\label{fig:dis}
+\end{figure}
+
+The original study reported, against crystallographic waters, a recall of 0.870 with precision
+0.211 and Tanimoto 0.205, attributing the low values to transient or weakly occupied waters that
+crystal structures do not resolve. That explanation may well hold, but our comparison suggests a
+second contribution: most of the extra clusters in the original are one-frame detections. We
+attribute this to ghost handling because it is the one substantive difference between the
+implementations and the extras have near-zero occupancy, but we have not isolated it by an
+ablation that changes only ghost handling, and we have not recomputed the crystallographic metrics on
+the 176-cluster set. We expect, but have not shown, that doing so would raise precision and
+Tanimoto without changing recall.
+
+\subsection{Cross-engine comparison}
+
+A matched-length Loch production (two replicas of 2500 frames) was compared with the GRAND run using
+the same clustering on both sides, after superposing both site sets into a common frame (Kabsch on
+476 C$\alpha$ atoms) (Table~\ref{tab:engine}). Cross-engine agreement is of similar size to the
+agreement between the two Loch replicas (see below for caveats).
+
+\begin{table}[h]
+\centering\small
+\caption{Engine comparison for AN139, sites with occupancy $\ge0.2$.}\label{tab:engine}
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+& matched & Tanimoto & mean separation \\
+\midrule
+GRAND vs Loch replica 1 & 32 & 0.615 & 0.95~\AA \\
+GRAND vs Loch replica 2 & 28 & 0.528 & 0.85~\AA \\
+Loch replica 1 vs 2 (replicate floor) & 28 & 0.571 & 0.58~\AA \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+With two replicas there is a single replicate-floor value and no way to put an interval on it. The
+cross-engine Tanimoto similarities (0.615 and 0.528) bracket the floor (0.571), but the mean separations
+between matched sites (0.95 and 0.85~\AA) exceed it (0.58~\AA). We therefore do not claim that the engines
+are equivalent; the data are consistent with the engines differing from each other by about as much as two
+replicas of one engine do, and cannot distinguish that from a modest systematic difference. The number of sites
+in each set is not recorded in the source report, only the matched counts.
+
+This comparison also carries a methodological warning. An earlier version reported a Tanimoto of
+0.254 and concluded the engines disagreed badly. It compared the old clustering on one side
+against the new on the other, and, dominantly, never reconciled the coordinate frames: each
+trajectory had been superposed onto its own first frame, leaving a 3.5~\AA{} rigid-body offset
+between independent runs against a 2.0~\AA{} matching cutoff. Fixing the clustering alone moved the
+value from 0.254 to 0.273; fixing the frame moved it to 0.615. Site sets from independent runs must be
+brought into a common frame before they are compared.
+
+\section{Application: a CRY1/KL101 titration}\label{sec:application}
+
+To exercise the full path we ran a 36-window titration of a CRY1/KL101 pocket: a 4~\AA{} sphere at
+$(48.331,\,57.025,\,56.001)$ with 27 ghost waters, and 36 values of $B$ from $-30$ to $-4$ spaced
+more finely through the transition. The system was equilibrated through $\mu VT$, NPT and $\mu VT$
+stages. This sweep used a short development schedule of 10 cycles of 400 attempts and 200 MD steps
+per window, that is 4000 attempts and 4~ps, against the production 250\,000 attempts and 5~ns (62.5
+times more attempts and 1250 times more MD steps). All 36 windows completed and all checkpoints
+re-validated when read by the analysis.
+
+
+
+Measured occupancy is close to zero at the lowest $B$ (0.4 at $B=-30$, with the monotone fit at about 0.2),
+rises through a transition between roughly $-21$ and $-13$, and reaches a high-$B$ region of about five waters
+(Fig.~\ref{fig:tit}). The monotone fit plateaus at $4.84$ and never reaches 5, the individual windows in the
+plateau wander between 3.6 and 5.4, and the window at $B=-4$ reads 3.6. Because the fit has not reached zero at
+the lowest windows, the integral to $-\infty$ in Eq.~\ref{eq:gci} is truncated. $\Beq=-8.04$ lies in the
+plateau, as expected for a pocket that was chosen because it contained a water. Integrating the fitted
+curve places the free-energy minimum at $\Neq=5$, at a value near $-24$~kcal/mol, but $\Neq=5$ lies beyond the
+fitted plateau of 4.84, so $B_N$ for $N\ge5$ is an extrapolation and we do not interpret the value. We
+therefore show only the titration curve here and not the free-energy profile.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\linewidth]{CRY1KL101_titration_curve.png}
+\caption{Titration curve for the CRY1/KL101 sphere: measured mean occupancy (points, error bars from the last five
+checkpoints) and the monotone fit against $B$ over 36 windows. The dashed line is $\Beq=-8.04$.}\label{fig:tit}
+\end{figure}
+
+\paragraph{Limitations of this result.}
+These numbers are preliminary, for four reasons we state plainly.
+\begin{enumerate}[nosep,leftmargin=1.6em]
+\item \emph{The site was not chosen.} The sphere centre is a pocket water lifted from the equilibrated
+structure so that the pipeline had a valid coordinate. It was never replaced by a hydration site
+selected on scientific grounds, and the centre-mapping helper was not used to choose or validate
+one. The built-in geometric guard shows only that the sphere is not somewhere absurd. Every
+number is a correct titration of the region defined, but the region is not established as the site of
+interest. At $r=4$~\AA{} with $\Neq=5$ it is a multi-water pocket rather than a single site, and
+only one crystallographic water from 6KX6 falls inside it, with the two crystal copies disagreeing
+about which. \item \emph{The curve is not monotone.} It has 14 inversions (for example $\langle N\rangle(-15.0)=4.4$
+but $\langle N\rangle(-14.5)=1.6$), attributable to the short windows (per-point spread of 0.4--1.2 waters
+against a window spacing of similar size). The analysis refuses such a curve by default; the numbers
+above use the opt-in isotonic fit.
+\item \emph{The high-$B$ end is extrapolated.} $\Neq=5$ lies at the edge of the sampled range, so $B_N$
+for $N\ge5$ is extrapolated and the reported minimum is the least reliable point of the curve.
+\item \emph{The ghost-buffer check from the short run does not transfer.} In the short run the pool never
+fell below 26 of 27, which suggested the high-$B$ tail was not clipped. That is invalid evidence for
+production, because the pool drains cumulatively (a water inserted into the sphere can diffuse out
+and remain physical) and 10 cycles is far too short for this to appear. At the full 625-cycle
+schedule the same 27-ghost buffer fell to 3 of 27 at $B=-4$ and one window exhausted it and
+crashed, so the tail was being clipped. The production campaign was rerun with 100 ghosts, against
+a peak demand of 34. The helper that suggests a ghost count returns three times the instantaneous
+bulk-equivalent occupancy and under-provisions for solvent-exposed sites; the AN139 4~\AA{}
+sphere, with the same radius, 27 ghosts and 625 cycles, consumed none because that site is buried.
+Ghost drain is therefore itself a diagnostic of solvent exposure.
+\end{enumerate}
+
+Our internal records state that a six-replica production campaign (216 windows at the full schedule, with
+100 ghosts) has been completed on the same centre and reproduces $\Neq=5$; this would address sampling
+precision but not site selection. We cannot support that statement here, because the underlying results are \pending{insert from combine\_replicas output: $\Neq$ per replica, mean
+$\Delta F_{\mathrm{bind}}(\Neq)$ with Student-$t$ interval, $n=6$}. These are not held in the repository that accompanies this draft, and the claim should be removed if they
+cannot be added.
+
+\section{Discussion}
+
+The port changes the analysis in ways that matter for correctness more than for speed. Making $\mu$ a function
+of the radius, recording the occupancy and checkpoint interval, and refusing a non-monotone curve each remove a
+way for a plausible-looking number to be wrong. The re-analysis in Table~\ref{tab:gci} shows that the in-house
+notebook's hard-coded radius alone moves $\Beq$ by 1.68, and that the free energy depends on how the
+non-monotone curve is treated by an amount (2.4~kcal/mol between two analyses that differ in more than that) which is
+large compared with the differences one wishes to resolve between ligands. We therefore suggest that GCI
+results be reported together with the tail length, the monotonicity treatment and the ghost-pool statistics.
+
+The clustering comparison suggests that low precision against crystallographic waters, which is commonly read
+as a statement about transient hydration, may partly reflect low-occupancy detections that an occupancy cut
+removes. We state this as a hypothesis for the reasons given in Section~\ref{sec:validation}.
+
+\paragraph{Limitations.}
+Validation rests on one system (CRY1/AN139) for the analysis and clustering, with a second
+(CRY1/KL101) used only to demonstrate the code path. We report no uncertainty on the re-analysis
+(Table~\ref{tab:gci}; a block or bootstrap estimate over checkpoints is needed), no ablation that separates
+monotonicity or ghost handling from the other implementation differences, and no AN139 titration curve or
+$\Delta F(N)$ for every $N$, which are the data a reader would need to judge Table~\ref{tab:gci}. We give no
+performance measurement beyond the cost of the clustering and the estimate that 36 windows of 5~ns take about a
+week on one GPU, so the benefit of the GPU engine is not quantified here. The cross-engine comparison uses two replicas
+and a single replicate-floor value. The historical frame cannot be reproduced input for input, so
+comparison with the original is at the level of $\Beq$, $\Neq$ and $\Delta F_{\mathrm{bind}}$ and not
+per-window energies. A window is one 5~ns job with no mid-window restart, and a full 36-window
+ladder is about a week of GPU time run sequentially; a scheduler-array version is the obvious next
+step. The KL101 titration has not been run at a deliberately chosen site.
+
+\section{Conclusions}
+
+We ported GCI and hydration-site clustering to Loch and removed three weaknesses of the in-house implementation.
+On archived CRY1/AN139 data the port recovers the persistent hydration sites that the original finds, over a band
+of occupancy cuts, and it exposes two sensitivities, to a hard-coded radius and to the treatment of a non-monotone
+titration curve, that the original analysis hid. It does not reproduce the published $\Neq$ and $\Delta F$, and
+the validation is limited to one system without uncertainty estimates or ablations. A demonstration titration on
+CRY1/KL101 exercises the full chain from equilibrated structure to free energy, but its numbers are
+preliminary and we do not interpret them. The decisive next steps are to add the ablations and uncertainties
+above, and to choose a KL101 hydration site on scientific grounds by clustering production waters, map it with
+the validated helper, and repeat the production campaign there.
+
+\section*{Code and data availability}
+The implementation (\code{gci_common.py}, \code{gci_window.py}, \code{gci_map_centre.py},
+\code{run_gci_sweep.sh}, \code{gci_analyse.py}, \code{ev71_postprocess.py},
+\code{compare_water_sites.py}) is in the \code{csbrt} package of the repository
+\code{BenCree/csbrt-gcmc-fep}. The archived GRAND data used for validation is not part of the
+repository. \pending{Add data deposition details}
+
+\begin{thebibliography}{9}\small
+\bibitem{Ross2015} G.~A. Ross, M.~S. Bodnarchuk and J.~W. Essex, Water sites, networks, and free
+energies with grand canonical Monte Carlo, \emph{J. Am. Chem. Soc.} \textbf{137}, 14930 (2015).
+\bibitem{Samways2020} M.~L. Samways, H.~E. Bruce Macdonald and J.~W. Essex, \emph{grand}: a Python
+module for grand canonical water sampling in OpenMM, \emph{J. Chem. Inf. Model.} \textbf{60}, 4436 (2020).
+\bibitem{Adams1974} D.~J. Adams, Chemical potential of hard-sphere fluids by Monte Carlo methods,
+\emph{Mol. Phys.} \textbf{28}, 1241 (1974).
+\bibitem{Adams1975} D.~J. Adams, Grand canonical ensemble Monte Carlo for a Lennard-Jones fluid,
+\emph{Mol. Phys.} \textbf{29}, 307 (1975).
+\bibitem{Eastman2017} P.~Eastman \emph{et al.}, OpenMM 7: rapid development of high performance
+algorithms for molecular dynamics, \emph{PLoS Comput. Biol.} \textbf{13}, e1005659 (2017).
+\end{thebibliography}
+
+\end{document}

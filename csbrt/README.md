@@ -41,7 +41,7 @@ mamba activate csbrt
 # CUDA torch for OpenFold3 (leaves the conda CUDA 12.8 toolchain untouched)
 pip install --index-url https://download.pytorch.org/whl/cu126 torch==2.7.1
 pip install openfold3 pdb2pqr==3.7.1 propka==3.5.1
-pip install .
+pip install .                # the csbrt CLI
 ```
 
 ## Commands
@@ -89,9 +89,15 @@ Set `profile: smoke` in the config for fast validation runs with reduced step co
 
 Each stage records a SHA-256 checkpoint, so re-submitting completed work skips finished steps; editing a pipeline source file updates its signature and invalidates downstream markers.
 
+## Preprocessing notes
+
+`of3_prep.py` writes an OpenFold3 query that co-folds the receptor (with the missing loop inserted) together with the ligand, using the deposited mmCIF as an explicit template so the model reproduces the crystal conformation.
+
+One difference from the earlier Boltz-2 version: Boltz accepted a `pocket` constraint tying the ligand to named binding residues, and OpenFold3's query schema has no equivalent. The pocket residues are still computed and reported for the record, but only the template localises the pose. Re-validate the grafted loop against the crystal before trusting downstream results when migrating from the Boltz workflow.
+
 ## Diagnostics
 
 - **Window overlap** (`analysis.json`): near-zero adjacent-window overlap indicates missing intermediate lambda windows.
-- **Cycle closure** (`fep_network_analysis.json`): standardized residuals flag edges inconsistent with closed thermodynamic cycles.
-- **Torsional sampling** (`csbrt.torsion_diagnostics`): counts dihedral state transitions and flags torsions with fewer than 10 transitions.
+- **Cycle closure** (`fep_network_analysis.json`): standardized residuals flag edges inconsistent with closed thermodynamic cycles. Window overlap and cycle closure are internal criteria, so filtering on them is legitimate; filtering on disagreement with a reference benchmark is circular.
+- **Torsional sampling** (`csbrt.torsion_diagnostics`, run automatically by the `analysis` stage): counts dihedral state transitions and flags torsions with fewer than 10 transitions.
 - **Seed ledger** (`seed_ledger.jsonl`): records requested and read-back OpenMM integrator/force seeds per lambda context when `--seed` is supplied to `run_fep_leg.py`.
