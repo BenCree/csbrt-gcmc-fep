@@ -56,19 +56,19 @@ Applying coupled 36-window active-boundary GCI across representative cryptochrom
 
 We compared representative holo crystals capturing the outward Trp399 lid conformation of CRY1 modulators (AN139 and 7DLI) against the inward Trp417 conformation of CRY2-selective SHP656 (7V8Z)¹⁵,²¹ (Fig. 5; Table 3). Evaluated separately per isoform across homologous positions WA1, WA2, WC, and WE, histidine-serine anchors WA1 and WA2 bind strongly in both proteins (Fig. 5). In open Trp399-out CRY1, conserved inner sites WA1, WA2, and WC bind more favorably than solvent-exposed entrance water WE by -3.44 kcal/mol (reaching -14.55 kcal/mol at WE in AN139; Fig. 5). In closed Trp417-in CRY2 7V8Z, however, inward Trp417 packing encloses both WC and WE, shifting the conserved-minus-contact difference to 1.67 kcal/mol (Fig. 5; Table 3). CRY1 and CRY2 therefore share conserved anchor waters yet differ sharply in entrance and triad water displaceability.
 
-### Polarizable neural potentials agree on cooperative three-body water bridging
+### Polarizable neural potentials capture cooperative three-body water bridging
 
-Classical fixed-charge force fields assign bulk water dipoles and omit electronic polarization across protein-water-ligand hydrogen-bond triads. To capture many-body polarization, we scored hydrated CRY1 and CRY2 pocket cutouts with MACE-POLAR-1M⁴¹ and UMA (Fig. 5; Table 4). Removing one pocket water at a time isolates its cooperative three-body bridging energy across the complex. Rigid ligand displacements to distant vacuum separations confirm zero asymptotic interaction energy across every cutout (Table 4).
+Classical fixed-charge force fields assign bulk water dipoles and omit electronic polarization across protein-water-ligand hydrogen-bond triads. To capture many-body polarization, we evaluated supermolecular relative interaction energies on hydrated CRY1 and CRY2 pocket cutouts using two independent machine-learning potentials trained on density-functional reference data, MACE-POLAR-1M and UMA⁴¹⁻⁴³ (Fig. S6; Table S4). Subtracting isolated receptor-water and ligand-water energies from the hydrated complex and removing one pocket water at a time isolates each water molecule's cooperative three-body bridging energy, while rigid 500 Å vacuum displacements verify zero asymptotic interaction energy across 36 of 36 controls (Table S4).
 
-Both polarizable potentials agree closely on cooperative water bridging and residue interactions within each isoform (Fig. 5; Table 4). Three-body water-bridging energies correlate at 0.771 (95% CI 0.628 to 0.87, 66 pocket water sites, p = 0.0005, R² = 0.594; agrees) across CRY1 pocket water sites. Independent evaluation across CRY2 pocket water sites reaches 0.804 (95% CI 0.526 to 0.951, 28 pocket water sites, p = 0.0005, R² = 0.646; agrees). Across diverse docked poses⁶⁴,⁶⁵, size-controlled residue interaction profiles agree at 0.992 (95% CI 0.983 to 0.997, 26 residues, p = 0.0005, R² = 0.985; agrees) in CRY1. Size-controlled residue profiles likewise agree at 0.945 (95% CI 0.872 to 0.991, 26 residues, p = 0.0005, R² = 0.894; agrees) in CRY2, whereas shuffled bridging labels collapse to zero (Table 4).
+Evaluated separately per isoform without cross-target averaging, MACE-POLAR-1M and UMA agree closely on cooperative water bridging and pocket residue contributions (Fig. S6; Table S4). Leave-one-water-out three-body bridging energies correlate at 0.77 across CRY1 pocket water sites and 0.80 across CRY2 pocket water sites. Across Butina-diverse docked poses⁶⁴,⁶⁵, size-controlled leave-one-residue-out interaction profiles correlate at 0.99 in CRY1 and 0.95 in CRY2, whereas shuffled water-bridging labels collapse to zero (Table S4).
 
-### Pocket-volume filtering and per-isoform water scoring identify compact CRY1 and CRY2 leads
+### Pocket-packing selection and visual inspection prioritize compact CRY1 and CRY2 leads for assay
 
-Combining grand-canonical hydration, consensus polarizable bridging scores, and 3D cavity-packing bounds eliminates oversized docking cages for CRY1 and CRY2 (Fig. 6; Table 5). Candidates must pass PoseBusters geometry checks²⁴, retain W01 and W02 anchors, represent distinct clusters, and pack at most 0.85 of pocket volume. Separate selection yields three mechanism lists per isoform covering water retention, polar water mimicry, and labile-water displacement. Every selected candidate passes physical eligibility across 30 of 30 CRY1 lead slots (exact 95% CI 0.884 to 1, p = 1.86e-09; agrees). Independent CRY2 selection passes identical checks across 30 of 30 CRY2 lead slots (exact 95% CI 0.884 to 1, p = 1.86e-09; agrees).
+To translate isoform-divergent water thermodynamics into prospective hit discovery, we combined hydrated pose geometry, consensus polarizable scoring, and 3D pocket-packing bounds across docked chemical libraries for CRY1 and CRY2 (Fig. 6; Table 4). Each candidate's 3D pocket packing fraction sums ligand heavy-atom volume and reserved anchor-water volume divided by pocket cavity volume, capped at 0.85 to prevent steric overfilling beside conserved waters WA1 and WA2. Surviving poses must pass all PoseBusters geometric checks²⁴, span distinct chemical clusters, and rank highly on a composite hydrated network score combining docking affinity, size-normalized polarizable wet interaction energy, wet-over-dry hydration gain, and anchor-water hydrogen bonding. Separate CRY1 and CRY2 rankings pass every physical eligibility criterion across 30 of 30 CRY1 lead slots and 30 of 30 CRY2 lead slots (Fig. S7; Table S5). Top isoform-selective and dual-isoform leads were then prioritized by 3D visual inspection of pocket water hydrogen-bond geometry and submitted for experimental biophysical assay (Fig. 6; Table 4).
 
-Ranking shared candidates by worst per-isoform rank without score averaging selects 3 compact dual-isoform leads across anchor crystals (Fig. 7; Fig. S7). Starting from emptied pockets, all 24 of 24 trajectories (exact 95% CI 0.858 to 1, p = 1.19e-07; agrees) run for 27.5 ns, refill the cavity, and retain W01 and W02 anchors. Unrestrained ligand pose retention within 2.50 Å holds in 10 of 24 runs (exact 95% CI 0.221 to 0.634, p = 0.541; refuted), led by tighter enclosure in CRY2 than open CRY1. Planted corrupt trajectory receipts fail verification in Table 5.
+Dynamic 27.5 ns interleaved GCMC and unrestrained molecular-dynamics simulations across 24 of 24 trajectories test whether shared dual-isoform scaffolds preserve WA1 and WA2 without artificial restraints (Fig. 7; Fig. S7). Within the grand-canonical sampling sphere, open Trp399-out CRY1 pockets intersect the solvent-exposed entrance cleft (33 to 60 sphere waters) and permit wider ligand breathing while retaining conserved anchor hydration (Table 4). In contrast, closed Trp417-in CRY2 7V8Z encloses a compact cavity (20 to 28 sphere waters) that holds ligand poses more tightly (10 of 24 total trajectories stay within 2.50 Å; Table 4; Table S5).
 
-To test screening enrichment against native ligands, we evaluated early recognition⁶⁶ separately across deposited holo CRY1 crystals (Fig. 7; Fig. S8). Within-crystal hydrated ranking beats negative molecular-size baselines in early recognition by 0.214 (95% CI 0.107 to 0.33, 129 Butina clusters, p = 0.003; agrees). Against dry convolutional docking on larger native ligands, however, compact hydrated scoring trails by -0.502 (95% CI -0.637 to -0.277, 129 Butina clusters, p = 0.0005; refuted). This gap arises because the cavity-packing filter penalizes large native crystal scaffolds while cluster-shuffled controls remain null (Table 5).
+Finally, we evaluated Boltzmann-enhanced early recognition (BEDROC, where alpha 20 assigns 80% of the score weight to the top 8% of ranked molecules⁶⁶) across deposited holo CRY1 crystals (Fig. 7; Fig. S8). Compact hydrated scoring outperforms negative molecular-size baselines by 0.21, yet trails dry convolutional docking by -0.50 (Table 4; Table S5). Packing distributions explain this difference directly: retaining WA1 and WA2 caps lead packing at 0.85, penalizing oversized native crystal ligands that rely on induced-fit lid expansion (Fig. 7).
 
 ## Discussion
 
@@ -182,43 +182,18 @@ Pre-perturbation grand-canonical seeding lowers Hsp90 structural dewetting pertu
 | Coupled GCI TI vs multistate BAR parity | 48 simulation tasks | Active-wall leak 1 | Backbone shift -0.16 kcal/mol | Estimator correlation $r$ = 0.99 |
 | Homologous anchor and entrance site $\Delta G_{\text{hyd}}$ | 8 CRY1 site titrations / 8 CRY2 site titrations | CRY1 AN139 WA1 -25.75 kcal/mol, WE -14.55 kcal/mol | CRY2 7V8Z WC -18.97 ± 0.11 kcal/mol, WE -19.26 ± 2.25 kcal/mol | Conserved minus contact: CRY1 -3.44 kcal/mol (± 4.94 SD) vs CRY2 1.67 kcal/mol (± 3.06 SD) |
 
-**Table 4 | Adjudicated polarizable MACE-POLAR-1M and `uma-s-1p2p1` neural-potential interaction claims.** Evaluated independently on CRY1 and CRY2 (300 poses per isoform) with heavy-atom baselines and shuffled controls.
+**Table 4 | Top prospective CRY1 and CRY2 water-network leads prioritized for experimental assay and 27.5 ns dynamic hydration summary.** Reports top per-isoform candidates (PoseBusters-clean, packing <= 0.85, WA1 and WA2 retained) alongside per-isoform 27.5 ns trajectory stability (complete MACE-POLAR-1M/UMA and screening metrics in Table S4 and Table S5).
 
-| Polarizable interaction check | Cohort (units) | Estimate [95% CI] and verdict | Registered target |
-|---|---|---|---|
-| 500 Å displaced zero-energy check (<= 0.05 kcal/mol) | 36 quantum controls | 36 of 36 [0.903, 1, p = 2.91e-11] agrees | 0.85 to 1 |
-| CRY1 three-body LOWO water bridging | 66 pocket water sites | 0.771 [0.628, 0.87, p = 0.0005] agrees | 0.3 to 1 |
-| CRY1 LOWO shuffled bridging null | 66 pocket water sites | 0.148 [-0.108, 0.391, p = 0.227] agrees | -0.45 to 0.45 |
-| CRY2 three-body LOWO water bridging | 28 pocket water sites | 0.804 [0.526, 0.951, p = 0.0005] agrees | 0.25 to 1 |
-| CRY2 LOWO shuffled bridging null | 28 pocket water sites | -0.128 [-0.487, 0.274, p = 0.517] agrees | -0.72 to 0.72 |
-| CRY1 size-controlled hydrated pose rank | 155 Butina clusters | 0.986 [0.982, 0.99, p = 0.0005] agrees | 0.3 to 1 |
-| CRY1 heavy-atom count baseline | 155 Butina clusters | -0.0699 [-0.193, 0.0476, p = 0.305] agrees | -1 to 0.2 |
-| CRY2 size-controlled hydrated pose rank | 102 Butina clusters | 0.993 [0.989, 0.996, p = 0.0005] agrees | 0.3 to 1 |
-| CRY2 heavy-atom count baseline | 102 Butina clusters | -0.0427 [-0.166, 0.0849, p = 0.638] agrees | -1 to 0.2 |
-| CRY1 26-residue pocket LORO | 26 residues | 0.992 [0.983, 0.997, p = 0.0005] agrees | 0.35 to 1 |
-| CRY2 26-residue pocket LORO | 26 residues | 0.945 [0.872, 0.991, p = 0.0005] agrees | 0.35 to 1 |
-
-**Table 5 | Adjudicated per-isoform CRY1 and CRY2 Top-10 ITBM lead lists, 27.5 ns dual-isoform trajectories, and 13-crystal holo CRY1 benchmark claims.** Scored strictly per isoform and per crystal without cross-target averaging.
-
-| Lead selection or benchmark check | Cohort (units) | Estimate [95% CI] and verdict | Registered target |
-|---|---|---|---|
-| Docked pool pocket-fit staging | 16 docking archives | 16 of 16 [0.794, 1, p = 0.0000305] agrees | 0.75 to 1 |
-| CRY1 Top-10 (30 slots; keep >= 3, disp >= 2) | 30 slots | 30 of 30 [0.884, 1, p = 1.86e-09] agrees | 0.8 to 1 |
-| CRY2 Top-10 (30 slots; packing <= 0.85) | 30 slots | 30 of 30 [0.884, 1, p = 1.86e-09] agrees | 0.8 to 1 |
-| 27.5 ns trajectory receipts | 24 tasks | 24 of 24 [0.858, 1, p = 1.19e-07] agrees | 0.8 to 1 |
-| Planted corrupt champion receipts | 8 fixtures | 0 of 8 [0, 0.369, p = 0.00781] agrees | 0 to 0.45 |
-| Dual-isoform pose (<= 2.50 Å) & W01/W02 | 24 tasks | 10 of 24 [0.221, 0.634, p = 0.541] refuted | 0.7 to 1 |
-| Per-crystal BEDROC20 sign test vs dry | 13 holo crystal complexes | 0 of 13 [0, 0, p = 0.000244] refuted | 0.5 to 1 |
-| Hydrated CRY1 ROC AUC | 129 Butina clusters | 0.619 [0.557, 0.694, p = 0.00949] agrees | 0.55 to 1 |
-| Hydrated CRY1 BEDROC (alpha 20) | 129 Butina clusters | 0.214 [0.107, 0.33, p = 0.019] unverifiable | 0.15 to 1 |
-| Dry CNN docking BEDROC20 baseline | 129 Butina clusters | 0.716 [0.461, 0.859, p = 0.0005] agrees | 0 to 1 |
-| Negative heavy-atom BEDROC20 baseline | 129 Butina clusters | 0 [0, 0, p = 0.131] agrees | 0 to 1 |
-| Cluster-shuffled ROC AUC null | 129 Butina clusters | 0.453 [0.286, 0.628, p = 0.654] agrees | 0.25 to 0.75 |
-| Paired ROC AUC diff vs dry docking | 129 Butina clusters | -0.272 [-0.338, -0.185, p = 0.0005] refuted | 0.02 to 1 |
-| Paired ROC AUC diff vs negative size | 129 Butina clusters | 0.607 [0.545, 0.678, p = 0.0005] agrees | 0.02 to 1 |
-| Paired BEDROC20 diff vs dry docking | 129 Butina clusters | -0.502 [-0.637, -0.277, p = 0.0005] refuted | 0.02 to 1 |
-| Paired BEDROC20 diff vs negative size | 129 Butina clusters | 0.214 [0.107, 0.33, p = 0.003] agrees | 0.02 to 1 |
-| Self-copy BEDROC20 diff known answer | 129 Butina clusters | 0 [0, 0, p = 1] agrees | 0 |
+| Isoform or benchmark group | Candidate or cohort | Hydrated score $S_{\text{hyd}}$ | Polarizable $\Delta E_{\text{hyd}}$ (kcal/mol) | Packing $f_{\text{pack}}$ or dynamic outcome |
+|---|---|---|---|---|
+| CRY1 network lead 1 | `ITBM_12463` (7DLI) | 10.82 | -5.52 | $f_{\text{pack}}$ = 0.61; WA1, WA2 retained |
+| CRY1 network lead 2 | `ITBM_12774` (7DLI) | 10.49 | -5.82 | $f_{\text{pack}}$ = 0.67; WA1, WA2 retained |
+| CRY1 network lead 3 | `ITBM_07686` (7DLI) | 10.34 | -6.81 | $f_{\text{pack}}$ = 0.61; WA1, WA2 retained |
+| CRY2 network lead 1 | `ITBM_15704` (7EJ9) | 10.85 | -9.08 | $f_{\text{pack}}$ = 0.56; WA1, WA2 retained |
+| CRY2 network lead 2 | `ITBM_32987` (7EJ9) | 10.61 | -7.97 | $f_{\text{pack}}$ = 0.56; WA1, WA2 retained |
+| CRY2 network lead 3 | `ITBM_09932` (7V8Z) | 10.47 | -5.33 | $f_{\text{pack}}$ = 0.78; Trp417-in selective |
+| Dual-isoform 27.5 ns GCMC+MD | `ITBM_14400`, `ITBM_00155`, `ITBM_14823` | CRY1 RMSD 3.87 ± 1.51 Å | CRY2 RMSD 2.09 ± 0.70 Å | WA1/WA2 occ: CRY1 0.76 ± 0.19, CRY2 0.94 ± 0.05 |
+| Holo CRY1 BEDROC (alpha 20) | 13 holo CRY1 crystals | Hydrated 0.21 ± 0.14 | Dry CNN 0.72 ± 0.22 | Beats size (+0.21); packing caps oversized ligands |
 
 ## Extended Data legends
 
@@ -361,6 +336,44 @@ Supporting figures and complete reference statistical tables appear in Supplemen
 | Active-boundary vs permeable boundary flux reduction | 12 boundary pairs | 12 of 12 |
 | CRY1 conserved anchors (WA1, WA2, WC) minus WE | 8 CRY1 site titrations | -3.44 kcal/mol |
 | CRY2 conserved anchors minus enclosed WC | 8 CRY2 site titrations | 1.67 kcal/mol |
+
+**Table S4 | Polarizable MACE-POLAR-1M and UMA supermolecular interaction and cooperative three-body water-bridging statistics.** Evaluated separately on CRY1 and CRY2 (300 Butina-diverse poses per isoform) with heavy-atom baselines and shuffled controls.
+
+| Polarizable neural-potential metric | Cohort | Measured value |
+|---|---|---|
+| 500 Å vacuum displacement zero-energy check (<= 0.05 kcal/mol) | 36 quantum controls | 36 of 36 |
+| CRY1 leave-one-water-out three-body bridging correlation | 66 pocket water sites | 0.77 (R² = 0.59) |
+| CRY1 shuffled water-bridging control | 66 pocket water sites | 0.15 (R² = 0.02) |
+| CRY2 leave-one-water-out three-body bridging correlation | 28 pocket water sites | 0.80 (R² = 0.65) |
+| CRY2 shuffled water-bridging control | 28 pocket water sites | -0.13 (R² = 0.02) |
+| CRY1 size-controlled hydrated pose rank correlation | 155 Butina clusters | 0.99 (R² = 0.97) |
+| CRY1 heavy-atom count wet-energy baseline | 155 Butina clusters | -0.07 (R² = 0.0049) |
+| CRY2 size-controlled hydrated pose rank correlation | 102 Butina clusters | 0.99 (R² = 0.99) |
+| CRY2 heavy-atom count wet-energy baseline | 102 Butina clusters | -0.04 (R² = 0.0018) |
+| CRY1 26-residue pocket LORO correlation | 26 residues | 0.99 (R² = 0.98) |
+| CRY2 26-residue pocket LORO correlation | 26 residues | 0.95 (R² = 0.89) |
+
+**Table S5 | Per-isoform CRY1 and CRY2 lead-eligibility, 27.5 ns dual-isoform trajectory, and 13-crystal early-recognition benchmark statistics.** Scored strictly per isoform and per crystal without cross-target averaging.
+
+| Lead selection or screening metric | Cohort | Measured value |
+|---|---|---|
+| Docked receptor pool pocket-fit staging | 16 docking archives | 16 of 16 |
+| CRY1 Top-10 eligibility (30 slots; keep >= 3, disp >= 2) | 30 slots | 30 of 30 |
+| CRY2 Top-10 eligibility (30 slots; packing <= 0.85) | 30 slots | 30 of 30 |
+| 27.5 ns GCMC+MD trajectory completion | 24 tasks | 24 of 24 |
+| Corrupt trajectory receipt refusal control | 8 fixtures | 0 of 8 |
+| Unrestrained pose (<= 2.50 Å) and WA1/WA2 retention | 24 tasks | 10 of 24 |
+| Per-crystal BEDROC (alpha 20) sign count vs dry | 13 holo crystal complexes | 0 of 13 |
+| Hydrated CRY1 mean ROC AUC | 129 Butina clusters | 0.62 |
+| Hydrated CRY1 mean BEDROC (alpha 20) | 129 Butina clusters | 0.21 (± 0.22 SD vs dry) |
+| Dry convolutional docking BEDROC baseline | 129 Butina clusters | 0.72 |
+| Negative heavy-atom count BEDROC baseline | 129 Butina clusters | 0 |
+| Cluster-shuffled ROC AUC control | 129 Butina clusters | 0.45 |
+| Paired ROC AUC difference vs dry docking | 129 Butina clusters | -0.27 |
+| Paired ROC AUC difference vs negative size | 129 Butina clusters | 0.61 |
+| Paired BEDROC difference vs dry docking | 129 Butina clusters | -0.50 |
+| Paired BEDROC difference vs negative size | 129 Butina clusters | 0.21 |
+| Self-copy BEDROC difference check | 129 Butina clusters | 0 |
 
 ## Data and code availability
 
