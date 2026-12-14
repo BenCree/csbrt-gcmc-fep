@@ -1,0 +1,619 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "cry1_cry2_water_lead_paper",
+  "description": "Does the CRY1, CRY2, and AN139 FAD-pocket water-network and GCMC manuscript resolve every claim uniquely, print only tokenized numbers, fit word budgets, and compile cleanly to PDF?",
+  "https://w3id.org/claimcheck/ns#context": "REGISTERED 2026-12-14 before the first build of results/cry1_cry2_water_lead_paper.md and results/cry1_cry2_water_lead_paper.pdf.\nPublishing experiment (PUB-PIPE-1..4, PUB-TOK-1..7, PUB-PROSE-1..6, PUB-VIS-1..7, and PUB-TEX-1..5 of\n/home/ben/code/shared/lib/publishing/PUBLISHING_RULES.md). It builds the token-resolved Markdown manuscript, journal LaTeX source,\nfour-pass compiled PDF, and self-contained submission tarball from the Stage-1 story structure in\n/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_water_lead_atoms. It adjudicates document\nintegrity only; scientific claims remain adjudicated in their ten upstream experiment directories.\n\nLab book.\n1. Question: does the cryptochrome and GCMC manuscript resolve every printed token, exclude typed numbers, fit word limits, and compile\n   in four LaTeX passes without undefined references?\n2. Files, rows, and independent units: inputs read atom_claims.tsv and ten read-only upstream results/claims.json files; computed tables\n   audit keys (data/keys.csv, unit key), numbers (data/numbers.csv, unit section), sections (data/sections.csv, unit section), 16 prose\n   fixtures (data/planted_bad.csv and data/planted_clean.csv, unit fixture), and 16 bundle checks (data/bundle_checks.csv and\n   data/bundle_planted_bad.csv, unit record_id).\n3. Method and choices: shared /home/ben/code/shared/lib/publishing/build_paper.py and texlib.py emit Markdown and LaTeX from one single\n   token stream (templates/cry1_cry2_water_lead_paper.md.tmpl), compiled in an isolated mktemp -d directory via four pdflatex/bibtex passes.\n4. Controls: 8 + 8 prose-linting fixtures in config/planted.toml (WLP_PV_K1, WLP_PV_R1) and 8 + 8 compiled-bundle checks (WLP_BUNDLE_P1,\n   WLP_BUNDLE_K1).\n5. Units: dimensionless 0/1 binary indicators averaged over their declared resampling units.\n6. Cost: two local CPU cores, under 2 minutes wall clock, 0.00 GPU-h.",
+  "license": "CC-BY-4.0",
+  "version": "0.1.0",
+  "datePublished": "2026-12-14",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_keys_csv",
+      "name": "data_keys_csv",
+      "contentUrl": "../data/keys.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "561dcc9957cfe422217cdcc3730da7d5573c93aef8c67859304b44394c748969",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_numbers_csv",
+      "name": "data_numbers_csv",
+      "contentUrl": "../data/numbers.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "5a30083cddb306f6a72dd754f33ed04a2345f4c23a9776f774ea881f538ed941",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_sections_csv",
+      "name": "data_sections_csv",
+      "contentUrl": "../data/sections.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "aa88ba9e37e499511b794c2111c266c43707c9725aefeb29525a70f1559b687a",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_planted_bad_csv",
+      "name": "data_planted_bad_csv",
+      "contentUrl": "../data/planted_bad.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "72542445289c473fdc3c7a954a4dd41a393c700ae6464afeeae5ab3d908f6aa0",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "toy"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_planted_clean_csv",
+      "name": "data_planted_clean_csv",
+      "contentUrl": "../data/planted_clean.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "cd45796a2886658200569495381ff84d1a4dce45175d269dc4f1816b2814adb6",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "toy"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_bundle_checks_csv",
+      "name": "data_bundle_checks_csv",
+      "contentUrl": "../data/bundle_checks.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "34abdb717101078e61053e044e37e5b4fb2e13283686afaf1404cdd03d811dd1",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_bundle_planted_bad_csv",
+      "name": "data_bundle_planted_bad_csv",
+      "contentUrl": "../data/bundle_planted_bad.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "dbae878e56ea1a031f8e2eef931679bd2274236ac87b3dd3f887030ef7ac68fa",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "toy"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_keys_csv_records",
+      "name": "data_keys_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "keys",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_keys_csv_records/key",
+          "name": "key",
+          "description": "Claim key in config/claims.toml; the resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_keys_csv"
+            },
+            "extract": {
+              "column": "key"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_keys_csv_records/resolves",
+          "name": "resolves",
+          "description": "1 when the key resolves uniquely in atom_claims.tsv and its live claims.json with matching expect verdict.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_keys_csv"
+            },
+            "extract": {
+              "column": "resolves"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per claim key printed by templates/cry1_cry2_water_lead_paper.md.tmpl: resolves = 1 when it resolves uniquely with matching pinned verdict"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_numbers_csv_records",
+      "name": "data_numbers_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "numbers",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_numbers_csv_records/section",
+          "name": "section",
+          "description": "Manuscript section name; the resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_numbers_csv"
+            },
+            "extract": {
+              "column": "section"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_numbers_csv_records/from_token",
+          "name": "from_token",
+          "description": "1 when the digit-bearing word comes from a resolved token or listed identifier, 0 when typed.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_numbers_csv"
+            },
+            "extract": {
+              "column": "from_token"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per digit-bearing word in counted manuscript sections: from_token = 1 when emitted by a token or approved identifier"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_sections_csv_records",
+      "name": "data_sections_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "sections",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_sections_csv_records/section",
+          "name": "section",
+          "description": "Manuscript section name; the resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_sections_csv"
+            },
+            "extract": {
+              "column": "section"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_sections_csv_records/within",
+          "name": "within",
+          "description": "1 when rendered words in the section stay at or below its declared budget.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_sections_csv"
+            },
+            "extract": {
+              "column": "within"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "One row per counted manuscript section: within = 1 when rendered word count fits its declared section budget"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_planted_bad_csv_records",
+      "name": "data_planted_bad_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "planted_bad",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_planted_bad_csv_records/fixture",
+          "name": "fixture",
+          "description": "Planted bad prose fixture identifier; the resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_planted_bad_csv"
+            },
+            "extract": {
+              "column": "fixture"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_planted_bad_csv_records/detected",
+          "name": "detected",
+          "description": "1 when paperlib detects the expected planted defect kind.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_planted_bad_csv"
+            },
+            "extract": {
+              "column": "detected"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Eight planted defective prose and token fixtures in config/planted.toml: detected = 1 when refused with expected defect kind"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_planted_clean_csv_records",
+      "name": "data_planted_clean_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "planted_clean",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_planted_clean_csv_records/fixture",
+          "name": "fixture",
+          "description": "Planted clean prose fixture identifier; the resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_planted_clean_csv"
+            },
+            "extract": {
+              "column": "fixture"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_planted_clean_csv_records/flagged",
+          "name": "flagged",
+          "description": "1 when paperlib flags any defect on a clean token-only fixture, 0 when accepted.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_planted_clean_csv"
+            },
+            "extract": {
+              "column": "flagged"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Eight clean token-only prose fixtures in config/planted.toml: flagged = 1 when falsely refused"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_bundle_checks_csv_records",
+      "name": "data_bundle_checks_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "bundle_checks",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_bundle_checks_csv_records/record_id",
+          "name": "record_id",
+          "description": "Independent compiled-bundle verification check identifier; the resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_bundle_checks_csv"
+            },
+            "extract": {
+              "column": "record_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_bundle_checks_csv_records/bundle_ok",
+          "name": "bundle_ok",
+          "description": "1 when the compiled artifact and provenance verification check passes, else 0.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_bundle_checks_csv"
+            },
+            "extract": {
+              "column": "bundle_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Eight end-to-end checks across compiled Markdown, four-pass PDF, LaTeX hbox margin log, self-contained tarball, BibTeX parity, 300-dpi figures, sidecars, and SHA-256 provenance"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_bundle_planted_bad_csv_records",
+      "name": "data_bundle_planted_bad_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "bundle_planted_bad",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_bundle_planted_bad_csv_records/record_id",
+          "name": "record_id",
+          "description": "Planted corrupted bundle fixture identifier; the resampling unit.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_bundle_planted_bad_csv"
+            },
+            "extract": {
+              "column": "record_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_bundle_planted_bad_csv_records/accepted",
+          "name": "accepted",
+          "description": "1 if the bundle verifier erroneously accepts the defective fixture, 0 when refused.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_bundle_planted_bad_csv"
+            },
+            "extract": {
+              "column": "accepted"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "dimensionless",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Eight planted corrupted bundle twins evaluated through the identical verifier functions"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "keys.resolves",
+      "y": "keys.resolves",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        1.0,
+        1.0
+      ],
+      "claimedLow": 1.0,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 107,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [1, 1] for fraction = 1, resampling 107 key(s) lies within the claimed range [1, 1]",
+      "evidenceSource": "PREDICTION: Every claim key printed in templates/cry1_cry2_water_lead_paper.md.tmpl resolves uniquely in atom_claims.tsv and its live claims.json with matching pinned verdict.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "numbers.from_token",
+      "y": "numbers.from_token",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        1.0,
+        1.0
+      ],
+      "claimedLow": 1.0,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [1, 1] for fraction = 1, resampling 8 section(s) lies within the claimed range [1, 1]",
+      "evidenceSource": "PREDICTION: Every digit-bearing word in counted manuscript sections comes from a resolved token or listed domain identifier.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "sections.within",
+      "y": "sections.within",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "fraction",
+      "claimed": null,
+      "claimedRange": [
+        0.8,
+        1.0
+      ],
+      "claimedLow": 0.8,
+      "claimedHigh": 1.0,
+      "estimate": 0.9,
+      "ciLow": 0.7,
+      "ciHigh": 1.0,
+      "nUnits": 10,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the 95% CI [0.7, 1] for fraction = 0.9, resampling 10 section(s) straddles a bound of the claimed range [0.8, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "PREDICTION: At least four fifths of counted manuscript sections stay within their declared word budgets while total words stay at most 10,000 and Abstract words stay at most 300.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "planted_bad.detected",
+      "y": "planted_bad.detected",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.630583,
+      "ciHigh": 1.0,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 fixture(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture(s), nothing resampled lies within the claimed range [0.5, 1]",
+      "evidenceSource": "KNOWN ANSWER: Eight planted prose and token defects in config/planted.toml (typed integer, number word, unknown key, drifted verdict, typed verdict word, em dash, banned word, and over-limit Abstract) are all refused (8 of 8 gives [0.631, 1.0]).",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "toy"
+    },
+    {
+      "x": "planted_clean.flagged",
+      "y": "planted_clean.flagged",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        0.5
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 0.5,
+      "estimate": 0.0,
+      "ciLow": 0.0,
+      "ciHigh": 0.369417,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 fixture(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture(s), nothing resampled lies within the claimed range [0, 0.5]",
+      "evidenceSource": "RANDOM CONTROL: Eight clean token-only prose fixtures in config/planted.toml pass with zero false flags (0 of 8 gives [0.0, 0.369]).",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "toy"
+    },
+    {
+      "x": "bundle_checks.bundle_ok",
+      "y": "bundle_checks.bundle_ok",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.630583,
+      "ciHigh": 1.0,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 record_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent record_id(s), nothing resampled lies within the claimed range [0.5, 1]",
+      "evidenceSource": "PREDICTION: All eight compiled deliverable checks (clean Markdown, four-pass PDF, LaTeX Overfull hbox <= 5.0 pt, self-contained LaTeX tarball, BibTeX citation parity, 300-dpi figure dimensions, sidecar commentaries, and upstream SHA-256 provenance) pass (8 of 8 gives [0.631, 1.0]).",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "bundle_planted_bad.accepted",
+      "y": "bundle_planted_bad.accepted",
+      "xUnit": "dimensionless",
+      "yUnit": "dimensionless",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        0.5
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 0.5,
+      "estimate": 0.0,
+      "ciLow": 0.0,
+      "ciHigh": 0.369417,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 record_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent record_id(s), nothing resampled lies within the claimed range [0, 0.5]",
+      "evidenceSource": "KNOWN ANSWER CONTROL: Eight planted corrupted bundle twins (unresolved token, em dash, banned word, truncated PDF, undefined LaTeX citation warning, >5.0 pt Overfull hbox, incomplete LaTeX tarball, and missing sidecar) are all refused (0 of 8 accepted gives [0.0, 0.369]).",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "toy"
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "summary": {
+    "nodes": 3,
+    "claims": 3,
+    "artefacts": 1,
+    "recomputed": 3,
+    "by_status": {
+      "measured": 3
+    },
+    "stale_pairs": 3,
+    "open_questions": 0,
+    "caveats": 0,
+    "caveat_deliveries": 0,
+    "caveats_undeliverable": 0,
+    "contradictory_triples": 0,
+    "vocabulary": {
+      "predicates": 13,
+      "statuses": 7,
+      "node_kinds": 7,
+      "open_question_statuses": [
+        "assumed",
+        "contested",
+        "untested"
+      ],
+      "caveat_statuses": [
+        "assumed",
+        "contested",
+        "falsified",
+        "untested"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "ten_upstream_verdicts",
+      "kind": "reference",
+      "label": "Ten adjudicated upstream results/claims.json files across cryptochrome and csbrt GCMC experiments"
+    },
+    {
+      "id": "two_sided_atoms_checker",
+      "kind": "method",
+      "label": "Shared atomlib and build_atoms exact-ID, word-budget, and closing-verdict checker verified on 8+8 planted controls"
+    },
+    {
+      "id": "water_lead_story_atoms",
+      "kind": "representation",
+      "label": "11-atom story structure (results/atoms.md, results/atoms.tsv, results/atom_claims.tsv, results/budget.md)"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "two_sided_atoms_checker --is_validated_against--> ten_upstream_verdicts",
+      "subject": "two_sided_atoms_checker",
+      "predicate": "is_validated_against",
+      "object": "ten_upstream_verdicts",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 atom(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent atom(s), nothing resampled lies within the claimed range [0.5, 1]",
+      "note": "",
+      "recomputed_from": "WLA_K1_known_answer_planted_bad_references_fail_as_written"
+    },
+    {
+      "claim": "water_lead_story_atoms --depends_on--> ten_upstream_verdicts",
+      "subject": "water_lead_story_atoms",
+      "predicate": "depends_on",
+      "object": "ten_upstream_verdicts",
+      "status": "measured",
+      "evidence": "the 95% CI [1, 1] for fraction = 1, resampling 8 atom(s) lies within the claimed range [1, 1]",
+      "note": "",
+      "recomputed_from": "WLA_P1_every_atom_claim_reference_resolves_exactly_once"
+    },
+    {
+      "claim": "water_lead_story_atoms --depends_on--> two_sided_atoms_checker",
+      "subject": "water_lead_story_atoms",
+      "predicate": "depends_on",
+      "object": "two_sided_atoms_checker",
+      "status": "measured",
+      "evidence": "the 95% CI [1, 1] for fraction = 1, resampling 7 atom(s) lies within the claimed range [1, 1]",
+      "note": "",
+      "recomputed_from": "WLA_C1_closing_candidates_rest_only_on_claims_that_agree"
+    }
+  ],
+  "rests_on": {
+    "story_structure_readiness": [
+      "two_sided_atoms_checker",
+      "water_lead_story_atoms"
+    ]
+  },
+  "open_questions": [],
+  "caveats": [],
+  "contradictions": []
+}

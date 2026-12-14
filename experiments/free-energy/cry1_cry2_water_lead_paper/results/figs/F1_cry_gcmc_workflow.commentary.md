@@ -1,0 +1,4 @@
+# Figure 1 Graphical Abstract: Five-Step Grand-Canonical Hydration and Isoform-Selective Lead-Discovery Workflow
+
+- **System and scope**: Conceptual overview of the five-stage open-source hydration and virtual-screening workflow applied prospectively to mammalian CRY1 and CRY2 FAD pockets: (1) physiological pH 7.0 receptor and ligand preparation, (2) Spatial-Polar Orientational (SPO) GCMC water sampling, (3) coupled Grand Canonical Integration (GCI) network stability titration inside active-boundary spheres, (4) polarizable neural-potential (MACE-POLAR-1M and UMA) three-body water-bridging evaluation, and (5) PoseBusters, pocket-packing, dynamic GCMC+MD, and visual lead selection.
+- **Visual key and error bars**: Vector icons and directed arrows represent sequential workflow stages; no empirical data points or error bars are plotted.

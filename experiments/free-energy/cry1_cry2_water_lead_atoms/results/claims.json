@@ -1,0 +1,278 @@
+{
+  "project": "cry1_cry2_water_lead_atoms",
+  "n_spec_errors": 0,
+  "spec_errors": [],
+  "relate_sha256": "b644b91b3fc325d2",
+  "context_sha256": "bb943a8d092bac96",
+  "datasets": {
+    "refs": {
+      "origin": "computed",
+      "level": "test_case",
+      "rows": 107,
+      "digests": {
+        "data/claim_refs.csv": "4f1248f8f1f0ae4ae58f8751d7eceded34596777a94f6564dd61541fa3f69328"
+      }
+    },
+    "planted_bad": {
+      "origin": "computed",
+      "level": "toy",
+      "rows": 8,
+      "digests": {
+        "data/planted_bad_refs.csv": "f0acc5b05d7636fda4be5709592ca4d40e3124bde1fad888b3840fbc2668ac56"
+      }
+    },
+    "planted_clean": {
+      "origin": "computed",
+      "level": "toy",
+      "rows": 8,
+      "digests": {
+        "data/planted_clean_refs.csv": "5682df984c09d07424d1cdfb3d937b48e320ed1a18bae8cd95197c4f3abe0c13"
+      }
+    },
+    "sections": {
+      "origin": "computed",
+      "level": "test_case",
+      "rows": 10,
+      "digests": {
+        "data/sections.csv": "a8d8a2c2c60806e16f554f87f69bd55878a54763b849b54a340ab73dcf5a267e"
+      }
+    },
+    "closing": {
+      "origin": "computed",
+      "level": "test_case",
+      "rows": 37,
+      "digests": {
+        "data/closing.csv": "37ef78f902c25578a3ff1c7c2bc2047a91c13b907c8c056280ddd178f47ef939"
+      }
+    }
+  },
+  "joins": [],
+  "rows_read": 170,
+  "claims_without_a_declared_figure": [
+    "WLA_P1_every_atom_claim_reference_resolves_exactly_once",
+    "WLA_K1_known_answer_planted_bad_references_fail_as_written",
+    "WLA_R1_random_control_clean_references_resolve",
+    "WLA_B1_every_section_fits_its_word_budget",
+    "WLA_C1_closing_candidates_rest_only_on_claims_that_agree"
+  ],
+  "relationships": [
+    {
+      "id": "WLA_P1_every_atom_claim_reference_resolves_exactly_once",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "refs.resolves",
+      "y": "refs.resolves",
+      "x_dataset": "refs",
+      "y_dataset": "refs",
+      "cross_dataset": false,
+      "kind": "value",
+      "method": "fraction",
+      "claimed": null,
+      "claimed_range": [
+        1.0,
+        1.0
+      ],
+      "evidence": {
+        "source": "PREDICTION: Every claim ID named in config/atoms.toml matches one exact relationship in its upstream claims.json file."
+      },
+      "x_unit": "dimensionless",
+      "y_unit": "dimensionless",
+      "resampling_unit": "atom",
+      "level": "test_case",
+      "n_rows": 107,
+      "dropped": 0,
+      "estimate": 1.0,
+      "ci_lo": 1.0,
+      "ci_hi": 1.0,
+      "ci_level": 0.95,
+      "n_units": 8,
+      "ci_width": 0.0,
+      "r_squared": null,
+      "p_value": null,
+      "p_method": "not applicable to a value claim",
+      "verdict": "agrees",
+      "why": "the 95% CI [1, 1] for fraction = 1, resampling 8 atom(s) lies within the claimed range [1, 1]",
+      "status": "measured"
+    },
+    {
+      "id": "WLA_K1_known_answer_planted_bad_references_fail_as_written",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "planted_bad.status_as_expected",
+      "y": "planted_bad.status_as_expected",
+      "x_dataset": "planted_bad",
+      "y_dataset": "planted_bad",
+      "cross_dataset": false,
+      "kind": "value",
+      "method": "binomial_count",
+      "claimed": null,
+      "claimed_range": [
+        0.5,
+        1.0
+      ],
+      "evidence": {
+        "source": "KNOWN ANSWER: Eight planted defective references (missing ID, prefix-only ID, missing file, wrong file, wrong case, trailing space, non-JSON file, and directory path) each fail with their expected reason (8 of 8 gives exact Clopper-Pearson [0.631, 1.0])."
+      },
+      "x_unit": "dimensionless",
+      "y_unit": "dimensionless",
+      "resampling_unit": "atom",
+      "level": "toy",
+      "n_rows": 8,
+      "dropped": 0,
+      "n_success": 8,
+      "n_units": 8,
+      "estimate": 1.0,
+      "ci_lo": 0.630583,
+      "ci_hi": 1.0,
+      "ci_level": 0.95,
+      "ci_width": 0.369417,
+      "interval": "clopper_pearson",
+      "interval_source": "exact binomial (Clopper and Pearson 1934); assumes the units are independent trials",
+      "p_value": 0.0078125,
+      "p_null": 0.5,
+      "p_method": "exact two-sided binomial against 0.5 over 8 atom(s)",
+      "r_squared": null,
+      "verdict": "agrees",
+      "why": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 atom(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent atom(s), nothing resampled lies within the claimed range [0.5, 1]",
+      "status": "measured"
+    },
+    {
+      "id": "WLA_R1_random_control_clean_references_resolve",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "planted_clean.resolves",
+      "y": "planted_clean.resolves",
+      "x_dataset": "planted_clean",
+      "y_dataset": "planted_clean",
+      "cross_dataset": false,
+      "kind": "value",
+      "method": "binomial_count",
+      "claimed": null,
+      "claimed_range": [
+        0.5,
+        1.0
+      ],
+      "evidence": {
+        "source": "RANDOM CONTROL: Eight clean claim references across real upstream claims.json files all resolve uniquely (8 of 8 gives [0.631, 1.0])."
+      },
+      "x_unit": "dimensionless",
+      "y_unit": "dimensionless",
+      "resampling_unit": "atom",
+      "level": "toy",
+      "n_rows": 8,
+      "dropped": 0,
+      "n_success": 8,
+      "n_units": 8,
+      "estimate": 1.0,
+      "ci_lo": 0.630583,
+      "ci_hi": 1.0,
+      "ci_level": 0.95,
+      "ci_width": 0.369417,
+      "interval": "clopper_pearson",
+      "interval_source": "exact binomial (Clopper and Pearson 1934); assumes the units are independent trials",
+      "p_value": 0.0078125,
+      "p_null": 0.5,
+      "p_method": "exact two-sided binomial against 0.5 over 8 atom(s)",
+      "r_squared": null,
+      "verdict": "agrees",
+      "why": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 atom(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent atom(s), nothing resampled lies within the claimed range [0.5, 1]",
+      "status": "measured"
+    },
+    {
+      "id": "WLA_B1_every_section_fits_its_word_budget",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "sections.within",
+      "y": "sections.within",
+      "x_dataset": "sections",
+      "y_dataset": "sections",
+      "cross_dataset": false,
+      "kind": "value",
+      "method": "fraction",
+      "claimed": null,
+      "claimed_range": [
+        1.0,
+        1.0
+      ],
+      "evidence": {
+        "source": "PREDICTION: Summed atom word budgets fit every section budget in config/budget.toml within the 10,000-word total cap."
+      },
+      "x_unit": "dimensionless",
+      "y_unit": "dimensionless",
+      "resampling_unit": "section",
+      "level": "test_case",
+      "n_rows": 10,
+      "dropped": 0,
+      "estimate": 1.0,
+      "ci_lo": 1.0,
+      "ci_hi": 1.0,
+      "ci_level": 0.95,
+      "n_units": 10,
+      "ci_width": 0.0,
+      "r_squared": null,
+      "p_value": null,
+      "p_method": "not applicable to a value claim",
+      "verdict": "agrees",
+      "why": "the 95% CI [1, 1] for fraction = 1, resampling 10 section(s) lies within the claimed range [1, 1]",
+      "status": "measured"
+    },
+    {
+      "id": "WLA_C1_closing_candidates_rest_only_on_claims_that_agree",
+      "figure": "",
+      "declared_figure_exists": false,
+      "x": "closing.agrees",
+      "y": "closing.agrees",
+      "x_dataset": "closing",
+      "y_dataset": "closing",
+      "cross_dataset": false,
+      "kind": "value",
+      "method": "fraction",
+      "claimed": null,
+      "claimed_range": [
+        1.0,
+        1.0
+      ],
+      "evidence": {
+        "source": "PREDICTION: Every primary claim of every closing-candidate atom has live verdict agrees."
+      },
+      "x_unit": "dimensionless",
+      "y_unit": "dimensionless",
+      "resampling_unit": "atom",
+      "level": "test_case",
+      "n_rows": 37,
+      "dropped": 0,
+      "estimate": 1.0,
+      "ci_lo": 1.0,
+      "ci_hi": 1.0,
+      "ci_level": 0.95,
+      "n_units": 7,
+      "ci_width": 0.0,
+      "r_squared": null,
+      "p_value": null,
+      "p_method": "not applicable to a value claim",
+      "verdict": "agrees",
+      "why": "the 95% CI [1, 1] for fraction = 1, resampling 7 atom(s) lies within the claimed range [1, 1]",
+      "status": "measured"
+    }
+  ],
+  "verdicts": {
+    "agrees": 5
+  },
+  "levels": {
+    "toy": {
+      "total": 2,
+      "agrees": 2,
+      "refuted": 0,
+      "unverifiable": 0
+    },
+    "test_case": {
+      "total": 3,
+      "agrees": 3,
+      "refuted": 0,
+      "unverifiable": 0
+    }
+  },
+  "warnings": [],
+  "any_refuted": false,
+  "any_unverifiable": false
+}

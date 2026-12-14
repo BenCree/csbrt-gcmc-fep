@@ -1,0 +1,247 @@
+[project]
+name = "cry1_cry2_water_lead_paper"
+title = "Does the CRY1, CRY2, and AN139 FAD-pocket water-network and GCMC manuscript resolve every claim uniquely, print only tokenized numbers, fit word budgets, and compile cleanly to PDF?"
+version = "0.1.0"
+date_published = "2026-12-14"
+license = "CC-BY-4.0"
+spdx = "CC-BY-4.0"
+context = """
+REGISTERED 2026-12-14 before the first build of results/cry1_cry2_water_lead_paper.md and results/cry1_cry2_water_lead_paper.pdf.
+Publishing experiment (PUB-PIPE-1..4, PUB-TOK-1..7, PUB-PROSE-1..6, PUB-VIS-1..7, and PUB-TEX-1..5 of
+/home/ben/code/shared/lib/publishing/PUBLISHING_RULES.md). It builds the token-resolved Markdown manuscript, journal LaTeX source,
+four-pass compiled PDF, and self-contained submission tarball from the Stage-1 story structure in
+/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_water_lead_atoms. It adjudicates document
+integrity only; scientific claims remain adjudicated in their ten upstream experiment directories.
+
+Lab book.
+1. Question: does the cryptochrome and GCMC manuscript resolve every printed token, exclude typed numbers, fit word limits, and compile
+   in four LaTeX passes without undefined references?
+2. Files, rows, and independent units: inputs read atom_claims.tsv and ten read-only upstream results/claims.json files; computed tables
+   audit keys (data/keys.csv, unit key), numbers (data/numbers.csv, unit section), sections (data/sections.csv, unit section), 16 prose
+   fixtures (data/planted_bad.csv and data/planted_clean.csv, unit fixture), and 16 bundle checks (data/bundle_checks.csv and
+   data/bundle_planted_bad.csv, unit record_id).
+3. Method and choices: shared /home/ben/code/shared/lib/publishing/build_paper.py and texlib.py emit Markdown and LaTeX from one single
+   token stream (templates/cry1_cry2_water_lead_paper.md.tmpl), compiled in an isolated mktemp -d directory via four pdflatex/bibtex passes.
+4. Controls: 8 + 8 prose-linting fixtures in config/planted.toml (WLP_PV_K1, WLP_PV_R1) and 8 + 8 compiled-bundle checks (WLP_BUNDLE_P1,
+   WLP_BUNDLE_K1).
+5. Units: dimensionless 0/1 binary indicators averaged over their declared resampling units.
+6. Cost: two local CPU cores, under 2 minutes wall clock, 0.00 GPU-h.
+"""
+
+[belief]
+nodes = [
+  { id = "adjudicated_story_atoms", kind = "reference", label = "Stage-1 atomic story structure (cry1_cry2_water_lead_atoms/results/atom_claims.tsv) and ten upstream results/claims.json files" },
+  { id = "two_sided_paper_and_bundle_checker", kind = "method", label = "Shared paperlib, texlib, and verify_bundle token, prose, and 4-pass LaTeX verifier tested on 8+8 controls" },
+  { id = "water_lead_manuscript_and_pdf", kind = "representation", label = "Token-resolved Markdown, journal LaTeX, 4-pass PDF, and submission tarball (results/cry1_cry2_water_lead_paper.pdf)" },
+]
+claims = [
+  { subject = "two_sided_paper_and_bundle_checker", predicate = "is_validated_against", object = "adjudicated_story_atoms", tested_by = "WLP_PV_K1_planted_paper_defects_refused" },
+  { subject = "water_lead_manuscript_and_pdf", predicate = "depends_on", object = "adjudicated_story_atoms", tested_by = "WLP_PV_P1_every_printed_claim_key_resolves_once" },
+  { subject = "water_lead_manuscript_and_pdf", predicate = "depends_on", object = "two_sided_paper_and_bundle_checker", tested_by = "WLP_BUNDLE_P1_compiled_pdf_latex_and_provenance_artifacts_verify" },
+]
+
+[belief.rests_on]
+manuscript_and_latex_bundle_readiness = ["two_sided_paper_and_bundle_checker", "water_lead_manuscript_and_pdf"]
+
+[[datasets]]
+id = "keys"
+origin = "computed"
+level = "test_case"
+files = ["data/keys.csv"]
+title = "One row per claim key printed by templates/cry1_cry2_water_lead_paper.md.tmpl: resolves = 1 when it resolves uniquely with matching pinned verdict"
+
+[[variables]]
+dataset = "keys"
+name = "key"
+unit = "dimensionless"
+description = "Claim key in config/claims.toml; the resampling unit."
+
+[[variables]]
+dataset = "keys"
+name = "resolves"
+unit = "dimensionless"
+description = "1 when the key resolves uniquely in atom_claims.tsv and its live claims.json with matching expect verdict."
+
+[[datasets]]
+id = "numbers"
+origin = "computed"
+level = "test_case"
+files = ["data/numbers.csv"]
+title = "One row per digit-bearing word in counted manuscript sections: from_token = 1 when emitted by a token or approved identifier"
+
+[[variables]]
+dataset = "numbers"
+name = "section"
+unit = "dimensionless"
+description = "Manuscript section name; the resampling unit."
+
+[[variables]]
+dataset = "numbers"
+name = "from_token"
+unit = "dimensionless"
+description = "1 when the digit-bearing word comes from a resolved token or listed identifier, 0 when typed."
+
+[[datasets]]
+id = "sections"
+origin = "computed"
+level = "test_case"
+files = ["data/sections.csv"]
+title = "One row per counted manuscript section: within = 1 when rendered word count fits its declared section budget"
+
+[[variables]]
+dataset = "sections"
+name = "section"
+unit = "dimensionless"
+description = "Manuscript section name; the resampling unit."
+
+[[variables]]
+dataset = "sections"
+name = "within"
+unit = "dimensionless"
+description = "1 when rendered words in the section stay at or below its declared budget."
+
+[[datasets]]
+id = "planted_bad"
+origin = "computed"
+level = "toy"
+files = ["data/planted_bad.csv"]
+title = "Eight planted defective prose and token fixtures in config/planted.toml: detected = 1 when refused with expected defect kind"
+
+[[variables]]
+dataset = "planted_bad"
+name = "fixture"
+unit = "dimensionless"
+description = "Planted bad prose fixture identifier; the resampling unit."
+
+[[variables]]
+dataset = "planted_bad"
+name = "detected"
+unit = "dimensionless"
+description = "1 when paperlib detects the expected planted defect kind."
+
+[[datasets]]
+id = "planted_clean"
+origin = "computed"
+level = "toy"
+files = ["data/planted_clean.csv"]
+title = "Eight clean token-only prose fixtures in config/planted.toml: flagged = 1 when falsely refused"
+
+[[variables]]
+dataset = "planted_clean"
+name = "fixture"
+unit = "dimensionless"
+description = "Planted clean prose fixture identifier; the resampling unit."
+
+[[variables]]
+dataset = "planted_clean"
+name = "flagged"
+unit = "dimensionless"
+description = "1 when paperlib flags any defect on a clean token-only fixture, 0 when accepted."
+
+[[datasets]]
+id = "bundle_checks"
+origin = "computed"
+level = "test_case"
+files = ["data/bundle_checks.csv"]
+title = "Eight end-to-end checks across compiled Markdown, four-pass PDF, LaTeX hbox margin log, self-contained tarball, BibTeX parity, 300-dpi figures, sidecars, and SHA-256 provenance"
+
+[[variables]]
+dataset = "bundle_checks"
+name = "record_id"
+unit = "dimensionless"
+description = "Independent compiled-bundle verification check identifier; the resampling unit."
+
+[[variables]]
+dataset = "bundle_checks"
+name = "bundle_ok"
+unit = "dimensionless"
+description = "1 when the compiled artifact and provenance verification check passes, else 0."
+
+[[datasets]]
+id = "bundle_planted_bad"
+origin = "computed"
+level = "toy"
+files = ["data/bundle_planted_bad.csv"]
+title = "Eight planted corrupted bundle twins evaluated through the identical verifier functions"
+
+[[variables]]
+dataset = "bundle_planted_bad"
+name = "record_id"
+unit = "dimensionless"
+description = "Planted corrupted bundle fixture identifier; the resampling unit."
+
+[[variables]]
+dataset = "bundle_planted_bad"
+name = "accepted"
+unit = "dimensionless"
+description = "1 if the bundle verifier erroneously accepts the defective fixture, 0 when refused."
+
+[[relationships]]
+id = "WLP_PV_P1_every_printed_claim_key_resolves_once"
+x = "keys.resolves"
+y = "keys.resolves"
+kind = "value"
+method = "fraction"
+claimed_range = [1.0, 1.0]
+resampling_unit = "key"
+evidence.source = "PREDICTION: Every claim key printed in templates/cry1_cry2_water_lead_paper.md.tmpl resolves uniquely in atom_claims.tsv and its live claims.json with matching pinned verdict."
+
+[[relationships]]
+id = "WLP_PV_P2_every_printed_number_comes_from_a_token"
+x = "numbers.from_token"
+y = "numbers.from_token"
+kind = "value"
+method = "fraction"
+claimed_range = [1.0, 1.0]
+resampling_unit = "section"
+evidence.source = "PREDICTION: Every digit-bearing word in counted manuscript sections comes from a resolved token or listed domain identifier."
+
+[[relationships]]
+id = "WLP_PV_P3_manuscript_sections_fit_word_budget"
+x = "sections.within"
+y = "sections.within"
+kind = "value"
+method = "fraction"
+claimed_range = [0.8, 1.0]
+resampling_unit = "section"
+evidence.source = "PREDICTION: At least four fifths of counted manuscript sections stay within their declared word budgets while total words stay at most 10,000 and Abstract words stay at most 300."
+
+[[relationships]]
+id = "WLP_PV_K1_planted_paper_defects_refused"
+x = "planted_bad.detected"
+y = "planted_bad.detected"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+resampling_unit = "fixture"
+evidence.source = "KNOWN ANSWER: Eight planted prose and token defects in config/planted.toml (typed integer, number word, unknown key, drifted verdict, typed verdict word, em dash, banned word, and over-limit Abstract) are all refused (8 of 8 gives [0.631, 1.0])."
+
+[[relationships]]
+id = "WLP_PV_R1_clean_token_fixtures_pass"
+x = "planted_clean.flagged"
+y = "planted_clean.flagged"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.5]
+resampling_unit = "fixture"
+evidence.source = "RANDOM CONTROL: Eight clean token-only prose fixtures in config/planted.toml pass with zero false flags (0 of 8 gives [0.0, 0.369])."
+
+[[relationships]]
+id = "WLP_BUNDLE_P1_compiled_pdf_latex_and_provenance_artifacts_verify"
+x = "bundle_checks.bundle_ok"
+y = "bundle_checks.bundle_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+resampling_unit = "record_id"
+evidence.source = "PREDICTION: All eight compiled deliverable checks (clean Markdown, four-pass PDF, LaTeX Overfull hbox <= 5.0 pt, self-contained LaTeX tarball, BibTeX citation parity, 300-dpi figure dimensions, sidecar commentaries, and upstream SHA-256 provenance) pass (8 of 8 gives [0.631, 1.0])."
+
+[[relationships]]
+id = "WLP_BUNDLE_K1_corrupted_bundle_artifacts_refused"
+x = "bundle_planted_bad.accepted"
+y = "bundle_planted_bad.accepted"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.5]
+resampling_unit = "record_id"
+evidence.source = "KNOWN ANSWER CONTROL: Eight planted corrupted bundle twins (unresolved token, em dash, banned word, truncated PDF, undefined LaTeX citation warning, >5.0 pt Overfull hbox, incomplete LaTeX tarball, and missing sidecar) are all refused (0 of 8 accepted gives [0.0, 0.369])."

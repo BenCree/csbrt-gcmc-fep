@@ -1,0 +1,310 @@
+# cry1_cry2_water_lead_paper: Stage-2 + Stage-4 tokenized Markdown, journal LaTeX, compiled PDF, and submission tarball
+# built from the Stage-1 story structure in ../cry1_cry2_water_lead_atoms (PUB-PIPE-1..4, PUB-TOK-1..7, PUB-PROSE-1..6, PUB-VIS-1..7, PUB-TEX-1..5).
+
+import os as _os
+from pathlib import Path as _Path
+import sys as _sys
+import tomllib as _tomllib
+
+STEM = "cry1_cry2_water_lead_paper"
+PY = _os.environ.get("CLAIMCHECK_PY", "/home/ben/miniforge3/envs/flow-windows/bin/python")
+PYFIG = "/home/ben/miniforge3/envs/al_mace/bin/python"
+PDFLATEX = "/usr/bin/pdflatex"
+BIBTEX = "/usr/bin/bibtex"
+PDFTOPPM = "/usr/bin/pdftoppm"
+PUB = "/home/ben/code/shared/lib/publishing"
+CLAIMCHECK = "/home/ben/code/claimcheck"
+ATOMS_DIR = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_water_lead_atoms"
+BIB = "config/references_master.bib"
+AUTHOR = "Ben Cree"
+DATE = "15 December 2026"
+
+_JOURNAL_FIG_STEMS = [
+    "F2_rbfe_water_benchmarks",
+    "F3_cry1_cry2_waters_and_bfactors",
+    "F4_spo_method_and_acceptance",
+    "F5_gci_sites_and_3d_interactions",
+    "F6_cry1_cry2_leads_4panel",
+    "F7_dynamic_stability_and_bedroc",
+    "SF1_hsp90_per_edge_and_ring_overlap",
+    "SF2_cryptochrome_structure_validation",
+    "SF3_holo_water_f1_per_crystal",
+    "SF4_spo_per_seed_and_orientational_parity",
+    "SF5_gci_bar_parity_and_hysteresis",
+    "SF6_mace_polar_vs_uma_bridging",
+    "SF7_top10_packing_and_dual_leads",
+    "SF8_per_crystal_cry1_bedroc20",
+]
+_JOURNAL_PNGS = [f"results/figs/{s}.png" for s in _JOURNAL_FIG_STEMS]
+_JOURNAL_SIDES = [f"results/figs/{s}.commentary.md" for s in _JOURNAL_FIG_STEMS]
+
+with open(ATOMS_DIR + "/config/atoms.toml", "rb") as _fh:
+    _ATOMS_SPEC = _tomllib.load(_fh)["atom"]
+_CLAIMS = sorted({c["file"] for a in _ATOMS_SPEC for c in a.get("claims", []) if _Path(c["file"]).exists()})
+
+with open("config/figures.toml", "rb") as _fh:
+    _FIGS_CFG = _tomllib.load(_fh).get("figure", [])
+_FIG_SRCS = sorted({p for f in _FIGS_CFG for p in f.get("paths", [])})
+_LATEX_FIGS = [
+    f"results/latex/figures/{f['id']}" + (f"_{chr(ord('a') + i)}" if len(f["paths"]) > 1 else "") + ".png"
+    for f in _FIGS_CFG
+    for i in range(len(f["paths"]))
+]
+
+_sys.path.insert(0, CLAIMCHECK)
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+include: _CLAIMCHECK_RULES
+
+_CONFIGS = [
+    "config/claims.toml",
+    "config/constants.toml",
+    "config/typed_ok.toml",
+    "config/figures.toml",
+    "config/budget.toml",
+    "config/required.toml",
+]
+
+
+rule all:
+    input:
+        "results/check.ok",
+        f"results/{STEM}.md",
+        f"results/{STEM}.tex",
+        f"results/{STEM}.pdf",
+        f"results/{STEM}_latex.tar.gz",
+        f"results/latex/{STEM}.tex",
+        f"results/latex/{STEM}.bbl",
+        "results/latex/references.bib",
+        "results/figs/F1_cry_gcmc_workflow.png",
+        "results/figs/F1_cry_gcmc_workflow.commentary.md",
+        _JOURNAL_PNGS,
+        _JOURNAL_SIDES,
+        "results/journal_summary_stats.json",
+        _LATEX_FIGS,
+        CLAIMCHECK_OUTPUTS,
+        "results/dashboard.html",
+        "results/proposals.json",
+        "results/proposals.md",
+        "logs/pytest.log",
+        "logs/upstream_sha256.txt",
+        "logs/render/render.ok",
+
+
+rule make_schematic:
+    """Draw conceptual 5-stage CRY1/CRY2 + SPO-GCMC + GCI + MACE/UMA + ITBM workflow graphical abstract (PUB-VIS-6)."""
+    input:
+        script="scripts/make_schematic.py",
+    output:
+        png="results/figs/F1_cry_gcmc_workflow.png",
+        side="results/figs/F1_cry_gcmc_workflow.commentary.md",
+    log:
+        "logs/make_schematic.log",
+    shell:
+        PYFIG + " {input.script} --out-png {output.png} --out-sidecar {output.side} > {log} 2>&1"
+
+
+rule journal_figures:
+    """Render cohesive LaTeX-typeset main (F2..F7) and SI (SF1..SF8) figures and exact summary SD statistics."""
+    input:
+        script="scripts/build_journal_figures.py",
+        claims=_CLAIMS,
+    output:
+        stats="results/journal_summary_stats.json",
+        pngs=_JOURNAL_PNGS,
+        sides=_JOURNAL_SIDES,
+    log:
+        "logs/journal_figures.log",
+    shell:
+        PYFIG + " {input.script} --out-dir results/figs --out-stats {output.stats} > {log} 2>&1"
+
+
+rule tests:
+    input:
+        "tests/conftest.py",
+        "tests/test_water_lead_paper.py",
+        "scripts/make_schematic.py",
+        "scripts/build_journal_figures.py",
+        "scripts/verify_bundle.py",
+        _CONFIGS,
+        BIB,
+        f"templates/{STEM}.md.tmpl",
+        ATOMS_DIR + "/config/atoms.toml",
+        PUB + "/paperlib.py",
+        PUB + "/texlib.py",
+        PUB + "/build_paper.py",
+    output:
+        "logs/pytest.log",
+    shell:
+        "PYTHONDONTWRITEBYTECODE=1 " + PY + " -m pytest tests -q -p no:cacheprovider > {output} 2>&1"
+
+
+rule upstream_digests:
+    """Record SHA-256 digests of every upstream claims.json read by this manuscript."""
+    input:
+        _CLAIMS,
+    output:
+        "logs/upstream_sha256.txt",
+    shell:
+        "sha256sum {input} > {output}"
+
+
+rule relate_commits:
+    """Record 16-hex SHA-256 digests of claimcheck/relate.py across git history and working tree."""
+    input:
+        CLAIMCHECK + "/claimcheck/relate.py",
+    output:
+        "results/relate_commits.tsv",
+    shell:
+        "printf 'commit\\tsha256_16\\n' > {output}; "
+        "for c in $(git -C " + CLAIMCHECK + " log --format=%h -- claimcheck/relate.py); do "
+        "printf '%s\\t%s\\n' $c $(git -C " + CLAIMCHECK + " show $c:claimcheck/relate.py | sha256sum | cut -c1-16) >> {output}; done; "
+        "printf 'worktree\\t%s\\n' $(sha256sum {input} | cut -c1-16) >> {output}"
+
+
+rule build:
+    """Render Markdown and journal LaTeX from one shared token stream and audit every printed number (PUB-TOK, PUB-PROSE, PUB-TEX)."""
+    input:
+        script=PUB + "/build_paper.py",
+        lib=PUB + "/paperlib.py",
+        texlib=PUB + "/texlib.py",
+        template=f"templates/{STEM}.md.tmpl",
+        configs=_CONFIGS,
+        atoms=ATOMS_DIR + "/results/atoms.tsv",
+        atom_claims=ATOMS_DIR + "/results/atom_claims.tsv",
+        bib=BIB,
+        commits="results/relate_commits.tsv",
+        claims=_CLAIMS,
+        figs=_FIG_SRCS,
+        tests_ok="logs/pytest.log",
+    output:
+        f"results/{STEM}.md",
+        f"results/{STEM}.tex",
+        f"results/latex/{STEM}.tex",
+        "results/latex/references.bib",
+        _LATEX_FIGS,
+        "results/tokens.tsv",
+        "results/words.tsv",
+        "results/atoms_fit.tsv",
+        "results/problems.tsv",
+        "results/warnings.tsv",
+        "results/drift.tsv",
+        "results/digests.tsv",
+        "data/keys.csv",
+        "data/numbers.csv",
+        "data/sections.csv",
+    log:
+        "logs/build.log",
+    shell:
+        PY + " {input.script} build --work-dir . --out-stem " + STEM + " --template {input.template}"
+        " --atoms {input.atoms} --atom-claims {input.atom_claims} --bib {input.bib} --relate-commits {input.commits}"
+        " --author '" + AUTHOR + "' --date '" + DATE + "'"
+        " --pdf-subject 'CRY1, CRY2, and AN139 FAD-pocket grand-canonical water networks and ITBM leads'"
+        " --fallback-title 'CRY1, CRY2, and AN139 FAD-pocket grand-canonical water networks and ITBM leads' > {log} 2>&1"
+
+
+rule planted:
+    input:
+        script=PUB + "/build_paper.py",
+        lib=PUB + "/paperlib.py",
+        texlib=PUB + "/texlib.py",
+        planted="config/planted.toml",
+        configs=_CONFIGS,
+        atoms=ATOMS_DIR + "/results/atoms.tsv",
+        atom_claims=ATOMS_DIR + "/results/atom_claims.tsv",
+        bib=BIB,
+        claims=_CLAIMS,
+    output:
+        "data/planted_bad.csv",
+        "data/planted_clean.csv",
+    shell:
+        PY + " {input.script} planted --work-dir . --atoms {input.atoms} --atom-claims {input.atom_claims} --bib {input.bib}"
+
+
+rule check:
+    """Refuse build when results/problems.tsv holds any blocking problem row."""
+    input:
+        "results/problems.tsv",
+    output:
+        "results/check.ok",
+    shell:
+        "test $(wc -l < {input}) -eq 1 && echo ok > {output} || (cat {input}; exit 1)"
+
+
+rule latex_pdf:
+    """Compile results/latex/cry1_cry2_water_lead_paper.tex in isolated mktemp -d (4 passes), refuse undefined refs, and pack tarball (PUB-TEX-5)."""
+    input:
+        tex=f"results/latex/{STEM}.tex",
+        bib="results/latex/references.bib",
+        figs=_LATEX_FIGS,
+        ok="results/check.ok",
+    output:
+        pdf=f"results/{STEM}.pdf",
+        bbl=f"results/latex/{STEM}.bbl",
+        tar=f"results/{STEM}_latex.tar.gz",
+    log:
+        "logs/latex_pdf.log",
+    shell:
+        "TMP=$(mktemp -d) && trap 'rm -rf \"$TMP\"' EXIT && "
+        "cp -r results/latex/. \"$TMP/\" && "
+        "(cd \"$TMP\" && "
+        + PDFLATEX + f" -interaction=nonstopmode -halt-on-error {STEM}.tex && "
+        + BIBTEX + f" {STEM} && "
+        + PDFLATEX + f" -interaction=nonstopmode -halt-on-error {STEM}.tex && "
+        + PDFLATEX + f" -interaction=nonstopmode -halt-on-error {STEM}.tex && "
+        f"! grep -E 'LaTeX Warning: (Citation|Reference) .* undefined' {STEM}.log"
+        ") > {log} 2>&1 && "
+        f"cp \"$TMP/{STEM}.pdf\" {{output.pdf}} && "
+        f"cp \"$TMP/{STEM}.bbl\" {{output.bbl}} && "
+        f"tar -C results/latex -czf {{output.tar}} {STEM}.tex {STEM}.bbl references.bib figures"
+
+
+rule verify_bundle:
+    """Run 8 live end-to-end deliverable & LaTeX hbox checks (WLP_BUNDLE_P1) and 8 planted corrupted bundle twins (WLP_BUNDLE_K1)."""
+    input:
+        script="scripts/verify_bundle.py",
+        art_md=f"results/{STEM}.md",
+        art_pdf=f"results/{STEM}.pdf",
+        art_tar=f"results/{STEM}_latex.tar.gz",
+        digests="results/digests.tsv",
+        atom_claims=ATOMS_DIR + "/results/atom_claims.tsv",
+        typed_ok="config/typed_ok.toml",
+        figures="config/figures.toml",
+    output:
+        live="data/bundle_checks.csv",
+        bad="data/bundle_planted_bad.csv",
+    log:
+        "logs/verify_bundle.log",
+    shell:
+        PY + " {input.script} --stem " + STEM + " --atom-claims {input.atom_claims} --out-live {output.live} --out-bad {output.bad} > {log} 2>&1"
+
+
+rule render_pages:
+    """Rasterize compiled PDF at 150 dpi into logs/render/ for visual page inspection."""
+    input:
+        art_pdf=f"results/{STEM}.pdf",
+    output:
+        ok="logs/render/render.ok",
+    log:
+        "logs/render_pages.log",
+    shell:
+        "mkdir -p logs/render && rm -f logs/render/page-*.png && "
+        + PDFTOPPM + " -png -r 150 {input.art_pdf} logs/render/page > {log} 2>&1 && "
+        "ls -1 logs/render/page-*.png > {output.ok}"
+
+
+rule dashboard_and_proposals:
+    """Emit Claimcheck proposals and local Matrix HTML dashboard after emitters finish."""
+    input:
+        "results/claims.json",
+        "results/belief.json",
+        "results/croissant.json",
+        "results/graph.ttl",
+        "results/dcat.ttl",
+    output:
+        "results/dashboard.html",
+        "results/proposals.json",
+        "results/proposals.md",
+    shell:
+        "PYTHONPATH=" + CLAIMCHECK + " " + PY + " -m claimcheck.propose . && "
+        "PYTHONPATH=" + CLAIMCHECK + " " + PY + " -m claimcheck.dashboard . results/dashboard.html"

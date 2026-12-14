@@ -1,0 +1,135 @@
+# cry1_cry2_water_lead_atoms: Stage-1 atomic story structure for the CRY1, CRY2, and AN139 FAD-pocket water-network and GCMC manuscript.
+# Adjudicates document integrity only (PUB-PIPE-1..4, PUB-ATOM-1..6).
+
+import os as _os
+from pathlib import Path as _Path
+import sys as _sys
+import tomllib as _tomllib
+
+PY = _os.environ.get("CLAIMCHECK_PY", "/home/ben/miniforge3/envs/flow-windows/bin/python")
+PUB = "/home/ben/code/shared/lib/publishing"
+CLAIMCHECK = "/home/ben/code/claimcheck"
+
+with open("config/atoms.toml", "rb") as _fh:
+    _ATOMS = _tomllib.load(_fh)["atom"]
+
+_FILES = sorted({c["file"] for a in _ATOMS for c in a.get("claims", [])})
+_CLAIMS = [p for p in _FILES if _Path(p).exists()]
+
+_sys.path.insert(0, CLAIMCHECK)
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+include: _CLAIMCHECK_RULES
+
+
+rule all:
+    input:
+        "results/check.ok",
+        "results/atoms.tsv",
+        "results/atom_claims.tsv",
+        "results/atoms.md",
+        "results/budget.md",
+        CLAIMCHECK_OUTPUTS,
+        "results/dashboard.html",
+        "results/proposals.json",
+        "results/proposals.md",
+        "logs/pytest.log",
+        "logs/upstream_sha256.txt",
+
+
+rule tests:
+    input:
+        "tests/conftest.py",
+        "tests/test_atoms_config.py",
+        "config/atoms.toml",
+        "config/budget.toml",
+        "config/typed_ok.toml",
+        PUB + "/atomlib.py",
+        PUB + "/build_atoms.py",
+    output:
+        "logs/pytest.log",
+    shell:
+        "PYTHONDONTWRITEBYTECODE=1 " + PY + " -m pytest tests -q -p no:cacheprovider > {output} 2>&1"
+
+
+rule upstream_digests:
+    """Record SHA-256 digests of every upstream claims.json read by the story structure."""
+    input:
+        _CLAIMS,
+    output:
+        "logs/upstream_sha256.txt",
+    shell:
+        "sha256sum {input} > {output}"
+
+
+rule atoms:
+    input:
+        script=PUB + "/build_atoms.py",
+        lib=PUB + "/atomlib.py",
+        atoms="config/atoms.toml",
+        budget="config/budget.toml",
+        typed_ok="config/typed_ok.toml",
+        claims=_CLAIMS,
+        tests_ok="logs/pytest.log",
+    output:
+        "results/atoms.tsv",
+        "results/atom_claims.tsv",
+        "results/atoms.md",
+        "results/budget.md",
+        "results/problems.tsv",
+        "data/claim_refs.csv",
+        "data/sections.csv",
+        "data/closing.csv",
+    log:
+        "logs/atoms.log",
+    shell:
+        PY + " {input.script} atoms --work-dir . --atoms {input.atoms} --budget {input.budget} --typed-ok {input.typed_ok} > {log} 2>&1"
+
+
+rule planted_bad:
+    input:
+        script=PUB + "/build_atoms.py",
+        lib=PUB + "/atomlib.py",
+        planted="config/planted_bad.toml",
+    output:
+        "data/planted_bad_refs.csv",
+    shell:
+        PY + " {input.script} planted --planted {input.planted} --out {output}"
+
+
+rule planted_clean:
+    input:
+        script=PUB + "/build_atoms.py",
+        lib=PUB + "/atomlib.py",
+        planted="config/planted_clean.toml",
+    output:
+        "data/planted_clean_refs.csv",
+    shell:
+        PY + " {input.script} planted --planted {input.planted} --out {output}"
+
+
+rule check:
+    """Refuse build when results/problems.tsv holds any problem row."""
+    input:
+        "results/problems.tsv",
+    output:
+        "results/check.ok",
+    shell:
+        "test $(wc -l < {input}) -eq 1 && echo ok > {output} || (cat {input}; exit 1)"
+
+
+rule dashboard_and_proposals:
+    """Emit Claimcheck proposals and local Matrix dashboard after emitters finish."""
+    input:
+        "results/claims.json",
+        "results/belief.json",
+        "results/croissant.json",
+        "results/graph.ttl",
+        "results/dcat.ttl",
+    output:
+        "results/dashboard.html",
+        "results/proposals.json",
+        "results/proposals.md",
+    shell:
+        "PYTHONPATH=" + CLAIMCHECK + " " + PY + " -m claimcheck.propose . && "
+        "PYTHONPATH=" + CLAIMCHECK + " " + PY + " -m claimcheck.dashboard . results/dashboard.html"

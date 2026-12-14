@@ -1,0 +1,192 @@
+[project]
+name = "cry1_cry2_water_lead_atoms"
+title = "Do the atoms of the CRY1, CRY2, and AN139 FAD-pocket water-network and GCMC manuscript resolve uniquely, fit word budgets, and close only on agreeing claims?"
+version = "0.1.0"
+date_published = "2026-12-14"
+license = "CC-BY-4.0"
+spdx = "CC-BY-4.0"
+context = """
+REGISTERED 2026-12-14 before the first build of results/atoms.tsv. Stage-1 publishing experiment (PUB-PIPE-1..4 and PUB-ATOM-1..6 of
+/home/ben/code/shared/lib/publishing/PUBLISHING_RULES.md). It reduces the CRY1, CRY2, and AN139 FAD-pocket hydration, continuum
+cavity-dipole Loch GCMC sampler, coupled 36-window GCI titrations, MACE-POLAR-1M and UMA water-bridging interactions, ITBM water-lead
+selection, and foundational csbrt GCMC benchmarks into one atomic story structure (config/atoms.toml). It adjudicates document
+integrity only; scientific claims remain adjudicated in their ten upstream experiment directories.
+
+Lab book.
+1. Question: does every atom in the cryptochrome and GCMC story structure resolve uniquely to its upstream claims.json, fit section word
+   caps, and close on agreeing claims?
+2. Files, rows, and independent units: ten read-only upstream results/claims.json files; outputs audit atoms (data/claim_refs.csv,
+   data/closing.csv, unit atom), sections (data/sections.csv, unit section), and 16 planted fixtures (data/planted_bad_refs.csv and
+   data/planted_clean_refs.csv, unit atom).
+3. Method and choices: shared /home/ben/code/shared/lib/publishing/build_atoms.py requires exact claim-ID matching without prefix
+   fallback and keeps CRY1 and CRY2 claims strictly unpooled across 11 story atoms.
+4. Controls: eight planted defective claim references (WLA_K1) and eight clean claim references (WLA_R1).
+5. Units: dimensionless 0/1 binary indicators averaged over their declared resampling units.
+6. Cost: single-core local CPU execution takes under 30 seconds (0.00 GPU-h).
+"""
+
+[belief]
+nodes = [
+  { id = "ten_upstream_verdicts", kind = "reference", label = "Ten adjudicated upstream results/claims.json files across cryptochrome and csbrt GCMC experiments" },
+  { id = "two_sided_atoms_checker", kind = "method", label = "Shared atomlib and build_atoms exact-ID, word-budget, and closing-verdict checker verified on 8+8 planted controls" },
+  { id = "water_lead_story_atoms", kind = "representation", label = "11-atom story structure (results/atoms.md, results/atoms.tsv, results/atom_claims.tsv, results/budget.md)" },
+]
+claims = [
+  { subject = "two_sided_atoms_checker", predicate = "is_validated_against", object = "ten_upstream_verdicts", tested_by = "WLA_K1_known_answer_planted_bad_references_fail_as_written" },
+  { subject = "water_lead_story_atoms", predicate = "depends_on", object = "ten_upstream_verdicts", tested_by = "WLA_P1_every_atom_claim_reference_resolves_exactly_once" },
+  { subject = "water_lead_story_atoms", predicate = "depends_on", object = "two_sided_atoms_checker", tested_by = "WLA_C1_closing_candidates_rest_only_on_claims_that_agree" },
+]
+
+[belief.rests_on]
+story_structure_readiness = ["two_sided_atoms_checker", "water_lead_story_atoms"]
+
+[[datasets]]
+id = "refs"
+origin = "computed"
+level = "test_case"
+files = ["data/claim_refs.csv"]
+title = "One row per claim reference in config/atoms.toml: resolves = 1 when the claim id matches one exact relationship in its claims.json"
+
+[[variables]]
+dataset = "refs"
+name = "atom"
+unit = "dimensionless"
+description = "Atom identifier; the resampling unit."
+
+[[variables]]
+dataset = "refs"
+name = "resolves"
+unit = "dimensionless"
+description = "1 when the claim id matches one exact relationship in the named claims.json, else 0."
+
+[[datasets]]
+id = "planted_bad"
+origin = "computed"
+level = "toy"
+files = ["data/planted_bad_refs.csv"]
+title = "Eight planted defective claim references that must fail with their expected reason (config/planted_bad.toml)"
+
+[[variables]]
+dataset = "planted_bad"
+name = "atom"
+unit = "dimensionless"
+description = "Planted atom identifier; the resampling unit."
+
+[[variables]]
+dataset = "planted_bad"
+name = "resolves"
+unit = "dimensionless"
+description = "1 if the defective reference erroneously resolved."
+
+[[variables]]
+dataset = "planted_bad"
+name = "status_as_expected"
+unit = "dimensionless"
+description = "1 when build_atoms.py refuses the defective reference with the expected status code."
+
+[[datasets]]
+id = "planted_clean"
+origin = "computed"
+level = "toy"
+files = ["data/planted_clean_refs.csv"]
+title = "Eight clean claim references across upstream claims.json files that must resolve uniquely (config/planted_clean.toml)"
+
+[[variables]]
+dataset = "planted_clean"
+name = "atom"
+unit = "dimensionless"
+description = "Planted clean atom identifier; the resampling unit."
+
+[[variables]]
+dataset = "planted_clean"
+name = "resolves"
+unit = "dimensionless"
+description = "1 when the clean reference resolves uniquely."
+
+[[datasets]]
+id = "sections"
+origin = "computed"
+level = "test_case"
+files = ["data/sections.csv"]
+title = "One row per section in config/budget.toml: within = 1 when summed atom word budgets fit the section cap"
+
+[[variables]]
+dataset = "sections"
+name = "section"
+unit = "dimensionless"
+description = "Section name; the resampling unit."
+
+[[variables]]
+dataset = "sections"
+name = "within"
+unit = "dimensionless"
+description = "1 when summed atom word budgets fit the section budget."
+
+[[datasets]]
+id = "closing"
+origin = "computed"
+level = "test_case"
+files = ["data/closing.csv"]
+title = "One row per primary claim of a closing-candidate atom: agrees = 1 when the live verdict in claims.json is agrees"
+
+[[variables]]
+dataset = "closing"
+name = "atom"
+unit = "dimensionless"
+description = "Closing-candidate atom identifier; the resampling unit."
+
+[[variables]]
+dataset = "closing"
+name = "agrees"
+unit = "dimensionless"
+description = "1 when the primary claim has live verdict agrees."
+
+[[relationships]]
+id = "WLA_P1_every_atom_claim_reference_resolves_exactly_once"
+x = "refs.resolves"
+y = "refs.resolves"
+kind = "value"
+method = "fraction"
+claimed_range = [1.0, 1.0]
+resampling_unit = "atom"
+evidence.source = "PREDICTION: Every claim ID named in config/atoms.toml matches one exact relationship in its upstream claims.json file."
+
+[[relationships]]
+id = "WLA_K1_known_answer_planted_bad_references_fail_as_written"
+x = "planted_bad.status_as_expected"
+y = "planted_bad.status_as_expected"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+resampling_unit = "atom"
+evidence.source = "KNOWN ANSWER: Eight planted defective references (missing ID, prefix-only ID, missing file, wrong file, wrong case, trailing space, non-JSON file, and directory path) each fail with their expected reason (8 of 8 gives exact Clopper-Pearson [0.631, 1.0])."
+
+[[relationships]]
+id = "WLA_R1_random_control_clean_references_resolve"
+x = "planted_clean.resolves"
+y = "planted_clean.resolves"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+resampling_unit = "atom"
+evidence.source = "RANDOM CONTROL: Eight clean claim references across real upstream claims.json files all resolve uniquely (8 of 8 gives [0.631, 1.0])."
+
+[[relationships]]
+id = "WLA_B1_every_section_fits_its_word_budget"
+x = "sections.within"
+y = "sections.within"
+kind = "value"
+method = "fraction"
+claimed_range = [1.0, 1.0]
+resampling_unit = "section"
+evidence.source = "PREDICTION: Summed atom word budgets fit every section budget in config/budget.toml within the 10,000-word total cap."
+
+[[relationships]]
+id = "WLA_C1_closing_candidates_rest_only_on_claims_that_agree"
+x = "closing.agrees"
+y = "closing.agrees"
+kind = "value"
+method = "fraction"
+claimed_range = [1.0, 1.0]
+resampling_unit = "atom"
+evidence.source = "PREDICTION: Every primary claim of every closing-candidate atom has live verdict agrees."
