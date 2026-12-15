@@ -1,0 +1,91 @@
+{
+  "summary": {
+    "nodes": 3,
+    "claims": 3,
+    "artefacts": 1,
+    "recomputed": 3,
+    "by_status": {
+      "measured": 3
+    },
+    "stale_pairs": 3,
+    "open_questions": 0,
+    "caveats": 0,
+    "caveat_deliveries": 0,
+    "caveats_undeliverable": 0,
+    "contradictory_triples": 0,
+    "vocabulary": {
+      "predicates": 13,
+      "statuses": 7,
+      "node_kinds": 7,
+      "open_question_statuses": [
+        "assumed",
+        "contested",
+        "untested"
+      ],
+      "caveat_statuses": [
+        "assumed",
+        "contested",
+        "falsified",
+        "untested"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "upstream_receipts_and_sacct",
+      "kind": "reference",
+      "label": "Per-task wall_seconds and gpu_hours receipts across 17 upstream directories plus thira SLURM sacct"
+    },
+    {
+      "id": "guard8_cost_reconciler",
+      "kind": "method",
+      "label": "Guard-8 wall_seconds * gres_gpu / 3600 cost validator tested on 8 planted ns-as-hours corruptions"
+    },
+    {
+      "id": "paper_gpu_cost_ledger",
+      "kind": "representation",
+      "label": "Reconciled per-stage and total GPU-hour tables for cry1_cry2_water_lead_paper"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "guard8_cost_reconciler --is_validated_against--> upstream_receipts_and_sacct",
+      "subject": "guard8_cost_reconciler",
+      "predicate": "is_validated_against",
+      "object": "upstream_receipts_and_sacct",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 fixture_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture_id(s), nothing resampled lies within the claimed range [0, 0.5]",
+      "note": "",
+      "recomputed_from": "COST_FT1_planted_ns_as_hours_and_corrupt_receipts_refused_CONTROL"
+    },
+    {
+      "claim": "paper_gpu_cost_ledger --depends_on--> upstream_receipts_and_sacct",
+      "subject": "paper_gpu_cost_ledger",
+      "predicate": "depends_on",
+      "object": "upstream_receipts_and_sacct",
+      "status": "measured",
+      "evidence": "claimed 1.0 lies within the 95% CI [1.000, 1.000] for r = 1.000, resampling 17 experiment_id(s)",
+      "note": "",
+      "recomputed_from": "COST_KA1b_2026-12-15_spearman_rank_parity_KNOWN_ANSWER"
+    },
+    {
+      "claim": "paper_gpu_cost_ledger --depends_on--> guard8_cost_reconciler",
+      "subject": "paper_gpu_cost_ledger",
+      "predicate": "depends_on",
+      "object": "guard8_cost_reconciler",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.8049, 1] for the share = 1 (17 of 17 experiment_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 1.53e-05 against 0.5), 17 independent experiment_id(s), nothing resampled lies within the claimed range [0.75, 1]",
+      "note": "",
+      "recomputed_from": "COST_P1_every_paper_upstream_experiment_reconciled"
+    }
+  ],
+  "rests_on": {
+    "paper_gpu_cost_readiness": [
+      "guard8_cost_reconciler",
+      "paper_gpu_cost_ledger"
+    ]
+  },
+  "open_questions": [],
+  "caveats": [],
+  "contradictions": []
+}

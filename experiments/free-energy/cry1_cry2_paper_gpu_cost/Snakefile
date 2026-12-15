@@ -1,0 +1,84 @@
+# cry1_cry2_paper_gpu_cost: Guard-8 GPU-hour reconciliation across all 17 upstream experiments of cry1_cry2_water_lead_paper.
+
+from pathlib import Path as _Path
+import sys as _sys
+
+PY = "/home/ben/miniforge3/envs/flow-windows/bin/python"
+CLAIMCHECK_PY = "/home/ben/miniforge3/envs/flow-windows/bin/python"
+CLAIMCHECK = "/home/ben/code/claimcheck"
+
+_sys.path.insert(0, CLAIMCHECK)
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+include: _CLAIMCHECK_RULES
+
+
+rule all:
+    input:
+        "data/paper_stage_gpu_costs.csv",
+        "data/paper_completed_gpu_tasks.csv",
+        "data/planted_corrupt_cost_receipts_8.csv",
+        "data/paper_gpu_totals.csv",
+        "figures/paper_gpu_cost_by_stage.png",
+        "figures/paper_gpu_cost_by_stage.commentary.md",
+        "logs/pytest.log",
+        CLAIMCHECK_OUTPUTS,
+        "results/dashboard.html",
+
+
+rule local_dashboard:
+    input:
+        "results/claims.json",
+        "results/croissant.json",
+        "results/graph.ttl",
+        "results/dcat.ttl",
+    output:
+        "results/dashboard.html",
+    shell:
+        "PYTHONPATH=" + CLAIMCHECK + " " + CLAIMCHECK_PY + " -m claimcheck.dashboard . {output}"
+
+
+rule tests:
+    input:
+        script="scripts/reconcile_paper_gpu_cost.py",
+        test_file="tests/test_paper_gpu_cost.py",
+    output:
+        "logs/pytest.log",
+    shell:
+        PY + " -m pytest {input.test_file} -q -p no:cacheprovider > {output} 2>&1"
+
+
+rule pull_sacct_thira:
+    """Pull pipe-delimited SLURM sacct records from thira for users ben and moshe."""
+    output:
+        "data/raw_sacct_thira.psv",
+    shell:
+        "( echo 'user|JobID|JobIDRaw|JobName|Submit|Start|ElapsedRaw|State|NodeList|AllocTRES|Partition'; "
+        "ssh -o BatchMode=yes -o ConnectTimeout=10 thira "
+        "'sacct -S 2025-01-01 -u ben -X -n -P -o JobID,JobIDRaw,JobName,Submit,Start,ElapsedRaw,State,NodeList,AllocTRES,Partition' | sed 's/^/ben|/'; "
+        "ssh -o BatchMode=yes -o ConnectTimeout=10 thira "
+        "'sacct -S 2026-07-01 -u moshe -X -n -P -o JobID,JobIDRaw,JobName,Submit,Start,ElapsedRaw,State,NodeList,AllocTRES,Partition' | sed 's/^/moshe|/'; "
+        ") > {output}"
+
+
+rule reconcile_paper_gpu_cost:
+    """Reconcile per-task and per-experiment GPU-hours across all 17 paper upstream experiments and draw comparison bar plot."""
+    input:
+        script="scripts/reconcile_paper_gpu_cost.py",
+        sacct="data/raw_sacct_thira.psv",
+        atoms="/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_water_lead_atoms/config/atoms.toml",
+        tests_ok="logs/pytest.log",
+    output:
+        stages="data/paper_stage_gpu_costs.csv",
+        tasks="data/paper_completed_gpu_tasks.csv",
+        planted="data/planted_corrupt_cost_receipts_8.csv",
+        totals="data/paper_gpu_totals.csv",
+        fig="figures/paper_gpu_cost_by_stage.png",
+        side="figures/paper_gpu_cost_by_stage.commentary.md",
+    log:
+        "logs/reconcile_paper_gpu_cost.log",
+    shell:
+        PY + " {input.script} --sacct {input.sacct} --atoms {input.atoms} "
+        "--out-stages {output.stages} --out-tasks {output.tasks} "
+        "--out-planted {output.planted} --out-totals {output.totals} "
+        "--out-fig {output.fig} --out-sidecar {output.side} > {log} 2>&1"

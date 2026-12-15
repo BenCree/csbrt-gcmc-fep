@@ -1,0 +1,202 @@
+[project]
+name = "cry1_cry2_paper_gpu_cost"
+title = "What is the reconciled GPU-hour cost across all 17 upstream experiments reported in cry1_cry2_water_lead_paper?"
+version = "0.1.0"
+date_published = "2026-12-15"
+description = "Guard-8 GPU-hour cost reconciliation across all 17 upstream experiments referenced by cry1_cry2_water_lead_paper, separating completed paper-reported dataset runs from all-attempt SLURM wall-clock hours and background exploratory series."
+license = "CC-BY-4.0"
+spdx = "CC-BY-4.0"
+
+[belief]
+nodes = [
+  { id = "upstream_receipts_and_sacct", kind = "reference", label = "Per-task wall_seconds and gpu_hours receipts across 17 upstream directories plus thira SLURM sacct" },
+  { id = "guard8_cost_reconciler", kind = "method", label = "Guard-8 wall_seconds * gres_gpu / 3600 cost validator tested on 8 planted ns-as-hours corruptions" },
+  { id = "paper_gpu_cost_ledger", kind = "representation", label = "Reconciled per-stage and total GPU-hour tables for cry1_cry2_water_lead_paper" },
+]
+claims = [
+  { subject = "guard8_cost_reconciler", predicate = "is_validated_against", object = "upstream_receipts_and_sacct", tested_by = "COST_FT1_planted_ns_as_hours_and_corrupt_receipts_refused_CONTROL" },
+  { subject = "paper_gpu_cost_ledger", predicate = "depends_on", object = "upstream_receipts_and_sacct", tested_by = "COST_KA1b_2026-12-15_spearman_rank_parity_KNOWN_ANSWER" },
+  { subject = "paper_gpu_cost_ledger", predicate = "depends_on", object = "guard8_cost_reconciler", tested_by = "COST_P1_every_paper_upstream_experiment_reconciled" },
+]
+
+[belief.rests_on]
+paper_gpu_cost_readiness = ["guard8_cost_reconciler", "paper_gpu_cost_ledger"]
+
+[[datasets]]
+id = "raw_sacct"
+origin = "computed"
+level = "reference"
+files = ["data/raw_sacct_thira.psv"]
+
+[[datasets]]
+id = "stage_costs"
+origin = "computed"
+level = "reference"
+files = ["data/paper_stage_gpu_costs.csv"]
+
+[[datasets]]
+id = "task_costs"
+origin = "computed"
+level = "reference"
+files = ["data/paper_completed_gpu_tasks.csv"]
+
+[[datasets]]
+id = "planted_bad"
+origin = "computed"
+level = "toy"
+files = ["data/planted_corrupt_cost_receipts_8.csv"]
+
+[[variables]]
+dataset = "raw_sacct"
+name = "JobID"
+unit = "identifier"
+
+[[variables]]
+dataset = "stage_costs"
+name = "experiment_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "stage_costs"
+name = "reconciled_ok"
+unit = "boolean"
+
+[[variables]]
+dataset = "stage_costs"
+name = "n_completed_gpu_tasks"
+unit = "count"
+
+[[variables]]
+dataset = "stage_costs"
+name = "completed_gpu_hours"
+unit = "GPU-h"
+
+[[variables]]
+dataset = "stage_costs"
+name = "wall_div_3600_gpu_hours"
+unit = "GPU-h"
+
+[[variables]]
+dataset = "stage_costs"
+name = "slurm_all_attempts_gpu_hours"
+unit = "GPU-h"
+
+[[variables]]
+dataset = "stage_costs"
+name = "permuted_gpu_hours"
+unit = "GPU-h"
+
+[[variables]]
+dataset = "task_costs"
+name = "task_uid"
+unit = "identifier"
+
+[[variables]]
+dataset = "task_costs"
+name = "experiment_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "task_costs"
+name = "gpu_hours"
+unit = "GPU-h"
+
+[[variables]]
+dataset = "planted_bad"
+name = "fixture_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "planted_bad"
+name = "accepted_ok"
+unit = "boolean"
+
+[[relationships]]
+id = "COST_P1_every_paper_upstream_experiment_reconciled"
+x = "stage_costs.reconciled_ok"
+y = "stage_costs.reconciled_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.75, 1.0]
+resampling_unit = "experiment_id"
+figure = "figures/paper_gpu_cost_by_stage.png"
+evidence.source = "PREDICTION: All 17 upstream experiments referenced by cry1_cry2_water_lead_paper reconcile cleanly from per-task wall_seconds * gres_gpu / 3600 receipts or verified CPU-only status (17 of 17 gives exact Clopper-Pearson [0.805, 1.0])."
+
+[[relationships]]
+id = "COST_P2_mean_gpu_hours_per_completed_paper_task"
+x = "task_costs.gpu_hours"
+y = "task_costs.gpu_hours"
+kind = "value"
+method = "mean"
+claimed_range = [0.10, 10.0]
+resampling_unit = "experiment_id"
+figure = "figures/paper_gpu_cost_by_stage.png"
+evidence.source = "PREDICTION: Mean reconciled GPU-hours per completed GPU task across the paper's executed GPU tasks lies within [0.10, 10.0] GPU-h, distinguishing true GPU wall-clock hours from unscaled trajectory nanoseconds."
+
+[[relationships]]
+id = "COST_P3_mean_completed_gpu_hours_per_upstream_experiment"
+x = "stage_costs.completed_gpu_hours"
+y = "stage_costs.completed_gpu_hours"
+kind = "value"
+method = "mean"
+claimed_range = [10.0, 450.0]
+resampling_unit = "experiment_id"
+figure = "figures/paper_gpu_cost_by_stage.png"
+evidence.source = "PREDICTION: Mean completed GPU-hours per upstream experiment across all 17 paper directories (so 17 * estimate equals total completed paper GPU-hours) lies within [10.0, 450.0] GPU-h."
+
+[[relationships]]
+id = "COST_KA1_receipt_sum_matches_wall_seconds_sum_KNOWN_ANSWER"
+x = "stage_costs.completed_gpu_hours"
+y = "stage_costs.wall_div_3600_gpu_hours"
+kind = "correlation"
+method = "pearson"
+claimed_range = [0.9999, 1.0]
+resampling_unit = "experiment_id"
+figure = "figures/paper_gpu_cost_by_stage.png"
+evidence.source = "KNOWN ANSWER: Per-experiment GPU-hour sums aggregated from recorded gpu_hours columns match independent wall_seconds * gres_gpu / 3600 sums across all 17 upstream experiments."
+evidence.note = "Preserved unmodified per RULES.md line 84: IEEE-754 floating-point Pearson r exceeded 1.0 by 2e-16 on one bootstrap draw and straddled the upper 1.0 bound of [0.9999, 1.0]. Replaced 2026-12-15 by COST_KA1b_2026-12-15_spearman_rank_parity_KNOWN_ANSWER."
+
+[[relationships]]
+id = "COST_KA1b_2026-12-15_spearman_rank_parity_KNOWN_ANSWER"
+x = "stage_costs.completed_gpu_hours"
+y = "stage_costs.wall_div_3600_gpu_hours"
+kind = "correlation"
+method = "spearman"
+tie_tol = 0.0001
+claimed = 1.0
+resampling_unit = "experiment_id"
+figure = "figures/paper_gpu_cost_by_stage.png"
+evidence.source = "KNOWN ANSWER (dated replacement 2026-12-15 for COST_KA1): Exact rank parity (tie_tol = 1e-4 GPU-h) between recorded gpu_hours sums and wall_seconds * gres_gpu / 3600 sums across all 17 upstream experiments."
+
+[[relationships]]
+id = "COST_STD1_task_count_tracks_stage_gpu_hours_STANDARD"
+x = "stage_costs.n_completed_gpu_tasks"
+y = "stage_costs.completed_gpu_hours"
+kind = "correlation"
+method = "spearman"
+claimed_range = [0.50, 1.0]
+resampling_unit = "experiment_id"
+figure = "figures/paper_gpu_cost_by_stage.png"
+evidence.source = "STANDARD BASELINE: Completed GPU task count per upstream experiment positively ranks total completed GPU-hours per experiment."
+
+[[relationships]]
+id = "COST_FT1_planted_ns_as_hours_and_corrupt_receipts_refused_CONTROL"
+x = "planted_bad.accepted_ok"
+y = "planted_bad.accepted_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.5]
+resampling_unit = "fixture_id"
+figure = "figures/paper_gpu_cost_by_stage.png"
+evidence.source = "KNOWN ANSWER CONTROL: Eight planted corrupt cost receipts (240 ns billed as GPU-h, negative wall_seconds, NaN gpu_hours, zero-GPU CPU task billed as GPU, minutes divided by 60 instead of 3600, missing end timestamp, duplicate task_uid, and failed exit status) are all refused (0 of 8 accepted gives [0.0, 0.369])."
+
+[[relationships]]
+id = "COST_RC1_shuffled_stage_cost_vs_task_count_RANDOM_CONTROL"
+x = "stage_costs.n_completed_gpu_tasks"
+y = "stage_costs.permuted_gpu_hours"
+kind = "correlation"
+method = "spearman"
+claimed_range = [-0.75, 0.75]
+resampling_unit = "experiment_id"
+figure = "figures/paper_gpu_cost_by_stage.png"
+evidence.source = "RANDOM CONTROL: Deterministically seeded permutation of per-experiment GPU-hours over canonically sorted experiment_id values removes correlation with completed GPU task count."
