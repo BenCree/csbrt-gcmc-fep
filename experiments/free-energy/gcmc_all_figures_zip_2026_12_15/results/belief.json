@@ -1,0 +1,100 @@
+{
+  "summary": {
+    "nodes": 3,
+    "claims": 3,
+    "artefacts": 4,
+    "recomputed": 2,
+    "by_status": {
+      "by_construction": 1,
+      "measured": 2
+    },
+    "stale_pairs": 3,
+    "open_questions": 0,
+    "caveats": 0,
+    "caveat_deliveries": 0,
+    "caveats_undeliverable": 0,
+    "contradictory_triples": 0,
+    "vocabulary": {
+      "predicates": 13,
+      "statuses": 7,
+      "node_kinds": 7,
+      "open_question_statuses": [
+        "assumed",
+        "contested",
+        "untested"
+      ],
+      "caveat_statuses": [
+        "assumed",
+        "contested",
+        "falsified",
+        "untested"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "master_figures_archive",
+      "kind": "quantity",
+      "label": "Master GCMC canonical and annotated figures zip archive"
+    },
+    {
+      "id": "figures_zip_verifier",
+      "kind": "method",
+      "label": "Shared claimcheck.figures_zip validation and zip readback"
+    },
+    {
+      "id": "disk_figure_sources",
+      "kind": "reference",
+      "label": "Canonical figure and commentary files across 18 experiments"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "master_figures_archive --depends_on--> figures_zip_verifier",
+      "subject": "master_figures_archive",
+      "predicate": "depends_on",
+      "object": "figures_zip_verifier",
+      "status": "by_construction",
+      "evidence": "",
+      "note": "",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "master_figures_archive --is_validated_against--> disk_figure_sources",
+      "subject": "master_figures_archive",
+      "predicate": "is_validated_against",
+      "object": "disk_figure_sources",
+      "status": "measured",
+      "evidence": "the 95% CI [1.000, 1.000] for r = 1.000, resampling 18 experiment_id(s) lies within the claimed range [0.9999, 1]",
+      "note": "",
+      "recomputed_from": "KA1_archived_bytes_match_canonical_source_bytes_KNOWN_ANSWER"
+    },
+    {
+      "claim": "figures_zip_verifier --preserves_ordering_of--> disk_figure_sources",
+      "subject": "figures_zip_verifier",
+      "predicate": "preserves_ordering_of",
+      "object": "disk_figure_sources",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0, 0.3085] for the share = 0 (0 of 10 defect_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00195 against 0.5), 10 independent defect_id(s), nothing resampled lies within the claimed range [0, 0.35]",
+      "note": "",
+      "recomputed_from": "FT1_ten_planted_defects_refused_CONTROL"
+    }
+  ],
+  "rests_on": {
+    "clean_fixtures_10": [
+      "figures_zip_verifier"
+    ],
+    "experiment_inventory": [
+      "master_figures_archive"
+    ],
+    "planted_corrupt_10": [
+      "figures_zip_verifier"
+    ],
+    "png_members_audit": [
+      "master_figures_archive"
+    ]
+  },
+  "open_questions": [],
+  "caveats": [],
+  "contradictions": []
+}

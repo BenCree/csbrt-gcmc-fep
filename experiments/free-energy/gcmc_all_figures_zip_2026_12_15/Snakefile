@@ -1,0 +1,99 @@
+# gcmc_all_figures_zip_2026_12_15: Master canonical and annotated figures zip across 18 experiments.
+
+import os as _os
+import sys as _sys
+
+_os.environ.setdefault("CLAIMCHECK_PY", "/home/ben/miniforge3/envs/claimcheck-public-test/bin/python")
+PY = "/home/ben/miniforge3/envs/claimcheck-public-test/bin/python"
+
+REPO_ROOT = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep"
+EXPORT_DIR = REPO_ROOT + "/exports"
+DELIV_DIR = REPO_ROOT + "/deliverables"
+
+ZIP_OUT = EXPORT_DIR + "/gcmc_all_figures_2026-12-15.zip"
+MANIFEST_OUT = EXPORT_DIR + "/gcmc_all_figures_2026-12-15.MANIFEST.tsv"
+SHA256_OUT = EXPORT_DIR + "/gcmc_all_figures_2026-12-15.sha256"
+DELIV_ZIP_OUT = DELIV_DIR + "/gcmc_all_figures_2026-12-15.zip"
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+include: _CLAIMCHECK_RULES
+
+
+rule all:
+    input:
+        CLAIMCHECK_OUTPUTS,
+        "logs/tests.txt",
+        "data/experiment_inventory.csv",
+        "data/png_members_audit.csv",
+        "data/clean_fixtures_10.csv",
+        "data/planted_corrupt_10.csv",
+        "figures/experiment_figure_inventory.png",
+        "figures/experiment_figure_inventory.commentary.md",
+        "figures/companion_experiment_figure_inventory.png",
+        "figures/companion_experiment_figure_inventory.commentary.md",
+        ZIP_OUT,
+        MANIFEST_OUT,
+        SHA256_OUT,
+        DELIV_ZIP_OUT,
+        "results/proposals.json",
+        "results/proposals.md",
+        "results/dashboard.html",
+
+
+rule tests:
+    """Two-sided pytest suite for clean and planted-defect figure zip verification."""
+    input:
+        script="scripts/build_all_figures_zip.py",
+        test_file="tests/test_all_figures_zip.py",
+    output:
+        "logs/tests.txt",
+    shell:
+        "mkdir -p logs && "
+        "PYTHONDONTWRITEBYTECODE=1 " + PY + " -m pytest -q -p no:cacheprovider {input.test_file} > {output} 2>&1 "
+        "|| (cat {output}; exit 1)"
+
+
+rule build_all_figures_zip:
+    """Build and verify the 18-experiment master figures zip and audit datasets."""
+    input:
+        script="scripts/build_all_figures_zip.py",
+        tests="logs/tests.txt",
+    output:
+        zip_out=ZIP_OUT,
+        manifest_out=MANIFEST_OUT,
+        sha256_out=SHA256_OUT,
+        deliv_zip_out=DELIV_ZIP_OUT,
+        inv_csv="data/experiment_inventory.csv",
+        png_csv="data/png_members_audit.csv",
+        clean_csv="data/clean_fixtures_10.csv",
+        defect_csv="data/planted_corrupt_10.csv",
+        fig_png="figures/experiment_figure_inventory.png",
+        fig_md="figures/experiment_figure_inventory.commentary.md",
+        comp_png="figures/companion_experiment_figure_inventory.png",
+        comp_md="figures/companion_experiment_figure_inventory.commentary.md",
+    log:
+        "logs/build_all_figures_zip.log",
+    shell:
+        PY + " {input.script} "
+        "--zip-out {output.zip_out} "
+        "--manifest-out {output.manifest_out} "
+        "--sha256-out {output.sha256_out} "
+        "--deliverable-zip-out {output.deliv_zip_out} "
+        "--out-data-dir data "
+        "--out-fig-dir figures > {log} 2>&1"
+
+
+rule proposals_and_dashboard:
+    """Emit proposals and dashboard HTML from adjudicated claims."""
+    input:
+        claims="results/claims.json",
+        belief="results/belief.json",
+    output:
+        proposals_json="results/proposals.json",
+        proposals_md="results/proposals.md",
+        dashboard="results/dashboard.html",
+    shell:
+        "PYTHONPATH=/home/ben/code/claimcheck " + PY + " -m claimcheck.propose . && "
+        "PYTHONPATH=/home/ben/code/claimcheck " + PY + " -m claimcheck.dashboard . {output.dashboard}"

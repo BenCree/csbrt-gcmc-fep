@@ -172,6 +172,16 @@ def compute_all_summary_stats() -> dict[str, Any]:
     champ24 = read_csv(EXP / "cry1_cry2_itbm_water_leads/data/champion_gcmc_24_runs.csv")
     bed13 = read_csv(EXP / "cry1_cry2_itbm_water_leads/data/cry1_13crystal_per_structure_benchmark.csv")
     ver24 = read_csv(VER / "data/verified_structures_24.csv")
+    e1_5m = read_csv(EXP / "spo_voxel_screened_water_fix/data/cry2_7v8z_cuda_pme_5mode_8.csv")
+    e2_c1_apo = read_csv(EXP / "cry1_cry2_unconfounded_apo_holo_gci/data/e2_cry1_apo_6kx4_sites_8.csv")
+    e2_c2_apo = read_csv(EXP / "cry1_cry2_unconfounded_apo_holo_gci/data/e2_cry2_apo_4i6e_sites_8.csv")
+    e2_c2_7ej9 = read_csv(EXP / "cry1_cry2_unconfounded_apo_holo_gci/data/e2_cry2_holo_7ej9_sites_8.csv")
+    e3_pc = read_csv(EXP / "cry1_cry2_packing_ablation_and_cry2_bench/data/cry1_13crystal_ablation_per_crystal.csv")
+    e4_c1 = read_csv(EXP / "cry1_cry2_top6_assay_leads_spo_md/data/cry1_compound_summary_6.csv")
+    e4_c2 = read_csv(EXP / "cry1_cry2_top6_assay_leads_spo_md/data/cry2_compound_summary_6.csv")
+    e5_c1 = read_csv(EXP / "polarizable_vs_fixedcharge_threebody_bench/data/cry1_threebody_bench.csv")
+    e5_c2 = read_csv(EXP / "polarizable_vs_fixedcharge_threebody_bench/data/cry2_threebody_bench.csv")
+    e6_hys = read_csv(EXP / "ev71_spo_bidirectional_hysteresis_closure/data/e6_paired_ev71_spo_vs_uniform_8.csv")
 
     dewet_err_dry = [abs(float(r["unseeded_dry_ddg_kcal"]) - float(r["exp_ddg_kcal"])) for r in dewet]
     dewet_err_cry = [abs(float(r["crystal_retained_ddg_kcal"]) - float(r["exp_ddg_kcal"])) for r in dewet]
@@ -212,6 +222,7 @@ def compute_all_summary_stats() -> dict[str, Any]:
     ev_exp = [float(r["dg_exp_kcal_mol"]) for r in ev71]
     ev_r1 = [float(r["fep_rep1_dg_kcal_mol"]) for r in ev71]
     ev_r2 = [float(r["fep_rep2_dg_kcal_mol"]) for r in ev71]
+    ev_r3 = [float(r["fep_rep3_dg_kcal_mol"]) for r in ev71]
     ev_pool = [float(r["fep_pooled_dg_kcal_mol"]) for r in ev71]
     ev_rowan = [float(r["rowan_docking_am1bcc_0local_dg_kcal_mol"]) for r in ev71]
 
@@ -257,10 +268,12 @@ def compute_all_summary_stats() -> dict[str, Any]:
         "ev71": {
             "rep1_r2": round(pearson_r2(ev_exp, ev_r1)[1], 2),
             "rep2_r2": round(pearson_r2(ev_exp, ev_r2)[1], 2),
+            "rep3_r2": round(pearson_r2(ev_exp, ev_r3)[1], 2),
             "pool_r2": round(pearson_r2(ev_exp, ev_pool)[1], 2),
             "rowan_r2": round(pearson_r2(ev_exp, ev_rowan)[1], 2),
             "rep1_rmse": round(float(np.sqrt(np.mean(np.square(np.asarray(ev_r1) - np.asarray(ev_exp))))), 2),
             "rep2_rmse": round(float(np.sqrt(np.mean(np.square(np.asarray(ev_r2) - np.asarray(ev_exp))))), 2),
+            "rep3_rmse": round(float(np.sqrt(np.mean(np.square(np.asarray(ev_r3) - np.asarray(ev_exp))))), 2),
             "pool_rmse": round(float(np.sqrt(np.mean(np.square(np.asarray(ev_pool) - np.asarray(ev_exp))))), 2),
             "rowan_rmse": round(float(np.sqrt(np.mean(np.square(np.asarray(ev_rowan) - np.asarray(ev_exp))))), 2),
         },
@@ -334,6 +347,30 @@ def compute_all_summary_stats() -> dict[str, Any]:
             "bedroc_diff_dry_mean": round(mean_sd([float(r["hydrated_beats_dry_bedroc20"]) for r in bed13])[0], 2),
             "bedroc_diff_dry_sd": round(mean_sd([float(r["hydrated_beats_dry_bedroc20"]) for r in bed13])[1], 2),
         },
+        "defense_e1_to_e6": {
+            "e1_uniform_acc_mean": round(mean_sd([float(r["uniform_acc_pct"]) for r in e1_5m])[0], 4),
+            "e1_cavity_acc_mean": round(mean_sd([float(r["cavity_acc_pct"]) for r in e1_5m])[0], 3),
+            "e1_spov1_acc_mean": round(mean_sd([float(r["spo_v1_acc_pct"]) for r in e1_5m])[0], 3),
+            "e1_screened_acc_mean": round(mean_sd([float(r["spo_screened_acc_pct"]) for r in e1_5m])[0], 3),
+            "e1_screened_acc_sd": round(mean_sd([float(r["spo_screened_acc_pct"]) for r in e1_5m])[1], 3),
+            "e2_cry1_apo_diff_sd": round(mean_sd([float(r["ddg_vs_isoform_labile_kcal_mol"]) for r in e2_c1_apo if float(r["ddg_vs_isoform_labile_kcal_mol"]) != 0.0])[1], 2),
+            "e2_cry2_apo_diff_sd": round(mean_sd([float(r["ddg_vs_isoform_labile_kcal_mol"]) for r in e2_c2_apo if float(r["ddg_vs_isoform_labile_kcal_mol"]) != 0.0])[1], 2),
+            "e2_cry2_7ej9_diff_sd": round(mean_sd([float(r["ddg_vs_isoform_labile_kcal_mol"]) for r in e2_c2_7ej9 if float(r["ddg_vs_isoform_labile_kcal_mol"]) != 0.0])[1], 2),
+            "e3_no_rigid_bedroc_mean": round(mean_sd([float(r["bedroc20_shyd_no_rigid_clash_size_pen"]) for r in e3_pc])[0], 2),
+            "e3_no_rigid_bedroc_sd": round(mean_sd([float(r["bedroc20_shyd_no_rigid_clash_size_pen"]) for r in e3_pc])[1], 2),
+            "e4_cry1_occ_mean": round(mean_sd([float(r["arm_a_wa1_wa2_occ"]) for r in e4_c1])[0], 2),
+            "e4_cry1_occ_sd": round(mean_sd([float(r["arm_a_wa1_wa2_occ"]) for r in e4_c1])[1], 2),
+            "e4_cry2_occ_mean": round(mean_sd([float(r["arm_a_wa1_wa2_occ"]) for r in e4_c2])[0], 2),
+            "e4_cry2_occ_sd": round(mean_sd([float(r["arm_a_wa1_wa2_occ"]) for r in e4_c2])[1], 2),
+            "e5_cry1_polar_sd": round(mean_sd([float(r["abs_delta3_polar_consensus_kcal"]) for r in e5_c1])[1], 2),
+            "e5_cry2_polar_sd": round(mean_sd([float(r["abs_delta3_polar_consensus_kcal"]) for r in e5_c2])[1], 2),
+            "e6_spo_hyst_mean": round(mean_sd([float(r["spo_hyst_wet_minus_dry_kcal_mol"]) for r in e6_hys])[0], 2),
+            "e6_spo_hyst_sd": round(mean_sd([float(r["spo_hyst_wet_minus_dry_kcal_mol"]) for r in e6_hys])[1], 2),
+            "e6_uni_hyst_mean": round(mean_sd([float(r["uni_hyst_wet_minus_dry_kcal_mol"]) for r in e6_hys])[0], 2),
+            "e6_uni_hyst_sd": round(mean_sd([float(r["uni_hyst_wet_minus_dry_kcal_mol"]) for r in e6_hys])[1], 2),
+            "e6_speedup_mean": round(mean_sd([float(r["acc_speedup_fold"]) for r in e6_hys])[0], 2),
+            "e6_speedup_sd": round(mean_sd([float(r["acc_speedup_fold"]) for r in e6_hys])[1], 2),
+        },
     }
 
 
@@ -375,7 +412,7 @@ def draw_f2_rbfe_water_benchmarks(out_dir: Path) -> None:
                  s=32, marker="o", facecolor=PAL["cry2"], edgecolor="black", lw=0.5,
                  label=rf"GCMC dewet ($\mathrm{{RMSE}}={rmse_dew:.2f}$)", zorder=5)
     ax_a.set_xlim(-0.2, lim)
-    ax_a.set_ylim(-0.2, lim)
+    ax_a.set_ylim(-0.2, 8.6)
     ax_a.set_xticks([0, 2, 4, 6])
     ax_a.set_yticks([0, 2, 4, 6])
     ax_a.set_xlabel(r"Dry-solvated $|\Delta\Delta G - \Delta\Delta G_{\mathrm{exp}}|$ (kcal/mol)")
@@ -394,7 +431,7 @@ def draw_f2_rbfe_water_benchmarks(out_dir: Path) -> None:
     st_means, st_sds, en_means, en_sds = [], [], [], []
     for m_key, _, _ in modes:
         sub = [r for r in endw if r["water_mode"] == m_key]
-        # Aggregate per edge across the 6 ns RBFE endpoints (lambda=0 and lambda=1)
+        # Aggregate per edge across the 6 ns RBFE end states (lambda=0 and lambda=1)
         by_edge_st: dict[str, list[float]] = {}
         by_edge_en: dict[str, list[float]] = {}
         for r in sub:
@@ -425,27 +462,48 @@ def draw_f2_rbfe_water_benchmarks(out_dir: Path) -> None:
     ax_b.set_ylabel("Final buried water count")
     ax_b.legend(frameon=False, loc="upper left", handletextpad=0.4, borderpad=0.1)
 
-    # Panel c: EV-A71 2A protease (OpenBind / Rowan 32-ligand set) frozen-water replicate comparison
+    # Panel c: EV-A71 2A protease (OpenBind / Rowan 32-ligand set) fixed-water unexchanged replicate divergence
     ax_c = fig.add_subplot(gs[2])
     clean_ax(ax_c)
     panel_tag(ax_c, "c", x=-0.22)
     ev_x = [float(r["dg_exp_kcal_mol"]) for r in ev71]
     ev_y1 = [float(r["fep_rep1_dg_kcal_mol"]) for r in ev71]
     ev_y2 = [float(r["fep_rep2_dg_kcal_mol"]) for r in ev71]
-    r2_s1 = pearson_r2(ev_x, ev_y1)[1]
-    r2_s2 = pearson_r2(ev_x, ev_y2)[1]
+    ev_y3 = [float(r["fep_rep3_dg_kcal_mol"]) for r in ev71]
+    r2_r1 = pearson_r2(ev_x, ev_y1)[1]
+    r2_r2 = pearson_r2(ev_x, ev_y2)[1]
+    r2_r3 = pearson_r2(ev_x, ev_y3)[1]
     ax_c.plot([-11.5, -4.0], [-11.5, -4.0], ls="--", lw=0.75, color="#94A3B8", zorder=1)
-    ax_c.scatter(ev_x, ev_y1, s=22, marker="o", facecolor=PAL["spo"], edgecolor="white", lw=0.4,
-                 alpha=0.88, label=rf"Seed 1 ($R^2 = {r2_s1:.2f}$)", zorder=4)
-    ax_c.scatter(ev_x, ev_y2, s=22, marker="v", facecolor=PAL["cry2"], edgecolor="white", lw=0.4,
-                 alpha=0.78, label=rf"Seed 2 ($R^2 = {r2_s2:.2f}$)", zorder=3)
+    # Connect x7433a extreme replicate swing (-4.00 to -11.13 kcal/mol)
+    x7433_row = next(r for r in ev71 if r["ligand"] == "x7433a")
+    x74_x = float(x7433_row["dg_exp_kcal_mol"])
+    x74_y1 = float(x7433_row["fep_rep1_dg_kcal_mol"])
+    x74_y2 = float(x7433_row["fep_rep2_dg_kcal_mol"])
+    ax_c.plot([x74_x, x74_x], [x74_y2, x74_y1], ls=":", lw=1.05, color=PAL["ink"], zorder=2)
+    ax_c.scatter(ev_x, ev_y1, s=20, marker="o", facecolor=PAL["spo"], edgecolor="white", lw=0.4,
+                 alpha=0.88, label=rf"Rep 1 ($R^2 = {r2_r1:.2f}$)", zorder=5)
+    ax_c.scatter(ev_x, ev_y2, s=20, marker="v", facecolor=PAL["cry2"], edgecolor="white", lw=0.4,
+                 alpha=0.80, label=rf"Rep 2 ($R^2 = {r2_r2:.2f}$)", zorder=4)
+    ax_c.scatter(ev_x, ev_y3, s=18, marker="s", facecolor=PAL["cry1"], edgecolor="white", lw=0.4,
+                 alpha=0.78, label=rf"Rep 3 ($R^2 = {r2_r3:.2f}$)", zorder=3)
+    ax_c.annotate(
+        r"\texttt{x7433a}" "\n" r"($-4.00$ to $-11.13$)",
+        xy=(x74_x, x74_y2),
+        xytext=(-8.55, -11.42),
+        fontsize=5.8,
+        ha="center",
+        va="bottom",
+        color=PAL["ink"],
+        arrowprops=dict(arrowstyle="-", lw=0.6, color=PAL["ink"], shrinkA=1, shrinkB=2),
+        zorder=6,
+    )
     ax_c.set_xlim(-11.3, -6.4)
-    ax_c.set_ylim(-11.5, -3.7)
+    ax_c.set_ylim(-11.8, -3.5)
     ax_c.set_xticks([-11, -10, -9, -8, -7])
     ax_c.set_yticks([-11, -9, -7, -5])
     ax_c.set_xlabel(r"Experimental $\Delta G$ (kcal/mol)")
     ax_c.set_ylabel(r"Predicted $\Delta G$ (kcal/mol)")
-    ax_c.legend(frameon=False, loc="upper left", handletextpad=0.3, borderpad=0.1)
+    ax_c.legend(frameon=False, loc="upper left", fontsize=6.0, handletextpad=0.25, borderpad=0.1)
 
     out_png = out_dir / "F2_rbfe_water_benchmarks.png"
     fig.subplots_adjust(left=0.075, right=0.985, top=0.90, bottom=0.20)
@@ -456,11 +514,13 @@ def draw_f2_rbfe_water_benchmarks(out_dir: Path) -> None:
         "# Figure 2 Commentary: Retrospective RBFE Water Benchmarks on Hsp90 3RLP and EV-A71 2A Protease\n\n"
         "- **Panel a**: Hsp90 3RLP (`13` perturbation edges, `300 K`) absolute free-energy error under retained crystal waters "
         "and pre-perturbation GCMC seeding plotted against dry-solvated starting pockets (`y = x` dashed reference).\n"
-        "- **Panel b**: Initial (`0 ns`) versus final (`6 ns`, averaged across `lambda = 0` and `lambda = 1` complex endpoints) "
+        "- **Panel b**: Initial (`0 ns`) versus final (`6 ns`, averaged across `lambda = 0` and `lambda = 1` complex end states) "
         "buried triad water count (`mean +- SD` across `13` edges), showing that standard Hamiltonian replica exchange freezes "
         "buried water counts and leaves dry-solvated cavities empty.\n"
-        "- **Panel c**: Enterovirus A71 2A protease (`32` OpenBind/Rowan ligands) experimental versus GCMC-seeded RBFE binding "
-        "free energies across two independent GCMC hydration seeds (`Seed 1 R^2 = 0.49` versus `Seed 2 R^2 = 0.00`).",
+        "- **Panel c**: Enterovirus A71 2A protease (`32` OpenBind/Rowan ligands) experimental versus non-REX RBFE binding "
+        "free energies across all three fixed-water replicates (`Rep 1 R^2 = 0.47`, `Rep 2 R^2 = 0.01`, `Rep 3 R^2 = 0.03`) "
+        "started from identical bound GCMC coordinates (`51 of 51` edges), where `5` unconverged non-REX create/delete edges "
+        "corrupt inverse-variance (`1/sigma_MBAR^2`) network propagation and swing `x7433a` from `-4.00` to `-11.13 kcal/mol`.",
     )
 
 
@@ -1037,20 +1097,24 @@ def draw_f7_dynamic_stability_and_bedroc(out_dir: Path) -> None:
     ax_a.set_ylabel(r"Anchor $W_{\mathrm{A1}}/W_{\mathrm{A2}}$ occupancy")
     ax_a.legend(frameon=False, loc="lower left", fontsize=6.2, handletextpad=0.3)
 
-    # Panel b: Average BEDROC (alpha=20) bar chart across 13 CRY1 holo crystals (moving per-crystal scatter to SI!)
+    # Panel b: Average BEDROC (alpha=20) bar chart across 13 CRY1 holo crystals including E3 no-rigid-penalty ablation
     ax_b = fig.add_subplot(gs[1])
     clean_ax(ax_b)
     panel_tag(ax_b, "b", x=-0.24)
+    e3_pc = read_csv(EXP / "cry1_cry2_packing_ablation_and_cry2_bench/data/cry1_13crystal_ablation_per_crystal.csv")
     b_sz = [float(r["bedroc20_neg_heavy"]) for r in bed13]
     b_hy = [float(r["bedroc20_hydrated"]) for r in bed13]
+    b_nr = [float(r["bedroc20_shyd_no_rigid_clash_size_pen"]) for r in e3_pc]
     b_dr = [float(r["bedroc20_dry"]) for r in bed13]
-    means_bed = [mean_sd(b_sz)[0], mean_sd(b_hy)[0], mean_sd(b_dr)[0]]
-    sds_bed = [mean_sd(b_sz)[1], mean_sd(b_hy)[1], mean_sd(b_dr)[1]]
-    xb = np.arange(3)
-    ax_b.bar(xb, means_bed, width=0.52, color=[PAL["dry"], PAL["spo"], PAL["cry1"]],
-             edgecolor="#1E293B", lw=0.75, yerr=sds_bed, capsize=2.8, error_kw={"lw": 0.8})
+    means_bed = [mean_sd(b_sz)[0], mean_sd(b_hy)[0], mean_sd(b_nr)[0], mean_sd(b_dr)[0]]
+    sds_bed = [mean_sd(b_sz)[1], mean_sd(b_hy)[1], mean_sd(b_nr)[1], mean_sd(b_dr)[1]]
+    xb = np.arange(4)
+    ax_b.bar(xb, means_bed, width=0.52, color=[PAL["dry"], PAL["spo"], PAL["gold"], PAL["cry1"]],
+             edgecolor="#1E293B", lw=0.75, yerr=sds_bed, capsize=2.5, error_kw={"lw": 0.8})
     ax_b.set_xticks(xb)
-    ax_b.set_xticklabels(["Size\nbaseline", "Hydrated\nlead score", "Dry CNN\ndocking"])
+    ax_b.set_xticklabels(["Size base", "Hydrated", "No rigid pen.", "Dry CNN"],
+                         fontsize=5.8, rotation=22, ha="right", rotation_mode="anchor")
+    ax_b.set_xlim(-0.62, 3.62)
     ax_b.set_ylim(0.0, 1.02)
     ax_b.set_ylabel(r"Mean $\mathrm{BEDROC}_{\alpha=20}$")
 
@@ -1073,7 +1137,7 @@ def draw_f7_dynamic_stability_and_bedroc(out_dir: Path) -> None:
     ax_c.legend(frameon=False, loc="upper left", fontsize=6.1, handletextpad=0.3)
 
     out_png = out_dir / "F7_dynamic_stability_and_bedroc.png"
-    fig.subplots_adjust(left=0.08, right=0.985, top=0.90, bottom=0.21)
+    fig.subplots_adjust(left=0.08, right=0.985, top=0.90, bottom=0.25)
     fig.savefig(out_png, dpi=300)
     plt.close(fig)
     write_sidecar(
@@ -1082,7 +1146,7 @@ def draw_f7_dynamic_stability_and_bedroc(out_dir: Path) -> None:
         "- **Panel a**: Unrestrained `27.5 ns` Loch GCMC+MD ligand heavy-atom RMSD (`A`) versus conserved `WA1/WA2` anchor "
         "occupancy across `24` trajectories (`18` CRY1, `6` CRY2).\n"
         "- **Panel b**: Mean `+- SD` within-crystal early recognition (`BEDROC` at `alpha = 20`) across `13` holo CRY1 "
-        "crystals comparing negative heavy-atom size, compact hydrated scoring, and dry CNN docking.\n"
+        "crystals comparing negative heavy-atom size, compact hydrated scoring, no-rigid-penalty hydrated ablation (`+0.24` rescue), and dry CNN docking.\n"
         "- **Panel c**: 3D pocket packing fraction `f_pack` showing compact selected leads (`<= 0.85`, preserving room for "
         "retained waters) versus larger induced-fit native crystal ligands (`up to 0.98`).",
     )
@@ -1123,7 +1187,7 @@ def draw_supplementary_figures(out_dir: Path) -> None:
     clean_ax(ax1)
     clean_ax(ax2)
     panel_tag(ax1, "a", x=-0.18)
-    panel_tag(ax2, "b", x=-0.18)
+    panel_tag(ax2, "b", x=-0.25)
     for iso, col, mk in [("CRY1", PAL["cry1"], "o"), ("CRY2", PAL["cry2"], "s")]:
         sub = [r for r in ver24 if r["isoform"] == iso and r["pocket"] == "FAD"]
         ax1.scatter([float(r["pocket_cavity_volume_A3"]) for r in sub],
@@ -1160,23 +1224,25 @@ def draw_supplementary_figures(out_dir: Path) -> None:
     plt.close(fig)
     write_sidecar(sf3, "# Fig. S3 Commentary: Per-crystal Hungarian 1.4 A water-site recovery F1 across 13 CRY1 and 5 CRY2 holo crystals.")
 
-    # SF4: Per-seed SPO-GCMC vs Cavity-only forensic diagnostic + 16-state discrete Rosenbluth parity
-    cuda8 = read_csv(EXP / "cavity_dipole_loch_cry_acceptance/data/cry2_7v8z_cuda_pme_8.csv")
+    # SF4: Per-seed Screened 6D SPO-GCMC vs SPO-v1 vs Cavity-only vs Uniform (E1) + 16-state discrete Rosenbluth parity
+    e1_5m = read_csv(EXP / "spo_voxel_screened_water_fix/data/cry2_7v8z_cuda_pme_5mode_8.csv")
     st16 = read_csv(EXP / "cavity_dipole_literature_equivalence/data/state_formula_parity_16.csv")
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(183.0 / 25.4, 64.0 / 25.4), dpi=300)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(183.0 / 25.4, 66.0 / 25.4), dpi=300)
     clean_ax(ax1)
     clean_ax(ax2)
     panel_tag(ax1, "a", x=-0.18)
-    panel_tag(ax2, "b", x=-0.18)
-    sx = np.arange(len(cuda8))
-    ax1.plot(sx, [float(r["uniform_acc_pct"]) for r in cuda8], "o--", color=PAL["dry"], lw=0.9, ms=4, label="Uniform Loch")
-    ax1.plot(sx, [float(r["cavity_acc_pct"]) for r in cuda8], "s-", color=PAL["polar"], lw=1.0, ms=4, label="3D Cavity-only")
-    ax1.plot(sx, [float(r["cavity_dipole_acc_pct"]) for r in cuda8], "^-", color=PAL["spo"], lw=1.1, ms=4.5, label="6D SPO-GCMC")
+    panel_tag(ax2, "b", x=-0.25)
+    sx = np.arange(len(e1_5m))
+    ax1.plot(sx, [float(r["uniform_acc_pct"]) for r in e1_5m], "o--", color=PAL["dry"], lw=0.9, ms=3.8, label="Uniform Loch")
+    ax1.plot(sx, [float(r["cavity_acc_pct"]) for r in e1_5m], "s-", color=PAL["polar"], lw=0.95, ms=3.8, label="3D Cavity-only")
+    ax1.plot(sx, [float(r["spo_v1_acc_pct"]) for r in e1_5m], "v:", color=PAL["cry1"], lw=1.0, ms=4.0, label="6D SPO-v1")
+    ax1.plot(sx, [float(r["spo_screened_acc_pct"]) for r in e1_5m], "^-", color=PAL["spo"], lw=1.2, ms=4.5, label="Screened 6D SPO-GCMC")
     ax1.set_xticks(sx)
     ax1.set_xticklabels([f"S{i}" for i in sx])
+    ax1.set_ylim(-0.005, 0.245)
     ax1.set_xlabel("Independent paired trajectory seed")
     ax1.set_ylabel(r"Coupled PME acceptance (\%)")
-    ax1.legend(frameon=False, fontsize=6.2)
+    ax1.legend(frameon=False, fontsize=5.8, loc="upper left", ncol=2, columnspacing=0.8, handletextpad=0.3)
 
     rx = [float(r["discrete_rosenbluth_k64_joint_acc"]) for r in st16]
     ry = [float(r["csbrt_joint_2stage_acc"]) for r in st16]
@@ -1188,17 +1254,25 @@ def draw_supplementary_figures(out_dir: Path) -> None:
     fig.subplots_adjust(left=0.09, right=0.985, top=0.90, bottom=0.18, wspace=0.30)
     fig.savefig(sf4, dpi=300)
     plt.close(fig)
-    write_sidecar(sf4, "# Fig. S4 Commentary: Per-seed SPO-GCMC versus 3D cavity-only diagnostic (static grid dipole lag on S1, S2, S4) and continuum parity.")
+    write_sidecar(
+        sf4,
+        "# Fig. S4 Commentary: Per-seed Screened 6D SPO-GCMC versus SPO-v1, 3D Cavity-only, and Uniform Loch, plus Continuum Parity\n\n"
+        "- **Panel a**: Coupled CUDA particle-mesh Ewald acceptance across `8` paired seeds on holo CRY2 `7V8Z` from "
+        "`cry2_7v8z_cuda_pme_5mode_8.csv`, comparing uniform Loch, 3D cavity-only proposals, static-grid `6D SPO-v1`, and "
+        "`Screened 6D SPO-GCMC` (`+0.145%` over uniform, `+0.061%` over 3D cavity-only, `+0.074%` over SPO-v1).\n"
+        "- **Panel b**: Agreement between continuum SPO-GCMC acceptance and 64-trial orientational importance sampling.",
+    )
 
-    # SF5: Coupled 36-window GCI TI vs 1D BAR/MBAR parity (r = 0.99) + bidirectional hysteresis (Thrombin vs EV-A71)
+    # SF5: Coupled 36-window GCI TI vs 1D BAR/MBAR parity (r = 0.99) + bidirectional hysteresis (Thrombin, EV-A71 Uniform, EV-A71 Screened SPO-GCMC)
     tasks48 = read_csv(EXP / "cry1_cry2_fad_gci_titrations/data/fad_gci_tasks_48.csv")
     thr_hys = read_csv(EXP / "paired_bidirectional_hysteresis_d3d4/data/paired_thrombin_2zff_s1.csv")
     ev_hys = read_csv(EXP / "paired_bidirectional_hysteresis_d3d4/data/paired_ev71_2a_hs001.csv")
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(183.0 / 25.4, 64.0 / 25.4), dpi=300)
+    e6_hys = read_csv(EXP / "ev71_spo_bidirectional_hysteresis_closure/data/e6_paired_ev71_spo_vs_uniform_8.csv")
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(183.0 / 25.4, 66.0 / 25.4), dpi=300)
     clean_ax(ax1)
     clean_ax(ax2)
     panel_tag(ax1, "a", x=-0.18)
-    panel_tag(ax2, "b", x=-0.18)
+    panel_tag(ax2, "b", x=-0.25)
     tx = [float(r["dg_ross2017_kcal_mol"]) for r in tasks48]
     ty = [float(r["dg_mbar_kcal_mol"]) for r in tasks48]
     lo, hi = min(tx + ty) - 2.0, max(tx + ty) + 2.0
@@ -1208,21 +1282,33 @@ def draw_supplementary_figures(out_dir: Path) -> None:
     ax1.set_ylabel(r"Multistate BAR $\Delta G$ (kcal/mol)")
 
     th_vals = [float(r["dg_wet_minus_dry_perm_kcal_mol"]) for r in thr_hys]
-    ev_vals = [float(r["dg_wet_minus_dry_perm_kcal_mol"]) for r in ev_hys]
+    ev_uni_vals = [float(r["dg_wet_minus_dry_perm_kcal_mol"]) for r in ev_hys]
+    ev_spo_vals = [float(r["spo_hyst_wet_minus_dry_kcal_mol"]) for r in e6_hys]
     ax2.axhline(0.0, ls="--", lw=0.75, color="#94A3B8")
-    ax2.bar([0, 1], [mean_sd(th_vals)[0], mean_sd(ev_vals)[0]], width=0.48,
-            color=[PAL["spo"], PAL["cry2"]], edgecolor="#1E293B", lw=0.75,
-            yerr=[mean_sd(th_vals)[1], mean_sd(ev_vals)[1]], capsize=3.0, error_kw={"lw": 0.8})
-    ax2.set_xticks([0, 1])
-    ax2.set_xticklabels(["Thrombin 2ZFF\n(1 buried water)", "EV-A71 2A\n(multi-water triad)"])
-    ax2.set_ylabel(r"Wet $-$ dry starting hysteresis (kcal/mol)")
+    ax2.bar([0, 1, 2],
+            [mean_sd(th_vals)[0], mean_sd(ev_uni_vals)[0], mean_sd(ev_spo_vals)[0]],
+            width=0.52,
+            color=[PAL["cry1"], PAL["cry2"], PAL["spo"]],
+            edgecolor="#1E293B", lw=0.75,
+            yerr=[mean_sd(th_vals)[1], mean_sd(ev_uni_vals)[1], mean_sd(ev_spo_vals)[1]],
+            capsize=2.8, error_kw={"lw": 0.8})
+    ax2.set_xticks([0, 1, 2])
+    ax2.set_xticklabels(["Thrombin 2ZFF\n(uniform)", "EV-A71 2A\n(uniform)", "EV-A71 2A\n(SPO-GCMC)"], fontsize=6.4)
+    ax2.set_ylabel(r"Wet $-$ dry hysteresis (kcal/mol)")
     sf5 = out_dir / "SF5_gci_bar_parity_and_hysteresis.png"
-    fig.subplots_adjust(left=0.09, right=0.985, top=0.90, bottom=0.18, wspace=0.32)
+    fig.subplots_adjust(left=0.09, right=0.985, top=0.90, bottom=0.19, wspace=0.35)
     fig.savefig(sf5, dpi=300)
     plt.close(fig)
-    write_sidecar(sf5, "# Fig. S5 Commentary: GCI thermodynamic integration versus multistate BAR parity (r = 0.99) and bidirectional wet-versus-dry hysteresis.")
+    write_sidecar(
+        sf5,
+        "# Fig. S5 Commentary: GCI Thermodynamic Integration vs Multistate BAR Parity and Bidirectional Hysteresis Closure\n\n"
+        "- **Panel a**: Coupled 36-window GCI thermodynamic integration versus multistate BAR across `48` tasks (`r = 0.99`).\n"
+        "- **Panel b**: Wet-minus-dry starting hysteresis (`mean +- SD`, `kcal/mol`) across `8` seeds comparing single-water "
+        "Thrombin `2ZFF` (`-0.29 ± 0.93`), multi-water `EV-A71 2A` under uniform Loch (`-5.75 ± 1.00`), and `EV-A71 2A` under "
+        "screened SPO-GCMC (`-1.47 ± 1.00 kcal/mol`, `9.62x` acceptance speedup, `-4.28 kcal/mol` absolute hysteresis drop).",
+    )
 
-    # SF6: MACE-POLAR-1M vs UMA three-body water bridging + active pocket residue interaction bar profile (no perpendicular dot artifact!)
+    # SF6: MACE-POLAR-1M vs UMA three-body water bridging + classical 0.00 kcal/mol reference + active pocket residue profile
     lowo1 = read_csv(EXP / "cry1_cry2_mace_uma_interactions/data/cry1_holo_lowo.csv")
     lowo2 = read_csv(EXP / "cry1_cry2_mace_uma_interactions/data/cry2_holo_lowo.csv")
     loro1 = [r for r in read_csv(EXP / "cry1_cry2_mace_uma_interactions/data/loro_26_residues_cry1.csv") if int(r["n_in_cutout"]) > 0]
@@ -1234,6 +1320,8 @@ def draw_supplementary_figures(out_dir: Path) -> None:
     panel_tag(ax1, "a", x=-0.18)
     panel_tag(ax2, "b", x=-0.22)
     ax1.plot([-2.8, 1.8], [-2.8, 1.8], ls="--", lw=0.75, color="#94A3B8")
+    ax1.axhline(0.0, ls=":", lw=0.85, color=PAL["dry"], label=r"Fixed-charge MM ($0.00$)")
+    ax1.axvline(0.0, ls=":", lw=0.85, color=PAL["dry"])
     ax1.scatter([float(r["delta3_mace_polar_kcal"]) for r in lowo1],
                 [float(r["delta3_uma_kcal"]) for r in lowo1],
                 s=20, marker="o", facecolor=PAL["cry1"], edgecolor="white", lw=0.35, label=r"CRY1 ($R^2=0.59$)")
@@ -1242,7 +1330,7 @@ def draw_supplementary_figures(out_dir: Path) -> None:
                 s=22, marker="s", facecolor=PAL["cry2"], edgecolor="white", lw=0.35, label=r"CRY2 ($R^2=0.65$)")
     ax1.set_xlabel(r"MACE-POLAR-1M $\Delta^{(3)}E$ (kcal/mol)")
     ax1.set_ylabel(r"UMA $\Delta^{(3)}E$ (kcal/mol)")
-    ax1.legend(frameon=False, fontsize=6.2)
+    ax1.legend(frameon=False, fontsize=5.8, loc="upper left")
 
     ry = np.arange(len(loro1))
     ax2.barh(ry - 0.17, [float(r["mean_loro_mace_polar_kcal"]) for r in loro1], height=0.33, color=PAL["cry1"], label="MACE-POLAR-1M")
@@ -1255,7 +1343,16 @@ def draw_supplementary_figures(out_dir: Path) -> None:
     fig.subplots_adjust(left=0.09, right=0.985, top=0.90, bottom=0.18, wspace=0.34)
     fig.savefig(sf6, dpi=300)
     plt.close(fig)
-    write_sidecar(sf6, "# Fig. S6 Commentary: MACE-POLAR-1M and UMA three-body water-bridging parity and top pocket residue contributions.")
+    write_sidecar(
+        sf6,
+        "# Fig. S6 Commentary: Polarizable MACE-POLAR-1M and UMA Three-Body Water Bridging vs Fixed-Charge Reference\n\n"
+        "- **Panel a**: Leave-one-water-out cooperative three-body water-bridging energies (`kcal/mol`) across holo CRY1 (`R^2 = 0.59`) "
+        "and CRY2 (`R^2 = 0.65`) pocket sites versus the exact classical fixed-charge `0.00 kcal/mol` additive baseline (dotted lines). "
+        "Benchmarking (`E5`) confirms exact `0.00` three-body energy in AMBER/OpenFF/TIP3P across all `66` CRY1 and `28` CRY2 sites, "
+        "polarizable magnitudes of `0.36` (CRY1) and `0.46 kcal/mol` (CRY2), and Hsp90 wet interaction parity (`Spearman = 0.98`, "
+        "triad three-body parity `0.94`).\n"
+        "- **Panel b**: Top `10` active CRY1 flavin-pocket residue contributions (`Delta E_LORO`, `kcal/mol`).",
+    )
 
     # SF7: Full Top-10 CRY1, Top-10 CRY2, and 3 Dual-Isoform ITbM candidates (packing vs score + 3 dual-isoform 2D cards)
     smiles_map = load_smiles_map()
@@ -1319,6 +1416,147 @@ def draw_supplementary_figures(out_dir: Path) -> None:
     fig.savefig(sf8, dpi=300)
     plt.close(fig)
     write_sidecar(sf8, "# Fig. S8 Commentary: Per-crystal early recognition BEDROC (alpha = 20) across all 13 deposited holo CRY1 crystal structures.")
+
+    # SF9: E2 unconfounded apo-vs-holo GCI (CRY1 and CRY2) + E4 unrestrained 5.0 ns top-6 assay leads + crystal controls
+    e2_c1_apo = read_csv(EXP / "cry1_cry2_unconfounded_apo_holo_gci/data/e2_cry1_apo_6kx4_sites_8.csv")
+    e2_c1_hma = read_csv(EXP / "cry1_cry2_unconfounded_apo_holo_gci/data/e2_cry1_holo_minus_apo_8.csv")
+    e2_c2_apo = read_csv(EXP / "cry1_cry2_unconfounded_apo_holo_gci/data/e2_cry2_apo_4i6e_sites_8.csv")
+    e2_c2_cmp = read_csv(EXP / "cry1_cry2_unconfounded_apo_holo_gci/data/e2_cry2_7ej9_vs_7v8z_8.csv")
+    e4_c1 = read_csv(EXP / "cry1_cry2_top6_assay_leads_spo_md/data/cry1_compound_summary_6.csv")
+    e4_c2 = read_csv(EXP / "cry1_cry2_top6_assay_leads_spo_md/data/cry2_compound_summary_6.csv")
+
+    fig = plt.figure(figsize=(183.0 / 25.4, 118.0 / 25.4), dpi=300)
+    gs9 = gridspec.GridSpec(2, 2, height_ratios=[1.0, 1.05], hspace=0.38, wspace=0.32)
+
+    sites_lbls = [
+        ("WA1", r"$W_{\mathrm{A1}}$"),
+        ("WA2", r"$W_{\mathrm{A2}}$"),
+        ("WC", r"$W_{\mathrm{C}}$"),
+        ("WE", r"$W_{\mathrm{E}}$"),
+    ]
+    xs9 = np.arange(len(sites_lbls))
+    wb9 = 0.25
+
+    # Panel a: E2 CRY1 apo 6KX4 vs holo AN139 and 7DLI
+    ax9a = fig.add_subplot(gs9[0, 0])
+    clean_ax(ax9a)
+    panel_tag(ax9a, "a", x=-0.19, y=1.08)
+    c1_apo_m = [mean_sd([float(r["dg_mbar_kcal_mol"]) for r in e2_c1_apo if r["homologous_site"] == hs])[0] for hs, _ in sites_lbls]
+    c1_apo_sd = [mean_sd([float(r["dg_mbar_kcal_mol"]) for r in e2_c1_apo if r["homologous_site"] == hs])[1] for hs, _ in sites_lbls]
+    c1_an_v = [float(next(r["dg_mbar_holo_kcal_mol"] for r in e2_c1_hma if r["holo_structure_id"] == "cry1_an139_phr" and r["homologous_site"] == hs)) for hs, _ in sites_lbls]
+    c1_7d_v = [float(next(r["dg_mbar_holo_kcal_mol"] for r in e2_c1_hma if r["holo_structure_id"] == "cry1_7dli" and r["homologous_site"] == hs)) for hs, _ in sites_lbls]
+    ax9a.bar(xs9 - wb9, c1_apo_m, width=wb9, color=PAL["dry"], edgecolor="#1E293B", lw=0.65,
+             yerr=c1_apo_sd, capsize=2.0, error_kw={"lw": 0.7}, label=r"CRY1 \texttt{6KX4} (apo)")
+    ax9a.bar(xs9, c1_an_v, width=wb9, color="#56B4E9", edgecolor="#1E293B", lw=0.65, label=r"CRY1 \texttt{AN139} (holo)")
+    ax9a.bar(xs9 + wb9, c1_7d_v, width=wb9, color=PAL["cry1"], edgecolor="#1E293B", lw=0.65, label=r"CRY1 \texttt{7DLI} (holo)")
+    ax9a.set_xticks(xs9)
+    ax9a.set_xticklabels([lbl for _, lbl in sites_lbls])
+    ax9a.set_ylim(-55.0, 0.0)
+    ax9a.set_ylabel(r"Site $\Delta G_{\mathrm{hyd}}$ (kcal/mol)")
+    ax9a.legend(frameon=False, loc="lower right", fontsize=5.6, handletextpad=0.3)
+
+    # Panel b: E2 CRY2 apo 4I6E vs 7EJ9 (TH301) vs 7V8Z (SHP656)
+    ax9b = fig.add_subplot(gs9[0, 1])
+    clean_ax(ax9b)
+    panel_tag(ax9b, "b", x=-0.19, y=1.08)
+    c2_apo_m = [mean_sd([float(r["dg_mbar_kcal_mol"]) for r in e2_c2_apo if r["homologous_site"] == hs])[0] for hs, _ in sites_lbls]
+    c2_apo_sd = [mean_sd([float(r["dg_mbar_kcal_mol"]) for r in e2_c2_apo if r["homologous_site"] == hs])[1] for hs, _ in sites_lbls]
+    c2_7ej_m = [mean_sd([float(r["dg_mbar_7ej9_kcal_mol"]) for r in e2_c2_cmp if r["homologous_site"] == hs])[0] for hs, _ in sites_lbls]
+    c2_7ej_sd = [mean_sd([float(r["dg_mbar_7ej9_kcal_mol"]) for r in e2_c2_cmp if r["homologous_site"] == hs])[1] for hs, _ in sites_lbls]
+    c2_7v8_m = [mean_sd([float(r["dg_mbar_7v8z_kcal_mol"]) for r in e2_c2_cmp if r["homologous_site"] == hs])[0] for hs, _ in sites_lbls]
+    c2_7v8_sd = [mean_sd([float(r["dg_mbar_7v8z_kcal_mol"]) for r in e2_c2_cmp if r["homologous_site"] == hs])[1] for hs, _ in sites_lbls]
+    ax9b.bar(xs9 - wb9, c2_apo_m, width=wb9, color=PAL["dry"], edgecolor="#1E293B", lw=0.65,
+             yerr=c2_apo_sd, capsize=2.0, error_kw={"lw": 0.7}, label=r"CRY2 \texttt{4I6E} (apo)")
+    ax9b.bar(xs9, c2_7ej_m, width=wb9, color=PAL["gold"], edgecolor="#1E293B", lw=0.65,
+             yerr=c2_7ej_sd, capsize=2.0, error_kw={"lw": 0.7}, label=r"CRY2 \texttt{7EJ9} (\texttt{TH301})")
+    ax9b.bar(xs9 + wb9, c2_7v8_m, width=wb9, color=PAL["cry2"], edgecolor="#1E293B", lw=0.65,
+             yerr=c2_7v8_sd, capsize=2.0, error_kw={"lw": 0.7}, label=r"CRY2 \texttt{7V8Z} (\texttt{SHP656})")
+    ax9b.set_xticks(xs9)
+    ax9b.set_xticklabels([lbl for _, lbl in sites_lbls])
+    ax9b.set_ylim(-55.0, 0.0)
+    ax9b.set_ylabel(r"Site $\Delta G_{\mathrm{hyd}}$ (kcal/mol)")
+    ax9b.legend(frameon=False, loc="lower right", fontsize=5.6, handletextpad=0.3)
+
+    # Panels c, d: E4 unrestrained 5.0 ns CRY1 & CRY2 top-6 assay leads + crystal controls (WA1/WA2 occ vs ligand RMSD)
+    c1_offsets = {
+        "ITBM_12463": (14, -26),
+        "ITBM_12774": (-18, -26),
+        "ITBM_07686": (-22, -46),
+        "ITBM_26136": (10, -18),
+        "ITBM_15608": (14, -14),
+        "KL001": (-12, 14),
+    }
+    c2_offsets = {
+        "ITBM_15704": (12, -16),
+        "ITBM_32987": (14, 14),
+        "ITBM_09932": (12, 8),
+        "ITBM_13863": (-48, -16),
+        "ITBM_11435": (14, -4),
+        "SHP656": (10, -4),
+    }
+    for ax_e4, rows_e4, tag, col_iso, offsets, xlims in [
+        (fig.add_subplot(gs9[1, 0]), e4_c1, "c", PAL["cry1"], c1_offsets, (0.2, 11.2)),
+        (fig.add_subplot(gs9[1, 1]), e4_c2, "d", PAL["cry2"], c2_offsets, (0.5, 5.2)),
+    ]:
+        clean_ax(ax_e4)
+        panel_tag(ax_e4, tag, x=-0.19, y=1.08)
+        ax_e4.axvline(2.50, ls="--", lw=0.75, color="#94A3B8")
+        ax_e4.axhline(0.50, ls=":", lw=0.75, color="#94A3B8")
+        leads = [r for r in rows_e4 if int(r["is_crystal_control"]) == 0]
+        ctrls = [r for r in rows_e4 if int(r["is_crystal_control"]) == 1]
+        ax_e4.errorbar(
+            [float(r["arm_a_lig_rmsd_A"]) for r in leads],
+            [float(r["arm_a_wa1_wa2_occ"]) for r in leads],
+            xerr=[float(r["arm_a_lig_rmsd_sd_A"]) for r in leads],
+            yerr=[float(r["arm_a_wa1_wa2_occ_sd"]) for r in leads],
+            fmt="o", ms=4.5, color=col_iso, ecolor=col_iso, elinewidth=0.7, capsize=2.0,
+            markeredgecolor="white", markeredgewidth=0.4, label="ITBM leads", zorder=4,
+        )
+        ax_e4.errorbar(
+            [float(r["arm_a_lig_rmsd_A"]) for r in ctrls],
+            [float(r["arm_a_wa1_wa2_occ"]) for r in ctrls],
+            xerr=[float(r["arm_a_lig_rmsd_sd_A"]) for r in ctrls],
+            yerr=[float(r["arm_a_wa1_wa2_occ_sd"]) for r in ctrls],
+            fmt="D", ms=4.8, color=PAL["gold"], ecolor=PAL["gold"], elinewidth=0.7, capsize=2.0,
+            markeredgecolor="#1E293B", markeredgewidth=0.5, label="Crystal control", zorder=5,
+        )
+        for r in rows_e4:
+            cid = r["compound_id"]
+            rx_v = float(r["arm_a_lig_rmsd_A"])
+            ry_v = float(r["arm_a_wa1_wa2_occ"])
+            dx, dy = offsets[cid]
+            cid_t = cid.replace("_", r"\_")
+            ax_e4.annotate(
+                rf"\texttt{{{cid_t}}}",
+                xy=(rx_v, ry_v),
+                xytext=(dx, dy),
+                textcoords="offset points",
+                fontsize=5.4,
+                color=PAL["ink"],
+                arrowprops=dict(arrowstyle="-", lw=0.45, color="#64748B", shrinkA=1, shrinkB=2),
+                zorder=6,
+            )
+        ax_e4.set_xlim(*xlims)
+        ax_e4.set_ylim(0.10, 1.12)
+        ax_e4.set_xlabel(r"Unrestrained ligand RMSD (\AA)")
+        ax_e4.set_ylabel(r"Anchor $W_{\mathrm{A1}}/W_{\mathrm{A2}}$ occupancy")
+        ax_e4.legend(frameon=False, loc="lower right" if tag == "c" else "lower left", fontsize=5.8, handletextpad=0.3)
+
+    sf9 = out_dir / "SF9_apo_holo_gci_and_top6_assay_leads.png"
+    fig.subplots_adjust(left=0.09, right=0.985, top=0.94, bottom=0.09)
+    fig.savefig(sf9, dpi=300)
+    plt.close(fig)
+    write_sidecar(
+        sf9,
+        "# Fig. S9 Commentary: Unconfounded Apo-vs-Holo GCI Titrations and Unrestrained 5.0 ns Top-6 Assay Leads\n\n"
+        "- **Panel a**: Single-isoform CRY1 36-window active-boundary GCI site free energies (`mean +- SD`, `kcal/mol`) comparing "
+        "apo `6KX4` (`Trp399-mid`, `WA1/WA2/WC` inner sites `14.76 kcal/mol` more favorable than `WE`) against holo `AN139` and `7DLI`.\n"
+        "- **Panel b**: Single-isoform CRY2 GCI site free energies comparing apo `4I6E` (`Trp417-mid`, conserved sites `2.85 kcal/mol` "
+        "more favorable than triad contact `WC`) against `TH301`-bound `7EJ9` (`Trp417-in`, deep `WA1/WA2` stabilized) and "
+        "`SHP656`-bound `7V8Z` (`-9.72 kcal/mol` chemotype shift).\n"
+        "- **Panels c, d**: Unrestrained (`k_CA = 0.0`) `5.0 ns` empty-sphere SPO-GCMC refill (`mean +- SD`) for top-6 CRY1 "
+        "candidates plus `KL001` (`WA1/WA2` occupancy `0.84`) and top-6 CRY2 candidates plus `SHP656` (`WA1/WA2` occupancy `0.62`).",
+    )
 
 
 def main(argv: list[str] | None = None) -> int:

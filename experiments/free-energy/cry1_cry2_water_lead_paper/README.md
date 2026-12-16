@@ -11,7 +11,7 @@ The project owner cleared the `cry1_fad` nanocarbon and cryptochrome library on 
 ## Six-Line Pre-Run Lab-Book Entry (Registered 2026-12-14 Before First Build)
 
 1. **Question**: Does the cryptochrome and GCMC manuscript resolve every printed token, exclude typed numbers, fit word limits, and compile in four LaTeX passes without undefined references?
-2. **Files, rows, and independent units**: Inputs read `atom_claims.tsv` and ten upstream `results/claims.json` files; outputs audit keys (`key`), numbers and sections (`section`), `16` prose fixtures (`fixture`), and `16` bundle checks (`record_id`).
+2. **Files, rows, and independent units**: Inputs read `atom_claims.tsv` and 25 upstream `results/claims.json` files; outputs audit keys (`key`), numbers and sections (`section`), `16` prose fixtures (`fixture`), and `16` bundle checks (`record_id`).
 3. **Method and choices**: Shared `/home/ben/code/shared/lib/publishing/build_paper.py` and `/home/ben/code/shared/lib/publishing/texlib.py` emit Markdown and LaTeX from one template, compiled in `mktemp -d` via `pdflatex` and `bibtex`.
 4. **Controls**: Eight planted prose defects (`WLP_PV_K1`) paired with eight clean token fixtures (`WLP_PV_R1`), plus eight corrupted bundle twins (`WLP_BUNDLE_K1`), guard against permissive or reject-all checkers.
 5. **Units**: Document-integrity columns (`resolves`, `from_token`, `within`, `detected`, `flagged`, `bundle_ok`, `accepted`) are dimensionless `0` or `1` binary indicators over their resampling units.

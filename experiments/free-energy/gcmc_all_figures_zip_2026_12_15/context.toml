@@ -1,0 +1,319 @@
+# gcmc_all_figures_zip_2026_12_15: Pre-registered integrity and inventory audit
+# of the master figures archive across 18 GCMC paper and defense experiments.
+#
+# ---------------------------------------------------------------------------
+# LAB BOOK, written 2026-12-15 before any data files existed
+# ---------------------------------------------------------------------------
+# question  Do all 18 GCMC paper and defense experiments archive at least one
+#           valid figure with exact canonical SHA-256 readback, annotated footer
+#           copies, and unmodified source PNGs, while refusing 10 planted
+#           figure and zip defects?
+# data      data/experiment_inventory.csv (18 rows, resampling_unit = "experiment_id"),
+#           data/png_members_audit.csv (1 row per archived PNG, resampling_unit = "png_id"),
+#           data/clean_fixtures_10.csv (10 rows, resampling_unit = "fixture_id"), and
+#           data/planted_corrupt_10.csv (10 rows, resampling_unit = "defect_id").
+# method    Run claimcheck.figures_zip --annotated-copies across the 18 listed
+#           experiments to emit exports/gcmc_all_figures_2026-12-15.zip,
+#           MANIFEST.tsv, and sha256, then verify ZipFile.testzip(), member
+#           SHA-256 readback, PNG IHDR headers, and source mtime/hash invariance.
+#           Alternative not taken: ad-hoc tar or zip calls outside Snakemake.
+# controls  Known answers KA1 (canonical vs archived bytes), KA2 (18 source PNG
+#           sets unchanged), KA3 (10 clean fixtures accepted); standard STD1
+#           (PNG count vs total figure count); planted-defect control FT1 (10
+#           corrupt/zero-figure defects refused); random controls RC1 and RC2
+#           (seeded numpy.random.default_rng(20261215) Gaussian draws).
+# units     counts in count; sizes in bytes; dimensions in pixels; verification
+#           indicators in boolean; seeded Gaussian draws in 1.
+# cost      Local CPU packaging, PNG annotation, pytest, and ontology emission
+#           on paros (under 2 minutes wall clock, 0.00 GPU-h).
+# ---------------------------------------------------------------------------
+
+[project]
+name = "gcmc_all_figures_zip_2026_12_15"
+title = "Claimcheck-verified master archive of canonical and annotated figures across 18 GCMC paper and defense experiments"
+version = "0.2.0"
+date_published = "2026-12-16"
+license = "CC0-1.0"
+citation = "Pre-registered figure archive audit across 18 GCMC paper and defense experiments."
+
+[[datasets]]
+id = "experiment_inventory"
+origin = "computed"
+level = "test_case"
+files = ["data/experiment_inventory.csv"]
+title = "Per-experiment canonical figure counts, byte totals, source invariance, and zip readback verification across 18 experiments"
+resampling_unit = "experiment_id"
+
+[[datasets]]
+id = "png_members_audit"
+origin = "computed"
+level = "test_case"
+files = ["data/png_members_audit.csv"]
+title = "Per-PNG signature, IHDR dimension, byte size, and SHA-256 readback across all archived canonical and annotated PNGs"
+resampling_unit = "png_id"
+
+[[datasets]]
+id = "clean_fixtures_10"
+origin = "computed"
+level = "toy"
+files = ["data/clean_fixtures_10.csv"]
+title = "Ten clean synthetic experiment fixtures verified through claimcheck.figures_zip"
+resampling_unit = "fixture_id"
+
+[[datasets]]
+id = "planted_corrupt_10"
+origin = "computed"
+level = "toy"
+files = ["data/planted_corrupt_10.csv"]
+title = "Ten planted corrupt PNG, zero-figure, missing-declared-figure, and corrupted-zip defects tested against claimcheck.figures_zip"
+resampling_unit = "defect_id"
+
+# --- Variables: experiment_inventory ---
+
+[[variables]]
+dataset = "experiment_inventory"
+name = "experiment_id"
+unit = "1"
+description = "Experiment directory identifier across the 18 GCMC paper and defense experiments."
+
+[[variables]]
+dataset = "experiment_inventory"
+name = "n_figures"
+unit = "count"
+description = "Total valid canonical figures (PNG, PDF, SVG) archived for the experiment."
+
+[[variables]]
+dataset = "experiment_inventory"
+name = "n_pngs"
+unit = "count"
+description = "Valid canonical PNG images archived for the experiment."
+
+[[variables]]
+dataset = "experiment_inventory"
+name = "n_annotated"
+unit = "count"
+description = "Annotated footer-strip PNG copies generated for project-level PNGs with commentary sidecars."
+
+[[variables]]
+dataset = "experiment_inventory"
+name = "canonical_bytes"
+unit = "bytes"
+description = "Total byte size of canonical figure files on disk for the experiment."
+
+[[variables]]
+dataset = "experiment_inventory"
+name = "archived_bytes"
+unit = "bytes"
+description = "Total uncompressed byte size read back from canonical figure members inside the zip."
+
+[[variables]]
+dataset = "experiment_inventory"
+name = "source_bytes_unchanged"
+unit = "1"
+description = "Indicator (1 or 0) that all source PNG digests and mtimes remained unchanged after packaging."
+
+[[variables]]
+dataset = "experiment_inventory"
+name = "zip_verified_ok"
+unit = "1"
+description = "Indicator (1 or 0) that the experiment passed figure validation, zip CRC-32, and SHA-256 readback."
+
+[[variables]]
+dataset = "experiment_inventory"
+name = "random_gaussian"
+unit = "1"
+description = "Seeded standard normal draw from numpy default_rng(20261215) per experiment."
+
+# --- Variables: png_members_audit ---
+
+[[variables]]
+dataset = "png_members_audit"
+name = "png_id"
+unit = "1"
+description = "Unique archive member identifier for each archived PNG image."
+
+[[variables]]
+dataset = "png_members_audit"
+name = "bytes"
+unit = "bytes"
+description = "Uncompressed byte size of the archived PNG member."
+
+[[variables]]
+dataset = "png_members_audit"
+name = "ihdr_valid"
+unit = "1"
+description = "Indicator (1 or 0) that the archived PNG passes 8-byte signature and positive IHDR dimension checks."
+
+[[variables]]
+dataset = "png_members_audit"
+name = "random_gaussian"
+unit = "1"
+description = "Seeded standard normal draw from numpy default_rng(20261215) per PNG member."
+
+# --- Variables: clean_fixtures_10 ---
+
+[[variables]]
+dataset = "clean_fixtures_10"
+name = "fixture_id"
+unit = "1"
+description = "Clean synthetic fixture identifier."
+
+[[variables]]
+dataset = "clean_fixtures_10"
+name = "accepted"
+unit = "1"
+description = "Indicator (1 or 0) that claimcheck.figures_zip exited 0 and passed zip readback verification."
+
+# --- Variables: planted_corrupt_10 ---
+
+[[variables]]
+dataset = "planted_corrupt_10"
+name = "defect_id"
+unit = "1"
+description = "Planted defect fixture identifier."
+
+[[variables]]
+dataset = "planted_corrupt_10"
+name = "accepted"
+unit = "1"
+description = "Indicator (1 or 0) that the planted defect passed verification (expected 0)."
+
+# --- Relationships ---
+
+[[relationships]]
+id = "P1_all_18_experiments_verified_in_master_zip"
+x = "experiment_inventory.zip_verified_ok"
+y = "experiment_inventory.zip_verified_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.75, 1.0]
+p_null = 0.5
+resampling_unit = "experiment_id"
+figure = "figures/experiment_figure_inventory.png"
+evidence.source = "All 18 GCMC paper and defense experiments pass canonical figure validation and zip readback."
+
+[[relationships]]
+id = "P2_all_archived_pngs_pass_ihdr_validation"
+x = "png_members_audit.ihdr_valid"
+y = "png_members_audit.ihdr_valid"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.95, 1.0]
+p_null = 0.5
+resampling_unit = "png_id"
+evidence.source = "Every canonical and annotated PNG archived in the master zip passes PNG signature and IHDR validation."
+
+[[relationships]]
+id = "KA1_archived_bytes_match_canonical_source_bytes_KNOWN_ANSWER"
+x = "experiment_inventory.canonical_bytes"
+y = "experiment_inventory.archived_bytes"
+kind = "correlation"
+method = "spearman"
+claimed_range = [0.9999, 1.0]
+resampling_unit = "experiment_id"
+figure = "figures/experiment_figure_inventory.png"
+evidence.source = "Known-answer check: uncompressed canonical bytes inside the zip equal source figure bytes on disk across all 18 experiments."
+
+[[relationships]]
+id = "KA2_all_18_source_png_files_unchanged_KNOWN_ANSWER"
+x = "experiment_inventory.source_bytes_unchanged"
+y = "experiment_inventory.source_bytes_unchanged"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.75, 1.0]
+p_null = 0.5
+resampling_unit = "experiment_id"
+evidence.source = "Known-answer check: building annotated footer copies leaves all source PNG bytes and timestamps untouched."
+
+[[relationships]]
+id = "KA3_ten_clean_figure_fixtures_accepted_KNOWN_ANSWER"
+x = "clean_fixtures_10.accepted"
+y = "clean_fixtures_10.accepted"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.65, 1.0]
+p_null = 0.5
+resampling_unit = "fixture_id"
+evidence.source = "Known-answer check: 10 of 10 clean synthetic experiment fixtures pass claimcheck.figures_zip."
+
+[[relationships]]
+id = "STD1_png_count_tracks_total_figure_count_STANDARD"
+x = "experiment_inventory.n_pngs"
+y = "experiment_inventory.n_figures"
+kind = "correlation"
+method = "spearman"
+claimed_range = [0.85, 1.0]
+resampling_unit = "experiment_id"
+evidence.source = "Standard baseline: PNG count tracks total canonical figure count across the 18 experiments."
+
+[[relationships]]
+id = "FT1_ten_planted_defects_refused_CONTROL"
+x = "planted_corrupt_10.accepted"
+y = "planted_corrupt_10.accepted"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.35]
+p_null = 0.5
+resampling_unit = "defect_id"
+evidence.source = "Planted-defect control: zero of 10 zero-figure, missing-declared, corrupt-PNG, or corrupt-CRC fixtures pass verification."
+
+[[relationships]]
+id = "RC1_random_gaussian_does_not_track_figure_count_CONTROL"
+x = "experiment_inventory.random_gaussian"
+y = "experiment_inventory.n_figures"
+kind = "correlation"
+method = "spearman"
+claimed_range = [-0.65, 0.65]
+resampling_unit = "experiment_id"
+evidence.source = "Random control: seeded Gaussian noise has null correlation with per-experiment figure count."
+
+[[relationships]]
+id = "RC2_random_gaussian_does_not_track_png_bytes_CONTROL"
+x = "png_members_audit.random_gaussian"
+y = "png_members_audit.bytes"
+kind = "correlation"
+method = "spearman"
+claimed_range = [-0.25, 0.25]
+resampling_unit = "png_id"
+evidence.source = "Random control: seeded Gaussian noise has null correlation with archived PNG byte size."
+
+# --- Belief Graph ---
+
+[belief.rests_on]
+experiment_inventory = "master_figures_archive"
+png_members_audit = "master_figures_archive"
+clean_fixtures_10 = "figures_zip_verifier"
+planted_corrupt_10 = "figures_zip_verifier"
+
+[[belief.nodes]]
+id = "master_figures_archive"
+kind = "quantity"
+label = "Master GCMC canonical and annotated figures zip archive"
+
+[[belief.nodes]]
+id = "figures_zip_verifier"
+kind = "method"
+label = "Shared claimcheck.figures_zip validation and zip readback"
+
+[[belief.nodes]]
+id = "disk_figure_sources"
+kind = "reference"
+label = "Canonical figure and commentary files across 18 experiments"
+
+[[belief.claims]]
+subject = "master_figures_archive"
+predicate = "depends_on"
+object = "figures_zip_verifier"
+status = "by_construction"
+
+[[belief.claims]]
+subject = "master_figures_archive"
+predicate = "is_validated_against"
+object = "disk_figure_sources"
+tested_by = "KA1_archived_bytes_match_canonical_source_bytes_KNOWN_ANSWER"
+
+[[belief.claims]]
+subject = "figures_zip_verifier"
+predicate = "preserves_ordering_of"
+object = "disk_figure_sources"
+tested_by = "FT1_ten_planted_defects_refused_CONTROL"
