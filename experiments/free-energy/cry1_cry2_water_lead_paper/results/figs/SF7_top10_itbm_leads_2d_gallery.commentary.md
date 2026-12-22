@@ -1,0 +1,1 @@
+# Fig. S7 Commentary: 2D Structures of Strict 18-PDB Multi-Mechanism Prospective CRY1 and CRY2 ITbM Nominations (ITBM-06939 carries -5.65 kcal/mol gain; separate from Arm B 5 ns MD and legacy 27.5 ns MD probes).

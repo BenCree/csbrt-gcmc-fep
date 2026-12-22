@@ -1,4 +1,4 @@
-"""Two-sided tests for the CRY1, CRY2, and AN139 water-lead story structure (cry1_cry2_water_lead_atoms)."""
+"""Two-sided tests for the PDB-only CRY1 and CRY2 water-lead story structure (cry1_cry2_water_lead_atoms)."""
 from collections import Counter
 import copy
 from pathlib import Path

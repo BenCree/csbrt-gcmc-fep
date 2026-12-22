@@ -1,0 +1,1 @@
+# Slide 14: Hydration-gain density (a), scatter shading targeted stabilizing design ideas vs rejected clash outliers (b), Slide-11-style 3D CRY1 7DLI + ITBM-05169 render (c), and 2D targeted structures ITBM-05169 and ITBM-12687 (d).

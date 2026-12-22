@@ -10,9 +10,11 @@ import csv
 import io
 from pathlib import Path
 import re
+import stat
 import sys
 import tarfile
 import tomllib
+import zipfile
 
 from PIL import Image
 
@@ -105,6 +107,103 @@ def check_figure_sidecars(figures_cfg: list[dict]) -> tuple[bool, str]:
     return True, "ok"
 
 
+REQUIRED_ZIP_MEMBERS = (
+    "cry1_cry2_water_lead_paper.pdf",
+    "cry1_cry2_water_lead_paper.tex",
+    "cry1_cry2_water_lead_paper.md",
+    "cry1_cry2_water_lead_paper_latex.tar.gz",
+    "REVISION_LOG_2026-12-15.md",
+    "hsp90_3rlp_4regime_3d_water_displacement.png",
+    "hsp90_3rlp_4regime_3d_water_displacement.commentary.md",
+    "cry1_cry2_water_lead_deck.pptx",
+    "cry1_cry2_water_lead_deck.pdf",
+)
+
+
+def check_release_zip(zip_bytes: bytes, pdf_bytes: bytes) -> tuple[bool, str]:
+    """Verify ZIP signature, CRC readback, non-empty regular members, and compiled PDF parity."""
+    if not zip_bytes.startswith(b"PK\x03\x04"):
+        return False, "invalid_zip_magic_bytes"
+    try:
+        with zipfile.ZipFile(io.BytesIO(zip_bytes), "r") as zf:
+            bad_member = zf.testzip()
+            if bad_member is not None:
+                return False, f"corrupt_zip_crc:{bad_member}"
+            infos = zf.infolist()
+            names = {info.filename for info in infos}
+            for req in REQUIRED_ZIP_MEMBERS:
+                if req not in names:
+                    return False, f"missing_zip_member:{req}"
+            for info in infos:
+                if info.is_dir():
+                    return False, f"unexpected_zip_directory:{info.filename}"
+                if stat.S_ISLNK(info.external_attr >> 16):
+                    return False, f"symlink_in_zip:{info.filename}"
+                if info.file_size <= 0:
+                    return False, f"empty_zip_member:{info.filename}"
+            if zf.read("cry1_cry2_water_lead_paper.pdf") != pdf_bytes:
+                return False, "zip_pdf_mismatch"
+    except (zipfile.BadZipFile, OSError, ValueError):
+        return False, "corrupt_zip_archive"
+    return True, "ok"
+
+
+REQUIRED_DATA_ZIP_MEMBERS = (
+    "README.md",
+    "MANIFEST.sha256.tsv",
+    "paper/cry1_cry2_water_lead_paper.pdf",
+    "paper/cry1_cry2_water_lead_paper.md",
+    "paper/cry1_cry2_water_lead_paper.tex",
+    "paper/cry1_cry2_water_lead_paper_latex.tar.gz",
+    "deck/cry1_cry2_water_lead_deck.pdf",
+    "deck/cry1_cry2_water_lead_deck.pptx",
+    "deck/slide_figs/S06b_hsp90_and_ev71_rbfe_vs_exp.png",
+    "atoms/results/atom_claims.tsv",
+)
+
+
+def check_paper_deck_data_zip(
+    zip_bytes: bytes,
+    paper_pdf_bytes: bytes,
+    deck_pdf_bytes: bytes,
+    max_github_bytes: int = 49_000_000,
+) -> tuple[bool, str]:
+    """Verify self-contained paper + 22-slide deck + upstream data ZIP, GitHub size ceiling, and non-PDB exclusion."""
+    if not zip_bytes.startswith(b"PK\x03\x04"):
+        return False, "invalid_data_zip_magic_bytes"
+    if len(zip_bytes) > max_github_bytes:
+        return False, f"data_zip_exceeds_github_50mb_cap:{len(zip_bytes)}>{max_github_bytes}"
+    try:
+        with zipfile.ZipFile(io.BytesIO(zip_bytes), "r") as zf:
+            bad_member = zf.testzip()
+            if bad_member is not None:
+                return False, f"corrupt_data_zip_crc:{bad_member}"
+            infos = [i for i in zf.infolist() if not i.is_dir()]
+            names = {i.filename for i in infos}
+            for req in REQUIRED_DATA_ZIP_MEMBERS:
+                if req not in names:
+                    return False, f"missing_data_zip_member:{req}"
+            for info in infos:
+                low = info.filename.lower()
+                if any(tok in low for tok in ("an139", "an174", "tboc", "h08")):
+                    return False, f"forbidden_non_pdb_member:{info.filename}"
+                if stat.S_ISLNK(info.external_attr >> 16):
+                    return False, f"symlink_in_data_zip:{info.filename}"
+                if info.file_size <= 0:
+                    return False, f"empty_data_zip_member:{info.filename}"
+            exp_claims = [n for n in names if n.startswith("data/experiments/") and n.endswith("/results/claims.json")]
+            exp_csvs = [n for n in names if n.startswith("data/experiments/") and n.endswith(".csv")]
+            if len(exp_claims) < 25 or len(exp_csvs) < 40:
+                return False, f"insufficient_upstream_data:claims={len(exp_claims)},csvs={len(exp_csvs)}"
+            if zf.read("paper/cry1_cry2_water_lead_paper.pdf") != paper_pdf_bytes:
+                return False, "data_zip_paper_pdf_mismatch"
+            if zf.read("deck/cry1_cry2_water_lead_deck.pdf") != deck_pdf_bytes:
+                return False, "data_zip_deck_pdf_mismatch"
+    except (zipfile.BadZipFile, OSError, ValueError):
+        return False, "corrupt_data_zip_archive"
+    return True, f"ok:{len(zip_bytes)}B"
+
+
 def check_upstream_provenance(digests_tsv: Path, atom_claims_tsv: Path) -> tuple[bool, str]:
     if not digests_tsv.is_file() or not atom_claims_tsv.is_file():
         return False, "missing_digests_or_atom_claims_tsv"
@@ -128,6 +227,21 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--atom-claims", type=Path, required=True)
     ap.add_argument("--out-live", type=Path, default=Path("data/bundle_checks.csv"))
     ap.add_argument("--out-bad", type=Path, default=Path("data/bundle_planted_bad.csv"))
+    ap.add_argument(
+        "--release-zip",
+        type=Path,
+        default=Path("results/cry1_cry2_paper_and_deck_2026-12-17.zip"),
+    )
+    ap.add_argument(
+        "--data-zip",
+        type=Path,
+        default=Path("results/cry1_cry2_paper_deck_and_data_2026-12-23.zip"),
+    )
+    ap.add_argument(
+        "--deck-pdf",
+        type=Path,
+        default=Path("../cry1_cry2_water_lead_deck/results/cry1_cry2_water_lead_deck.pdf"),
+    )
     args = ap.parse_args(argv)
 
     figs_cfg = tomllib.loads(args.figures.read_text(encoding="utf-8")).get("figure", [])
@@ -139,6 +253,18 @@ def main(argv: list[str] | None = None) -> int:
     art_pdf = Path(f"results/{args.stem}.pdf").read_bytes()
     art_log = Path("logs/latex_pdf.log").read_text(encoding="utf-8")
     art_tar = Path(f"results/{args.stem}_latex.tar.gz").read_bytes()
+    art_zip = args.release_zip.read_bytes()
+    if (args.release_zip.stat().st_mode & 0o444) != 0o444:
+        zip_check_result = (False, "zip_not_world_readable")
+    else:
+        zip_check_result = check_release_zip(art_zip, art_pdf)
+
+    data_zip_bytes = args.data_zip.read_bytes()
+    deck_pdf_bytes = args.deck_pdf.read_bytes()
+    if (args.data_zip.stat().st_mode & 0o444) != 0o444:
+        data_zip_result = (False, "data_zip_not_world_readable")
+    else:
+        data_zip_result = check_paper_deck_data_zip(data_zip_bytes, art_pdf, deck_pdf_bytes)
 
     live_checks = [
         ("manuscript_markdown_clean", check_manuscript_md(art_md)),
@@ -149,6 +275,8 @@ def main(argv: list[str] | None = None) -> int:
         ("figures_300dpi_dimensions", check_figures_resolution(figs_cfg)),
         ("figures_commentary_sidecars", check_figure_sidecars(figs_cfg)),
         ("upstream_sha256_provenance", check_upstream_provenance(Path("results/digests.tsv"), args.atom_claims)),
+        ("release_paper_and_deck_zip", zip_check_result),
+        ("paper_deck_and_data_zip", data_zip_result),
     ]
 
     args.out_live.parent.mkdir(parents=True, exist_ok=True)
@@ -174,6 +302,8 @@ def main(argv: list[str] | None = None) -> int:
         ("bad_overfull_hbox_log", check_overfull_hbox("This is pdfTeX,\nOverfull \\hbox (18.42pt too wide) in paragraph")),
         ("bad_incomplete_tarball", check_latex_tarball(bad_tar_buf.getvalue(), args.stem, expected_fig_pngs)),
         ("bad_missing_sidecar", check_figure_sidecars([{"id": "BAD_F", "sidecar": "/nonexistent/sidecar.md"}])),
+        ("bad_pdf_masquerading_as_zip", check_release_zip(art_pdf, art_pdf)),
+        ("bad_incomplete_data_zip", check_paper_deck_data_zip(art_zip, art_pdf, deck_pdf_bytes)),
     ]
 
     args.out_bad.parent.mkdir(parents=True, exist_ok=True)

@@ -7,7 +7,8 @@ import sys as _sys
 import tomllib as _tomllib
 
 STEM = "cry1_cry2_water_lead_paper"
-PY = _os.environ.get("CLAIMCHECK_PY", "/home/ben/miniforge3/envs/flow-windows/bin/python")
+PY = "/home/ben/miniforge3/envs/flow-windows/bin/python"
+CLAIMCHECK_PY = _os.environ.get("CLAIMCHECK_PY", PY)
 PYFIG = "/home/ben/miniforge3/envs/al_mace/bin/python"
 PDFLATEX = "/usr/bin/pdflatex"
 BIBTEX = "/usr/bin/bibtex"
@@ -15,26 +16,36 @@ PDFTOPPM = "/usr/bin/pdftoppm"
 PUB = "/home/ben/code/shared/lib/publishing"
 CLAIMCHECK = "/home/ben/code/claimcheck"
 ATOMS_DIR = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_water_lead_atoms"
+DECK_DIR = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_water_lead_deck"
+REV_LOG = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/deliverables/revised_paper_2026-12-15/REVISION_LOG_2026-12-15.md"
+RELEASE_ZIP = "results/cry1_cry2_paper_and_deck_2026-12-17.zip"
+DATA_ZIP = "results/cry1_cry2_paper_deck_and_data_2026-12-23.zip"
+DATA_ZIP_MANIFEST = "results/cry1_cry2_paper_deck_and_data_2026-12-23.MANIFEST.sha256.tsv"
+DATA_ZIP_SHA = "results/cry1_cry2_paper_deck_and_data_2026-12-23.sha256"
 BIB = "config/references_master.bib"
 AUTHOR = "Ben Cree"
-DATE = "15 December 2026"
+DATE = "17 December 2026"
 
 _JOURNAL_FIG_STEMS = [
-    "F2_rbfe_water_benchmarks",
-    "F3_cry1_cry2_waters_and_bfactors",
-    "F4_spo_method_and_acceptance",
-    "F5_gci_sites_and_3d_interactions",
-    "F6_cry1_cry2_leads_4panel",
-    "F7_dynamic_stability_and_bedroc",
-    "SF1_hsp90_per_edge_and_ring_overlap",
-    "SF2_cryptochrome_structure_validation",
-    "SF3_holo_water_f1_per_crystal",
-    "SF4_spo_per_seed_and_orientational_parity",
-    "SF5_gci_bar_parity_and_hysteresis",
-    "SF6_mace_polar_vs_uma_bridging",
-    "SF7_top10_packing_and_dual_leads",
-    "SF8_per_crystal_cry1_bedroc20",
-    "SF9_apo_holo_gci_and_top6_assay_leads",
+    "F2_spo_gcmc_and_active_gci_explainer",
+    "F3_benchmark_hsp90_ev71_f1_3d_nnp_bfactor",
+    "F4_rbfe_waterset_chk1_brd4_and_ev71",
+    "F5_hsp90_network_occupancy_rescue_and_3d",
+    "F6_gci_isotherms_spo_acceptance_and_hysteresis",
+    "F7_pdb_cry1_cry2_volumes_f1_lowo_and_3d",
+    "F8_cry_four_condition_gci_and_loro",
+    "F9_itbm_mechanism_space_and_crystal_similarity",
+    "F10_selected_leads_3d_overlays_and_2d_gallery",
+    "F11_md_trajectories_packing_and_bedroc",
+    "SF1_pla15_benchmark_f1_3d_mace_bfactor",
+    "SF2_ev71_replicate_collapse_and_hsp90_edges",
+    "SF3_waterset_8target_and_chk1_brd4_edges",
+    "SF4_mace_vs_uma_cross_potential_parity",
+    "SF5_gci_mbar_cadence_and_spo_rosenbluth",
+    "SF6_pdb18_volumes_and_water_counts",
+    "SF7_top10_itbm_leads_2d_gallery",
+    "SF8_cry_pdb_modulators_2d_and_per_crystal_bedroc20",
+    "hsp90_3rlp_4regime_3d_water_displacement",
 ]
 _JOURNAL_PNGS = [f"results/figs/{s}.png" for s in _JOURNAL_FIG_STEMS]
 _JOURNAL_SIDES = [f"results/figs/{s}.commentary.md" for s in _JOURNAL_FIG_STEMS]
@@ -74,11 +85,15 @@ rule all:
         f"results/{STEM}.tex",
         f"results/{STEM}.pdf",
         f"results/{STEM}_latex.tar.gz",
+        RELEASE_ZIP,
+        DATA_ZIP,
+        DATA_ZIP_MANIFEST,
+        DATA_ZIP_SHA,
         f"results/latex/{STEM}.tex",
         f"results/latex/{STEM}.bbl",
         "results/latex/references.bib",
-        "results/figs/F1_cry_gcmc_workflow.png",
-        "results/figs/F1_cry_gcmc_workflow.commentary.md",
+        "results/figs/F1_open_source_water_workflow.png",
+        "results/figs/F1_open_source_water_workflow.commentary.md",
         _JOURNAL_PNGS,
         _JOURNAL_SIDES,
         "results/journal_summary_stats.json",
@@ -97,8 +112,8 @@ rule make_schematic:
     input:
         script="scripts/make_schematic.py",
     output:
-        png="results/figs/F1_cry_gcmc_workflow.png",
-        side="results/figs/F1_cry_gcmc_workflow.commentary.md",
+        png="results/figs/F1_open_source_water_workflow.png",
+        side="results/figs/F1_open_source_water_workflow.commentary.md",
     log:
         "logs/make_schematic.log",
     shell:
@@ -106,7 +121,7 @@ rule make_schematic:
 
 
 rule journal_figures:
-    """Render cohesive LaTeX-typeset main (F2..F7) and SI (SF1..SF9) figures and exact summary SD statistics."""
+    """Render cohesive LaTeX-typeset main (F2..F9) and SI (SF1..SF9) figures and exact summary SD statistics."""
     input:
         script="scripts/build_journal_figures.py",
         claims=_CLAIMS,
@@ -126,6 +141,7 @@ rule tests:
         "tests/test_water_lead_paper.py",
         "scripts/make_schematic.py",
         "scripts/build_journal_figures.py",
+        "scripts/build_paper_deck_data_zip.py",
         "scripts/verify_bundle.py",
         _CONFIGS,
         BIB,
@@ -200,8 +216,8 @@ rule build:
         PY + " {input.script} build --work-dir . --out-stem " + STEM + " --template {input.template}"
         " --atoms {input.atoms} --atom-claims {input.atom_claims} --bib {input.bib} --relate-commits {input.commits}"
         " --author '" + AUTHOR + "' --date '" + DATE + "'"
-        " --pdf-subject 'CRY1, CRY2, and AN139 FAD-pocket grand-canonical water networks and ITBM leads'"
-        " --fallback-title 'CRY1, CRY2, and AN139 FAD-pocket grand-canonical water networks and ITBM leads' > {log} 2>&1"
+        " --pdf-subject 'Open-source grand-canonical pocket hydration and prospective lead discovery for mammalian CRY1 and CRY2'"
+        " --fallback-title 'Open-source grand-canonical pocket hydration and prospective lead discovery for mammalian CRY1 and CRY2' > {log} 2>&1"
 
 
 rule planted:
@@ -260,13 +276,71 @@ rule latex_pdf:
         f"tar -C results/latex -czf {{output.tar}} {STEM}.tex {STEM}.bbl references.bib figures"
 
 
+rule release_zip:
+    """Build and CRC-test the 9-file paper and 22-slide deck ZIP archive atomically with 0644 permissions."""
+    input:
+        art_pdf=f"results/{STEM}.pdf",
+        art_tex=f"results/{STEM}.tex",
+        art_md=f"results/{STEM}.md",
+        art_tar=f"results/{STEM}_latex.tar.gz",
+        rev_log=REV_LOG,
+        hsp_png="results/figs/hsp90_3rlp_4regime_3d_water_displacement.png",
+        hsp_side="results/figs/hsp90_3rlp_4regime_3d_water_displacement.commentary.md",
+        deck_pptx=DECK_DIR + "/results/cry1_cry2_water_lead_deck.pptx",
+        deck_pdf=DECK_DIR + "/results/cry1_cry2_water_lead_deck.pdf",
+    output:
+        zip_out=RELEASE_ZIP,
+    log:
+        "logs/release_zip.log",
+    shell:
+        "TMP=$(mktemp -u results/.release_zip.XXXXXX.zip) && trap 'rm -f \"$TMP\"' EXIT && "
+        "/usr/bin/zip -j -X \"$TMP\" {input.art_pdf} {input.art_tex} {input.art_md} {input.art_tar} "
+        "{input.rev_log} {input.hsp_png} {input.hsp_side} {input.deck_pptx} {input.deck_pdf} > {log} 2>&1 && "
+        "/usr/bin/unzip -t \"$TMP\" >> {log} 2>&1 && "
+        "chmod 0644 \"$TMP\" && mv -f \"$TMP\" {output.zip_out}"
+
+
+rule paper_deck_data_zip:
+    """Package the paper, 22-slide deck, figures, 35 upstream CSV/JSON data tables, and 18 PDB structures into one GitHub-ready ZIP."""
+    input:
+        script="scripts/build_paper_deck_data_zip.py",
+        art_pdf=f"results/{STEM}.pdf",
+        art_tex=f"results/{STEM}.tex",
+        art_md=f"results/{STEM}.md",
+        art_tar=f"results/{STEM}_latex.tar.gz",
+        stats="results/journal_summary_stats.json",
+        digests="results/digests.tsv",
+        tokens="results/tokens.tsv",
+        pngs=_JOURNAL_PNGS,
+        sides=_JOURNAL_SIDES,
+        f1_png="results/figs/F1_open_source_water_workflow.png",
+        f1_side="results/figs/F1_open_source_water_workflow.commentary.md",
+        atom_claims=ATOMS_DIR + "/results/atom_claims.tsv",
+        deck_pptx=DECK_DIR + "/results/cry1_cry2_water_lead_deck.pptx",
+        deck_pdf=DECK_DIR + "/results/cry1_cry2_water_lead_deck.pdf",
+        deck_claims=DECK_DIR + "/results/claims.json",
+        claims=_CLAIMS,
+    output:
+        zip_out=DATA_ZIP,
+        manifest=DATA_ZIP_MANIFEST,
+        sha=DATA_ZIP_SHA,
+    log:
+        "logs/paper_deck_data_zip.log",
+    shell:
+        PY + " {input.script} --paper-dir . --deck-dir " + DECK_DIR + " --atoms-dir " + ATOMS_DIR
+        + " --out-zip {output.zip_out} --out-manifest {output.manifest} --out-sha256 {output.sha} > {log} 2>&1"
+
+
 rule verify_bundle:
-    """Run 8 live end-to-end deliverable & LaTeX hbox checks (WLP_BUNDLE_P1) and 8 planted corrupted bundle twins (WLP_BUNDLE_K1)."""
+    """Run 10 live end-to-end deliverable, data-zip, & LaTeX hbox checks (WLP_BUNDLE_P1b) and 10 planted corrupted twins (WLP_BUNDLE_K1b)."""
     input:
         script="scripts/verify_bundle.py",
         art_md=f"results/{STEM}.md",
         art_pdf=f"results/{STEM}.pdf",
         art_tar=f"results/{STEM}_latex.tar.gz",
+        art_zip=RELEASE_ZIP,
+        data_zip=DATA_ZIP,
+        deck_pdf=DECK_DIR + "/results/cry1_cry2_water_lead_deck.pdf",
         digests="results/digests.tsv",
         atom_claims=ATOMS_DIR + "/results/atom_claims.tsv",
         typed_ok="config/typed_ok.toml",
@@ -277,7 +351,8 @@ rule verify_bundle:
     log:
         "logs/verify_bundle.log",
     shell:
-        PY + " {input.script} --stem " + STEM + " --atom-claims {input.atom_claims} --out-live {output.live} --out-bad {output.bad} > {log} 2>&1"
+        PY + " {input.script} --stem " + STEM + " --atom-claims {input.atom_claims} --release-zip {input.art_zip}"
+        " --data-zip {input.data_zip} --deck-pdf {input.deck_pdf} --out-live {output.live} --out-bad {output.bad} > {log} 2>&1"
 
 
 rule render_pages:
@@ -307,5 +382,5 @@ rule dashboard_and_proposals:
         "results/proposals.json",
         "results/proposals.md",
     shell:
-        "PYTHONPATH=" + CLAIMCHECK + " " + PY + " -m claimcheck.propose . && "
-        "PYTHONPATH=" + CLAIMCHECK + " " + PY + " -m claimcheck.dashboard . results/dashboard.html"
+        "PYTHONPATH=" + CLAIMCHECK + " " + CLAIMCHECK_PY + " -m claimcheck.propose . && "
+        "PYTHONPATH=" + CLAIMCHECK + " " + CLAIMCHECK_PY + " -m claimcheck.dashboard . results/dashboard.html"

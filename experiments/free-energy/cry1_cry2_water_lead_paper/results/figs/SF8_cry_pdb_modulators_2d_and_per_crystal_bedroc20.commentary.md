@@ -1,0 +1,1 @@
+# Fig. S8 Commentary: All 8 Deposited Holo CRY1 Crystal Modulators, Per-Crystal CRY1 BEDROC20 Including Positive Heavy-Atom Size Baseline (0.942, beating Dry GNINA in 8/8 crystals), and 5-PDB CRY2 AUROC.

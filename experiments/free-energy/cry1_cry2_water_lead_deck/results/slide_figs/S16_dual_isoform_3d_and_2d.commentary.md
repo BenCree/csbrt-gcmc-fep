@@ -1,0 +1,1 @@
+# Slide 16: Enlarged (>50% bigger) Slide-11-style 3D pocket renders of top dual-isoform design idea ITBM-13188 in CRY1 7DLI (a) and CRY2 7EJ9 (b) above 2D cards of top 3 unsimulated dual-isoform design ideas (c).

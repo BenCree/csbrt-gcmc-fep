@@ -1,0 +1,1 @@
+# Slide 19: Enlarged CRY1 Trp399 Ramachandran alpha-helical backbone lock (a), 3-basin Janin (chi1, chi2) rotamers (b), single-isoform Trp399 LORO energetics across all 8 holo PDB ligands (c; 0/8 published Kd), and Slide-11-style 3-rotamer PyMOL render (d).

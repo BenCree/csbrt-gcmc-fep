@@ -1,6 +1,6 @@
 [project]
 name = "cry1_cry2_water_lead_paper"
-title = "Does the CRY1, CRY2, and AN139 FAD-pocket water-network and GCMC manuscript resolve every claim uniquely, print only tokenized numbers, fit word budgets, and compile cleanly to PDF?"
+title = "Does the PDB-only CRY1 and CRY2 FAD-pocket water-network and GCMC manuscript resolve every claim uniquely, print only tokenized numbers, fit word budgets, and compile cleanly to PDF?"
 version = "0.1.0"
 date_published = "2026-12-14"
 license = "CC-BY-4.0"
@@ -235,6 +235,17 @@ method = "binomial_count"
 claimed_range = [0.5, 1.0]
 resampling_unit = "record_id"
 evidence.source = "PREDICTION: All eight compiled deliverable checks (clean Markdown, four-pass PDF, LaTeX Overfull hbox <= 5.0 pt, self-contained LaTeX tarball, BibTeX citation parity, 300-dpi figure dimensions, sidecar commentaries, and upstream SHA-256 provenance) pass (8 of 8 gives [0.631, 1.0])."
+evidence.note = "2026-12-23: Bundle check cohort expanded to 10 checks with release_paper_and_deck_zip and paper_deck_and_data_zip; claimed_range kept unchanged and dated 10-check claim WLP_BUNDLE_P1b_paper_deck_and_data_zip_verifies_2026-12-23 registered beside it."
+
+[[relationships]]
+id = "WLP_BUNDLE_P1b_paper_deck_and_data_zip_verifies_2026-12-23"
+x = "bundle_checks.bundle_ok"
+y = "bundle_checks.bundle_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+resampling_unit = "record_id"
+evidence.source = "DATED REPLACEMENT (2026-12-23): All 10 compiled deliverable checks, including the 22-slide deck and 35-experiment data bundle ZIP under 49 MB (10 of 10 gives exact Clopper-Pearson [0.692, 1.0]), pass CRC, byte-parity, and non-PDB exclusion."
 
 [[relationships]]
 id = "WLP_BUNDLE_K1_corrupted_bundle_artifacts_refused"
@@ -245,3 +256,14 @@ method = "binomial_count"
 claimed_range = [0.0, 0.5]
 resampling_unit = "record_id"
 evidence.source = "KNOWN ANSWER CONTROL: Eight planted corrupted bundle twins (unresolved token, em dash, banned word, truncated PDF, undefined LaTeX citation warning, >5.0 pt Overfull hbox, incomplete LaTeX tarball, and missing sidecar) are all refused (0 of 8 accepted gives [0.0, 0.369])."
+evidence.note = "2026-12-23: Planted bad bundle cohort expanded to 10 fixtures with bad_pdf_masquerading_as_zip and bad_incomplete_data_zip; claimed_range kept unchanged and dated 10-fixture control WLP_BUNDLE_K1b_corrupted_data_zip_refused_2026-12-23 registered beside it."
+
+[[relationships]]
+id = "WLP_BUNDLE_K1b_corrupted_data_zip_refused_2026-12-23"
+x = "bundle_planted_bad.accepted"
+y = "bundle_planted_bad.accepted"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.5]
+resampling_unit = "record_id"
+evidence.source = "DATED REPLACEMENT CONTROL (2026-12-23): All 10 planted corrupted bundle twins, including an incomplete data ZIP missing upstream CSV and claims.json tables (0 of 10 accepted gives exact Clopper-Pearson [0.0, 0.308]), are refused."

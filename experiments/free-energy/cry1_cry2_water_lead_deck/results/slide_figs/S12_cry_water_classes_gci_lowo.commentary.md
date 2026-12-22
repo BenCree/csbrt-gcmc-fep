@@ -1,0 +1,1 @@
+# Slide 12: Slide-11-style apo CRY1 6KX4 3D pocket showing all 18 labile pocket waters in bright blue beside 2 conserved green WA1/WA2 anchors (a), color-matched 44-window GCI bars (b), and static LOWO parity (c).
