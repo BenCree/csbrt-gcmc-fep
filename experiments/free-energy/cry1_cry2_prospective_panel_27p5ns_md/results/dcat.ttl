@@ -1,0 +1,111 @@
+@prefix cc: <https://w3id.org/claimcheck/ns#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix spdx: <http://spdx.org/rdf/terms#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/dataset/cry1_cry2_prospective_panel_27p5ns_md> a dcat:Dataset ;
+    dct:description """STAGING AND CONTROL VERIFICATION ONLY. No new GPU MD trajectories have been executed or fabricated.
+1. PANEL DESIGN (N = 16 complexes, 48 runs). Eight unique CRY1 complexes in cry1_7dli (ITBM_13188, ITBM_12395, ITBM_04960, KL001, ITBM_05169, ITBM_07761, ITBM_31109, ITBM_12774) and eight unique CRY2 complexes in cry2_7ej9/cry2_7v8z (ITBM_13188 in 7EJ9; ITBM_12395, ITBM_04960, SHP656, ITBM_12687, ITBM_06939, ITBM_33046, ITBM_09932 in 7V8Z), clearing Guard 6 (N >= 8 per isoform), across 3 independent SPO seeds = 48 tasks.
+2. PRIMARY SOURCES. All compound IDs, PDB IDs, heavy-atom counts, Butina clusters, and packing fractions are read directly from deliverables/cry1_cry2_paper_deck_and_data_2026-12-23.zip (pdb_dual_isoform_minimax_pareto_shortlist.csv, pdb_cry1_three_top10_lists.csv, pdb_cry2_three_top10_lists.csv, pdb_cry1_candidates_scored.csv, pdb_cry2_candidates_scored.csv, pdb_only_structures_18.csv, and staged_cohort_12.csv).
+3. PACKING FRACTION NOTE. All 14 ITBM docked candidates plus KL001 satisfy packing_fraction <= 0.85. Native crystal ligand SHP656 in cry2_7v8z has packing_fraction = 0.9593 (recorded verbatim and exempt via is_crystal_control = 1 in packing_guard_ok).
+4. GUARD-8 GPU-HOUR RECONCILIATION (RTX 4090). 5.0 ns pre-gate (k = 4 packed): 48 runs x 0.42 h/run = 20.16 GPU-h (5.04 GPU-h per 12-row manifest). 27.5 ns coupled SPO-GCMC+MD: 48 runs x 2.45 h/run = 117.60 GPU-h (k = 2 packed) to 48 runs x 3.38 h/run = 162.24 GPU-h (unpacked). Combined budget: 137.76 to 182.40 GPU-h.
+5. POWER FLOOR NOTE. For N = 12 tasks per manifest, the exact two-sided 95% Clopper-Pearson interval at 12/12 is 0.7354 to 1.0000, which sits below 0.75; per-manifest binomial_count claims therefore use claimed_range = [0.70, 1.0] while pooled 48/48 checks are asserted in pytest.""" ;
+    dct:identifier "cry1_cry2_prospective_panel_27p5ns_md" ;
+    dct:license "CC-BY-4.0" ;
+    dct:title "Staged F1 prospective panel: 16 CRY1/CRY2 PDB-only complexes x 3 independent SPO seeds (5.0 ns pre-gate + 27.5 ns coupled SPO-GCMC+MD on RTX 4090)" ;
+    dcat:distribution <https://w3id.org/claimcheck/distribution/data_clean_fixtures_8.csv>,
+        <https://w3id.org/claimcheck/distribution/data_pareto_cry1_12.csv>,
+        <https://w3id.org/claimcheck/distribution/data_pareto_cry2_12.csv>,
+        <https://w3id.org/claimcheck/distribution/data_planted_bad_8.csv>,
+        <https://w3id.org/claimcheck/distribution/data_probes_cry1_12.csv>,
+        <https://w3id.org/claimcheck/distribution/data_probes_cry2_12.csv>,
+        <https://w3id.org/claimcheck/distribution/data_rmsd_offset_ka_8.csv> ;
+    cc:claimsChecked 13 ;
+    cc:claimsRefuted 0 ;
+    cc:claimsUnverifiable 0 .
+
+<https://w3id.org/claimcheck/checksum/data_clean_fixtures_8.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "d5d3da8f8ad5c1b724b90bd295ce448084ab8a5361bf84f2c6eab10116aa3a84" .
+
+<https://w3id.org/claimcheck/checksum/data_pareto_cry1_12.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "acebbbf6ce13d1e2efef59348c65f36b614690087ee24ccf02b7a54ed2b8c82f" .
+
+<https://w3id.org/claimcheck/checksum/data_pareto_cry2_12.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "f85af27b934d677a3f69e81ef30eb13eeeb45ba70440b828c909cb99daa9b9f9" .
+
+<https://w3id.org/claimcheck/checksum/data_planted_bad_8.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "8c1cd43c9b0c967227292b35efc6a0fad416d171eb1653e3f166592478f3b9e7" .
+
+<https://w3id.org/claimcheck/checksum/data_probes_cry1_12.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "3e708255af21bd0fc046bedf8aac9612e35ca8aa23a5dad7ff6f98bbc2f13079" .
+
+<https://w3id.org/claimcheck/checksum/data_probes_cry2_12.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "c8f7455b271a17f7ee9a6e667563ab6dd9779423ea81f6268cb6e4aa7e72002b" .
+
+<https://w3id.org/claimcheck/checksum/data_rmsd_offset_ka_8.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "0f419fa9ca0ef498c039ee48b8fb3ebeef868a8df01e95796715e11d6b4f9081" .
+
+<https://w3id.org/claimcheck/distribution/data_clean_fixtures_8.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "clean_fixtures_8.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_clean_fixtures_8.csv> ;
+    dcat:byteSize "1222"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/clean_fixtures_8.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_pareto_cry1_12.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "pareto_cry1_12.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_pareto_cry1_12.csv> ;
+    dcat:byteSize "5391"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/pareto_cry1_12.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_pareto_cry2_12.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "pareto_cry2_12.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_pareto_cry2_12.csv> ;
+    dcat:byteSize "5408"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/pareto_cry2_12.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_planted_bad_8.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "planted_bad_8.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_planted_bad_8.csv> ;
+    dcat:byteSize "1192"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/planted_bad_8.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_probes_cry1_12.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "probes_cry1_12.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_probes_cry1_12.csv> ;
+    dcat:byteSize "5138"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/probes_cry1_12.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_probes_cry2_12.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "probes_cry2_12.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_probes_cry2_12.csv> ;
+    dcat:byteSize "5169"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/probes_cry2_12.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_rmsd_offset_ka_8.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "rmsd_offset_ka_8.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_rmsd_offset_ka_8.csv> ;
+    dcat:byteSize "739"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/rmsd_offset_ka_8.csv" ;
+    dcat:mediaType "text/csv" .
+

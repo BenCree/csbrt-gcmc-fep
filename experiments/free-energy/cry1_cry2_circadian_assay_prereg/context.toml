@@ -1,0 +1,471 @@
+# Pre-registration and staging audit for F6a: CRY1/CRY2 circadian wet-lab assays.
+# Zero wet-lab outcomes are recorded here; post-wet-lab claims live in context.pending.toml.
+
+[project]
+name = "cry1_cry2_circadian_assay_prereg"
+title = "Pre-registered 16-slot CRY1/CRY2 circadian wet-lab assay panel (Per2-dLuc, CRY1-FLAG3, DSF/SPR, and X-ray co-crystal) for 12 nominated ITbM leads, KL001/SHP656 positive controls, and 2 top-ranked extras."
+context = "Staging and pre-registration only (0.00 GPU-h). All 16 unique compound-isoform slots (8 CRY1 in cry1_7dli, 8 CRY2 in cry2_7v8z) are derived from read-only primary CSVs in deliverables/cry1_cry2_paper_deck_and_data_2026-12-23.zip; zero unpublished non-PDB structures are admitted and zero wet-lab measurements are fabricated. Post-wet-lab assay hypotheses are pre-registered in context.pending.toml."
+
+# --------------------------------------------------------------------------
+# DATASETS (all origin = "computed" via Snakefile rules)
+# --------------------------------------------------------------------------
+
+[[datasets]]
+id = "assay_panel_16"
+origin = "computed"
+level = "reference"
+files = ["data/assay_panel_16.csv"]
+title = "Pre-registered 16 unique compound-isoform assay slots (8 CRY1 + 8 CRY2) with blinded IDs, verified RCSB PDB templates, paired positive/vehicle controls, and assigned wet-lab assay protocols."
+
+[[datasets]]
+id = "planted_bad_8"
+origin = "computed"
+level = "test_case"
+files = ["data/planted_bad_8.csv"]
+title = "Eight planted single-fault corrupt assay rows (duplicate blind ID, missing control, wrong isoform, three quarantined non-PDB structures, missing protocol, leaked compound ID) evaluated by the staging validator."
+
+[[datasets]]
+id = "clean_fixtures_8"
+origin = "computed"
+level = "test_case"
+files = ["data/clean_fixtures_8.csv"]
+title = "Eight clean twin assay rows paired with planted_bad_8 plus 3D anchor coordinate displacements centered at 2.50 angstrom (range 2.00 to 3.00 angstrom) measured without superposition."
+
+[[datasets]]
+id = "random_null_24"
+origin = "computed"
+level = "test_case"
+files = ["data/random_null_24.csv"]
+title = "Seeded standard-normal null draw (random.Random(20261227).gauss(0, 1), N = 24) checking that the adjudication pipeline passes an uninformative Gaussian baseline."
+
+# --------------------------------------------------------------------------
+# VARIABLES (explicit claimcheck.units syntax; zero empty/NaN cells)
+# --------------------------------------------------------------------------
+
+[[variables]]
+dataset = "assay_panel_16"
+name = "assay_slot_id"
+unit = "1"
+description = "Unique compound-isoform assay slot identifier (resampling unit)."
+
+[[variables]]
+dataset = "assay_panel_16"
+name = "is_cry2"
+unit = "1"
+description = "Binary isoform indicator: 1 for CRY2 (cry2_7v8z), 0 for CRY1 (cry1_7dli)."
+
+[[variables]]
+dataset = "assay_panel_16"
+name = "structure_resolution_A"
+unit = "0.1 nm"
+description = "Deposited RCSB PDB crystallographic resolution in angstrom from pdb_only_structures_18.csv (2.20 A for 7DLI, 1.95 A for 7V8Z)."
+
+[[variables]]
+dataset = "assay_panel_16"
+name = "n_heavy"
+unit = "1"
+description = "Heavy-atom count of the staged ligand or co-crystal positive control from primary deliverable CSVs."
+
+[[variables]]
+dataset = "assay_panel_16"
+name = "packing_fraction"
+unit = "1"
+description = "Pocket packing fraction from primary candidate/champion/PDB metadata CSVs."
+
+[[variables]]
+dataset = "assay_panel_16"
+name = "is_crystal_control"
+unit = "1"
+description = "Binary indicator: 1 for RCSB co-crystal positive control (KL001 or SHP656), 0 for ITbM candidate."
+
+[[variables]]
+dataset = "assay_panel_16"
+name = "rcsb_pdb_verified_ok"
+unit = "1"
+description = "Binary guard: 1 if structure_id is an accepted deposited RCSB PDB entry and not quarantined."
+
+[[variables]]
+dataset = "assay_panel_16"
+name = "not_quarantined_ok"
+unit = "1"
+description = "Binary guard: 1 if structure_id is absent from quarantined_non_pdb_6.csv."
+
+[[variables]]
+dataset = "assay_panel_16"
+name = "blind_id_unique_ok"
+unit = "1"
+description = "Binary guard: 1 if blind_id is BLD_-prefixed, hides compound_id, and has not appeared earlier in the panel."
+
+[[variables]]
+dataset = "assay_panel_16"
+name = "isoform_matches_structure_ok"
+unit = "1"
+description = "Binary guard: 1 if the declared isoform matches the RCSB PDB template isoform."
+
+[[variables]]
+dataset = "assay_panel_16"
+name = "control_paired_ok"
+unit = "1"
+description = "Binary guard: 1 if the isoform-matched positive control (KL001 or SHP656) and DMSO_0.1pct vehicle control are paired."
+
+[[variables]]
+dataset = "assay_panel_16"
+name = "assay_protocol_assigned_ok"
+unit = "1"
+description = "Binary guard: 1 if Per2-dLuc, CRY1-FLAG3, DSF, SPR, and Xray_cocrystal are all assigned."
+
+[[variables]]
+dataset = "assay_panel_16"
+name = "slot_complete_ok"
+unit = "1"
+description = "Binary conjunction of all six staging integrity guards for a pre-registered assay slot."
+
+[[variables]]
+dataset = "planted_bad_8"
+name = "fixture_id"
+unit = "1"
+description = "Unique identifier for each planted single-fault corrupt assay row (resampling unit)."
+
+[[variables]]
+dataset = "planted_bad_8"
+name = "fault_caught_ok"
+unit = "1"
+description = "Binary indicator: 1 if the validator refused the row and reported the expected fault code."
+
+[[variables]]
+dataset = "planted_bad_8"
+name = "falsely_accepted"
+unit = "1"
+description = "Binary negative-control outcome: 1 if a planted corrupt row slipped through validation as complete (expected 0)."
+
+[[variables]]
+dataset = "clean_fixtures_8"
+name = "fixture_id"
+unit = "1"
+description = "Unique identifier for each clean twin assay row paired with planted_bad_8 (resampling unit)."
+
+[[variables]]
+dataset = "clean_fixtures_8"
+name = "planted_offset_A"
+unit = "0.1 nm"
+description = "Planted 3D Euclidean anchor translation displacement in angstrom (8 values spanning 2.00 to 3.00 A, mean 2.50 A)."
+
+[[variables]]
+dataset = "clean_fixtures_8"
+name = "recovered_offset_A"
+unit = "0.1 nm"
+description = "Recovered 3D Euclidean displacement in angstrom measured without superposition by measure_coordinate_displacement_A."
+
+[[variables]]
+dataset = "clean_fixtures_8"
+name = "rcsb_pdb_verified_ok"
+unit = "1"
+description = "Binary indicator: 1 if the clean twin fixture references a verified non-quarantined RCSB PDB template."
+
+[[variables]]
+dataset = "clean_fixtures_8"
+name = "accepted_ok"
+unit = "1"
+description = "Binary known-answer outcome: 1 if the clean twin row passes every staging integrity guard (expected 1)."
+
+[[variables]]
+dataset = "random_null_24"
+name = "null_id"
+unit = "1"
+description = "Unique identifier for each seeded Gaussian null draw (resampling unit)."
+
+[[variables]]
+dataset = "random_null_24"
+name = "seed"
+unit = "1"
+description = "PRNG seed (20261227) used to generate gaussian_null."
+
+[[variables]]
+dataset = "random_null_24"
+name = "gaussian_null"
+unit = "1"
+description = "Independent standard-normal draw from random.Random(20261227).gauss(0, 1)."
+
+# --------------------------------------------------------------------------
+# RELATIONSHIPS (every claim carries [relationships.evidence])
+# --------------------------------------------------------------------------
+
+[[relationships]]
+id = "ASSAY_PANEL_COMPLETE_16"
+x = "assay_panel_16.slot_complete_ok"
+y = "assay_panel_16.slot_complete_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.75, 1.0]
+p_null = 0.5
+resampling_unit = "assay_slot_id"
+[relationships.evidence]
+source = "Pre-registered staging completeness guard: all 16 unique compound-isoform slots (8 CRY1 + 8 CRY2) must pass verified RCSB PDB, non-quarantine, unique blinded ID, matched isoform, paired control, and assigned wet-lab assay protocol checks before compound ordering."
+locator = "data/assay_panel_16.csv :: slot_complete_ok (generated by scripts/stage_assay_panel.py)"
+extracted_by = "sa_assay_panel"
+
+[[relationships]]
+id = "ASSAY_PANEL_ISOFORM_BALANCE"
+x = "assay_panel_16.is_cry2"
+y = "assay_panel_16.is_cry2"
+kind = "value"
+method = "binomial_count"
+claimed = 0.5
+p_null = 0.5
+resampling_unit = "assay_slot_id"
+[relationships.evidence]
+source = "Guard 6 cohort balance check: equal representation of CRY1 (cry1_7dli) and CRY2 (cry2_7v8z) across 16 assay slots yields 8/16 CRY2 clearing N >= 8 per isoform."
+locator = "data/assay_panel_16.csv :: is_cry2 (generated by scripts/stage_assay_panel.py)"
+extracted_by = "sa_assay_panel"
+
+[[relationships]]
+id = "ASSAY_PANEL_RCSB_PDB_ONLY"
+x = "assay_panel_16.rcsb_pdb_verified_ok"
+y = "assay_panel_16.rcsb_pdb_verified_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.75, 1.0]
+p_null = 0.5
+resampling_unit = "assay_slot_id"
+[relationships.evidence]
+source = "RCSB PDB-only structural curation guard: every staged slot references a deposited RCSB entry listed in pdb_only_structures_18.csv and excludes all 6 entries in quarantined_non_pdb_6.csv."
+locator = "data/assay_panel_16.csv :: rcsb_pdb_verified_ok (source zip pdb_only_structures_18.csv & quarantined_non_pdb_6.csv)"
+extracted_by = "sa_assay_panel"
+
+[[relationships]]
+id = "ASSAY_PANEL_BLIND_ID_UNIQUE"
+x = "assay_panel_16.blind_id_unique_ok"
+y = "assay_panel_16.blind_id_unique_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.75, 1.0]
+p_null = 0.5
+resampling_unit = "assay_slot_id"
+[relationships.evidence]
+source = "Blinding hygiene guard: deterministic seeded shuffle assigns unique BLD_01..BLD_16 identifiers hiding raw ITbM/control names from wet-lab operators."
+locator = "data/assay_panel_16.csv :: blind_id_unique_ok (generated by scripts/stage_assay_panel.py)"
+extracted_by = "sa_assay_panel"
+
+[[relationships]]
+id = "ASSAY_PANEL_STRUCTURE_RESOLUTION"
+x = "assay_panel_16.structure_resolution_A"
+y = "assay_panel_16.structure_resolution_A"
+kind = "value"
+method = "mean"
+claimed_range = [1.8, 2.5]
+resampling_unit = "assay_slot_id"
+[relationships.evidence]
+source = "Template crystallographic resolution check over the 16 staged slots referencing deposited RCSB PDB 7DLI (2.20 A) and 7V8Z (1.95 A) from pdb_only_structures_18.csv."
+locator = "data/assay_panel_16.csv :: structure_resolution_A"
+extracted_by = "sa_assay_panel"
+
+[[relationships]]
+id = "PLANTED_BAD_REFUSED_CONTROL"
+x = "planted_bad_8.falsely_accepted"
+y = "planted_bad_8.falsely_accepted"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.5]
+p_null = 0.5
+resampling_unit = "fixture_id"
+[relationships.evidence]
+source = "NEGATIVE CONTROL: Eight planted corrupt assay rows (duplicate blind ID, missing positive control, wrong isoform structure, three quarantined non-PDB structures, missing assay protocol, unblinded compound ID) must be rejected by validate_assay_row with falsely_accepted = 0."
+locator = "data/planted_bad_8.csv :: falsely_accepted (generated by scripts/stage_controls.py)"
+extracted_by = "sa_assay_controls"
+
+[[relationships]]
+id = "CLEAN_FIXTURES_PASS_KNOWN_ANSWER"
+x = "clean_fixtures_8.accepted_ok"
+y = "clean_fixtures_8.accepted_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+p_null = 0.5
+resampling_unit = "fixture_id"
+[relationships.evidence]
+source = "KNOWN ANSWER: Eight clean twin assay rows paired 1-to-1 with planted_bad_8 (each single fault repaired) must pass validate_assay_row with accepted_ok = 1."
+locator = "data/clean_fixtures_8.csv :: accepted_ok (generated by scripts/stage_controls.py)"
+extracted_by = "sa_assay_controls"
+
+[[relationships]]
+id = "COORDINATE_OFFSET_KNOWN_ANSWER"
+x = "clean_fixtures_8.recovered_offset_A"
+y = "clean_fixtures_8.recovered_offset_A"
+kind = "value"
+method = "mean"
+claimed = 2.5
+resampling_unit = "fixture_id"
+[relationships.evidence]
+source = "KNOWN ANSWER: Non-zero coordinate displacement translation ruler check over 8 anchor offsets spanning 2.00 to 3.00 angstrom (exact mean 2.50 angstrom) recovered by measure_coordinate_displacement_A without superposition."
+locator = "data/clean_fixtures_8.csv :: recovered_offset_A (generated by scripts/stage_controls.py)"
+extracted_by = "sa_assay_controls"
+
+[[relationships]]
+id = "RANDOM_GAUSSIAN_NULL_CONTROL"
+x = "random_null_24.gaussian_null"
+y = "random_null_24.gaussian_null"
+kind = "value"
+method = "mean"
+claimed_range = [-0.75, 0.75]
+resampling_unit = "null_id"
+[relationships.evidence]
+source = "RANDOM CONTROL: Uninformative standard-normal draw from random.Random(20261227).gauss(0, 1) across 24 rows checking that the mean stays inside [-0.75, 0.75]."
+locator = "data/random_null_24.csv :: gaussian_null (generated by scripts/stage_controls.py)"
+extracted_by = "sa_assay_controls"
+
+# --------------------------------------------------------------------------
+# BELIEF GRAPH (adjudicated staging guards + 2 untested wet-lab claims)
+# --------------------------------------------------------------------------
+
+[belief]
+
+[[belief.nodes]]
+id = "assay_panel_16_staged"
+kind = "reference"
+label = "Staged 16-slot CRY1/CRY2 pre-registration panel (8 CRY1 + 8 CRY2, blinded)"
+
+[[belief.nodes]]
+id = "staging_validator"
+kind = "method"
+label = "validate_assay_row integrity gate and non-superposed 3D displacement ruler"
+
+[[belief.nodes]]
+id = "rcsb_pdb_templates"
+kind = "reference"
+label = "Deposited RCSB PDB templates (cry1_7dli, cry2_7v8z) excluding quarantined_non_pdb_6"
+
+[[belief.nodes]]
+id = "blinding_protocol"
+kind = "condition"
+label = "Unique seeded blinded identifiers (BLD_01..BLD_16) paired with KL001/SHP656 and DMSO controls"
+
+[[belief.nodes]]
+id = "displacement_ruler"
+kind = "method"
+label = "Non-superposed Euclidean distance ruler for co-crystal and water-anchor QC"
+
+[[belief.nodes]]
+id = "gaussian_null_baseline"
+kind = "reference"
+label = "Seeded standard-normal null control (N = 24, seed 20261227)"
+
+[[belief.nodes]]
+id = "per2_dluc_activity_measured"
+kind = "quantity"
+label = "Prospective Per2-dLuc circadian period/amplitude readout across the 16 staged slots"
+
+[[belief.nodes]]
+id = "cocrystal_wa1_wa2_verified"
+kind = "condition"
+label = "Prospective X-ray co-crystal verification of conserved WA1/WA2 pocket hydration geometry"
+
+[[belief.claims]]
+subject = "assay_panel_16_staged"
+predicate = "is_validated_against"
+object = "staging_validator"
+tested_by = "ASSAY_PANEL_COMPLETE_16"
+
+[[belief.claims]]
+subject = "assay_panel_16_staged"
+predicate = "depends_on"
+object = "rcsb_pdb_templates"
+tested_by = "ASSAY_PANEL_RCSB_PDB_ONLY"
+
+[[belief.claims]]
+subject = "assay_panel_16_staged"
+predicate = "depends_on"
+object = "blinding_protocol"
+tested_by = "ASSAY_PANEL_BLIND_ID_UNIQUE"
+
+[[belief.claims]]
+subject = "staging_validator"
+predicate = "is_validated_against"
+object = "rcsb_pdb_templates"
+tested_by = "PLANTED_BAD_REFUSED_CONTROL"
+
+[[belief.claims]]
+subject = "staging_validator"
+predicate = "preserves_ordering_of"
+object = "blinding_protocol"
+tested_by = "CLEAN_FIXTURES_PASS_KNOWN_ANSWER"
+
+[[belief.claims]]
+subject = "displacement_ruler"
+predicate = "is_validated_against"
+object = "rcsb_pdb_templates"
+tested_by = "COORDINATE_OFFSET_KNOWN_ANSWER"
+
+[[belief.claims]]
+subject = "staging_validator"
+predicate = "is_validated_against"
+object = "gaussian_null_baseline"
+tested_by = "RANDOM_GAUSSIAN_NULL_CONTROL"
+
+[[belief.claims]]
+subject = "per2_dluc_activity_measured"
+predicate = "depends_on"
+object = "assay_panel_16_staged"
+status = "untested"
+note = "Prospective wet-lab Per2-dLuc circadian reporter assay has not been executed yet; pre-registered claims live in context.pending.toml."
+
+[[belief.claims]]
+subject = "cocrystal_wa1_wa2_verified"
+predicate = "depends_on"
+object = "displacement_ruler"
+status = "untested"
+note = "Prospective X-ray co-crystal diffraction and WA1/WA2 hydration verification have not been executed yet; pre-registered claims live in context.pending.toml."
+
+# --------------------------------------------------------------------------
+# MULTI-AGENT RESEARCH WORKFLOW (Anthropic orchestrator-worker best practices)
+# Checked by: python check_bestpractices.py --paper multi_agent_research --root .
+# --------------------------------------------------------------------------
+[research]
+schema = "anthropic-multi-agent-research-v1"
+source = "https://www.anthropic.com/research/multi-agent-research-system"
+pattern = "orchestrator-worker"
+memory = "research/plan.md"
+subagent_log = "research/subagents.jsonl"
+artifacts_dir = "data"
+citation_gate = "results/claims.json"
+primary_sources_only = true
+require_controls = true
+require_known_answer = true
+max_parallel_subagents = 5
+min_parallel_tools = 3
+
+[research.roles.lead_researcher]
+decides = "strategy, effort tier, subagent decomposition, synthesis, stop/iterate"
+never_decides = "statistical verdicts or values without claimcheck recomputation"
+persists_plan_to = "research/plan.md"
+
+[research.roles.subagent]
+decides = "search queries, interleaved tool evaluation, artifact writing in owned paths"
+never_decides = "scope outside task_boundaries or final citations/verdicts"
+required_brief_fields = ["objective", "output_format", "tools_and_sources", "task_boundaries"]
+handoff = "filesystem"
+
+[research.roles.citation_agent]
+decides = "claim-to-source attribution, evidence locators, end-state verification"
+never_decides = "new hypotheses or editing pre-registered predictions"
+verifies = ["claimcheck.validate", "claimcheck.relate", "claimcheck.scrutiny", "claimcheck.grading"]
+
+[research.effort_scaling.simple]
+max_agents = 1
+min_tool_calls = 3
+max_tool_calls = 10
+when = "Single fact-finding or one focused claim check."
+
+[research.effort_scaling.comparison]
+min_subagents = 2
+max_subagents = 4
+min_tool_calls_per_subagent = 10
+max_tool_calls_per_subagent = 15
+when = "Direct comparison across 2-4 conditions, baselines, or sources."
+
+[research.effort_scaling.complex]
+min_subagents = 5
+max_subagents = 15
+wave_size = 5
+min_tool_calls_per_subagent = 10
+max_tool_calls_per_subagent = 25
+when = "Breadth-first multi-source investigation exceeding one context window."

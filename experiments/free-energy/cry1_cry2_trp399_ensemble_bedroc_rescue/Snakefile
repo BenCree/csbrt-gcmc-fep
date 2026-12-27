@@ -1,0 +1,95 @@
+# Workflow for cry1_cry2_trp399_ensemble_bedroc_rescue (F2).
+#
+#   snakemake -n
+#   snakemake -c1
+#   python3 -m claimcheck.validate . --check
+#   python3 -m claimcheck.scrutiny . --check
+#   python3 -m claimcheck.grading .
+#   python3 check_bestpractices.py --paper multi_agent_research --root . --severity must
+
+import importlib.util
+import sys
+from pathlib import Path
+
+if importlib.util.find_spec("claimcheck") is None:
+    _fallback = Path("/home/ben/code/claimcheck")
+    if _fallback.is_dir():
+        sys.path.insert(0, str(_fallback))
+
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+BASIN_CSVS = [
+    "data/basin_in_252.csv",
+    "data/basin_mid_252.csv",
+    "data/basin_out_252.csv",
+    "data/basin_chi2_252.csv",
+]
+CONTROL_CSVS = [
+    "data/planted_ensemble_bad_8.csv",
+    "data/clean_ensemble_fixtures_8.csv",
+    "data/chi_offset_ka_8.csv",
+]
+
+rule all:
+    input:
+        BASIN_CSVS,
+        CONTROL_CSVS,
+        "results/claims.json",
+        "results/belief.json",
+        "results/croissant.json",
+        "results/graph.ttl",
+        "results/dcat.ttl",
+
+
+rule stage_basin_in:
+    input:
+        script="scripts/stage_basin_in.py",
+        zip_archive="../../../deliverables/cry1_cry2_paper_deck_and_data_2026-12-23.zip",
+    output:
+        "data/basin_in_252.csv",
+    shell:
+        "python3 {input.script}"
+
+
+rule stage_basin_mid:
+    input:
+        script="scripts/stage_basin_mid.py",
+        zip_archive="../../../deliverables/cry1_cry2_paper_deck_and_data_2026-12-23.zip",
+    output:
+        "data/basin_mid_252.csv",
+    shell:
+        "python3 {input.script}"
+
+
+rule stage_basin_out:
+    input:
+        script="scripts/stage_basin_out.py",
+        zip_archive="../../../deliverables/cry1_cry2_paper_deck_and_data_2026-12-23.zip",
+    output:
+        "data/basin_out_252.csv",
+    shell:
+        "python3 {input.script}"
+
+
+rule stage_basin_chi2:
+    input:
+        script="scripts/stage_basin_chi2.py",
+        zip_archive="../../../deliverables/cry1_cry2_paper_deck_and_data_2026-12-23.zip",
+    output:
+        "data/basin_chi2_252.csv",
+    shell:
+        "python3 {input.script}"
+
+
+rule stage_controls:
+    input:
+        script="scripts/stage_controls.py",
+    output:
+        "data/planted_ensemble_bad_8.csv",
+        "data/clean_ensemble_fixtures_8.csv",
+        "data/chi_offset_ka_8.csv",
+    shell:
+        "python3 {input.script}"
+
+
+include: _CLAIMCHECK_RULES

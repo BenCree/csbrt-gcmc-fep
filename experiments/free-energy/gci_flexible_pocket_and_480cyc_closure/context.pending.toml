@@ -1,0 +1,120 @@
+# Post-GPU pre-registered claims for F4 (`gci_flexible_pocket_and_480cyc_closure`).
+# Do NOT merge into context.toml until RTX 4090 production receipts arrive and pass
+# Guard-8 + two-sided receipt validation. No GPU output CSVs exist yet.
+
+[meta]
+family = "gci_f4"
+experiment = "gci_flexible_pocket_and_480cyc_closure"
+preregistered_date = "2026-12-27"
+status = "pending_gpu_execution"
+budget_rtx4090_gpu_h = 228.80
+arm_4b_gpu_h = 68.80
+arm_4a_gpu_h = 160.00
+
+[[datasets]]
+id = "arm4a_480cyc_hyst_paired_16"
+origin = "computed"
+level = "real"
+files = ["data/post_gpu/arm4a_480cyc_hyst_paired_16.csv"]
+title = "Post-GPU paired wet-minus-dry 480-cycle 44-window SPO-GCMC hysteresis table (8 EV-A71 HS001 + 4 CRY1 7DLI + 4 CRY2 7V8Z pairs)"
+
+[[datasets]]
+id = "arm4a_480cyc_wall_leak_32"
+origin = "computed"
+level = "real"
+files = ["data/post_gpu/arm4a_480cyc_wall_leak_32.csv"]
+title = "Post-GPU low-B active-wall boundary water leakage per Arm 4A task"
+
+[[datasets]]
+id = "arm4b_cry1_flex_vs_rigid_8"
+origin = "computed"
+level = "real"
+files = ["data/post_gpu/arm4b_cry1_flex_vs_rigid_8.csv"]
+title = "Post-GPU paired Trp399-free minus rigid-pocket GCI free-energy shifts on CRY1 (6KX4, 7DLI)"
+
+[[datasets]]
+id = "arm4b_cry2_flex_vs_rigid_8"
+origin = "computed"
+level = "real"
+files = ["data/post_gpu/arm4b_cry2_flex_vs_rigid_8.csv"]
+title = "Post-GPU paired Trp417-free minus rigid-pocket GCI free-energy shifts on CRY2 (4I6E, 7EJ9)"
+
+[[variables]]
+dataset = "arm4a_480cyc_hyst_paired_16"
+name = "dg_wet_minus_dry_kcal_mol"
+unit = "kcal/mol"
+description = "Paired wet-start minus dry-start 44-window 1D GC-MBAR hydration free-energy hysteresis at 480 cycles."
+
+[[variables]]
+dataset = "arm4a_480cyc_wall_leak_32"
+name = "mean_low_b_leak_waters"
+unit = "1"
+description = "Mean water count leaking across the active-wall boundary at low Adams B (expected < 0.10 waters)."
+
+[[variables]]
+dataset = "arm4b_cry1_flex_vs_rigid_8"
+name = "dg_trp399_free_minus_rigid_kcal_mol"
+unit = "kcal/mol"
+description = "Paired CRY1 Trp399-free minus rigid-pocket 44-window GCI free-energy difference."
+
+[[variables]]
+dataset = "arm4b_cry2_flex_vs_rigid_8"
+name = "dg_trp417_free_minus_rigid_kcal_mol"
+unit = "kcal/mol"
+description = "Paired CRY2 Trp417-free minus rigid-pocket 44-window GCI free-energy difference."
+
+[[relationships]]
+id = "F4_4A_H1_480CYC_HYSTERESIS_CLOSES"
+family = "gci_f4"
+x = "arm4a_480cyc_hyst_paired_16.dg_wet_minus_dry_kcal_mol"
+y = "arm4a_480cyc_hyst_paired_16.dg_wet_minus_dry_kcal_mol"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [-0.5, 0.5]
+resampling_unit = "pair_id"
+[relationships.evidence]
+source = "Pre-registered Arm 4A primary prediction (family gci_f4): 480-cycle 44-window bidirectional SPO-GCMC closes wet-minus-dry hysteresis within [-0.5, 0.5] kcal/mol."
+locator = "context.pending.toml#F4_4A_H1_480CYC_HYSTERESIS_CLOSES"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F4_4A_WALL_LEAK_LOW_B_CONTROL"
+family = "gci_f4"
+x = "arm4a_480cyc_wall_leak_32.mean_low_b_leak_waters"
+y = "arm4a_480cyc_wall_leak_32.mean_low_b_leak_waters"
+kind = "value"
+method = "mean"
+claimed_range = [0.0, 0.10]
+resampling_unit = "task_uid"
+[relationships.evidence]
+source = "CONTROL (pre-registered family gci_f4): Active-wall restraints keep low-B boundary leakage strictly below 0.10 waters across all 32 Arm 4A tasks."
+locator = "context.pending.toml#F4_4A_WALL_LEAK_LOW_B_CONTROL"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F4_4B_CRY1_TRP399_FLEX_SHIFT"
+family = "gci_f4"
+x = "arm4b_cry1_flex_vs_rigid_8.dg_trp399_free_minus_rigid_kcal_mol"
+y = "arm4b_cry1_flex_vs_rigid_8.dg_trp399_free_minus_rigid_kcal_mol"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [-2.0, 2.0]
+resampling_unit = "pair_id"
+[relationships.evidence]
+source = "Pre-registered Arm 4B CRY1 prediction (family gci_f4): Releasing Trp399 sidechain (k_Trp = 0) yields a bounded, non-catastrophic hydration free-energy shift relative to rigid-pocket GCI (paired exact sign-flip test)."
+locator = "context.pending.toml#F4_4B_CRY1_TRP399_FLEX_SHIFT"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F4_4B_CRY2_TRP417_FLEX_SHIFT"
+family = "gci_f4"
+x = "arm4b_cry2_flex_vs_rigid_8.dg_trp417_free_minus_rigid_kcal_mol"
+y = "arm4b_cry2_flex_vs_rigid_8.dg_trp417_free_minus_rigid_kcal_mol"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [-2.0, 2.0]
+resampling_unit = "pair_id"
+[relationships.evidence]
+source = "Pre-registered Arm 4B CRY2 prediction (family gci_f4): Releasing Trp417 sidechain (k_Trp = 0) yields a bounded, non-catastrophic hydration free-energy shift relative to rigid-pocket GCI (paired exact sign-flip test)."
+locator = "context.pending.toml#F4_4B_CRY2_TRP417_FLEX_SHIFT"
+extracted_by = "lead_researcher"

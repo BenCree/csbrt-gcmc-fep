@@ -1,0 +1,1307 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "openfe_interleaved_spo_rbfe",
+  "description": "F3 pre-GPU specification and staging for masked active-wall SPO-GCMC interleaved inside OpenFE 1.10.0 HREX across Hsp90 3RLP and CRY1/CRY2 star maps",
+  "https://w3id.org/claimcheck/ns#context": "Pre-GPU verification bundle for F3. Stage 3A stages all 13 real Hsp90 3RLP edges x 3 replicates (39 tasks; W903 clash tracked on cmpd_13 -> cmpd_17; 22 initial lambda windows on ring-breaking edges cmpd_9 -> cmpd_7 and cmpd_9 -> cmpd_8; 156.0 GPU-h at 2.5 ns/win or 312.0 GPU-h at 5.0 ns/win). Stage 3B stages 8 neutral PDB-only CRY1 edges around KL001 (cry1_7dli) and 8 neutral PDB-only CRY2 edges around SHP656 (cry2_7v8z/cry2_7ej9) x 3 replicates (48 tasks; 192.0 GPU-h at 2.5 ns/win or 384.0 GPU-h at 5.0 ns/win). Empirical RTX 4090 timing basis derives from the j0/j1 fep_ab on/off ratio (9,855 / 4,218 s = 2.34x; 4.00 GPU-h/task at 2.5 ns/win, 8.00 GPU-h/task at 5.0 ns/win). Exact Clopper-Pearson 95% intervals at n=24 put the lower bound for 24/24 at 0.8575, so CRY1/CRY2 binomial_count checks use [0.85, 1.0]; Hsp90 at n=39 puts 39/39 at 0.9097 and uses [0.9, 1.0]; hook contract at n=12 uses [0.7, 1.0]; 8-fixture controls use [0.0, 0.5] and [0.5, 1.0].",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_hook_contract_12_csv",
+      "name": "data_hook_contract_12_csv",
+      "contentUrl": "../data/hook_contract_12.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "f51b557e7722834b0da4571fa216ad11b497d009797a830d25a62064c5599123",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_hsp90_39_tasks_csv",
+      "name": "data_hsp90_39_tasks_csv",
+      "contentUrl": "../data/hsp90_39_tasks.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "41f235c57278beda0f9cbbac796156012db3105e00ea0b06ec25118c903f2cad",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_cry1_24_tasks_csv",
+      "name": "data_cry1_24_tasks_csv",
+      "contentUrl": "../data/cry1_24_tasks.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "e4adddbbe45f42ca0d124c891c7434b51751fd5303e32ce2d4e0dbc1a78367e9",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_cry2_24_tasks_csv",
+      "name": "data_cry2_24_tasks_csv",
+      "contentUrl": "../data/cry2_24_tasks.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "b0964e3cc0a92257ddca54ce4eb35cfa6e62cfe72c1cfc2565dff3140d310bfc",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_planted_hrex_bad_8_csv",
+      "name": "data_planted_hrex_bad_8_csv",
+      "contentUrl": "../data/planted_hrex_bad_8.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "37b406967cb6f4873e0a6534485f459e6fdc99ab7a3c28ad131d3fc665d3c404",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_clean_hrex_fixtures_8_csv",
+      "name": "data_clean_hrex_fixtures_8_csv",
+      "contentUrl": "../data/clean_hrex_fixtures_8.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "c615af6e85c4698ef34a4b0198ce9e364fc23027a7c23bafb0bd87662884dc68",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_cycle_closure_ka_8_csv",
+      "name": "data_cycle_closure_ka_8_csv",
+      "contentUrl": "../data/cycle_closure_ka_8.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "3120fac0554e727c4902974fe1c1241e63279581bad3d727007193e103be4e97",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_frame_offset_ka_8_csv",
+      "name": "data_frame_offset_ka_8_csv",
+      "contentUrl": "../data/frame_offset_ka_8.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "06042a1095d7d730833c772b638ebed5e0d404617c76eeded94403e392668eb6",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_hook_contract_12_csv_records",
+      "name": "data_hook_contract_12_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "hook_contract_12",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_hook_contract_12_csv_records/contract_id",
+          "name": "contract_id",
+          "description": "Unique identifier for each of the 12 SPO-GCMC/OpenFE HREX interface contract items.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_hook_contract_12_csv"
+            },
+            "extract": {
+              "column": "contract_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hook_contract_12_csv_records/verified_in_spec_ok",
+          "name": "verified_in_spec_ok",
+          "description": "Binary indicator (1 if programmatic AST/regex/YAML/git checks against read-only csbrt/src/csbrt passed).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_hook_contract_12_csv"
+            },
+            "extract": {
+              "column": "verified_in_spec_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "12-item masked active-wall SPO-GCMC + OpenFE 1.10.0 HREX interface contract verified read-only against csbrt/src/csbrt"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_hsp90_39_tasks_csv_records",
+      "name": "data_hsp90_39_tasks_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "hsp90_39_tasks",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_hsp90_39_tasks_csv_records/task_id",
+          "name": "task_id",
+          "description": "Unique Stage 3A task identifier (13 edges x 3 replicates = 39).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_hsp90_39_tasks_csv"
+            },
+            "extract": {
+              "column": "task_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hsp90_39_tasks_csv_records/staged_ok",
+          "name": "staged_ok",
+          "description": "Binary indicator (1 if Stage 3A Hsp90 task satisfied all pre-GPU staging invariants).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_hsp90_39_tasks_csv"
+            },
+            "extract": {
+              "column": "staged_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hsp90_39_tasks_csv_records/unique_seed_ok",
+          "name": "unique_seed_ok",
+          "description": "Binary indicator (1 if run_seed and gcmc_seed are globally unique and disjoint from Stage-2 seeds).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_hsp90_39_tasks_csv"
+            },
+            "extract": {
+              "column": "unique_seed_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hsp90_39_tasks_csv_records/zero_charge_ok",
+          "name": "zero_charge_ok",
+          "description": "Binary indicator (1 if net formal charge change chg_diff == 0).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_hsp90_39_tasks_csv"
+            },
+            "extract": {
+              "column": "zero_charge_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hsp90_39_tasks_csv_records/guard8_reconciled_ok",
+          "name": "guard8_reconciled_ok",
+          "description": "Binary indicator (1 if wall_seconds * gres_gpu / 3600 exactly equals gpu_hours for both 2.5 ns and 5.0 ns tiers).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_hsp90_39_tasks_csv"
+            },
+            "extract": {
+              "column": "guard8_reconciled_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hsp90_39_tasks_csv_records/gpu_hours_2p5ns",
+          "name": "gpu_hours_2p5ns",
+          "description": "Planned RTX 4090 GPU-hours per task at 2.5 ns/window (4.00 GPU-h/task; 39 tasks = 156.0 GPU-h).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hsp90_39_tasks_csv"
+            },
+            "extract": {
+              "column": "gpu_hours_2p5ns"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "h",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hsp90_39_tasks_csv_records/gpu_hours_5ns",
+          "name": "gpu_hours_5ns",
+          "description": "Planned RTX 4090 GPU-hours per task at 5.0 ns/window (8.00 GPU-h/task; 39 tasks = 312.0 GPU-h).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hsp90_39_tasks_csv"
+            },
+            "extract": {
+              "column": "gpu_hours_5ns"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "h",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hsp90_39_tasks_csv_records/random_gaussian",
+          "name": "random_gaussian",
+          "description": "Seeded standard normal draw (seed 20261227) across 39 Hsp90 tasks serving as null control.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hsp90_39_tasks_csv"
+            },
+            "extract": {
+              "column": "random_gaussian"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Stage 3A manifest: 13 real Hsp90 3RLP edges x 3 replicates (39 tasks) with ring-breaking 22-window flags, W903 tracking on cmpd_13->cmpd_17, and Guard-8 GPU-hour reconciliation"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_cry1_24_tasks_csv_records",
+      "name": "data_cry1_24_tasks_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "cry1_24_tasks",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry1_24_tasks_csv_records/task_id",
+          "name": "task_id",
+          "description": "Unique Stage 3B CRY1 task identifier (8 edges x 3 replicates = 24).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry1_24_tasks_csv"
+            },
+            "extract": {
+              "column": "task_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry1_24_tasks_csv_records/staged_ok",
+          "name": "staged_ok",
+          "description": "Binary indicator (1 if Stage 3B CRY1 task satisfied all pre-GPU staging invariants).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry1_24_tasks_csv"
+            },
+            "extract": {
+              "column": "staged_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry1_24_tasks_csv_records/unique_seed_ok",
+          "name": "unique_seed_ok",
+          "description": "Binary indicator (1 if CRY1 run_seed and gcmc_seed are unique and disjoint from Hsp90 and CRY2).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry1_24_tasks_csv"
+            },
+            "extract": {
+              "column": "unique_seed_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry1_24_tasks_csv_records/zero_charge_ok",
+          "name": "zero_charge_ok",
+          "description": "Binary indicator (1 if ligand_b_charge_e == hub_charge_e == 0, chg_diff == 0).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry1_24_tasks_csv"
+            },
+            "extract": {
+              "column": "zero_charge_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry1_24_tasks_csv_records/pdb_only_ok",
+          "name": "pdb_only_ok",
+          "description": "Binary indicator (1 if strictly PDB-only structure cry1_7dli verified accepted_rcsb_pdb_ok == 1).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry1_24_tasks_csv"
+            },
+            "extract": {
+              "column": "pdb_only_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry1_24_tasks_csv_records/guard8_reconciled_ok",
+          "name": "guard8_reconciled_ok",
+          "description": "Binary indicator (1 if wall_seconds * gres_gpu / 3600 exactly equals gpu_hours for both 2.5 ns and 5.0 ns tiers).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry1_24_tasks_csv"
+            },
+            "extract": {
+              "column": "guard8_reconciled_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry1_24_tasks_csv_records/gpu_hours_2p5ns",
+          "name": "gpu_hours_2p5ns",
+          "description": "Planned RTX 4090 GPU-hours per CRY1 task at 2.5 ns/window (4.00 GPU-h/task; 24 tasks = 96.0 GPU-h).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry1_24_tasks_csv"
+            },
+            "extract": {
+              "column": "gpu_hours_2p5ns"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "h",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry1_24_tasks_csv_records/gpu_hours_5ns",
+          "name": "gpu_hours_5ns",
+          "description": "Planned RTX 4090 GPU-hours per CRY1 task at 5.0 ns/window (8.00 GPU-h/task; 24 tasks = 192.0 GPU-h).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry1_24_tasks_csv"
+            },
+            "extract": {
+              "column": "gpu_hours_5ns"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "h",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Stage 3B CRY1 manifest: 8 neutral PDB-only star-map edges around KL001 (cry1_7dli) x 3 replicates (24 tasks) with Guard-8 GPU-hour reconciliation"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_cry2_24_tasks_csv_records",
+      "name": "data_cry2_24_tasks_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "cry2_24_tasks",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry2_24_tasks_csv_records/task_id",
+          "name": "task_id",
+          "description": "Unique Stage 3B CRY2 task identifier (8 edges x 3 replicates = 24).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry2_24_tasks_csv"
+            },
+            "extract": {
+              "column": "task_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry2_24_tasks_csv_records/staged_ok",
+          "name": "staged_ok",
+          "description": "Binary indicator (1 if Stage 3B CRY2 task satisfied all pre-GPU staging invariants).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry2_24_tasks_csv"
+            },
+            "extract": {
+              "column": "staged_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry2_24_tasks_csv_records/unique_seed_ok",
+          "name": "unique_seed_ok",
+          "description": "Binary indicator (1 if CRY2 run_seed and gcmc_seed are unique and disjoint from Hsp90 and CRY1).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry2_24_tasks_csv"
+            },
+            "extract": {
+              "column": "unique_seed_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry2_24_tasks_csv_records/zero_charge_ok",
+          "name": "zero_charge_ok",
+          "description": "Binary indicator (1 if ligand_b_charge_e == hub_charge_e == 0, chg_diff == 0).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry2_24_tasks_csv"
+            },
+            "extract": {
+              "column": "zero_charge_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry2_24_tasks_csv_records/pdb_only_ok",
+          "name": "pdb_only_ok",
+          "description": "Binary indicator (1 if strictly PDB-only structure cry2_7v8z or cry2_7ej9 verified accepted_rcsb_pdb_ok == 1).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry2_24_tasks_csv"
+            },
+            "extract": {
+              "column": "pdb_only_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry2_24_tasks_csv_records/guard8_reconciled_ok",
+          "name": "guard8_reconciled_ok",
+          "description": "Binary indicator (1 if wall_seconds * gres_gpu / 3600 exactly equals gpu_hours for both 2.5 ns and 5.0 ns tiers).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry2_24_tasks_csv"
+            },
+            "extract": {
+              "column": "guard8_reconciled_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry2_24_tasks_csv_records/gpu_hours_2p5ns",
+          "name": "gpu_hours_2p5ns",
+          "description": "Planned RTX 4090 GPU-hours per CRY2 task at 2.5 ns/window (4.00 GPU-h/task; 24 tasks = 96.0 GPU-h).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry2_24_tasks_csv"
+            },
+            "extract": {
+              "column": "gpu_hours_2p5ns"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "h",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry2_24_tasks_csv_records/gpu_hours_5ns",
+          "name": "gpu_hours_5ns",
+          "description": "Planned RTX 4090 GPU-hours per CRY2 task at 5.0 ns/window (8.00 GPU-h/task; 24 tasks = 192.0 GPU-h).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry2_24_tasks_csv"
+            },
+            "extract": {
+              "column": "gpu_hours_5ns"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "h",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Stage 3B CRY2 manifest: 8 neutral PDB-only star-map edges around SHP656 (cry2_7v8z/cry2_7ej9) x 3 replicates (24 tasks) with Guard-8 GPU-hour reconciliation"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_planted_hrex_bad_8_csv_records",
+      "name": "data_planted_hrex_bad_8_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "planted_hrex_bad_8",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_planted_hrex_bad_8_csv_records/fixture_id",
+          "name": "fixture_id",
+          "description": "Identifier for each of the 8 single-defect HREX/SPO fixtures.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_planted_hrex_bad_8_csv"
+            },
+            "extract": {
+              "column": "fixture_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_planted_hrex_bad_8_csv_records/falsely_accepted",
+          "name": "falsely_accepted",
+          "description": "Binary indicator (1 if a planted defective spec slipped past validate_spo_hrex_spec; expected 0).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_planted_hrex_bad_8_csv"
+            },
+            "extract": {
+              "column": "falsely_accepted"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "8 planted single-defect HREX/SPO specs evaluated through fail-closed validate_spo_hrex_spec"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_clean_hrex_fixtures_8_csv_records",
+      "name": "data_clean_hrex_fixtures_8_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "clean_hrex_fixtures_8",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_clean_hrex_fixtures_8_csv_records/fixture_id",
+          "name": "fixture_id",
+          "description": "Identifier for each of the 8 clean HREX/SPO fixtures.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_clean_hrex_fixtures_8_csv"
+            },
+            "extract": {
+              "column": "fixture_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_clean_hrex_fixtures_8_csv_records/accepted_ok",
+          "name": "accepted_ok",
+          "description": "Binary indicator (1 if a clean spec passed validate_spo_hrex_spec; expected 1).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_clean_hrex_fixtures_8_csv"
+            },
+            "extract": {
+              "column": "accepted_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "8 clean HREX/SPO specs across 3RLP, cry1_7dli, cry2_7v8z, and cry2_7ej9 evaluated through validate_spo_hrex_spec"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_cycle_closure_ka_8_csv_records",
+      "name": "data_cycle_closure_ka_8_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "cycle_closure_ka_8",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_cycle_closure_ka_8_csv_records/cycle_id",
+          "name": "cycle_id",
+          "description": "Identifier for each of the 8 synthetic 3-edge thermodynamic cycles.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_cycle_closure_ka_8_csv"
+            },
+            "extract": {
+              "column": "cycle_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cycle_closure_ka_8_csv_records/cycle_closure_kcal",
+          "name": "cycle_closure_kcal",
+          "description": "Sum ddg_ab + ddg_bc + ddg_ca around a synthetic 3-edge thermodynamic cycle (exact ground truth 0.0 kcal/mol).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_cycle_closure_ka_8_csv"
+            },
+            "extract": {
+              "column": "cycle_closure_kcal"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "8 synthetic 3-edge thermodynamic cycles constructed from exact ligand potentials yielding 0.0 kcal/mol closure"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_frame_offset_ka_8_csv_records",
+      "name": "data_frame_offset_ka_8_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "frame_offset_ka_8",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_frame_offset_ka_8_csv_records/frame_id",
+          "name": "frame_id",
+          "description": "Identifier for each of the 8 synthetic 3D rigid-frame translation tests.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_frame_offset_ka_8_csv"
+            },
+            "extract": {
+              "column": "frame_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_frame_offset_ka_8_csv_records/recovered_offset_a",
+          "name": "recovered_offset_a",
+          "description": "Euclidean magnitude of rigid bound-minus-free centroid translation recovered from synthetic 3D coordinates (exact ground truth 2.50 angstrom).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_frame_offset_ka_8_csv"
+            },
+            "extract": {
+              "column": "recovered_offset_a"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "angstrom",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "8 synthetic non-coplanar 3D coordinate frames with rigid +2.50 angstrom bound/free leg translation recovered by centroid difference"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "hook_contract_12.verified_in_spec_ok",
+      "y": "hook_contract_12.verified_in_spec_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.7,
+        1.0
+      ],
+      "claimedLow": 0.7,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.735352,
+      "ciHigh": 1.0,
+      "nUnits": 12,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.7354, 1] for the share = 1 (12 of 12 contract_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.000488 against 0.5), 12 independent contract_id(s), nothing resampled lies within the claimed range [0.7, 1]",
+      "evidenceSource": "Read-only programmatic inspection of csbrt/src/csbrt/{prepare_fep.py,run_fep_leg.py,gci_rex.py,seeding.py,pipeline_utils.py,openfe_settings.yaml} confirming 12/12 SPO-GCMC/OpenFE HREX hook contract items.",
+      "evidenceLocator": "data/hook_contract_12.csv :: verified_in_spec_ok",
+      "extractedBy": "scripts/spec_hrex_spo_hook.py",
+      "level": "reference"
+    },
+    {
+      "x": "hsp90_39_tasks.staged_ok",
+      "y": "hsp90_39_tasks.staged_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.9,
+        1.0
+      ],
+      "claimedLow": 0.9,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.909749,
+      "ciHigh": 1.0,
+      "nUnits": 39,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.9097, 1] for the share = 1 (39 of 39 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 3.64e-12 against 0.5), 39 independent task_id(s), nothing resampled lies within the claimed range [0.9, 1]",
+      "evidenceSource": "All 13 real Hsp90 3RLP edges from hsp90_3rlp_openfe/data/edges.csv and full_195_tasks.tsv staged x 3 replicates (39 tasks) with W903 tracking on cmpd_13->cmpd_17 and 22-window flags on ring-breaking edges.",
+      "evidenceLocator": "data/hsp90_39_tasks.csv :: staged_ok",
+      "extractedBy": "scripts/stage_hsp90_39.py",
+      "level": "reference"
+    },
+    {
+      "x": "hsp90_39_tasks.unique_seed_ok",
+      "y": "hsp90_39_tasks.unique_seed_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.9,
+        1.0
+      ],
+      "claimedLow": 0.9,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.909749,
+      "ciHigh": 1.0,
+      "nUnits": 39,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.9097, 1] for the share = 1 (39 of 39 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 3.64e-12 against 0.5), 39 independent task_id(s), nothing resampled lies within the claimed range [0.9, 1]",
+      "evidenceSource": "Stage 3A deterministic seed namespaces (300100000+, 300110000+) verified unique and disjoint from all Stage-2 full_195_tasks.tsv seeds.",
+      "evidenceLocator": "data/hsp90_39_tasks.csv :: unique_seed_ok",
+      "extractedBy": "scripts/stage_hsp90_39.py",
+      "level": "reference"
+    },
+    {
+      "x": "hsp90_39_tasks.zero_charge_ok",
+      "y": "hsp90_39_tasks.zero_charge_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.9,
+        1.0
+      ],
+      "claimedLow": 0.9,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.909749,
+      "ciHigh": 1.0,
+      "nUnits": 39,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.9097, 1] for the share = 1 (39 of 39 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 3.64e-12 against 0.5), 39 independent task_id(s), nothing resampled lies within the claimed range [0.9, 1]",
+      "evidenceSource": "All 13 real Hsp90 3RLP edges verified chg_diff == 0 against hsp90_3rlp_openfe/data/edges.csv.",
+      "evidenceLocator": "data/hsp90_39_tasks.csv :: zero_charge_ok",
+      "extractedBy": "scripts/stage_hsp90_39.py",
+      "level": "reference"
+    },
+    {
+      "x": "hsp90_39_tasks.guard8_reconciled_ok",
+      "y": "hsp90_39_tasks.guard8_reconciled_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.9,
+        1.0
+      ],
+      "claimedLow": 0.9,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.909749,
+      "ciHigh": 1.0,
+      "nUnits": 39,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.9097, 1] for the share = 1 (39 of 39 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 3.64e-12 against 0.5), 39 independent task_id(s), nothing resampled lies within the claimed range [0.9, 1]",
+      "evidenceSource": "Guard-8 arithmetic reconciliation wall_seconds * gres_gpu / 3600 == gpu_hours verified across all 39 Hsp90 tasks for both 2.5 ns/win (4.00 GPU-h/task = 156.0 GPU-h) and 5.0 ns/win (8.00 GPU-h/task = 312.0 GPU-h).",
+      "evidenceLocator": "data/hsp90_39_tasks.csv :: guard8_reconciled_ok, gpu_hours_2p5ns, gpu_hours_5ns",
+      "extractedBy": "scripts/stage_hsp90_39.py",
+      "level": "reference"
+    },
+    {
+      "x": "cry1_24_tasks.staged_ok",
+      "y": "cry1_24_tasks.staged_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.85,
+        1.0
+      ],
+      "claimedLow": 0.85,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.857526,
+      "ciHigh": 1.0,
+      "nUnits": 24,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.8575, 1] for the share = 1 (24 of 24 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 1.19e-07 against 0.5), 24 independent task_id(s), nothing resampled lies within the claimed range [0.85, 1]",
+      "evidenceSource": "8 neutral PDB-only CRY1 star-map edges around KL001 (cry1_7dli) staged x 3 replicates (24 tasks) from deliverables/cry1_cry2_paper_deck_and_data_2026-12-23.zip; exact CP lower bound for 24/24 is 0.8575.",
+      "evidenceLocator": "data/cry1_24_tasks.csv :: staged_ok",
+      "extractedBy": "scripts/stage_cry1_24.py",
+      "level": "reference"
+    },
+    {
+      "x": "cry1_24_tasks.zero_charge_ok",
+      "y": "cry1_24_tasks.zero_charge_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.85,
+        1.0
+      ],
+      "claimedLow": 0.85,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.857526,
+      "ciHigh": 1.0,
+      "nUnits": 24,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.8575, 1] for the share = 1 (24 of 24 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 1.19e-07 against 0.5), 24 independent task_id(s), nothing resampled lies within the claimed range [0.85, 1]",
+      "evidenceSource": "All 8 CRY1 star-map leads verified ligand_charge_e == 0 against stage3_water_scored_candidates.csv and staged_cohort_12.csv (charged ITBM_13188, ITBM_31109, ITBM_31978, ITBM_32191 excluded).",
+      "evidenceLocator": "data/cry1_24_tasks.csv :: zero_charge_ok",
+      "extractedBy": "scripts/stage_cry1_24.py",
+      "level": "reference"
+    },
+    {
+      "x": "cry1_24_tasks.pdb_only_ok",
+      "y": "cry1_24_tasks.pdb_only_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.85,
+        1.0
+      ],
+      "claimedLow": 0.85,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.857526,
+      "ciHigh": 1.0,
+      "nUnits": 24,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.8575, 1] for the share = 1 (24 of 24 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 1.19e-07 against 0.5), 24 independent task_id(s), nothing resampled lies within the claimed range [0.85, 1]",
+      "evidenceSource": "Strictly PDB-only receptor cry1_7dli (7DLI) verified accepted_rcsb_pdb_ok == 1 in pdb_only_structures_18.csv.",
+      "evidenceLocator": "data/cry1_24_tasks.csv :: pdb_only_ok",
+      "extractedBy": "scripts/stage_cry1_24.py",
+      "level": "reference"
+    },
+    {
+      "x": "cry1_24_tasks.unique_seed_ok",
+      "y": "cry1_24_tasks.unique_seed_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.85,
+        1.0
+      ],
+      "claimedLow": 0.85,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.857526,
+      "ciHigh": 1.0,
+      "nUnits": 24,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.8575, 1] for the share = 1 (24 of 24 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 1.19e-07 against 0.5), 24 independent task_id(s), nothing resampled lies within the claimed range [0.85, 1]",
+      "evidenceSource": "Stage 3B CRY1 deterministic seed namespaces (300200000+, 300210000+) verified unique and disjoint from Hsp90 and CRY2.",
+      "evidenceLocator": "data/cry1_24_tasks.csv :: unique_seed_ok",
+      "extractedBy": "scripts/stage_cry1_24.py",
+      "level": "reference"
+    },
+    {
+      "x": "cry1_24_tasks.guard8_reconciled_ok",
+      "y": "cry1_24_tasks.guard8_reconciled_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.85,
+        1.0
+      ],
+      "claimedLow": 0.85,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.857526,
+      "ciHigh": 1.0,
+      "nUnits": 24,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.8575, 1] for the share = 1 (24 of 24 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 1.19e-07 against 0.5), 24 independent task_id(s), nothing resampled lies within the claimed range [0.85, 1]",
+      "evidenceSource": "Guard-8 arithmetic reconciliation wall_seconds * gres_gpu / 3600 == gpu_hours verified across all 24 CRY1 tasks for both 2.5 ns/win (4.00 GPU-h/task = 96.0 GPU-h) and 5.0 ns/win (8.00 GPU-h/task = 192.0 GPU-h).",
+      "evidenceLocator": "data/cry1_24_tasks.csv :: guard8_reconciled_ok, gpu_hours_2p5ns, gpu_hours_5ns",
+      "extractedBy": "scripts/stage_cry1_24.py",
+      "level": "reference"
+    },
+    {
+      "x": "cry2_24_tasks.staged_ok",
+      "y": "cry2_24_tasks.staged_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.85,
+        1.0
+      ],
+      "claimedLow": 0.85,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.857526,
+      "ciHigh": 1.0,
+      "nUnits": 24,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.8575, 1] for the share = 1 (24 of 24 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 1.19e-07 against 0.5), 24 independent task_id(s), nothing resampled lies within the claimed range [0.85, 1]",
+      "evidenceSource": "8 neutral PDB-only CRY2 star-map edges around SHP656 (cry2_7v8z/cry2_7ej9) staged x 3 replicates (24 tasks) from deliverables/cry1_cry2_paper_deck_and_data_2026-12-23.zip; exact CP lower bound for 24/24 is 0.8575.",
+      "evidenceLocator": "data/cry2_24_tasks.csv :: staged_ok",
+      "extractedBy": "scripts/stage_cry2_24.py",
+      "level": "reference"
+    },
+    {
+      "x": "cry2_24_tasks.zero_charge_ok",
+      "y": "cry2_24_tasks.zero_charge_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.85,
+        1.0
+      ],
+      "claimedLow": 0.85,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.857526,
+      "ciHigh": 1.0,
+      "nUnits": 24,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.8575, 1] for the share = 1 (24 of 24 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 1.19e-07 against 0.5), 24 independent task_id(s), nothing resampled lies within the claimed range [0.85, 1]",
+      "evidenceSource": "All 8 CRY2 star-map leads verified ligand_charge_e == 0 against stage3_water_scored_candidates.csv and staged_cohort_12.csv (charged ITBM_13188, ITBM_11435, ITBM_13863 excluded).",
+      "evidenceLocator": "data/cry2_24_tasks.csv :: zero_charge_ok",
+      "extractedBy": "scripts/stage_cry2_24.py",
+      "level": "reference"
+    },
+    {
+      "x": "cry2_24_tasks.pdb_only_ok",
+      "y": "cry2_24_tasks.pdb_only_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.85,
+        1.0
+      ],
+      "claimedLow": 0.85,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.857526,
+      "ciHigh": 1.0,
+      "nUnits": 24,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.8575, 1] for the share = 1 (24 of 24 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 1.19e-07 against 0.5), 24 independent task_id(s), nothing resampled lies within the claimed range [0.85, 1]",
+      "evidenceSource": "Strictly PDB-only receptors cry2_7v8z (7V8Z) and cry2_7ej9 (7EJ9, Trp417-in) verified accepted_rcsb_pdb_ok == 1 in pdb_only_structures_18.csv.",
+      "evidenceLocator": "data/cry2_24_tasks.csv :: pdb_only_ok",
+      "extractedBy": "scripts/stage_cry2_24.py",
+      "level": "reference"
+    },
+    {
+      "x": "cry2_24_tasks.unique_seed_ok",
+      "y": "cry2_24_tasks.unique_seed_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.85,
+        1.0
+      ],
+      "claimedLow": 0.85,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.857526,
+      "ciHigh": 1.0,
+      "nUnits": 24,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.8575, 1] for the share = 1 (24 of 24 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 1.19e-07 against 0.5), 24 independent task_id(s), nothing resampled lies within the claimed range [0.85, 1]",
+      "evidenceSource": "Stage 3B CRY2 deterministic seed namespaces (300300000+, 300310000+) verified unique and disjoint from Hsp90 and CRY1.",
+      "evidenceLocator": "data/cry2_24_tasks.csv :: unique_seed_ok",
+      "extractedBy": "scripts/stage_cry2_24.py",
+      "level": "reference"
+    },
+    {
+      "x": "cry2_24_tasks.guard8_reconciled_ok",
+      "y": "cry2_24_tasks.guard8_reconciled_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.85,
+        1.0
+      ],
+      "claimedLow": 0.85,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.857526,
+      "ciHigh": 1.0,
+      "nUnits": 24,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.8575, 1] for the share = 1 (24 of 24 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 1.19e-07 against 0.5), 24 independent task_id(s), nothing resampled lies within the claimed range [0.85, 1]",
+      "evidenceSource": "Guard-8 arithmetic reconciliation wall_seconds * gres_gpu / 3600 == gpu_hours verified across all 24 CRY2 tasks for both 2.5 ns/win (4.00 GPU-h/task = 96.0 GPU-h) and 5.0 ns/win (8.00 GPU-h/task = 192.0 GPU-h).",
+      "evidenceLocator": "data/cry2_24_tasks.csv :: guard8_reconciled_ok, gpu_hours_2p5ns, gpu_hours_5ns",
+      "extractedBy": "scripts/stage_cry2_24.py",
+      "level": "reference"
+    },
+    {
+      "x": "cycle_closure_ka_8.cycle_closure_kcal",
+      "y": "cycle_closure_ka_8.cycle_closure_kcal",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": 0.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.0,
+      "ciLow": -6.3e-05,
+      "ciHigh": 6.3e-05,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.0 lies within the 95% CI [-6.25e-05, 6.25e-05] for mean = 0, resampling 8 cycle_id(s)",
+      "evidenceSource": "KNOWN ANSWER: exact synthetic 3-edge cycle closure equals 0.0 kcal/mol (4-decimal CSV round-trip)",
+      "evidenceLocator": "data/cycle_closure_ka_8.csv :: cycle_closure_kcal",
+      "extractedBy": "scripts/stage_controls.py",
+      "level": "test_case"
+    },
+    {
+      "x": "frame_offset_ka_8.recovered_offset_a",
+      "y": "frame_offset_ka_8.recovered_offset_a",
+      "xUnit": "angstrom",
+      "yUnit": "angstrom",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": 2.5,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 2.50004,
+      "ciLow": 2.499974,
+      "ciHigh": 2.500112,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 2.5 lies within the 95% CI [2.5, 2.5] for mean = 2.5, resampling 8 frame_id(s)",
+      "evidenceSource": "KNOWN ANSWER: rigid +2.50 angstrom bound/free leg frame offset recovered (PDB 3-decimal round-trip)",
+      "evidenceLocator": "data/frame_offset_ka_8.csv :: recovered_offset_a",
+      "extractedBy": "scripts/stage_controls.py",
+      "level": "test_case"
+    },
+    {
+      "x": "planted_hrex_bad_8.falsely_accepted",
+      "y": "planted_hrex_bad_8.falsely_accepted",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        0.5
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 0.5,
+      "estimate": 0.0,
+      "ciLow": 0.0,
+      "ciHigh": 0.369417,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 fixture_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture_id(s), nothing resampled lies within the claimed range [0, 0.5]",
+      "evidenceSource": "NEGATIVE CONTROL: 8 planted defective HREX/SPO specs (unmasked active GCMC, missing free-leg padding, non-zero net charge, duplicate seed, BP4 swap < 0.30, quarantined non-PDB structure, unreconciled GPU-hours, ring-breaking < 15 windows) must all be refused (0/8 falsely accepted).",
+      "evidenceLocator": "data/planted_hrex_bad_8.csv :: falsely_accepted",
+      "extractedBy": "scripts/stage_controls.py",
+      "level": "test_case"
+    },
+    {
+      "x": "clean_hrex_fixtures_8.accepted_ok",
+      "y": "clean_hrex_fixtures_8.accepted_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.630583,
+      "ciHigh": 1.0,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 fixture_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture_id(s), nothing resampled lies within the claimed range [0.5, 1]",
+      "evidenceSource": "KNOWN ANSWER: 8 clean HREX/SPO fixtures spanning 3RLP, cry1_7dli, cry2_7v8z, and cry2_7ej9 must all pass validate_spo_hrex_spec (8/8 accepted).",
+      "evidenceLocator": "data/clean_hrex_fixtures_8.csv :: accepted_ok",
+      "extractedBy": "scripts/stage_controls.py",
+      "level": "test_case"
+    },
+    {
+      "x": "hsp90_39_tasks.random_gaussian",
+      "y": "hsp90_39_tasks.random_gaussian",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        -0.75,
+        0.75
+      ],
+      "claimedLow": -0.75,
+      "claimedHigh": 0.75,
+      "estimate": 0.315385,
+      "ciLow": 0.00771,
+      "ciHigh": 0.623077,
+      "nUnits": 39,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.00771, 0.6231] for mean = 0.3154, resampling 39 task_id(s) lies within the claimed range [-0.75, 0.75]",
+      "evidenceSource": "RANDOM CONTROL: Seeded gauss(0, 1) variate (seed 20261227) over 39 Hsp90 tasks confirms mean stays within [-0.75, 0.75].",
+      "evidenceLocator": "data/hsp90_39_tasks.csv :: random_gaussian",
+      "extractedBy": "scripts/stage_hsp90_39.py",
+      "level": "reference"
+    }
+  ]
+}

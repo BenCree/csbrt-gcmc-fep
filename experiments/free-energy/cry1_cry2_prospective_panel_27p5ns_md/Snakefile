@@ -1,0 +1,77 @@
+import importlib.util
+import sys
+
+if importlib.util.find_spec("claimcheck") is None:
+    sys.path.insert(0, "/home/ben/code/claimcheck")
+
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+STAGING_CSVS = [
+    "data/pareto_cry1_12.csv",
+    "data/pareto_cry2_12.csv",
+    "data/probes_cry1_12.csv",
+    "data/probes_cry2_12.csv",
+    "data/planted_bad_8.csv",
+    "data/clean_fixtures_8.csv",
+    "data/rmsd_offset_ka_8.csv",
+]
+
+
+rule all:
+    input:
+        STAGING_CSVS,
+        "results/claims.json",
+        "results/belief.json",
+        "results/croissant.json",
+        "results/graph.ttl",
+        "results/dcat.ttl",
+
+
+rule stage_pareto_cry1:
+    input:
+        script="scripts/stage_pareto_cry1.py",
+    output:
+        "data/pareto_cry1_12.csv",
+    shell:
+        "python3 {input.script}"
+
+
+rule stage_pareto_cry2:
+    input:
+        script="scripts/stage_pareto_cry2.py",
+    output:
+        "data/pareto_cry2_12.csv",
+    shell:
+        "python3 {input.script}"
+
+
+rule stage_probes_cry1:
+    input:
+        script="scripts/stage_probes_cry1.py",
+    output:
+        "data/probes_cry1_12.csv",
+    shell:
+        "python3 {input.script}"
+
+
+rule stage_probes_cry2:
+    input:
+        script="scripts/stage_probes_cry2.py",
+    output:
+        "data/probes_cry2_12.csv",
+    shell:
+        "python3 {input.script}"
+
+
+rule stage_controls:
+    input:
+        script="scripts/stage_controls.py",
+    output:
+        "data/planted_bad_8.csv",
+        "data/clean_fixtures_8.csv",
+        "data/rmsd_offset_ka_8.csv",
+    shell:
+        "python3 {input.script}"
+
+
+include: _CLAIMCHECK_RULES

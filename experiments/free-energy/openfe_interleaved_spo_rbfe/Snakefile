@@ -1,0 +1,95 @@
+# openfe_interleaved_spo_rbfe: F3 masked active-wall SPO-GCMC interleaved inside
+# OpenFE 1.10.0 HREX lambda windows + adaptive lambda schedule targeting BP4 >= 0.30.
+#
+#   snakemake -n                        # inspect DAG first
+#   snakemake -c1                       # generate all staged tables, verdicts, and belief graph
+#   python3 -m claimcheck.grading .     # inspect quotability and provenance ledger
+
+import importlib.util
+import sys
+from pathlib import Path
+
+if importlib.util.find_spec("claimcheck") is None:
+    _CLAIMCHECK_FALLBACK = Path("/home/ben/code/claimcheck")
+    if _CLAIMCHECK_FALLBACK.is_dir():
+        sys.path.insert(0, str(_CLAIMCHECK_FALLBACK))
+
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+PY = sys.executable
+
+DATA_OUTPUTS = [
+    "data/hook_contract_12.csv",
+    "data/hsp90_39_tasks.csv",
+    "data/cry1_24_tasks.csv",
+    "data/cry2_24_tasks.csv",
+    "data/planted_hrex_bad_8.csv",
+    "data/clean_hrex_fixtures_8.csv",
+    "data/cycle_closure_ka_8.csv",
+    "data/frame_offset_ka_8.csv",
+]
+
+CLAIMCHECK_OUTPUTS = [
+    "results/claims.json",
+    "results/belief.json",
+    "results/croissant.json",
+    "results/graph.ttl",
+    "results/dcat.ttl",
+]
+
+
+rule all:
+    input:
+        *DATA_OUTPUTS,
+        *CLAIMCHECK_OUTPUTS,
+
+
+rule spec_hrex_spo_hook:
+    input:
+        script="scripts/spec_hrex_spo_hook.py",
+    output:
+        "data/hook_contract_12.csv",
+    shell:
+        '"{PY}" {input.script} --out {output}'
+
+
+rule stage_hsp90_39:
+    input:
+        script="scripts/stage_hsp90_39.py",
+    output:
+        "data/hsp90_39_tasks.csv",
+    shell:
+        '"{PY}" {input.script} --out {output}'
+
+
+rule stage_cry1_24:
+    input:
+        script="scripts/stage_cry1_24.py",
+    output:
+        "data/cry1_24_tasks.csv",
+    shell:
+        '"{PY}" {input.script} --out {output}'
+
+
+rule stage_cry2_24:
+    input:
+        script="scripts/stage_cry2_24.py",
+    output:
+        "data/cry2_24_tasks.csv",
+    shell:
+        '"{PY}" {input.script} --out {output}'
+
+
+rule stage_controls:
+    input:
+        script="scripts/stage_controls.py",
+    output:
+        bad="data/planted_hrex_bad_8.csv",
+        clean="data/clean_hrex_fixtures_8.csv",
+        closure="data/cycle_closure_ka_8.csv",
+        offset="data/frame_offset_ka_8.csv",
+    shell:
+        '"{PY}" {input.script} --out-dir data'
+
+
+include: _CLAIMCHECK_RULES

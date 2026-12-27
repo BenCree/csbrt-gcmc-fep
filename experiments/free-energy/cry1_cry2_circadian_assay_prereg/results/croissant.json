@@ -1,0 +1,775 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "cry1_cry2_circadian_assay_prereg",
+  "description": "Pre-registered 16-slot CRY1/CRY2 circadian wet-lab assay panel (Per2-dLuc, CRY1-FLAG3, DSF/SPR, and X-ray co-crystal) for 12 nominated ITbM leads, KL001/SHP656 positive controls, and 2 top-ranked extras.",
+  "https://w3id.org/claimcheck/ns#context": "Staging and pre-registration only (0.00 GPU-h). All 16 unique compound-isoform slots (8 CRY1 in cry1_7dli, 8 CRY2 in cry2_7v8z) are derived from read-only primary CSVs in deliverables/cry1_cry2_paper_deck_and_data_2026-12-23.zip; zero unpublished non-PDB structures are admitted and zero wet-lab measurements are fabricated. Post-wet-lab assay hypotheses are pre-registered in context.pending.toml.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_assay_panel_16_csv",
+      "name": "data_assay_panel_16_csv",
+      "contentUrl": "../data/assay_panel_16.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "0ef29e700ba85273a6ab2f4f0616c3e050c50f6b77ca885b8b0f96ca68014e44",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_planted_bad_8_csv",
+      "name": "data_planted_bad_8_csv",
+      "contentUrl": "../data/planted_bad_8.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "4ebbd01ad7645ff76e1339beace43870f1a7b754fbfa1e0da3d8100172d19730",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_clean_fixtures_8_csv",
+      "name": "data_clean_fixtures_8_csv",
+      "contentUrl": "../data/clean_fixtures_8.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "b4cd5e7c2c59c540803918ab588a84140185092a2c56d61c403a27bf260cd3f4",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_random_null_24_csv",
+      "name": "data_random_null_24_csv",
+      "contentUrl": "../data/random_null_24.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "c26049742c3348719360b9bae339e03df7faacc2448e9991406f9d5b9c75dff5",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_assay_panel_16_csv_records",
+      "name": "data_assay_panel_16_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "assay_panel_16",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_assay_panel_16_csv_records/assay_slot_id",
+          "name": "assay_slot_id",
+          "description": "Unique compound-isoform assay slot identifier (resampling unit).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_assay_panel_16_csv"
+            },
+            "extract": {
+              "column": "assay_slot_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_assay_panel_16_csv_records/is_cry2",
+          "name": "is_cry2",
+          "description": "Binary isoform indicator: 1 for CRY2 (cry2_7v8z), 0 for CRY1 (cry1_7dli).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_assay_panel_16_csv"
+            },
+            "extract": {
+              "column": "is_cry2"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_assay_panel_16_csv_records/structure_resolution_A",
+          "name": "structure_resolution_A",
+          "description": "Deposited RCSB PDB crystallographic resolution in angstrom from pdb_only_structures_18.csv (2.20 A for 7DLI, 1.95 A for 7V8Z).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_assay_panel_16_csv"
+            },
+            "extract": {
+              "column": "structure_resolution_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "0.1 nm",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_assay_panel_16_csv_records/n_heavy",
+          "name": "n_heavy",
+          "description": "Heavy-atom count of the staged ligand or co-crystal positive control from primary deliverable CSVs.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_assay_panel_16_csv"
+            },
+            "extract": {
+              "column": "n_heavy"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_assay_panel_16_csv_records/packing_fraction",
+          "name": "packing_fraction",
+          "description": "Pocket packing fraction from primary candidate/champion/PDB metadata CSVs.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_assay_panel_16_csv"
+            },
+            "extract": {
+              "column": "packing_fraction"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_assay_panel_16_csv_records/is_crystal_control",
+          "name": "is_crystal_control",
+          "description": "Binary indicator: 1 for RCSB co-crystal positive control (KL001 or SHP656), 0 for ITbM candidate.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_assay_panel_16_csv"
+            },
+            "extract": {
+              "column": "is_crystal_control"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_assay_panel_16_csv_records/rcsb_pdb_verified_ok",
+          "name": "rcsb_pdb_verified_ok",
+          "description": "Binary guard: 1 if structure_id is an accepted deposited RCSB PDB entry and not quarantined.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_assay_panel_16_csv"
+            },
+            "extract": {
+              "column": "rcsb_pdb_verified_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_assay_panel_16_csv_records/not_quarantined_ok",
+          "name": "not_quarantined_ok",
+          "description": "Binary guard: 1 if structure_id is absent from quarantined_non_pdb_6.csv.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_assay_panel_16_csv"
+            },
+            "extract": {
+              "column": "not_quarantined_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_assay_panel_16_csv_records/blind_id_unique_ok",
+          "name": "blind_id_unique_ok",
+          "description": "Binary guard: 1 if blind_id is BLD_-prefixed, hides compound_id, and has not appeared earlier in the panel.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_assay_panel_16_csv"
+            },
+            "extract": {
+              "column": "blind_id_unique_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_assay_panel_16_csv_records/isoform_matches_structure_ok",
+          "name": "isoform_matches_structure_ok",
+          "description": "Binary guard: 1 if the declared isoform matches the RCSB PDB template isoform.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_assay_panel_16_csv"
+            },
+            "extract": {
+              "column": "isoform_matches_structure_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_assay_panel_16_csv_records/control_paired_ok",
+          "name": "control_paired_ok",
+          "description": "Binary guard: 1 if the isoform-matched positive control (KL001 or SHP656) and DMSO_0.1pct vehicle control are paired.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_assay_panel_16_csv"
+            },
+            "extract": {
+              "column": "control_paired_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_assay_panel_16_csv_records/assay_protocol_assigned_ok",
+          "name": "assay_protocol_assigned_ok",
+          "description": "Binary guard: 1 if Per2-dLuc, CRY1-FLAG3, DSF, SPR, and Xray_cocrystal are all assigned.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_assay_panel_16_csv"
+            },
+            "extract": {
+              "column": "assay_protocol_assigned_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_assay_panel_16_csv_records/slot_complete_ok",
+          "name": "slot_complete_ok",
+          "description": "Binary conjunction of all six staging integrity guards for a pre-registered assay slot.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_assay_panel_16_csv"
+            },
+            "extract": {
+              "column": "slot_complete_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Pre-registered 16 unique compound-isoform assay slots (8 CRY1 + 8 CRY2) with blinded IDs, verified RCSB PDB templates, paired positive/vehicle controls, and assigned wet-lab assay protocols."
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_planted_bad_8_csv_records",
+      "name": "data_planted_bad_8_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "planted_bad_8",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_planted_bad_8_csv_records/fixture_id",
+          "name": "fixture_id",
+          "description": "Unique identifier for each planted single-fault corrupt assay row (resampling unit).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_planted_bad_8_csv"
+            },
+            "extract": {
+              "column": "fixture_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_planted_bad_8_csv_records/fault_caught_ok",
+          "name": "fault_caught_ok",
+          "description": "Binary indicator: 1 if the validator refused the row and reported the expected fault code.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_planted_bad_8_csv"
+            },
+            "extract": {
+              "column": "fault_caught_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_planted_bad_8_csv_records/falsely_accepted",
+          "name": "falsely_accepted",
+          "description": "Binary negative-control outcome: 1 if a planted corrupt row slipped through validation as complete (expected 0).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_planted_bad_8_csv"
+            },
+            "extract": {
+              "column": "falsely_accepted"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Eight planted single-fault corrupt assay rows (duplicate blind ID, missing control, wrong isoform, three quarantined non-PDB structures, missing protocol, leaked compound ID) evaluated by the staging validator."
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_clean_fixtures_8_csv_records",
+      "name": "data_clean_fixtures_8_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "clean_fixtures_8",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_clean_fixtures_8_csv_records/fixture_id",
+          "name": "fixture_id",
+          "description": "Unique identifier for each clean twin assay row paired with planted_bad_8 (resampling unit).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_clean_fixtures_8_csv"
+            },
+            "extract": {
+              "column": "fixture_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_clean_fixtures_8_csv_records/planted_offset_A",
+          "name": "planted_offset_A",
+          "description": "Planted 3D Euclidean anchor translation displacement in angstrom (8 values spanning 2.00 to 3.00 A, mean 2.50 A).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_clean_fixtures_8_csv"
+            },
+            "extract": {
+              "column": "planted_offset_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "0.1 nm",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_clean_fixtures_8_csv_records/recovered_offset_A",
+          "name": "recovered_offset_A",
+          "description": "Recovered 3D Euclidean displacement in angstrom measured without superposition by measure_coordinate_displacement_A.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_clean_fixtures_8_csv"
+            },
+            "extract": {
+              "column": "recovered_offset_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "0.1 nm",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_clean_fixtures_8_csv_records/rcsb_pdb_verified_ok",
+          "name": "rcsb_pdb_verified_ok",
+          "description": "Binary indicator: 1 if the clean twin fixture references a verified non-quarantined RCSB PDB template.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_clean_fixtures_8_csv"
+            },
+            "extract": {
+              "column": "rcsb_pdb_verified_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_clean_fixtures_8_csv_records/accepted_ok",
+          "name": "accepted_ok",
+          "description": "Binary known-answer outcome: 1 if the clean twin row passes every staging integrity guard (expected 1).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_clean_fixtures_8_csv"
+            },
+            "extract": {
+              "column": "accepted_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Eight clean twin assay rows paired with planted_bad_8 plus 3D anchor coordinate displacements centered at 2.50 angstrom (range 2.00 to 3.00 angstrom) measured without superposition."
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_random_null_24_csv_records",
+      "name": "data_random_null_24_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "random_null_24",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_random_null_24_csv_records/null_id",
+          "name": "null_id",
+          "description": "Unique identifier for each seeded Gaussian null draw (resampling unit).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_random_null_24_csv"
+            },
+            "extract": {
+              "column": "null_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_random_null_24_csv_records/seed",
+          "name": "seed",
+          "description": "PRNG seed (20261227) used to generate gaussian_null.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_random_null_24_csv"
+            },
+            "extract": {
+              "column": "seed"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_random_null_24_csv_records/gaussian_null",
+          "name": "gaussian_null",
+          "description": "Independent standard-normal draw from random.Random(20261227).gauss(0, 1).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_random_null_24_csv"
+            },
+            "extract": {
+              "column": "gaussian_null"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Seeded standard-normal null draw (random.Random(20261227).gauss(0, 1), N = 24) checking that the adjudication pipeline passes an uninformative Gaussian baseline."
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "assay_panel_16.slot_complete_ok",
+      "y": "assay_panel_16.slot_complete_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.75,
+        1.0
+      ],
+      "claimedLow": 0.75,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.794093,
+      "ciHigh": 1.0,
+      "nUnits": 16,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.7941, 1] for the share = 1 (16 of 16 assay_slot_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 3.05e-05 against 0.5), 16 independent assay_slot_id(s), nothing resampled lies within the claimed range [0.75, 1]",
+      "evidenceSource": "Pre-registered staging completeness guard: all 16 unique compound-isoform slots (8 CRY1 + 8 CRY2) must pass verified RCSB PDB, non-quarantine, unique blinded ID, matched isoform, paired control, and assigned wet-lab assay protocol checks before compound ordering.",
+      "evidenceLocator": "data/assay_panel_16.csv :: slot_complete_ok (generated by scripts/stage_assay_panel.py)",
+      "extractedBy": "sa_assay_panel",
+      "level": "reference"
+    },
+    {
+      "x": "assay_panel_16.is_cry2",
+      "y": "assay_panel_16.is_cry2",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": 0.5,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 0.5,
+      "ciLow": 0.24651,
+      "ciHigh": 0.75349,
+      "nUnits": 16,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 0.5 lies within the exact 95% Clopper-Pearson CI [0.2465, 0.7535] for the share = 0.5 (8 of 16 assay_slot_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 1 against 0.5), 16 independent assay_slot_id(s), nothing resampled",
+      "evidenceSource": "Guard 6 cohort balance check: equal representation of CRY1 (cry1_7dli) and CRY2 (cry2_7v8z) across 16 assay slots yields 8/16 CRY2 clearing N >= 8 per isoform.",
+      "evidenceLocator": "data/assay_panel_16.csv :: is_cry2 (generated by scripts/stage_assay_panel.py)",
+      "extractedBy": "sa_assay_panel",
+      "level": "reference"
+    },
+    {
+      "x": "assay_panel_16.rcsb_pdb_verified_ok",
+      "y": "assay_panel_16.rcsb_pdb_verified_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.75,
+        1.0
+      ],
+      "claimedLow": 0.75,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.794093,
+      "ciHigh": 1.0,
+      "nUnits": 16,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.7941, 1] for the share = 1 (16 of 16 assay_slot_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 3.05e-05 against 0.5), 16 independent assay_slot_id(s), nothing resampled lies within the claimed range [0.75, 1]",
+      "evidenceSource": "RCSB PDB-only structural curation guard: every staged slot references a deposited RCSB entry listed in pdb_only_structures_18.csv and excludes all 6 entries in quarantined_non_pdb_6.csv.",
+      "evidenceLocator": "data/assay_panel_16.csv :: rcsb_pdb_verified_ok (source zip pdb_only_structures_18.csv & quarantined_non_pdb_6.csv)",
+      "extractedBy": "sa_assay_panel",
+      "level": "reference"
+    },
+    {
+      "x": "assay_panel_16.blind_id_unique_ok",
+      "y": "assay_panel_16.blind_id_unique_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.75,
+        1.0
+      ],
+      "claimedLow": 0.75,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.794093,
+      "ciHigh": 1.0,
+      "nUnits": 16,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.7941, 1] for the share = 1 (16 of 16 assay_slot_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 3.05e-05 against 0.5), 16 independent assay_slot_id(s), nothing resampled lies within the claimed range [0.75, 1]",
+      "evidenceSource": "Blinding hygiene guard: deterministic seeded shuffle assigns unique BLD_01..BLD_16 identifiers hiding raw ITbM/control names from wet-lab operators.",
+      "evidenceLocator": "data/assay_panel_16.csv :: blind_id_unique_ok (generated by scripts/stage_assay_panel.py)",
+      "extractedBy": "sa_assay_panel",
+      "level": "reference"
+    },
+    {
+      "x": "assay_panel_16.structure_resolution_A",
+      "y": "assay_panel_16.structure_resolution_A",
+      "xUnit": "0.1 nm",
+      "yUnit": "0.1 nm",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        1.8,
+        2.5
+      ],
+      "claimedLow": 1.8,
+      "claimedHigh": 2.5,
+      "estimate": 2.075,
+      "ciLow": 2.0125,
+      "ciHigh": 2.1375,
+      "nUnits": 16,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [2.013, 2.138] for mean = 2.075, resampling 16 assay_slot_id(s) lies within the claimed range [1.8, 2.5]",
+      "evidenceSource": "Template crystallographic resolution check over the 16 staged slots referencing deposited RCSB PDB 7DLI (2.20 A) and 7V8Z (1.95 A) from pdb_only_structures_18.csv.",
+      "evidenceLocator": "data/assay_panel_16.csv :: structure_resolution_A",
+      "extractedBy": "sa_assay_panel",
+      "level": "reference"
+    },
+    {
+      "x": "planted_bad_8.falsely_accepted",
+      "y": "planted_bad_8.falsely_accepted",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        0.5
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 0.5,
+      "estimate": 0.0,
+      "ciLow": 0.0,
+      "ciHigh": 0.369417,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 fixture_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture_id(s), nothing resampled lies within the claimed range [0, 0.5]",
+      "evidenceSource": "NEGATIVE CONTROL: Eight planted corrupt assay rows (duplicate blind ID, missing positive control, wrong isoform structure, three quarantined non-PDB structures, missing assay protocol, unblinded compound ID) must be rejected by validate_assay_row with falsely_accepted = 0.",
+      "evidenceLocator": "data/planted_bad_8.csv :: falsely_accepted (generated by scripts/stage_controls.py)",
+      "extractedBy": "sa_assay_controls",
+      "level": "test_case"
+    },
+    {
+      "x": "clean_fixtures_8.accepted_ok",
+      "y": "clean_fixtures_8.accepted_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.630583,
+      "ciHigh": 1.0,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 fixture_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture_id(s), nothing resampled lies within the claimed range [0.5, 1]",
+      "evidenceSource": "KNOWN ANSWER: Eight clean twin assay rows paired 1-to-1 with planted_bad_8 (each single fault repaired) must pass validate_assay_row with accepted_ok = 1.",
+      "evidenceLocator": "data/clean_fixtures_8.csv :: accepted_ok (generated by scripts/stage_controls.py)",
+      "extractedBy": "sa_assay_controls",
+      "level": "test_case"
+    },
+    {
+      "x": "clean_fixtures_8.recovered_offset_A",
+      "y": "clean_fixtures_8.recovered_offset_A",
+      "xUnit": "0.1 nm",
+      "yUnit": "0.1 nm",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": 2.5,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 2.5,
+      "ciLow": 2.275,
+      "ciHigh": 2.73125,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 2.5 lies within the 95% CI [2.275, 2.731] for mean = 2.5, resampling 8 fixture_id(s)",
+      "evidenceSource": "KNOWN ANSWER: Non-zero coordinate displacement translation ruler check over 8 anchor offsets spanning 2.00 to 3.00 angstrom (exact mean 2.50 angstrom) recovered by measure_coordinate_displacement_A without superposition.",
+      "evidenceLocator": "data/clean_fixtures_8.csv :: recovered_offset_A (generated by scripts/stage_controls.py)",
+      "extractedBy": "sa_assay_controls",
+      "level": "test_case"
+    },
+    {
+      "x": "random_null_24.gaussian_null",
+      "y": "random_null_24.gaussian_null",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        -0.75,
+        0.75
+      ],
+      "claimedLow": -0.75,
+      "claimedHigh": 0.75,
+      "estimate": 0.309318,
+      "ciLow": -0.089802,
+      "ciHigh": 0.677675,
+      "nUnits": 24,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [-0.0898, 0.6777] for mean = 0.3093, resampling 24 null_id(s) lies within the claimed range [-0.75, 0.75]",
+      "evidenceSource": "RANDOM CONTROL: Uninformative standard-normal draw from random.Random(20261227).gauss(0, 1) across 24 rows checking that the mean stays inside [-0.75, 0.75].",
+      "evidenceLocator": "data/random_null_24.csv :: gaussian_null (generated by scripts/stage_controls.py)",
+      "extractedBy": "sa_assay_controls",
+      "level": "test_case"
+    }
+  ]
+}

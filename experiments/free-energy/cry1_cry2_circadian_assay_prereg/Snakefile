@@ -1,0 +1,54 @@
+# Layer 1: Snakemake workflow for F6a (cry1_cry2_circadian_assay_prereg).
+#
+#   snakemake -n                        # always first: read the job list
+#   snakemake -c1                       # stage CSVs and adjudicate claims
+#   python3 -m claimcheck.grading .     # what may now be quoted, and why not
+
+import importlib.util as _ilu
+from pathlib import Path as _Path
+import sys as _sys
+
+if _ilu.find_spec("claimcheck") is None and _Path("/home/ben/code/claimcheck").is_dir():
+    _sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+ARCHIVE_ZIP = "../../../deliverables/cry1_cry2_paper_deck_and_data_2026-12-23.zip"
+
+
+rule all:
+    input:
+        "data/assay_panel_16.csv",
+        "data/planted_bad_8.csv",
+        "data/clean_fixtures_8.csv",
+        "data/random_null_24.csv",
+        "results/claims.json",
+        "results/belief.json",
+        "results/croissant.json",
+        "results/graph.ttl",
+        "results/dcat.ttl",
+
+
+rule stage_assay_panel:
+    input:
+        script="scripts/stage_assay_panel.py",
+        archive=ARCHIVE_ZIP,
+    output:
+        "data/assay_panel_16.csv",
+    shell:
+        "python3 {input.script} --zip {input.archive} --out {output}"
+
+
+rule stage_controls:
+    input:
+        script="scripts/stage_controls.py",
+        validator="scripts/stage_assay_panel.py",
+        archive=ARCHIVE_ZIP,
+    output:
+        bad="data/planted_bad_8.csv",
+        clean="data/clean_fixtures_8.csv",
+        null="data/random_null_24.csv",
+    shell:
+        "python3 {input.script} --zip {input.archive} --bad-out {output.bad} --clean-out {output.clean} --null-out {output.null}"
+
+
+include: _CLAIMCHECK_RULES

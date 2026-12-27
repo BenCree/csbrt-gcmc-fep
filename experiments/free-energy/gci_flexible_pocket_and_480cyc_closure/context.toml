@@ -1,0 +1,503 @@
+# Experiment F4 (`gci_flexible_pocket_and_480cyc_closure`):
+# CPU staging, Guard-8 RTX 4090 budgets, rigid sphere-offset recovery, and 8+8 validator controls.
+# Post-GPU simulation claims are pre-registered separately in context.pending.toml; no GPU outputs
+# are fabricated here.
+
+[project]
+name = "gci_flexible_pocket_and_480cyc_closure"
+title = "Flexible-Sidechain Trp399/Trp417 Active-Wall GCI REX (Arm 4B) and 480-Cycle Bidirectional SPO-GCMC Hysteresis Closure (Arm 4A) Staging & Control Audit"
+version = "0.1.0"
+date_published = "2026-12-27"
+license = "CC-BY-4.0"
+spdx = "CC-BY-4.0"
+context = """
+Pre-registered CPU staging and control verification bundle for experiment F4 on 2026-12-27,
+prior to launching RTX 4090 GPU production runs.
+
+1. Scope: Arm 4B stages 32 active-wall 44-window x 100-cycle GCI REX tasks comparing
+   rigid-pocket vs Trp399-free (CRY1 6KX4, 7DLI: 8 pairs = 16 tasks) and Trp417-free
+   (CRY2 4I6E, 7EJ9: 8 pairs = 16 tasks). Arm 4A stages 32 bidirectional wet/dry
+   44-window x 480-cycle SPO-GCMC tasks across EV-A71 HS001 (16 tasks = 8 pairs),
+   CRY1 7DLI (8 tasks = 4 pairs), and CRY2 7V8Z (8 tasks = 4 pairs).
+2. Primary sources: CRY1/CRY2 coordinates, clearances, Adams-B 44-window schedule
+   (max dB <= 0.875 over [-24.25, -4.0]), and SHA-256 digests derive from
+   deliverables/cry1_cry2_paper_deck_and_data_2026-12-23.zip; EV-A71 HS001 coordinates
+   and SHA-256 digests derive from ev71_gci_titration_pilot/data/mapped_centre.json.
+   Only deposited RCSB PDB CRY1/CRY2 structures are permitted; quarantined non-PDB
+   structures are strictly excluded.
+3. Empirical RTX 4090 budgets: Arm 4B (k = 6 packed, 2.15 GPU-h/task) totals
+   68.80 GPU-h (about 2.9 d on 1x RTX 4090, 17.2 h on 4x, 8.6 h on 8x).
+   Arm 4A (k = 4 packed, 5.00 GPU-h/task) totals 160.00 GPU-h (about 6.7 d on
+   1x RTX 4090, 1.7 d on 4x, 20.0 h on 8x).
+4. Controls: Known-answer checks verify staging invariants, Guard-8 GPU-hour
+   arithmetic (< 1e-6), 8 clean fixtures accepted, and 3D rigid sphere-offset recovery
+   centered at +2.50 angstrom; negative controls verify 8 planted bad fixtures refused
+   and a seeded Gaussian null variate over 32 rows centered near zero.
+5. No simulation outputs fabricated: all physical GCI free-energy, leak, and hysteresis
+   closure outcomes remain untested and pre-registered in context.pending.toml.
+"""
+
+# --------------------------------------------------------------------------
+# DATASETS
+# --------------------------------------------------------------------------
+
+[[datasets]]
+id = "cry1_flex_16"
+origin = "computed"
+level = "reference"
+files = ["data/cry1_flex_16.csv"]
+title = "Sixteen staged Arm 4B CRY1 tasks (8 rigid vs Trp399-free pairs on PDB 6KX4 and 7DLI, 44-win x 100-cyc)"
+
+[[datasets]]
+id = "cry2_flex_16"
+origin = "computed"
+level = "reference"
+files = ["data/cry2_flex_16.csv"]
+title = "Sixteen staged Arm 4B CRY2 tasks (8 rigid vs Trp417-free pairs on PDB 4I6E and 7EJ9, 44-win x 100-cyc)"
+
+[[datasets]]
+id = "hyst_480cyc_32"
+origin = "computed"
+level = "reference"
+files = ["data/hyst_480cyc_32.csv"]
+title = "Thirty-two staged Arm 4A bidirectional wet/dry 44-win x 480-cyc SPO-GCMC tasks (EV-A71 HS001, CRY1 7DLI, CRY2 7V8Z)"
+
+[[datasets]]
+id = "planted_gci_bad_8"
+origin = "computed"
+level = "test_case"
+files = ["data/planted_gci_bad_8.csv"]
+title = "Eight planted defective GCI fixtures evaluated by the receipt and wall validator (expected refusal)"
+
+[[datasets]]
+id = "clean_gci_fixtures_8"
+origin = "computed"
+level = "test_case"
+files = ["data/clean_gci_fixtures_8.csv"]
+title = "Eight clean GCI fixtures spanning Arms 4A and 4B evaluated by the validator (expected acceptance)"
+
+[[datasets]]
+id = "wall_offset_ka_8"
+origin = "computed"
+level = "test_case"
+files = ["data/wall_offset_ka_8.csv"]
+title = "Eight rigid 3D sphere-offset recoveries symmetrically centered at +2.50 angstrom across real PDB pocket centroids"
+
+# --------------------------------------------------------------------------
+# VARIABLES
+# --------------------------------------------------------------------------
+
+[[variables]]
+dataset = "cry1_flex_16"
+name = "staging_verified_ok"
+unit = "1"
+description = "Boolean indicator that task passes PDB-only, 44-window, unique seed, clearance >= 2.0 A, SHA-256, and Guard-8 budget checks."
+
+[[variables]]
+dataset = "cry1_flex_16"
+name = "guard8_budget_ok"
+unit = "1"
+description = "Boolean indicator that abs(gpu_hours - wall_seconds * gres_gpu / (3600 * k_packed)) < 1e-6."
+
+[[variables]]
+dataset = "cry1_flex_16"
+name = "gpu_hours"
+unit = "h"
+description = "Budgeted packed RTX 4090 GPU-hours per task (k = 6, 2.15 GPU-h/task)."
+
+[[variables]]
+dataset = "cry1_flex_16"
+name = "wall_seconds"
+unit = "s"
+description = "Budgeted wall-clock seconds per k = 6 packed RTX 4090 job."
+
+[[variables]]
+dataset = "cry1_flex_16"
+name = "measured_solute_clearance_A"
+unit = "angstrom"
+description = "Minimum measured sphere-to-solute heavy-atom clearance in angstroms."
+
+[[variables]]
+dataset = "cry2_flex_16"
+name = "staging_verified_ok"
+unit = "1"
+description = "Boolean indicator that task passes PDB-only, 44-window, unique seed, clearance >= 2.0 A, SHA-256, and Guard-8 budget checks."
+
+[[variables]]
+dataset = "cry2_flex_16"
+name = "guard8_budget_ok"
+unit = "1"
+description = "Boolean indicator that abs(gpu_hours - wall_seconds * gres_gpu / (3600 * k_packed)) < 1e-6."
+
+[[variables]]
+dataset = "cry2_flex_16"
+name = "gpu_hours"
+unit = "h"
+description = "Budgeted packed RTX 4090 GPU-hours per task (k = 6, 2.15 GPU-h/task)."
+
+[[variables]]
+dataset = "cry2_flex_16"
+name = "wall_seconds"
+unit = "s"
+description = "Budgeted wall-clock seconds per k = 6 packed RTX 4090 job."
+
+[[variables]]
+dataset = "cry2_flex_16"
+name = "measured_solute_clearance_A"
+unit = "angstrom"
+description = "Minimum measured sphere-to-solute heavy-atom clearance in angstroms."
+
+[[variables]]
+dataset = "hyst_480cyc_32"
+name = "staging_verified_ok"
+unit = "1"
+description = "Boolean indicator that task passes PDB-only, 44-window, unique seed, clearance >= 2.0 A, SHA-256, and Guard-8 budget checks."
+
+[[variables]]
+dataset = "hyst_480cyc_32"
+name = "guard8_budget_ok"
+unit = "1"
+description = "Boolean indicator that abs(gpu_hours - wall_seconds * gres_gpu / (3600 * k_packed)) < 1e-6."
+
+[[variables]]
+dataset = "hyst_480cyc_32"
+name = "gpu_hours"
+unit = "h"
+description = "Budgeted packed RTX 4090 GPU-hours per task (k = 4, 5.00 GPU-h/task)."
+
+[[variables]]
+dataset = "hyst_480cyc_32"
+name = "wall_seconds"
+unit = "s"
+description = "Budgeted wall-clock seconds per k = 4 packed RTX 4090 job."
+
+[[variables]]
+dataset = "hyst_480cyc_32"
+name = "measured_solute_clearance_A"
+unit = "angstrom"
+description = "Minimum measured sphere-to-solute heavy-atom clearance in angstroms."
+
+[[variables]]
+dataset = "hyst_480cyc_32"
+name = "gaussian_null_kcal_mol"
+unit = "kcal/mol"
+description = "Seeded synthetic N(0, 1) variate (seed 20261227) for random null calibration only; not a simulation output."
+
+[[variables]]
+dataset = "planted_gci_bad_8"
+name = "falsely_accepted"
+unit = "1"
+description = "Boolean indicator equal to 1 if a planted defective fixture escaped validator refusal (expected 0)."
+
+[[variables]]
+dataset = "clean_gci_fixtures_8"
+name = "accepted_ok"
+unit = "1"
+description = "Boolean indicator equal to 1 if a clean fixture passed every validator invariant (expected 1)."
+
+[[variables]]
+dataset = "wall_offset_ka_8"
+name = "recovered_offset_A"
+unit = "angstrom"
+description = "Recovered 3D Euclidean rigid sphere-center displacement norm in angstroms (symmetric 2.15..2.85 A, exact mean 2.50 A)."
+
+# --------------------------------------------------------------------------
+# RELATIONSHIPS (all carry primary-source evidence attribution)
+# --------------------------------------------------------------------------
+
+[[relationships]]
+id = "CRY1_FLEX_STAGE_KNOWN_ANSWER"
+x = "cry1_flex_16.staging_verified_ok"
+y = "cry1_flex_16.staging_verified_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.8, 1.0]
+resampling_unit = "task_uid"
+[relationships.evidence]
+source = "KNOWN ANSWER: All 16 staged Arm 4B CRY1 tasks (PDB 6KX4, 7DLI) pass PDB-only, unique seed, 44-window schedule, clearance >= 2.0 A, SHA-256, and Guard-8 checks."
+locator = "scripts/stage_cry1_flex.py -> data/cry1_flex_16.csv"
+extracted_by = "sa_cry1_flex_gci"
+
+[[relationships]]
+id = "CRY2_FLEX_STAGE_KNOWN_ANSWER"
+x = "cry2_flex_16.staging_verified_ok"
+y = "cry2_flex_16.staging_verified_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.8, 1.0]
+resampling_unit = "task_uid"
+[relationships.evidence]
+source = "KNOWN ANSWER: All 16 staged Arm 4B CRY2 tasks (PDB 4I6E, 7EJ9) pass PDB-only, unique seed, 44-window schedule, clearance >= 2.0 A, SHA-256, and Guard-8 checks."
+locator = "scripts/stage_cry2_flex.py -> data/cry2_flex_16.csv"
+extracted_by = "sa_cry2_flex_gci"
+
+[[relationships]]
+id = "HYST_480CYC_STAGE_KNOWN_ANSWER"
+x = "hyst_480cyc_32.staging_verified_ok"
+y = "hyst_480cyc_32.staging_verified_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.8, 1.0]
+resampling_unit = "task_uid"
+[relationships.evidence]
+source = "KNOWN ANSWER: All 32 staged Arm 4A 480-cycle SPO-GCMC tasks (EV-A71 HS001, CRY1 7DLI, CRY2 7V8Z) pass PDB-only, unique seed, 44-window schedule, clearance >= 2.0 A, SHA-256, and Guard-8 checks."
+locator = "scripts/stage_hyst_480cyc.py -> data/hyst_480cyc_32.csv"
+extracted_by = "sa_480cyc_hyst"
+
+[[relationships]]
+id = "CRY1_FLEX_GUARD8_KNOWN_ANSWER"
+x = "cry1_flex_16.guard8_budget_ok"
+y = "cry1_flex_16.guard8_budget_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.8, 1.0]
+resampling_unit = "task_uid"
+[relationships.evidence]
+source = "KNOWN ANSWER: Every Arm 4B CRY1 row satisfies Guard-8 abs(gpu_hours - wall_seconds * gres_gpu / (3600 * k_packed)) < 1e-6 at k = 6 packed (34.40 GPU-h total)."
+locator = "data/cry1_flex_16.csv#guard8_budget_ok"
+extracted_by = "sa_cry1_flex_gci"
+
+[[relationships]]
+id = "CRY2_FLEX_GUARD8_KNOWN_ANSWER"
+x = "cry2_flex_16.guard8_budget_ok"
+y = "cry2_flex_16.guard8_budget_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.8, 1.0]
+resampling_unit = "task_uid"
+[relationships.evidence]
+source = "KNOWN ANSWER: Every Arm 4B CRY2 row satisfies Guard-8 abs(gpu_hours - wall_seconds * gres_gpu / (3600 * k_packed)) < 1e-6 at k = 6 packed (34.40 GPU-h total)."
+locator = "data/cry2_flex_16.csv#guard8_budget_ok"
+extracted_by = "sa_cry2_flex_gci"
+
+[[relationships]]
+id = "HYST_480CYC_GUARD8_KNOWN_ANSWER"
+x = "hyst_480cyc_32.guard8_budget_ok"
+y = "hyst_480cyc_32.guard8_budget_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.8, 1.0]
+resampling_unit = "task_uid"
+[relationships.evidence]
+source = "KNOWN ANSWER: Every Arm 4A row satisfies Guard-8 abs(gpu_hours - wall_seconds * gres_gpu / (3600 * k_packed)) < 1e-6 at k = 4 packed (160.00 GPU-h total)."
+locator = "data/hyst_480cyc_32.csv#guard8_budget_ok"
+extracted_by = "sa_480cyc_hyst"
+
+[[relationships]]
+id = "WALL_OFFSET_KNOWN_ANSWER"
+x = "wall_offset_ka_8.recovered_offset_A"
+y = "wall_offset_ka_8.recovered_offset_A"
+kind = "value"
+method = "mean"
+claimed = 2.50
+resampling_unit = "case_id"
+[relationships.evidence]
+source = "KNOWN ANSWER: rigid +2.50 angstrom sphere offset recovered"
+locator = "scripts/stage_controls.py -> data/wall_offset_ka_8.csv#recovered_offset_A"
+extracted_by = "sa_controls"
+
+[[relationships]]
+id = "PLANTED_BAD_REFUSED_CONTROL"
+x = "planted_gci_bad_8.falsely_accepted"
+y = "planted_gci_bad_8.falsely_accepted"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.5]
+resampling_unit = "fixture_id"
+[relationships.evidence]
+source = "CONTROL: Eight planted defective fixtures (permeable leak, duplicate seed, 25-cyc mislabeled as 480, quarantined non-PDB, wrong k_packed, 36 windows, low clearance, corrupt SHA-256) are refused with falsely_accepted = 0."
+locator = "scripts/stage_controls.py -> data/planted_gci_bad_8.csv#falsely_accepted"
+extracted_by = "sa_controls"
+
+[[relationships]]
+id = "CLEAN_FIXTURES_PASS_KNOWN_ANSWER"
+x = "clean_gci_fixtures_8.accepted_ok"
+y = "clean_gci_fixtures_8.accepted_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+resampling_unit = "fixture_id"
+[relationships.evidence]
+source = "KNOWN ANSWER: Eight clean fixtures spanning Arms 4A and 4B pass every validator invariant with accepted_ok = 1."
+locator = "scripts/stage_controls.py -> data/clean_gci_fixtures_8.csv#accepted_ok"
+extracted_by = "sa_controls"
+
+[[relationships]]
+id = "RANDOM_GAUSSIAN_NULL_CONTROL"
+x = "hyst_480cyc_32.gaussian_null_kcal_mol"
+y = "hyst_480cyc_32.gaussian_null_kcal_mol"
+kind = "value"
+method = "mean"
+claimed_range = [-0.75, 0.75]
+resampling_unit = "task_uid"
+[relationships.evidence]
+source = "RANDOM CONTROL: Deterministic seeded N(0, 1) variates (random.Random(20261227)) over 32 Arm 4A rows center within [-0.75, 0.75] kcal/mol."
+locator = "scripts/stage_hyst_480cyc.py -> data/hyst_480cyc_32.csv#gaussian_null_kcal_mol"
+extracted_by = "sa_480cyc_hyst"
+
+# --------------------------------------------------------------------------
+# BELIEF GRAPH
+# --------------------------------------------------------------------------
+
+[belief]
+
+[[belief.nodes]]
+id = "deposited_pdb_only_inputs"
+kind = "reference"
+label = "Approved RCSB PDB CRY1/CRY2 entries (6KX4, 7DLI, 4I6E, 7EJ9, 7V8Z) and EV-A71 HS001 UVT2 topology with SHA-256 digests"
+
+[[belief.nodes]]
+id = "backbone_restrained_single_frame_gci"
+kind = "method"
+label = "Prior backbone- and Trp-restrained single-frame 44-window active-wall GCI REX baseline (B1/B2)"
+
+[[belief.nodes]]
+id = "flex_sidechain_active_wall_gci"
+kind = "method"
+label = "Arm 4B flexible-sidechain Trp399/Trp417 (k_Trp = 0) active-wall 44-window x 100-cycle GCI REX"
+
+[[belief.nodes]]
+id = "spo_gcmc_480cyc_44win"
+kind = "method"
+label = "Arm 4A 480-cycle 44-window bidirectional wet/dry SPO-GCMC sampling protocol"
+
+[[belief.nodes]]
+id = "receipt_and_wall_validator"
+kind = "method"
+label = "Two-sided staging validator checking PDB-only, unique seeds, 44 windows, low-B leak, clearance, SHA-256, and Guard-8 GPU-h"
+
+[[belief.nodes]]
+id = "arm4b_cry1_staged_manifest"
+kind = "condition"
+label = "Sixteen staged Arm 4B CRY1 tasks (8 rigid vs Trp399-free pairs on 6KX4 and 7DLI)"
+
+[[belief.nodes]]
+id = "arm4b_cry2_staged_manifest"
+kind = "condition"
+label = "Sixteen staged Arm 4B CRY2 tasks (8 rigid vs Trp417-free pairs on 4I6E and 7EJ9)"
+
+[[belief.nodes]]
+id = "arm4a_480cyc_staged_manifest"
+kind = "condition"
+label = "Thirty-two staged Arm 4A bidirectional wet/dry 480-cycle SPO-GCMC tasks"
+
+[[belief.nodes]]
+id = "hysteresis_closes_at_480cyc"
+kind = "quantity"
+label = "Post-GPU wet-minus-dry hysteresis closure within [-0.5, 0.5] kcal/mol across EV-A71 HS001, CRY1 7DLI, and CRY2 7V8Z"
+
+[[belief.nodes]]
+id = "flex_trp_shifts_gci_rank"
+kind = "quantity"
+label = "Post-GPU flexible Trp399/Trp417 versus rigid-pocket GCI free-energy shift and site-rank sensitivity"
+
+[[belief.claims]]
+subject = "flex_sidechain_active_wall_gci"
+predicate = "supersedes"
+object = "backbone_restrained_single_frame_gci"
+status = "assumed"
+
+[[belief.claims]]
+subject = "arm4b_cry1_staged_manifest"
+predicate = "depends_on"
+object = "deposited_pdb_only_inputs"
+tested_by = "CRY1_FLEX_STAGE_KNOWN_ANSWER"
+
+[[belief.claims]]
+subject = "arm4b_cry2_staged_manifest"
+predicate = "depends_on"
+object = "deposited_pdb_only_inputs"
+tested_by = "CRY2_FLEX_STAGE_KNOWN_ANSWER"
+
+[[belief.claims]]
+subject = "arm4a_480cyc_staged_manifest"
+predicate = "depends_on"
+object = "deposited_pdb_only_inputs"
+tested_by = "HYST_480CYC_STAGE_KNOWN_ANSWER"
+
+[[belief.claims]]
+subject = "receipt_and_wall_validator"
+predicate = "is_validated_against"
+object = "deposited_pdb_only_inputs"
+tested_by = "WALL_OFFSET_KNOWN_ANSWER"
+
+[[belief.claims]]
+subject = "arm4b_cry1_staged_manifest"
+predicate = "is_validated_against"
+object = "receipt_and_wall_validator"
+tested_by = "CLEAN_FIXTURES_PASS_KNOWN_ANSWER"
+
+[[belief.claims]]
+subject = "hysteresis_closes_at_480cyc"
+predicate = "depends_on"
+object = "spo_gcmc_480cyc_44win"
+status = "untested"
+
+[[belief.claims]]
+subject = "flex_trp_shifts_gci_rank"
+predicate = "depends_on"
+object = "flex_sidechain_active_wall_gci"
+status = "untested"
+
+[belief.rests_on]
+f4_cpu_staging_gate = [
+  "arm4b_cry1_staged_manifest",
+  "arm4b_cry2_staged_manifest",
+  "arm4a_480cyc_staged_manifest",
+  "receipt_and_wall_validator",
+]
+
+# --------------------------------------------------------------------------
+# MULTI-AGENT RESEARCH WORKFLOW (Anthropic orchestrator-worker best practices)
+# Checked by: python check_bestpractices.py --paper multi_agent_research --root .
+# --------------------------------------------------------------------------
+[research]
+schema = "anthropic-multi-agent-research-v1"
+source = "https://www.anthropic.com/research/multi-agent-research-system"
+pattern = "orchestrator-worker"
+memory = "research/plan.md"
+subagent_log = "research/subagents.jsonl"
+artifacts_dir = "data"
+citation_gate = "results/claims.json"
+primary_sources_only = true
+require_controls = true
+require_known_answer = true
+max_parallel_subagents = 5
+min_parallel_tools = 3
+
+[research.roles.lead_researcher]
+decides = "strategy, effort tier, subagent decomposition, synthesis, stop/iterate"
+never_decides = "statistical verdicts or values without claimcheck recomputation"
+persists_plan_to = "research/plan.md"
+
+[research.roles.subagent]
+decides = "search queries, interleaved tool evaluation, artifact writing in owned paths"
+never_decides = "scope outside task_boundaries or final citations/verdicts"
+required_brief_fields = ["objective", "output_format", "tools_and_sources", "task_boundaries"]
+handoff = "filesystem"
+
+[research.roles.citation_agent]
+decides = "claim-to-source attribution, evidence locators, end-state verification"
+never_decides = "new hypotheses or editing pre-registered predictions"
+verifies = ["claimcheck.validate", "claimcheck.relate", "claimcheck.scrutiny", "claimcheck.grading"]
+
+[research.effort_scaling.simple]
+max_agents = 1
+min_tool_calls = 3
+max_tool_calls = 10
+when = "Single fact-finding or one focused claim check."
+
+[research.effort_scaling.comparison]
+min_subagents = 2
+max_subagents = 4
+min_tool_calls_per_subagent = 10
+max_tool_calls_per_subagent = 15
+when = "Direct comparison across 2-4 conditions, baselines, or sources."
+
+[research.effort_scaling.complex]
+min_subagents = 5
+max_subagents = 15
+wave_size = 5
+min_tool_calls_per_subagent = 10
+max_tool_calls_per_subagent = 25
+when = "Breadth-first multi-source investigation exceeding one context window."

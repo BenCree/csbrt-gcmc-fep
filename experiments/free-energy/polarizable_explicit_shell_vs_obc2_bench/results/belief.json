@@ -1,0 +1,161 @@
+{
+  "summary": {
+    "nodes": 7,
+    "claims": 7,
+    "artefacts": 0,
+    "recomputed": 5,
+    "by_status": {
+      "by_construction": 1,
+      "measured": 5,
+      "untested": 1
+    },
+    "stale_pairs": 10,
+    "open_questions": 1,
+    "caveats": 0,
+    "caveat_deliveries": 0,
+    "caveats_undeliverable": 1,
+    "contradictory_triples": 0,
+    "vocabulary": {
+      "predicates": 13,
+      "statuses": 7,
+      "node_kinds": 7,
+      "open_question_statuses": [
+        "assumed",
+        "contested",
+        "untested"
+      ],
+      "caveat_statuses": [
+        "assumed",
+        "contested",
+        "falsified",
+        "untested"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "waterset_76_manifest",
+      "kind": "reference",
+      "label": "76 water_set complexes across 8 RCSB targets staged from water_regime_atlas"
+    },
+    {
+      "id": "cry_18_strict_pdb_manifest",
+      "kind": "reference",
+      "label": "18 deposited RCSB PDB CRY1/CRY2 entries excluding 6 quarantined non-PDB structures"
+    },
+    {
+      "id": "guard8_rtx4090_budget",
+      "kind": "parameter",
+      "label": "Guard-8 RTX 4090 GPU-hour ledger (wall_seconds * gres_gpu / (3600 * k_packed))"
+    },
+    {
+      "id": "shell_manifest_validator",
+      "kind": "method",
+      "label": "Two-sided shell-staging validator refusing missing PBC, OBC2 leaks, quarantined PDBs, 500 angstrom drift, and negative seeds"
+    },
+    {
+      "id": "explicit_6a_shell_polarizable",
+      "kind": "strategy",
+      "label": "20-frame SPO-GCMC explicit 6.0 angstrom hydration-shell MACE-POLAR-1M and UMA cluster subtraction"
+    },
+    {
+      "id": "single_frame_polarizable_obc2",
+      "kind": "strategy",
+      "label": "Legacy single-frame polarizable interaction energy paired with continuum OBC2 radii"
+    },
+    {
+      "id": "explicit_shell_beats_obc2_on_waterset",
+      "kind": "quantity",
+      "label": "Prospective post-GPU Spearman, MAE, and 3-body delta3 improvement of explicit 6.0 angstrom shells over single-frame OBC2"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "explicit_6a_shell_polarizable --supersedes--> single_frame_polarizable_obc2",
+      "subject": "explicit_6a_shell_polarizable",
+      "predicate": "supersedes",
+      "object": "single_frame_polarizable_obc2",
+      "status": "by_construction",
+      "evidence": "",
+      "note": "",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "explicit_6a_shell_polarizable --depends_on--> waterset_76_manifest",
+      "subject": "explicit_6a_shell_polarizable",
+      "predicate": "depends_on",
+      "object": "waterset_76_manifest",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.9526, 1] for the share = 1 (76 of 76 complex_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.65e-23 against 0.5), 76 independent complex_id(s), nothing resampled lies within the claimed range [0.9, 1]",
+      "note": "",
+      "recomputed_from": "WATERSET_76_STAGED_OK"
+    },
+    {
+      "claim": "explicit_6a_shell_polarizable --depends_on--> cry_18_strict_pdb_manifest",
+      "subject": "explicit_6a_shell_polarizable",
+      "predicate": "depends_on",
+      "object": "cry_18_strict_pdb_manifest",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.8147, 1] for the share = 1 (18 of 18 structure_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 7.63e-06 against 0.5), 18 independent structure_id(s), nothing resampled lies within the claimed range [0.8, 1]",
+      "note": "",
+      "recomputed_from": "CRY_18_STRICT_PDB_OK"
+    },
+    {
+      "claim": "explicit_6a_shell_polarizable --depends_on--> guard8_rtx4090_budget",
+      "subject": "explicit_6a_shell_polarizable",
+      "predicate": "depends_on",
+      "object": "guard8_rtx4090_budget",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.9526, 1] for the share = 1 (76 of 76 complex_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.65e-23 against 0.5), 76 independent complex_id(s), nothing resampled lies within the claimed range [0.9, 1]",
+      "note": "",
+      "recomputed_from": "GUARD8_BUDGET_RECONCILED_OK"
+    },
+    {
+      "claim": "explicit_6a_shell_polarizable --is_validated_against--> shell_manifest_validator",
+      "subject": "explicit_6a_shell_polarizable",
+      "predicate": "is_validated_against",
+      "object": "shell_manifest_validator",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 fixture_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture_id(s), nothing resampled lies within the claimed range [0, 0.5]",
+      "note": "",
+      "recomputed_from": "PLANTED_BAD_REFUSED_CONTROL"
+    },
+    {
+      "claim": "shell_manifest_validator --is_validated_against--> waterset_76_manifest",
+      "subject": "shell_manifest_validator",
+      "predicate": "is_validated_against",
+      "object": "waterset_76_manifest",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 fixture_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture_id(s), nothing resampled lies within the claimed range [0.5, 1]",
+      "note": "",
+      "recomputed_from": "CLEAN_FIXTURES_PASS_KNOWN_ANSWER"
+    },
+    {
+      "claim": "explicit_shell_beats_obc2_on_waterset --depends_on--> explicit_6a_shell_polarizable",
+      "subject": "explicit_shell_beats_obc2_on_waterset",
+      "predicate": "depends_on",
+      "object": "explicit_6a_shell_polarizable",
+      "status": "untested",
+      "evidence": "",
+      "note": "",
+      "recomputed_from": ""
+    }
+  ],
+  "rests_on": {},
+  "open_questions": [
+    {
+      "claim": "explicit_shell_beats_obc2_on_waterset --depends_on--> explicit_6a_shell_polarizable",
+      "status": "untested",
+      "subject": "explicit_shell_beats_obc2_on_waterset",
+      "predicate": "depends_on",
+      "object": "explicit_6a_shell_polarizable",
+      "predicate_means": "subject's value changes if object changes",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "",
+      "recomputed_from": "",
+      "defined_in": ""
+    }
+  ],
+  "caveats": [],
+  "contradictions": []
+}

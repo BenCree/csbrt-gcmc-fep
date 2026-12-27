@@ -1,0 +1,357 @@
+[project]
+name = "cry1_cry2_deck_figure_token_parity"
+title = "Live CPU audit of CRY1/CRY2 lead deck figure script parity against resolved tokens and blueprint across content slides s02 through s22"
+version = "0.1.0"
+date_published = "2026-12-27"
+license = "CC-BY-4.0"
+
+[belief]
+nodes = [
+  { id = "token_ledger", kind = "reference", label = "Resolved deck token ledger (results/tokens.tsv) and blueprint (config/slides_blueprint_16.toml)" },
+  { id = "fig_parity_detector", kind = "method", label = "Shared AST and regex figure-to-token parity detector (scripts/check_fig_tokens.py)" },
+  { id = "figure_script_parity", kind = "condition", label = "Parity of scripts/build_slide_figures.py literals and structure cards with resolved slide tokens across s02 to s22" },
+  { id = "deck_ready_for_external_talk", kind = "strategy", label = "External-talk readiness of cry1_cry2_water_lead_deck without figure-text numeric contradictions" },
+  { id = "deck_v2_rebuilt_from_tokens", kind = "representation", label = "Prospective rebuilt deck v2 drawing all figure annotations and cards directly from tokens and CSVs" },
+]
+claims = [
+  { subject = "fig_parity_detector", predicate = "is_validated_against", object = "token_ledger", tested_by = "PLANTED_BAD_REFUSED_CONTROL" },
+  { subject = "figure_script_parity", predicate = "is_validated_against", object = "token_ledger", tested_by = "DECK_FIGURES_PARITY_PASS" },
+  { subject = "deck_ready_for_external_talk", predicate = "depends_on", object = "figure_script_parity", status = "assumed" },
+  { subject = "deck_v2_rebuilt_from_tokens", predicate = "is_validated_against", object = "token_ledger", status = "untested", note = "Pre-registered in context.pending.toml pending build_slide_figures.py remediation and deck rebuild." },
+]
+
+[belief.rests_on]
+external_talk_readiness = ["figure_script_parity", "deck_ready_for_external_talk", "deck_v2_rebuilt_from_tokens"]
+
+# --------------------------------------------------------------------------
+# Computed audit datasets (zero empty or NaN cells)
+# --------------------------------------------------------------------------
+
+[[datasets]]
+id = "audit_s02_s11"
+origin = "computed"
+level = "real"
+files = ["data/audit_s02_s11.csv"]
+title = "Live AST/regex parity audit for content slides s02 through s11"
+
+[[variables]]
+dataset = "audit_s02_s11"
+name = "slide_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "audit_s02_s11"
+name = "func_start_line"
+unit = "line"
+
+[[variables]]
+dataset = "audit_s02_s11"
+name = "func_end_line"
+unit = "line"
+
+[[variables]]
+dataset = "audit_s02_s11"
+name = "n_tokens"
+unit = "count"
+
+[[variables]]
+dataset = "audit_s02_s11"
+name = "n_resolved"
+unit = "count"
+
+[[variables]]
+dataset = "audit_s02_s11"
+name = "has_resolved_tokens"
+unit = "boolean"
+
+[[variables]]
+dataset = "audit_s02_s11"
+name = "n_defects"
+unit = "count"
+
+[[variables]]
+dataset = "audit_s02_s11"
+name = "parity_ok"
+unit = "boolean"
+
+[[datasets]]
+id = "audit_s12_s22"
+origin = "computed"
+level = "real"
+files = ["data/audit_s12_s22.csv"]
+title = "Live AST/regex parity audit for content slides s12 through s22"
+
+[[variables]]
+dataset = "audit_s12_s22"
+name = "slide_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "audit_s12_s22"
+name = "func_start_line"
+unit = "line"
+
+[[variables]]
+dataset = "audit_s12_s22"
+name = "func_end_line"
+unit = "line"
+
+[[variables]]
+dataset = "audit_s12_s22"
+name = "n_tokens"
+unit = "count"
+
+[[variables]]
+dataset = "audit_s12_s22"
+name = "n_resolved"
+unit = "count"
+
+[[variables]]
+dataset = "audit_s12_s22"
+name = "has_resolved_tokens"
+unit = "boolean"
+
+[[variables]]
+dataset = "audit_s12_s22"
+name = "n_defects"
+unit = "count"
+
+[[variables]]
+dataset = "audit_s12_s22"
+name = "parity_ok"
+unit = "boolean"
+
+[[datasets]]
+id = "audit_all_21"
+origin = "computed"
+level = "real"
+files = ["data/audit_all_21.csv"]
+title = "Combined 21-slide parity audit (s02 through s22) with seeded Gaussian null column"
+
+[[variables]]
+dataset = "audit_all_21"
+name = "slide_id"
+unit = "identifier"
+description = "Unique content slide identifier from s02 to s22."
+
+[[variables]]
+dataset = "audit_all_21"
+name = "func_start_line"
+unit = "line"
+description = "Start line of draw_* function in build_slide_figures.py, or 0 for external paper figures."
+
+[[variables]]
+dataset = "audit_all_21"
+name = "func_end_line"
+unit = "line"
+description = "End line of draw_* function in build_slide_figures.py, or 0 for external paper figures."
+
+[[variables]]
+dataset = "audit_all_21"
+name = "n_tokens"
+unit = "count"
+description = "Total token entries logged for the slide in results/tokens.tsv."
+
+[[variables]]
+dataset = "audit_all_21"
+name = "n_resolved"
+unit = "count"
+description = "Resolved token entries logged for the slide in results/tokens.tsv."
+
+[[variables]]
+dataset = "audit_all_21"
+name = "has_resolved_tokens"
+unit = "boolean"
+description = "1 if the slide has at least one token and every token is resolved, else 0."
+
+[[variables]]
+dataset = "audit_all_21"
+name = "n_defects"
+unit = "count"
+description = "Count of AST/regex parity defects detected for the slide."
+
+[[variables]]
+dataset = "audit_all_21"
+name = "parity_ok"
+unit = "boolean"
+description = "1 if zero figure-script or blueprint parity defects were detected, else 0."
+
+[[variables]]
+dataset = "audit_all_21"
+name = "gaussian_null"
+unit = "1"
+description = "Seeded standard normal random draw (Random(20261227).gauss(0, 1)) per slide."
+
+[[datasets]]
+id = "planted_fig_drift_8"
+origin = "computed"
+level = "toy"
+files = ["data/planted_fig_drift_8.csv"]
+title = "Eight planted defective figure-snippet fixtures evaluated by scripts/check_fig_tokens.py"
+
+[[variables]]
+dataset = "planted_fig_drift_8"
+name = "fixture_id"
+unit = "identifier"
+description = "Unique planted defective fixture identifier."
+
+[[variables]]
+dataset = "planted_fig_drift_8"
+name = "n_findings"
+unit = "count"
+description = "Number of findings returned by audit_figure_snippet."
+
+[[variables]]
+dataset = "planted_fig_drift_8"
+name = "falsely_accepted"
+unit = "boolean"
+description = "1 if a planted defective fixture produced zero findings, else 0."
+
+[[datasets]]
+id = "clean_fig_fixtures_8"
+origin = "computed"
+level = "toy"
+files = ["data/clean_fig_fixtures_8.csv"]
+title = "Eight clean token-bound figure-snippet fixtures evaluated by scripts/check_fig_tokens.py"
+
+[[variables]]
+dataset = "clean_fig_fixtures_8"
+name = "fixture_id"
+unit = "identifier"
+description = "Unique clean fixture identifier."
+
+[[variables]]
+dataset = "clean_fig_fixtures_8"
+name = "n_findings"
+unit = "count"
+description = "Number of findings returned by audit_figure_snippet."
+
+[[variables]]
+dataset = "clean_fig_fixtures_8"
+name = "accepted_ok"
+unit = "boolean"
+description = "1 if a clean fixture produced zero findings, else 0."
+
+# --------------------------------------------------------------------------
+# Pre-registered claims
+# --------------------------------------------------------------------------
+
+[[relationships]]
+id = "DECK_TOKENS_PRESENT_OK"
+x = "audit_all_21.has_resolved_tokens"
+y = "audit_all_21.has_resolved_tokens"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.8, 1.0]
+resampling_unit = "slide_id"
+[relationships.evidence]
+source = "Primary deck token ledger cry1_cry2_water_lead_deck/results/tokens.tsv evaluated across all 21 content slides s02 to s22."
+locator = "data/audit_all_21.csv#has_resolved_tokens"
+extracted_by = "scripts/audit_slide_figures.py"
+
+[[relationships]]
+id = "DECK_FIGURES_PARITY_PASS"
+x = "audit_all_21.parity_ok"
+y = "audit_all_21.parity_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.95, 1.0]
+resampling_unit = "slide_id"
+[relationships.evidence]
+source = "Pre-registered parity requirement: at least 95% of content slides s02 to s22 show zero conflicting hardcoded numbers, card-row swaps, or prose defects between build_slide_figures.py and tokens.tsv/slides_blueprint_16.toml."
+locator = "data/audit_all_21.csv#parity_ok"
+extracted_by = "scripts/audit_slide_figures.py"
+
+[[relationships]]
+id = "PLANTED_BAD_REFUSED_CONTROL"
+x = "planted_fig_drift_8.falsely_accepted"
+y = "planted_fig_drift_8.falsely_accepted"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.5]
+resampling_unit = "fixture_id"
+[relationships.evidence]
+source = "CONTROL: Eight planted defective figure snippets spanning hardcoded bar heights, correlation mismatch, zero-leak claim, monotonic claim, cone angle mismatch, phi SD mismatch, rho mismatch, and CRY1/CRY2 card swap plus plea prose must be rejected by audit_figure_snippet."
+locator = "data/planted_fig_drift_8.csv#falsely_accepted"
+extracted_by = "scripts/check_fig_tokens.py"
+
+[[relationships]]
+id = "CLEAN_FIXTURES_PASS_KNOWN_ANSWER"
+x = "clean_fig_fixtures_8.accepted_ok"
+y = "clean_fig_fixtures_8.accepted_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+resampling_unit = "fixture_id"
+[relationships.evidence]
+source = "KNOWN ANSWER: Eight clean token-bound figure snippets using dynamic bar arrays, f-string labels, matching literals, and aligned CRY1/CRY2 card rows must pass audit_figure_snippet with zero findings."
+locator = "data/clean_fig_fixtures_8.csv#accepted_ok"
+extracted_by = "scripts/check_fig_tokens.py"
+
+[[relationships]]
+id = "RANDOM_GAUSSIAN_NULL_CONTROL"
+x = "audit_all_21.gaussian_null"
+y = "audit_all_21.gaussian_null"
+kind = "value"
+method = "mean"
+claimed_range = [-0.75, 0.75]
+resampling_unit = "slide_id"
+[relationships.evidence]
+source = "NEGATIVE CONTROL: Seeded standard normal random variable random.Random(20261227).gauss(0, 1) across 21 slide_id rows has mean near zero."
+locator = "data/audit_all_21.csv#gaussian_null"
+extracted_by = "scripts/audit_slide_figures.py"
+
+# --------------------------------------------------------------------------
+# MULTI-AGENT RESEARCH WORKFLOW (Anthropic orchestrator-worker best practices)
+# Checked by: python check_bestpractices.py --paper multi_agent_research --root .
+# --------------------------------------------------------------------------
+[research]
+schema = "anthropic-multi-agent-research-v1"
+source = "https://www.anthropic.com/research/multi-agent-research-system"
+pattern = "orchestrator-worker"
+memory = "research/plan.md"
+subagent_log = "research/subagents.jsonl"
+artifacts_dir = "data"
+citation_gate = "results/claims.json"
+primary_sources_only = true
+require_controls = true
+require_known_answer = true
+max_parallel_subagents = 5
+min_parallel_tools = 3
+
+[research.roles.lead_researcher]
+decides = "strategy, effort tier, subagent decomposition, synthesis, stop/iterate"
+never_decides = "statistical verdicts or values without claimcheck recomputation"
+persists_plan_to = "research/plan.md"
+
+[research.roles.subagent]
+decides = "search queries, interleaved tool evaluation, artifact writing in owned paths"
+never_decides = "scope outside task_boundaries or final citations/verdicts"
+required_brief_fields = ["objective", "output_format", "tools_and_sources", "task_boundaries"]
+handoff = "filesystem"
+
+[research.roles.citation_agent]
+decides = "claim-to-source attribution, evidence locators, end-state verification"
+never_decides = "new hypotheses or editing pre-registered predictions"
+verifies = ["claimcheck.validate", "claimcheck.relate", "claimcheck.scrutiny", "claimcheck.grading"]
+
+[research.effort_scaling.simple]
+max_agents = 1
+min_tool_calls = 3
+max_tool_calls = 10
+when = "Single fact-finding or one focused claim check."
+
+[research.effort_scaling.comparison]
+min_subagents = 2
+max_subagents = 4
+min_tool_calls_per_subagent = 10
+max_tool_calls_per_subagent = 15
+when = "Direct comparison across 2-4 conditions, baselines, or sources."
+
+[research.effort_scaling.complex]
+min_subagents = 5
+max_subagents = 15
+wave_size = 5
+min_tool_calls_per_subagent = 10
+max_tool_calls_per_subagent = 25
+when = "Breadth-first multi-source investigation exceeding one context window."

@@ -1,0 +1,72 @@
+# polarizable_explicit_shell_vs_obc2_bench (F5)
+# Portable Claimcheck Snakemake workflow for pre-GPU staging & controls.
+#
+#   snakemake -n
+#   snakemake -c1
+#   python3 -m claimcheck.grading . --check
+
+import importlib.util as _iu
+import sys as _sys
+
+if _iu.find_spec("claimcheck") is None:
+    _sys.path.insert(0, "/home/ben/code/claimcheck")
+
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+PY = _sys.executable
+
+
+rule all:
+    input:
+        "data/waterset_76_shells.csv",
+        "data/cry_18_shells.csv",
+        "data/planted_shell_defects_8.csv",
+        "data/clean_shell_fixtures_8.csv",
+        "data/offset_ka_8.csv",
+        "results/claims.json",
+        "results/belief.json",
+        "results/croissant.json",
+        "results/graph.ttl",
+        "results/dcat.ttl",
+
+
+rule stage_waterset_shells:
+    input:
+        script="scripts/stage_waterset_shells.py",
+        targets="../water_regime_atlas/data/waterset_targets.csv",
+        edges="../water_regime_atlas/data/waterset_edges.csv",
+    output:
+        "data/waterset_76_shells.csv",
+    log:
+        "logs/stage_waterset_shells.log",
+    shell:
+        '"{PY}" {{input.script}} --targets {{input.targets}} --edges {{input.edges}} '
+        '--out {{output}} > {{log}} 2>&1'.format(PY=PY)
+
+
+rule stage_cry_shells:
+    input:
+        script="scripts/stage_cry_shells.py",
+        archive="../../../deliverables/cry1_cry2_paper_deck_and_data_2026-12-23.zip",
+    output:
+        "data/cry_18_shells.csv",
+    log:
+        "logs/stage_cry_shells.log",
+    shell:
+        '"{PY}" {{input.script}} --zip {{input.archive}} --out {{output}} > {{log}} 2>&1'.format(PY=PY)
+
+
+rule stage_controls:
+    input:
+        script="scripts/stage_controls.py",
+    output:
+        defects="data/planted_shell_defects_8.csv",
+        clean="data/clean_shell_fixtures_8.csv",
+        offsets="data/offset_ka_8.csv",
+    log:
+        "logs/stage_controls.log",
+    shell:
+        '"{PY}" {{input.script}} --out-dir data > {{log}} 2>&1'.format(PY=PY)
+
+
+include: _CLAIMCHECK_RULES

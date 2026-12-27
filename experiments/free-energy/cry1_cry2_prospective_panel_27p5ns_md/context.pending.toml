@@ -1,0 +1,200 @@
+# Pre-registered post-GPU claims for F1 prospective panel (DO NOT PROMOTE until RTX 4090 trajectories finish).
+# Family: f1_panel_27p5ns (Holm/maxT multiplicity control across confirmatory endpoints).
+# Budget: 20.16 GPU-h (5.0 ns pre-gate, k=4 packed) + 117.60-162.24 GPU-h (27.5 ns coupled SPO-GCMC+MD).
+
+[[datasets]]
+id = "gate_5ns_trajectories_48"
+origin = "computed"
+level = "real"
+files = ["data/gate_5ns_trajectories_48.csv"]
+title = "Post-GPU 5.0 ns k=4 packed pre-gate trajectory metrics (16 complexes x 3 SPO seeds = 48 runs, unrestrained k_CA=0.0)"
+resampling_unit = "complex_id"
+
+[[datasets]]
+id = "panel_27p5ns_trajectories_48"
+origin = "computed"
+level = "real"
+files = ["data/panel_27p5ns_trajectories_48.csv"]
+title = "Post-GPU 27.5 ns coupled SPO-GCMC+MD trajectory metrics (16 complexes x 3 SPO seeds = 48 runs, unrestrained k_CA=0.0)"
+resampling_unit = "complex_id"
+
+[[datasets]]
+id = "panel_27p5ns_paired_spo_vs_dry_16"
+origin = "computed"
+level = "real"
+files = ["data/panel_27p5ns_paired_spo_vs_dry_16.csv"]
+title = "Paired complex-level SPO-hydrated minus dry-emptied 27.5 ns differences (8 CRY1 + 8 CRY2 = 16 complexes; scored per isoform)"
+resampling_unit = "complex_id"
+
+[[variables]]
+dataset = "gate_5ns_trajectories_48"
+name = "complex_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "gate_5ns_trajectories_48"
+name = "pose_retained_2p5A_ok"
+unit = "1"
+description = "1 if receptor-aligned non-superposing ligand heavy-atom RMSD <= 2.5 angstrom at 5.0 ns."
+
+[[variables]]
+dataset = "gate_5ns_trajectories_48"
+name = "wa1_wa2_occ_ge_0p75_ok"
+unit = "1"
+description = "1 if mean WA1/WA2 pocket-anchor water occupancy >= 0.75 at 5.0 ns."
+
+[[variables]]
+dataset = "gate_5ns_trajectories_48"
+name = "protein_whole_ok"
+unit = "1"
+description = "1 if PBC-imaged protein C-alpha chain remains intact (max gap < 4.5 angstrom)."
+
+[[variables]]
+dataset = "panel_27p5ns_trajectories_48"
+name = "complex_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "panel_27p5ns_trajectories_48"
+name = "ligand_heavy_rmsd_A"
+unit = "angstrom"
+description = "Receptor-aligned non-superposing ligand heavy-atom RMSD averaged over post-equilibration frames."
+
+[[variables]]
+dataset = "panel_27p5ns_trajectories_48"
+name = "pose_retained_2p5A_ok"
+unit = "1"
+description = "1 if ligand_heavy_rmsd_A <= 2.5 angstrom over 27.5 ns."
+
+[[variables]]
+dataset = "panel_27p5ns_trajectories_48"
+name = "wa1_wa2_mean_occ"
+unit = "1"
+description = "Mean fractional occupancy of conserved catalytic anchor waters WA1 and WA2 over 27.5 ns."
+
+[[variables]]
+dataset = "panel_27p5ns_trajectories_48"
+name = "wa1_wa2_occ_ge_0p75_ok"
+unit = "1"
+description = "1 if wa1_wa2_mean_occ >= 0.75 over 27.5 ns."
+
+[[variables]]
+dataset = "panel_27p5ns_paired_spo_vs_dry_16"
+name = "complex_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "panel_27p5ns_paired_spo_vs_dry_16"
+name = "dry_minus_spo_rmsd_A"
+unit = "angstrom"
+description = "Paired ligand heavy-atom RMSD difference (dry_emptied minus spo_hydrated); positive favors hydrated."
+
+[[variables]]
+dataset = "panel_27p5ns_paired_spo_vs_dry_16"
+name = "spo_minus_dry_prolif_tanimoto"
+unit = "1"
+description = "Paired ProLIF IFP retention difference (spo_hydrated minus dry_emptied); positive favors hydrated."
+
+# --------------------------------------------------------------------------
+# 5.0 ns pre-gate acceptance claims
+# --------------------------------------------------------------------------
+[[relationships]]
+id = "F1_GATE5_POSE_RETENTION"
+family = "f1_panel_27p5ns"
+x = "gate_5ns_trajectories_48.pose_retained_2p5A_ok"
+y = "gate_5ns_trajectories_48.pose_retained_2p5A_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.55, 1.0]
+resampling_unit = "complex_id"
+[relationships.evidence]
+source = "Pre-registered 5.0 ns pre-gate pose retention threshold (<= 2.5 angstrom receptor-aligned ligand heavy-atom RMSD)."
+locator = "context.pending.toml#F1_GATE5_POSE_RETENTION"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F1_GATE5_WA1_WA2_OCC_0P75"
+family = "f1_panel_27p5ns"
+x = "gate_5ns_trajectories_48.wa1_wa2_occ_ge_0p75_ok"
+y = "gate_5ns_trajectories_48.wa1_wa2_occ_ge_0p75_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.60, 1.0]
+resampling_unit = "complex_id"
+[relationships.evidence]
+source = "Pre-registered 5.0 ns pre-gate catalytic anchor water occupancy threshold (WA1/WA2 mean occupancy >= 0.75)."
+locator = "context.pending.toml#F1_GATE5_WA1_WA2_OCC_0P75"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F1_GATE5_PBC_WHOLE_KNOWN_ANSWER"
+family = "f1_panel_27p5ns"
+x = "gate_5ns_trajectories_48.protein_whole_ok"
+y = "gate_5ns_trajectories_48.protein_whole_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.75, 1.0]
+resampling_unit = "complex_id"
+[relationships.evidence]
+source = "KNOWN ANSWER: All 16 complexes remain PBC-intact across the 5.0 ns pre-gate trajectories."
+locator = "context.pending.toml#F1_GATE5_PBC_WHOLE_KNOWN_ANSWER"
+extracted_by = "lead_researcher"
+
+# --------------------------------------------------------------------------
+# 27.5 ns full coupled SPO-GCMC+MD claims
+# --------------------------------------------------------------------------
+[[relationships]]
+id = "F1_FULL27P5_POSE_RETENTION_2P5A"
+family = "f1_panel_27p5ns"
+x = "panel_27p5ns_trajectories_48.pose_retained_2p5A_ok"
+y = "panel_27p5ns_trajectories_48.pose_retained_2p5A_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.45, 1.0]
+resampling_unit = "complex_id"
+[relationships.evidence]
+source = "Pre-registered 27.5 ns ligand pose retention threshold (<= 2.5 angstrom receptor-aligned heavy-atom RMSD)."
+locator = "context.pending.toml#F1_FULL27P5_POSE_RETENTION_2P5A"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F1_FULL27P5_WA1_WA2_OCC_0P75"
+family = "f1_panel_27p5ns"
+x = "panel_27p5ns_trajectories_48.wa1_wa2_occ_ge_0p75_ok"
+y = "panel_27p5ns_trajectories_48.wa1_wa2_occ_ge_0p75_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.60, 1.0]
+resampling_unit = "complex_id"
+[relationships.evidence]
+source = "Pre-registered 27.5 ns anchor-water retention threshold (WA1/WA2 mean occupancy >= 0.75)."
+locator = "context.pending.toml#F1_FULL27P5_WA1_WA2_OCC_0P75"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F1_FULL27P5_HYDRATED_VS_DRY_RMSD"
+family = "f1_panel_27p5ns"
+x = "panel_27p5ns_paired_spo_vs_dry_16.dry_minus_spo_rmsd_A"
+y = "panel_27p5ns_paired_spo_vs_dry_16.dry_minus_spo_rmsd_A"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [0.10, 3.0]
+resampling_unit = "complex_id"
+[relationships.evidence]
+source = "Pre-registered paired SPO-hydrated vs dry-emptied ligand heavy-atom RMSD margin (positive favors hydrated)."
+locator = "context.pending.toml#F1_FULL27P5_HYDRATED_VS_DRY_RMSD"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F1_FULL27P5_HYDRATED_VS_DRY_PROLIF"
+family = "f1_panel_27p5ns"
+x = "panel_27p5ns_paired_spo_vs_dry_16.spo_minus_dry_prolif_tanimoto"
+y = "panel_27p5ns_paired_spo_vs_dry_16.spo_minus_dry_prolif_tanimoto"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [0.05, 0.60]
+resampling_unit = "complex_id"
+[relationships.evidence]
+source = "Pre-registered paired SPO-hydrated vs dry-emptied ProLIF IFP Tanimoto retention margin (positive favors hydrated)."
+locator = "context.pending.toml#F1_FULL27P5_HYDRATED_VS_DRY_PROLIF"
+extracted_by = "lead_researcher"

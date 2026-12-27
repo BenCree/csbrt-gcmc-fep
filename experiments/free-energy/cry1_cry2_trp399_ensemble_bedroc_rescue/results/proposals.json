@@ -1,0 +1,61 @@
+{
+  "project": "cry1_cry2_trp399_ensemble_bedroc_rescue",
+  "root": "/home/antigravity/BenCree/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_trp399_ensemble_bedroc_rescue",
+  "generated_at": "2026-12-27T07:14:31Z",
+  "n_questions": 2,
+  "n_answered": 2,
+  "questions": [
+    {
+      "id": "Q_BELIEF_1_trp399_rotamer_ensemble_score_rescues_ranking_errors_of_dry_dock",
+      "kind": "open_assumption",
+      "source_claim": "trp399_rotamer_ensemble_score --rescues_ranking_errors_of--> dry_docking_bedroc20_baseline",
+      "question": "Untested belief assumption `trp399_rotamer_ensemble_score --rescues_ranking_errors_of--> dry_docking_bedroc20_baseline` (status: untested). What experiment and registered claim would test it?",
+      "suggested_experiment": "Register a relationship in context.toml testing `trp399_rotamer_ensemble_score` against `dry_docking_bedroc20_baseline` and link it with `tested_by`.",
+      "context": {
+        "claim": "trp399_rotamer_ensemble_score --rescues_ranking_errors_of--> dry_docking_bedroc20_baseline",
+        "status": "untested",
+        "subject": "trp399_rotamer_ensemble_score",
+        "predicate": "rescues_ranking_errors_of",
+        "object": "dry_docking_bedroc20_baseline",
+        "predicate_means": "subject recovers items object ranks wrongly",
+        "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+        "note": "ensemble_rescues_cry1_bedroc20_vs_dry: prospective GPU hypothesis awaiting 82.80 GPU-h (1,008 runs, k=6 packed, 0.8 ns SPO relax + MACE-POLAR-1M/UMA) RTX 4090 execution; pre-registered in context.pending.toml.",
+        "recomputed_from": "",
+        "defined_in": ""
+      },
+      "answer": {
+        "proposed_experiment": "Execute F2 4-state Trp399/Trp417 rotamer-basin ensemble cross-docking (6LUE/7V8Z, 6KX4/4I6E, 7DLI/7EJ9, 6KX7/6KX8) with 0.8 ns SPO side-chain relaxation (1,008 tasks packed k=6 into 168 batches) and MACE-POLAR-1M/UMA scoring on RTX 4090 per cluster/LAUNCH_4090.md, then move context.pending.toml claims verbatim into context.toml without pooling CRY1 and CRY2.",
+        "next_claim_toml": "[[relationships]]\nid = \"F2_CRY1_BEDROC20_ENSEMBLE_MINUS_DRY\"\nx = \"f2_cry1_ensemble_scores.is_holo_active\"\ny = \"f2_cry1_ensemble_scores.ensemble_mace_uma_score\"\nbaseline = \"f2_cry1_ensemble_scores.dry_docking_score\"\nkind = \"correlation\"\nmethod = \"bedroc_difference\"\nalpha = 20.0\nclaimed_range = [0.0, 1.0]\nfamily = \"trp_ensemble_f2\"\nresampling_unit = \"cluster_id\"",
+        "expected_cost": "82.80 GPU-h (~3.5 d on 1x RTX 4090 / ~20.7 h on 4x RTX 4090)",
+        "answered_by": "lead_researcher",
+        "answered_at": "2026-12-27T07:13:34Z"
+      }
+    },
+    {
+      "id": "Q_BELIEF_2_ensemble_rescues_cry1_bedroc20_vs_dry_depends_on_trp399_rotamer_",
+      "kind": "open_assumption",
+      "source_claim": "ensemble_rescues_cry1_bedroc20_vs_dry --depends_on--> trp399_rotamer_ensemble_score",
+      "question": "Untested belief assumption `ensemble_rescues_cry1_bedroc20_vs_dry --depends_on--> trp399_rotamer_ensemble_score` (status: untested). What experiment and registered claim would test it?",
+      "suggested_experiment": "Register a relationship in context.toml testing `ensemble_rescues_cry1_bedroc20_vs_dry` against `trp399_rotamer_ensemble_score` and link it with `tested_by`.",
+      "context": {
+        "claim": "ensemble_rescues_cry1_bedroc20_vs_dry --depends_on--> trp399_rotamer_ensemble_score",
+        "status": "untested",
+        "subject": "ensemble_rescues_cry1_bedroc20_vs_dry",
+        "predicate": "depends_on",
+        "object": "trp399_rotamer_ensemble_score",
+        "predicate_means": "subject's value changes if object changes",
+        "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+        "note": "Pending RTX 4090 production outputs; no docking or BEDROC results exist yet.",
+        "recomputed_from": "",
+        "defined_in": ""
+      },
+      "answer": {
+        "proposed_experiment": "Aggregate all 168 completed RTX 4090 batch receipts into single-isoform tables data/f2_cry1_ensemble_scores_129.csv and data/f2_cry2_ensemble_scores_123.csv, confirm Guard-8 wall_seconds * gres_gpu / 3600 reconciliation, and adjudicate F2_CRY1_BEDROC20_ENSEMBLE_MINUS_DRY plus F2_CRY1_ROC_AUC_ENSEMBLE_MINUS_DRY alongside heavy-atom size controls and self-copy known answers from context.pending.toml.",
+        "next_claim_toml": "[[relationships]]\nid = \"F2_CRY1_ROC_AUC_ENSEMBLE_MINUS_DRY\"\nx = \"f2_cry1_ensemble_scores.is_holo_active\"\ny = \"f2_cry1_ensemble_scores.ensemble_mace_uma_score\"\nbaseline = \"f2_cry1_ensemble_scores.dry_docking_score\"\nkind = \"correlation\"\nmethod = \"roc_auc_difference\"\nclaimed_range = [0.0, 1.0]\nfamily = \"trp_ensemble_f2\"\nresampling_unit = \"cluster_id\"",
+        "expected_cost": "82.80 GPU-h (~3.5 d on 1x RTX 4090 / ~20.7 h on 4x RTX 4090)",
+        "answered_by": "lead_researcher",
+        "answered_at": "2026-12-27T07:13:35Z"
+      }
+    }
+  ]
+}
