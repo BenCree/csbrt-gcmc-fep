@@ -1,0 +1,364 @@
+# 22-slide RIKEN Simple Technical English (ASD-STE100) blueprint for open-source pocket hydration and PDB-only CRY1 and CRY2 ITbM leads.
+# Every quantitative number prints from a resolved Claimcheck token at build time (PUB-PPTX-1..8).
+
+[deck]
+template = "/home/ben/code/shared/lib/publishing/templates/riken_widescreen_template.pptx"
+presenter_bold = "Presenter to be decided"
+presenter_rest = ""
+presenter_sub = "Open-Source Pocket Hydration and PDB-Only CRY1 and CRY2 Leads, RIKEN R-CCS"
+presentation_mode = "external"
+enforce_prose_hygiene = true
+max_bullets_per_slide = 4
+max_caption_words = 20
+max_brackets_per_bullet = 1
+
+[[slide]]
+id = "s01"
+kind = "title"
+title = "Open-Source Pocket Hydration and CRY1 and CRY2 Lead Discovery"
+subtitle = "Pocket water networks, polarizable energies, and direct binding-site measurements"
+agenda = [
+  "Slides {{snum:s02}} to {{snum:s04}}   Workflow, benchmark water recovery, and polarizable energy checks",
+  "Slides {{snum:s05}} to {{snum:s07}}   Retrospective RBFE vs experiment on Hsp90 and EV-A71 2A",
+  "Slides {{snum:s08}} to {{snum:s10}}   Sealed water spheres and guided 6D water insertion",
+  "Slides {{snum:s11}} to {{snum:s14}}   Deposited CRY1 and CRY2 volumes, recovery, and water loss",
+  "Slides {{snum:s15}} to {{snum:s17}}   ITbM screening scores, prospective design ideas, and dual scaffolds",
+  "Slides {{snum:s18}} to {{snum:s22}}   Simulation stability, Trp399 switching, packing limits, and summary",
+]
+notes = "22-slide widescreen RIKEN presentation moving from physical benchmarks and Hsp90/EV-A71 2A RBFE parity to Trp399 side-chain motion and deposited CRY1 and CRY2 leads."
+
+[[slide]]
+id = "s02"
+kind = "content"
+banner = "Sequential open-source tests link physical water benchmarks to cryptochrome lead design"
+title = "Open-source hydration and discovery workflow"
+bullets = [
+  "Physical benchmarks test water recovery, polarizable energies, and crystal water motion on standard proteins.",
+  "Free-energy tests place pocket waters across {{c:WSET_TARGET_N}} published targets and Hsp90.",
+  "Sealed spheres stop solvent leaks while guided insertion reduces simulation hysteresis.",
+  "Prospective screening ranks {{c:ITBM_LIB_N}} ITbM compounds across {{c:CRY_COHORT_N}} deposited cryptochrome crystals.",
+]
+figure = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_water_lead_paper/results/figs/F1_open_source_water_workflow.png"
+caption = "Open-source workflow linking water benchmarks, free-energy seeding, guided insertion, and cryptochrome screening."
+conclusion = "Each benchmark step tests water physics before ranking new compounds on CRY1 and CRY2."
+notes = "Figure F1 overview schematic of the open-source hydration workflow."
+
+[[slide]]
+id = "s03"
+kind = "content"
+banner = "Grand-canonical water placement shifts recovery probability density above random across Hsp90 and EV-A71"
+title = "Crystal water recovery and F1 density distributions"
+bullets = [
+  "Water sampling raises Hsp90 site-recovery F1 by {{est2:HSP_F1_P1}} over matched random placement.",
+  "On EV-A71 protease, the same sampling raises F1 by {{est2:EV71_F1_P1}} over random placement.",
+  "Average Hsp90 recovery reaches {{c:HSP_F1_MEAN}}, while EV-A71 averages {{c:EV71_F1_MEAN}} and peaks at {{c:EV71_F1_MAX}} on x6832a.",
+  "Probability density curves separate predicted water sites cleanly from random placement across both benchmark sets.",
+]
+figure = "results/slide_figs/S03_water_recovery_f1_and_3d.png"
+caption = "Per-complex water recovery bars and F1 probability density curves across Hsp90 3RLP and EV-A71 2A."
+conclusion = "Grand-canonical sampling shifts the full water-recovery distribution well above random placement."
+notes = "Slide 3 figure S03 shows Hsp90 and EV-A71 crystal water recovery bars and F1 probability density distributions."
+
+[[slide]]
+id = "s04"
+kind = "content"
+banner = "Classical implicit-solvent scoring beats neural-potential implicit scoring on single Hsp90 frames"
+title = "Polarizable energy checks and implicit-solvent mismatch"
+bullets = [
+  "MACE-POLAR-1M energies match a second neural potential across test complexes (r = {{est2:BM_PLA_UMA}}).",
+  "Stronger water interaction energies track calmer, lower-motion crystal waters in EV-A71 (r = {{est2:EV71_UMA_BFAC}}).",
+  "On Hsp90, classical implicit-solvent scoring reaches {{est2:E5_STD2}} correlation versus {{est2:E5_P4}} for MACE-POLAR-1M.",
+  "Without implicit solvent, three-body water energies agree closely between polarizable potentials (r = {{c:E5_P3B_RHO}}).",
+]
+figure = "results/slide_figs/S04_mace_uma_and_bfactors.png"
+caption = "Cross-potential parity, EV-A71 crystal B-factors, and Hsp90 classical versus MACE-POLAR-1M OBC2 scoring."
+conclusion = "Implicit-solvent radii clash with polarizable potentials, whereas explicit three-body water energies agree."
+notes = "Slide 4 figure S04 compares polarizable potentials, B-factors, and Hsp90 implicit-solvent scoring."
+
+[[slide]]
+id = "s05"
+kind = "content"
+banner = "The Hsp90 transformation network shows water seeding rescuing dewetting pairs except at one steric clash"
+title = "Published water targets and Hsp90 transformation network"
+bullets = [
+  "Water seeding lowers binding-energy error on {{k:WSET_P1}} published targets versus dry simulations.",
+  "Only BRD4 worsens slightly when extra water placement is enabled ({{c:BRD4_DRY_RMSE}} to {{c:BRD4_FEP_RMSE}}).",
+  "Across the {{c:HSP90_TASKS_N}}-edge Hsp90 network, water seeding cuts C9 to C7 error from {{c:HSP90_C9_C7_DRY_ERR}} to {{c:HSP90_C9_C7_GCMC_ERR}}.",
+  "On C13 to C17, pre-placed W903 clashes with C17 ({{c:HSP90_C13_C17_CLASH}}), raising error from {{c:HSP90_C13_C17_DRY_ERR}} to {{c:HSP90_C13_C17_GCMC_ERR}}.",
+]
+figure = "results/slide_figs/S05_hsp90_two_waters_and_ev71_trapping.png"
+caption = "Published target errors, paired Hsp90 edge errors, and the {{c:HSP90_TASKS_N}}-edge Hsp90 3RLP transformation network."
+conclusion = "Mapping the full Hsp90 network separates rescued dewetting edges from the C13 to C17 water clash."
+notes = "Slide 5 figure S05 shows published water-target errors and the 11-ligand, 13-edge Hsp90 3RLP transformation network."
+
+[[slide]]
+id = "s06"
+kind = "content"
+banner = "Sequential ligand crowding explains ordered Hsp90 water loss beside conserved HOH A6"
+title = "Hsp90 rescue and stepwise water displacement"
+bullets = [
+  "Water seeding lifts Hsp90 correlation from {{est2:HSP_STD1}} dry to {{est2:HSP_P1}} on dewetting pairs.",
+  "Ligand C9 crowds W902 ({{c:HSP90_C9_W902_D}}) and W901, emptying the first water site.",
+  "W903 stays near C13, crowds C14 ({{c:HSP90_C14_W903_D}}), and vacates at C17.",
+  "Anchor HOH A6 keeps {{c:HSP90_A6_CLEAR_D}} clearance behind Asp93 and remains filled through C17.",
+]
+figure = "results/slide_figs/S06_hsp90_displacement_mechanism_3d.png"
+caption = "Hsp90 correlation rescue, stepwise water occupancies, and 3D views of C9, C14, and C17."
+conclusion = "Color-matched 3D structures reveal the exact order of water loss beside anchor HOH A6."
+notes = "Slide 6 figure S06 shows Hsp90 correlation rescue and 3D displacement order."
+
+[[slide]]
+id = "s07"
+kind = "content"
+banner = "Water-seeded free energies match Hsp90 and EV-A71 experiment while exposing trapped-water divergence"
+title = "Hsp90 and EV-A71 2A RBFE versus experiment"
+bullets = [
+  "On Hsp90, water seeding lifts correlation across all {{c:HSP90_TASKS_N}} edges from r = {{est2:HSP_STD1}} dry to {{est2:HSP_P2}} ({{r2_2:HSP_P2}}).",
+  "Across Hsp90 dewetting pairs, water seeding reaches r = {{est2:HSP_P1}} ({{r2_2:HSP_P1}}) and cuts error from {{c:RBFE_DEWET_DRY_MAE}} to {{c:RBFE_DEWET_GCMC_MAE}}.",
+  "Across {{c:EV71_LIG_N}} EV-A71 2A ligands, water-seeded replicate {{c:MATH_ONE}} reaches rho = {{est2:EV71_R1}} (Pearson R² = {{c:EV71_REP1_R2}}, pooled rho = {{est2:EV71_POOL}}).",
+  "Static pocket waters shift {{k:EV71_C2}} EV-A71 2A edges over {{c:MATH_TWO}} kcal/mol, swinging x7433a from {{c:EV71_X7433A_R1}} to {{c:EV71_X7433A_R2}} (replicate {{c:MATH_TWO}} R² = {{c:EV71_REP2_R2}}).",
+]
+figure = "results/slide_figs/S06b_hsp90_and_ev71_rbfe_vs_exp.png"
+caption = "Per-target Hsp90 3RLP and EV-A71 2A RBFE parity scatters above 2D ligand structures and binding values."
+conclusion = "Water seeding improves Hsp90 and EV-A71 2A accuracy, while trapped fixed-water outliers motivate dynamic water exchange."
+notes = "Slide 7 figure S06b shows per-target Hsp90 3RLP and EV-A71 2A RBFE versus experimental free-energy parity scatters with 2D structures underneath."
+
+[[slide]]
+id = "s08"
+kind = "content"
+banner = "Sealed sphere walls stop solvent leaks while replica exchange removes titration drops"
+title = "Boundary walls and replica exchange on CRY1 7DLI"
+bullets = [
+  "Open spheres without walls let bulk water flood the dry limit ({{c:DLI_PERM_LEAK}} waters).",
+  "Across paired titrations, open spheres add {{est2:ISO36_P1}} extra waters in the dry limit.",
+  "A sealed {{c:WALL_R_GCMC}} boundary wall cuts CRY1 7DLI leaks to {{c:DLI_WALL_LEAK}} waters.",
+  "Worst-step changes reach {{c:DLI_INDEP_DROP}} waters without coupling, versus {{c:DLI_COUP_DROP}} with replica exchange.",
+]
+figure = "results/slide_figs/S07_active_boundary_confinement.png"
+caption = "CRY1 7DLI water counts across open, sealed independent, and replica-exchange protocols."
+conclusion = "Testing all three boundary modes separates bulk water leakage from poor sampling mixing."
+notes = "Slide 8 figure S07 compares three boundary regimes on identical CRY1 7DLI."
+
+[[slide]]
+id = "s09"
+kind = "content"
+banner = "Guided 6D water insertion boosts GPU acceptance without shifting equilibrium water counts"
+title = "Screened 6D water insertion (SPO-GCMC)"
+bullets = [
+  "Dynamic cavity screening skips protein clashes and occupied sites on a {{c:CD_GRID_H}} grid.",
+  "Water dipoles align within a {{c:CD_CONE_DEG}} cone along local electric fields with exact reweighting.",
+  "Screened insertion raises acceptance to {{c:E1_SCREENED_MEAN}}, above cavity-only placement at {{c:E1_CAVITY_MEAN}}.",
+  "Exact weighting matches {{c:CD_CBMC_K}}-trial sampling and keeps water counts unbiased ({{est2:CD_CUDA_P2}}).",
+]
+figure = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_water_lead_paper/results/figs/F2_spo_gcmc_and_active_gci_explainer.png"
+caption = "Three-step guided water insertion scheme, GPU acceptance rates, and unbiased sphere counts."
+conclusion = "Cavity screening and dipole steering raise insertion efficiency while preserving exact thermodynamics."
+notes = "Figure F2 explains screened 6D SPO-GCMC proposals and GPU acceptance parity."
+
+[[slide]]
+id = "s10"
+kind = "content"
+banner = "Screened 6D insertion shrinks the wide EV-A71 forward-minus-backward hysteresis loop"
+title = "EV-A71 hysteresis over {{c:R2_CYCLES_N}} insertion cycles"
+bullets = [
+  "Uniform insertion opens a {{c:R2_UNI_HYST_MEAN}} gap between wet-start and dry-start EV-A71 curves.",
+  "Random insertions clash with protein atoms, trapping dry-start runs below wet curves.",
+  "Screened 6D insertion cuts that gap to {{c:R2_SPO_HYST_MEAN}}, inside the {{c:HYST_GATE_HI}} target.",
+  "Dipole steering gives {{c:R2_SPEEDUP_MEAN}} faster acceptance and shifts hysteresis by {{est2:R2_EV71_P2}}.",
+]
+figure = "results/slide_figs/S09_ev71_bidirectional_hysteresis.png"
+caption = "Forward wet-start and backward dry-start EV-A71 isotherms comparing uniform versus guided insertion."
+conclusion = "Screened 6D insertion sharply reduces hysteresis within matched compute budgets."
+notes = "Slide 10 figure S09 compares EV-A71 wet-start and dry-start isotherms."
+
+[[slide]]
+id = "s11"
+kind = "content"
+banner = "CRY2 is smaller for matched KL001, while bulky TH301 expansion and crystal resolution mask raw counts"
+title = "Deposited {{c:CRY_COHORT_N}}-crystal pocket volumes and resolution limits"
+bullets = [
+  "Matched KL001 sits in a smaller CRY2 cavity at {{c:CRY2_KL001_VOL}} versus {{c:CRY1_KL001_VOL}} in CRY1 7DLI.",
+  "Bulky TH301 forces CRY2 open, leaving the whole-cohort volume gap inconclusive ({{est2:PKT_VOL_P1}}).",
+  "Poorer diffraction resolution reduces modeled crystal waters (r = {{est2:PKT_XRAY_STD1}}), explaining sparse unbound CRY2 files.",
+  "Room-temperature sampling restores {{c:GCMC_SOL_WAT_LO}} to {{c:GCMC_SOL_WAT_HI}} pocket waters, trending negative with CRY2 volume (r = {{est2:PDB_C2_VOL_GCMC}}).",
+]
+figure = "results/slide_figs/S10_pdb18_volumes_and_4i6g.png"
+caption = "Deposited CRY1 and CRY2 cavity volumes, resolution-limited crystal waters versus sampled waters, and volume slopes."
+conclusion = "CRY2 starts smaller than CRY1 for matched ligands, while bulky TH301 expands the CRY2 pocket."
+notes = "Slide 11 figure S10 summarizes volumes, X-ray resolution limits, and hydration across deposited PDB structures."
+
+[[slide]]
+id = "s12"
+kind = "content"
+banner = "Empty-pocket sampling recovers crystal water positions across deposited CRY1 and CRY2 pockets"
+title = "Water recovery and site ranking in CRY1 and CRY2"
+bullets = [
+  "Starting empty, CRY1 recovery averages {{est2:PDB_C1_F1_PC}} per crystal versus {{est2:PDB_C1_F1_RC_PC}} shuffled.",
+  "CRY2 recovery averages {{est2:PDB_C2_F1_PC}} versus {{est2:PDB_C2_F1_RC_PC}} shuffled, needing more crystals for power.",
+  "On CRY2 7V8Z clusters, predicted water occupancy separates crystal sites cleanly (AUROC {{est2:WF1_C2_AUROC}}).",
+  "Enlarged 3D pockets align predicted blue waters directly onto red crystal water positions.",
+]
+figure = "results/slide_figs/S11_pdb_cry_f1_auroc_and_3d.png"
+caption = "CRY1 7DLI and CRY2 7V8Z 3D pockets, F1 bars versus shuffled controls, and ROC curve."
+conclusion = "Empty-pocket sampling recovers real cryptochrome water sites without prior ligand placement."
+notes = "Slide 12 figure S11 shows PDB-only CRY1 and CRY2 F1 recovery and CRY2 ROC separation."
+
+[[slide]]
+id = "s13"
+kind = "content"
+banner = "Unbound CRY1 6KX4 separates blue mobile pocket waters from tight conserved inner water anchors"
+title = "Water classes in 6KX4, binding, and water removal"
+bullets = [
+  "Unbound CRY1 6KX4 holds {{c:APO_6KX4_LAB_WAT}} blue mobile pocket waters beside {{c:APO_6KX4_WA_WAT}} conserved WA1 and WA2 anchors.",
+  "Conserved WA1, WA2, and WC sit over {{c:NONLAB_LIG_D}} from ligands and bind tighter than WE ({{est2:B1B2_CRY1_P1}}).",
+  "Single-water removal energies agree across polarizable potentials ({{est2:PDB_C1_LOWO}} in CRY1 and {{est2:PDB_C2_LOWO}} in CRY2).",
+  "CRY2 water clusters add {{est2:E5_CRY2_TB}} of polarizable three-body stabilization absent in fixed-charge models.",
+]
+figure = "results/slide_figs/S12_cry_water_classes_gci_lowo.png"
+caption = "Unbound 6KX4 3D pocket with blue mobile waters, titration free energies, and single-water removal parity."
+conclusion = "Coloring mobile 6KX4 waters blue separates easily displaced solvent from tight conserved inner anchors."
+notes = "Slide 13 figure S12 shows unbound CRY1 6KX4 with 18 blue mobile waters beside conserved WA1 and WA2 anchors."
+
+[[slide]]
+id = "s14"
+kind = "content"
+banner = "Crowded inner CRY2 holds fewer and weaker unbound waters to displace while sparing WA1 and WA2"
+title = "Preserved anchors and smaller CRY2 displacement cost"
+bullets = [
+  "Deep WA1 and WA2 anchors stay intact in all {{k:PDB_WA_PRES}} unbound-to-bound crystal pairs.",
+  "Bound CRY1 ligands displace {{c:DISP_6LUE_N}} to {{c:DISP_7DLI_N}} inner-core and outer entrance waters from unbound 6KX4.",
+  "At {{c:TEMP_K}}, crowded unbound CRY2 inner sites hold {{est2:PKT_GCI_P4}} fewer waters per site than CRY1.",
+  "Unbound CRY2 also binds inner waters {{est2:PKT_GCI_P5}} more weakly, tracking extra side-chain crowding (r = {{est2:PKT_GCI_STD2}}).",
+]
+figure = "results/slide_figs/S13_wa_preservation_and_isoform_diffs.png"
+caption = "6KX4 displacement zones, 3D CRY1 versus CRY2 crowding, and {{c:TEMP_K}} unbound water counts per site."
+conclusion = "Unbound CRY2 inner pockets hold fewer, weaker waters than CRY1, lowering the water-displacement penalty."
+notes = "Slide 14 figure S13 maps displaced water zones, 3D CRY2 crowding, and 300 K coupled titration evidence."
+
+[[slide]]
+id = "s15"
+kind = "content"
+banner = "We target high-gain water-stabilizing design ideas while rejecting negative CRY2 steric-clash outliers"
+title = "Targeted design ideas versus clash outliers"
+bullets = [
+  "Hydration gain measures dry minus wet binding energy inside a {{c:POLAR_CAP_R}} pocket cutoff.",
+  "We target the high-gain green zone led by ITBM-05169 at {{c:NET_C1_GAIN}} and ITBM-12687 at {{c:NET_C2_GAIN}}.",
+  "We reject negative clash outliers such as ITBM-12463 at {{c:NEG_C2_WORST1}} and ITBM-02005 at {{c:NEG_C2_WORST2}}.",
+  "Contact similarity stays independent of hydration gain (r = {{est2:ITBM_C1_ORTH}} CRY1), and 3D views show targeted ITBM-05169.",
+]
+figure = "results/slide_figs/S14_itbm_observables_and_labile_pocket.png"
+caption = "Hydration-gain density, targeted green zone versus rejected clashes, and 3D CRY1 7DLI pose of ITBM-05169."
+conclusion = "Shading the targeted positive zone and 3D CRY1 pose separates stabilizing design ideas from clashes."
+notes = "Slide 15 figure S14 highlights targeted high-gain design ideas in 3D and 2D versus rejected clash outliers."
+
+[[slide]]
+id = "s16"
+kind = "content"
+banner = "We choose single-mechanism ITbM compounds as prospective design ideas for three separate water hypotheses"
+title = "Prospective design ideas across water mechanisms"
+bullets = [
+  "These unsimulated ITbM compounds are chosen as prospective design ideas to test three water mechanisms.",
+  "Water-stabilizing ideas ITBM-05169 at {{c:NET_C1_GAIN}} and ITBM-12687 at {{c:NET_C2_GAIN}} test intact pocket water bridging.",
+  "Contact-mimic ideas ITBM-07761 ({{c:IFP_C1_SCORE}} in CRY1) and ITBM-06939 at {{c:IFP_C2_SCORE}} test direct crystal-like residue contacts.",
+  "Water-replacement ideas ITBM-31109 ({{c:LAB_C1_DISP}} mobile 6KX4 waters) and ITBM-33046 test displacing mobile pocket solvent.",
+]
+figure = "results/slide_figs/S15_single_mechanism_ideas_2d.png"
+caption = "Enlarged 2D chemical structures of prospective ITbM design ideas beside KL001 and SHP656 crystal references."
+conclusion = "Choosing separate design ideas per axis lets upcoming assays test three distinct water-network hypotheses."
+notes = "Slide 16 figure S15 displays enlarged 2D structures of prospective design ideas across three water hypotheses."
+
+[[slide]]
+id = "s17"
+kind = "content"
+banner = "Balanced dual-isoform ranking selects compact design ideas that fit both CRY1 and CRY2 pockets"
+title = "Dual-isoform design ideas in enlarged 3D views"
+bullets = [
+  "Top dual design idea ITBM-13188 reaches {{c:DUAL1_C1_IFP}} contact similarity in CRY1 7DLI and {{c:DUAL1_C2_IFP}} in CRY2 7EJ9.",
+  "Second dual idea ITBM-12395 reaches {{c:DUAL2_C1_IFP}} in CRY1 and {{c:DUAL2_C2_IFP}} in CRY2 without tuned weights.",
+  "Third dual idea ITBM-04960 reaches {{c:DUAL3_C1_IFP}} in CRY1 and {{c:DUAL3_C2_IFP}} in CRY2 while staying unsimulated.",
+  "Enlarged 3D pocket views show ITBM-13188 sparing WA1 and WA2 below the {{c:MAX_PACKING}} packing cap.",
+]
+figure = "results/slide_figs/S16_dual_isoform_3d_and_2d.png"
+caption = "Enlarged 3D CRY1 7DLI and CRY2 7EJ9 overlays of ITBM-13188 above top dual-isoform design ideas."
+conclusion = "Balanced dual-isoform ranking nominates compact design ideas that fit both cryptochrome pockets cleanly."
+notes = "Slide 17 figure S16 shows enlarged 3D CRY1 and CRY2 pocket overlays and 2D cards of dual-isoform design ideas."
+
+[[slide]]
+id = "s18"
+kind = "content"
+banner = "Short explicit dynamics keeps WA1 and WA2 filled but does not reduce ligand RMSD drift"
+title = "Ligand RMSD drift and bulk refill in explicit dynamics"
+bullets = [
+  "Unrestrained docked ligands drift to {{c:TRAJ_CRY1_RAW_RMSD}} mean RMSD in CRY1 and {{c:TRAJ_CRY2_RAW_RMSD}} in CRY2 (ITBM-14400 reaches {{c:TRAJ_CRY1_14400_MAX_RMSD}}).",
+  "Pre-hydrating WA1 and WA2 does not significantly lower {{c:E4_SIM_NS}} ligand RMSD versus dry starts ({{est2:E4_CRY1_P3}} CRY1, {{est2:E4_CRY2_P3}} CRY2).",
+  "Paired contact-retention differences also cross zero ({{est2:TRAJ_ARMB_C1}} in CRY1 and {{est2:TRAJ_ARMB_C2}} in CRY2).",
+  "Bulk water re-enters unsealed dry-start pockets during equilibration, refilling WA1 and WA2 in both starts ({{c:E4_CRY1_OCC_MEAN}} CRY1).",
+]
+figure = "results/slide_figs/S17_arm_b_prolif_time_stability.png"
+caption = "Paired {{c:E4_SIM_NS}} ligand RMSD, {{c:TRAJ_TOTAL_N}}-run drift, dry-start WA1/WA2 refill, and 3D ITBM-12774 bridge pose."
+conclusion = "Short explicit dynamics verifies WA1 and WA2 retention and flags high-drift poses, without separating dry starts."
+notes = "Slide 18 figure S17 quantifies paired ligand RMSD, trajectory drift, and bulk-water refill of dry-start WA1/WA2."
+
+[[slide]]
+id = "s19"
+kind = "content"
+banner = "Compact 6LUE keeps Trp399 closed and outer waters intact, whereas extended 7DLI opens Trp399"
+title = "How the Trp399 lid controls entrance water loss"
+bullets = [
+  "In 6LUE, compact KL201 rotates Trp399 by {{c:TRP_6LUE_STEP}}, displaces {{c:DISP_6LUE_N}} core waters, and keeps entrance waters.",
+  "In 7DLI, extended KL001 rotates Trp399 outward by {{c:TRP_7DLI_STEP}} and expels {{c:DISP_7DLI_N}} core and entrance waters.",
+  "Deep WA1 and WA2 anchors stay occupied in both crystal states despite outer water expulsion.",
+  "Clean 3D views and 2D ligand cards show ligand length driving entrance dewetting directly.",
+]
+figure = "results/slide_figs/S18_trp399_3d_closeup.png"
+caption = "Co-aligned 3D 6LUE and 7DLI pockets showing Trp399 lid motion above 2D KL201 and KL001 cards."
+conclusion = "Extended ligands push the Trp399 side chain outward to clear entrance waters while sparing inner anchors."
+notes = "Slide 19 figure S18 compares clean 3D and 2D Trp399 states in 6LUE and 7DLI."
+
+[[slide]]
+id = "s20"
+kind = "content"
+banner = "Trp399 keeps a locked helical backbone while jumping between three discrete side-chain rotamer basins"
+title = "Trp399 helical lock, three rotamer basins, and energetics"
+bullets = [
+  "Across {{k:TRP_BB_HELIX}} CRY1 crystals, the Trp399 backbone stays locked in an alpha-helix (phi SD {{est2:TRP_PHI_SD}}).",
+  "Side-chain rotation exceeds backbone shift by {{est2:TRP_SC_OVER_BB}}, clustering into three discrete chi1 and chi2 basins.",
+  "Literature reports {{k:TRP_NO_KD}} biophysical Kd values for bound CRY1 crystals, while ligand size drives volume ({{est2:TRP_HEAVY_VOL}}).",
+  "Local Trp399 interaction energy stays flat across rotation angles (r = {{est2:TRP_LORO_RHO}}), acting as a steric hinge.",
+]
+figure = "results/slide_figs/S19_trp399_dihedrals_and_affinity.png"
+caption = "Enlarged Trp399 backbone angles, three side-chain rotamer basins, local residue energy, and 3D three-rotamer overlay."
+conclusion = "Trp399 opens as a three-state side-chain hinge on a fixed helix to admit bulky ligands."
+notes = "Slide 20 figure S19 quantifies Trp399 backbone lock, three rotamer basins, and single-residue energies."
+
+[[slide]]
+id = "s21"
+kind = "content"
+banner = "Pocket expansion and rigid packing bounds explain why bulky crystal ligands score early"
+title = "Trp399 motion, packing limits, and early enrichment"
+bullets = [
+  "The Trp399 ring tip shifts up to {{c:TRP_MAX_TIP_SHIFT}} from unbound 6KX4 for bulky ligands.",
+  "Almost half of bound crystals exceed {{c:MAX_PACKING}} packing, whereas ITbM leads stay below {{c:ITBM_PACK_HI}}.",
+  "Early-enrichment recall (BEDROC20) favors ligand size at {{c:BEDROC_POS_HEAVY_MEAN}} over dry docking at {{c:BEDROC_DRY_MEAN}}.",
+  "Hydrated gain scores near random at {{c:BEDROC_HYD_MEAN}}, exposing rigid-pocket bias for bulky binders.",
+]
+figure = "results/slide_figs/S19_trp399_in_out_water_ligand_modes.png"
+caption = "Trp399 tip shifts, displaced water counts, pocket volumes, and packing below {{c:MAX_PACKING}}."
+conclusion = "Flexible Trp399 sampling with guided water insertion is needed for bulky scaffolds."
+notes = "Slide 21 figure S19_in_out quantifies Trp399 shifts, packing bounds, and BEDROC20 size bias."
+
+[[slide]]
+id = "s22"
+kind = "content"
+banner = "Orthogonal observables inside {{c:MAX_PACKING}} packing nominate distinct, testable CRY1 and CRY2 leads"
+title = "Synthesis and prioritized experimental tests"
+bullets = [
+  "Three water-based axes plus dual-isoform ranking give a balanced panel for circadian testing.",
+  "Hydrated gain scores near random on rigid recall ({{c:BEDROC_HYD_MEAN}} versus size {{c:BEDROC_POS_HEAVY_MEAN}}).",
+  "Candidate tables clearly separate unsimulated ITBM-13188, short-run ITBM-12774, and longer {{c:LEGACY_27P5_NS}} run ITBM-14823.",
+  "Paired 3D pocket overlays and 2D structures document each lead before cell-based assays.",
+]
+figure = "results/slide_figs/S20_synthesis_mechanism_3d_and_2d.png"
+caption = "Mechanism separation below {{c:MAX_PACKING}} packing, 3D CRY1 and CRY2 overlays, and 2D leads."
+conclusion = "Orthogonal water-network screening nominates reproducible CRY1 and CRY2 modulators for circadian assays, and please test these."
+notes = "Closing Slide 22 ends verbatim with ', and please test these.'."

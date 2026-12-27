@@ -1,0 +1,367 @@
+# Stage 5 (`cry1_cry2_water_lead_deck`): 20-slide RIKEN ASD-STE100 PowerPoint deck and bottom-explained deliverable packets.
+# Publishing experiment (PUB-PIPE-1..4, PUB-PPTX-1..6 in /home/ben/code/shared/lib/publishing/PUBLISHING_RULES.md).
+# /home/ben/code/shared/dashboard/gcmc_fep_stages.toml (`cry_stage5`) tracks `results/cry1_cry2_water_lead_deck.pptx`.
+# Therefore `rule stage_only` adjudicates the 16-slide blueprint and 8+8 planted controls via Claimcheck right now,
+# while `rule atoms` and `rule build` require all 4 Phase II post-GPU production tables (`PHASE2_GPU_TABLES`) plus `UPSTREAM_CLAIMS`.
+
+import os as _os
+import sys as _sys
+import tomllib as _tomllib
+
+STEM = "cry1_cry2_water_lead_deck"
+PPTX_PY = "/home/ben/miniforge3/envs/pptx/bin/python"
+PYFIG = "/home/ben/miniforge3/envs/al_mace/bin/python"
+TEST_PY = "/home/ben/miniforge3/envs/flow-windows/bin/python"
+CLAIMCHECK_PY = _os.environ.get("CLAIMCHECK_PY", TEST_PY)
+PY = CLAIMCHECK_PY
+SOFFICE = "/usr/bin/soffice"
+PDFTOPPM = "/usr/bin/pdftoppm"
+PUB = "/home/ben/code/shared/lib/publishing"
+CLAIMCHECK = "/home/ben/code/claimcheck"
+
+SLIDES_TOML = "config/slides_blueprint_16.toml"
+
+with open(SLIDES_TOML, "rb") as _fh:
+    _SLIDES_CFG = _tomllib.load(_fh)
+_TEMPLATE_PPTX = _SLIDES_CFG["deck"].get("template", PUB + "/templates/riken_widescreen_template.pptx")
+_FIGURES = sorted({s["figure"] for s in _SLIDES_CFG["slide"] if s.get("figure")})
+_CROP_PNGS = [f"results/crops/{s['id']}.png" for s in _SLIDES_CFG["slide"] if s.get("kind") == "content"]
+_RENDER_PNGS = [f"results/render/slide-{i:02d}.png" for i in range(1, len(_SLIDES_CFG["slide"]) + 1)]
+_PACKET_PNGS = [f"results/packets/{s['id']}_explained.png" for s in _SLIDES_CFG["slide"]]
+
+UPSTREAM_CLAIMS = sorted({
+    "../cry1_cry2_holo_water_f1/results/claims.json",
+    "../cry1_cry2_fad_gci_titrations/results/claims.json",
+    "../cry1_cry2_mace_uma_interactions/results/claims.json",
+    "../cry1_cry2_itbm_water_leads/results/claims.json",
+    "../cry1_trp399_dihedrals_and_affinity/results/claims.json",
+    "../cry1_cry2_pocket_size_and_displacement_evidence/results/claims.json",
+    *(c["file"] for a in _tomllib.load(open("config/atoms.toml", "rb"))["atom"] for c in a["claims"]),
+})
+
+PHASE2_GPU_TABLES = [
+    "../cry1_cry2_holo_water_f1/data/holo_sim_tasks_50.csv",
+    "../cry1_cry2_fad_gci_titrations/data/fad_gci_tasks_48.csv",
+    "../cry1_cry2_mace_uma_interactions/data/cry1_poses_mace_vs_uma.csv",
+    "../cry1_cry2_itbm_water_leads/data/champion_gcmc_24_runs.csv",
+]
+
+STAGED_BLUEPRINT_OUTPUTS = [
+    "logs/blueprint_verified.json",
+    "data/blueprint_slides_16.csv",
+    "data/blueprint_planted_bad_8.csv",
+    "data/blueprint_planted_clean_8.csv",
+    "figures/stage5_blueprint_token_budget.png",
+    "figures/stage5_blueprint_token_budget.commentary.md",
+]
+
+SLIDE_FIG_OUTPUTS = [
+    "results/slide_figs/S03_water_recovery_f1_and_3d.png",
+    "results/slide_figs/S03_water_recovery_f1_and_3d.commentary.md",
+    "results/slide_figs/S04_mace_uma_and_bfactors.png",
+    "results/slide_figs/S04_mace_uma_and_bfactors.commentary.md",
+    "results/slide_figs/S05_hsp90_two_waters_and_ev71_trapping.png",
+    "results/slide_figs/S05_hsp90_two_waters_and_ev71_trapping.commentary.md",
+    "results/slide_figs/S06_hsp90_displacement_mechanism_3d.png",
+    "results/slide_figs/S06_hsp90_displacement_mechanism_3d.commentary.md",
+    "results/slide_figs/S06b_hsp90_and_ev71_rbfe_vs_exp.png",
+    "results/slide_figs/S06b_hsp90_and_ev71_rbfe_vs_exp.commentary.md",
+    "results/slide_figs/S07_active_boundary_confinement.png",
+    "results/slide_figs/S07_active_boundary_confinement.commentary.md",
+    "results/slide_figs/S09_ev71_bidirectional_hysteresis.png",
+    "results/slide_figs/S09_ev71_bidirectional_hysteresis.commentary.md",
+    "results/slide_figs/S10_pdb18_volumes_and_4i6g.png",
+    "results/slide_figs/S10_pdb18_volumes_and_4i6g.commentary.md",
+    "results/slide_figs/S11_pdb_cry_f1_auroc_and_3d.png",
+    "results/slide_figs/S11_pdb_cry_f1_auroc_and_3d.commentary.md",
+    "results/slide_figs/S12_cry_water_classes_gci_lowo.png",
+    "results/slide_figs/S12_cry_water_classes_gci_lowo.commentary.md",
+    "results/slide_figs/S13_wa_preservation_and_isoform_diffs.png",
+    "results/slide_figs/S13_wa_preservation_and_isoform_diffs.commentary.md",
+    "results/slide_figs/S14_itbm_observables_and_labile_pocket.png",
+    "results/slide_figs/S14_itbm_observables_and_labile_pocket.commentary.md",
+    "results/slide_figs/S15_single_mechanism_ideas_2d.png",
+    "results/slide_figs/S15_single_mechanism_ideas_2d.commentary.md",
+    "results/slide_figs/S16_dual_isoform_3d_and_2d.png",
+    "results/slide_figs/S16_dual_isoform_3d_and_2d.commentary.md",
+    "results/slide_figs/S17_arm_b_prolif_time_stability.png",
+    "results/slide_figs/S17_arm_b_prolif_time_stability.commentary.md",
+    "results/slide_figs/S18_trp399_3d_closeup.png",
+    "results/slide_figs/S18_trp399_3d_closeup.commentary.md",
+    "results/slide_figs/S19_trp399_dihedrals_and_affinity.png",
+    "results/slide_figs/S19_trp399_dihedrals_and_affinity.commentary.md",
+    "results/slide_figs/S19_trp399_in_out_water_ligand_modes.png",
+    "results/slide_figs/S19_trp399_in_out_water_ligand_modes.commentary.md",
+    "results/slide_figs/S20_synthesis_mechanism_3d_and_2d.png",
+    "results/slide_figs/S20_synthesis_mechanism_3d_and_2d.commentary.md",
+    "results/slide_figs/ev71_forward_backward_isotherms.csv",
+    "results/slide_figs/arm_b_per_ligand_paired.csv",
+    "results/slide_figs/s13_apo_holo_zone_retention.csv",
+    "results/slide_figs/s19_trp399_crystal_evidence.csv",
+]
+
+_sys.path.insert(0, CLAIMCHECK)
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+include: _CLAIMCHECK_RULES
+
+_DECK_CFGS = ["config/claims.toml", "config/constants.toml", "config/typed_ok.toml"]
+_ATOM_CFGS = ["config/atoms.toml", "config/budget.toml", "config/typed_ok.toml"]
+_ATOM_CLAIMS_TSV = "build/atoms/results/atom_claims.tsv"
+
+
+rule all:
+    input:
+        STAGED_BLUEPRINT_OUTPUTS,
+        SLIDE_FIG_OUTPUTS,
+        "logs/pytest.log",
+        "logs/upstream_sha256.txt",
+        "results/check.ok",
+        f"results/{STEM}.pptx",
+        f"results/{STEM}.pdf",
+        _CROP_PNGS,
+        _RENDER_PNGS,
+        "results/render/done.txt",
+        "results/packets/packets_manifest.json",
+        _PACKET_PNGS,
+        CLAIMCHECK_OUTPUTS,
+        "results/dashboard.html",
+        "results/proposals.json",
+        "results/proposals.md",
+
+
+rule stage_only:
+    """CPU-only blueprint verification and Claimcheck adjudication target (leaves results/cry1_cry2_water_lead_deck.pptx unbuilt)."""
+    input:
+        STAGED_BLUEPRINT_OUTPUTS,
+        CLAIMCHECK_OUTPUTS,
+        "results/dashboard.html",
+        "results/proposals.json",
+        "results/proposals.md",
+
+
+rule slide_figures:
+    """Render 19 dedicated 183.0 x 120.4 mm landscape slide figures matching the RIKEN slide content box."""
+    input:
+        script="scripts/build_slide_figures.py",
+        paper_figs="../cry1_cry2_water_lead_paper/scripts/build_journal_figures.py",
+        hsp90_corr="../benchmark_water_bfactor_nnp_and_hsp90_corr/data/hsp90_all13_corr.csv",
+        ev71_rbfe="../benchmark_water_bfactor_nnp_and_hsp90_corr/data/ev71_32lig_rbfe_uma_bfactor.csv",
+        ev71_ligs="../ev71_standard_accuracy/data/ligands.csv",
+        ev71_spo="../ev71_spo_hysteresis_240cyc_44win_closure/data/r2_paired_ev71_spo_vs_uniform_8.csv",
+        arm_b="../cry1_cry2_top6_assay_leads_spo_md/data/staged_arm_b_tasks_24.csv",
+        c1_sum="../cry1_cry2_top6_assay_leads_spo_md/data/cry1_compound_summary_6.csv",
+        c2_sum="../cry1_cry2_top6_assay_leads_spo_md/data/cry2_compound_summary_6.csv",
+        pkt_apo="../cry1_cry2_pocket_size_and_displacement_evidence/data/apo_gci_all4_paired_24.csv",
+        trp_c1="../cry1_trp399_dihedrals_and_affinity/data/cry1_crystals_10.csv",
+        trp_holo8="../cry1_trp399_dihedrals_and_affinity/data/cry1_holo_affinity_8.csv",
+        trp_md30="../cry1_trp399_dihedrals_and_affinity/data/cry1_md_trajectories_30.csv",
+    output:
+        SLIDE_FIG_OUTPUTS,
+    log:
+        "logs/slide_figures.log",
+    shell:
+        "OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "
+        "{PYFIG} {input.script} --out-dir results/slide_figs > {log} 2>&1"
+
+
+rule verify_blueprint:
+    """CPU pre-build verification of the 16-slide blueprint, RIKEN layout, 25-word ASD-STE100 cap, 8+8 planted fixtures, and Nature figure."""
+    input:
+        script="scripts/verify_deck_blueprint.py",
+        slides=SLIDES_TOML,
+        planted="config/planted.toml",
+        template=_TEMPLATE_PPTX,
+        atom_cfgs=_ATOM_CFGS,
+        deck_cfgs=_DECK_CFGS,
+    output:
+        json="logs/blueprint_verified.json",
+        slides_csv="data/blueprint_slides_16.csv",
+        bad_csv="data/blueprint_planted_bad_8.csv",
+        clean_csv="data/blueprint_planted_clean_8.csv",
+        fig="figures/stage5_blueprint_token_budget.png",
+        md="figures/stage5_blueprint_token_budget.commentary.md",
+    shell:
+        "{TEST_PY} {input.script} verify --work-dir ."
+        " --out-json {output.json}"
+        " --out-slides-csv {output.slides_csv}"
+        " --out-bad-csv {output.bad_csv}"
+        " --out-clean-csv {output.clean_csv}"
+        " --out-fig-png {output.fig}"
+        " --out-fig-commentary {output.md}"
+
+
+rule tests:
+    input:
+        "tests/conftest.py",
+        "tests/test_water_lead_deck.py",
+        "scripts/verify_deck_blueprint.py",
+        SLIDES_TOML,
+        "config/planted.toml",
+        PUB + "/atomlib.py",
+        PUB + "/build_atoms.py",
+        PUB + "/decklib.py",
+        PUB + "/build_deck.py",
+        _ATOM_CFGS,
+        _DECK_CFGS,
+    output:
+        "logs/pytest.log",
+    shell:
+        "PYTHONDONTWRITEBYTECODE=1 {TEST_PY} -m pytest tests -q -p no:cacheprovider > {output} 2>&1"
+
+
+rule upstream_digests:
+    """Record SHA-256 digests of all upstream claims.json files and Phase II GPU production tables."""
+    input:
+        claims=UPSTREAM_CLAIMS,
+        gpu_tables=PHASE2_GPU_TABLES,
+    output:
+        "logs/upstream_sha256.txt",
+    shell:
+        "sha256sum {input.claims} {input.gpu_tables} > {output}"
+
+
+rule atoms:
+    """Compile live upstream verdicts into build/atoms/results/atom_claims.tsv once Phase II GPU tables exist (PUB-ATOM-1..6)."""
+    input:
+        script=PUB + "/build_atoms.py",
+        lib=PUB + "/atomlib.py",
+        atoms="config/atoms.toml",
+        budget="config/budget.toml",
+        typed_ok="config/typed_ok.toml",
+        claims=UPSTREAM_CLAIMS,
+        gpu_tables=PHASE2_GPU_TABLES,
+        blueprint_ok="logs/blueprint_verified.json",
+        tests_ok="logs/pytest.log",
+    output:
+        "build/atoms/results/atoms.tsv",
+        _ATOM_CLAIMS_TSV,
+        "build/atoms/results/atoms.md",
+        "build/atoms/results/budget.md",
+        "build/atoms/results/problems.tsv",
+        "build/atoms/data/claim_refs.csv",
+        "build/atoms/data/sections.csv",
+        "build/atoms/data/closing.csv",
+    log:
+        "logs/atoms.log",
+    shell:
+        "mkdir -p build/atoms && "
+        "{TEST_PY} {input.script} atoms --work-dir build/atoms --atoms {input.atoms}"
+        " --budget {input.budget} --typed-ok {input.typed_ok} > {log} 2>&1 && "
+        "test $(wc -l < build/atoms/results/problems.tsv) -eq 1 || (cat build/atoms/results/problems.tsv; exit 1)"
+
+
+rule build:
+    """Build the 20-slide RIKEN PowerPoint deck and emit token, number, and slide audit tables (PUB-PPTX-1..5)."""
+    input:
+        script=PUB + "/build_deck.py",
+        lib=PUB + "/decklib.py",
+        slides=SLIDES_TOML,
+        template=_TEMPLATE_PPTX,
+        deck_cfgs=_DECK_CFGS,
+        atom_claims=_ATOM_CLAIMS_TSV,
+        claims=UPSTREAM_CLAIMS,
+        gpu_tables=PHASE2_GPU_TABLES,
+        figs=_FIGURES,
+        tests_ok="logs/pytest.log",
+    output:
+        pptx=f"results/{STEM}.pptx",
+        tokens="results/tokens.tsv",
+        problems="results/problems.tsv",
+        audit="results/slides_audit.tsv",
+        crops=_CROP_PNGS,
+        keys_csv="data/keys.csv",
+        numbers_csv="data/numbers.csv",
+        slides_csv="data/slides.csv",
+    log:
+        "logs/build.log",
+    shell:
+        "{PPTX_PY} {input.script} build --work-dir . --slides {input.slides}"
+        " --claims-toml config/claims.toml"
+        " --constants-toml config/constants.toml"
+        " --typed-ok-toml config/typed_ok.toml"
+        " --atom-claims {input.atom_claims} --out-pptx {output.pptx} --crops-dir results/crops > {log} 2>&1"
+
+
+rule planted:
+    """Evaluate 8 planted defective slide fixtures and 8 clean token-only slide fixtures against live atom_claims.tsv (PUB-PIPE-3, PUB-PPTX-5)."""
+    input:
+        script=PUB + "/build_deck.py",
+        lib=PUB + "/decklib.py",
+        slides=SLIDES_TOML,
+        planted="config/planted.toml",
+        template=_TEMPLATE_PPTX,
+        deck_cfgs=_DECK_CFGS,
+        atom_claims=_ATOM_CLAIMS_TSV,
+        claims=UPSTREAM_CLAIMS,
+        gpu_tables=PHASE2_GPU_TABLES,
+    output:
+        "data/planted_bad.csv",
+        "data/planted_clean.csv",
+    log:
+        "logs/planted.log",
+    shell:
+        "{PPTX_PY} {input.script} planted --work-dir . --slides {input.slides} --planted {input.planted}"
+        " --claims-toml config/claims.toml"
+        " --constants-toml config/constants.toml"
+        " --typed-ok-toml config/typed_ok.toml"
+        " --atom-claims {input.atom_claims} > {log} 2>&1"
+
+
+rule check:
+    """Refuse build when results/problems.tsv holds any token, ASD-STE100, or layout defect row."""
+    input:
+        "results/problems.tsv",
+    output:
+        "results/check.ok",
+    shell:
+        "test $(wc -l < {input}) -eq 1 && echo ok > {output} || (cat {input}; exit 1)"
+
+
+rule render:
+    """Convert deck to PDF via headless soffice and rasterise 150 dpi slide PNGs via pdftoppm (PUB-PPTX-6)."""
+    input:
+        pptx=f"results/{STEM}.pptx",
+        ok="results/check.ok",
+    output:
+        pdf=f"results/{STEM}.pdf",
+        pngs=_RENDER_PNGS,
+        done="results/render/done.txt",
+    log:
+        "logs/render.log",
+    shell:
+        "mkdir -p results/render && rm -f results/render/slide-*.png && "
+        "{SOFFICE} --headless --convert-to pdf --outdir results {input.pptx} > {log} 2>&1 && "
+        "{PDFTOPPM} -png -r 150 {output.pdf} results/render/slide >> {log} 2>&1 && "
+        "ls results/render/slide-*.png | wc -l > {output.done}"
+
+
+rule deliverable_packets:
+    """Package bottom-explained PNG copies inside results/packets/ while keeping canonical figures caption-free."""
+    input:
+        script="scripts/verify_deck_blueprint.py",
+        slides=SLIDES_TOML,
+        pngs=_RENDER_PNGS,
+        done="results/render/done.txt",
+    output:
+        "results/packets/packets_manifest.json",
+        _PACKET_PNGS,
+    shell:
+        "{PPTX_PY} {input.script} packets --work-dir . --out-dir results/packets"
+
+
+rule dashboard_and_proposals:
+    """Emit Claimcheck Matrix dashboard and proposals after all Claimcheck emitters finish so outputs stay 100% quotable."""
+    input:
+        claims="results/claims.json",
+        belief="results/belief.json",
+        croissant="results/croissant.json",
+        graph="results/graph.ttl",
+        dcat="results/dcat.ttl",
+        fig="figures/stage5_blueprint_token_budget.png",
+    output:
+        "results/dashboard.html",
+        "results/proposals.json",
+        "results/proposals.md",
+    shell:
+        "PYTHONPATH={CLAIMCHECK} {CLAIMCHECK_PY} -m claimcheck.propose . && "
+        "PYTHONPATH={CLAIMCHECK} {CLAIMCHECK_PY} -m claimcheck.dashboard . results/dashboard.html"

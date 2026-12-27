@@ -1,5 +1,0 @@
-# Figure 2 Commentary: Retrospective RBFE Water Benchmarks on Hsp90 3RLP and EV-A71 2A Protease
-
-- **Panel a**: Hsp90 3RLP (`13` perturbation edges, `300 K`) absolute free-energy error under retained crystal waters and pre-perturbation GCMC seeding plotted against dry-solvated starting pockets (`y = x` dashed reference).
-- **Panel b**: Initial (`0 ns`) versus final (`6 ns`, averaged across `lambda = 0` and `lambda = 1` complex end states) buried triad water count (`mean +- SD` across `13` edges), showing that standard Hamiltonian replica exchange freezes buried water counts and leaves dry-solvated cavities empty.
-- **Panel c**: Enterovirus A71 2A protease (`32` OpenBind/Rowan ligands) experimental versus non-REX RBFE binding free energies across all three fixed-water replicates (`Rep 1 R^2 = 0.47`, `Rep 2 R^2 = 0.01`, `Rep 3 R^2 = 0.03`) started from identical bound GCMC coordinates (`51 of 51` edges), where `5` unconverged non-REX create/delete edges corrupt inverse-variance (`1/sigma_MBAR^2`) network propagation and swing `x7433a` from `-4.00` to `-11.13 kcal/mol`.

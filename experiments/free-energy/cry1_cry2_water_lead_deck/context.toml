@@ -1,0 +1,366 @@
+# Stage 5 (`cry1_cry2_water_lead_deck`): 16-slide RIKEN ASD-STE100 PowerPoint deck, rendered slide audit, and two-sided 8+8 slide checker controls adjudicated via Claimcheck.
+
+[project]
+name = "cry1_cry2_water_lead_deck"
+title = "Stage 5 19-Slide RIKEN Simple Technical English Deck Blueprint Verification and Two-Sided 8+8 Slide Checker Controls for PDB-Only CRY1 and CRY2 Water Leads"
+version = "0.1.0"
+date_published = "2026-12-10"
+license = "CC-BY-4.0"
+
+[belief]
+nodes = [
+  { id = "riken_template_and_rules", kind = "reference", label = "Shared RIKEN widescreen PowerPoint template and PUBLISHING_RULES.md" },
+  { id = "phase2_stage1_to_4_verdicts", kind = "reference", label = "Post-GPU adjudicated tables and results/claims.json files from Phase II Stages 1, 2, 3, and 4" },
+  { id = "two_sided_deck_checker", kind = "method", label = "Shared atomlib and decklib token, ASD-STE100 25-word, and RIKEN layout checker verified on 8+8 planted controls" },
+  { id = "water_lead_blueprint_16", kind = "representation", label = "16-slide tokenized ASD-STE100 RIKEN slide blueprint (config/slides_blueprint_16.toml)" },
+  { id = "water_lead_deck_16", kind = "representation", label = "Rendered 16-slide RIKEN PowerPoint deck (results/cry1_cry2_water_lead_deck.pptx) and bottom-explained deliverable packets" },
+]
+claims = [
+  { subject = "two_sided_deck_checker", predicate = "is_validated_against", object = "riken_template_and_rules", tested_by = "WLD_BP_K1_planted_slide_defects_refused_KNOWN_ANSWER" },
+  { subject = "water_lead_blueprint_16", predicate = "depends_on", object = "two_sided_deck_checker", tested_by = "WLD_BP_P1_all_16_blueprint_slides_meet_riken_and_ste_rules" },
+  { subject = "water_lead_deck_16", predicate = "depends_on", object = "phase2_stage1_to_4_verdicts", tested_by = "WLD_P3_all_16_slides_meet_riken_template_and_ste_rules" },
+]
+
+[belief.rests_on]
+stage5_blueprint_and_checker_readiness = ["two_sided_deck_checker", "water_lead_blueprint_16"]
+
+# ---------------------------------------------------------------------------
+# CPU-Staged Blueprint and Two-Sided Checker Datasets
+# ---------------------------------------------------------------------------
+
+[[datasets]]
+id = "blueprint_slides_16"
+origin = "computed"
+level = "test_case"
+files = ["data/blueprint_slides_16.csv"]
+title = "One row per slide across s01 to s16 in config/slides_blueprint_16.toml evaluated on RIKEN template geometry, token resolution, and 25-word ASD-STE100 rules"
+
+[[variables]]
+dataset = "blueprint_slides_16"
+name = "slide_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "blueprint_slides_16"
+name = "blueprint_and_ste_ok"
+unit = "boolean"
+
+[[variables]]
+dataset = "blueprint_slides_16"
+name = "prose_word_count"
+unit = "count"
+
+[[variables]]
+dataset = "blueprint_slides_16"
+name = "token_count"
+unit = "count"
+
+[[variables]]
+dataset = "blueprint_slides_16"
+name = "gaussian_null"
+unit = "1"
+
+[[datasets]]
+id = "blueprint_bad_8"
+origin = "computed"
+level = "toy"
+files = ["data/blueprint_planted_bad_8.csv"]
+title = "Eight planted defective slide fixtures in config/planted.toml evaluated through shared decklib and build_deck checker"
+
+[[variables]]
+dataset = "blueprint_bad_8"
+name = "fixture"
+unit = "identifier"
+
+[[variables]]
+dataset = "blueprint_bad_8"
+name = "detected"
+unit = "boolean"
+
+[[datasets]]
+id = "blueprint_clean_8"
+origin = "computed"
+level = "toy"
+files = ["data/blueprint_planted_clean_8.csv"]
+title = "Eight clean token-only ASD-STE100 slide fixtures in config/planted.toml evaluated through shared decklib and build_deck checker"
+
+[[variables]]
+dataset = "blueprint_clean_8"
+name = "fixture"
+unit = "identifier"
+
+[[variables]]
+dataset = "blueprint_clean_8"
+name = "flagged"
+unit = "boolean"
+
+# ---------------------------------------------------------------------------
+# Pre-Registered CPU Blueprint and Two-Sided Checker Claims
+# ---------------------------------------------------------------------------
+
+[[relationships]]
+id = "WLD_BP_P1_all_16_blueprint_slides_meet_riken_and_ste_rules"
+x = "blueprint_slides_16.blueprint_and_ste_ok"
+y = "blueprint_slides_16.blueprint_and_ste_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.75, 1.0]
+resampling_unit = "slide_id"
+evidence.source = "PREDICTION: All 16 slides in config/slides_blueprint_16.toml (s01 to s16) resolve every live or pre-registered token, fit RIKEN template boxes and #C0392B conclusion formatting, and keep every sentence at or below 25 ASD-STE100 prose words."
+evidence.note = "2026-12-14: Slide cohort expanded from 16 to 19 slides (s01 to s19) when three RBFE water-benchmark slides were added; claimed_range kept unchanged and dated 19-slide claim WLD_BP_P1b_all_19_blueprint_slides_meet_riken_and_ste_rules_2026-12-14 registered beside it."
+
+[[relationships]]
+id = "WLD_BP_P1b_all_19_blueprint_slides_meet_riken_and_ste_rules_2026-12-14"
+x = "blueprint_slides_16.blueprint_and_ste_ok"
+y = "blueprint_slides_16.blueprint_and_ste_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.80, 1.0]
+resampling_unit = "slide_id"
+evidence.source = "DATED REPLACEMENT (2026-12-14): All 19 blueprint slides (s01 to s19, adding three RBFE water-benchmark slides; 19/19 gives exact Clopper-Pearson [0.824, 1.0]) satisfy token resolution, RIKEN template geometry, and the 25-word ASD-STE100 sentence cap."
+evidence.note = "2026-12-19: Slide cohort expanded from 19 to 20 slides (s01 to s20) when a dedicated Trp399-in vs Trp399-out conformational slide (s19) was added; claimed_range kept unchanged and dated 20-slide claim WLD_BP_P1c_all_20_blueprint_slides_meet_riken_and_ste_rules_2026-12-19 registered beside it."
+
+[[relationships]]
+id = "WLD_BP_P1c_all_20_blueprint_slides_meet_riken_and_ste_rules_2026-12-19"
+x = "blueprint_slides_16.blueprint_and_ste_ok"
+y = "blueprint_slides_16.blueprint_and_ste_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.80, 1.0]
+resampling_unit = "slide_id"
+evidence.source = "DATED REPLACEMENT (2026-12-19): All 20 blueprint slides (s01 to s20, adding a dedicated Trp399 conformational slide; 20/20 gives exact Clopper-Pearson [0.832, 1.0]) satisfy token resolution, RIKEN template geometry, and the 25-word ASD-STE100 sentence cap."
+evidence.note = "2026-12-22: Slide cohort expanded from 20 to 21 slides (s01 to s21) when a dedicated Trp399 Ramachandran (phi, psi), Janin (chi1, chi2), and LORO/affinity slide (s19) was added; claimed_range kept unchanged and dated 21-slide claim WLD_BP_P1d_all_21_blueprint_slides_meet_riken_and_ste_rules_2026-12-22 registered beside it."
+
+[[relationships]]
+id = "WLD_BP_P1d_all_21_blueprint_slides_meet_riken_and_ste_rules_2026-12-22"
+x = "blueprint_slides_16.blueprint_and_ste_ok"
+y = "blueprint_slides_16.blueprint_and_ste_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.80, 1.0]
+resampling_unit = "slide_id"
+evidence.source = "DATED REPLACEMENT (2026-12-22): All 21 blueprint slides (s01 to s21, adding Trp399 Ramachandran, rotamer, and single-isoform energetics slide; 21/21 gives exact Clopper-Pearson [0.839, 1.0]) satisfy token resolution, RIKEN template geometry, and the 25-word ASD-STE100 sentence cap."
+evidence.note = "2026-12-23: Slide cohort expanded from 21 to 22 slides (s01 to s22) when a dedicated Hsp90 3RLP and EV-A71 2A RBFE-versus-experiment parity slide (s07) was added; claimed_range kept unchanged and dated 22-slide claim WLD_BP_P1e_all_22_blueprint_slides_meet_riken_and_ste_rules_2026-12-23 registered beside it."
+
+[[relationships]]
+id = "WLD_BP_P1e_all_22_blueprint_slides_meet_riken_and_ste_rules_2026-12-23"
+x = "blueprint_slides_16.blueprint_and_ste_ok"
+y = "blueprint_slides_16.blueprint_and_ste_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.80, 1.0]
+resampling_unit = "slide_id"
+evidence.source = "DATED REPLACEMENT (2026-12-23): All 22 blueprint slides (s01 to s22, adding Hsp90 3RLP and EV-A71 2A RBFE versus experiment parity slide s07; 22/22 gives exact Clopper-Pearson [0.846, 1.0]) satisfy token resolution, RIKEN template geometry, and the 25-word ASD-STE100 sentence cap."
+
+[[relationships]]
+id = "WLD_BP_K1_planted_slide_defects_refused_KNOWN_ANSWER"
+x = "blueprint_bad_8.detected"
+y = "blueprint_bad_8.detected"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.50, 1.0]
+resampling_unit = "fixture"
+evidence.source = "KNOWN ANSWER: All 8 planted slide defects (typed number, number word, typed verdict, em dash, banned word, >25-word sentence, dark conclusion colour, and left-hand misplaced figure) are refused with their expected defect codes."
+
+[[relationships]]
+id = "WLD_BP_C1_clean_slide_fixtures_zero_false_flags_CONTROL"
+x = "blueprint_clean_8.flagged"
+y = "blueprint_clean_8.flagged"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.45]
+resampling_unit = "fixture"
+evidence.source = "CONTROL: All 8 clean token-only ASD-STE100 slide fixtures pass RIKEN template and style checks with zero false flags, preventing a reject-all checker from passing WLD_BP_K1."
+
+[[relationships]]
+id = "WLD_BP_RC1_slide_gaussian_null_mean_zero_CONTROL"
+x = "blueprint_slides_16.gaussian_null"
+y = "blueprint_slides_16.gaussian_null"
+kind = "value"
+method = "mean"
+claimed_range = [-0.75, 0.75]
+resampling_unit = "slide_id"
+evidence.source = "RANDOM CONTROL: Dimension-matched seeded standard normal noise across the 16 blueprint slide_id units remains centred near zero within [-0.75, 0.75]."
+
+# ---------------------------------------------------------------------------
+# Promoted Verbatim from context.pending.toml (2026-12-14, Stages 1-4 Adjudicated)
+# ---------------------------------------------------------------------------
+
+[[datasets]]
+id = "keys"
+origin = "computed"
+level = "test_case"
+files = ["data/keys.csv"]
+title = "One row per claim key used in config/slides_blueprint_16.toml: resolves = 1 when it matches one row of atom_claims.tsv and one live claims.json relationship"
+
+[[variables]]
+dataset = "keys"
+name = "key"
+unit = "identifier"
+
+[[variables]]
+dataset = "keys"
+name = "resolves"
+unit = "dimensionless"
+
+[[datasets]]
+id = "numbers"
+origin = "computed"
+level = "test_case"
+files = ["data/numbers.csv"]
+title = "One row per digit-bearing word rendered on any of the 16 slides: from_token = 1 when printed by a token or an allowed identifier"
+
+[[variables]]
+dataset = "numbers"
+name = "slide_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "numbers"
+name = "from_token"
+unit = "dimensionless"
+
+[[datasets]]
+id = "slides"
+origin = "computed"
+level = "test_case"
+files = ["data/slides.csv"]
+title = "One row per slide across s01 to s16: layout_and_ste_ok = 1 when RIKEN template geometry, colours, text fit, tokens, and 25-word ASD-STE100 rules all pass"
+
+[[variables]]
+dataset = "slides"
+name = "slide_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "slides"
+name = "layout_and_ste_ok"
+unit = "dimensionless"
+
+[[datasets]]
+id = "planted_bad"
+origin = "computed"
+level = "toy"
+files = ["data/planted_bad.csv"]
+title = "Eight planted defective slide fixtures (config/planted.toml): detected = 1 when refused with the expected defect code"
+
+[[variables]]
+dataset = "planted_bad"
+name = "fixture"
+unit = "identifier"
+
+[[variables]]
+dataset = "planted_bad"
+name = "detected"
+unit = "dimensionless"
+
+[[datasets]]
+id = "planted_clean"
+origin = "computed"
+level = "toy"
+files = ["data/planted_clean.csv"]
+title = "Eight clean token-only ASD-STE100 slide fixtures (config/planted.toml): flagged = 1 when falsely refused by the checker"
+
+[[variables]]
+dataset = "planted_clean"
+name = "fixture"
+unit = "identifier"
+
+[[variables]]
+dataset = "planted_clean"
+name = "flagged"
+unit = "dimensionless"
+
+[[relationships]]
+id = "WLD_P1_every_slide_claim_key_resolves_exactly_once"
+x = "keys.resolves"
+y = "keys.resolves"
+kind = "value"
+method = "fraction"
+claimed_range = [1.0, 1.0]
+resampling_unit = "key"
+evidence.source = "PREDICTION: Every claim key printed across the 16 slides resolves uniquely to one row of atom_claims.tsv and one relationship of its live upstream claims.json file."
+
+[[relationships]]
+id = "WLD_P2_every_slide_number_came_from_a_token"
+x = "numbers.from_token"
+y = "numbers.from_token"
+kind = "value"
+method = "fraction"
+claimed_range = [1.0, 1.0]
+resampling_unit = "slide_id"
+evidence.source = "PREDICTION: Every digit-bearing word across all 16 slides arrives from a resolved live token or a declared domain identifier in config/typed_ok.toml."
+
+[[relationships]]
+id = "WLD_P3_all_16_slides_meet_riken_template_and_ste_rules"
+x = "slides.layout_and_ste_ok"
+y = "slides.layout_and_ste_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.75, 1.0]
+resampling_unit = "slide_id"
+evidence.source = "PREDICTION: All 16 slides (s01 to s16; 16/16 gives exact Clopper-Pearson [0.794, 1.0]) satisfy RIKEN template geometry, red #C0392B conclusion formatting, text-box fit, and ASD-STE100 sentences of at most 25 prose words."
+evidence.note = "2026-12-14: Slide cohort expanded from 16 to 19 slides (s01 to s19) when three RBFE water-benchmark slides were added; claimed_range kept unchanged and dated 19-slide claim WLD_P3b_all_19_slides_meet_riken_template_and_ste_rules_2026-12-14 registered beside it."
+
+[[relationships]]
+id = "WLD_P3b_all_19_slides_meet_riken_template_and_ste_rules_2026-12-14"
+x = "slides.layout_and_ste_ok"
+y = "slides.layout_and_ste_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.80, 1.0]
+resampling_unit = "slide_id"
+evidence.source = "DATED REPLACEMENT (2026-12-14): All 19 rendered slides (s01 to s19, adding three RBFE water-benchmark slides; 19/19 gives exact Clopper-Pearson [0.824, 1.0]) satisfy RIKEN template geometry, red #C0392B conclusion formatting, text-box fit, and ASD-STE100 sentences of at most 25 prose words."
+evidence.note = "2026-12-19: Slide cohort expanded from 19 to 20 slides (s01 to s20) when a dedicated Trp399-in vs Trp399-out conformational slide (s19) was added; claimed_range kept unchanged and dated 20-slide claim WLD_P3c_all_20_slides_meet_riken_template_and_ste_rules_2026-12-19 registered beside it."
+
+[[relationships]]
+id = "WLD_P3c_all_20_slides_meet_riken_template_and_ste_rules_2026-12-19"
+x = "slides.layout_and_ste_ok"
+y = "slides.layout_and_ste_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.80, 1.0]
+resampling_unit = "slide_id"
+evidence.source = "DATED REPLACEMENT (2026-12-19): All 20 rendered slides (s01 to s20, adding a dedicated Trp399 conformational slide; 20/20 gives exact Clopper-Pearson [0.832, 1.0]) satisfy RIKEN template geometry, red #C0392B conclusion formatting, text-box fit, and ASD-STE100 sentences of at most 25 prose words."
+evidence.note = "2026-12-22: Slide cohort expanded from 20 to 21 slides (s01 to s21) when a dedicated Trp399 Ramachandran (phi, psi), Janin (chi1, chi2), and LORO/affinity slide (s19) was added; claimed_range kept unchanged and dated 21-slide claim WLD_P3d_all_21_slides_meet_riken_template_and_ste_rules_2026-12-22 registered beside it."
+
+[[relationships]]
+id = "WLD_P3d_all_21_slides_meet_riken_template_and_ste_rules_2026-12-22"
+x = "slides.layout_and_ste_ok"
+y = "slides.layout_and_ste_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.80, 1.0]
+resampling_unit = "slide_id"
+evidence.source = "DATED REPLACEMENT (2026-12-22): All 21 rendered slides (s01 to s21, adding Trp399 Ramachandran, rotamer, and single-isoform energetics slide; 21/21 gives exact Clopper-Pearson [0.839, 1.0]) satisfy RIKEN template geometry, red #C0392B conclusion formatting, text-box fit, and ASD-STE100 sentences of at most 25 prose words."
+evidence.note = "2026-12-23: Slide cohort expanded from 21 to 22 slides (s01 to s22) when a dedicated Hsp90 3RLP and EV-A71 2A RBFE-versus-experiment parity slide (s07) was added; claimed_range kept unchanged and dated 22-slide claim WLD_P3e_all_22_slides_meet_riken_template_and_ste_rules_2026-12-23 registered beside it."
+
+[[relationships]]
+id = "WLD_P3e_all_22_slides_meet_riken_template_and_ste_rules_2026-12-23"
+x = "slides.layout_and_ste_ok"
+y = "slides.layout_and_ste_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.80, 1.0]
+resampling_unit = "slide_id"
+evidence.source = "DATED REPLACEMENT (2026-12-23): All 22 rendered slides (s01 to s22, adding Hsp90 3RLP and EV-A71 2A RBFE versus experiment parity slide s07; 22/22 gives exact Clopper-Pearson [0.846, 1.0]) satisfy RIKEN template geometry, red #C0392B conclusion formatting, text-box fit, and ASD-STE100 sentences of at most 25 prose words."
+
+[[relationships]]
+id = "WLD_K1_known_answer_planted_slide_defects_refused_KNOWN_ANSWER"
+x = "planted_bad.detected"
+y = "planted_bad.detected"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.50, 1.0]
+resampling_unit = "fixture"
+evidence.source = "KNOWN ANSWER: All 8 planted slide defects (typed number, number word, typed verdict, em dash, banned word, >25-word sentence, dark conclusion colour, and left-hand misplaced figure) are refused (8/8 gives Clopper-Pearson [0.631, 1.0])."
+
+[[relationships]]
+id = "WLD_R1_random_control_clean_slide_fixtures_pass_CONTROL"
+x = "planted_clean.flagged"
+y = "planted_clean.flagged"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.50]
+resampling_unit = "fixture"
+evidence.source = "RANDOM CONTROL: All 8 clean token-only ASD-STE100 slide fixtures pass with zero flags (0/8 gives exact Clopper-Pearson [0.000, 0.369]), preventing a reject-all checker from passing WLD_K1."

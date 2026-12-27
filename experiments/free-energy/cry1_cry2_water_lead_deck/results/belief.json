@@ -1,0 +1,101 @@
+{
+  "summary": {
+    "nodes": 5,
+    "claims": 3,
+    "artefacts": 1,
+    "recomputed": 3,
+    "by_status": {
+      "measured": 3
+    },
+    "stale_pairs": 4,
+    "open_questions": 0,
+    "caveats": 0,
+    "caveat_deliveries": 0,
+    "caveats_undeliverable": 0,
+    "contradictory_triples": 0,
+    "vocabulary": {
+      "predicates": 13,
+      "statuses": 7,
+      "node_kinds": 7,
+      "open_question_statuses": [
+        "assumed",
+        "contested",
+        "untested"
+      ],
+      "caveat_statuses": [
+        "assumed",
+        "contested",
+        "falsified",
+        "untested"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "riken_template_and_rules",
+      "kind": "reference",
+      "label": "Shared RIKEN widescreen PowerPoint template and PUBLISHING_RULES.md"
+    },
+    {
+      "id": "phase2_stage1_to_4_verdicts",
+      "kind": "reference",
+      "label": "Post-GPU adjudicated tables and results/claims.json files from Phase II Stages 1, 2, 3, and 4"
+    },
+    {
+      "id": "two_sided_deck_checker",
+      "kind": "method",
+      "label": "Shared atomlib and decklib token, ASD-STE100 25-word, and RIKEN layout checker verified on 8+8 planted controls"
+    },
+    {
+      "id": "water_lead_blueprint_16",
+      "kind": "representation",
+      "label": "16-slide tokenized ASD-STE100 RIKEN slide blueprint (config/slides_blueprint_16.toml)"
+    },
+    {
+      "id": "water_lead_deck_16",
+      "kind": "representation",
+      "label": "Rendered 16-slide RIKEN PowerPoint deck (results/cry1_cry2_water_lead_deck.pptx) and bottom-explained deliverable packets"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "two_sided_deck_checker --is_validated_against--> riken_template_and_rules",
+      "subject": "two_sided_deck_checker",
+      "predicate": "is_validated_against",
+      "object": "riken_template_and_rules",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 fixture(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture(s), nothing resampled lies within the claimed range [0.5, 1]",
+      "note": "",
+      "recomputed_from": "WLD_BP_K1_planted_slide_defects_refused_KNOWN_ANSWER"
+    },
+    {
+      "claim": "water_lead_blueprint_16 --depends_on--> two_sided_deck_checker",
+      "subject": "water_lead_blueprint_16",
+      "predicate": "depends_on",
+      "object": "two_sided_deck_checker",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.8456, 1] for the share = 1 (22 of 22 slide_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 4.77e-07 against 0.5), 22 independent slide_id(s), nothing resampled lies within the claimed range [0.75, 1]",
+      "note": "",
+      "recomputed_from": "WLD_BP_P1_all_16_blueprint_slides_meet_riken_and_ste_rules"
+    },
+    {
+      "claim": "water_lead_deck_16 --depends_on--> phase2_stage1_to_4_verdicts",
+      "subject": "water_lead_deck_16",
+      "predicate": "depends_on",
+      "object": "phase2_stage1_to_4_verdicts",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.8456, 1] for the share = 1 (22 of 22 slide_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 4.77e-07 against 0.5), 22 independent slide_id(s), nothing resampled lies within the claimed range [0.75, 1]",
+      "note": "",
+      "recomputed_from": "WLD_P3_all_16_slides_meet_riken_template_and_ste_rules"
+    }
+  ],
+  "rests_on": {
+    "stage5_blueprint_and_checker_readiness": [
+      "two_sided_deck_checker",
+      "water_lead_blueprint_16"
+    ]
+  },
+  "open_questions": [],
+  "caveats": [],
+  "contradictions": []
+}

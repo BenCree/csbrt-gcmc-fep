@@ -1,152 +1,162 @@
 <!-- section:front -->
-# Grand-Canonical Pocket Hydration and Isoform-Selective Lead Discovery for Mammalian CRY1 and CRY2
+# Open-Source Grand-Canonical Pocket Hydration and Prospective Lead Discovery for Mammalian CRY1 and CRY2
 
 <!-- section:abstract -->
 ## Abstract
 
-Buried water molecules govern ligand affinity and receptor selectivity, yet protein side chains can prevent water exchange during standard nanosecond molecular dynamics. Here we evaluate labile and non-labile pocket water placement and ligand binding using an open-source grand-canonical workflow. We test this workflow retrospectively on relative binding free-energy benchmarks and prospectively on mammalian circadian receptor isoforms CRY1 and CRY2.
-
-In retrospective OpenFE perturbations on Hsp90, pre-perturbation grand-canonical water seeding lowers structural dewetting error by {{est:HO_H3}}. Without active water insertion during perturbation windows, fixed-water EV-A71 replicates diverge across unconverged edges despite identical starting waters. To sample ligand-occupied pockets directly, our screened Spatial-Polar Orientational (SPO) sampler raises coupled GPU acceptance across CRY1 and CRY2. Screened proposals also cut EV-A71 multi-water hysteresis by {{est:E6_P2}}. Coupled active-boundary titrations across apo and holo pockets reveal ligand-induced CRY2 shifts alongside shared histidine anchor waters. Polarizable neural potentials resolve three-body water bridging above classical fixed-charge zeros. These physics checks guide pocket-packing selection and unrestrained validation of compact CRY1 and CRY2 leads for experimental assay.
+Buried binding-site water networks govern ligand affinity, cooperativity, and selectivity, yet occluded pockets trap solvent on nanosecond timescales. Here we validate an open-source grand-canonical hydration and polarizable neural-network workflow across benchmarks. We then apply it prospectively to deposited crystal structures of circadian cryptochromes CRY1 and CRY2. Grand-canonical placement recovers crystallographic pocket waters above random controls across Hsp90 3RLP, EV-A71 2A, and diverse protein complexes. Meanwhile, polarizable MACE-POLAR-1M and UMA energies track quantum references and normalized thermal stability. Pre-perturbation water seeding lowers affinity errors across most published water-set targets. It also rescues structural dewetting perturbations in Hsp90, while forensics explain variance on intact zero-stripped bridges. Active non-permeable sphere confinement eliminates open-groove bulk leaks during chemical-potential titrations. Screened Spatial-Polar Orientational Monte Carlo raises coupled GPU acceptance and reduces EV-A71 hysteresis within matched cycle budgets. On strictly deposited cryptochrome PDB crystals, cavity volume correlates inconclusively with GCMC waters in CRY1 and inversely in CRY2. Polarizable scoring isolates nonzero cooperative three-body water bridging absent in fixed-charge models. Crystal modulators displace apo-labile waters while preserving conserved histidine anchors. Screening the Nagoya ITbM library across orthogonal hydrated stabilization, ProLIF mimicry, and apo-labile overlap nominates mechanism-specific and dual-isoform scaffolds as testable hypotheses.
 
 <!-- section:introduction -->
 ## Introduction
 
-<!-- atom:ATOM_INTRO_CRY_MOTIVATION -->
-Ligand binding inside a protein cavity is a thermodynamic exchange between solute and solvent {{cite:ladbury1996just; abel2008role; darby2019water}}. Binding forms new protein-ligand contacts, desolvates the ligand and pocket, and retains structural non-labile waters that bridge polar side chains {{cite:barillari2007classification; schiebel2018intriguing}}. However, surrounding protein side chains prevent water entry and exit on standard nanosecond molecular-dynamics timescales {{cite:woo2004grand; ross2015enhancing}}. Simulations with fixed buried water counts therefore trap metastable sterically crowded positions and unfavorable dry voids around growing ligands {{cite:ross2020enhancing; baumann2026openfe}}.
+<!-- atom:ATOM_INTRO_WATER_PROBLEM -->
+Binding inside an enclosed protein pocket is a thermodynamic exchange between ligand functional groups and ordered solvent molecules {{cite:ladbury1996just; abel2008role; darby2019water}}. Deeply buried structural waters form bridging hydrogen bonds that link ligands to polar pocket side chains {{cite:barillari2007classification; schiebel2018intriguing}}. Meanwhile, displacing tightly bound network waters without compensating polar interactions incurs large free-energy penalties {{cite:kovalenko1999self; nguyen2012grid}}. Narrow protein channels stall exchange kinetics well past nanosecond molecular dynamics simulations {{cite:woo2004grand; ross2015enhancing}}. Fixed-water free-energy simulations consequently trap starting solvent states in dry or overcrowded geometries {{cite:ross2020enhancing; baumann2026openfe}}.
 
-Open-source modular workflows increasingly automate chemical elaboration and free-energy scoring in computer-aided drug discovery (CADD), as shown by FEgrow {{cite:bieniek2022fegrow; cree2025active}}. Yet prospective community blind challenges such as CACHE show that automated pipelines still struggle when buried water networks rearrange across ligand series {{cite:ackloo2022cache; herasymenko2025cache2}}. Reliable prospective lead optimization therefore requires an open workflow that places and scores pocket waters alongside ligand poses.
-
-Mammalian Cryptochrome-1 (CRY1) and Cryptochrome-2 (CRY2) illustrate how pocket water networks govern isoform-selective recognition {{cite:miller2020isoform; miller2022cry2}}. Both proteins belong to the photolyase and cryptochrome flavoprotein superfamily, yet mammalian CRY1 and CRY2 purify largely without bound endogenous flavin cofactor {{cite:czarna2013structures; xing2013scf; nangle2013crystal}}. Their conserved primary flavin adenine dinucleotide (FAD) pocket instead binds the ubiquitin-ligase subunit FBXL3 and small-molecule circadian modulators {{cite:hirota2012identification; xing2013scf; miller2020kl201}}. Conserved histidine and serine side chains coordinate anchor waters beside a flexible lid tryptophan, Trp399 in CRY1 or Trp417 in CRY2 {{cite:miller2021structural; miller2022cry2}}. Because lid conformations and labile waters differ between CRY1 and CRY2, candidate ligands must be evaluated separately per isoform.
+Approximate structure-based scoring functions avoid explicit solvent sampling altogether or rely on rigid grid approximations ({{tab:T1}}). Dry docking engines score receptor shape complementarity rapidly but omit cooperative expulsion costs {{cite:bodnarchuk2016water; mcnutt2021gnina}}. Inhomogeneous solvation and grid methods estimate rigid hydration entropy on empty apo pockets, yet miss solute-induced polarization and coupled ligand-water reorganization {{cite:nguyen2012grid; schiebel2018intriguing}}. Proprietary FEP+ packages combine grand-canonical equilibration with commercial potentials, whereas blind community challenges still expose failures on occluded solvent sites {{cite:bieniek2022fegrow; ackloo2022cache; herasymenko2025cache2; cree2025active}}. Standard uniform grand-canonical Monte Carlo addresses equilibrium thermodynamics formally, but suffers low insertion acceptance inside crowded holo pockets {{cite:adams1974chemical; mezei1987grand; samways2020grand; hedges2024loch}}.
 <!-- /atom -->
 
-<!-- atom:ATOM_INTRO_LIT_BASELINE -->
-Existing CADD methods span a sharp accuracy-cost tradeoff for hydrated pocket design ({{tab:T1}}). Fast docking engines such as GNINA commonly strip pocket waters, hold side chains rigid, and bias rankings toward high-molecular-weight scaffolds that overfill cavities {{cite:pan2003consideration; mcnutt2021gnina; buttenschoen2024posebusters}}. Even when static crystallographic waters are retained during docking, empirical scoring functions undervalue cooperative water-protein-ligand hydrogen-bond networks {{cite:klebe2015applying}}. Alchemical relative binding free-energy (RBFE) calculations model explicit solvent physics {{cite:mey2020best; openfe2025software}}, yet water exchange barriers exceed nanosecond perturbation windows {{cite:ross2020enhancing; baumann2026openfe}}.
+<!-- atom:ATOM_INTRO_WORKFLOW_AND_TARGETS -->
+Here we integrate open-source grand-canonical water sampling, active non-permeable titration boundaries, polarizable neural-network scoring, and interaction-fingerprint analysis into a unified reproducible workflow {{cite:samways2020grand; hedges2024loch; molder2021snakemake}}. Every claim, control, and summary figure is registered before evaluation and adjudicated automatically through Claimcheck {{cite:cree2026claimcheck}}. We establish physical fidelity through sequential benchmark stages before touching prospective targets ({{fig:F1}}). First, we measure crystallographic water recovery and polarizable UMA and MACE-POLAR-1M energetics across Hsp90, EV-A71 2A, and benchmark protein complexes {{cite:batatia2026macepolar; wood2025uma; halle2004biomolecular; fraser2011accessing}}. Second, we quantify retrospective free-energy accuracy gains and honest failure modes across {{c:WSET_TARGET_N}} published water-set proteins, OpenBind EV-A71 replicates, and Hsp90 perturbations {{cite:kung2011design; openbind2026eva71; wagen2026rowaneva71}}.
 
-Dedicated solvation methods estimate pocket hydration through integral equations in 3D-RISM {{cite:kovalenko1999self; luchko2010three}}, grid inhomogeneous solvation theory in WaterMap and GIST {{cite:abel2008role; nguyen2012grid}}, or grand-canonical Monte Carlo (GCMC) {{cite:mezei1987grand; ross2015enhancing; bodnarchuk2016water}}. In particular, grand and Loch interleave OpenMM molecular dynamics with uniform two-stage reaction-field and particle-mesh Ewald GCMC water moves {{cite:gelb2003monte; samways2020grand; hedges2024loch}}. All GCMC simulations reported here interleave molecular dynamics and GCMC moves. Replica-exchange Grand Canonical Integration (GCI) titrates water chemical potential {{cite:ross2017replica}}, while cavity and rotational biases steer dense-fluid insertions {{cite:mezei1980cavity; cracknell1990rotational; snurr1993prediction; shelley1995water}}. Nevertheless, uniform insertions stall in ligand-filled pockets, open clefts leak bulk water during GCI, and fixed-charge models omit three-body electronic polarization {{cite:kovacs2025mace}}.
-
-Here, after retrospective RBFE water-trapping tests, we introduce an open {{c:MATH_FIVE}}-stage prospective cryptochrome discovery workflow ({{fig:F1}}). First, Spatial-Polar Orientational (SPO) GCMC proposals steer water insertions into open pocket voids along local electric fields inside Loch. Second, coupled active-boundary GCI titrations quantify conserved and labile water-network stability separately across CRY1 and CRY2. Third, polarizable neural potentials MACE-POLAR-1M and UMA {{cite:wood2025uma; batatia2026macepolar}} score cooperative three-body water bridging to select compact CRY1 and CRY2 leads for experimental assay.
+Third, we validate closed-boundary hysteresis convergence and particle-mesh Ewald acceptance using dynamically screened 6D Spatial-Polar Orientational proposals {{cite:ross2017replica; snurr1993prediction}}. Fourth, we apply the verified framework strictly across deposited RCSB Protein Data Bank structures of circadian clock paralogs CRY1 and CRY2 {{cite:hirota2012identification; czarna2013structures; xing2013scf; nangle2013crystal; miller2020isoform; miller2021structural; miller2022cry2}}. Selective chemical modulation of CRY1 and CRY2 regulates mammalian circadian period, yet their pockets differ subtly near the tryptophan gatekeeper lid and hydrophobic subpocket. We compare predicted cryptochrome water networks directly against co-crystallized modulators. We then rank docked Nagoya University ITbM molecules using orthogonal physical observables and test lead stability in explicit-solvent trajectories {{cite:bouysset2021prolif; buttenschoen2024posebusters}}.
 <!-- /atom -->
 
 <!-- section:results -->
 ## Results
 
-### Retrospective relative binding free energies reveal buried water trapping
+### Open-source workflow and screened SPO-GCMC method design
 
-<!-- atom:ATOM_RBFE_WATER_BENCHMARKS -->
-Published cross-engine benchmarks show that active grand-canonical water sampling lowers perturbation error across {{k:WSET_P1}} protein targets {{cite:ross2020enhancing; baumann2026openfe}}. Because cross-engine comparisons also vary force fields, we constructed a controlled single-engine Hsp90 3RLP benchmark in OpenFE {{cite:kung2011design; openfe2025software; baumann2026openfe}}. Substituted pyrrolopyrimidines in this series project growing substituents directly into three buried triad waters, W901, W902, and W903 ({{fig:SF1}}). We evaluated {{n:HO_H1}} across dry-solvated, crystal-retained, and pre-perturbation GCMC-seeded regimes under one identical force field ({{tab:T2}}; {{tab:S1}}).
+<!-- atom:ATOM_BENCHMARK_WATER_F1_NNP_BFACTOR -->
+The complete pipeline links open-source simulation, machine-learning potential, and structural cheminformatics engines sequentially ({{fig:F1}}; {{tab:T1}}). Stage-1 equilibrates hydrated binding sites using interleaved grand-canonical sampling and compares predictions directly against deposited crystallographic water coordinates {{cite:samways2020grand}}. Stage-2 computes single-water binding strengths, three-body cooperative terms, and residue decompositions with polarizable MACE-POLAR-1M and UMA potentials {{cite:batatia2026macepolar; wood2025uma}}. Stage-3 validates pre-perturbation water seeding across published alchemical transformations {{cite:baumann2026openfe}}. Stage-4 enforces active non-permeable sphere confinement and dynamically screened 6D Spatial-Polar Orientational (SPO) insertion proposals ({{fig:F2}}) {{cite:hedges2024loch}}.
 
-Pre-perturbation GCMC seeding brings structural water-displacement transitions within the {{c:RBFE_CHEM_ACC}} chemical-accuracy threshold {{cite:mey2020best; ross2023maximal}} ({{fig:F2}}; {{tab:T2}}). Across dewetting edges, seeding lowers mean absolute error from {{c:RBFE_DEWET_DRY_MAE}} to {{c:RBFE_DEWET_GCMC_MAE}}, yielding a {{est:HO_H3}} reduction. Single-edge gains peak on C9 to C7 and C7 to C8, with ring-breaking diagnostics in {{fig:SF1}}. Across the full perturbation graph, the paired shift averages {{est:HO_H1}} ({{tab:T2}}; {{tab:S1}}).
+As illustrated in {{fig:F2}}, screened SPO-GCMC accelerates insertion into crowded pockets without perturbing exact statistical thermodynamics. First, cubic cavity grid screening removes steric overlaps with protein, ligand, and already occupied solvent neighborhoods ({{fig:F2}}). Second, candidate water dipoles sample von Mises-Fisher orientations steered around local electrostatic fields inside a {{c:CD_CONE_DEG}} cone. Third, two-stage Metropolis acceptance multiplies Boltzmann energy differences by exact forward-to-reverse proposal ratios, falling back safely to uniform sampling whenever occlusion occurs. Fourth, a soft active boundary wall at {{c:WALL_R_GCMC}} confines excess titration water inside the target pocket.
 
-Trajectory coordinate analysis explains why pre-perturbation seeding rescues dewetting edges yet cannot adapt mid-perturbation ({{fig:F2}}; {{tab:T2}}). Dry-solvated setups strip crystallographic triad waters prior to periodic box solvation. Bulk control spheres fill normally, whereas occluded buried cavities start empty and stay dehydrated after perturbation dynamics. Across all hydration regimes, final buried water counts correlate with starting counts at {{est:ENDW_TRAP}} ({{tab:T2}}).
+### Water recovery and polarizable energetics on Hsp90 and EV-A71 benchmarks
 
-Retrospective calculations across {{c:EV71_LIG_N}} enterovirus EV-A71 2A protease ligands expose a related network-propagation failure {{cite:openbind2026eva71; wagen2026rowaneva71}} ({{fig:F2}}; {{tab:T2}}). All three fixed-water replicates started from identical bound GCMC coordinates with bound-leg GCMC disabled ({{tab:S1}}). Most edges agree closely across replicates with a median spread of {{est:EV71_C1_MED}}. However, {{k:EV71_C2_FIVE}} unconverged edges diverge strongly without free-leg minimization failures ({{tab:S1}}). Those outlier edge-replicates exhibit minimal phase-space overlap, and lower overlap widens replicate spread at {{est:EV71_O6}}. Narrow multistate BAR errors ({{est:EV71_D1B}}) mislead inverse-variance network weighting and propagate outlier edge errors across the graph. Compound x7433a therefore swings from {{c:EV71_X7433A_R1}} in Rep {{c:MATH_ONE}} to {{c:EV71_X7433A_R2}} in Rep {{c:MATH_TWO}}. That swing shifts Pearson correlation from {{est:EV71_R1}} to {{est:EV71_R3}} and {{est:EV71_R5}} ({{fig:F2}}; {{tab:T2}}). Doubling replica-exchange windows narrows outlier spread, while independent GCMC-seeded replicates vary by {{est:EV71_F6}} and rescue failed edges ({{tab:S1}}).
+Grand-canonical water placement recovers native crystallographic hydration sites well above matched random controls on primary drug-discovery targets ({{fig:F3}}; {{tab:T2}}; {{tab:S1}}). Across Hsp90 3RLP complexes, free-ligand grand-canonical placement outperforms random controls ({{est2:HSP_F1_P1}}) with mean recovery reaching {{c:HSP_F1_MEAN}} ({{fig:F3}}). On EV-A71 2A structures, water placement beats matched random controls strongly ({{est2:EV71_F1_P1}}), averaging {{c:EV71_F1_MEAN}} ({{fig:F3}}). Three-dimensional renderings of Hsp90 C7 and EV-A71 x6832a show predicted high-occupancy sites superposed tightly on deposited crystal triad waters ({{fig:F3}}). On secondary cross-check complexes ({{fig:SF1}}), free-ligand placement likewise beats uniform nulls across {{k:BM_F1_FREE}} complexes while burial depth governs recovery ({{est2:BM_BURIAL}}; {{tab:S1}}).
+
+Polarizable neural-network interaction energies track structural water stability across persistent EV-A71 sites and cross-potential benchmarks ({{fig:F3}}; {{fig:SF1}}). Persistent EV-A71 sites HS004 and HS009 hold at most {{c:EV71_PERSIST_NWAT}} water molecule IDs over long trajectories (details in Methods). Their UMA energies correlate negatively with crystal thermal order ({{est2:EV71_UMA_BFAC}}; {{fig:F3}}), whereas dynamic sites exchange rapidly. Across Hsp90 3RLP complexes, fixed-charge MM/OBC2 ({{est2:E5_STD2}}) outperforms single-frame MACE-POLAR-1M/OBC2 ({{est2:E5_P4}}) against experiment ({{tab:T2}}; {{tab:S1}}). Hydrated UMA-OBC2 energies show a wide interval crossing zero ({{est2:HSP_UMA_EXP}}). That gap reflects OBC2 Born-radii calibration for fixed AMBER charges in single-frame continuum rescoring {{cite:onufriev2004exploring; mobley2017predicting; kovacs2025mace; batatia2026macepolar}}. By contrast, explicit three-body anchor-water energetics without OBC2 agree closely across MACE-POLAR-1M, UMA, and QM references ({{est2:BM_PLA_QM}}; {{est2:BM_MACE_UMA}}; {{fig:SF1}}) {{cite:batatia2026macepolar; wood2025uma}}. By contrast, single-structure synchrotron thermal B-factors measured at {{c:CRYO_TEMP_K}} correlate weakly with occupancy across benchmark receptors ({{est2:BM_BFAC_P1}}; {{tab:S1}}) {{cite:halle2004biomolecular; fraser2011accessing}}.
 <!-- /atom -->
 
-### Homologous CRY1 and CRY2 crystallographic waters and empirical B-factors
+### Retrospective RBFE rescue, CHK1/BRD4 forensics, and Hsp90 occupancy networks
 
-<!-- atom:ATOM_COHORT_AND_STAGE0B -->
-To study mammalian cryptochrome hydration prospectively, we prepared {{c:CRY_COHORT_N}} CRY1 and CRY2 crystal structures strictly separated by isoform ({{fig:SF2}}; {{tab:S2}}). We assigned protonation states, capped internal loop gaps neutrally, and ran constant-pressure OpenMM equilibration to preserve pocket geometry {{cite:olsson2011propka3; eastman2017openmm7; luo2024pka}}.
+<!-- atom:ATOM_RBFE_WATERSET_EV71_HSP90 -->
+Pre-perturbation grand-canonical water seeding lowers ligand affinity prediction errors across published benchmarks while exposing distinct failure regimes ({{fig:F4}}; {{fig:F5}}; {{fig:SF2}}; {{fig:SF3}}; {{tab:T3}}). Across {{c:WSET_TARGET_N}} published Water-Set targets, active water placement lowers edge MAE ({{est2:WSET_P1}}) and improves ligand RMSE ({{k:WSET_RMSE_P1}}; {{fig:F4}}; {{fig:SF3}}; {{tab:T3}}). Hsp90 Kung and Woodhead show sharp hydrated error reduction alongside gains on Scytalone, Urokinase, and Thrombin. Per-edge forensics expose variance on intact zero-stripped BRD4 ZA channels and rescue on stripped CHK1 perturbations ({{est2:CHK1_BRD4_P1}}; {{fig:SF3}}). Across all Hsp90 3RLP edges, overall MAE shift remains inconclusive ({{est2:HO_H1}}; {{tab:S1}}). On the structural dewetting subset, pre-perturbation GCMC seeding lowers MAE substantially ({{est2:HO_H3}}; {{fig:F4}}; {{tab:T3}}).
+
+Fixed-water trapping and single-edge clashes explain both how HREX fails and why C13 to C17 becomes the lone Hsp90 outlier ({{fig:F4}}). In standard replica-exchange perturbations, initially empty cavities stay kinetically trapped near zero occupancy over {{c:RBFE_HREX_NS}} ({{est2:ENDW_TRAP}}; {{fig:F4}}). Conversely, pre-seeding buried water W903 inside C13 clashes sterically against the ethyl-nitrile arm of C17. That clash shifts edge error sharply from dry to seeded runs ({{fig:F4}}; details in sidecar). Across the uncluttered C7 through C17 network, connected occupancy traces resolve sequential water displacement regimes ({{fig:F5}}). Early ligands C7 and C8 keep all triad waters (W902, W901, W903, and HOH A6). Bicyclic cores C9 through C13 expel W902 and lower W901, while C14 through C16 strip W901. Finally, C17 expels W903 while preserving HOH A6 ({{fig:F5}}). Across structural dewetting transitions, grand-canonical seeding raises experimental affinity correlation ({{est2:HSP_P1}}; {{fig:SF2}}). Extra coupling windows restore ring-breaking overlap ({{k:HO_22W}}). Meanwhile, pooled OpenBind EV-A71 2A GCMC predictions match dry neural baselines overall ({{est2:EV71_RMSE_P1}}). However, fixed-water replicates diverge sharply from replicate one ({{c:EV71_REP1_R2}}) across replicates two and three ({{fig:SF2}}).
 <!-- /atom -->
 
-<!-- atom:ATOM_CONSENSUS_WATERS_AND_STAGE1_F1 -->
-Superposing {{n:STG0_CRY1}} and {{n:STG0_CRY2}} {{cite:nittinger2015evidence; sun2019utility; miller2021structural; miller2022cry2}} reveals homologous hydration sites within {{c:HOMOLOG_WA_DIST}} across isoforms ({{fig:F3}}). Unified spatial labels track equivalent pocket positions without species numbering shifts ({{fig:F3}}). Conserved anchor waters WA1 and WA2 bridge His355 and Ser396 in CRY1 (His373 and Ser414 in CRY2). Deeper triad water WC contacts His355 and Asp387 in CRY1 (His373 and Asp405 in CRY2). Entrance water WE sits beside Ser252 in CRY1 (Ser270 in CRY2) adjacent to lid residue Trp399 or Trp417.
+### Active-boundary titration isotherms and {{c:R2_CYCLES_N}}-cycle SPO-GCMC convergence
 
-Empirical crystallographic B-factors provide an orthogonal structural benchmark for these consensus sites {{cite:carugo1999how}} ({{fig:F3}}; {{tab:S2}}). Across {{c:CRY1_SITES_N}} CRY1 consensus sites, cross-crystal occupancy correlates inversely with normalized thermal B-factors at {{est:CON_CRY1_BFAC}} ({{tab:S2}}). Room-temperature coupled titrations confirm smooth, monotone adsorption isotherms for anchors WA1 and WA2 ({{fig:F3}}). These solution titrations avoid cryogenic flash-cooling and buffer artifacts inherent to static X-ray structures {{cite:halle2004biomolecular; fraser2011accessing; stachowski2022water}}.
+<!-- atom:ATOM_GCI_BOUNDARY_AND_SPO_POWER -->
+Enclosing chemical-potential titrations inside a soft active non-permeable sphere prevents bulk solvent leak artifacts across open grooves while screened SPO-GCMC reduces coupled hysteresis ({{fig:F6}}; {{fig:SF5}}; {{tab:T3}}; {{tab:S2}}). Open-groove TAF1(2) 5I1Q permeable titration curves surge prematurely with bulk solvent at negative chemical potentials, generating a massive free-energy divergence relative to confined spheres ({{est2:PVR_H5B}}; {{fig:F6}}). By contrast, enclosed Hsp90 3RLP and Thrombin 2ZFF pockets plateau cleanly at native water counts without peripheral inflow ({{est2:PVR_H1C}}). Strictly deposited PDB CRY1 low-window curves reveal identical low-potential perimeter leakage when the active wall is absent ({{est2:ISO36_P1}}; {{est2:ISO36_P2}}; {{fig:F6}}). All deposited CRY1 and CRY2 full-schedule active-wall isotherms rise monotonically with Adams chemical potential ({{est2:ISO44_STD1}}; {{est2:ISO44_STD2}}) and maintain zero wall flux ({{est2:ISO44_KA2}}; {{tab:S6}}).
 
-To test blind water recovery, we stripped flavin-pocket waters across holo complexes and ran interleaved Loch GCMC+MD ({{fig:SF3}}; {{tab:S2}}). Optimal Hungarian site matching {{cite:kuhn1955hungarian}} yields water recovery F1 values of {{est:S1_CRY1_F1}} in CRY1 and {{est:S1_CRY2_F1}} in CRY2 ({{tab:S2}}). However, uniform random insertions reached the acceptance floor in only {{k:S1_CRY1_REFILL}} CRY1 runs due to steric rejection.
+Dynamic neighborhood screening raises coupled OpenMM particle-mesh Ewald GPU insertion acceptance across paired cryptochrome seeds ({{fig:F6}}; {{fig:SF5}}; {{tab:T3}}). On holo CRY2 7V8Z, screened 6D SPO-GCMC achieves {{c:E1_SCREENED_MEAN}} acceptance, outperforming uniform Loch and 3D cavity biasing ({{c:E1_SCR_OVER_CAV_FOLD}} ratio; {{fig:F6}}). Static SPO-v1 lags behind uniformly. Unscreened water-dominated 6D SPO uses full water weight and slightly exceeds screened SPO at exposed rim clusters ({{est2:E1_PME_P4}}; {{tab:S2}}) {{cite:mezei1980cavity; siepmann1992configurational; woo2004grand; melling2023enhanced}}. It is distinct from plain uniform GCMC or cavity-only biasing. Analytical continuum weighting preserves stationary sphere occupancies ({{est2:CD_CUDA_P2}}) and matches orientational Rosenbluth sampling ({{est2:LIT_PARITY}}; {{fig:SF5}}). Loch-versus-OpenMM grand occupancy parity currently sits above tolerance and stays inconclusive ({{est2:S1_GRAND}}; {{tab:S2}}). Across paired EV-A71 2A windows over matched {{c:R2_CYCLES_N}}-cycle budgets, screened SPO-GCMC reduces wet-minus-dry hysteresis sharply ({{est2:R2_EV71_P2}}; {{fig:F6}}; {{tab:S2}}) {{cite:wang2015accurate; mey2020best}}. It achieves a {{c:R2_SPEEDUP_MEAN}} acceptance speedup without reaching zero residual ({{tab:S2}}). Independent B1 and B2 cadences and MBAR versus thermodynamic integration confirm reproducibility across cryptochrome titrations ({{fig:SF5}}).
 <!-- /atom -->
 
-### Spatial-Polar Orientational GCMC accelerates sampling in ligand-filled pockets
+### Strict PDB-only CRY1 and CRY2 networks, site-resolved GCI, and LORO energetics
 
-<!-- atom:ATOM_CAVITY_DIPOLE_LOCH_CUDA -->
-Uniform GCMC insertions fail in ligand-occupied pockets because random positions clash with solute atoms and dipoles oppose local fields. To overcome both barriers, we implemented a Spatial-Polar Orientational (SPO) GCMC sampler in Loch ({{fig:F4}}). SPO-GCMC excludes solute clashes on a cavity grid and steers dipoles along pre-scored voxel electric fields. Exact forward and reverse weight cancellation preserves detailed balance {{cite:mezei1980cavity; cracknell1990rotational; gelb2003monte; hatch2025best}} ({{fig:F4}}). Analytical tests match {{k:CD_LIT_EQ12}} bias-equation families and multi-trial orientational importance sampling {{cite:rosenbluth1955monte; shelley1995water}} ({{fig:SF4}}; {{tab:S3}}).
+<!-- atom:ATOM_PDB_CRY_VOLUMES_F1_AND_LABILE -->
+Restricting our circadian cohort to {{k:PDB_KA1_COHORT}} deposited RCSB Protein Data Bank structures excludes all {{c:EXCLUDED_NON_PDB_N}} unpublished coordinates ({{fig:F7}}; {{fig:SF6}}; {{tab:T4}}; {{tab:S3}}). This curation reveals conserved anchor water networks across both paralogs. Co-aligned 3D pocket renders of CRY1 7DLI and CRY2 7V8Z show blue conserved anchors WA1, WA2, and WC beside red labile entrance sites ({{fig:F7}}). Separating the giant {{c:CRY2_4I6G_VOL}} endogenous cofactor cleft of CRY2 4I6G exposes larger pockets in CRY1 across apo and matched KL001 crystals ({{fig:F7}}; {{fig:SF6}}). Physical GCMC water count shows an inconclusive trend with cavity volume in holo CRY1 ({{est2:PDB_C1_VOL_GCMC}}) and an inverse trend in CRY2 ({{est2:PDB_C2_VOL_GCMC}}; {{tab:S3}}). Geometric free-volume subtraction merely mirrors cavity minus ligand volume ({{tab:S3}}). Starting from empty pockets, per-crystal water recovery F1 reaches {{est2:PDB_C1_F1_PC}} in holo CRY1 ({{ph:PDB_C1_F1_PC}}; {{fig:F7}}). Paired difference versus shuffled controls crosses zero ({{est2:PDB_C1_F1_DIFF}}; {{tab:S3}}). In holo CRY2, per-crystal F1 reaches {{est2:PDB_C2_F1_PC}} (paired diff {{est2:PDB_C2_F1_DIFF}}, below the unit floor). Meanwhile, cluster occupancy tracks crystal matches well ({{est2:WF1_C2_AUROC}}). Those clusters come from independent seeds of single crystal CRY2 7V8Z, distinct from the multi-PDB cohort ({{tab:T4}}). Moderate-resolution cryogenic diffraction misses disordered room-temperature waters inside buried pockets {{cite:ernst1995demonstration; carugo1999how; halle2004biomolecular; schiebel2018intriguing; darby2019water}}. In addition, GCMC counts span the entire sampling sphere rather than just the inner buried core.
 
-In coupled GPU simulations on holo CRY2 7V8Z bound to SHP656, SPO-GCMC raises acceptance {{c:CD_CUDA_FOLD}} over uniform Loch ({{fig:F4}}; {{tab:T3}}). Stationary pocket water counts match uniform sampling within {{est:CD_CUDA_P2}}, confirming unbiased equilibrium hydration ({{fig:F4}}; {{tab:T3}}). We next added active-water steric and dipole screening inside covering cones ({{fig:SF4}}). Screened SPO-GCMC passes all detailed-balance checks while refusing planted defects ({{tab:S3}}). On CRY2 7V8Z, screened proposals reach {{c:E1_SCREENED_ACC_MEAN}} acceptance and outperform uniform, cavity-only, and static-grid proposals ({{fig:SF4}}). Screened SPO-GCMC also passes blind pocket refills across every CRY1 and CRY2 complex ({{tab:S3}}).
+Site-resolved chemical-potential titrations, consensus B-factors, and polarizable decompositions separate rigid from labile pocket waters ({{fig:F8}}; {{fig:SF4}}; {{tab:T4}}). Leave-one-water-out energies match closely between MACE-POLAR-1M and UMA across CRY1 ({{est2:PDB_C1_LOWO}}) and CRY2 ({{est2:PDB_C2_LOWO}}; {{fig:SF4}}). They correlate positively with normalized crystal B-factors across CRY1 sites ({{est2:PDB_C1_LOWO_BFAC}}). They also isolate nonzero cooperative three-body water bridging in CRY2 ({{est2:E5_CRY2_TB}}), where fixed-charge models vanish ({{tab:S2}}). In {{c:GCI_WIN_N}}-window titrations passing all {{k:B1B2_KA1}} tasks, inner CRY1 anchors bind more tightly than entrance water WE ({{est2:B1B2_CRY1_P1}}; {{fig:F8}}). Three-dimensional overlays and B-factor curves locate conserved WA1, WA2, and WC anchors beside labile WE waters flanking Trp399 and Trp417. They show directly how SHP656 crowds WA1 while TH301 retains WA1 stability ({{fig:F8}}). Across {{c:LORO_RES_N}} homologous pocket residues, MACE-POLAR-1M and UMA match closely in CRY1 ({{est2:PDB_C1_LORO}}) and CRY2 ({{est2:PDB_C2_LORO}}). These profiles quantify conserved Arg358/376, Ser396/414, and His355/373 anchoring beside Ile392/Val410 and Trp399/Trp417 differences ({{fig:F8}}).
 <!-- /atom -->
 
-### Active-boundary GCI titrations reveal divergent CRY1 and CRY2 water stability
+### Direct ITbM screening, crystal modulator similarity, and dual-isoform leads
 
-<!-- atom:ATOM_FOUNDATIONAL_GCI_VALIDATION -->
-Multi-target GCI benchmarks {{cite:ross2017replica}} first established where open binding clefts require active-water sphere boundaries {{cite:beglov1994finite; woo2004grand; deng2008computation}} ({{fig:F5}}; {{tab:S3}}). Enclosed cavities such as Hsp90 3RLP and Thrombin 2ZFF hold water networks without walls. Conversely, solvent-exposed TAF1(2) 5I1Q leaks bulk water by {{est:PVR_H5B}} unless a harmonic boundary confines active waters ({{fig:F5}}; {{tab:S3}}). In buried EV-A71 2A cavities, uniform Loch retains {{est:E6_STD1}} wet-minus-dry hysteresis across paired seeds. Replacing uniform proposals with screened SPO-GCMC speeds acceptance {{est:E6_P3}}-fold and cuts hysteresis magnitude to {{est:E6_P1}} ({{fig:SF5}}).
+<!-- atom:ATOM_ITBM_DIRECT_LEADS_AND_DUAL -->
+Evaluating crystal modulator displacement and docked ITbM compounds on direct physical observables avoids heuristic composite scores ({{fig:F9}}; {{fig:F10}}; {{fig:SF7}}; {{tab:T5}}). Superposing all {{k:PDB_KABSCH}} holo-onto-apo crystal pairs shows native modulators preserve WA1 and WA2 anchors ({{k:PDB_WA_PRES}}). They displace more apo-labile entrance waters than conserved anchors ({{est2:PDB_LABILE_GAP}}; {{fig:F9}}). Quarantining steric-clash overflow poses leaves clean CRY1 7DLI ({{c:CRY1_CLEAN_N}}) and CRY2 ({{c:CRY2_CLEAN_N}}) cohorts, where translated {{c:QM_DISP_A}} decoys yield zero ProLIF contacts ({{k:IFP_KA1}}). Positive crystal mimicry emerges in both CRY1 ({{est2:ITBM_C1_IFP}}) and CRY2 ({{est2:ITBM_C2_IFP}}). Mapping top nominated candidates linearly shows hydrated stabilization gain is statistically orthogonal to ProLIF contact mimicry across CRY1 ({{est2:ITBM_C1_ORTH}}) and CRY2 ({{est2:ITBM_C2_ORTH}}; {{fig:F9}}).
+
+Comparing selected ITbM leads directly against deposited co-crystal modulators KL001, KL044, KL201, TH301, SHP656, and SHP1703 validates binding mode realism ({{fig:F9}}; {{fig:F10}}; {{tab:S6}}). Self-comparison crystal controls verify exact unity similarity ({{tab:S6}}). Selected ITbM leads share substantial homologous contacts on ProLIF fingerprints ({{est2:EXP_SIM_P1}} CRY1; {{est2:EXP_SIM_P2}} CRY2). They also share 3D shape overlap ({{est2:EXP_SIM_P3}} CRY1; {{est2:EXP_SIM_P4}} CRY2) over zero shifted controls ({{fig:F9}}). Separate axis ranking deliberately nominates distinct probes for all three orthogonal physical mechanisms. ITBM-05169 and ITBM-12687 target water-network stabilization, ITBM-07761 and ITBM-06939 target contact mimicry, and ITBM-31109 targets apo-labile water displacement ({{fig:F10}}; {{fig:SF7}}; {{tab:T5}}). Balancing worst-axis ranks selects unsimulated minimax Pareto dual-isoform scaffolds ITBM-13188, ITBM-12395, and ITBM-04960. Separate legacy MD probes ITBM-14823, ITBM-00155, and ITBM-14400 were previously simulated beside an Arm B cohort ({{tab:T5}}).
 <!-- /atom -->
 
-<!-- atom:ATOM_STAGE2_GCI_TITRATIONS -->
-Applying coupled active-boundary GCI across cryptochrome structures reveals a clear physical divergence between CRY1 and CRY2 ({{fig:F5}}; {{tab:T3}}). Active-water sphere boundaries eliminate low-chemical-potential leakage across all restrained titrations. Site hydration free energies from thermodynamic integration {{cite:ross2017replica}} and multistate BAR {{cite:bennett1976efficient; shirts2008statistically}} correlate at {{est:S2_EST}} ({{fig:SF5}}). Relaxing protein backbone restraints shifts site free energies by only {{est:S2B_DDG}} ({{tab:S3}}).
+### Explicit-water trajectories, packing ceilings, and CRY1 BEDROC disclosure
 
-We compared open Trp399-out CRY1 structures (AN139 and 7DLI) against closed Trp417-in CRY2 7V8Z {{cite:miller2021structural; miller2022cry2}} ({{fig:F5}}; {{tab:T3}}). Histidine-serine anchors WA1 and WA2 bind strongly in both proteins. In open CRY1, inner sites bind water more favorably than entrance WE by {{est:S2D_CRY1}} ({{fig:F5}}). In closed CRY2 7V8Z, inward Trp417 packing shifts that conserved-minus-contact difference to {{est:S2D_CRY2}} ({{fig:F5}}; {{tab:T3}}).
+<!-- atom:ATOM_PDB_TRAJECTORIES_AND_ASSAY -->
+Unrestrained explicit-solvent dynamics across all {{c:TRAJ_TOTAL_N}} PDB trajectories confirm structural water persistence ({{fig:F11}}; {{fig:SF8}}; {{tab:T5}}; {{tab:S4}}; {{tab:S5}}). They also explain why hydrated gain alone trails dry CNN scoring on larger crystal activators. Whole-protein backbone RMSD stays normal across every CRY1 ({{k:TRAJ_C1_KA1}}) and CRY2 ({{k:TRAJ_C2_KA1}}) run. Conserved anchors WA1 and WA2 stay occupied across CRY1 ({{est2:TRAJ_C1_P1}}) and CRY2 ({{est2:TRAJ_C2_P1}}). Raw ligand heavy-atom RMSD averages {{c:TRAJ_CRY1_RAW_RMSD}} in CRY1 and {{c:TRAJ_CRY2_RAW_RMSD}} in CRY2 ({{tab:T5}}; {{fig:F11}}). These raw drifts remain separate from permuted-minus-real deltas ({{est2:TRAJ_C1_RMSD}} CRY1; {{est2:TRAJ_C2_RMSD}} CRY2; {{tab:S4}}). Empty-sphere SPO-GCMC refilling restores WA1 and WA2 anchors across unrestrained runs ({{fig:F11}}; {{tab:S4}}). Paired SPO-hydrated minus dry ProLIF retention deltas span zero in both CRY1 ({{est2:TRAJ_ARMB_C1}}) and CRY2 ({{est2:TRAJ_ARMB_C2}}; {{tab:T5}}).
 
-Equal-budget apo-versus-holo titrations ({{fig:SF9}}) separate intrinsic pocket hydration from ligand-induced lid closure. Short runs reproduce the reference CRY1 WA1 isotherm rank at {{est:E2_CRY1_KA1}} with a {{est:E2_CRY1_KA2}} wet-start offset. In apo CRY1 6KX4, inner sites stabilize water by {{est:E2_CRY1_P1}} over entrance WE, shifting {{est:E2_CRY1_P2}} upon holo binding ({{tab:T3}}). In apo CRY2 4I6E, conserved sites beat contact WC by {{est:E2_CRY2_P1}} ({{fig:SF9}}). Binding TH301 in 7EJ9 stabilizes deep anchors ({{est:E2_CRY2_P2}}), whereas SHP656 sterically crowds WA1 by {{est:E2_CRY2_P5}} ({{tab:S3}}).
-<!-- /atom -->
-
-### Polarizable neural potentials capture cooperative three-body water bridging
-
-<!-- atom:ATOM_STAGE3_MACE_UMA_INTERACTIONS -->
-Classical fixed-charge force fields yield exact {{c:E5_MM_ZERO}} three-body polarization across all CRY1 and CRY2 pocket waters ({{fig:SF6}}). We therefore evaluated supermolecular cutout energies using MACE-POLAR-1M and UMA {{cite:kovacs2025mace; wood2025uma; batatia2026macepolar}} ({{fig:SF6}}; {{tab:S4}}). Leave-one-water-out differencing isolates each water's three-body bridging energy, while rigid displacements confirm zero vacuum asymptote ({{tab:S4}}). Polarizable potentials resolve nonzero three-body magnitudes of {{est:E5_P1}} in CRY1 and {{est:E5_P2}} in CRY2 ({{tab:S4}}).
-
-Scored separately per isoform, MACE-POLAR-1M and UMA agree closely on bridging and residue profiles ({{fig:SF6}}; {{tab:S4}}). Water bridging energies correlate at {{est:S3_CRY1_LOWO}} in CRY1 and {{est:S3_CRY2_LOWO}} in CRY2. Size-controlled residue profiles correlate at {{est:S3_CRY1_LORO}} in CRY1 and {{est:S3_CRY2_LORO}} in CRY2 ({{tab:S4}}). Across Hsp90 cutouts, both potentials match wet interactions ({{est:E5_P3}}), while single-frame polarizable OBC2 correlates at {{est:E5_P4}} versus {{est:E5_STD2}} fixed-charge ({{tab:S4}}).
-<!-- /atom -->
-
-### Pocket-packing selection and visual inspection prioritize compact CRY1 and CRY2 leads for assay
-
-<!-- atom:ATOM_STAGE4_LEADS_CHAMPIONS_AND_BENCHMARK -->
-To build prospective leads, we combined hydrated geometry, polarizable scoring, and pocket-packing bounds across docked libraries ({{fig:F6}}; {{tab:T4}}). Packing fraction caps ligand plus anchor-water volume at {{c:MAX_PACKING}} of cavity volume. Surviving poses pass PoseBusters checks {{cite:buttenschoen2024posebusters}} across all ranked isoform slots ({{fig:SF7}}; {{tab:S5}}). Top isoform-selective and dual-isoform leads were prioritized by 3D visual inspection and submitted for assay ({{fig:F6}}; {{tab:T4}}).
-
-Unrestrained empty-sphere SPO-GCMC simulations ({{fig:SF9}}) test pocket refill across top assayed leads plus crystal controls. Screened GCMC refills spheres and preserves anchor occupancy at {{est:E4_CRY1_P1}} in CRY1 and {{est:E4_CRY2_P1}} in CRY2 ({{tab:S5}}). Paired explicit-water simulations tighten lead RMSD ({{est:E4_CRY1_P3}} in CRY1; {{est:E4_CRY2_P3}} in CRY2) while bulk water refills dry pockets ({{tab:S5}}). Across longer dual-isoform trajectories, closed CRY2 7V8Z holds leads tighter than open CRY1 ({{k:S4_CHAMP_HYDR}} trajectories below cutoff; {{fig:F7}}; {{tab:T4}}).
-
-Finally, we evaluated early recognition (BEDROC {{cite:truchon2007evaluating}}) across deposited holo crystals ({{fig:F7}}; {{fig:SF8}}). Compact hydrated scoring beats molecular-size baselines by {{est:S4_DBEDROC_SIZE}} in CRY1, yet trails dry docking by {{est:S4_DBEDROC_DRY}} ({{tab:T4}}). Removing rigid cross-docking clash and size penalties restores {{est:E3_P2B}} across CRY1 crystals ({{fig:F7}}; {{tab:S5}}). Across CRY2 crystals, hydrated scoring yields AUROC {{est:E3_P4}} versus {{est:E3_STD2}} dry docking ({{tab:S5}}).
+Retrospective virtual-screening benchmarks across all {{c:HOLO_CRY1_N}} deposited holo CRY1 structures show standalone hydrated gain scores near random ({{fig:F11}}; {{fig:SF8}}; {{tab:T5}}; {{tab:S5}}). Hydrated GCI gain matches cluster-shuffled controls ({{est2:PDB_BED8_RC}}) and trails dry GNINA CNN ({{est2:PDB_BED8_DIFF}} delta). Critically, positive heavy-atom count alone reaches {{c:BEDROC_POS_HEAVY_MEAN}} and beats dry GNINA in every CRY1 crystal ({{est2:PDB_BED8_DRY_POS}}; {{ph:PDB_BED8_DRY_POS}}). Similarly, CRY2 hydrated AUROC ({{est2:E3_C2_AUROC}}) trails dry docking ({{tab:S5}}). These benchmarks reflect a strong molecular-size confound in rigid co-crystal sets where native activators expand tryptophan gatekeepers past {{c:MAX_PACKING}} ({{fig:F11}}; {{fig:SF8}}). Consequently, our multi-mechanism ITbM shortlist stands as an exploratory prospective test across orthogonal physical observables rather than an enrichment-validated filter.
 <!-- /atom -->
 
 <!-- section:discussion -->
 ## Discussion
 
-<!-- atom:ATOM_DISC_LIMITS_AND_SYNTHESIS -->
-Connecting retrospective free-energy benchmarks to prospective discovery clarifies where explicit grand-canonical water modeling alters predictions. In Hsp90 and EV-A71 2A perturbations, pre-perturbation seeding rescues dewetting edges yet freezes buried waters during perturbation windows {{cite:ross2020enhancing; baumann2026openfe}}. Fixed-water replicates sharing starting coordinates diverge when low-overlap create-and-delete edges distort network fits. Native grand and Loch frameworks remove that kinetic barrier in single-state runs by interleaving dynamics with GCMC moves {{cite:samways2020grand; hedges2024loch}}. Screened SPO-GCMC then removes steric and dipole clashes in occupied cavities without shifting equilibrium hydration.
+<!-- atom:ATOM_DISC_SYNTHESIS_AND_LIMITS -->
+Integrating grand-canonical water sampling, non-permeable chemical-potential boundaries, and polarizable neural-network energetics resolves key kinetic bottlenecks across both model targets and mammalian circadian cryptochromes {{cite:ross2020enhancing; baumann2026openfe; batatia2026macepolar}}. Because buried hydration networks equilibrate slower than nanosecond dynamics, dry fixed-water free-energy calculations mispredict dewetting transitions in Hsp90. They also diverge randomly across identical EV-A71 starting poses. Screened 6D SPO-GCMC accelerates coupled particle-mesh Ewald insertion inside occluded sites without statistical bias. It equilibrates buried occupancy within practical GPU cycle budgets while active walls stop open-groove bulk leaks {{cite:hedges2024loch; samways2020grand}}.
 
-Coupled apo-versus-holo GCI titrations explain why CRY1 and CRY2 require separate per-isoform design despite shared pocket residues {{cite:miller2021structural; miller2022cry2}}. Histidine-serine waters WA1 and WA2 act as conserved structural anchors in both proteins. In apo CRY2 4I6E, conserved anchors already beat contact water WC, whereas TH301 stabilizes anchors and SHP656 crowds WA1. In open CRY1, outward Trp399 exposes entrance water WE to bulk solvent. Crystallographic B-factors corroborate anchor ordering {{cite:carugo1999how}}, while solution GCI avoids cryogenic cooling artifacts {{cite:halle2004biomolecular; fraser2011accessing; stachowski2022water}}. Polarizable neural potentials further resolve three-body water bridging missed by fixed-charge force fields {{cite:wood2025uma; batatia2026macepolar}}.
+Our error forensics clarify exactly when explicit pocket hydration physics helps alchemical perturbations and when it introduces avoidable noise {{cite:brucemacdonald2018ligand; wahl2019evaluating; ge2022enhancing; ross2023maximal}}. Across published Water-Set benchmarks, water seeding rescues targets carrying buried displaceable waters such as Hsp90 and stripped labile perturbations in CHK1. Conversely, fixed-seed water schedules add noise across intact zero-stripped BRD4 ZA channels. That noise raises BRD4 edge error from {{c:BRD4_DRY_MAE}} to {{c:BRD4_FEP_MAE}}. Similarly, perturbations like Hsp90 C13 to C17 collapse when bulky substituents expel deeply coupled triad waters mid-transition without enhanced grand-canonical re-equilibration across intermediate states. Water-aware RBFE workflows should therefore deploy grand-canonical sampling selectively on cavities exhibiting slow exchange or displaced crystallographic sites rather than uniformly across rigid, well-solvated channels. Open-groove TAF1(2) bulk leaks ({{c:TAF12_LEAK_KCAL}}) likewise demonstrate why active reflective sphere walls are mandatory. Fixed-water EV-A71 replicate variance across ligands reinforces that conclusion ({{tab:T3}}; {{fig:SF2}}).
 
-Each stage also defines physical boundaries that guide practical application. Open grooves such as TAF1(2) leak bulk water unless harmonic boundaries confine active titration volumes {{cite:beglov1994finite; woo2004grand}}. Whereas screened SPO-GCMC reduces EV-A71 hysteresis sharply, slow multi-water rearrangements leave some seeds outside closure. Rigid cross-docking clash and size penalties suppress crystal-redocking recognition, whereas removing rigid penalties rescues screening performance. Unrestrained simulations further confirm that compact leads refill anchors from empty spheres while bulk water enters dry-emptied pockets.
+Polarizable MACE-POLAR-1M and UMA potentials quantify physical water stabilization beyond pairwise point-charge models while clarifying crystallographic disorder bounds. Unlike fixed-charge force fields where three-body terms vanish, neural-network potentials recover cooperative water bridging. Explicit three-body anchor-water energetics agree across MACE-POLAR-1M and UMA without continuum mismatch ({{c:E5_P3B_RHO}} in Hsp90) {{cite:batatia2026macepolar; wood2025uma; kovacs2025mace}}. By contrast, pairing polarizable NNPs with fixed-charge OBC2 radii mismatches electrostatics in single-frame scoring {{cite:onufriev2004exploring; mobley2017predicting}}. Simultaneously, single-structure synchrotron diffraction at {{c:CRYO_TEMP_K}} broadens outer-shell B-factors and compresses dynamic range {{cite:carugo1999how; ernst1995demonstration; halle2004biomolecular}}. On CRY1 7DLI, Loch and OpenMM grand agree closely on two of three runs ({{tab:S2}}). This explains why burial depth outperforms raw cryogenic B-factors globally {{cite:halle2004biomolecular; fraser2011accessing}}.
 
-Three methodological and experimental extensions follow directly from these findings. First, updating the SPO grid dynamically after large Trp399 and Trp417 rotations will couple proposals to lid motion. Second, combining screened SPO-GCMC with nonequilibrium candidate switching {{cite:melling2023enhanced}} can close remaining multi-water hysteresis. Finally, surface plasmon resonance assays and X-ray co-crystal structures will test lead selectivity and anchor retention directly.
-<!-- /atom -->
+For prospective cryptochrome discovery, replacing tuned heuristic scoring equations with orthogonal physical observables reveals rich structural diversity that mirrors crystallographic pharmacology {{cite:spyrakis2017water; marcou2007optimizing; bouysset2021prolif}}. Bulky TH301 ({{c:TH301_HEAVY_N}} heavy atoms) expands CRY2 pockets while crowding out water, explaining the inverse volume trend {{cite:young2007motifs; rasaiah2008water; liu2008hydration}}. Conserved WA1 and WA2 anchors stabilize both isoforms unless sterically crowded by SHP656 near Trp417, whereas apo-labile waters cluster along the larger entrance subpocket. Relative to the empirical ITbM library background ({{tab:T5}}), ProLIF-mimic leads reach {{c:MIMIC_C1_Z}} in CRY1 and {{c:MIMIC_C2_Z}} in CRY2. Lower pooled means reflect orthogonal water-network and displacement axes, not weak mimicry. Moreover, SPO-hydrated trajectories preserve interaction networks while raw RMSD separates compact poses from drifters ({{tab:T5}}) {{cite:liu2017enhancing; guterres2020improving}}.
 
-<!-- section:methods -->
-## Methods
-
-<!-- atom:ATOM_METHODS_PIPELINE -->
-**Relative binding free-energy water benchmarks.** Retrospective Hsp90 3RLP perturbations ({{c:HSP90_TASKS_N}} tasks across dry-solvated, crystal-retained, and GCMC-seeded regimes) ran in {{c:RBFE_OPENFE}} {{cite:openfe2025software; baumann2026openfe}} using AMBER ff14SB, {{c:RBFE_OPENFF}} with AM1-BCC charges, TIP3P water, and {{c:RBFE_DT_FS}} hydrogen-mass repartitioned Langevin dynamics at {{c:TEMP_K}}. Pre-perturbation grand-canonical equilibration ran in Loch and grand {{cite:samways2020grand; hedges2024loch}} prior to hybrid-topology assembly. Charge-conserving perturbation edges ran {{c:RBFE_WIN_STD}} Hamiltonian replica-exchange windows ({{c:RBFE_WIN_RESCUE}} windows on ring-breaking edges) with {{c:RBFE_WIN_PROD_NS}} production ({{c:RBFE_HREX_NS}} total) per window and multistate BAR estimation {{cite:bennett1976efficient; shirts2008statistically; mey2020best}}. Published water-set targets {{cite:ross2020enhancing; baumann2026openfe}} and OpenBind and Rowan EV-A71 2A protease replicates ({{c:EV71_LIG_N}} ligands) {{cite:openbind2026eva71; wagen2026rowaneva71}} were evaluated separately per target.
-
-**Cryptochrome structure preparation.** All {{c:CRY_COHORT_N}} mammalian CRY1 and CRY2 crystal structures ({{c:HOLO_CRY1_N}} holo CRY1, two apo CRY1, {{c:HOLO_CRY2_N}} holo CRY2, three apo CRY2, and one secondary-pocket control; resolution at most {{c:RES_CUTOFF}}) were protonated at {{c:PH_TARGET}} using Uni-pKa {{cite:luo2024pka}} on ionizable ligands and PROPKA3 {{cite:olsson2011propka3}} with hydrogen-bond network inspection on histidines. Unmodelled internal loop breaks received neutral N-methylamide and acetyl peptide caps without quantum-mechanical geometry optimization. Solvated periodic boxes underwent {{c:NPT_WARM}} OpenMM {{cite:eastman2017openmm7}} constant-pressure equilibration at {{c:TEMP_K}} followed by serialized net-charge verification.
-
-**Grand-canonical reservoir coupling and Spatial-Polar Orientational (SPO) GCMC.** Pocket water exchange inside a spherical subvolume coupled to a bulk water reservoir at constant chemical potential is governed by the dimensionless Adams parameter {{cite:adams1974chemical; adams1975grand}}:
-$$B = \beta \mu_{\text{ex}} + \ln\!\left(\frac{V_{\text{sph}}}{V_{\text{std}}}\right),$$
-where $B$ is the dimensionless Adams parameter, $\beta = {{c:MATH_ONE}} / (k_{\text{B}} T)$ is the inverse thermal energy in $(\text{kcal/mol})^{-{{c:MATH_ONE}}}$ defined by the Boltzmann constant $k_{\text{B}}$ and absolute temperature $T$ ({{c:TEMP_K}}), $\mu_{\text{ex}}$ is the excess hydration chemical potential of bulk TIP3P water ({{c:MU_HYD}}), $V_{\text{sph}} = ({{c:MATH_FOUR_THIRDS}})\pi R_{\text{sph}}^{{{c:MATH_THREE}}}$ is the spherical grand-canonical subvolume of radius $R_{\text{sph}}$ in Å³, and $V_{\text{std}}$ is the standard bulk liquid water molecular volume ({{c:V_STD}}). At $R_{\text{sph}}$ = {{c:HOLO_SPHERE_R}}, Eq. ({{c:MATH_ONE}}) defines bulk hydration equilibrium at $B$ = {{c:B_EQUIL}}.
-
-To steer trial water moves away from solute clashes and along favorable pocket electric fields without altering the grand-canonical equilibrium distribution ({{fig:F4}}), SPO-GCMC extends Loch {{cite:hedges2024loch}} by drawing insertions from a joint spatial-orientational proposal density whose enrichment over uniform sampling is given by
-$$\Lambda = V_{\text{sph}} \, q_{\text{pos}}(r \mid X) \, q_{\text{rot}}(R \mid g),$$
-where $\Lambda$ is the dimensionless joint proposal enrichment factor, $V_{\text{sph}}$ is the spherical subvolume in Å³ from Eq. ({{c:MATH_ONE}}), $q_{\text{pos}}(r \mid X)$ is the normalized spatial cavity probability density in $\text{Å}^{-{{c:MATH_THREE}}}$ at trial oxygen coordinate $r$ given active pocket water oxygen coordinates $X$ {{cite:mezei1980cavity; woo2004grand}}, and $q_{\text{rot}}(R \mid g)$ is the normalized SO(3) orientational probability density at proper rotation matrix $R$ inside clipped cubic grid cell $g$ {{cite:cracknell1990rotational; shelley1995water}}. Screened mobile-water SPO-GCMC precomputes static solute energies on {{c:CD_GRID_H}} voxels once per cycle, adds active-water electrostatic and steric clash screening inside octahedral {{c:E1_CONE_DEG}} covering cones with adaptive rotational floors, and subtracts the candidate water on deletion to maintain detailed balance ({{c:CD_LIT_TOL}} analytical parity; {{c:CD_CBMC_K}}-trial importance sampling). Stage-{{c:MATH_ONE}} reaction-field insertion divides the Adams weight by Eq. ({{c:MATH_TWO}}), leave-one-out deletion masks the candidate water from $X$ and multiplies by Eq. ({{c:MATH_TWO}}), and fully occluded spheres fall back deterministically to uniform proposals ($\Lambda = {{c:MATH_ONE}}$).
-
-Trial moves accepted by the Stage-{{c:MATH_ONE}} reaction-field batch filter are evaluated against the periodic particle-mesh Ewald Hamiltonian via Gelb two-stage auxiliary-potential acceptance {{cite:gelb2003monte; hedges2024loch}}:
-$$p_{{{c:MATH_TWO}}} = \min\!\left({{c:MATH_ONE}}, \, \exp\!\left[-\beta\left(\Delta E_{\text{PME}} - \Delta E_{\text{RF}}\right)\right]\right),$$
-where $p_{{{c:MATH_TWO}}}$ is the dimensionless Stage-{{c:MATH_TWO}} acceptance probability, $\beta$ is the inverse thermal energy from Eq. ({{c:MATH_ONE}}), $\Delta E_{\text{PME}}$ is the periodic particle-mesh Ewald energy change in kcal/mol, and $\Delta E_{\text{RF}}$ is the Stage-{{c:MATH_ONE}} reaction-field energy change in kcal/mol. Proposal weights from Eq. ({{c:MATH_TWO}}) cancel in Stage {{c:MATH_ONE}} and are omitted from Eq. ({{c:MATH_THREE}}) to preserve exact detailed balance {{cite:hatch2025best}}, verified analytically against {{c:CD_CBMC_K}}-trial orientational importance sampling {{cite:rosenbluth1955monte}} and published bias equations within {{c:CD_LIT_TOL}} (maximum relative difference {{c:CD_LIT_MAX_REL}}). Interleaved OpenMM molecular dynamics updates receptor, ligand, and water coordinates between Monte Carlo batches.
-
-**Coupled {{c:GCI_WIN_N}}-window GCI, active-water sphere boundaries, and polarizable scoring.** Coupled GCI titrations propagate {{c:GCI_WIN_N}} adjacent chemical-potential windows ({{c:GCI_WIN_NS}} per window, nominal radius {{c:GCI_SPHERE_R}}, optional C-alpha restraint {{c:BACKBONE_K}}) and exchange Adams parameters between neighboring replicas according to {{cite:ross2017replica; henin2022enhanced}}
-$$p_{\text{swap}} = \min\!\left({{c:MATH_ONE}}, \, \exp\!\left[\left(N_i - N_j\right)\left(B_j - B_i\right)\right]\right),$$
-where $p_{\text{swap}}$ is the dimensionless replica-exchange acceptance probability between adjacent windows $i$ and $j$, $N_i$ and $N_j$ are the integer counts of active cavity waters in replicas $i$ and $j$, and $B_i$ and $B_j$ are the dimensionless Adams parameters from Eq. ({{c:MATH_ONE}}). To prevent bulk water leakage in open clefts without perturbing decoupled ghost molecules, a volume-calibrated flat-bottom harmonic sphere boundary at $r_{\text{GCMC}}$ = {{c:WALL_R_GCMC}} confines only active sphere waters {{cite:beglov1994finite; woo2004grand}}, followed by automated equilibration detection {{cite:chodera2016simple; grossfield2019uncertainty}} and dual thermodynamic integration and multistate BAR free-energy estimation {{cite:bennett1976efficient; shirts2008statistically; ross2017replica}}.
-
-To evaluate electronic polarization across protein-water-ligand networks, hydrated pocket cutouts were scored in double precision with MACE-POLAR-1M {{cite:kovacs2025mace; batatia2026macepolar}} and UMA {{cite:wood2025uma}} by leave-one-water-out supermolecular differencing:
-$$\Delta^{({{c:MATH_THREE}})} E(W_k) = \Delta E_{\text{int}}(P, L, W) - \Delta E_{\text{int}}(P, L, W_{-k}),$$
-where $\Delta^{({{c:MATH_THREE}})} E(W_k)$ is the cooperative three-body water-bridging energy of pocket water $W_k$ in kcal/mol, $k$ indexes retained pocket waters, $P$ denotes the capped receptor pocket cutout, $L$ denotes the bound ligand pose, $W$ denotes the retained pocket water network, $W_{-k}$ denotes the network without water $W_k$, and $\Delta E_{\text{int}}(P, L, W) = E(PLW) - E(PW) - E(LW) + E(W)$ is the supermolecular hydrated interaction energy assembled from single-point total potential energies $E$ in kcal/mol. Equation {{c:MATH_FIVE}} omits bulk dielectric screening outside the capped cutout shell, verified by {{c:QM_DISP_A}} rigid vacuum displacements within {{c:QM_DISP_TOL}}, and pairs with {{c:LORO_RES_N}}-residue leave-one-residue-out rank profiles holding heavy-atom count fixed.
-
-**Lead selection, dynamic verification, and workflow validation.** Convolutional docking poses from GNINA {{cite:mcnutt2021gnina}} were filtered separately per isoform for PoseBusters geometric validity {{cite:buttenschoen2024posebusters}}, WA1 and WA2 anchor retention, {{c:MIN_HEAVY}} to {{c:MAX_HEAVY}} heavy atoms, 3D pocket packing fraction at most {{c:MAX_PACKING}} ({{c:VOL_ATOM_A3}} per heavy atom plus {{c:VOL_WAT_A3}} per retained conserved water divided by pocket cavity volume), and Morgan ECFP4 {{cite:rogers2010extended}} Butina diversity {{cite:butina1999unsupervised}} at Tanimoto cutoff {{c:BUTINA_CUT}}. Component ablation across {{c:HOLO_CRY1_N}} CRY1 crystals, {{c:E3_CRY2_CRYS_N}} CRY2 crystals, and {{c:E3_MOD_N}} selective modulators evaluated each penalty term separately. Unrestrained {{c:E4_SIM_NS}} empty-sphere SPO-GCMC and paired explicit-water molecular-dynamics simulations tested the top {{c:MATH_FIVE}} assayed leads plus crystal control in CRY1 (`ITBM_12463`, `ITBM_12774`, `ITBM_07686`, `ITBM_26136`, `ITBM_15608`, `KL001`) and CRY2 (`ITBM_15704`, `ITBM_32987`, `ITBM_09932`, `ITBM_13863`, `ITBM_11435`, `SHP656`), alongside {{c:CHAMP_TASKS_N}} longer {{c:CHAMP_SIM_NS}} dual-isoform runs (`ITBM_14400`, `ITBM_00155`, `ITBM_14823`) at {{c:HOLO_SPHERE_R}} and $B$ = {{c:B_EQUIL}}. Final CRY1 and CRY2 candidates were inspected visually in 3D for cooperative pocket hydrogen-bond geometry prior to experimental assay submission. Workflow automation ran in Snakemake {{cite:molder2021snakemake}} with automated numerical provenance verified by Claimcheck {{cite:cree2026claimcheck}}. {{repro:all}}
+Finally, honest disclosure of our retrospective CRY1 early-recognition deficit clarifies the physical interplay between hydration scoring and receptor flexibility {{cite:verdonk2004improved; mysinger2012directory; wallach2018most; boyles2020learning; trannguyen2020litpcba; mcnutt2021gnina}}. A standalone hydration score omits direct protein-ligand vdW, electrostatics, desolvation, and strain terms {{cite:abel2008role; bodnarchuk2016water; spyrakis2017water}}. Crystal actives are substantially larger than ITbM decoys, creating a size confound ({{tab:T5}}) {{cite:pan2003consideration; mysinger2012directory; trannguyen2020litpcba}}. Native crystal modulators such as KL001 and KL201 induce outward rearrangements of Trp399. Those shifts expand cavity volumes past our compact {{c:MAX_PACKING}} docking ceiling. Inside fixed-receptor grids, bulky crystal ligands face artificial steric penalties under strict packing filters. Dry neural docking therefore ranks known crystal actives higher in self-docked benchmarks. Coupled flexible-receptor grand-canonical dynamics should clarify how much affinity comes from displacing labile waters. Direct wet-lab tests in circadian luciferase and co-crystal X-ray experiments will resolve WA1/WA2 stabilization too {{cite:hirota2012identification; miller2021structural}}.
 <!-- /atom -->
 
 <!-- section:closing -->
 ## Conclusion
 
-In retrospective OpenFE perturbations on Hsp90, pre-perturbation grand-canonical water seeding lowers structural dewetting error by {{est:HO_H3}}. Without active water insertion, fixed-water EV-A71 replicates diverge across unconverged edges despite identical starting waters. Screened SPO-GCMC sampling raises coupled GPU water acceptance across CRY1 and CRY2 ({{c:CD_CUDA_FOLD}} baseline gain across {{k:CD_CUDA_P1}} seeds). It also cuts EV-A71 hysteresis by {{est:E6_P2}}. Coupled active-boundary GCI titrations distinguish conserved anchors WA1 and WA2 from entrance water WE in CRY1 ({{est:S2D_CRY1}}) and Trp417 shifts in CRY2. Orthogonal crystallographic B-factors corroborate anchor ordering while avoiding cryogenic cooling artifacts. Polarizable MACE-POLAR-1M and UMA potentials agree on three-body bridging ({{est:S3_CRY1_LOWO}} in CRY1) above fixed-charge zeros. These benchmarks validate pocket-packing selection and unrestrained dynamics across {{k:S4_CHAMP_TRAJ}} trajectories for compact CRY1 and CRY2 leads.
+This open-source workflow unifies screened grand-canonical water placement, non-permeable boundary titrations, and polarizable neural-network scoring to connect solvent thermodynamics with prospective ligand hypotheses. Across benchmarks, free-ligand sampling exceeds random placement on {{k:BM_F1_FREE}} PLA15 complexes. It improves Hsp90 dewetting correlation ({{est2:HSP_P1}}) and reduces EV-A71 hysteresis ({{est2:R2_EV71_P1}}). Strictly curated PDB cryptochrome models confirm tighter inner CRY1 anchors over entrance WE ({{est2:B1B2_CRY1_P1}}). They also show orthogonal ProLIF mimicry ({{est2:ITBM_C1_ORTH}}) and persistent anchors in trajectories ({{est2:TRAJ_C1_P1}}).
+
+Several explicit methodological and structural bounds define current scope. Active-boundary titrations restrain protein backbones around single crystal frames, and cavity volume fails to track water counts monotonically. Fixed-charge MM/OBC2 outperforms single-frame polarizable Hsp90 scoring, and heavy-atom size dominates rigid CRY1 BEDROC20. Moreover, EV-A71 hysteresis retains a negative residual, Arm B SPO-versus-dry contact intervals cross zero, and prospective minimax Pareto leads remain unsimulated in explicit dynamics.
+
+Because hydration stabilization and ProLIF mimicry are empirically orthogonal, testing all three physical mechanisms simultaneously provides an informative prospective experiment. Circadian reporter assays, thermal shift measurements, and co-crystal structures should evaluate unsimulated Pareto scaffolds ITBM-13188, ITBM-12395, and ITBM-04960. Those assays should include mechanism probes ITBM-05169, ITBM-07761, ITBM-31109, ITBM-12687, and ITBM-06939 to identify active water mechanisms.
+
+<!-- section:methods -->
+## Methods
+
+<!-- atom:ATOM_METHODS_WORKFLOW -->
+**Benchmark cohorts and crystallographic preparation.** General crystallographic water recovery evaluated Hsp90 3RLP ({{c:MATH_EIGHT}} congeneric ligands), OpenBind EV-A71 2A ({{c:EV71_LIG_N}} crystal structures), and {{c:BM_REC_N}} PLA15 protein-ligand complexes with free and frozen ligands at {{c:MATCH_TOL_A}} Hungarian optimal matching tolerance {{cite:kuhn1955hungarian; samways2020grand; openbind2026eva71}}. Within EV-A71 2A molecular trajectories, persistent structural hydration sites HS004 and HS009 were defined quantitatively as sites occupied continuously by single water molecules (at most {{c:EV71_PERSIST_NWAT}} distinct water IDs per trajectory, median residence {{c:EV71_PERSIST_RES_LO}} to {{c:EV71_PERSIST_RES_HI}} frames), separated from rapidly exchanging dynamic sites (median residence {{c:EV71_DYN_RES_HI}} frames or less). Quantum-mechanical cross-potential parity evaluated {{c:PLA_SYS_N}} PLA15 host-guest systems comparing MACE-POLAR-1M and UMA under intact and {{c:MATH_SIX}}-angstrom truncated geometries {{cite:batatia2026macepolar; wood2025uma}}. Normalized water B-factors ($z_B$) subtracted protein alpha-carbon means and divided by alpha-carbon standard deviations to remove crystal resolution scaling {{cite:halle2004biomolecular; sun2019utility}}. For mammalian cryptochromes, we admitted strictly {{c:CRY_COHORT_N}} deposited RCSB PDB structures at {{c:RES_CUTOFF}} resolution or better: {{c:CRY1_PDB_N}} CRY1 entries (apo 6KX4 and 7D0M; holo 6KX5, 6KX6, 6KX7, 6LUE, 7D19, 7D1C, 7DLI, and 7WVA) and {{c:CRY2_PDB_N}} CRY2 entries (apo 4I6E and 7D0N; endogenous FAD cofactor 4I6G at {{c:CRY2_4I6G_VOL}}; holo 4MLP, 6KX8, 7EJ9, 7V8Y, and 7V8Z). Apo and small-molecule pocket volume averages separate cofactor complex 4I6G so matched modulator volumes compare directly. All {{c:EXCLUDED_NON_PDB_N}} unpublished structures were quarantined prior to scoring. Receptors were protonated at {{c:PH_TARGET}} with PROPKA3, parameterized with AMBER ff14SB and TIP3P water, and equilibrated for {{c:NPT_WARM}} at {{c:TEMP_K}} {{cite:olsson2011propka3; eastman2017openmm7}}. The manuscript workflow's own ledger verifies document integrity and token binding rather than scientific outcomes, which rest on the linked upstream experiment ledgers.
+
+**Nagoya ITbM docking, filtering, ProLIF fingerprints, and 3D shape similarity.** Prospective virtual screening docked the {{c:ITBM_LIB_N}}-compound Nagoya University ITbM library inside deposited holo CRY1 7DLI and CRY2 7EJ9 and 7V8Z flavin pockets {{cite:hirota2012identification; miller2020kl201}}. Compounds were protonated at {{c:PH_DOCK}} using Uni-pKa {{cite:luo2024pka}} and docked flexibly with GNINA convolutional neural-network (CNN) scoring {{cite:mcnutt2021gnina}}. Top-ranked geometries passed PoseBusters valence and stereochemical checks {{cite:buttenschoen2024posebusters}}, respected packing fraction {{c:MAX_PACKING}}, and underwent ECFP4 Butina clustering at cutoff {{c:BUTINA_CUT}} {{cite:butina1999unsupervised; rogers2010extended}}. Receptor-ligand interaction fingerprints against co-crystal modulators KL001, KL044, KL201, TH301, SHP656, and SHP1703 used ProLIF Tanimoto similarity across polar, hydrophobic, pi-stacking, cation-pi, halogen, and ionic bits {{cite:bouysset2021prolif}}. Three-dimensional shape overlap computed Gaussian heavy-atom grid Tanimoto similarity in the co-aligned pocket frame alongside {{c:QM_DISP_A}} shifted negative controls. Poses triggering neural-potential overflows above {{c:BLOWUP_CUT_KCAL}} ({{c:BLOWUP_N}} poses) were quarantined prior to ranking {{c:CRY1_CLEAN_N}} clean CRY1 and {{c:CRY2_CLEAN_N}} clean CRY2 complexes.
+
+**Screened 6D SPO-GCMC insertion proposals.** Standard grand-canonical insertion acceptance depends on excess chemical potential $\mu_{\text{ex}}$ and open cavity probability {{cite:adams1974chemical; mezei1987grand; hedges2024loch}}. In Spatial-Polar Orientational (SPO) GCMC ({{fig:F2}}), oxygen proposals sample cubic cavity grid points at spacing {{c:CD_GRID_H}} inside sphere radius $R_{\text{GCMC}}$ weighted by dynamic exclusion of solute and active water neighborhoods. Water dipole unit vectors $\hat{\mathbf{u}}$ sample von Mises-Fisher cones of half-angle {{c:CD_CONE_DEG}} around local electrostatic fields $\hat{\mathbf{E}}(\mathbf{r})$ {{cite:shoemake1992uniform; snurr1993prediction}}:
+
+$$P_{\text{prop}}(\mathbf{r}, \hat{\mathbf{u}}) = \frac{W_{\text{scr}}(\mathbf{r})}{\sum_{g \in G} W_{\text{scr}}(\mathbf{r}_g)} \, \frac{\exp(\kappa \, \hat{\mathbf{u}} \cdot \hat{\mathbf{E}}(\mathbf{r}))}{Z(\kappa)},$$
+
+where $P_{\text{prop}}$ is dimensionless 6D proposal density at voxel coordinate $\mathbf{r}$ in Å and dipole unit vector $\hat{\mathbf{u}}$, $W_{\text{scr}}(\mathbf{r})$ is dynamically screened cavity voxel weight in Å³ summed over active voxels $g \in G$, $\kappa$ is Fisher dipole concentration aligned with $\hat{\mathbf{E}}(\mathbf{r})$, and $Z(\kappa)$ is the exact spherical normalizer. Detailed balance under OpenMM particle-mesh Ewald moves {{cite:eastman2017openmm7}} evaluates insertion acceptance $\alpha_{\text{ins}}$ from inverse thermal energy $\beta = {{c:MATH_ONE}} / (k_B T)$ ($T = $ {{c:TEMP_K}}), TIP3P excess potential $\mu_{\text{ex}} = $ {{c:MU_HYD}}, potential change $\Delta U$, standard volume $V_{\text{std}} = $ {{c:V_STD}}, sphere volume $V_{\text{GCMC}}$, box volume $V_{\text{box}}$, bulk occupancy $\langle N_{\text{bulk}} \rangle$, and Adams parameter $B$:
+
+$$\alpha_{\text{ins}} = \min\!\left({{c:MATH_ONE}}, \; \Lambda \exp\!\left[\beta\left(\mu_{\text{ex}} - \Delta U\right) + B\right]\right), \qquad B = \beta \mu_{\text{ex}} + \ln\!\left(\frac{\langle N_{\text{bulk}} \rangle V_{\text{GCMC}}}{V_{\text{box}}}\right),$$
+
+where $\alpha_{\text{ins}}$ is dimensionless acceptance probability, $\Lambda$ is the forward-to-reverse proposal ratio ($\Lambda = {{c:MATH_ONE}}$ fallback under occlusion), $k_B$ is Boltzmann's constant in kcal/(mol K), $T$ is absolute temperature in K, $\beta$ is inverse thermal energy in mol/kcal, $\mu_{\text{ex}}$ is excess chemical potential in kcal/mol, $\Delta U$ is potential-energy change in kcal/mol, and $B$ is dimensionless Adams chemical potential calibrated to $V_{\text{std}}$ across $V_{\text{GCMC}}$, $V_{\text{box}}$, and $\langle N_{\text{bulk}} \rangle$.
+
+**Active-boundary GCI integration.** Integrating equilibrium sphere occupancy $\langle N(B) \rangle$ across {{c:GCI_WIN_N}} coupled replica-exchange windows with non-permeable soft boundary wall radius $r_{\text{GCMC}} = $ {{c:WALL_R_GCMC}} gives network hydration free energy between occupancy limits $N_{\text{a}}$ and $N_{\text{b}}$ over Adams span $B_{\text{a}}$ to $B_{\text{b}}$ {{cite:ross2017replica; shirts2008statistically}}:
+
+$$\Delta G_{\text{hyd}}(N_{\text{a}} \to N_{\text{b}}) = -k_B T \int_{B_{\text{a}}}^{B_{\text{b}}} \langle N(B) \rangle \, dB + k_B T \left( N_{\text{b}} B_{\text{b}} - N_{\text{a}} B_{\text{a}} \right) - \Delta G_{\text{id}}(N_{\text{a}} \to N_{\text{b}}),$$
+
+where $\Delta G_{\text{hyd}}$ is network hydration free energy in kcal/mol, $k_B T$ is thermal energy in kcal/mol, $\langle N(B) \rangle$ is mean sphere occupancy, and $\Delta G_{\text{id}}$ is the ideal-gas water liberation term in kcal/mol ($B_{\text{equil}} = $ {{c:B_EQUIL_4A}} at site radius {{c:GCI_SPHERE_R}}; $B_{\text{equil}} = $ {{c:B_EQUIL}} at {{c:HOLO_SPHERE_R}}).
+
+**Polarizable MACE-POLAR-1M and UMA energy decompositions.** Water-specific stabilization strength around receptor $P$ and ligand $L$ evaluates leave-one-water-out (LOWO) differences removing water $W_k$ from full water cluster $\mathbf{W}$ {{cite:batatia2026macepolar; wood2025uma}}:
+
+$$\Delta E_{\text{LOWO}}(W_k) = E(P L \mathbf{W}) - E(P L \mathbf{W}_{-k}) - E(W_k),$$
+
+where $\Delta E_{\text{LOWO}}(W_k)$ is single-water binding strength in kcal/mol around receptor $P$ and ligand $L$, $\mathbf{W}_{-k}$ removes water $W_k$, and $E$ is neural-network potential energy in kcal/mol. Subtracting isolated two-body dimer interactions $\Delta E_{\text{int}}(L, W_k) = E(L W_k) - E(L) - E(W_k)$ yields cooperative three-body water bridging $\Delta_{\text{tb}} E(W_k)$:
+
+$$\Delta_{\text{tb}} E(W_k) = \Delta E_{\text{LOWO}}(W_k) - \Delta E_{\text{int}}(L, W_k),$$
+
+where $\Delta_{\text{tb}} E(W_k)$ is cooperative three-body energy in kcal/mol around receptor $P$ and ligand $L$ and $\Delta E_{\text{int}}$ is two-body ligand-water dimer energy. Fixed-charge models give $\Delta_{\text{tb}} E_{\text{MM}}(W_k) = {{c:MATH_ZERO}}$ identically, whereas polarizable models resolve nonadditive cooperativity verified within {{c:QM_DISP_TOL}} at {{c:QM_DISP_A}} separation. Leave-one-residue-out (LORO) scans evaluate all {{c:LORO_RES_N}} homologous pocket residues identically.
+
+**RBFE protocols, hysteresis closure, packing, BEDROC, and MD stability.** Published water-set, EV-A71 2A ({{c:EV71_LIG_N}} ligands), and Hsp90 3RLP ({{c:HSP90_TASKS_N}} edges) perturbations ran under {{c:RBFE_OPENFE}} using AMBER ff14SB, {{c:RBFE_OPENFF}} AM1-BCC, {{c:RBFE_DT_FS}} timestep, and {{c:RBFE_WIN_STD}} ({{c:RBFE_WIN_RESCUE}} for ring-breaking) windows for {{c:RBFE_HREX_NS}} per window {{cite:bennett1976efficient; baumann2026openfe; mey2020best}}. Bidirectional GCI hysteresis over {{c:R2_CYCLES_N}}-cycle sweeps measures wet-start ($\Delta G_{\text{hyd}}^{\text{wet}}$) minus dry-start ($\Delta G_{\text{hyd}}^{\text{dry}}$) paths:
+
+$$\Delta G_{\text{hyst}} = \Delta G_{\text{hyd}}^{\text{wet}} - \Delta G_{\text{hyd}}^{\text{dry}},$$
+
+where $\Delta G_{\text{hyst}}$ is bidirectional convergence error in kcal/mol. Pocket packing fraction $f_{\text{pack}}$ relates ligand van der Waals volume $V_{\text{vdW}}(L)$ ({{c:VOL_ATOM_A3}} mean per heavy atom) to cavity volume $V_{\text{cav}}(P)$:
+
+$$f_{\text{pack}} = \frac{V_{\text{vdW}}(L)}{V_{\text{cav}}(P)},$$
+
+where $f_{\text{pack}}$ is dimensionless packing fraction of ligand $L$ inside receptor cavity $P$, and ligand van der Waals volume $V_{\text{vdW}}(L)$ and cavity volume $V_{\text{cav}}(P)$ carry Å³ units. Retrospective early recognition across {{c:HOLO_CRY1_N}} CRY1 crystals evaluates Boltzmann-enhanced discrimination at exponent $\alpha = $ {{c:BEDROC_ALPHA}} {{cite:truchon2007evaluating}}:
+
+$$\mathrm{BEDROC}_{\alpha} = \frac{\sum_{i} \exp(-\alpha r_i / N_{\text{tot}})}{\frac{n_a}{N_{\text{tot}}}\left(\frac{{{c:MATH_ONE}} - \exp(-\alpha)}{\exp(\alpha / N_{\text{tot}}) - {{c:MATH_ONE}}}\right)} \, \frac{R_a \sinh(\alpha / {{c:MATH_TWO}})}{\cosh(\alpha / {{c:MATH_TWO}}) - \cosh(\alpha / {{c:MATH_TWO}} - \alpha R_a)} + \frac{{{c:MATH_ONE}}}{{{c:MATH_ONE}} - \exp(\alpha ({{c:MATH_ONE}} - R_a))},$$
+
+where $\mathrm{BEDROC}_{\alpha}$ is Boltzmann-enhanced discrimination at exponent $\alpha$, and $n_a$ crystal actives at ranks $r_i$ out of $N_{\text{tot}}$ ligands give active ratio $R_a = n_a / N_{\text{tot}}$. Finally, unrestrained {{c:TRAJ_TOTAL_N}} explicit-water trajectories track mean anchor occupancy $\bar{p}_{\text{WA}}$ within cutoff $r_{\text{cut}} =$ {{c:MATCH_TOL_A}} over frames $N_f$:
+
+$$\bar{p}_{\text{WA}} = \frac{{{c:MATH_ONE}}}{{{c:MATH_TWO}} N_f} \sum_{t} \left[ \mathbb{I}(d_{\text{WA1},t} \le r_{\text{cut}}) + \mathbb{I}(d_{\text{WA2},t} \le r_{\text{cut}}) \right],$$
+
+where $\bar{p}_{\text{WA}}$ is mean anchor occupancy, $\mathbb{I}$ is the binary indicator function, and $d_{\text{WA1},t}$ and $d_{\text{WA2},t}$ are frame-$t$ oxygen distances in Å within cutoff $r_{\text{cut}}$ across $N_f$ frames {{cite:grossfield2019uncertainty}}.
+<!-- /atom -->
 
 <!-- section:main_figure_legends -->
-## Figure legends
+## Figure Legends
 
 {{figure:F1}}
 
@@ -162,68 +172,83 @@ In retrospective OpenFE perturbations on Hsp90, pre-perturbation grand-canonical
 
 {{figure:F7}}
 
+{{figure:F8}}
+
+{{figure:F9}}
+
+{{figure:F10}}
+
+{{figure:F11}}
+
 <!-- section:tables -->
 ## Tables
 
-{{table:T1}} Comparison of CADD docking, solvation, relative binding free-energy, and grand-canonical water methods.** Summarizes how prior approaches treat buried water exchange, orientational sampling, open-cleft confinement, electronic polarization, and isoform selectivity compared with this work.
+{{table:T1}} Conceptual comparison of structure-based hydration and ligand scoring paradigms versus this open-source workflow.** Contrasts solvent thermodynamics, polarizable cooperativity, boundary confinement, and software accessibility across {{c:MATH_SIX}} frameworks.
 
-| Method class | Buried water exchange | Insertion guidance | Open-cleft boundary | Three-body polarization | CRY1 / CRY2 scoring |
+| Method paradigm | Representative tools | Buried exchange kinetics | Polarizable three-body | Open-groove confinement | License model |
 |---|---|---|---|---|---|
-| Dry or static-water docking (*GNINA*) | None or frozen crystal waters | Not applicable | Rigid docking box | Empirical CNN + Vina | Size-biased; often pooled |
-| Grid solvation (*3D-RISM*, *GIST*) | Equilibrium density or fixed solute MD | Grid solvent functional | Periodic or box grid | Fixed partial charges | Static receptor conformation |
-| Standard fixed-water RBFE (*OpenFE*) | Locked during perturbation windows | None during $\lambda$ windows | Bulk periodic box | Fixed partial charges | Retains initial water state |
-| Uniform interleaved GCMC (*Loch*) | Single-state GCMC + MD | Isotropic uniform trials | Unrestrained sphere | Fixed TIP3P charges | Low holo-pocket acceptance |
-| This work (*SPO-GCMC* + *GCI* + ML) | Coupled {{c:GCI_WIN_N}}-window GCI + {{c:CHAMP_SIM_NS}} GCMC+MD | 6D SPO cavity + dipole cone ({{c:CD_CUDA_FOLD}}) | Active-water sphere boundary | MACE-POLAR-1M and UMA | Separate per isoform; packing <= {{c:MAX_PACKING}} |
+| Dry receptor docking | GNINA, AutoDock | Absent | Absent | Not applicable | Open-source |
+| Static grid solvation | GIST, 3D-RISM | Fixed rigid solute | Absent | Bulk reference box | Academic or open |
+| Fixed-water RBFE | Standard OpenFE | Kinetically trapped | Fixed-charge only | Not applicable | Open-source |
+| Proprietary GCMC FEP | WaterMap, FEP+ | Pre-equilibrated | Commercial terms | Empirical cap | Commercial |
+| Uniform GCMC titration | Standard Loch, grand | Low holo acceptance | Absent without NNP | Unconfined bulk leaks | Open-source |
+| Present workflow | Screened SPO, active GCI, MACE | Accelerated 6D sampling | Full LOWO and LORO | Soft active wall at {{c:WALL_R_GCMC}} | Open-source |
 
-{{table:T2}} Summary of retrospective relative binding free-energy water benchmarks on Hsp90 3RLP and EV-A71 2A protease.** Reports per-target prediction errors, kinetic water-trapping correlations, and frozen-seed replicate sensitivity at {{c:TEMP_K}} (complete statistical diagnostics in {{tab:S1}}).
+{{table:T2}} Benchmark water recovery F1, polarizable interaction parity, and thermal B-factor correlations across Hsp90, EV-A71 2A, and PLA15 complexes.** Lists resampling units, estimates, and physical conclusions.
 
-| Target and hydration benchmark | Cohort | Dry or baseline | Hydrated or GCMC-seeded | Key outcome |
+| Benchmark observable | Cohort | Metric and estimate | Physical conclusion |
+|---|---|---|---|
+| Hsp90 3RLP GCMC vs random F1 | {{n:HSP_F1_P1}} | {{jcell:HSP_F1_P1}} | Exceeds random placement (mean {{c:HSP_F1_MEAN}}) |
+| EV-A71 2A GCMC vs random F1 | {{n:EV71_F1_P1}} | {{jcell:EV71_F1_P1}} | Strong pocket recovery (max {{c:EV71_F1_MAX}}) |
+| PLA15 free-ligand GCMC F1 | {{n:BM_F1_FREE}} | {{k:BM_F1_FREE}} | Outperforms uniform controls globally |
+| Buried vs exposed site F1 | {{n:BM_BURIAL}} | {{jcell:BM_BURIAL}}, {{p:BM_BURIAL}} | Deep pocket hydration tracks burial |
+| EV-A71 persistent UMA vs thermal order | {{n:EV71_UMA_BFAC}} | {{jcell:EV71_UMA_BFAC}}, {{p:EV71_UMA_BFAC}} | Energetics track crystal thermal stability |
+| Hsp90 fixed-charge MM/OBC2 vs exp | {{n:E5_STD2}} | {{jcell:E5_STD2}}, {{p:E5_STD2}} | Outperforms single-frame NNP/OBC2 |
+| Hsp90 MACE-POLAR-1M/OBC2 vs exp | {{n:E5_P4}} | {{jcell:E5_P4}}, {{p:E5_P4}} | Unverifiable single-frame trend |
+| Hsp90 hydrated UMA-OBC2 vs exp | {{n:HSP_UMA_EXP}} | {{jcell:HSP_UMA_EXP}}, {{p:HSP_UMA_EXP}} | CI crosses zero; null {{c:HSP_UMA_NULL}} |
+| MACE-POLAR-1M vs QM & UMA | {{n:BM_MACE_UMA}} | {{jcell:BM_MACE_UMA}}, {{p:BM_MACE_UMA}} | Unverifiable parity; P0 refutes null |
+| Cryogenic single-crystal B-factors | {{n:BM_BFAC_P1}} ({{c:BM_P1_ROWS_N}} rows) | {{jcell:BM_BFAC_P1}}, {{p:BM_BFAC_P1}} | Weak global rank across crystals |
+
+{{table:T3}} Retrospective RBFE Water-Set rescue, CHK1/BRD4 forensics, Hsp90 triad correlation, and screened SPO-GCMC/GCI convergence.** Documents accuracy gains, error mechanisms, and GPU sampling acceleration.
+
+| System and protocol test | Cohort | Baseline / dry | Hydrated / SPO-GCMC | Quantitative outcome |
 |---|---|---|---|---|
-| Published water-set targets | {{n:WSET_P1}} | Fixed-water OpenFE | Active GCMC + RBFE | Lower error on {{k:WSET_P1}} targets |
-| Hsp90 3RLP structural dewetting edges | {{n:HO_H3}} | MAE {{c:RBFE_DEWET_DRY_MAE}} (± {{c:RBFE_DEWET_DRY_SD}}) | MAE {{c:RBFE_DEWET_GCMC_MAE}} (± {{c:RBFE_DEWET_GCMC_SD}}) | $\Delta$MAE {{est2:HO_H3}} (± {{c:RBFE_DEWET_DMAE_SD}} SD) |
-| Hsp90 3RLP full perturbation graph | {{n:HO_H1}} | MAE {{c:RBFE_ALL13_DRY_MAE}} | MAE {{c:RBFE_ALL13_GCMC_MAE}} | $\Delta$MAE {{est2:HO_H1}} (± {{c:RBFE_ALL13_DMAE_SD}} SD) |
-| Hsp90 3RLP {{c:RBFE_HREX_NS}} buried triad waters | {{n:ENDW_DRY}} | {{c:ENDW_DRY_START}} initial waters | {{c:ENDW_DRY_END}} final waters (dry) | Start-vs-end lock $r$ = {{est2:ENDW_TRAP}} |
-| EV-A71 2A protease fixed-water Rep {{c:MATH_ONE}} | {{n:EV71_R2}} | RMSE {{c:EV71_REP1_RMSE}} | R² = {{c:EV71_REP1_R2}} | Pearson {{est2:EV71_R1}}; Spearman {{est2:EV71_R2}} |
-| EV-A71 2A protease fixed-water Rep {{c:MATH_TWO}} | {{n:EV71_R4}} | RMSE {{c:EV71_REP2_RMSE}} | R² = {{c:EV71_REP2_R2}} | Pearson {{est2:EV71_R3}}; Spearman {{est2:EV71_R4}} |
-| EV-A71 2A protease fixed-water Rep {{c:MATH_THREE}} | {{n:EV71_R5}} | RMSE {{c:EV71_REP3_RMSE}} | R² = {{c:EV71_REP3_R2}} | Pearson {{est2:EV71_R5}}; Spearman {{est2:EV71_R6}} |
-| EV-A71 2A fixed-start replicate edge spread | {{n:EV71_B1}} | Median {{est2:EV71_C1_MED}} | {{k:EV71_C2_FIVE}} edges > {{c:MATH_TWO}} kcal/mol | Identical bound starts ({{k:EV71_B1}}); x7433a swing {{c:EV71_X7433A_R1}} to {{c:EV71_X7433A_R2}} |
+| Water-Set target ligand RMSE | {{n:WSET_RMSE_P1}} | Dry OpenFE | Water-aware protocol | {{k:WSET_RMSE_P1}} improve ({{p:WSET_P1}}) |
+| BRD4 & CHK1 forensic split | {{n:CHK1_BRD4_P1}} | BRD4 {{c:BRD4_DRY_RMSE}} | BRD4 {{c:BRD4_FEP_RMSE}} | Stripped CHK1 edge {{c:CHK1_RESCUE_DRY}} to {{c:CHK1_RESCUE_FEP}} |
+| EV-A71 2A pooled RMSE & drift | {{n:EV71_RMSE_P1}} | Dry NAGL / Rep one {{c:EV71_REP1_RHO}} | Pooled GCMC / Rep two {{c:EV71_REP2_RHO}} | {{jcell:EV71_RMSE_P1}}; Rep collapse {{est2:EV71_R2}} |
+| Hsp90 dewetting & full graph | {{n:HO_H3}} | MAE {{c:RBFE_DEWET_DRY_MAE}} | MAE {{c:RBFE_DEWET_GCMC_MAE}} | Drop {{c:RBFE_DEWET_DMAE_ABS}}; all-edge {{est2:HO_H1}} ({{p:HO_H1}}) |
+| TAF1(2) & PDB36 open leaks | {{n:PVR_H5B}} | Sealed wall flux zero | Unconfined permeable | TAF1(2) {{est2:PVR_H5B}}; CRY1 {{jcell:ISO36_P1}} |
+| CRY2 7V8Z PME acceptance | {{n:CD_CUDA_P1}} | 3D cavity {{c:E1_CAVITY_MEAN}} | Screened ({{c:SPO_GAMMA_SCR}}) {{c:E1_SCREENED_MEAN}}; unscreened ({{c:SPO_GAMMA_WATDOM}}) {{c:E1_WATDOM_MEAN}} | Diff {{est2:E1_PME_P2}} ({{p:E1_PME_P2}}); {{c:E1_SCR_OVER_CAV_FOLD}} ratio |
+| EV-A71 {{c:R2_CYCLES_N}}-cyc hysteresis | {{n:R2_EV71_P2}} | Uniform {{c:R2_UNI_HYST_MEAN}} | Screened {{c:R2_SPO_HYST_MEAN}} (limit {{c:HYST_GATE_HI}}) | Reduced [{{c:R2_HYST_CI_LO}}, {{c:R2_HYST_CI_HI}}]; {{c:R2_SPEEDUP_MEAN}} |
 
-{{table:T3}} Spatial-Polar Orientational (SPO) GCMC performance and coupled {{c:GCI_WIN_N}}-window GCI pocket water stability across CRY1 and CRY2.** Reports coupled GPU acceptance, stationary sphere water counts, and homologous site hydration free energies at {{c:TEMP_K}} (full verification and control metrics in {{tab:S3}}).
+{{table:T4}} Strict {{c:CRY_COHORT_N}}-PDB CRY1 and CRY2 cohort curation, water F1, polarizable LOWO/three-body bridging, GCI stability, and apo-labile displacement.** Summarizes deposited structures only.
 
-| System and hydration metric | Cohort | Baseline or CRY1 | SPO-GCMC or CRY2 | Physical interpretation |
+| Cryptochrome observable | Cohort | CRY1 ({{c:CRY1_PDB_N}} PDBs) | CRY2 ({{c:CRY2_PDB_N}} PDBs) | Physical finding |
 |---|---|---|---|---|
-| Holo CRY2 7V8Z coupled PME acceptance | {{n:CD_CUDA_P1}} | Uniform {{c:CD_CUDA_ACC_UNI}} (± {{c:SPO_UNI_SD}}) | SPO {{c:CD_CUDA_ACC_DIP}} (± {{c:SPO_ACC_SD}}) | {{c:CD_CUDA_FOLD}} gain (3D cavity {{c:SPO_CAV_MEAN}}) |
-| Holo CRY2 7V8Z stationary {{c:HOLO_SPHERE_R}} waters | {{n:CD_CUDA_P2}} | Uniform {{c:UNI_WAT_MEAN}} | SPO {{c:SPO_WAT_MEAN}} | Unbiased shift {{est2:CD_CUDA_P2}} (± {{c:SPO_WAT_DIFF_SD}} SD) |
-| Holo CRY2 7V8Z screened SPO-GCMC PME acceptance | {{n:E1_PME_P1}} | Uniform {{c:E1_UNIFORM_5M_MEAN}} | Screened {{c:E1_SCREENED_ACC_MEAN}} | Gains: +{{est2:E1_PME_P1}} vs uniform, +{{est2:E1_PME_P2}} vs 3D cavity, +{{est2:E1_PME_P3}} vs SPO-v1 |
-| EV-A71 2A HS001 screened SPO-GCMC hysteresis | {{n:E6_P2}} | Uniform {{est2:E6_STD1}} (± {{c:HYST_EV71_SD}}) | Screened {{est2:E6_P1}} (± {{c:E6_SPO_HYST_SD}}) | {{est2:E6_P3}}-fold speedup; magnitude drop {{est2:E6_P2}} |
-| Open TAF1(2) 5I1Q unrestrained minus wall $\Delta G$ | {{n:PVR_H5B}} | Enclosed Hsp90 {{est2:PVR_H1C}} (± {{c:GCI_HSP90_SD}} SD) | Open groove {{est2:PVR_H5B}} (± {{c:GCI_TAF12_SD}} SD) | Active boundary prevents bulk inflow |
-| Coupled GCI TI vs multistate BAR parity | {{n:S2_EST}} | Active-wall leak {{k:S2_WALL}} | Backbone shift {{est2:S2B_DDG}} | Estimator correlation $r$ = {{est2:S2_EST}} |
-| Homologous anchor and entrance site $\Delta G_{\text{hyd}}$ | {{n:S2D_CRY1}} / {{n:S2D_CRY2}} | CRY1 AN139 WA1 {{c:GCI_CRY1_WA1_AN139}}, WE {{c:GCI_CRY1_WE_AN139}} | CRY2 7V8Z WC {{c:GCI_CRY2_WC_MEAN}}, WE {{c:GCI_CRY2_WE_MEAN}} | Conserved minus contact: CRY1 {{est2:S2D_CRY1}} (± {{c:GCI_CRY1_DIFF_SD}} SD) vs CRY2 {{est2:S2D_CRY2}} (± {{c:GCI_CRY2_DIFF_SD}} SD) |
-| Apo vs holo {{c:E2_CYCLES_N}}-cycle site stabilization | Paired tasks ({{tab:S3}}) | CRY1 6KX4 {{est2:E2_CRY1_P1}}; CRY2 4I6E {{est2:E2_CRY2_P1}} | CRY2 7EJ9 {{est2:E2_CRY2_P2}} | TH301 vs SHP656 chemotype shift {{est2:E2_CRY2_P5}} |
+| RCSB PDB admission vs non-PDB | {{n:PDB_KA1_COHORT}} | {{c:CRY1_PDB_N}} admitted | {{c:CRY2_PDB_N}} admitted | {{c:EXCLUDED_NON_PDB_N}} quarantined; {{k:PDB_FT1_CTRL}} |
+| Cavity vs GCMC water count | {{n:PDB_C1_VOL_GCMC}} | {{jcell:PDB_C1_VOL_GCMC}}; registered later | {{jcell:PDB_C2_VOL_GCMC}}; inverse | Inconclusive CRY1; inverse CRY2 |
+| Holo crystal water F1 (per-crystal, {{ph:PDB_C1_F1_PC}}) | {{n:PDB_C1_F1_PC}} | {{est2:PDB_C1_F1_PC}} (diff {{est2:PDB_C1_F1_DIFF}}) | {{est2:PDB_C2_F1_PC}} (diff {{est2:PDB_C2_F1_DIFF}}) | CRY2 7V8Z {{c:WF1_C2_CLUST_N}} clusters ({{c:WF1_C2_SEEDS_N}} seeds): {{est2:WF1_C2_AUROC}} |
+| Polarizable LOWO & three-body | {{n:PDB_C1_LOWO}} | {{jcell:PDB_C1_LOWO}} | {{jcell:PDB_C2_LOWO}} | Three-body cooperativity {{est2:E5_CRY2_TB}} |
+| {{c:GCI_WIN_N}}-window inner vs entrance | {{n:ISO44_STD1}} | Monotonic {{est2:ISO44_STD1}} | Monotonic {{est2:ISO44_STD2}} | Inner anchors beat WE ({{est2:B1B2_CRY1_P1}}) |
+| {{c:LORO_RES_N}}-res LORO MACE vs UMA | {{n:PDB_C1_LORO}} | {{jcell:PDB_C1_LORO}} | {{jcell:PDB_C2_LORO}} | Arg/Ser/His shared; Ile392 vs Val410 |
+| Holo-onto-apo water shift | {{n:PDB_WA_PRES}} | {{k:PDB_WA_PRES}} WA kept | Labile gap {{est2:PDB_LABILE_GAP}} | Selective displacement of labile waters |
 
-{{table:T4}} Top prospective CRY1 and CRY2 water-network leads prioritized for experimental assay and {{c:CHAMP_SIM_NS}} dynamic hydration summary.** Reports top per-isoform candidates (PoseBusters-clean, packing <= {{c:MAX_PACKING}}, WA1 and WA2 retained) alongside per-isoform {{c:CHAMP_SIM_NS}} trajectory stability (complete MACE-POLAR-1M/UMA and screening metrics in {{tab:S4}} and {{tab:S5}}).
+{{table:T5}} Prospective ITbM candidates, experimental modulator similarity, {{c:TRAJ_TOTAL_N}} explicit PDB trajectories, and CRY1 BEDROC disclosure.** Compares leads against deposited binders.
 
-| Isoform or benchmark group | Candidate or cohort | Hydrated score $S_{\text{hyd}}$ | Polarizable $\Delta E_{\text{hyd}}$ (kcal/mol) | Packing $f_{\text{pack}}$ or dynamic outcome |
-|---|---|---|---|---|
-| CRY1 network lead {{c:MATH_ONE}} | `ITBM_12463` (7DLI) | {{c:LEAD_C1_1_SC}} | {{c:LEAD_C1_1_DE}} | $f_{\text{pack}}$ = {{c:LEAD_C1_1_PK}}; WA1, WA2 retained |
-| CRY1 network lead {{c:MATH_TWO}} | `ITBM_12774` (7DLI) | {{c:LEAD_C1_2_SC}} | {{c:LEAD_C1_2_DE}} | $f_{\text{pack}}$ = {{c:LEAD_C1_2_PK}}; WA1, WA2 retained |
-| CRY1 network lead {{c:MATH_THREE}} | `ITBM_07686` (7DLI) | {{c:LEAD_C1_3_SC}} | {{c:LEAD_C1_3_DE}} | $f_{\text{pack}}$ = {{c:LEAD_C1_3_PK}}; WA1, WA2 retained |
-| CRY2 network lead {{c:MATH_ONE}} | `ITBM_15704` (7EJ9) | {{c:LEAD_C2_1_SC}} | {{c:LEAD_C2_1_DE}} | $f_{\text{pack}}$ = {{c:LEAD_C2_1_PK}}; WA1, WA2 retained |
-| CRY2 network lead {{c:MATH_TWO}} | `ITBM_32987` (7EJ9) | {{c:LEAD_C2_2_SC}} | {{c:LEAD_C2_2_DE}} | $f_{\text{pack}}$ = {{c:LEAD_C2_2_PK}}; WA1, WA2 retained |
-| CRY2 network lead {{c:MATH_THREE}} | `ITBM_09932` (7V8Z) | {{c:LEAD_C2_3_SC}} | {{c:LEAD_C2_3_DE}} | $f_{\text{pack}}$ = {{c:LEAD_C2_3_PK}}; Trp417-in selective |
-| Dual-isoform {{c:CHAMP_SIM_NS}} GCMC+MD | `ITBM_14400`, `ITBM_00155`, `ITBM_14823` | CRY1 RMSD {{c:CHAMP_CRY1_RMSD_MEAN}} | CRY2 RMSD {{c:CHAMP_CRY2_RMSD_MEAN}} | WA1/WA2 occ: CRY1 {{c:CHAMP_CRY1_OCC_MEAN}}, CRY2 {{c:CHAMP_CRY2_OCC_MEAN}} |
-| Top-6 {{c:E4_SIM_NS}} unrestrained SPO-GCMC | `ITBM_12774` ({{c:E4_BEST_CRY1_RMSD}}), `KL001` ({{c:E4_CRY1_CTRL_RMSD}}), `SHP656` ({{c:E4_CRY2_CTRL_RMSD}}) | CRY1 occ {{est2:E4_CRY1_P1}} (± {{c:E4_CRY1_OCC_SD}}) | CRY2 occ {{est2:E4_CRY2_P1}} (± {{c:E4_CRY2_OCC_SD}}) | Paired MD $\Delta$RMSD: CRY1 {{est2:E4_CRY1_P3}}, CRY2 {{est2:E4_CRY2_P3}} |
-| Holo CRY1 BEDROC (alpha {{c:BEDROC_ALPHA}}) | {{c:HOLO_CRY1_N}} holo CRY1 crystals | Hydrated {{c:BEDROC_HYD_MEAN}} | No rigid pen. {{c:E3_NO_RIGID_BEDROC}}; Dry {{c:BEDROC_DRY_MEAN}} | Beats size (+{{est2:S4_DBEDROC_SIZE}}); rigid-penalty removal +{{est2:E3_P2B}} |
-
-<!-- section:extended_data_legends -->
-## Extended Data legends
-
-Supporting figures and complete reference statistical tables appear in Supplementary Information.
+| Lead class or trajectory cohort | Representative IDs | Direct physical readout | Crystal similarity / explicit MD / BEDROC |
+|---|---|---|---|
+| CRY1 network & labile leaders | ITBM-05169, ITBM-31109 | Gain {{c:NET_C1_GAIN}}; {{c:LAB_C1_DISP}} labile | Overlaps WA1/WA2 neighborhoods; compact fit |
+| CRY1 & CRY2 ProLIF mimics | ITBM-07761, ITBM-06939 | IFP {{c:MIMIC_C1_IFP_MEAN}} ({{c:MIMIC_C1_Z}}) / {{c:MIMIC_C2_IFP_MEAN}} ({{c:MIMIC_C2_Z}}) | Lib bg {{c:LIB_C1_IFP_MEAN}} ± {{c:LIB_C1_IFP_SD}} / {{c:LIB_C2_IFP_MEAN}} ± {{c:LIB_C2_IFP_SD}}; gain {{c:ITBM_06939_GAIN}} |
+| CRY2 network & labile leader | ITBM-12687 (7V8Z) | Gain {{c:NET_C2_GAIN}}; {{c:MATH_TWO}} labile | Shares core contacts with TH301 & SHP656 |
+| Unsimulated Pareto top trio | ITBM-13188, ITBM-12395, ITBM-04960 | Minimax ranks {{c:DUAL1_RK}}, {{c:DUAL2_RK}}, {{c:DUAL3_RK}} | CRY1 IFP {{c:DUAL2_C1_IFP}}–{{c:DUAL1_C1_IFP}}; CRY2 {{c:DUAL2_C2_IFP}}–{{c:DUAL1_C2_IFP}} |
+| Modulator ProLIF & 3D shape | {{n:EXP_SIM_P1}} CRY1, {{n:EXP_SIM_P2}} CRY2 | IFP {{est2:EXP_SIM_P1}} / {{est2:EXP_SIM_P2}} | 3D shape {{est2:EXP_SIM_P3}} / {{est2:EXP_SIM_P4}} vs zero shift |
+| Unrestrained MD (Arm B + legacy) | {{n:TRAJ_C1_P1}} CRY1, {{n:TRAJ_C2_P1}} CRY2 | Raw {{c:TRAJ_CRY1_RAW_RMSD}} ({{c:TRAJ_C1_LE2_N}}/{{c:TRAJ_C1_TOT_N}} compact, {{c:TRAJ_C1_GT3_N}} drift) / {{c:TRAJ_CRY2_RAW_RMSD}} ({{c:TRAJ_C2_LE2_N}}/{{c:TRAJ_C2_TOT_N}}) | Arm B [{{c:ARMB_CRY1_CI_LO}}, {{c:ARMB_CRY1_CI_HI}}] / [{{c:ARMB_CRY2_CI_LO}}, {{c:ARMB_CRY2_CI_HI}}] |
+| CRY1 BEDROC (alpha {{c:BEDROC_ALPHA}}, {{ph:PDB_BED8_DRY_POS}}) | {{c:HOLO_CRY1_N}} holo PDBs ({{c:ACT_HEAVY_MEAN}} vs {{c:DEC_HEAVY_MEAN}} atoms) | Pos-heavy {{c:BEDROC_POS_HEAVY_MEAN}}; dry {{c:BEDROC_DRY_MEAN}} | Hydrated {{c:BEDROC_HYD_MEAN}} vs null {{est2:PDB_BED8_RC}}; dry-pos {{est2:PDB_BED8_DRY_POS}} |
 
 <!-- section:supplementary_text -->
 ## Supplementary Information
 
-{{fig:SF1}} to {{fig:SF9}} and {{tab:S1}} to {{tab:S5}} report per-edge perturbation diagnostics, structure-preparation metrics, per-seed screened SPO-GCMC and estimator parity checks, apo-versus-holo GCI titrations, polarizable versus fixed-charge three-body comparisons, per-crystal packing ablations, and unrestrained top-6 assay-lead dynamics.
+Supplementary Figures {{fig:SF1}} to {{fig:SF8}} and Supplementary Tables {{tab:S1}} to {{tab:S6}} document the full {{c:BM_REC_N}}-complex PLA15 benchmark ({{fig:SF1}}), Hsp90 dewetting free-energy correlation parity beside three-replicate EV-A71 2A collapse ({{fig:SF2}}), {{c:WSET_TARGET_N}}-target Water-Set ligand RMSE and edge-by-edge CHK1 versus BRD4 forensics ({{fig:SF3}}), cross-potential UMA versus MACE-POLAR-1M parity across CRY1/CRY2 LOWO sites and Hsp90 ligands ({{fig:SF4}}), thermodynamic integration versus 1D MBAR parity and per-seed PME Rosenbluth checks ({{fig:SF5}}), complete {{c:CRY_COHORT_N}}-PDB cavity volumes distinguishing cofactor 4I6G and inner crystal water counts ({{fig:SF6}}), top ITbM chemical galleries ({{fig:SF7}}), and per-crystal {{c:HOLO_CRY1_N}}-PDB CRY1 ligands beside within-crystal BEDROC20 enrichments ({{fig:SF8}}). Companion 3D Hsp90 {{c:MATH_FOUR}}-regime water displacement panels remain archived in the companion data packet.
 
 {{figure:SF1}}
 
@@ -241,217 +266,130 @@ Supporting figures and complete reference statistical tables appear in Supplemen
 
 {{figure:SF8}}
 
-{{figure:SF9}}
+{{table:S1}} Complete statistical verification summary for water-placement benchmarks, RBFE rescue, CHK1/BRD4 forensics, and EV-A71 replicate divergence.** Lists resampling units, estimates, intervals, and determination coefficients.
 
-{{table:S1}} Complete retrospective relative binding free-energy water-benchmark statistics across water-set targets, Hsp90 3RLP, and EV-A71 2A protease.** Reports per-target sample sizes and two-decimal-place measurements without cross-target averaging.
-
-| Benchmark or control metric | Cohort | Measured value |
+| Claim description | N | Outcome |
 |---|---|---|
-| Published water-set active-GCMC vs dry target count | {{n:WSET_P1}} | {{jcell:WSET_P1}} |
-| Published water-set heavy-atom standard | {{n:WSET_STD}} | {{jcell:WSET_STD}} |
-| Published water-set permuted regime control | {{n:WSET_RC}} | {{jcell:WSET_RC}} |
-| Hsp90 3RLP three-mode neutral staging | {{n:HO_STAGE}} | {{jcell:HO_STAGE}} |
-| Hsp90 pre-perturbation GCMC accepted moves | {{n:HO_W10}} | {{jcell:HO_W10}} |
-| Hsp90 {{c:RBFE_WIN_RESCUE}}-window ring-breaking overlap rescue | {{n:HO_22W}} | {{jcell:HO_22W}} |
-| Hsp90 structural dewetting GCMC minus dry MAE | {{n:HO_H3}} | {{jcell:HO_H3}} |
-| Hsp90 all-edge GCMC minus dry MAE | {{n:HO_H1}} | {{jcell:HO_H1}} |
-| Hsp90 all-edge crystal minus dry MAE | {{n:HO_H2}} | {{jcell:HO_H2}} |
-| Hsp90 Spearman difference vs published RBFE | {{n:HO_H4}} | {{jcell:HO_H4}} |
-| Hsp90 ligand MAE difference vs active-GCMC FEP+ | {{n:HO_H5}} | {{jcell:HO_H5}} |
-| Hsp90 GCMC-seeded replicate pooled standard error | {{n:HO_PSE}} | {{jcell:HO_PSE}} |
-| Hsp90 equal-variance replicate pool check | {{n:HO_PCHK}} | {{jcell:HO_PCHK}} |
-| Hsp90 self-copy MAE difference check | {{n:HO_KA3}} | {{jcell:HO_KA3}} |
-| Hsp90 heavy-atom count baseline | {{n:HO_STD}} | {{jcell:HO_STD}} |
-| Hsp90 permuted experimental affinity control | {{n:HO_RC}} | {{jcell:HO_RC}} |
-| Hsp90 whole-protein trajectory readback | {{n:ENDW_KA1}} | {{jcell:ENDW_KA1}} |
-| Hsp90 dry-solvated mode remains empty over {{c:RBFE_HREX_NS}} | {{n:ENDW_DRY}} | {{jcell:ENDW_DRY}} |
-| Hsp90 start-vs-end buried water correlation | {{n:ENDW_TRAP}} | {{jcell:ENDW_TRAP}} |
-| Hsp90 first-vs-last lambda buried water correlation | {{n:ENDW_LOCK}} | {{jcell:ENDW_LOCK}} |
-| Hsp90 heavy-atom difference vs signed $\Delta\Delta G$ shift | {{n:ENDW_STD}} | {{jcell:ENDW_STD}} |
-| Hsp90 permuted end-water control | {{n:ENDW_RC}} | {{jcell:ENDW_RC}} |
-| EV-A71 2A distinct final water frames across seeds | {{n:EV71_F3}} | {{jcell:EV71_F3}} |
-| EV-A71 2A seeded replicate water site difference | {{n:EV71_F6}} | {{jcell:EV71_F6}} |
-| EV-A71 2A self-frame zero water difference check | {{n:EV71_F4}} | {{jcell:EV71_F4}} |
-| EV-A71 2A random control vs water difference | {{n:EV71_F5}} | {{jcell:EV71_F5}} |
-| EV-A71 2A unconverged edges rescued across replicates | {{n:EV71_X1}} | {{jcell:EV71_X1}} |
-| EV-A71 2A identical starting bound GCMC coordinates | {{n:EV71_B1}} | {{jcell:EV71_B1}} |
-| EV-A71 2A bound-leg GCMC disabled across protocols | Replicate protocols | {{jcell:EV71_A1}} |
-| EV-A71 2A median replicate edge range | {{n:EV71_C1_MED}} | {{jcell:EV71_C1_MED}} |
-| EV-A71 2A unconverged edges > {{c:MATH_TWO}} kcal/mol (x7433a edge {{c:EV71_X7433A_EDGE_RNG}}) | {{n:EV71_C2_FIVE}} | {{jcell:EV71_C2_FIVE}} |
-| EV-A71 2A median edge multistate BAR uncertainty | {{n:EV71_D1B}} | {{jcell:EV71_D1B}} |
-| EV-A71 2A edge-replicates below {{c:EV71_OVLP_CUT}} overlap | {{n:EV71_D2_OVLP}} | {{jcell:EV71_D2_OVLP}} |
-| EV-A71 2A outlier edges with free-leg minimization failure | {{n:EV71_O2}} | {{jcell:EV71_O2}} |
-| EV-A71 2A lambda overlap vs replicate range | {{n:EV71_O6}} | {{jcell:EV71_O6}} |
-| EV-A71 2A {{c:EV71_WIN_HIGH}}-window vs {{c:EV71_WIN_LOW}}-window spread narrowing | {{n:EV71_W2}} | {{jcell:EV71_W2}} |
-| EV-A71 2A Rep {{c:MATH_ONE}} Pearson vs experiment | {{n:EV71_R1}} | {{jcell:EV71_R1}} |
-| EV-A71 2A Rep {{c:MATH_ONE}} Spearman vs experiment | {{n:EV71_R2}} | {{jcell:EV71_R2}} |
-| EV-A71 2A Rep {{c:MATH_TWO}} Pearson vs experiment | {{n:EV71_R3}} | {{jcell:EV71_R3}} |
-| EV-A71 2A Rep {{c:MATH_TWO}} Spearman vs experiment | {{n:EV71_R4}} | {{jcell:EV71_R4}} |
-| EV-A71 2A Rep {{c:MATH_THREE}} Pearson vs experiment | {{n:EV71_R5}} | {{jcell:EV71_R5}} |
-| EV-A71 2A Rep {{c:MATH_THREE}} Spearman vs experiment | {{n:EV71_R6}} | {{jcell:EV71_R6}} |
-| EV-A71 2A pooled Pearson vs experiment | {{n:EV71_P1}} | {{jcell:EV71_P1}} |
-| EV-A71 2A pooled Spearman vs experiment | {{n:EV71_P2}} | {{jcell:EV71_P2}} |
-| EV-A71 2A heavy-atom count baseline | {{n:EV71_C1}} | {{jcell:EV71_C1}} |
-| EV-A71 2A permuted experimental affinity control | {{n:EV71_RC}} | {{jcell:EV71_RC}} |
+| Hsp90 3RLP GCMC beats random F1 | {{n:HSP_F1_P1}} | {{jcell:HSP_F1_P1}} |
+| EV-A71 2A GCMC beats random F1 | {{n:EV71_F1_P1}} | {{jcell:EV71_F1_P1}} |
+| EV-A71 persistent UMA vs thermal order | {{n:EV71_UMA_BFAC}} | {{jcell:EV71_UMA_BFAC}} |
+| Hsp90 fixed-charge MM/OBC2 vs exp dG | {{n:E5_STD2}} | {{jcell:E5_STD2}} |
+| Hsp90 MACE-POLAR-1M/OBC2 vs exp dG | {{n:E5_P4}} | {{jcell:E5_P4}} |
+| Hsp90 hydrated UMA-OBC2 vs exp dG (null {{c:HSP_UMA_NULL}}) | {{n:HSP_UMA_EXP}} | {{jcell:HSP_UMA_EXP}} |
+| PLA15 GCMC free-ligand beats random F1 | {{n:BM_F1_FREE}} | {{jcell:BM_F1_FREE}} |
+| PLA15 GCMC frozen-ligand beats random F1 | {{n:BM_F1_FROZEN}} | {{jcell:BM_F1_FROZEN}} |
+| PLA15 GCMC free-ligand mean F1 ceiling | {{n:BM_F1_CAP}} | {{jcell:BM_F1_CAP}} |
+| PLA15 buried vs exposed recovery | {{n:BM_BURIAL}} | {{jcell:BM_BURIAL}} |
+| MACE-POLAR-1M vs QM PLA15 (zero-null test) | {{n:BM_PLA_QM}} | {{jcell:BM_PLA_QM}} |
+| Water-Set {{c:WSET_TARGET_N}}-target ligand RMSE rescue ({{p:WSET_P1}}) | {{n:WSET_RMSE_P1}} | {{jcell:WSET_RMSE_P1}} |
+| CHK1/BRD4 intact vs labile forensics | {{n:CHK1_BRD4_P1}} | {{jcell:CHK1_BRD4_P1}} |
+| EV-A71 {{c:EV71_LIG_N}}-ligand pooled vs dry NAGL RMSE | {{n:EV71_RMSE_P1}} | {{jcell:EV71_RMSE_P1}} |
+| Hsp90 all-edge MAE shift | {{n:HO_H1}} | {{jcell:HO_H1}} |
+| Hsp90 dewetting MAE reduction | {{n:HO_H3}} | {{jcell:HO_H3}} |
+| Hsp90 dewetting Pearson correlation | {{n:HSP_P1}} | {{jcell:HSP_P1}} |
+| Hsp90 full-graph GCMC Pearson correlation | {{n:HSP_P2}} | {{jcell:HSP_P2}} |
+| Hsp90 end-water kinetic lock | {{n:ENDW_TRAP}} | {{jcell:ENDW_TRAP}} |
+| EV-A71 replicate divergence & overlap | {{n:EV71_O6}} | {{jcell:EV71_O6}} |
+| Hsp90 charge-neutral OpenFE staging | {{n:HO_STAGE}} | {{jcell:HO_STAGE}} |
+| EV-A71 outlier edges accepted replicates | {{n:EV71_X1}} | {{jcell:EV71_X1}} |
+| EV-A71 final-frame water divergence | {{n:EV71_F3}} | {{jcell:EV71_F3}} |
 
-{{table:S2}} Cryptochrome structure-preparation diagnostics, consensus water B-factor correlations, and {{c:HOLO_SIM_NS}} holo water-recovery metrics.** Reports per-isoform validation counts and recovery scores at {{c:PH_TARGET}} and {{c:TEMP_K}}.
+{{table:S2}} Polarizable MACE-POLAR-1M versus UMA three-body bridging and active-boundary GCI convergence checks.** Reports exact ledger values across Hsp90, CRY1, CRY2, Thrombin, TAF1(2), and EV-A71.
 
-| Structure preparation or water-recovery metric | Cohort | Measured value |
+| Claim description | N | Outcome |
 |---|---|---|
-| CRY1 crystal cohort readiness (<= {{c:RES_CUTOFF}}) | {{n:STG0_CRY1}} | {{jcell:STG0_CRY1}} |
-| CRY2 crystal cohort readiness (<= {{c:RES_CUTOFF}}) | {{n:STG0_CRY2}} | {{jcell:STG0_CRY2}} |
-| Docked receptor archive completeness | {{n:STG0_DOCK}} | {{jcell:STG0_DOCK}} |
-| OpenMM serialized neutral-charge readback | {{n:VER_CHARGE}} | {{jcell:VER_CHARGE}} |
-| Internal loop-gap neutral peptide capping | {{n:VER_NOGAP}} | {{jcell:VER_NOGAP}} |
-| Allowed Ramachandran backbone dihedral share | {{n:VER_DIHED}} | {{jcell:VER_DIHED}} |
-| CRY2 pocket C-alpha NPT stability | {{n:VER_CRY2_NPT}} | {{jcell:VER_CRY2_NPT}} |
-| CRY1 pocket C-alpha NPT stability | {{n:VER_CRY1_NPT}} | {{jcell:VER_CRY1_NPT}} |
-| Corrupt topology refusal control | {{n:VER_BAD}} | {{jcell:VER_BAD}} |
-| CRY1 water occupancy vs normalized B-factor | {{n:CON_CRY1_BFAC}} | {{jcell:CON_CRY1_BFAC}} |
-| CRY1 conserved vs labile mean thermal B-factor | {{c:CRY1_SITES_N}} sites | {{c:CRY1_BFAC_CON}} vs {{c:CRY1_BFAC_LAB}} |
-| CRY2 conserved vs labile mean thermal B-factor | {{c:CRY2_SITES_N}} sites | {{c:CRY2_BFAC_CON}} vs {{c:CRY2_BFAC_LAB}} |
-| CRY1 WA1 coupled GCI monotone isotherm | {{n:CON_CRY1_REX}} | {{jcell:CON_CRY1_REX}} |
-| CRY2 WA2 coupled GCI monotone isotherm | {{n:CON_CRY2_W02}} | {{jcell:CON_CRY2_W02}} |
-| Holo {{c:HOLO_SIM_NS}} GCMC+MD trajectory completion | {{n:S1_TRAJ}} | {{jcell:S1_TRAJ}} |
-| Loch vs grand equilibrium occupancy parity | {{n:S1_GRAND}} | {{jcell:S1_GRAND}} |
-| CRY1 uniform {{c:HOLO_MOVE_FLOOR}}-move acceptance floor | {{n:S1_CRY1_REFILL}} | {{jcell:S1_CRY1_REFILL}} |
-| CRY2 uniform {{c:HOLO_MOVE_FLOOR}}-move acceptance floor | {{n:S1_CRY2_REFILL}} | {{jcell:S1_CRY2_REFILL}} |
-| CRY1 holo Hungarian water-site F1 ({{tp:S1_CRY1_F1}} TP, {{fp:S1_CRY1_F1}} FP, {{fn:S1_CRY1_F1}} FN; P {{prec:S1_CRY1_F1}}, R {{rec:S1_CRY1_F1}}) | {{n:S1_CRY1_F1}} | {{jcell:S1_CRY1_F1}} |
-| CRY1 permuted water-site F1 control | {{n:S1_CRY1_RAND}} | {{jcell:S1_CRY1_RAND}} |
-| CRY2 holo Hungarian water-site F1 ({{tp:S1_CRY2_F1}} TP, {{fp:S1_CRY2_F1}} FP, {{fn:S1_CRY2_F1}} FN; P {{prec:S1_CRY2_F1}}, R {{rec:S1_CRY2_F1}}) | {{n:S1_CRY2_F1}} | {{jcell:S1_CRY2_F1}} |
-| CRY2 permuted water-site F1 control | {{n:S1_CRY2_RAND}} | {{jcell:S1_CRY2_RAND}} |
+| Fixed-charge three-body zero baseline | {{n:E5_KA2_CRY2}} | {{jcell:E5_KA2_CRY2}} |
+| CRY2 polarizable three-body excess | {{n:E5_CRY2_TB}} | {{jcell:E5_CRY2_TB}} |
+| Hsp90 MACE vs UMA wet parity | {{n:E5_P3}} | {{jcell:E5_P3}} |
+| Hsp90 MACE vs UMA three-body parity | {{n:E5_P3B}} | {{jcell:E5_P3B}} |
+| Screened vs uniform PME acceptance | {{n:E1_PME_P1}} | {{jcell:E1_PME_P1}} |
+| Screened vs 3D cavity PME acceptance | {{n:E1_PME_P2}} | {{jcell:E1_PME_P2}} |
+| Screened vs full-water weighting | {{n:E1_PME_P4}} | {{jcell:E1_PME_P4}} |
+| Screened vs uniform sphere occupancy diff | {{n:CD_CUDA_P2}} | {{jcell:CD_CUDA_P2}} |
+| Loch vs OpenMM grand occupancy parity (band {{c:GRAND_PARITY_BAND}}; 7DLI {{c:GRAND_7DLI_LO}}–{{c:GRAND_7DLI_HI}}) | {{n:S1_GRAND}} | {{jcell:S1_GRAND}} |
+| EV-A71 {{c:R2_CYCLES_N}}-cycle hysteresis reduction ([{{c:R2_HYST_CI_LO}}, {{c:R2_HYST_CI_HI}}]) | {{n:R2_EV71_P1}} | {{jcell:R2_EV71_P1}} |
+| EV-A71 acceptance speedup ratio | {{n:R2_EV71_P3}} | {{jcell:R2_EV71_P3}} |
+| TAF1(2) open-groove bulk leak | {{n:PVR_H5B}} | {{jcell:PVR_H5B}} |
+| Permeable vs confined task receipt check | {{n:PVR_ACC1}} | {{jcell:PVR_ACC1}} |
+| CRY1 inner minus WE total GCI | {{n:B1B2_CRY1_P1}} | {{jcell:B1B2_CRY1_P1}} |
 
-{{table:S3}} Complete SPO-GCMC analytical verification, coupled GPU benchmark, active-boundary GCI, and bidirectional hysteresis statistics.** Reports per-target and per-isoform sample sizes and two-decimal-place measurements at {{c:TEMP_K}}.
+{{table:S3}} Strict PDB-only cryptochrome validation, cavity volume scaling, and ProLIF statistical ledger.** Lists known-answer gates and random controls.
 
-| SPO-GCMC or coupled GCI metric | Cohort | Measured value |
+| Claim description | N | Outcome |
 |---|---|---|
-| Published bias-equation equivalence (< {{c:CD_LIT_TOL}}) | {{n:CD_LIT_EQ12}} | {{jcell:CD_LIT_EQ12}} |
-| Literature mis-transcription refusal control | {{n:CD_LIT_FT1}} | {{jcell:CD_LIT_FT1}} |
-| Continuum vs {{c:CD_CBMC_K}}-trial orientational importance shift | {{n:CD_LIT_CBMC}} | {{jcell:CD_LIT_CBMC}} |
-| Analytical detailed-balance verification checks | {{n:CD_CODE_KA2}} | {{jcell:CD_CODE_KA2}} |
-| Kernel defect refusal control | {{n:CD_CODE_FT1}} | {{jcell:CD_CODE_FT1}} |
-| Coupled CUDA PME task completion | {{n:CD_CUDA_KA1}} | {{jcell:CD_CUDA_KA1}} |
-| Coupled CUDA SPO-GCMC vs uniform Loch seed count | {{n:CD_CUDA_P1}} | {{jcell:CD_CUDA_P1}} |
-| Coupled CUDA 3D cavity-only vs uniform Loch seed count | {{n:CD_CUDA_STD1}} | {{jcell:CD_CUDA_STD1}} |
-| Coupled CUDA stationary sphere water count shift | {{n:CD_CUDA_P2}} | {{jcell:CD_CUDA_P2}} |
-| Coupled CUDA paired coin-swap control | {{n:CD_CUDA_RC1}} | {{jcell:CD_CUDA_RC1}} |
-| Coupled CUDA mean GPU hours per seed | {{n:CD_CUDA_COST}} | {{jcell:CD_CUDA_COST}} |
-| Foundational {{c:PVR_TASKS_N}}-task GCI trajectory completion | {{n:PVR_ACC1}} | {{jcell:PVR_ACC1}} |
-| Switched-off ghost-water zero boundary bias check | {{n:PVR_KA1}} | {{jcell:PVR_KA1}} |
-| Enclosed Hsp90 3RLP triad GCI stabilization | {{n:PVR_H1C}} | {{jcell:PVR_H1C}} |
-| Open TAF1(2) 5I1Q unrestrained minus wall $\Delta G$ | {{n:PVR_H5B}} | {{jcell:PVR_H5B}} |
-| Single-water Thrombin 2ZFF wet-minus-dry hysteresis | {{n:D3_PERM}} | {{jcell:D3_PERM}} (± {{c:HYST_THR_SD}} SD) |
-| Multi-water EV-A71 2A short-window wet-minus-dry hysteresis | {{n:D4_PERM}} | {{jcell:D4_PERM}} (± {{c:HYST_EV71_SD}} SD) |
-| Cryptochrome {{c:S2_TASKS_N}}-task GCI trajectory completion | {{n:S2_TRAJ}} | {{jcell:S2_TRAJ}} |
-| Thermodynamic integration vs multistate BAR correlation | {{n:S2_EST}} | {{jcell:S2_EST}} |
-| Shuffled multistate BAR control | {{n:S2_EST_RC}} | {{jcell:S2_EST_RC}} |
-| Coupled replica-exchange split-half drift reduction share | {{n:S2A_REX}} | {{jcell:S2A_REX}} |
-| Adjacent chemical-potential Bhattacharyya overlap | {{n:S2A_OVLP}} | {{jcell:S2A_OVLP}} |
-| Unrestrained pocket C-alpha RMSF ({{c:BACKBONE_K}} reference) | {{n:S2B_FLEX}} | {{jcell:S2B_FLEX}} |
-| Unrestrained minus backbone-restrained site $\Delta\Delta G$ | {{n:S2B_DDG}} | {{jcell:S2B_DDG}} |
-| Active-boundary low-chemical-potential leakage | {{n:S2_WALL}} | {{jcell:S2_WALL}} |
-| Active-boundary vs permeable boundary flux reduction | {{n:S2C_FLUX}} | {{jcell:S2C_FLUX}} |
-| CRY1 conserved anchors (WA1, WA2, WC) minus WE | {{n:S2D_CRY1}} | {{jcell:S2D_CRY1}} |
-| CRY2 conserved anchors minus enclosed WC | {{n:S2D_CRY2}} | {{jcell:S2D_CRY2}} |
-| Screened SPO-GCMC math and detailed-balance checks | {{n:E1_CODE_KA1}} | {{jcell:E1_CODE_KA1}} |
-| Screened SPO-GCMC planted defect refusal control | {{n:E1_CODE_FT1}} | {{jcell:E1_CODE_FT1}} |
-| Screened SPO-GCMC PME acceptance minus uniform | {{n:E1_PME_P1}} | {{jcell:E1_PME_P1}} |
-| Screened SPO-GCMC PME acceptance minus 3D cavity | {{n:E1_PME_P2}} | {{jcell:E1_PME_P2}} |
-| Screened SPO-GCMC PME acceptance minus SPO-v1 | {{n:E1_PME_P3}} | {{jcell:E1_PME_P3}} |
-| Screened SPO-GCMC PME acceptance minus water-dominated | {{n:E1_PME_P4}} | {{jcell:E1_PME_P4}} |
-| Screened SPO-GCMC blind holo CRY1 pocket refill pass count | {{n:E1_CRY1_P1}} | {{jcell:E1_CRY1_P1}} |
-| Screened SPO-GCMC blind CRY1 acceptance gain over uniform | {{n:E1_CRY1_P2}} | {{jcell:E1_CRY1_P2}} |
-| Screened SPO-GCMC blind holo CRY1 crystal water F1 | {{n:E1_CRY1_P3}} | {{jcell:E1_CRY1_P3}} |
-| Screened SPO-GCMC blind holo CRY2 pocket refill pass count | {{n:E1_CRY2_P1}} | {{jcell:E1_CRY2_P1}} |
-| Screened SPO-GCMC blind CRY2 acceptance gain over uniform | {{n:E1_CRY2_P2}} | {{jcell:E1_CRY2_P2}} |
-| Screened SPO-GCMC blind holo CRY2 crystal water F1 | {{n:E1_CRY2_P3}} | {{jcell:E1_CRY2_P3}} |
-| EV-A71 screened SPO-GCMC GPU task completion | {{n:E6_EXEC_KA1}} | {{jcell:E6_EXEC_KA1}} |
-| EV-A71 screened SPO-GCMC acceptance speedup vs uniform | {{n:E6_P3}} | {{jcell:E6_P3}} |
-| EV-A71 screened SPO-GCMC wet-minus-dry hysteresis | {{n:E6_P1}} | {{jcell:E6_P1}} (± {{c:E6_SPO_HYST_SD}} SD) |
-| EV-A71 uniform Loch hysteresis baseline | {{n:E6_STD1}} | {{jcell:E6_STD1}} (± {{c:HYST_EV71_SD}} SD) |
-| EV-A71 screened SPO-GCMC hysteresis drop vs uniform | {{n:E6_P2}} | {{jcell:E6_P2}} |
-| EV-A71 screened GCI vs multistate BAR hysteresis delta | {{n:E6_KA1}} | {{jcell:E6_KA1}} |
-| EV-A71 screened canonical sign-flip control | {{n:E6_RC1}} | {{jcell:E6_RC1}} |
-| Apo-holo {{c:E2_CYCLES_N}}-cycle GPU task completion | {{n:E2_EXEC_KA1}} | {{jcell:E2_EXEC_KA1}} |
-| CRY1 WA1 {{c:E2_CYCLES_N}}-cycle vs {{c:E2_REF_CYCLES_N}}-cycle isotherm rank | {{c:GCI_WIN_N}} windows | {{jcell:E2_CRY1_KA1}} |
-| CRY1 WA1 {{c:E2_CYCLES_N}}-cycle vs {{c:E2_REF_CYCLES_N}}-cycle free-energy offset | {{c:GCI_WIN_N}} windows | {{jcell:E2_CRY1_KA2}} |
-| CRY1 apo 6KX4 inner conserved minus WE | {{c:E6_SEEDS_N}} apo tasks | {{jcell:E2_CRY1_P1}} (± {{c:E2_CRY1_APO_SD}} SD) |
-| CRY1 holo minus apo ligand-lid hydration shift | {{c:E6_SEEDS_N}} task pairs | {{jcell:E2_CRY1_P2}} |
-| CRY2 apo 4I6E favorable hydration vs bulk | {{c:E6_SEEDS_N}} apo tasks | {{jcell:E2_CRY2_STD1}} |
-| CRY2 apo 4I6E conserved minus contact WC | {{c:E6_SEEDS_N}} apo tasks | {{jcell:E2_CRY2_P1}} (± {{c:E2_CRY2_APO_SD}} SD) |
-| CRY2 holo 7EJ9 TH301 conserved minus WC | {{c:E6_SEEDS_N}} holo tasks | {{jcell:E2_CRY2_P2}} (± {{c:E2_CRY2_7EJ9_SD}} SD) |
-| CRY2 holo 7EJ9 minus 7V8Z chemotype shift | {{c:E6_SEEDS_N}} task pairs | {{jcell:E2_CRY2_P5}} |
+| RCSB PDB admission ({{c:RES_MIN_A}}–{{c:RES_MAX_A}}) | {{n:PDB_KA1_COHORT}} | {{jcell:PDB_KA1_COHORT}} |
+| Non-PDB fixtures rejected | {{n:PDB_FT1_CTRL}} | {{jcell:PDB_FT1_CTRL}} |
+| Unpublished structures excluded | {{n:PDB_QUAR}} | {{jcell:PDB_QUAR}} |
+| CRY1 cavity vs free volume (geometric subtraction) | {{n:PDB_CRY1_VOL}} | {{jcell:PDB_CRY1_VOL}} |
+| CRY2 cavity vs free volume (geometric subtraction) | {{n:PDB_CRY2_VOL}} | {{jcell:PDB_CRY2_VOL}} |
+| CRY1 cavity vs GCMC waters (registered after data existed) | {{n:PDB_C1_VOL_GCMC}} | {{jcell:PDB_C1_VOL_GCMC}} |
+| CRY2 cavity vs GCMC waters | {{n:PDB_C2_VOL_GCMC}} | {{jcell:PDB_C2_VOL_GCMC}} |
+| CRY1 per-crystal water F1 ({{ph:PDB_C1_F1_PC}}) | {{n:PDB_C1_F1_PC}} | {{jcell:PDB_C1_F1_PC}} |
+| CRY1 per-crystal shuffled F1 control (registered later) | {{n:PDB_C1_F1_RC_PC}} | {{jcell:PDB_C1_F1_RC_PC}} |
+| CRY2 per-crystal water F1 (registered later, below floor) | {{n:PDB_C2_F1_PC}} | {{jcell:PDB_C2_F1_PC}} |
+| CRY2 per-crystal shuffled F1 control (registered later) | {{n:PDB_C2_F1_RC_PC}} | {{jcell:PDB_C2_F1_RC_PC}} |
+| CRY1 F1 self-difference zero check (registered later) | {{n:PDB_C1_F1_KA2}} | {{jcell:PDB_C1_F1_KA2}} |
+| CRY1 GCMC minus shuffled F1 diff (registered later) | {{n:PDB_C1_F1_DIFF}} | {{jcell:PDB_C1_F1_DIFF}} |
+| CRY2 GCMC minus shuffled F1 diff (registered later, below floor) | {{n:PDB_C2_F1_DIFF}} | {{jcell:PDB_C2_F1_DIFF}} |
+| CRY1 MACE vs UMA LOWO parity | {{n:PDB_C1_LOWO}} | {{jcell:PDB_C1_LOWO}} |
+| CRY2 MACE vs UMA LOWO parity | {{n:PDB_C2_LOWO}} | {{jcell:PDB_C2_LOWO}} |
+| CRY1 pocket-residue LORO parity | {{n:PDB_C1_LORO}} | {{jcell:PDB_C1_LORO}} |
+| CRY2 pocket-residue LORO parity | {{n:PDB_C2_LORO}} | {{jcell:PDB_C2_LORO}} |
+| Anchor WA1/WA2 preserved & labile gap | {{n:PDB_LABILE_GAP}} | {{jcell:PDB_LABILE_GAP}} |
+| Translated decoy zero contacts | {{n:IFP_KA1}} | {{jcell:IFP_KA1}} |
+| CRY1 IFP vs GCI gain orthogonality | {{n:ITBM_C1_ORTH}} | {{jcell:ITBM_C1_ORTH}} |
+| CRY2 IFP vs GCI gain orthogonality | {{n:ITBM_C2_ORTH}} | {{jcell:ITBM_C2_ORTH}} |
 
-{{table:S4}} Polarizable MACE-POLAR-1M and UMA supermolecular interaction and cooperative three-body water-bridging statistics.** Evaluated separately on CRY1, CRY2, and Hsp90 against classical fixed-charge baselines and shuffled controls.
+{{table:S4}} Unrestrained explicit-water PDB trajectory verification and empty-sphere refilling controls.** Covers all {{n:TRAJ_C1_KA1}} CRY1 and {{n:TRAJ_C2_KA1}} CRY2 trajectories.
 
-| Polarizable neural-potential metric | Cohort | Measured value |
+| Claim description | N | Outcome |
 |---|---|---|
-| {{c:QM_DISP_A}} vacuum displacement zero-energy check (<= {{c:QM_DISP_TOL}}) | {{n:S3_DISP}} | {{jcell:S3_DISP}} |
-| CRY1 leave-one-water-out three-body bridging correlation | {{n:S3_CRY1_LOWO}} | {{jcell:S3_CRY1_LOWO}} |
-| CRY1 shuffled water-bridging control | {{n:S3_CRY1_RC}} | {{jcell:S3_CRY1_RC}} |
-| CRY2 leave-one-water-out three-body bridging correlation | {{n:S3_CRY2_LOWO}} | {{jcell:S3_CRY2_LOWO}} |
-| CRY2 shuffled water-bridging control | {{n:S3_CRY2_RC}} | {{jcell:S3_CRY2_RC}} |
-| CRY1 size-controlled hydrated pose rank correlation | {{n:S3_CRY1_PARTIAL}} | {{jcell:S3_CRY1_PARTIAL}} |
-| CRY1 heavy-atom count wet-energy baseline | {{n:S3_CRY1_SIZE}} | {{jcell:S3_CRY1_SIZE}} |
-| CRY2 size-controlled hydrated pose rank correlation | {{n:S3_CRY2_PARTIAL}} | {{jcell:S3_CRY2_PARTIAL}} |
-| CRY2 heavy-atom count wet-energy baseline | {{n:S3_CRY2_SIZE}} | {{jcell:S3_CRY2_SIZE}} |
-| CRY1 {{c:LORO_RES_N}}-residue pocket LORO correlation | {{n:S3_CRY1_LORO}} | {{jcell:S3_CRY1_LORO}} |
-| CRY2 {{c:LORO_RES_N}}-residue pocket LORO correlation | {{n:S3_CRY2_LORO}} | {{jcell:S3_CRY2_LORO}} |
-| Classical fixed-charge exact zero three-body check in CRY1 | {{n:E5_KA1}} | {{jcell:E5_KA1}} ({{c:E5_MM_ZERO}}) |
-| Classical fixed-charge exact zero three-body check in CRY2 | {{n:E5_KA2}} | {{jcell:E5_KA2}} ({{c:E5_MM_ZERO}}) |
-| CRY1 polarizable three-body magnitude vs fixed-charge zero | {{n:E5_P1}} | {{jcell:E5_P1}} (± {{c:E5_CRY1_POLAR_SD}} SD) |
-| CRY2 polarizable three-body magnitude vs fixed-charge zero | {{n:E5_P2}} | {{jcell:E5_P2}} (± {{c:E5_CRY2_POLAR_SD}} SD) |
-| CRY1 first-shell signed three-body bridging mean | {{n:E5_P1B}} | {{jcell:E5_P1B}} |
-| CRY2 first-shell signed three-body bridging mean | {{n:E5_P2B}} | {{jcell:E5_P2B}} |
-| Hsp90 MACE-POLAR-1M vs UMA hydrated interaction parity | {{n:E5_P3}} | {{jcell:E5_P3}} |
-| Hsp90 MACE-POLAR-1M vs UMA triad three-body parity | {{n:E5_P3B}} | {{jcell:E5_P3B}} |
-| Hsp90 single-frame polarizable OBC2 vs experimental $\Delta G$ | {{n:E5_P4}} | {{jcell:E5_P4}} |
-| Hsp90 single-frame fixed-charge OBC2 vs experimental $\Delta G$ | {{n:E5_STD2}} | {{jcell:E5_STD2}} |
+| CRY1 whole-protein trajectories | {{n:TRAJ_C1_KA1}} | {{jcell:TRAJ_C1_KA1}} |
+| CRY1 WA1/WA2 high occupancy | {{n:TRAJ_C1_P1}} | {{jcell:TRAJ_C1_P1}} |
+| CRY1 ProLIF retention vs start frame | {{n:TRAJ_C1_P2}} | {{jcell:TRAJ_C1_P2}} |
+| CRY1 SPO vs dry retention delta | {{n:TRAJ_ARMB_C1}} | {{jcell:TRAJ_ARMB_C1}} |
+| CRY2 whole-protein trajectories | {{n:TRAJ_C2_KA1}} | {{jcell:TRAJ_C2_KA1}} |
+| CRY2 WA1/WA2 high occupancy | {{n:TRAJ_C2_P1}} | {{jcell:TRAJ_C2_P1}} |
+| CRY2 ProLIF retention vs start frame | {{n:TRAJ_C2_P2}} | {{jcell:TRAJ_C2_P2}} |
+| CRY2 SPO vs dry retention delta | {{n:TRAJ_ARMB_C2}} | {{jcell:TRAJ_ARMB_C2}} |
+| Empty-sphere CRY1 anchor refill | {{n:E4_CRY1_P1}} | {{jcell:E4_CRY1_P1}} |
+| Empty-sphere CRY2 anchor refill | {{n:E4_CRY2_P1}} | {{jcell:E4_CRY2_P1}} |
 
-{{table:S5}} Per-isoform CRY1 and CRY2 lead-eligibility, {{c:CHAMP_SIM_NS}} dual-isoform trajectory, and {{c:HOLO_CRY1_N}}-crystal early-recognition benchmark statistics.** Scored strictly per isoform and per crystal without cross-target averaging.
+{{table:S5}} Retrospective {{c:HOLO_CRY1_N}}-PDB CRY1 BEDROC20 negative disclosure and CRY2 AUROC ablation checks.** Reports full statistical transparency for early recognition.
 
-| Lead selection or screening metric | Cohort | Measured value |
+| Claim description | N | Outcome |
 |---|---|---|
-| Docked receptor pool pocket-fit staging | {{n:S4_STAGE}} | {{jcell:S4_STAGE}} |
-| CRY1 Top-{{c:TOP_K_LEADS}} eligibility ({{c:TOP_SLOTS_ISO}} slots; keep >= {{c:MIN_WAT_KEEP}}, disp >= {{c:MIN_LABILE_DISP}}) | {{n:S4_CRY1_TOP30}} | {{jcell:S4_CRY1_TOP30}} |
-| CRY2 Top-{{c:TOP_K_LEADS}} eligibility ({{c:TOP_SLOTS_ISO}} slots; packing <= {{c:MAX_PACKING}}) | {{n:S4_CRY2_TOP30}} | {{jcell:S4_CRY2_TOP30}} |
-| {{c:CHAMP_SIM_NS}} GCMC+MD trajectory completion | {{n:S4_CHAMP_TRAJ}} | {{jcell:S4_CHAMP_TRAJ}} |
-| Corrupt trajectory receipt refusal control | {{n:S4_CHAMP_BAD}} | {{jcell:S4_CHAMP_BAD}} |
-| Unrestrained pose (<= {{c:RMSD_CAP_A}}) and WA1/WA2 retention | {{n:S4_CHAMP_HYDR}} | {{jcell:S4_CHAMP_HYDR}} |
-| Per-crystal BEDROC (alpha {{c:BEDROC_ALPHA}}) sign count vs dry | {{n:S4_PER_CRYSTAL}} | {{jcell:S4_PER_CRYSTAL}} |
-| Hydrated CRY1 mean ROC AUC | {{n:S4_AUROC}} | {{jcell:S4_AUROC}} |
-| Hydrated CRY1 mean BEDROC (alpha {{c:BEDROC_ALPHA}}) | {{n:S4_BEDROC}} | {{jcell:S4_BEDROC}} (± {{c:BEDROC_DIFF_DRY_SD}} SD vs dry) |
-| Dry convolutional docking BEDROC baseline | {{n:S4_DRY_STD}} | {{jcell:S4_DRY_STD}} |
-| Negative heavy-atom count BEDROC baseline | {{n:S4_SIZE_STD}} | {{jcell:S4_SIZE_STD}} |
-| Cluster-shuffled ROC AUC control | {{n:S4_SHUF_RC}} | {{jcell:S4_SHUF_RC}} |
-| Paired ROC AUC difference vs dry docking | {{n:S4_DAUROC_DRY}} | {{jcell:S4_DAUROC_DRY}} |
-| Paired ROC AUC difference vs negative size | {{n:S4_DAUROC_SIZE}} | {{jcell:S4_DAUROC_SIZE}} |
-| Paired BEDROC difference vs dry docking | {{n:S4_DBEDROC_DRY}} | {{jcell:S4_DBEDROC_DRY}} |
-| Paired BEDROC difference vs negative size | {{n:S4_DBEDROC_SIZE}} | {{jcell:S4_DBEDROC_SIZE}} |
-| Self-copy BEDROC difference check | {{n:S4_SELF_BEDROC}} | {{jcell:S4_SELF_BEDROC}} |
-| CRY1 removing rigid cross-docking clash and size penalties | {{n:E3_P2B}} | {{jcell:E3_P2B}} ({{c:E3_NO_RIGID_BEDROC}}) |
-| CRY1 removing packing cap alone BEDROC shift | {{n:E3_P1}} | {{jcell:E3_P1}} |
-| CRY1 removing clash penalty alone BEDROC shift | {{n:E3_P1B}} | {{jcell:E3_P1B}} |
-| CRY1 compact fitting actives hydrated vs size BEDROC | {{n:E3_P3}} | {{jcell:E3_P3}} |
-| CRY2 {{c:E3_CRY2_CRYS_N}}-crystal hydrated AUROC | {{n:E3_P4}} | {{jcell:E3_P4}} |
-| CRY2 {{c:E3_CRY2_CRYS_N}}-crystal hydrated vs size BEDROC | {{n:E3_P5}} | {{jcell:E3_P5}} |
-| CRY2 {{c:E3_CRY2_CRYS_N}}-crystal dry CNN AUROC baseline | {{n:E3_STD2}} | {{jcell:E3_STD2}} |
-| Selective modulators ({{c:E3_MOD_N}}) isoform preference rank | {{n:E3_P6}} | {{jcell:E3_P6}} |
-| Top-6 {{c:E4_SIM_NS}} empty-sphere SPO-GCMC task completion | {{n:E4_RUN_KA1}} | {{jcell:E4_RUN_KA1}} |
-| Top-6 {{c:E4_SIM_NS}} paired explicit-water MD task completion | {{n:E4_RUN_KA2}} | {{jcell:E4_RUN_KA2}} |
-| CRY1 top-6 empty-sphere WA1/WA2 anchor occupancy | {{n:E4_CRY1_P1}} | {{jcell:E4_CRY1_P1}} (± {{c:E4_CRY1_OCC_SD}} SD) |
-| CRY1 top-6 ligand RMSD margin vs permuted control | {{n:E4_CRY1_CTL1}} | {{jcell:E4_CRY1_CTL1}} |
-| CRY1 top-6 paired SPO-hydrated vs dry ligand RMSD shift | {{n:E4_CRY1_P3}} | {{jcell:E4_CRY1_P3}} |
-| CRY1 top-6 paired SPO-hydrated vs dry WA1/WA2 occupancy | {{n:E4_CRY1_P4}} | {{jcell:E4_CRY1_P4}} |
-| CRY2 top-6 empty-sphere WA1/WA2 anchor occupancy | {{n:E4_CRY2_P1}} | {{jcell:E4_CRY2_P1}} (± {{c:E4_CRY2_OCC_SD}} SD) |
-| CRY2 top-6 ligand RMSD margin vs permuted control | {{n:E4_CRY2_CTL1}} | {{jcell:E4_CRY2_CTL1}} |
-| CRY2 top-6 paired SPO-hydrated vs dry ligand RMSD shift | {{n:E4_CRY2_P3}} | {{jcell:E4_CRY2_P3}} |
-| CRY2 top-6 paired SPO-hydrated vs dry WA1/WA2 occupancy | {{n:E4_CRY2_P4}} | {{jcell:E4_CRY2_P4}} |
+| BEDROC20 self-difference zero check | {{n:PDB_BED8_KA1}} | {{jcell:PDB_BED8_KA1}} |
+| Hydrated GCI gain BEDROC20 | {{n:PDB_BED8_HYD}} | {{jcell:PDB_BED8_HYD}} |
+| Dry GNINA CNN BEDROC20 | {{n:PDB_BED8_DRY}} | {{jcell:PDB_BED8_DRY}} |
+| Negative heavy-atom BEDROC20 | {{n:PDB_BED8_SZ}} | {{jcell:PDB_BED8_SZ}} |
+| Positive heavy-atom BEDROC20 (registered after data existed) | {{n:PDB_BED8_POS}} | {{jcell:PDB_BED8_POS}} |
+| Dry GNINA minus pos-heavy BEDROC20 ({{ph:PDB_BED8_DRY_POS}}) | {{n:PDB_BED8_DRY_POS}} | {{jcell:PDB_BED8_DRY_POS}} |
+| Cluster-shuffled BEDROC20 control | {{n:PDB_BED8_RC}} | {{jcell:PDB_BED8_RC}} |
+| Hydrated minus dry BEDROC20 delta | {{n:PDB_BED8_DIFF}} | {{jcell:PDB_BED8_DIFF}} |
+| CRY2 holo hydrated AUROC | {{n:E3_C2_AUROC}} | {{jcell:E3_C2_AUROC}} |
+| CRY2 holo dry CNN AUROC | {{n:E3_C2_DRY}} | {{jcell:E3_C2_DRY}} |
+
+{{table:S6}} Crystallographic modulator similarity and active-wall GCI isotherm reproducibility controls.** Adjudicates ProLIF/3D shape similarity and strictly PDB isotherm monotonicity.
+
+| Claim description | N | Outcome |
+|---|---|---|
+| Crystal modulator self IFP & shape unity | {{n:EXP_SIM_KA1}} | {{jcell:EXP_SIM_KA1}} |
+| CRY1 leads ProLIF IFP vs shifted null | {{n:EXP_SIM_P1}} | {{jcell:EXP_SIM_P1}} |
+| CRY2 leads ProLIF IFP vs shifted null | {{n:EXP_SIM_P2}} | {{jcell:EXP_SIM_P2}} |
+| CRY1 leads 3D shape overlap vs null | {{n:EXP_SIM_P3}} | {{jcell:EXP_SIM_P3}} |
+| CRY2 leads 3D shape overlap vs null | {{n:EXP_SIM_P4}} | {{jcell:EXP_SIM_P4}} |
+| Shifted grid null control similarity | {{n:EXP_SIM_RC1}} | {{jcell:EXP_SIM_RC1}} |
+| {{c:GCI_WIN_N}}-window CRY1 monotonic step fraction | {{n:ISO44_STD1}} | {{jcell:ISO44_STD1}} |
+| {{c:GCI_WIN_N}}-window CRY2 monotonic step fraction | {{n:ISO44_STD2}} | {{jcell:ISO44_STD2}} |
+| Sealed active-wall zero flux invariant | {{n:ISO44_KA2}} | {{jcell:ISO44_KA2}} |
+| Short-schedule CRY1 low-B leak inflation | {{n:ISO36_P1}} | {{jcell:ISO36_P1}} |
+| Short-schedule CRY1 wall boundary flux diff | {{n:ISO36_P2}} | {{jcell:ISO36_P2}} |
 
 <!-- section:statements -->
 ## Data and code availability
 
-Crystallographic protein structures were obtained from the RCSB Protein Data Bank (https://www.rcsb.org) under accession codes 3RLP (Hsp90), 2ZFF (Thrombin), 5I1Q (TAF1(2)), 4K0R, 6KX4, 6KX5, 6KX6, 6KX7, 6LUE, 7D0M, 7D19, 7D1C, 7DLI, and 7WVA (CRY1), and 4I6E, 4I6G, 4MLP, 6KX8, 7D0N, 7EJ9, 7V8Y, and 7V8Z (CRY2). Enterovirus EV-A71 2A protease structures and experimental binding affinities are available from OpenBind on Zenodo (https://zenodo.org/records/20026661) alongside the Rowan EV-A71 relative binding free-energy benchmark repository (https://github.com/rowansci/openbind_ev_a71_rbfe). Open-source simulation and scoring engines used in this study are available at https://github.com/OpenFreeEnergy/openfe (OpenFE), https://github.com/openmm/openmm (OpenMM), https://github.com/essex-lab/loch (Loch), https://github.com/essex-lab/grand (grand), https://github.com/ACEsuit/mace (MACE-POLAR-1M), https://github.com/facebookresearch/fairchem (UMA), https://github.com/gnina/gnina (GNINA), and https://github.com/maabuu/posebusters (PoseBusters). Source code implementing Spatial-Polar Orientational (SPO) GCMC, coupled active-boundary GCI, and polarizable hydration scoring is available at https://github.com/BenCree/csbrt-gcmc-fep, complete manuscript inputs, statistical tables, and figure-rendering workflows are archived at https://github.com/BenCree/cry1-cry2-water-paper, and the Claimcheck verification framework is available at https://github.com/BenCree/claimcheck.
+Crystallographic protein structures were obtained from the RCSB Protein Data Bank (https://www.rcsb.org) under accession codes 3RLP (Hsp90), 2ZFF (Thrombin), 5I1Q (TAF1(2)), 6KX4, 6KX5, 6KX6, 6KX7, 6LUE, 7D0M, 7D19, 7D1C, 7DLI, and 7WVA (CRY1), and 4I6E, 4I6G, 4MLP, 6KX8, 7D0N, 7EJ9, 7V8Y, and 7V8Z (CRY2), alongside {{c:BM_REC_N}} water-placement benchmark PDB complexes and {{c:PLA_SYS_N}} PLA15 host-guest complexes. Enterovirus EV-A71 2A protease structures and experimental binding affinities are available from OpenBind on Zenodo (https://zenodo.org/records/20026661) alongside the Rowan EV-A71 relative binding free-energy benchmark repository (https://github.com/rowansci/openbind_ev_a71_rbfe). All simulation, scoring, docking, fingerprinting, and figure-generation software in this workflow is open-source: OpenFE (https://github.com/OpenFreeEnergy/openfe), OpenMM (https://github.com/openmm/openmm), Loch (https://github.com/essex-lab/loch), grand (https://github.com/essex-lab/grand), MACE-POLAR-1M (https://github.com/ACEsuit/mace), UMA (https://github.com/facebookresearch/fairchem), GNINA (https://github.com/gnina/gnina), Uni-pKa (https://github.com/dptech-corp/Uni-pKa), PoseBusters (https://github.com/maabuu/posebusters), ProLIF (https://github.com/chemosim-lab/ProLIF), RDKit (https://github.com/rdkit/rdkit), and Snakemake (https://github.com/snakemake/snakemake). Complete workflow scripts and Claimcheck ledger definitions are archived in the project repositories (https://github.com/BenCree/csbrt-gcmc-fep and https://github.com/BenCree/claimcheck).
 
 <!-- section:references -->
 ## References

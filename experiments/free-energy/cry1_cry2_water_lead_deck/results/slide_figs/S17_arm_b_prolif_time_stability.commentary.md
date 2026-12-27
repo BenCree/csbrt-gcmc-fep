@@ -1,0 +1,1 @@
+# Slide 17: Paired 5.0 ns hydrated-vs-dry ligand RMSD showing zero-crossing CIs (a), all 58 trajectory ligand RMSDs vs WA1/WA2 occupancy (b), bulk-water refill of dry-start WA1/WA2 explaining why short MD did not separate hydrated from dry starts (c), and Slide-11-style 3D ITBM-12774 pose (d).
