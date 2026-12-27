@@ -1,0 +1,84 @@
+import importlib.util
+from pathlib import Path
+import sys
+
+if importlib.util.find_spec("claimcheck") is None:
+    _FALLBACK = Path("/home/ben/code/claimcheck")
+    if _FALLBACK.is_dir():
+        sys.path.insert(0, str(_FALLBACK))
+
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+DECK_DIR = "/home/antigravity/BenCree/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_water_lead_deck"
+DECK_TOKENS = f"{DECK_DIR}/results/tokens.tsv"
+DECK_BLUEPRINT = f"{DECK_DIR}/config/slides_blueprint_16.toml"
+DECK_FIG_SCRIPT = f"{DECK_DIR}/scripts/build_slide_figures.py"
+DECK_ARM_B = f"{DECK_DIR}/results/slide_figs/arm_b_per_ligand_paired.csv"
+
+
+rule all:
+    input:
+        "data/audit_s02_s11.csv",
+        "data/audit_s12_s22.csv",
+        "data/audit_all_21.csv",
+        "data/planted_fig_drift_8.csv",
+        "data/clean_fig_fixtures_8.csv",
+        "results/claims.json",
+        "results/belief.json",
+        "results/croissant.json",
+        "results/graph.ttl",
+        "results/dcat.ttl",
+
+
+rule audit_s02_s11:
+    input:
+        script="scripts/audit_s02_s11.py",
+        lib="scripts/audit_slide_figures.py",
+        detectors="scripts/check_fig_tokens.py",
+        tokens=DECK_TOKENS,
+        blueprint=DECK_BLUEPRINT,
+        fig_script=DECK_FIG_SCRIPT,
+        arm_b=DECK_ARM_B,
+    output:
+        "data/audit_s02_s11.csv",
+    shell:
+        "python3 {input.script} --out {output}"
+
+
+rule audit_s12_s22:
+    input:
+        script="scripts/audit_s12_s22.py",
+        lib="scripts/audit_slide_figures.py",
+        detectors="scripts/check_fig_tokens.py",
+        tokens=DECK_TOKENS,
+        blueprint=DECK_BLUEPRINT,
+        fig_script=DECK_FIG_SCRIPT,
+        arm_b=DECK_ARM_B,
+    output:
+        "data/audit_s12_s22.csv",
+    shell:
+        "python3 {input.script} --out {output}"
+
+
+rule combine_audit_all_21:
+    input:
+        script="scripts/audit_slide_figures.py",
+        part_a="data/audit_s02_s11.csv",
+        part_b="data/audit_s12_s22.csv",
+    output:
+        "data/audit_all_21.csv",
+    shell:
+        "python3 {input.script} --combine --part-a {input.part_a} --part-b {input.part_b} --out {output} --seed 20261227"
+
+
+rule check_fig_tokens:
+    input:
+        script="scripts/check_fig_tokens.py",
+    output:
+        bad="data/planted_fig_drift_8.csv",
+        clean="data/clean_fig_fixtures_8.csv",
+    shell:
+        "python3 {input.script} --out-bad {output.bad} --out-clean {output.clean}"
+
+
+include: _CLAIMCHECK_RULES

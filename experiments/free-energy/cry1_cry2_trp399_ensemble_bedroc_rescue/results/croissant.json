@@ -1,0 +1,1275 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "cry1_cry2_trp399_ensemble_bedroc_rescue",
+  "description": "Does 4-state Trp399/Trp417 rotamer-basin ensemble cross-docking with 0.8 ns SPO relaxation and MACE-POLAR-1M/UMA scoring rescue CRY1/CRY2 BEDROC20 over dry docking?",
+  "https://w3id.org/claimcheck/ns#context": "STAGED 2026-12-27 BEFORE ANY GPU ENSEMBLE DOCKING OR BEDROC RUNS EXIST.\n\nSix-line lab-book summary:\n1. Question: Does 4-state Trp399/Trp417 rotamer-basin ensemble cross-docking (Trp-in: 6LUE/7V8Z; Trp-mid: 6KX4/4I6E; Trp-out: 7DLI/7EJ9; flipped-chi2: 6KX7/6KX8) followed by 0.8 ns SPO side-chain relaxation and MACE-POLAR-1M/UMA rescoring rescue early active recognition (BEDROC20, alpha=20.0) and ROC-AUC relative to dry docking and heavy-atom size across 129 CRY1 and 123 CRY2 Butina clusters?\n2. Files, rows, and independent units: Four basin manifests (data/basin_in_252.csv, data/basin_mid_252.csv, data/basin_out_252.csv, data/basin_chi2_252.csv; 252 rows each = 1,008 tasks across 168 k=6 packed batches; independent unit cluster_id or task_id), plus controls (data/planted_ensemble_bad_8.csv, data/clean_ensemble_fixtures_8.csv, data/chi_offset_ka_8.csv; 8 rows each, independent unit fixture_id). Zero docking or BEDROC predictions are fabricated here; post-GPU claims are pre-registered in context.pending.toml.\n3. Method and provenance: Strictly deposited RCSB entries serve as receptor templates; two CRY1 ligand clusters (butina_c4625, butina_c4626) are tagged internal_xstal_pending_rcsb_ligand while zero quarantined crystal receptors are used. Note that primary table cry2_crystals_8.csv labels 7EJ9 (TH301, 527.11 A^3 pocket cavity, chi1=179.931 deg, chi2=88.873 deg) as Trp417-in; source_trp_rotamer preserves that literal annotation while rotamer_basin records Trp-out per the F2 panel definition.\n4. Controls and known answers: Staging completeness and Guard-8 gpu_hours reconciliation across all 4 basins, TIP_OFFSET_KNOWN_ANSWER (+2.50 angstrom rigid CH2 tip displacement recovered through PDB %.3f rounding across 4 antipodal direction pairs), PLANTED_BAD_REFUSED_CONTROL (8 planted bad fixtures refused), CLEAN_FIXTURES_PASS_KNOWN_ANSWER (8 clean RCSB fixtures accepted), and RANDOM_GAUSSIAN_NULL_CONTROL (seeded N(0,1) over 252 clusters).\n5. Units: Distance offsets use angstrom; binary flags use boolean; counts use count; seeds and IDs use identifier; MD duration uses ns; wall time uses s; compute budget uses GPU-h; dihedrals use degree; pocket volume uses angstrom^3; dimensionless null draws use 1.\n6. Expected compute cost: 1,008 ensemble tasks packed k=6 at 0.8 ns SPO relax + MACE-POLAR-1M/UMA scoring = 82.80 GPU-h on RTX 4090 (~3.5 d on 1x RTX 4090, ~20.7 h on 4x RTX 4090, ~10.4 h on 8x RTX 4090). Staging and local verification cost 0.00 GPU-h.",
+  "license": "CC-BY-4.0",
+  "version": "0.1.0",
+  "datePublished": "2026-12-27",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_basin_in_252_csv",
+      "name": "data_basin_in_252_csv",
+      "contentUrl": "../data/basin_in_252.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "2b4e13978e7e34d15a9686c72b457109bdd8bb54a26c21acb09ad31de14eb7db",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_basin_mid_252_csv",
+      "name": "data_basin_mid_252_csv",
+      "contentUrl": "../data/basin_mid_252.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "07074dd088e7b9f3b8302ebc32181a243a648b1ccc919bfa8531daa1534da2fb",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_basin_out_252_csv",
+      "name": "data_basin_out_252_csv",
+      "contentUrl": "../data/basin_out_252.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "3def458c3cf46c009324ab06413c093f1f41cafd0806e0041caaaca2790e15af",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_basin_chi2_252_csv",
+      "name": "data_basin_chi2_252_csv",
+      "contentUrl": "../data/basin_chi2_252.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "79aefdf3f53fe349f3c890023f427dd4a8ad13efbebe6f2482503013ed62e1cd",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_planted_ensemble_bad_8_csv",
+      "name": "data_planted_ensemble_bad_8_csv",
+      "contentUrl": "../data/planted_ensemble_bad_8.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "ea06cba44c86f9be5bfedee67f71fb4422d9ce4b7a560683d2db6f706e159f54",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "toy"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_clean_ensemble_fixtures_8_csv",
+      "name": "data_clean_ensemble_fixtures_8_csv",
+      "contentUrl": "../data/clean_ensemble_fixtures_8.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "c491a694c455cc61db66d1cf2067badaa7f9558bdba639da972b5fcf38a8ee62",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "toy"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_chi_offset_ka_8_csv",
+      "name": "data_chi_offset_ka_8_csv",
+      "contentUrl": "../data/chi_offset_ka_8.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "822c49fc11cfc85552a0531c4a4fb82b01d33f384bc84b784488c2e4fc21b116",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_basin_in_252_csv_records",
+      "name": "data_basin_in_252_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "basin_in",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_in_252_csv_records/task_id",
+          "name": "task_id",
+          "description": "Unique F2 task identifier across all 1,008 ensemble runs.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_in_252_csv"
+            },
+            "extract": {
+              "column": "task_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_in_252_csv_records/cluster_id",
+          "name": "cluster_id",
+          "description": "Isoform-prefixed Butina cluster identifier (129 CRY1 + 123 CRY2 = 252).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_in_252_csv"
+            },
+            "extract": {
+              "column": "cluster_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_in_252_csv_records/rcsb_pdb_code",
+          "name": "rcsb_pdb_code",
+          "description": "Deposited RCSB PDB code (6LUE for CRY1, 7V8Z for CRY2).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_in_252_csv"
+            },
+            "extract": {
+              "column": "rcsb_pdb_code"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_in_252_csv_records/seed",
+          "name": "seed",
+          "description": "Unique deterministic RNG seed in range 410000..410251.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_in_252_csv"
+            },
+            "extract": {
+              "column": "seed"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_in_252_csv_records/pack_k",
+          "name": "pack_k",
+          "description": "Packed batch concurrency per GPU job (k=6).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_in_252_csv"
+            },
+            "extract": {
+              "column": "pack_k"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "count",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_in_252_csv_records/spo_relax_ns",
+          "name": "spo_relax_ns",
+          "description": "Planned SPO side-chain relaxation duration per task (0.8 ns).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_in_252_csv"
+            },
+            "extract": {
+              "column": "spo_relax_ns"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "ns",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_in_252_csv_records/wall_seconds_planned",
+          "name": "wall_seconds_planned",
+          "description": "Planned wall-clock seconds per task (74520 s / 252 tasks).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_in_252_csv"
+            },
+            "extract": {
+              "column": "wall_seconds_planned"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "s",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_in_252_csv_records/gpu_hours_planned",
+          "name": "gpu_hours_planned",
+          "description": "Planned GPU-hours per task (20.70 GPU-h across 252 Trp-in tasks).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_in_252_csv"
+            },
+            "extract": {
+              "column": "gpu_hours_planned"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "GPU-h",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_in_252_csv_records/template_chi1_deg",
+          "name": "template_chi1_deg",
+          "description": "Crystal Trp399/Trp417 chi1 dihedral angle from primary source CSV.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_in_252_csv"
+            },
+            "extract": {
+              "column": "template_chi1_deg"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "degree",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_in_252_csv_records/template_chi2_deg",
+          "name": "template_chi2_deg",
+          "description": "Crystal Trp399/Trp417 chi2 dihedral angle from primary source CSV.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_in_252_csv"
+            },
+            "extract": {
+              "column": "template_chi2_deg"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "degree",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_in_252_csv_records/template_pocket_vol_A3",
+          "name": "template_pocket_vol_A3",
+          "description": "Template pocket cavity volume from primary source CSV.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_in_252_csv"
+            },
+            "extract": {
+              "column": "template_pocket_vol_A3"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "angstrom^3",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_in_252_csv_records/template_resolution_A",
+          "name": "template_resolution_A",
+          "description": "Template X-ray resolution from pdb_only_structures_18.csv.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_in_252_csv"
+            },
+            "extract": {
+              "column": "template_resolution_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "angstrom",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_in_252_csv_records/gpu_hours_reconciled_ok",
+          "name": "gpu_hours_reconciled_ok",
+          "description": "Guard-8 reconciliation check: gpu_hours_planned matches wall_seconds_planned * gres_gpu / 3600.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_in_252_csv"
+            },
+            "extract": {
+              "column": "gpu_hours_reconciled_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "boolean",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_in_252_csv_records/rcsb_receptor_verified_ok",
+          "name": "rcsb_receptor_verified_ok",
+          "description": "Indicator that receptor template is strictly a deposited RCSB entry in the F2 panel.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_in_252_csv"
+            },
+            "extract": {
+              "column": "rcsb_receptor_verified_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "boolean",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_in_252_csv_records/unique_seed_ok",
+          "name": "unique_seed_ok",
+          "description": "Indicator that seed is unique within the basin manifest.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_in_252_csv"
+            },
+            "extract": {
+              "column": "unique_seed_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "boolean",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_in_252_csv_records/staged_ok",
+          "name": "staged_ok",
+          "description": "Combined staging gate pass indicator for Trp-in task.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_in_252_csv"
+            },
+            "extract": {
+              "column": "staged_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "boolean",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_in_252_csv_records/gaussian_null",
+          "name": "gaussian_null",
+          "description": "Seeded standard normal N(0,1) negative-control draw across 252 clusters.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_in_252_csv"
+            },
+            "extract": {
+              "column": "gaussian_null"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_basin_mid_252_csv_records",
+      "name": "data_basin_mid_252_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "basin_mid",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_mid_252_csv_records/task_id",
+          "name": "task_id",
+          "description": "Unique F2 task identifier for Trp-mid basin.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_mid_252_csv"
+            },
+            "extract": {
+              "column": "task_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_mid_252_csv_records/cluster_id",
+          "name": "cluster_id",
+          "description": "Isoform-prefixed Butina cluster identifier (129 CRY1 + 123 CRY2 = 252).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_mid_252_csv"
+            },
+            "extract": {
+              "column": "cluster_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_mid_252_csv_records/rcsb_pdb_code",
+          "name": "rcsb_pdb_code",
+          "description": "Deposited RCSB PDB code (6KX4 for CRY1, 4I6E for CRY2).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_mid_252_csv"
+            },
+            "extract": {
+              "column": "rcsb_pdb_code"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_mid_252_csv_records/seed",
+          "name": "seed",
+          "description": "Unique deterministic RNG seed in range 420000..420251.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_mid_252_csv"
+            },
+            "extract": {
+              "column": "seed"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_mid_252_csv_records/gpu_hours_planned",
+          "name": "gpu_hours_planned",
+          "description": "Planned GPU-hours per task (20.70 GPU-h across 252 Trp-mid tasks).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_mid_252_csv"
+            },
+            "extract": {
+              "column": "gpu_hours_planned"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "GPU-h",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_mid_252_csv_records/gpu_hours_reconciled_ok",
+          "name": "gpu_hours_reconciled_ok",
+          "description": "Guard-8 reconciliation check for Trp-mid task.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_mid_252_csv"
+            },
+            "extract": {
+              "column": "gpu_hours_reconciled_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "boolean",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_mid_252_csv_records/staged_ok",
+          "name": "staged_ok",
+          "description": "Combined staging gate pass indicator for Trp-mid task.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_mid_252_csv"
+            },
+            "extract": {
+              "column": "staged_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "boolean",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_basin_out_252_csv_records",
+      "name": "data_basin_out_252_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "basin_out",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_out_252_csv_records/task_id",
+          "name": "task_id",
+          "description": "Unique F2 task identifier for Trp-out basin.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_out_252_csv"
+            },
+            "extract": {
+              "column": "task_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_out_252_csv_records/cluster_id",
+          "name": "cluster_id",
+          "description": "Isoform-prefixed Butina cluster identifier (129 CRY1 + 123 CRY2 = 252).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_out_252_csv"
+            },
+            "extract": {
+              "column": "cluster_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_out_252_csv_records/rcsb_pdb_code",
+          "name": "rcsb_pdb_code",
+          "description": "Deposited RCSB PDB code (7DLI for CRY1, 7EJ9 for CRY2).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_out_252_csv"
+            },
+            "extract": {
+              "column": "rcsb_pdb_code"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_out_252_csv_records/seed",
+          "name": "seed",
+          "description": "Unique deterministic RNG seed in range 430000..430251.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_out_252_csv"
+            },
+            "extract": {
+              "column": "seed"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_out_252_csv_records/gpu_hours_planned",
+          "name": "gpu_hours_planned",
+          "description": "Planned GPU-hours per task (20.70 GPU-h across 252 Trp-out tasks).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_out_252_csv"
+            },
+            "extract": {
+              "column": "gpu_hours_planned"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "GPU-h",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_out_252_csv_records/gpu_hours_reconciled_ok",
+          "name": "gpu_hours_reconciled_ok",
+          "description": "Guard-8 reconciliation check for Trp-out task.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_out_252_csv"
+            },
+            "extract": {
+              "column": "gpu_hours_reconciled_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "boolean",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_out_252_csv_records/staged_ok",
+          "name": "staged_ok",
+          "description": "Combined staging gate pass indicator for Trp-out task.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_out_252_csv"
+            },
+            "extract": {
+              "column": "staged_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "boolean",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_basin_chi2_252_csv_records",
+      "name": "data_basin_chi2_252_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "basin_chi2",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_chi2_252_csv_records/task_id",
+          "name": "task_id",
+          "description": "Unique F2 task identifier for flipped-chi2 basin.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_chi2_252_csv"
+            },
+            "extract": {
+              "column": "task_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_chi2_252_csv_records/cluster_id",
+          "name": "cluster_id",
+          "description": "Isoform-prefixed Butina cluster identifier (129 CRY1 + 123 CRY2 = 252).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_chi2_252_csv"
+            },
+            "extract": {
+              "column": "cluster_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_chi2_252_csv_records/rcsb_pdb_code",
+          "name": "rcsb_pdb_code",
+          "description": "Deposited RCSB PDB code (6KX7 for CRY1, 6KX8 for CRY2).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_chi2_252_csv"
+            },
+            "extract": {
+              "column": "rcsb_pdb_code"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_chi2_252_csv_records/seed",
+          "name": "seed",
+          "description": "Unique deterministic RNG seed in range 440000..440251.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_chi2_252_csv"
+            },
+            "extract": {
+              "column": "seed"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_chi2_252_csv_records/gpu_hours_planned",
+          "name": "gpu_hours_planned",
+          "description": "Planned GPU-hours per task (20.70 GPU-h across 252 flipped-chi2 tasks).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_chi2_252_csv"
+            },
+            "extract": {
+              "column": "gpu_hours_planned"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "GPU-h",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_chi2_252_csv_records/gpu_hours_reconciled_ok",
+          "name": "gpu_hours_reconciled_ok",
+          "description": "Guard-8 reconciliation check for flipped-chi2 task.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_chi2_252_csv"
+            },
+            "extract": {
+              "column": "gpu_hours_reconciled_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "boolean",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_basin_chi2_252_csv_records/staged_ok",
+          "name": "staged_ok",
+          "description": "Combined staging gate pass indicator for flipped-chi2 task.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_basin_chi2_252_csv"
+            },
+            "extract": {
+              "column": "staged_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "boolean",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_planted_ensemble_bad_8_csv_records",
+      "name": "data_planted_ensemble_bad_8_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "planted_bad",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_planted_ensemble_bad_8_csv_records/fixture_id",
+          "name": "fixture_id",
+          "description": "Planted defective fixture identifier (8 defects).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_planted_ensemble_bad_8_csv"
+            },
+            "extract": {
+              "column": "fixture_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_planted_ensemble_bad_8_csv_records/falsely_accepted",
+          "name": "falsely_accepted",
+          "description": "1 if validator wrongly accepted a defective fixture; 0 when refused.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_planted_ensemble_bad_8_csv"
+            },
+            "extract": {
+              "column": "falsely_accepted"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "boolean",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_clean_ensemble_fixtures_8_csv_records",
+      "name": "data_clean_ensemble_fixtures_8_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "clean_fixtures",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_clean_ensemble_fixtures_8_csv_records/fixture_id",
+          "name": "fixture_id",
+          "description": "Clean deposited RCSB template fixture identifier (8 fixtures).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_clean_ensemble_fixtures_8_csv"
+            },
+            "extract": {
+              "column": "fixture_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_clean_ensemble_fixtures_8_csv_records/accepted_ok",
+          "name": "accepted_ok",
+          "description": "1 if validator accepted a valid RCSB fixture.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_clean_ensemble_fixtures_8_csv"
+            },
+            "extract": {
+              "column": "accepted_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "boolean",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_chi_offset_ka_8_csv_records",
+      "name": "data_chi_offset_ka_8_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "chi_offset_ka",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_chi_offset_ka_8_csv_records/fixture_id",
+          "name": "fixture_id",
+          "description": "Known-answer CH2 tip rigid displacement fixture identifier (8 rows).",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_chi_offset_ka_8_csv"
+            },
+            "extract": {
+              "column": "fixture_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_chi_offset_ka_8_csv_records/recovered_offset_A",
+          "name": "recovered_offset_A",
+          "description": "Euclidean displacement recovered after PDB %.3f fixed-point coordinate round-trip for an applied +2.50 angstrom rigid shift.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_chi_offset_ka_8_csv"
+            },
+            "extract": {
+              "column": "recovered_offset_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "angstrom",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ]
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "basin_in.staged_ok",
+      "y": "basin_in.staged_ok",
+      "xUnit": "boolean",
+      "yUnit": "boolean",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.95,
+        1.0
+      ],
+      "claimedLow": 0.95,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.985468,
+      "ciHigh": 1.0,
+      "nUnits": 252,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.9855, 1] for the share = 1 (252 of 252 cluster_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.76e-76 against 0.5), 252 independent cluster_id(s), nothing resampled lies within the claimed range [0.95, 1]",
+      "evidenceSource": "KNOWN ANSWER: Trp-in basin staging completeness (252/252 CRY1+CRY2 clusters on 6LUE/7V8Z, k=6 packed, 0.8 ns SPO, unique seeds 410000..410251).",
+      "evidenceLocator": "data/basin_in_252.csv#staged_ok",
+      "extractedBy": "scripts/stage_basin_in.py",
+      "level": "reference"
+    },
+    {
+      "x": "basin_mid.staged_ok",
+      "y": "basin_mid.staged_ok",
+      "xUnit": "boolean",
+      "yUnit": "boolean",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.95,
+        1.0
+      ],
+      "claimedLow": 0.95,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.985468,
+      "ciHigh": 1.0,
+      "nUnits": 252,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.9855, 1] for the share = 1 (252 of 252 cluster_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.76e-76 against 0.5), 252 independent cluster_id(s), nothing resampled lies within the claimed range [0.95, 1]",
+      "evidenceSource": "KNOWN ANSWER: Trp-mid basin staging completeness (252/252 CRY1+CRY2 clusters on 6KX4/4I6E, k=6 packed, 0.8 ns SPO, unique seeds 420000..420251).",
+      "evidenceLocator": "data/basin_mid_252.csv#staged_ok",
+      "extractedBy": "scripts/stage_basin_mid.py",
+      "level": "reference"
+    },
+    {
+      "x": "basin_out.staged_ok",
+      "y": "basin_out.staged_ok",
+      "xUnit": "boolean",
+      "yUnit": "boolean",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.95,
+        1.0
+      ],
+      "claimedLow": 0.95,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.985468,
+      "ciHigh": 1.0,
+      "nUnits": 252,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.9855, 1] for the share = 1 (252 of 252 cluster_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.76e-76 against 0.5), 252 independent cluster_id(s), nothing resampled lies within the claimed range [0.95, 1]",
+      "evidenceSource": "KNOWN ANSWER: Trp-out basin staging completeness (252/252 CRY1+CRY2 clusters on 7DLI/7EJ9, k=6 packed, 0.8 ns SPO, unique seeds 430000..430251).",
+      "evidenceLocator": "data/basin_out_252.csv#staged_ok",
+      "extractedBy": "scripts/stage_basin_out.py",
+      "level": "reference"
+    },
+    {
+      "x": "basin_chi2.staged_ok",
+      "y": "basin_chi2.staged_ok",
+      "xUnit": "boolean",
+      "yUnit": "boolean",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.95,
+        1.0
+      ],
+      "claimedLow": 0.95,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.985468,
+      "ciHigh": 1.0,
+      "nUnits": 252,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.9855, 1] for the share = 1 (252 of 252 cluster_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.76e-76 against 0.5), 252 independent cluster_id(s), nothing resampled lies within the claimed range [0.95, 1]",
+      "evidenceSource": "KNOWN ANSWER: flipped-chi2 basin staging completeness (252/252 CRY1+CRY2 clusters on 6KX7/6KX8, k=6 packed, 0.8 ns SPO, unique seeds 440000..440251).",
+      "evidenceLocator": "data/basin_chi2_252.csv#staged_ok",
+      "extractedBy": "scripts/stage_basin_chi2.py",
+      "level": "reference"
+    },
+    {
+      "x": "basin_in.gpu_hours_reconciled_ok",
+      "y": "basin_in.gpu_hours_reconciled_ok",
+      "xUnit": "boolean",
+      "yUnit": "boolean",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.95,
+        1.0
+      ],
+      "claimedLow": 0.95,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.985468,
+      "ciHigh": 1.0,
+      "nUnits": 252,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.9855, 1] for the share = 1 (252 of 252 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.76e-76 against 0.5), 252 independent task_id(s), nothing resampled lies within the claimed range [0.95, 1]",
+      "evidenceSource": "Guard-8 planned gpu_hours reconciliation (wall_seconds_planned * gres_gpu / 3600 = 20.70 GPU-h over 252 Trp-in tasks).",
+      "evidenceLocator": "data/basin_in_252.csv#gpu_hours_reconciled_ok",
+      "extractedBy": "scripts/stage_basin_in.py",
+      "level": "reference"
+    },
+    {
+      "x": "basin_mid.gpu_hours_reconciled_ok",
+      "y": "basin_mid.gpu_hours_reconciled_ok",
+      "xUnit": "boolean",
+      "yUnit": "boolean",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.95,
+        1.0
+      ],
+      "claimedLow": 0.95,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.985468,
+      "ciHigh": 1.0,
+      "nUnits": 252,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.9855, 1] for the share = 1 (252 of 252 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.76e-76 against 0.5), 252 independent task_id(s), nothing resampled lies within the claimed range [0.95, 1]",
+      "evidenceSource": "Guard-8 planned gpu_hours reconciliation (wall_seconds_planned * gres_gpu / 3600 = 20.70 GPU-h over 252 Trp-mid tasks).",
+      "evidenceLocator": "data/basin_mid_252.csv#gpu_hours_reconciled_ok",
+      "extractedBy": "scripts/stage_basin_mid.py",
+      "level": "reference"
+    },
+    {
+      "x": "basin_out.gpu_hours_reconciled_ok",
+      "y": "basin_out.gpu_hours_reconciled_ok",
+      "xUnit": "boolean",
+      "yUnit": "boolean",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.95,
+        1.0
+      ],
+      "claimedLow": 0.95,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.985468,
+      "ciHigh": 1.0,
+      "nUnits": 252,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.9855, 1] for the share = 1 (252 of 252 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.76e-76 against 0.5), 252 independent task_id(s), nothing resampled lies within the claimed range [0.95, 1]",
+      "evidenceSource": "Guard-8 planned gpu_hours reconciliation (wall_seconds_planned * gres_gpu / 3600 = 20.70 GPU-h over 252 Trp-out tasks).",
+      "evidenceLocator": "data/basin_out_252.csv#gpu_hours_reconciled_ok",
+      "extractedBy": "scripts/stage_basin_out.py",
+      "level": "reference"
+    },
+    {
+      "x": "basin_chi2.gpu_hours_reconciled_ok",
+      "y": "basin_chi2.gpu_hours_reconciled_ok",
+      "xUnit": "boolean",
+      "yUnit": "boolean",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.95,
+        1.0
+      ],
+      "claimedLow": 0.95,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.985468,
+      "ciHigh": 1.0,
+      "nUnits": 252,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.9855, 1] for the share = 1 (252 of 252 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.76e-76 against 0.5), 252 independent task_id(s), nothing resampled lies within the claimed range [0.95, 1]",
+      "evidenceSource": "Guard-8 planned gpu_hours reconciliation (wall_seconds_planned * gres_gpu / 3600 = 20.70 GPU-h over 252 flipped-chi2 tasks).",
+      "evidenceLocator": "data/basin_chi2_252.csv#gpu_hours_reconciled_ok",
+      "extractedBy": "scripts/stage_basin_chi2.py",
+      "level": "reference"
+    },
+    {
+      "x": "basin_in.rcsb_receptor_verified_ok",
+      "y": "basin_in.rcsb_receptor_verified_ok",
+      "xUnit": "boolean",
+      "yUnit": "boolean",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.95,
+        1.0
+      ],
+      "claimedLow": 0.95,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.985468,
+      "ciHigh": 1.0,
+      "nUnits": 252,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.9855, 1] for the share = 1 (252 of 252 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.76e-76 against 0.5), 252 independent task_id(s), nothing resampled lies within the claimed range [0.95, 1]",
+      "evidenceSource": "CONTROL: Trp-in manifest uses strictly deposited RCSB receptor PDBs (6LUE/7V8Z), zero quarantined receptors.",
+      "evidenceLocator": "data/basin_in_252.csv#rcsb_receptor_verified_ok",
+      "extractedBy": "scripts/stage_basin_in.py",
+      "level": "reference"
+    },
+    {
+      "x": "chi_offset_ka.recovered_offset_A",
+      "y": "chi_offset_ka.recovered_offset_A",
+      "xUnit": "angstrom",
+      "yUnit": "angstrom",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": 2.5,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 2.500055,
+      "ciLow": 2.499781,
+      "ciHigh": 2.500344,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 2.5 lies within the 95% CI [2.5, 2.5] for mean = 2.5, resampling 8 fixture_id(s)",
+      "evidenceSource": "KNOWN ANSWER: rigid +2.50 angstrom Trp399 CH2 tip offset recovered",
+      "evidenceLocator": "data/chi_offset_ka_8.csv#recovered_offset_A",
+      "extractedBy": "scripts/stage_controls.py",
+      "level": "test_case"
+    },
+    {
+      "x": "planted_bad.falsely_accepted",
+      "y": "planted_bad.falsely_accepted",
+      "xUnit": "boolean",
+      "yUnit": "boolean",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        0.5
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 0.5,
+      "estimate": 0.0,
+      "ciLow": 0.0,
+      "ciHigh": 0.369417,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 fixture_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture_id(s), nothing resampled lies within the claimed range [0, 0.5]",
+      "evidenceSource": "CONTROL: 8 planted defective ensemble fixtures refused by validator (rigid 0.85 cap leak, quarantined an139/tboc, duplicate seed, decoy labeled active, seconds-as-hours, missing SPO relax, invalid PDB code).",
+      "evidenceLocator": "data/planted_ensemble_bad_8.csv#falsely_accepted",
+      "extractedBy": "scripts/stage_controls.py",
+      "level": "toy"
+    },
+    {
+      "x": "clean_fixtures.accepted_ok",
+      "y": "clean_fixtures.accepted_ok",
+      "xUnit": "boolean",
+      "yUnit": "boolean",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.630583,
+      "ciHigh": 1.0,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 fixture_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture_id(s), nothing resampled lies within the claimed range [0.5, 1]",
+      "evidenceSource": "KNOWN ANSWER: 8 clean deposited RCSB ensemble fixtures accepted by the same validator.",
+      "evidenceLocator": "data/clean_ensemble_fixtures_8.csv#accepted_ok",
+      "extractedBy": "scripts/stage_controls.py",
+      "level": "toy"
+    },
+    {
+      "x": "basin_in.gaussian_null",
+      "y": "basin_in.gaussian_null",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        -0.75,
+        0.75
+      ],
+      "claimedLow": -0.75,
+      "claimedHigh": 0.75,
+      "estimate": -0.032292,
+      "ciLow": -0.149043,
+      "ciHigh": 0.083311,
+      "nUnits": 252,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [-0.149, 0.08331] for mean = -0.03229, resampling 252 cluster_id(s) lies within the claimed range [-0.75, 0.75]",
+      "evidenceSource": "NEGATIVE CONTROL: seeded N(0,1) Gaussian null draw over 252 CRY1+CRY2 Butina clusters.",
+      "evidenceLocator": "data/basin_in_252.csv#gaussian_null",
+      "extractedBy": "scripts/stage_basin_in.py",
+      "level": "reference"
+    }
+  ]
+}

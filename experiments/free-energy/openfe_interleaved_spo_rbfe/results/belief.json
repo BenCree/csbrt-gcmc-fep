@@ -1,0 +1,228 @@
+{
+  "summary": {
+    "nodes": 10,
+    "claims": 11,
+    "artefacts": 0,
+    "recomputed": 8,
+    "by_status": {
+      "by_construction": 1,
+      "measured": 8,
+      "untested": 2
+    },
+    "stale_pairs": 21,
+    "open_questions": 2,
+    "caveats": 0,
+    "caveat_deliveries": 0,
+    "caveats_undeliverable": 2,
+    "contradictory_triples": 0,
+    "vocabulary": {
+      "predicates": 13,
+      "statuses": 7,
+      "node_kinds": 7,
+      "open_question_statuses": [
+        "assumed",
+        "contested",
+        "untested"
+      ],
+      "caveat_statuses": [
+        "assumed",
+        "contested",
+        "falsified",
+        "untested"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "interleaved_spo_hrex",
+      "kind": "method",
+      "label": "F3 masked active-wall SPO-GCMC interleaved inside OpenFE 1.10.0 HREX with adaptive lambda schedule targeting BP4 >= 0.30"
+    },
+    {
+      "id": "static_s0_seeded_hrex",
+      "kind": "method",
+      "label": "Stage-2 static S0 gcmc_seeded OpenFE 1.10.0 HREX (fixed 11/22 windows; static W903 clash on cmpd_13->cmpd_17; 89/385 legs BP4 >= 0.30)"
+    },
+    {
+      "id": "spo_hrex_hook_contract",
+      "kind": "condition",
+      "label": "12-item csbrt read-only masked active-wall SPO-GCMC/OpenFE HREX interface contract"
+    },
+    {
+      "id": "hsp90_3rlp_staged_39",
+      "kind": "condition",
+      "label": "Stage 3A Hsp90 3RLP 13-edge x 3-rep manifest (39 tasks; W903 tracked; 22-win ring-breaking)"
+    },
+    {
+      "id": "cry1_7dli_staged_24",
+      "kind": "condition",
+      "label": "Stage 3B CRY1 KL001 cry1_7dli 8-edge x 3-rep neutral PDB-only manifest (24 tasks)"
+    },
+    {
+      "id": "cry2_7v8z_7ej9_staged_24",
+      "kind": "condition",
+      "label": "Stage 3B CRY2 SHP656 cry2_7v8z/cry2_7ej9 8-edge x 3-rep neutral PDB-only manifest (24 tasks)"
+    },
+    {
+      "id": "hrex_spec_validator",
+      "kind": "method",
+      "label": "Fail-closed validate_spo_hrex_spec pre-GPU acceptance gate"
+    },
+    {
+      "id": "thermo_geometry_known_answers",
+      "kind": "reference",
+      "label": "Exact synthetic 3-edge cycle closure (0.0 kcal/mol) and rigid frame offset (+2.50 angstrom) known answers"
+    },
+    {
+      "id": "hsp90_w903_clash_resolved",
+      "kind": "quantity",
+      "label": "Post-GPU resolution of cmpd_13 -> cmpd_17 static W903 clash and Stage 3A BP4 >= 0.30 swap acceptance"
+    },
+    {
+      "id": "cry1_cry2_isoform_ddg_ranked",
+      "kind": "quantity",
+      "label": "Post-GPU prospective CRY1/CRY2 isoform-selectivity ddG ranking across 16 neutral PDB-only star-map edges"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "interleaved_spo_hrex --supersedes--> static_s0_seeded_hrex",
+      "subject": "interleaved_spo_hrex",
+      "predicate": "supersedes",
+      "object": "static_s0_seeded_hrex",
+      "status": "by_construction",
+      "evidence": "",
+      "note": "F3 interleaves masked active-wall SPO-GCMC inside HREX windows with adaptive lambda placement targeting BP4 >= 0.30 to resolve the static W903 clash on cmpd_13->cmpd_17 and Stage-2 swap shortfalls (89/385 legs >= 0.30).",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "spo_hrex_hook_contract --is_precondition_of--> interleaved_spo_hrex",
+      "subject": "spo_hrex_hook_contract",
+      "predicate": "is_precondition_of",
+      "object": "interleaved_spo_hrex",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.7354, 1] for the share = 1 (12 of 12 contract_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.000488 against 0.5), 12 independent contract_id(s), nothing resampled lies within the claimed range [0.7, 1]",
+      "note": "",
+      "recomputed_from": "HOOK_CONTRACT_12_VERIFIED"
+    },
+    {
+      "claim": "hsp90_3rlp_staged_39 --is_precondition_of--> interleaved_spo_hrex",
+      "subject": "hsp90_3rlp_staged_39",
+      "predicate": "is_precondition_of",
+      "object": "interleaved_spo_hrex",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.9097, 1] for the share = 1 (39 of 39 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 3.64e-12 against 0.5), 39 independent task_id(s), nothing resampled lies within the claimed range [0.9, 1]",
+      "note": "",
+      "recomputed_from": "HSP90_39_STAGED_OK"
+    },
+    {
+      "claim": "cry1_7dli_staged_24 --is_precondition_of--> interleaved_spo_hrex",
+      "subject": "cry1_7dli_staged_24",
+      "predicate": "is_precondition_of",
+      "object": "interleaved_spo_hrex",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.8575, 1] for the share = 1 (24 of 24 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 1.19e-07 against 0.5), 24 independent task_id(s), nothing resampled lies within the claimed range [0.85, 1]",
+      "note": "",
+      "recomputed_from": "CRY1_24_STAGED_OK"
+    },
+    {
+      "claim": "cry2_7v8z_7ej9_staged_24 --is_precondition_of--> interleaved_spo_hrex",
+      "subject": "cry2_7v8z_7ej9_staged_24",
+      "predicate": "is_precondition_of",
+      "object": "interleaved_spo_hrex",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.8575, 1] for the share = 1 (24 of 24 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 1.19e-07 against 0.5), 24 independent task_id(s), nothing resampled lies within the claimed range [0.85, 1]",
+      "note": "",
+      "recomputed_from": "CRY2_24_STAGED_OK"
+    },
+    {
+      "claim": "hrex_spec_validator --is_validated_against--> spo_hrex_hook_contract",
+      "subject": "hrex_spec_validator",
+      "predicate": "is_validated_against",
+      "object": "spo_hrex_hook_contract",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 fixture_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture_id(s), nothing resampled lies within the claimed range [0, 0.5]",
+      "note": "",
+      "recomputed_from": "PLANTED_BAD_REFUSED_CONTROL"
+    },
+    {
+      "claim": "hrex_spec_validator --is_validated_against--> thermo_geometry_known_answers",
+      "subject": "hrex_spec_validator",
+      "predicate": "is_validated_against",
+      "object": "thermo_geometry_known_answers",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 fixture_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture_id(s), nothing resampled lies within the claimed range [0.5, 1]",
+      "note": "",
+      "recomputed_from": "CLEAN_FIXTURES_PASS_KNOWN_ANSWER"
+    },
+    {
+      "claim": "thermo_geometry_known_answers --is_precondition_of--> hsp90_3rlp_staged_39",
+      "subject": "thermo_geometry_known_answers",
+      "predicate": "is_precondition_of",
+      "object": "hsp90_3rlp_staged_39",
+      "status": "measured",
+      "evidence": "claimed 0.0 lies within the 95% CI [-6.25e-05, 6.25e-05] for mean = 0, resampling 8 cycle_id(s)",
+      "note": "",
+      "recomputed_from": "CYCLE_CLOSURE_KNOWN_ANSWER"
+    },
+    {
+      "claim": "thermo_geometry_known_answers --is_precondition_of--> cry1_7dli_staged_24",
+      "subject": "thermo_geometry_known_answers",
+      "predicate": "is_precondition_of",
+      "object": "cry1_7dli_staged_24",
+      "status": "measured",
+      "evidence": "claimed 2.5 lies within the 95% CI [2.5, 2.5] for mean = 2.5, resampling 8 frame_id(s)",
+      "note": "",
+      "recomputed_from": "FRAME_OFFSET_KNOWN_ANSWER"
+    },
+    {
+      "claim": "hsp90_w903_clash_resolved --depends_on--> interleaved_spo_hrex",
+      "subject": "hsp90_w903_clash_resolved",
+      "predicate": "depends_on",
+      "object": "interleaved_spo_hrex",
+      "status": "untested",
+      "evidence": "",
+      "note": "Prospective Stage 3A post-GPU outcome awaiting 156.0 GPU-h (2.5 ns/win) or 312.0 GPU-h (5.0 ns/win) RTX 4090 execution.",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "cry1_cry2_isoform_ddg_ranked --depends_on--> interleaved_spo_hrex",
+      "subject": "cry1_cry2_isoform_ddg_ranked",
+      "predicate": "depends_on",
+      "object": "interleaved_spo_hrex",
+      "status": "untested",
+      "evidence": "",
+      "note": "Prospective Stage 3B post-GPU outcome awaiting 192.0 GPU-h (2.5 ns/win) or 384.0 GPU-h (5.0 ns/win) RTX 4090 execution.",
+      "recomputed_from": ""
+    }
+  ],
+  "rests_on": {},
+  "open_questions": [
+    {
+      "claim": "hsp90_w903_clash_resolved --depends_on--> interleaved_spo_hrex",
+      "status": "untested",
+      "subject": "hsp90_w903_clash_resolved",
+      "predicate": "depends_on",
+      "object": "interleaved_spo_hrex",
+      "predicate_means": "subject's value changes if object changes",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "Prospective Stage 3A post-GPU outcome awaiting 156.0 GPU-h (2.5 ns/win) or 312.0 GPU-h (5.0 ns/win) RTX 4090 execution.",
+      "recomputed_from": "",
+      "defined_in": ""
+    },
+    {
+      "claim": "cry1_cry2_isoform_ddg_ranked --depends_on--> interleaved_spo_hrex",
+      "status": "untested",
+      "subject": "cry1_cry2_isoform_ddg_ranked",
+      "predicate": "depends_on",
+      "object": "interleaved_spo_hrex",
+      "predicate_means": "subject's value changes if object changes",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "Prospective Stage 3B post-GPU outcome awaiting 192.0 GPU-h (2.5 ns/win) or 384.0 GPU-h (5.0 ns/win) RTX 4090 execution.",
+      "recomputed_from": "",
+      "defined_in": ""
+    }
+  ],
+  "caveats": [],
+  "contradictions": []
+}

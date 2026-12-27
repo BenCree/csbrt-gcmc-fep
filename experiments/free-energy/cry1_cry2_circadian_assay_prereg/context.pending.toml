@@ -1,0 +1,206 @@
+################################################################################################
+# cry1_cry2_circadian_assay_prereg (F6a): POST-WET-LAB CLAIMS, PRE-REGISTERED BEFORE ASSAY DATA
+#
+# None of the wet-lab experiments below have been executed as of 2026-12-27. These entries live
+# in `context.pending.toml` rather than `context.toml` because claimcheck refuses missing input
+# files. Every claim carries `family = "wetlab_panel"` for multiplicity tracking across the
+# prospective readout battery and moves unchanged into `context.toml` once unblinded wet-lab
+# CSVs arrive from collaborators.
+################################################################################################
+
+[[datasets]]
+id = "wetlab_per2_dluc_16"
+origin = "manual"
+level = "real"
+files = ["data/wetlab_per2_dluc_16.csv"]
+title = "Pending unblinded Per2-dLuc circadian reporter period-shift and amplitude measurements for the 16 pre-registered CRY1/CRY2 slots (KL001 and SHP656 positive controls, DMSO vehicle)."
+
+[[datasets]]
+id = "wetlab_cry1_flag3_16"
+origin = "manual"
+level = "real"
+files = ["data/wetlab_cry1_flag3_16.csv"]
+title = "Pending CRY1-FLAG3 degradation/stabilization assay fold-change measurements matched to blinded panel IDs."
+
+[[datasets]]
+id = "wetlab_biophysics_16"
+origin = "manual"
+level = "real"
+files = ["data/wetlab_biophysics_16.csv"]
+title = "Pending DSF thermal-shift (delta_Tm) and SPR equilibrium dissociation constant (pKD) measurements across CRY1 and CRY2."
+
+[[datasets]]
+id = "wetlab_cocrystal_qc_16"
+origin = "manual"
+level = "real"
+files = ["data/wetlab_cocrystal_qc_16.csv"]
+title = "Pending X-ray co-crystal diffraction outcomes verifying conserved WA1/WA2 anchor water geometry relative to deposited 7DLI and 7V8Z templates."
+
+[[variables]]
+dataset = "wetlab_per2_dluc_16"
+name = "assay_slot_id"
+unit = "1"
+description = "Pre-registered assay slot identifier joined via blinded_id after unblinding."
+
+[[variables]]
+dataset = "wetlab_per2_dluc_16"
+name = "period_shift_active_ok"
+unit = "1"
+description = "Binary readout: 1 if dose-dependent Per2-dLuc circadian period shift exceeds matched DMSO noise floor by >= 3 SD."
+
+[[variables]]
+dataset = "wetlab_per2_dluc_16"
+name = "control_period_shift_ok"
+unit = "1"
+description = "Binary positive-control check: 1 if KL001 (CRY1) and SHP656 (CRY2) recapitulate canonical period lengthening."
+
+[[variables]]
+dataset = "wetlab_cry1_flag3_16"
+name = "assay_slot_id"
+unit = "1"
+description = "Pre-registered assay slot identifier for CRY1-FLAG3 cellular stability readout."
+
+[[variables]]
+dataset = "wetlab_cry1_flag3_16"
+name = "stabilization_hit_ok"
+unit = "1"
+description = "Binary readout: 1 if CRY1-FLAG3 stabilization exceeds DMSO baseline across replicate plates."
+
+[[variables]]
+dataset = "wetlab_biophysics_16"
+name = "assay_slot_id"
+unit = "1"
+description = "Pre-registered assay slot identifier for orthogonal DSF/SPR direct target engagement."
+
+[[variables]]
+dataset = "wetlab_biophysics_16"
+name = "spr_pkd"
+unit = "pKD"
+description = "SPR direct binding affinity expressed as pKD = -log10(KD / M)."
+
+[[variables]]
+dataset = "wetlab_biophysics_16"
+name = "dsf_spr_concordant_ok"
+unit = "1"
+description = "Binary orthogonal engagement flag: 1 if both DSF thermal stabilization and SPR binding response agree in direction."
+
+[[variables]]
+dataset = "wetlab_cocrystal_qc_16"
+name = "assay_slot_id"
+unit = "1"
+description = "Pre-registered assay slot identifier for X-ray co-crystallization follow-up."
+
+[[variables]]
+dataset = "wetlab_cocrystal_qc_16"
+name = "wa1_wa2_rmsd_A"
+unit = "0.1 nm"
+description = "Heavy-atom displacement of conserved WA1/WA2 anchor water oxygens relative to aligned 7DLI or 7V8Z crystal templates."
+
+[[variables]]
+dataset = "wetlab_cocrystal_qc_16"
+name = "wa1_wa2_preserved_ok"
+unit = "1"
+description = "Binary crystallographic readout: 1 if both conserved WA1 and WA2 water sites are resolved within 1.4 angstrom of reference positions."
+
+[[relationships]]
+id = "W1_per2_dluc_hit_rate_over_panel"
+family = "wetlab_panel"
+x = "wetlab_per2_dluc_16.period_shift_active_ok"
+y = "wetlab_per2_dluc_16.period_shift_active_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.25, 1.0]
+p_null = 0.1
+resampling_unit = "assay_slot_id"
+[relationships.evidence]
+source = "Pre-registered prospective wet-lab hypothesis: >= 25% of staged CRY1/CRY2 slots show reproducible Per2-dLuc circadian period modulation relative to DMSO_0.1pct vehicle."
+locator = "context.pending.toml#W1_per2_dluc_hit_rate_over_panel"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "W2_per2_dluc_positive_controls_CONTROL"
+family = "wetlab_panel"
+x = "wetlab_per2_dluc_16.control_period_shift_ok"
+y = "wetlab_per2_dluc_16.control_period_shift_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.75, 1.0]
+p_null = 0.5
+resampling_unit = "assay_slot_id"
+[relationships.evidence]
+source = "POSITIVE CONTROL: KL001 and SHP656 blinded positive controls must recapitulate circadian period lengthening before any candidate Per2-dLuc readout is interpreted."
+locator = "context.pending.toml#W2_per2_dluc_positive_controls_CONTROL"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "W3_cry1_flag3_stabilization_confirmation"
+family = "wetlab_panel"
+x = "wetlab_cry1_flag3_16.stabilization_hit_ok"
+y = "wetlab_cry1_flag3_16.stabilization_hit_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.2, 1.0]
+p_null = 0.1
+resampling_unit = "assay_slot_id"
+[relationships.evidence]
+source = "Pre-registered cellular target-stabilization hypothesis: CRY1-FLAG3 stabilization confirms direct protein engagement for active circadian modulators."
+locator = "context.pending.toml#W3_cry1_flag3_stabilization_confirmation"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "W4_dsf_spr_direct_engagement_concordance"
+family = "wetlab_panel"
+x = "wetlab_biophysics_16.dsf_spr_concordant_ok"
+y = "wetlab_biophysics_16.dsf_spr_concordant_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.3, 1.0]
+p_null = 0.1
+resampling_unit = "assay_slot_id"
+[relationships.evidence]
+source = "Pre-registered biophysical engagement hypothesis: orthogonal DSF thermal shift and SPR direct binding agree in sign across engaged slots."
+locator = "context.pending.toml#W4_dsf_spr_direct_engagement_concordance"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "W5_spr_binding_affinity_floor"
+family = "wetlab_panel"
+x = "wetlab_biophysics_16.spr_pkd"
+y = "wetlab_biophysics_16.spr_pkd"
+kind = "value"
+method = "mean"
+claimed_range = [4.0, 9.0]
+resampling_unit = "assay_slot_id"
+[relationships.evidence]
+source = "Pre-registered SPR potency envelope for primary screening hits and co-crystal controls (KD between 1 nM and 100 uM)."
+locator = "context.pending.toml#W5_spr_binding_affinity_floor"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "W6_cocrystal_wa1_wa2_preserved"
+family = "wetlab_panel"
+x = "wetlab_cocrystal_qc_16.wa1_wa2_preserved_ok"
+y = "wetlab_cocrystal_qc_16.wa1_wa2_preserved_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+p_null = 0.25
+resampling_unit = "assay_slot_id"
+[relationships.evidence]
+source = "Pre-registered structural validation hypothesis: resolved co-crystal structures of network-preserving candidates retain conserved WA1/WA2 pocket hydration sites within 1.4 angstrom of 7DLI/7V8Z templates."
+locator = "context.pending.toml#W6_cocrystal_wa1_wa2_preserved"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "W7_cocrystal_wa1_wa2_displacement_bound"
+family = "wetlab_panel"
+x = "wetlab_cocrystal_qc_16.wa1_wa2_rmsd_A"
+y = "wetlab_cocrystal_qc_16.wa1_wa2_rmsd_A"
+kind = "value"
+method = "mean"
+claimed_range = [0.0, 1.4]
+resampling_unit = "assay_slot_id"
+[relationships.evidence]
+source = "Pre-registered crystallographic anchor-water displacement bound paired with non-zero displacement ruler check (COORDINATE_OFFSET_KNOWN_ANSWER)."
+locator = "context.pending.toml#W7_cocrystal_wa1_wa2_displacement_bound"
+extracted_by = "lead_researcher"

@@ -1,0 +1,181 @@
+# context.pending.toml — Pre-registered post-GPU claims for Experiment F2
+# (cry1_cry2_trp399_ensemble_bedroc_rescue).
+#
+# Written BEFORE any RTX 4090 ensemble cross-docking, 0.8 ns SPO relaxation,
+# or MACE-POLAR-1M/UMA scoring job has been submitted (82.80 GPU-h planned).
+# Move each [[datasets]] and [[relationships]] entry into context.toml with
+# `claimed` / `claimed_range` UNCHANGED once the cluster tables exist on disk.
+
+# Expected future tables (NOT generated yet; never fabricate):
+#
+# [[datasets]]
+# id = "f2_cry1_ensemble_scores"
+# origin = "computed"
+# level = "real"
+# files = ["data/f2_cry1_ensemble_scores_129.csv"]
+#
+# [[datasets]]
+# id = "f2_cry2_ensemble_scores"
+# origin = "computed"
+# level = "real"
+# files = ["data/f2_cry2_ensemble_scores_123.csv"]
+#
+# Expected columns per single-isoform table (one row per Butina cluster):
+#   cluster_id, is_holo_active, ensemble_mace_uma_score,
+#   ensemble_mace_uma_score_copy, dry_docking_score,
+#   pos_heavy_atoms, neg_heavy_atoms, cluster_shuffled_score
+
+[[relationships]]
+id = "F2_CRY1_BEDROC20_ENSEMBLE_MINUS_DRY"
+x = "f2_cry1_ensemble_scores.is_holo_active"
+y = "f2_cry1_ensemble_scores.ensemble_mace_uma_score"
+baseline = "f2_cry1_ensemble_scores.dry_docking_score"
+kind = "correlation"
+method = "bedroc_difference"
+alpha = 20.0
+claimed_range = [0.0, 1.0]
+family = "trp_ensemble_f2"
+resampling_unit = "cluster_id"
+[relationships.evidence]
+source = "PRE-REGISTERED (F2): 4-state Trp399 rotamer-basin ensemble + 0.8 ns SPO relax + MACE-POLAR-1M/UMA matches or rescues CRY1 BEDROC20 (alpha=20.0) relative to dry docking across 129 Butina clusters."
+locator = "context.pending.toml#F2_CRY1_BEDROC20_ENSEMBLE_MINUS_DRY"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F2_CRY1_ROC_AUC_ENSEMBLE_MINUS_DRY"
+x = "f2_cry1_ensemble_scores.is_holo_active"
+y = "f2_cry1_ensemble_scores.ensemble_mace_uma_score"
+baseline = "f2_cry1_ensemble_scores.dry_docking_score"
+kind = "correlation"
+method = "roc_auc_difference"
+claimed_range = [0.0, 1.0]
+family = "trp_ensemble_f2"
+resampling_unit = "cluster_id"
+[relationships.evidence]
+source = "PRE-REGISTERED (F2): 4-state Trp399 rotamer-basin ensemble + 0.8 ns SPO relax + MACE-POLAR-1M/UMA matches or rescues CRY1 ROC-AUC relative to dry docking across 129 Butina clusters."
+locator = "context.pending.toml#F2_CRY1_ROC_AUC_ENSEMBLE_MINUS_DRY"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F2_CRY1_BEDROC20_ENSEMBLE_MINUS_POS_HEAVY"
+x = "f2_cry1_ensemble_scores.is_holo_active"
+y = "f2_cry1_ensemble_scores.ensemble_mace_uma_score"
+baseline = "f2_cry1_ensemble_scores.pos_heavy_atoms"
+kind = "correlation"
+method = "bedroc_difference"
+alpha = 20.0
+claimed_range = [0.0, 1.0]
+family = "trp_ensemble_f2"
+resampling_unit = "cluster_id"
+[relationships.evidence]
+source = "PRE-REGISTERED (F2): CRY1 ensemble BEDROC20 (alpha=20.0) exceeds or matches the positive heavy-atom size confound control (+n_heavy) across 129 Butina clusters."
+locator = "context.pending.toml#F2_CRY1_BEDROC20_ENSEMBLE_MINUS_POS_HEAVY"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F2_CRY1_ROC_AUC_ENSEMBLE_MINUS_POS_HEAVY"
+x = "f2_cry1_ensemble_scores.is_holo_active"
+y = "f2_cry1_ensemble_scores.ensemble_mace_uma_score"
+baseline = "f2_cry1_ensemble_scores.pos_heavy_atoms"
+kind = "correlation"
+method = "roc_auc_difference"
+claimed_range = [0.0, 1.0]
+family = "trp_ensemble_f2"
+resampling_unit = "cluster_id"
+[relationships.evidence]
+source = "PRE-REGISTERED (F2): CRY1 ensemble ROC-AUC exceeds or matches the positive heavy-atom size confound control (+n_heavy) across 129 Butina clusters."
+locator = "context.pending.toml#F2_CRY1_ROC_AUC_ENSEMBLE_MINUS_POS_HEAVY"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F2_CRY2_BEDROC20_ENSEMBLE_MINUS_DRY"
+x = "f2_cry2_ensemble_scores.is_holo_active"
+y = "f2_cry2_ensemble_scores.ensemble_mace_uma_score"
+baseline = "f2_cry2_ensemble_scores.dry_docking_score"
+kind = "correlation"
+method = "bedroc_difference"
+alpha = 20.0
+claimed_range = [0.0, 1.0]
+family = "trp_ensemble_f2"
+resampling_unit = "cluster_id"
+[relationships.evidence]
+source = "PRE-REGISTERED (F2): 4-state Trp417 rotamer-basin ensemble + 0.8 ns SPO relax + MACE-POLAR-1M/UMA matches or rescues CRY2 BEDROC20 (alpha=20.0) relative to dry docking across 123 Butina clusters."
+locator = "context.pending.toml#F2_CRY2_BEDROC20_ENSEMBLE_MINUS_DRY"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F2_CRY2_ROC_AUC_ENSEMBLE_MINUS_DRY"
+x = "f2_cry2_ensemble_scores.is_holo_active"
+y = "f2_cry2_ensemble_scores.ensemble_mace_uma_score"
+baseline = "f2_cry2_ensemble_scores.dry_docking_score"
+kind = "correlation"
+method = "roc_auc_difference"
+claimed_range = [0.0, 1.0]
+family = "trp_ensemble_f2"
+resampling_unit = "cluster_id"
+[relationships.evidence]
+source = "PRE-REGISTERED (F2): 4-state Trp417 rotamer-basin ensemble + 0.8 ns SPO relax + MACE-POLAR-1M/UMA matches or rescues CRY2 ROC-AUC relative to dry docking across 123 Butina clusters."
+locator = "context.pending.toml#F2_CRY2_ROC_AUC_ENSEMBLE_MINUS_DRY"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F2_CRY2_BEDROC20_ENSEMBLE_MINUS_NEG_HEAVY"
+x = "f2_cry2_ensemble_scores.is_holo_active"
+y = "f2_cry2_ensemble_scores.ensemble_mace_uma_score"
+baseline = "f2_cry2_ensemble_scores.neg_heavy_atoms"
+kind = "correlation"
+method = "bedroc_difference"
+alpha = 20.0
+claimed_range = [0.0, 1.0]
+family = "trp_ensemble_f2"
+resampling_unit = "cluster_id"
+[relationships.evidence]
+source = "PRE-REGISTERED (F2): CRY2 ensemble BEDROC20 (alpha=20.0) exceeds or matches the negative heavy-atom size control (-n_heavy) across 123 Butina clusters."
+locator = "context.pending.toml#F2_CRY2_BEDROC20_ENSEMBLE_MINUS_NEG_HEAVY"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F2_CRY2_ROC_AUC_ENSEMBLE_MINUS_NEG_HEAVY"
+x = "f2_cry2_ensemble_scores.is_holo_active"
+y = "f2_cry2_ensemble_scores.ensemble_mace_uma_score"
+baseline = "f2_cry2_ensemble_scores.neg_heavy_atoms"
+kind = "correlation"
+method = "roc_auc_difference"
+claimed_range = [0.0, 1.0]
+family = "trp_ensemble_f2"
+resampling_unit = "cluster_id"
+[relationships.evidence]
+source = "PRE-REGISTERED (F2): CRY2 ensemble ROC-AUC exceeds or matches the negative heavy-atom size control (-n_heavy) across 123 Butina clusters."
+locator = "context.pending.toml#F2_CRY2_ROC_AUC_ENSEMBLE_MINUS_NEG_HEAVY"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F2_CRY1_SELF_COPY_BEDROC20_KNOWN_ANSWER"
+x = "f2_cry1_ensemble_scores.is_holo_active"
+y = "f2_cry1_ensemble_scores.ensemble_mace_uma_score"
+baseline = "f2_cry1_ensemble_scores.ensemble_mace_uma_score_copy"
+kind = "correlation"
+method = "bedroc_difference"
+alpha = 20.0
+claimed = 0.0
+family = "trp_ensemble_f2"
+resampling_unit = "cluster_id"
+[relationships.evidence]
+source = "KNOWN ANSWER (F2): Self-copy paired BEDROC20 difference must be identically 0.0 across 129 CRY1 clusters."
+locator = "context.pending.toml#F2_CRY1_SELF_COPY_BEDROC20_KNOWN_ANSWER"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F2_CRY2_SELF_COPY_ROC_AUC_KNOWN_ANSWER"
+x = "f2_cry2_ensemble_scores.is_holo_active"
+y = "f2_cry2_ensemble_scores.ensemble_mace_uma_score"
+baseline = "f2_cry2_ensemble_scores.ensemble_mace_uma_score_copy"
+kind = "correlation"
+method = "roc_auc_difference"
+claimed = 0.0
+family = "trp_ensemble_f2"
+resampling_unit = "cluster_id"
+[relationships.evidence]
+source = "KNOWN ANSWER (F2): Self-copy paired ROC-AUC difference must be identically 0.0 across 123 CRY2 clusters."
+locator = "context.pending.toml#F2_CRY2_SELF_COPY_ROC_AUC_KNOWN_ANSWER"
+extracted_by = "lead_researcher"

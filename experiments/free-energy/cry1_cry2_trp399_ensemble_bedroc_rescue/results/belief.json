@@ -1,0 +1,340 @@
+{
+  "summary": {
+    "nodes": 9,
+    "claims": 16,
+    "artefacts": 3,
+    "recomputed": 12,
+    "by_status": {
+      "by_construction": 1,
+      "falsified": 1,
+      "measured": 12,
+      "untested": 2
+    },
+    "stale_pairs": 30,
+    "open_questions": 2,
+    "caveats": 3,
+    "caveat_deliveries": 3,
+    "caveats_undeliverable": 0,
+    "contradictory_triples": 0,
+    "vocabulary": {
+      "predicates": 13,
+      "statuses": 7,
+      "node_kinds": 7,
+      "open_question_statuses": [
+        "assumed",
+        "contested",
+        "untested"
+      ],
+      "caveat_statuses": [
+        "assumed",
+        "contested",
+        "falsified",
+        "untested"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "rigid_0p85_crossdock_shyd",
+      "kind": "method",
+      "label": "Legacy rigid single-state hydrated cross-docking score with 0.85 packing cap (refuted vs dry BEDROC20 on 8/8 CRY1 and 4/5 CRY2 crystals)"
+    },
+    {
+      "id": "trp399_rotamer_ensemble_score",
+      "kind": "method",
+      "label": "F2 4-state Trp399/Trp417 rotamer-basin ensemble cross-docking + 0.8 ns SPO side-chain relax + MACE-POLAR-1M/UMA scoring"
+    },
+    {
+      "id": "dry_docking_bedroc20_baseline",
+      "kind": "reference",
+      "label": "Dry docking BEDROC20 and ROC-AUC baseline across deposited RCSB CRY1 and CRY2 holo benchmarks"
+    },
+    {
+      "id": "ensemble_two_sided_validator",
+      "kind": "method",
+      "label": "Two-sided 8+8 ensemble staging validator, Guard-8 GPU-h reconciler, and PDB-precision +2.50 angstrom CH2 tip offset check"
+    },
+    {
+      "id": "basin_in_manifest",
+      "kind": "reference",
+      "label": "Trp-in basin manifest (252 clusters: 129 CRY1 on 6LUE + 123 CRY2 on 7V8Z; 20.70 GPU-h)"
+    },
+    {
+      "id": "basin_mid_manifest",
+      "kind": "reference",
+      "label": "Trp-mid basin manifest (252 clusters: 129 CRY1 on 6KX4 + 123 CRY2 on 4I6E; 20.70 GPU-h)"
+    },
+    {
+      "id": "basin_out_manifest",
+      "kind": "reference",
+      "label": "Trp-out basin manifest (252 clusters: 129 CRY1 on 7DLI + 123 CRY2 on 7EJ9; 20.70 GPU-h)"
+    },
+    {
+      "id": "basin_chi2_manifest",
+      "kind": "reference",
+      "label": "flipped-chi2 basin manifest (252 clusters: 129 CRY1 on 6KX7 + 123 CRY2 on 6KX8; 20.70 GPU-h)"
+    },
+    {
+      "id": "ensemble_rescues_cry1_bedroc20_vs_dry",
+      "kind": "quantity",
+      "label": "Prospective paired BEDROC20 (alpha=20.0) rescue delta of F2 ensemble minus dry docking on CRY1"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "trp399_rotamer_ensemble_score --supersedes--> rigid_0p85_crossdock_shyd",
+      "subject": "trp399_rotamer_ensemble_score",
+      "predicate": "supersedes",
+      "object": "rigid_0p85_crossdock_shyd",
+      "status": "by_construction",
+      "evidence": "",
+      "note": "F2 replaces rigid single-state 0.85-capped cross-docking with 4-basin Trp399/Trp417 rotamer relaxation; doubt does not propagate across supersedes.",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "rigid_0p85_crossdock_shyd --rescues_ranking_errors_of--> dry_docking_bedroc20_baseline",
+      "subject": "rigid_0p85_crossdock_shyd",
+      "predicate": "rescues_ranking_errors_of",
+      "object": "dry_docking_bedroc20_baseline",
+      "status": "falsified",
+      "evidence": "Primary deliverable zip: pdb_cry1_8crystal_per_structure_benchmark.csv shows hydrated_gain minus dry BEDROC20 negative on 8/8 CRY1 crystals (-0.061733 to -0.797062); cry2_5crystal_per_structure_benchmark.csv shows full minus dry BEDROC20 negative on 4/5 CRY2 crystals (-0.166744 to -0.689907; +0.116180 on 4MLP).",
+      "note": "",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "basin_in_manifest --depends_on--> ensemble_two_sided_validator",
+      "subject": "basin_in_manifest",
+      "predicate": "depends_on",
+      "object": "ensemble_two_sided_validator",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.9855, 1] for the share = 1 (252 of 252 cluster_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.76e-76 against 0.5), 252 independent cluster_id(s), nothing resampled lies within the claimed range [0.95, 1]",
+      "note": "",
+      "recomputed_from": "STAGE_IN_COMPLETENESS_KNOWN_ANSWER"
+    },
+    {
+      "claim": "basin_mid_manifest --depends_on--> ensemble_two_sided_validator",
+      "subject": "basin_mid_manifest",
+      "predicate": "depends_on",
+      "object": "ensemble_two_sided_validator",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.9855, 1] for the share = 1 (252 of 252 cluster_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.76e-76 against 0.5), 252 independent cluster_id(s), nothing resampled lies within the claimed range [0.95, 1]",
+      "note": "",
+      "recomputed_from": "STAGE_MID_COMPLETENESS_KNOWN_ANSWER"
+    },
+    {
+      "claim": "basin_out_manifest --depends_on--> ensemble_two_sided_validator",
+      "subject": "basin_out_manifest",
+      "predicate": "depends_on",
+      "object": "ensemble_two_sided_validator",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.9855, 1] for the share = 1 (252 of 252 cluster_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.76e-76 against 0.5), 252 independent cluster_id(s), nothing resampled lies within the claimed range [0.95, 1]",
+      "note": "",
+      "recomputed_from": "STAGE_OUT_COMPLETENESS_KNOWN_ANSWER"
+    },
+    {
+      "claim": "basin_chi2_manifest --depends_on--> ensemble_two_sided_validator",
+      "subject": "basin_chi2_manifest",
+      "predicate": "depends_on",
+      "object": "ensemble_two_sided_validator",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.9855, 1] for the share = 1 (252 of 252 cluster_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.76e-76 against 0.5), 252 independent cluster_id(s), nothing resampled lies within the claimed range [0.95, 1]",
+      "note": "",
+      "recomputed_from": "STAGE_CHI2_COMPLETENESS_KNOWN_ANSWER"
+    },
+    {
+      "claim": "ensemble_two_sided_validator --is_validated_against--> basin_in_manifest",
+      "subject": "ensemble_two_sided_validator",
+      "predicate": "is_validated_against",
+      "object": "basin_in_manifest",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 fixture_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture_id(s), nothing resampled lies within the claimed range [0, 0.5]",
+      "note": "",
+      "recomputed_from": "PLANTED_BAD_REFUSED_CONTROL"
+    },
+    {
+      "claim": "ensemble_two_sided_validator --is_validated_against--> basin_mid_manifest",
+      "subject": "ensemble_two_sided_validator",
+      "predicate": "is_validated_against",
+      "object": "basin_mid_manifest",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 fixture_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture_id(s), nothing resampled lies within the claimed range [0.5, 1]",
+      "note": "",
+      "recomputed_from": "CLEAN_FIXTURES_PASS_KNOWN_ANSWER"
+    },
+    {
+      "claim": "ensemble_two_sided_validator --is_validated_against--> basin_out_manifest",
+      "subject": "ensemble_two_sided_validator",
+      "predicate": "is_validated_against",
+      "object": "basin_out_manifest",
+      "status": "measured",
+      "evidence": "claimed 2.5 lies within the 95% CI [2.5, 2.5] for mean = 2.5, resampling 8 fixture_id(s)",
+      "note": "",
+      "recomputed_from": "TIP_OFFSET_KNOWN_ANSWER"
+    },
+    {
+      "claim": "trp399_rotamer_ensemble_score --depends_on--> basin_in_manifest",
+      "subject": "trp399_rotamer_ensemble_score",
+      "predicate": "depends_on",
+      "object": "basin_in_manifest",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.9855, 1] for the share = 1 (252 of 252 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.76e-76 against 0.5), 252 independent task_id(s), nothing resampled lies within the claimed range [0.95, 1]",
+      "note": "",
+      "recomputed_from": "STAGE_IN_GPU_HOURS_GUARD8"
+    },
+    {
+      "claim": "trp399_rotamer_ensemble_score --depends_on--> basin_mid_manifest",
+      "subject": "trp399_rotamer_ensemble_score",
+      "predicate": "depends_on",
+      "object": "basin_mid_manifest",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.9855, 1] for the share = 1 (252 of 252 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.76e-76 against 0.5), 252 independent task_id(s), nothing resampled lies within the claimed range [0.95, 1]",
+      "note": "",
+      "recomputed_from": "STAGE_MID_GPU_HOURS_GUARD8"
+    },
+    {
+      "claim": "trp399_rotamer_ensemble_score --depends_on--> basin_out_manifest",
+      "subject": "trp399_rotamer_ensemble_score",
+      "predicate": "depends_on",
+      "object": "basin_out_manifest",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.9855, 1] for the share = 1 (252 of 252 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.76e-76 against 0.5), 252 independent task_id(s), nothing resampled lies within the claimed range [0.95, 1]",
+      "note": "",
+      "recomputed_from": "STAGE_OUT_GPU_HOURS_GUARD8"
+    },
+    {
+      "claim": "trp399_rotamer_ensemble_score --depends_on--> basin_chi2_manifest",
+      "subject": "trp399_rotamer_ensemble_score",
+      "predicate": "depends_on",
+      "object": "basin_chi2_manifest",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.9855, 1] for the share = 1 (252 of 252 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 2.76e-76 against 0.5), 252 independent task_id(s), nothing resampled lies within the claimed range [0.95, 1]",
+      "note": "",
+      "recomputed_from": "STAGE_CHI2_GPU_HOURS_GUARD8"
+    },
+    {
+      "claim": "trp399_rotamer_ensemble_score --depends_on--> ensemble_two_sided_validator",
+      "subject": "trp399_rotamer_ensemble_score",
+      "predicate": "depends_on",
+      "object": "ensemble_two_sided_validator",
+      "status": "measured",
+      "evidence": "the 95% CI [-0.149, 0.08331] for mean = -0.03229, resampling 252 cluster_id(s) lies within the claimed range [-0.75, 0.75]",
+      "note": "",
+      "recomputed_from": "RANDOM_GAUSSIAN_NULL_CONTROL"
+    },
+    {
+      "claim": "trp399_rotamer_ensemble_score --rescues_ranking_errors_of--> dry_docking_bedroc20_baseline",
+      "subject": "trp399_rotamer_ensemble_score",
+      "predicate": "rescues_ranking_errors_of",
+      "object": "dry_docking_bedroc20_baseline",
+      "status": "untested",
+      "evidence": "",
+      "note": "ensemble_rescues_cry1_bedroc20_vs_dry: prospective GPU hypothesis awaiting 82.80 GPU-h (1,008 runs, k=6 packed, 0.8 ns SPO relax + MACE-POLAR-1M/UMA) RTX 4090 execution; pre-registered in context.pending.toml.",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "ensemble_rescues_cry1_bedroc20_vs_dry --depends_on--> trp399_rotamer_ensemble_score",
+      "subject": "ensemble_rescues_cry1_bedroc20_vs_dry",
+      "predicate": "depends_on",
+      "object": "trp399_rotamer_ensemble_score",
+      "status": "untested",
+      "evidence": "",
+      "note": "Pending RTX 4090 production outputs; no docking or BEDROC results exist yet.",
+      "recomputed_from": ""
+    }
+  ],
+  "rests_on": {
+    "f2_prospective_bedroc_rescue": [
+      "trp399_rotamer_ensemble_score",
+      "dry_docking_bedroc20_baseline",
+      "ensemble_rescues_cry1_bedroc20_vs_dry"
+    ],
+    "f2_staging_readiness": [
+      "basin_in_manifest",
+      "basin_mid_manifest",
+      "basin_out_manifest",
+      "basin_chi2_manifest",
+      "ensemble_two_sided_validator"
+    ],
+    "legacy_rigid_bedroc20_screen": [
+      "rigid_0p85_crossdock_shyd"
+    ]
+  },
+  "open_questions": [
+    {
+      "claim": "trp399_rotamer_ensemble_score --rescues_ranking_errors_of--> dry_docking_bedroc20_baseline",
+      "status": "untested",
+      "subject": "trp399_rotamer_ensemble_score",
+      "predicate": "rescues_ranking_errors_of",
+      "object": "dry_docking_bedroc20_baseline",
+      "predicate_means": "subject recovers items object ranks wrongly",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "ensemble_rescues_cry1_bedroc20_vs_dry: prospective GPU hypothesis awaiting 82.80 GPU-h (1,008 runs, k=6 packed, 0.8 ns SPO relax + MACE-POLAR-1M/UMA) RTX 4090 execution; pre-registered in context.pending.toml.",
+      "recomputed_from": "",
+      "defined_in": ""
+    },
+    {
+      "claim": "ensemble_rescues_cry1_bedroc20_vs_dry --depends_on--> trp399_rotamer_ensemble_score",
+      "status": "untested",
+      "subject": "ensemble_rescues_cry1_bedroc20_vs_dry",
+      "predicate": "depends_on",
+      "object": "trp399_rotamer_ensemble_score",
+      "predicate_means": "subject's value changes if object changes",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "Pending RTX 4090 production outputs; no docking or BEDROC results exist yet.",
+      "recomputed_from": "",
+      "defined_in": ""
+    }
+  ],
+  "caveats": [
+    {
+      "artefact": "f2_prospective_bedroc_rescue",
+      "rests_on": [
+        "ensemble_rescues_cry1_bedroc20_vs_dry"
+      ],
+      "claim": "ensemble_rescues_cry1_bedroc20_vs_dry --depends_on--> trp399_rotamer_ensemble_score",
+      "subject": "ensemble_rescues_cry1_bedroc20_vs_dry",
+      "predicate": "depends_on",
+      "object": "trp399_rotamer_ensemble_score",
+      "status": "untested",
+      "evidence": "",
+      "note": "Pending RTX 4090 production outputs; no docking or BEDROC results exist yet.",
+      "recomputed_from": "",
+      "open_question": true,
+      "why": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim."
+    },
+    {
+      "artefact": "f2_prospective_bedroc_rescue",
+      "rests_on": [
+        "ensemble_rescues_cry1_bedroc20_vs_dry",
+        "trp399_rotamer_ensemble_score"
+      ],
+      "claim": "trp399_rotamer_ensemble_score --rescues_ranking_errors_of--> dry_docking_bedroc20_baseline",
+      "subject": "trp399_rotamer_ensemble_score",
+      "predicate": "rescues_ranking_errors_of",
+      "object": "dry_docking_bedroc20_baseline",
+      "status": "untested",
+      "evidence": "",
+      "note": "ensemble_rescues_cry1_bedroc20_vs_dry: prospective GPU hypothesis awaiting 82.80 GPU-h (1,008 runs, k=6 packed, 0.8 ns SPO relax + MACE-POLAR-1M/UMA) RTX 4090 execution; pre-registered in context.pending.toml.",
+      "recomputed_from": "",
+      "open_question": true,
+      "why": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim."
+    },
+    {
+      "artefact": "legacy_rigid_bedroc20_screen",
+      "rests_on": [
+        "rigid_0p85_crossdock_shyd"
+      ],
+      "claim": "rigid_0p85_crossdock_shyd --rescues_ranking_errors_of--> dry_docking_bedroc20_baseline",
+      "subject": "rigid_0p85_crossdock_shyd",
+      "predicate": "rescues_ranking_errors_of",
+      "object": "dry_docking_bedroc20_baseline",
+      "status": "falsified",
+      "evidence": "Primary deliverable zip: pdb_cry1_8crystal_per_structure_benchmark.csv shows hydrated_gain minus dry BEDROC20 negative on 8/8 CRY1 crystals (-0.061733 to -0.797062); cry2_5crystal_per_structure_benchmark.csv shows full minus dry BEDROC20 negative on 4/5 CRY2 crystals (-0.166744 to -0.689907; +0.116180 on 4MLP).",
+      "note": "",
+      "recomputed_from": "",
+      "open_question": false,
+      "why": "we tested it and it is false. A RESULT, not a gap \u2014 it raises no open question, and it carries a caveat on every number resting on it."
+    }
+  ],
+  "contradictions": []
+}

@@ -1,0 +1,118 @@
+@prefix cc: <https://w3id.org/claimcheck/ns#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix spdx: <http://spdx.org/rdf/terms#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/dataset/gci_flexible_pocket_and_480cyc_closure> a dcat:Dataset ;
+    dct:description """Pre-registered CPU staging and control verification bundle for experiment F4 on 2026-12-27,
+prior to launching RTX 4090 GPU production runs.
+
+1. Scope: Arm 4B stages 32 active-wall 44-window x 100-cycle GCI REX tasks comparing
+   rigid-pocket vs Trp399-free (CRY1 6KX4, 7DLI: 8 pairs = 16 tasks) and Trp417-free
+   (CRY2 4I6E, 7EJ9: 8 pairs = 16 tasks). Arm 4A stages 32 bidirectional wet/dry
+   44-window x 480-cycle SPO-GCMC tasks across EV-A71 HS001 (16 tasks = 8 pairs),
+   CRY1 7DLI (8 tasks = 4 pairs), and CRY2 7V8Z (8 tasks = 4 pairs).
+2. Primary sources: CRY1/CRY2 coordinates, clearances, Adams-B 44-window schedule
+   (max dB <= 0.875 over [-24.25, -4.0]), and SHA-256 digests derive from
+   deliverables/cry1_cry2_paper_deck_and_data_2026-12-23.zip; EV-A71 HS001 coordinates
+   and SHA-256 digests derive from ev71_gci_titration_pilot/data/mapped_centre.json.
+   Only deposited RCSB PDB CRY1/CRY2 structures are permitted; quarantined non-PDB
+   structures are strictly excluded.
+3. Empirical RTX 4090 budgets: Arm 4B (k = 6 packed, 2.15 GPU-h/task) totals
+   68.80 GPU-h (about 2.9 d on 1x RTX 4090, 17.2 h on 4x, 8.6 h on 8x).
+   Arm 4A (k = 4 packed, 5.00 GPU-h/task) totals 160.00 GPU-h (about 6.7 d on
+   1x RTX 4090, 1.7 d on 4x, 20.0 h on 8x).
+4. Controls: Known-answer checks verify staging invariants, Guard-8 GPU-hour
+   arithmetic (< 1e-6), 8 clean fixtures accepted, and 3D rigid sphere-offset recovery
+   centered at +2.50 angstrom; negative controls verify 8 planted bad fixtures refused
+   and a seeded Gaussian null variate over 32 rows centered near zero.
+5. No simulation outputs fabricated: all physical GCI free-energy, leak, and hysteresis
+   closure outcomes remain untested and pre-registered in context.pending.toml.""" ;
+    dct:hasVersion "0.1.0" ;
+    dct:identifier "gci_flexible_pocket_and_480cyc_closure" ;
+    dct:issued "2026-12-27" ;
+    dct:license "CC-BY-4.0" ;
+    dct:title "Flexible-Sidechain Trp399/Trp417 Active-Wall GCI REX (Arm 4B) and 480-Cycle Bidirectional SPO-GCMC Hysteresis Closure (Arm 4A) Staging & Control Audit" ;
+    dcat:distribution <https://w3id.org/claimcheck/distribution/data_clean_gci_fixtures_8.csv>,
+        <https://w3id.org/claimcheck/distribution/data_cry1_flex_16.csv>,
+        <https://w3id.org/claimcheck/distribution/data_cry2_flex_16.csv>,
+        <https://w3id.org/claimcheck/distribution/data_hyst_480cyc_32.csv>,
+        <https://w3id.org/claimcheck/distribution/data_planted_gci_bad_8.csv>,
+        <https://w3id.org/claimcheck/distribution/data_wall_offset_ka_8.csv> ;
+    cc:claimsChecked 10 ;
+    cc:claimsRefuted 0 ;
+    cc:claimsUnverifiable 4 .
+
+<https://w3id.org/claimcheck/checksum/data_clean_gci_fixtures_8.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "95769ec348bed10bfce600f502f6552ebba7a1f2a6dd548d8754efc11cce2f3b" .
+
+<https://w3id.org/claimcheck/checksum/data_cry1_flex_16.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "7870941c933567751fd5c891d0d4ca8173a9422bdc21bcb4cd0f08950ddf383f" .
+
+<https://w3id.org/claimcheck/checksum/data_cry2_flex_16.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "342947b0e9faabe9178473d6fae4e0733fecf83cbc091ee7ff80acc743fe3d25" .
+
+<https://w3id.org/claimcheck/checksum/data_hyst_480cyc_32.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "a3867676b820c5604e291fe15eabb8184686cfb24b0dabecfc2c3a13d7866f29" .
+
+<https://w3id.org/claimcheck/checksum/data_planted_gci_bad_8.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "a6c5eb205040a8a6fa06f49df2b329023d3c39b4f20a106886cca1abbca33d0b" .
+
+<https://w3id.org/claimcheck/checksum/data_wall_offset_ka_8.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "b20c9a340603152aa8c39369d14bfa4c876d60db4a57f315ed162c8e35609bbc" .
+
+<https://w3id.org/claimcheck/distribution/data_clean_gci_fixtures_8.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "clean_gci_fixtures_8.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_clean_gci_fixtures_8.csv> ;
+    dcat:byteSize "1524"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/clean_gci_fixtures_8.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_cry1_flex_16.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "cry1_flex_16.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_cry1_flex_16.csv> ;
+    dcat:byteSize "13118"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/cry1_flex_16.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_cry2_flex_16.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "cry2_flex_16.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_cry2_flex_16.csv> ;
+    dcat:byteSize "13152"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/cry2_flex_16.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_hyst_480cyc_32.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "hyst_480cyc_32.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_hyst_480cyc_32.csv> ;
+    dcat:byteSize "25731"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/hyst_480cyc_32.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_planted_gci_bad_8.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "planted_gci_bad_8.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_planted_gci_bad_8.csv> ;
+    dcat:byteSize "1711"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/planted_gci_bad_8.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_wall_offset_ka_8.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "wall_offset_ka_8.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_wall_offset_ka_8.csv> ;
+    dcat:byteSize "1115"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/wall_offset_ka_8.csv" ;
+    dcat:mediaType "text/csv" .
+

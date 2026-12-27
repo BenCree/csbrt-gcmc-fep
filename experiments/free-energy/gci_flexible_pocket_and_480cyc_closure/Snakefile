@@ -1,0 +1,79 @@
+# Layer 1: Snakemake workflow for F4 (gci_flexible_pocket_and_480cyc_closure).
+#
+#   snakemake -n                        # always first: read the job list
+#   snakemake -c1                       # stage all 6 CSVs and adjudicate claims
+#   python3 -m claimcheck.grading .     # what may now be quoted, and why not
+
+import importlib.util as _ilu
+from pathlib import Path as _Path
+import sys as _sys
+
+if _ilu.find_spec("claimcheck") is None and _Path("/home/ben/code/claimcheck").is_dir():
+    _sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+ARCHIVE_ZIP = "../../../deliverables/cry1_cry2_paper_deck_and_data_2026-12-23.zip"
+EV71_META = "../ev71_gci_titration_pilot/data/mapped_centre.json"
+
+
+rule all:
+    input:
+        "data/cry1_flex_16.csv",
+        "data/cry2_flex_16.csv",
+        "data/hyst_480cyc_32.csv",
+        "data/planted_gci_bad_8.csv",
+        "data/clean_gci_fixtures_8.csv",
+        "data/wall_offset_ka_8.csv",
+        "results/claims.json",
+        "results/belief.json",
+        "results/croissant.json",
+        "results/graph.ttl",
+        "results/dcat.ttl",
+
+
+rule stage_cry1_flex:
+    input:
+        script="scripts/stage_cry1_flex.py",
+        archive=ARCHIVE_ZIP,
+    output:
+        "data/cry1_flex_16.csv",
+    shell:
+        "python3 {input.script} --zip {input.archive} --out {output}"
+
+
+rule stage_cry2_flex:
+    input:
+        script="scripts/stage_cry2_flex.py",
+        archive=ARCHIVE_ZIP,
+    output:
+        "data/cry2_flex_16.csv",
+    shell:
+        "python3 {input.script} --zip {input.archive} --out {output}"
+
+
+rule stage_hyst_480cyc:
+    input:
+        script="scripts/stage_hyst_480cyc.py",
+        archive=ARCHIVE_ZIP,
+        ev71_meta=EV71_META,
+    output:
+        "data/hyst_480cyc_32.csv",
+    shell:
+        "python3 {input.script} --zip {input.archive} --ev71-meta {input.ev71_meta} --out {output}"
+
+
+rule stage_controls:
+    input:
+        script="scripts/stage_controls.py",
+        archive=ARCHIVE_ZIP,
+        ev71_meta=EV71_META,
+    output:
+        bad="data/planted_gci_bad_8.csv",
+        clean="data/clean_gci_fixtures_8.csv",
+        offset="data/wall_offset_ka_8.csv",
+    shell:
+        "python3 {input.script} --zip {input.archive} --ev71-meta {input.ev71_meta} "
+        "--out-bad {output.bad} --out-clean {output.clean} --out-offset {output.offset}"
+
+
+include: _CLAIMCHECK_RULES

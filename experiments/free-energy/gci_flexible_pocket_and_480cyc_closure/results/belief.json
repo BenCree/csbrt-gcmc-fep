@@ -1,0 +1,274 @@
+{
+  "summary": {
+    "nodes": 10,
+    "claims": 8,
+    "artefacts": 1,
+    "recomputed": 5,
+    "by_status": {
+      "assumed": 1,
+      "measured": 3,
+      "untested": 4
+    },
+    "stale_pairs": 7,
+    "open_questions": 5,
+    "caveats": 2,
+    "caveat_deliveries": 2,
+    "caveats_undeliverable": 0,
+    "contradictory_triples": 0,
+    "vocabulary": {
+      "predicates": 13,
+      "statuses": 7,
+      "node_kinds": 7,
+      "open_question_statuses": [
+        "assumed",
+        "contested",
+        "untested"
+      ],
+      "caveat_statuses": [
+        "assumed",
+        "contested",
+        "falsified",
+        "untested"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "deposited_pdb_only_inputs",
+      "kind": "reference",
+      "label": "Approved RCSB PDB CRY1/CRY2 entries (6KX4, 7DLI, 4I6E, 7EJ9, 7V8Z) and EV-A71 HS001 UVT2 topology with SHA-256 digests"
+    },
+    {
+      "id": "backbone_restrained_single_frame_gci",
+      "kind": "method",
+      "label": "Prior backbone- and Trp-restrained single-frame 44-window active-wall GCI REX baseline (B1/B2)"
+    },
+    {
+      "id": "flex_sidechain_active_wall_gci",
+      "kind": "method",
+      "label": "Arm 4B flexible-sidechain Trp399/Trp417 (k_Trp = 0) active-wall 44-window x 100-cycle GCI REX"
+    },
+    {
+      "id": "spo_gcmc_480cyc_44win",
+      "kind": "method",
+      "label": "Arm 4A 480-cycle 44-window bidirectional wet/dry SPO-GCMC sampling protocol"
+    },
+    {
+      "id": "receipt_and_wall_validator",
+      "kind": "method",
+      "label": "Two-sided staging validator checking PDB-only, unique seeds, 44 windows, low-B leak, clearance, SHA-256, and Guard-8 GPU-h"
+    },
+    {
+      "id": "arm4b_cry1_staged_manifest",
+      "kind": "condition",
+      "label": "Sixteen staged Arm 4B CRY1 tasks (8 rigid vs Trp399-free pairs on 6KX4 and 7DLI)"
+    },
+    {
+      "id": "arm4b_cry2_staged_manifest",
+      "kind": "condition",
+      "label": "Sixteen staged Arm 4B CRY2 tasks (8 rigid vs Trp417-free pairs on 4I6E and 7EJ9)"
+    },
+    {
+      "id": "arm4a_480cyc_staged_manifest",
+      "kind": "condition",
+      "label": "Thirty-two staged Arm 4A bidirectional wet/dry 480-cycle SPO-GCMC tasks"
+    },
+    {
+      "id": "hysteresis_closes_at_480cyc",
+      "kind": "quantity",
+      "label": "Post-GPU wet-minus-dry hysteresis closure within [-0.5, 0.5] kcal/mol across EV-A71 HS001, CRY1 7DLI, and CRY2 7V8Z"
+    },
+    {
+      "id": "flex_trp_shifts_gci_rank",
+      "kind": "quantity",
+      "label": "Post-GPU flexible Trp399/Trp417 versus rigid-pocket GCI free-energy shift and site-rank sensitivity"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "flex_sidechain_active_wall_gci --supersedes--> backbone_restrained_single_frame_gci",
+      "subject": "flex_sidechain_active_wall_gci",
+      "predicate": "supersedes",
+      "object": "backbone_restrained_single_frame_gci",
+      "status": "assumed",
+      "evidence": "",
+      "note": "",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "arm4b_cry1_staged_manifest --depends_on--> deposited_pdb_only_inputs",
+      "subject": "arm4b_cry1_staged_manifest",
+      "predicate": "depends_on",
+      "object": "deposited_pdb_only_inputs",
+      "status": "untested",
+      "evidence": "",
+      "note": "",
+      "recomputed_from": "CRY1_FLEX_STAGE_KNOWN_ANSWER"
+    },
+    {
+      "claim": "arm4b_cry2_staged_manifest --depends_on--> deposited_pdb_only_inputs",
+      "subject": "arm4b_cry2_staged_manifest",
+      "predicate": "depends_on",
+      "object": "deposited_pdb_only_inputs",
+      "status": "untested",
+      "evidence": "",
+      "note": "",
+      "recomputed_from": "CRY2_FLEX_STAGE_KNOWN_ANSWER"
+    },
+    {
+      "claim": "arm4a_480cyc_staged_manifest --depends_on--> deposited_pdb_only_inputs",
+      "subject": "arm4a_480cyc_staged_manifest",
+      "predicate": "depends_on",
+      "object": "deposited_pdb_only_inputs",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.8911, 1] for the share = 1 (32 of 32 task_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 4.66e-10 against 0.5), 32 independent task_uid(s), nothing resampled lies within the claimed range [0.8, 1]",
+      "note": "",
+      "recomputed_from": "HYST_480CYC_STAGE_KNOWN_ANSWER"
+    },
+    {
+      "claim": "receipt_and_wall_validator --is_validated_against--> deposited_pdb_only_inputs",
+      "subject": "receipt_and_wall_validator",
+      "predicate": "is_validated_against",
+      "object": "deposited_pdb_only_inputs",
+      "status": "measured",
+      "evidence": "claimed 2.5 lies within the 95% CI [2.337, 2.663] for mean = 2.5, resampling 8 case_id(s)",
+      "note": "",
+      "recomputed_from": "WALL_OFFSET_KNOWN_ANSWER"
+    },
+    {
+      "claim": "arm4b_cry1_staged_manifest --is_validated_against--> receipt_and_wall_validator",
+      "subject": "arm4b_cry1_staged_manifest",
+      "predicate": "is_validated_against",
+      "object": "receipt_and_wall_validator",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 fixture_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture_id(s), nothing resampled lies within the claimed range [0.5, 1]",
+      "note": "",
+      "recomputed_from": "CLEAN_FIXTURES_PASS_KNOWN_ANSWER"
+    },
+    {
+      "claim": "hysteresis_closes_at_480cyc --depends_on--> spo_gcmc_480cyc_44win",
+      "subject": "hysteresis_closes_at_480cyc",
+      "predicate": "depends_on",
+      "object": "spo_gcmc_480cyc_44win",
+      "status": "untested",
+      "evidence": "",
+      "note": "",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "flex_trp_shifts_gci_rank --depends_on--> flex_sidechain_active_wall_gci",
+      "subject": "flex_trp_shifts_gci_rank",
+      "predicate": "depends_on",
+      "object": "flex_sidechain_active_wall_gci",
+      "status": "untested",
+      "evidence": "",
+      "note": "",
+      "recomputed_from": ""
+    }
+  ],
+  "rests_on": {
+    "f4_cpu_staging_gate": [
+      "arm4b_cry1_staged_manifest",
+      "arm4b_cry2_staged_manifest",
+      "arm4a_480cyc_staged_manifest",
+      "receipt_and_wall_validator"
+    ]
+  },
+  "open_questions": [
+    {
+      "claim": "flex_sidechain_active_wall_gci --supersedes--> backbone_restrained_single_frame_gci",
+      "status": "assumed",
+      "subject": "flex_sidechain_active_wall_gci",
+      "predicate": "supersedes",
+      "object": "backbone_restrained_single_frame_gci",
+      "predicate_means": "subject replaces object. Records that a replacement happened; it does not by itself make anything out of date.",
+      "why_open": "taken as true, never tested",
+      "note": "",
+      "recomputed_from": "",
+      "defined_in": ""
+    },
+    {
+      "claim": "arm4b_cry1_staged_manifest --depends_on--> deposited_pdb_only_inputs",
+      "status": "untested",
+      "subject": "arm4b_cry1_staged_manifest",
+      "predicate": "depends_on",
+      "object": "deposited_pdb_only_inputs",
+      "predicate_means": "subject's value changes if object changes",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "",
+      "recomputed_from": "CRY1_FLEX_STAGE_KNOWN_ANSWER",
+      "defined_in": ""
+    },
+    {
+      "claim": "arm4b_cry2_staged_manifest --depends_on--> deposited_pdb_only_inputs",
+      "status": "untested",
+      "subject": "arm4b_cry2_staged_manifest",
+      "predicate": "depends_on",
+      "object": "deposited_pdb_only_inputs",
+      "predicate_means": "subject's value changes if object changes",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "",
+      "recomputed_from": "CRY2_FLEX_STAGE_KNOWN_ANSWER",
+      "defined_in": ""
+    },
+    {
+      "claim": "hysteresis_closes_at_480cyc --depends_on--> spo_gcmc_480cyc_44win",
+      "status": "untested",
+      "subject": "hysteresis_closes_at_480cyc",
+      "predicate": "depends_on",
+      "object": "spo_gcmc_480cyc_44win",
+      "predicate_means": "subject's value changes if object changes",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "",
+      "recomputed_from": "",
+      "defined_in": ""
+    },
+    {
+      "claim": "flex_trp_shifts_gci_rank --depends_on--> flex_sidechain_active_wall_gci",
+      "status": "untested",
+      "subject": "flex_trp_shifts_gci_rank",
+      "predicate": "depends_on",
+      "object": "flex_sidechain_active_wall_gci",
+      "predicate_means": "subject's value changes if object changes",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "",
+      "recomputed_from": "",
+      "defined_in": ""
+    }
+  ],
+  "caveats": [
+    {
+      "artefact": "f4_cpu_staging_gate",
+      "rests_on": [
+        "arm4b_cry1_staged_manifest"
+      ],
+      "claim": "arm4b_cry1_staged_manifest --depends_on--> deposited_pdb_only_inputs",
+      "subject": "arm4b_cry1_staged_manifest",
+      "predicate": "depends_on",
+      "object": "deposited_pdb_only_inputs",
+      "status": "untested",
+      "evidence": "",
+      "note": "",
+      "recomputed_from": "CRY1_FLEX_STAGE_KNOWN_ANSWER",
+      "open_question": true,
+      "why": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim."
+    },
+    {
+      "artefact": "f4_cpu_staging_gate",
+      "rests_on": [
+        "arm4b_cry2_staged_manifest"
+      ],
+      "claim": "arm4b_cry2_staged_manifest --depends_on--> deposited_pdb_only_inputs",
+      "subject": "arm4b_cry2_staged_manifest",
+      "predicate": "depends_on",
+      "object": "deposited_pdb_only_inputs",
+      "status": "untested",
+      "evidence": "",
+      "note": "",
+      "recomputed_from": "CRY2_FLEX_STAGE_KNOWN_ANSWER",
+      "open_question": true,
+      "why": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim."
+    }
+  ],
+  "contradictions": []
+}

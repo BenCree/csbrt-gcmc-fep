@@ -1,0 +1,641 @@
+# openfe_interleaved_spo_rbfe (F3): Pre-GPU specification, staging, Guard-8 GPU-hour
+# reconciliation, fail-closed controls, exact known-answer checks, and belief graph
+# for masked active-wall SPO-GCMC interleaved inside OpenFE 1.10.0 HREX lambda windows
+# with adaptive lambda scheduling targeting BP4 >= 0.30 swap acceptance.
+#
+# NO RBFE ddG values are computed or fabricated here. Post-GPU hypotheses for Stage 3A
+# (Hsp90 3RLP, 13 real edges x 3 reps = 39 tasks) and Stage 3B (CRY1 + CRY2 star maps,
+# 16 neutral PDB-only edges x 3 reps = 48 tasks) live in context.pending.toml under
+# family = "spo_hrex_f3".
+
+[project]
+name = "openfe_interleaved_spo_rbfe"
+title = "F3 pre-GPU specification and staging for masked active-wall SPO-GCMC interleaved inside OpenFE 1.10.0 HREX across Hsp90 3RLP and CRY1/CRY2 star maps"
+context = "Pre-GPU verification bundle for F3. Stage 3A stages all 13 real Hsp90 3RLP edges x 3 replicates (39 tasks; W903 clash tracked on cmpd_13 -> cmpd_17; 22 initial lambda windows on ring-breaking edges cmpd_9 -> cmpd_7 and cmpd_9 -> cmpd_8; 156.0 GPU-h at 2.5 ns/win or 312.0 GPU-h at 5.0 ns/win). Stage 3B stages 8 neutral PDB-only CRY1 edges around KL001 (cry1_7dli) and 8 neutral PDB-only CRY2 edges around SHP656 (cry2_7v8z/cry2_7ej9) x 3 replicates (48 tasks; 192.0 GPU-h at 2.5 ns/win or 384.0 GPU-h at 5.0 ns/win). Empirical RTX 4090 timing basis derives from the j0/j1 fep_ab on/off ratio (9,855 / 4,218 s = 2.34x; 4.00 GPU-h/task at 2.5 ns/win, 8.00 GPU-h/task at 5.0 ns/win). Exact Clopper-Pearson 95% intervals at n=24 put the lower bound for 24/24 at 0.8575, so CRY1/CRY2 binomial_count checks use [0.85, 1.0]; Hsp90 at n=39 puts 39/39 at 0.9097 and uses [0.9, 1.0]; hook contract at n=12 uses [0.7, 1.0]; 8-fixture controls use [0.0, 0.5] and [0.5, 1.0]."
+
+# --------------------------------------------------------------------------
+# DATASETS (8 computed CSVs built by Snakefile rules from read-only sources)
+# --------------------------------------------------------------------------
+
+[[datasets]]
+id = "hook_contract_12"
+origin = "computed"
+level = "reference"
+files = ["data/hook_contract_12.csv"]
+title = "12-item masked active-wall SPO-GCMC + OpenFE 1.10.0 HREX interface contract verified read-only against csbrt/src/csbrt"
+resampling_unit = "contract_id"
+
+[[datasets]]
+id = "hsp90_39_tasks"
+origin = "computed"
+level = "reference"
+files = ["data/hsp90_39_tasks.csv"]
+title = "Stage 3A manifest: 13 real Hsp90 3RLP edges x 3 replicates (39 tasks) with ring-breaking 22-window flags, W903 tracking on cmpd_13->cmpd_17, and Guard-8 GPU-hour reconciliation"
+resampling_unit = "task_id"
+
+[[datasets]]
+id = "cry1_24_tasks"
+origin = "computed"
+level = "reference"
+files = ["data/cry1_24_tasks.csv"]
+title = "Stage 3B CRY1 manifest: 8 neutral PDB-only star-map edges around KL001 (cry1_7dli) x 3 replicates (24 tasks) with Guard-8 GPU-hour reconciliation"
+resampling_unit = "task_id"
+
+[[datasets]]
+id = "cry2_24_tasks"
+origin = "computed"
+level = "reference"
+files = ["data/cry2_24_tasks.csv"]
+title = "Stage 3B CRY2 manifest: 8 neutral PDB-only star-map edges around SHP656 (cry2_7v8z/cry2_7ej9) x 3 replicates (24 tasks) with Guard-8 GPU-hour reconciliation"
+resampling_unit = "task_id"
+
+[[datasets]]
+id = "planted_hrex_bad_8"
+origin = "computed"
+level = "test_case"
+files = ["data/planted_hrex_bad_8.csv"]
+title = "8 planted single-defect HREX/SPO specs evaluated through fail-closed validate_spo_hrex_spec"
+resampling_unit = "fixture_id"
+
+[[datasets]]
+id = "clean_hrex_fixtures_8"
+origin = "computed"
+level = "test_case"
+files = ["data/clean_hrex_fixtures_8.csv"]
+title = "8 clean HREX/SPO specs across 3RLP, cry1_7dli, cry2_7v8z, and cry2_7ej9 evaluated through validate_spo_hrex_spec"
+resampling_unit = "fixture_id"
+
+[[datasets]]
+id = "cycle_closure_ka_8"
+origin = "computed"
+level = "test_case"
+files = ["data/cycle_closure_ka_8.csv"]
+title = "8 synthetic 3-edge thermodynamic cycles constructed from exact ligand potentials yielding 0.0 kcal/mol closure"
+resampling_unit = "cycle_id"
+
+[[datasets]]
+id = "frame_offset_ka_8"
+origin = "computed"
+level = "test_case"
+files = ["data/frame_offset_ka_8.csv"]
+title = "8 synthetic non-coplanar 3D coordinate frames with rigid +2.50 angstrom bound/free leg translation recovered by centroid difference"
+resampling_unit = "frame_id"
+
+# --------------------------------------------------------------------------
+# VARIABLES (UDUNITS-2 units declared explicitly)
+# --------------------------------------------------------------------------
+
+[[variables]]
+dataset = "hook_contract_12"
+name = "contract_id"
+unit = "1"
+description = "Unique identifier for each of the 12 SPO-GCMC/OpenFE HREX interface contract items."
+
+[[variables]]
+dataset = "hook_contract_12"
+name = "verified_in_spec_ok"
+unit = "1"
+description = "Binary indicator (1 if programmatic AST/regex/YAML/git checks against read-only csbrt/src/csbrt passed)."
+
+[[variables]]
+dataset = "hsp90_39_tasks"
+name = "task_id"
+unit = "1"
+description = "Unique Stage 3A task identifier (13 edges x 3 replicates = 39)."
+
+[[variables]]
+dataset = "hsp90_39_tasks"
+name = "staged_ok"
+unit = "1"
+description = "Binary indicator (1 if Stage 3A Hsp90 task satisfied all pre-GPU staging invariants)."
+
+[[variables]]
+dataset = "hsp90_39_tasks"
+name = "unique_seed_ok"
+unit = "1"
+description = "Binary indicator (1 if run_seed and gcmc_seed are globally unique and disjoint from Stage-2 seeds)."
+
+[[variables]]
+dataset = "hsp90_39_tasks"
+name = "zero_charge_ok"
+unit = "1"
+description = "Binary indicator (1 if net formal charge change chg_diff == 0)."
+
+[[variables]]
+dataset = "hsp90_39_tasks"
+name = "guard8_reconciled_ok"
+unit = "1"
+description = "Binary indicator (1 if wall_seconds * gres_gpu / 3600 exactly equals gpu_hours for both 2.5 ns and 5.0 ns tiers)."
+
+[[variables]]
+dataset = "hsp90_39_tasks"
+name = "gpu_hours_2p5ns"
+unit = "h"
+description = "Planned RTX 4090 GPU-hours per task at 2.5 ns/window (4.00 GPU-h/task; 39 tasks = 156.0 GPU-h)."
+
+[[variables]]
+dataset = "hsp90_39_tasks"
+name = "gpu_hours_5ns"
+unit = "h"
+description = "Planned RTX 4090 GPU-hours per task at 5.0 ns/window (8.00 GPU-h/task; 39 tasks = 312.0 GPU-h)."
+
+[[variables]]
+dataset = "hsp90_39_tasks"
+name = "random_gaussian"
+unit = "1"
+description = "Seeded standard normal draw (seed 20261227) across 39 Hsp90 tasks serving as null control."
+
+[[variables]]
+dataset = "cry1_24_tasks"
+name = "task_id"
+unit = "1"
+description = "Unique Stage 3B CRY1 task identifier (8 edges x 3 replicates = 24)."
+
+[[variables]]
+dataset = "cry1_24_tasks"
+name = "staged_ok"
+unit = "1"
+description = "Binary indicator (1 if Stage 3B CRY1 task satisfied all pre-GPU staging invariants)."
+
+[[variables]]
+dataset = "cry1_24_tasks"
+name = "unique_seed_ok"
+unit = "1"
+description = "Binary indicator (1 if CRY1 run_seed and gcmc_seed are unique and disjoint from Hsp90 and CRY2)."
+
+[[variables]]
+dataset = "cry1_24_tasks"
+name = "zero_charge_ok"
+unit = "1"
+description = "Binary indicator (1 if ligand_b_charge_e == hub_charge_e == 0, chg_diff == 0)."
+
+[[variables]]
+dataset = "cry1_24_tasks"
+name = "pdb_only_ok"
+unit = "1"
+description = "Binary indicator (1 if strictly PDB-only structure cry1_7dli verified accepted_rcsb_pdb_ok == 1)."
+
+[[variables]]
+dataset = "cry1_24_tasks"
+name = "guard8_reconciled_ok"
+unit = "1"
+description = "Binary indicator (1 if wall_seconds * gres_gpu / 3600 exactly equals gpu_hours for both 2.5 ns and 5.0 ns tiers)."
+
+[[variables]]
+dataset = "cry1_24_tasks"
+name = "gpu_hours_2p5ns"
+unit = "h"
+description = "Planned RTX 4090 GPU-hours per CRY1 task at 2.5 ns/window (4.00 GPU-h/task; 24 tasks = 96.0 GPU-h)."
+
+[[variables]]
+dataset = "cry1_24_tasks"
+name = "gpu_hours_5ns"
+unit = "h"
+description = "Planned RTX 4090 GPU-hours per CRY1 task at 5.0 ns/window (8.00 GPU-h/task; 24 tasks = 192.0 GPU-h)."
+
+[[variables]]
+dataset = "cry2_24_tasks"
+name = "task_id"
+unit = "1"
+description = "Unique Stage 3B CRY2 task identifier (8 edges x 3 replicates = 24)."
+
+[[variables]]
+dataset = "cry2_24_tasks"
+name = "staged_ok"
+unit = "1"
+description = "Binary indicator (1 if Stage 3B CRY2 task satisfied all pre-GPU staging invariants)."
+
+[[variables]]
+dataset = "cry2_24_tasks"
+name = "unique_seed_ok"
+unit = "1"
+description = "Binary indicator (1 if CRY2 run_seed and gcmc_seed are unique and disjoint from Hsp90 and CRY1)."
+
+[[variables]]
+dataset = "cry2_24_tasks"
+name = "zero_charge_ok"
+unit = "1"
+description = "Binary indicator (1 if ligand_b_charge_e == hub_charge_e == 0, chg_diff == 0)."
+
+[[variables]]
+dataset = "cry2_24_tasks"
+name = "pdb_only_ok"
+unit = "1"
+description = "Binary indicator (1 if strictly PDB-only structure cry2_7v8z or cry2_7ej9 verified accepted_rcsb_pdb_ok == 1)."
+
+[[variables]]
+dataset = "cry2_24_tasks"
+name = "guard8_reconciled_ok"
+unit = "1"
+description = "Binary indicator (1 if wall_seconds * gres_gpu / 3600 exactly equals gpu_hours for both 2.5 ns and 5.0 ns tiers)."
+
+[[variables]]
+dataset = "cry2_24_tasks"
+name = "gpu_hours_2p5ns"
+unit = "h"
+description = "Planned RTX 4090 GPU-hours per CRY2 task at 2.5 ns/window (4.00 GPU-h/task; 24 tasks = 96.0 GPU-h)."
+
+[[variables]]
+dataset = "cry2_24_tasks"
+name = "gpu_hours_5ns"
+unit = "h"
+description = "Planned RTX 4090 GPU-hours per CRY2 task at 5.0 ns/window (8.00 GPU-h/task; 24 tasks = 192.0 GPU-h)."
+
+[[variables]]
+dataset = "planted_hrex_bad_8"
+name = "fixture_id"
+unit = "1"
+description = "Identifier for each of the 8 single-defect HREX/SPO fixtures."
+
+[[variables]]
+dataset = "planted_hrex_bad_8"
+name = "falsely_accepted"
+unit = "1"
+description = "Binary indicator (1 if a planted defective spec slipped past validate_spo_hrex_spec; expected 0)."
+
+[[variables]]
+dataset = "clean_hrex_fixtures_8"
+name = "fixture_id"
+unit = "1"
+description = "Identifier for each of the 8 clean HREX/SPO fixtures."
+
+[[variables]]
+dataset = "clean_hrex_fixtures_8"
+name = "accepted_ok"
+unit = "1"
+description = "Binary indicator (1 if a clean spec passed validate_spo_hrex_spec; expected 1)."
+
+[[variables]]
+dataset = "cycle_closure_ka_8"
+name = "cycle_id"
+unit = "1"
+description = "Identifier for each of the 8 synthetic 3-edge thermodynamic cycles."
+
+[[variables]]
+dataset = "cycle_closure_ka_8"
+name = "cycle_closure_kcal"
+unit = "kcal/mol"
+description = "Sum ddg_ab + ddg_bc + ddg_ca around a synthetic 3-edge thermodynamic cycle (exact ground truth 0.0 kcal/mol)."
+
+[[variables]]
+dataset = "frame_offset_ka_8"
+name = "frame_id"
+unit = "1"
+description = "Identifier for each of the 8 synthetic 3D rigid-frame translation tests."
+
+[[variables]]
+dataset = "frame_offset_ka_8"
+name = "recovered_offset_a"
+unit = "angstrom"
+description = "Euclidean magnitude of rigid bound-minus-free centroid translation recovered from synthetic 3D coordinates (exact ground truth 2.50 angstrom)."
+
+# --------------------------------------------------------------------------
+# RELATIONSHIPS (pre-GPU staging, Guard-8, known answers, and controls)
+# --------------------------------------------------------------------------
+
+[[relationships]]
+id = "HOOK_CONTRACT_12_VERIFIED"
+x = "hook_contract_12.verified_in_spec_ok"
+y = "hook_contract_12.verified_in_spec_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.7, 1.0]
+resampling_unit = "contract_id"
+[relationships.evidence]
+source = "Read-only programmatic inspection of csbrt/src/csbrt/{prepare_fep.py,run_fep_leg.py,gci_rex.py,seeding.py,pipeline_utils.py,openfe_settings.yaml} confirming 12/12 SPO-GCMC/OpenFE HREX hook contract items."
+locator = "data/hook_contract_12.csv :: verified_in_spec_ok"
+extracted_by = "scripts/spec_hrex_spo_hook.py"
+
+[[relationships]]
+id = "HSP90_39_STAGED_OK"
+x = "hsp90_39_tasks.staged_ok"
+y = "hsp90_39_tasks.staged_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.9, 1.0]
+resampling_unit = "task_id"
+[relationships.evidence]
+source = "All 13 real Hsp90 3RLP edges from hsp90_3rlp_openfe/data/edges.csv and full_195_tasks.tsv staged x 3 replicates (39 tasks) with W903 tracking on cmpd_13->cmpd_17 and 22-window flags on ring-breaking edges."
+locator = "data/hsp90_39_tasks.csv :: staged_ok"
+extracted_by = "scripts/stage_hsp90_39.py"
+
+[[relationships]]
+id = "HSP90_39_UNIQUE_SEEDS_OK"
+x = "hsp90_39_tasks.unique_seed_ok"
+y = "hsp90_39_tasks.unique_seed_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.9, 1.0]
+resampling_unit = "task_id"
+[relationships.evidence]
+source = "Stage 3A deterministic seed namespaces (300100000+, 300110000+) verified unique and disjoint from all Stage-2 full_195_tasks.tsv seeds."
+locator = "data/hsp90_39_tasks.csv :: unique_seed_ok"
+extracted_by = "scripts/stage_hsp90_39.py"
+
+[[relationships]]
+id = "HSP90_39_ZERO_CHARGE_OK"
+x = "hsp90_39_tasks.zero_charge_ok"
+y = "hsp90_39_tasks.zero_charge_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.9, 1.0]
+resampling_unit = "task_id"
+[relationships.evidence]
+source = "All 13 real Hsp90 3RLP edges verified chg_diff == 0 against hsp90_3rlp_openfe/data/edges.csv."
+locator = "data/hsp90_39_tasks.csv :: zero_charge_ok"
+extracted_by = "scripts/stage_hsp90_39.py"
+
+[[relationships]]
+id = "HSP90_39_GUARD8_OK"
+x = "hsp90_39_tasks.guard8_reconciled_ok"
+y = "hsp90_39_tasks.guard8_reconciled_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.9, 1.0]
+resampling_unit = "task_id"
+[relationships.evidence]
+source = "Guard-8 arithmetic reconciliation wall_seconds * gres_gpu / 3600 == gpu_hours verified across all 39 Hsp90 tasks for both 2.5 ns/win (4.00 GPU-h/task = 156.0 GPU-h) and 5.0 ns/win (8.00 GPU-h/task = 312.0 GPU-h)."
+locator = "data/hsp90_39_tasks.csv :: guard8_reconciled_ok, gpu_hours_2p5ns, gpu_hours_5ns"
+extracted_by = "scripts/stage_hsp90_39.py"
+
+[[relationships]]
+id = "CRY1_24_STAGED_OK"
+x = "cry1_24_tasks.staged_ok"
+y = "cry1_24_tasks.staged_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.85, 1.0]
+resampling_unit = "task_id"
+[relationships.evidence]
+source = "8 neutral PDB-only CRY1 star-map edges around KL001 (cry1_7dli) staged x 3 replicates (24 tasks) from deliverables/cry1_cry2_paper_deck_and_data_2026-12-23.zip; exact CP lower bound for 24/24 is 0.8575."
+locator = "data/cry1_24_tasks.csv :: staged_ok"
+extracted_by = "scripts/stage_cry1_24.py"
+
+[[relationships]]
+id = "CRY1_24_ZERO_CHARGE_OK"
+x = "cry1_24_tasks.zero_charge_ok"
+y = "cry1_24_tasks.zero_charge_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.85, 1.0]
+resampling_unit = "task_id"
+[relationships.evidence]
+source = "All 8 CRY1 star-map leads verified ligand_charge_e == 0 against stage3_water_scored_candidates.csv and staged_cohort_12.csv (charged ITBM_13188, ITBM_31109, ITBM_31978, ITBM_32191 excluded)."
+locator = "data/cry1_24_tasks.csv :: zero_charge_ok"
+extracted_by = "scripts/stage_cry1_24.py"
+
+[[relationships]]
+id = "CRY1_24_PDB_ONLY_OK"
+x = "cry1_24_tasks.pdb_only_ok"
+y = "cry1_24_tasks.pdb_only_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.85, 1.0]
+resampling_unit = "task_id"
+[relationships.evidence]
+source = "Strictly PDB-only receptor cry1_7dli (7DLI) verified accepted_rcsb_pdb_ok == 1 in pdb_only_structures_18.csv."
+locator = "data/cry1_24_tasks.csv :: pdb_only_ok"
+extracted_by = "scripts/stage_cry1_24.py"
+
+[[relationships]]
+id = "CRY1_24_UNIQUE_SEEDS_OK"
+x = "cry1_24_tasks.unique_seed_ok"
+y = "cry1_24_tasks.unique_seed_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.85, 1.0]
+resampling_unit = "task_id"
+[relationships.evidence]
+source = "Stage 3B CRY1 deterministic seed namespaces (300200000+, 300210000+) verified unique and disjoint from Hsp90 and CRY2."
+locator = "data/cry1_24_tasks.csv :: unique_seed_ok"
+extracted_by = "scripts/stage_cry1_24.py"
+
+[[relationships]]
+id = "CRY1_24_GUARD8_OK"
+x = "cry1_24_tasks.guard8_reconciled_ok"
+y = "cry1_24_tasks.guard8_reconciled_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.85, 1.0]
+resampling_unit = "task_id"
+[relationships.evidence]
+source = "Guard-8 arithmetic reconciliation wall_seconds * gres_gpu / 3600 == gpu_hours verified across all 24 CRY1 tasks for both 2.5 ns/win (4.00 GPU-h/task = 96.0 GPU-h) and 5.0 ns/win (8.00 GPU-h/task = 192.0 GPU-h)."
+locator = "data/cry1_24_tasks.csv :: guard8_reconciled_ok, gpu_hours_2p5ns, gpu_hours_5ns"
+extracted_by = "scripts/stage_cry1_24.py"
+
+[[relationships]]
+id = "CRY2_24_STAGED_OK"
+x = "cry2_24_tasks.staged_ok"
+y = "cry2_24_tasks.staged_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.85, 1.0]
+resampling_unit = "task_id"
+[relationships.evidence]
+source = "8 neutral PDB-only CRY2 star-map edges around SHP656 (cry2_7v8z/cry2_7ej9) staged x 3 replicates (24 tasks) from deliverables/cry1_cry2_paper_deck_and_data_2026-12-23.zip; exact CP lower bound for 24/24 is 0.8575."
+locator = "data/cry2_24_tasks.csv :: staged_ok"
+extracted_by = "scripts/stage_cry2_24.py"
+
+[[relationships]]
+id = "CRY2_24_ZERO_CHARGE_OK"
+x = "cry2_24_tasks.zero_charge_ok"
+y = "cry2_24_tasks.zero_charge_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.85, 1.0]
+resampling_unit = "task_id"
+[relationships.evidence]
+source = "All 8 CRY2 star-map leads verified ligand_charge_e == 0 against stage3_water_scored_candidates.csv and staged_cohort_12.csv (charged ITBM_13188, ITBM_11435, ITBM_13863 excluded)."
+locator = "data/cry2_24_tasks.csv :: zero_charge_ok"
+extracted_by = "scripts/stage_cry2_24.py"
+
+[[relationships]]
+id = "CRY2_24_PDB_ONLY_OK"
+x = "cry2_24_tasks.pdb_only_ok"
+y = "cry2_24_tasks.pdb_only_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.85, 1.0]
+resampling_unit = "task_id"
+[relationships.evidence]
+source = "Strictly PDB-only receptors cry2_7v8z (7V8Z) and cry2_7ej9 (7EJ9, Trp417-in) verified accepted_rcsb_pdb_ok == 1 in pdb_only_structures_18.csv."
+locator = "data/cry2_24_tasks.csv :: pdb_only_ok"
+extracted_by = "scripts/stage_cry2_24.py"
+
+[[relationships]]
+id = "CRY2_24_UNIQUE_SEEDS_OK"
+x = "cry2_24_tasks.unique_seed_ok"
+y = "cry2_24_tasks.unique_seed_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.85, 1.0]
+resampling_unit = "task_id"
+[relationships.evidence]
+source = "Stage 3B CRY2 deterministic seed namespaces (300300000+, 300310000+) verified unique and disjoint from Hsp90 and CRY1."
+locator = "data/cry2_24_tasks.csv :: unique_seed_ok"
+extracted_by = "scripts/stage_cry2_24.py"
+
+[[relationships]]
+id = "CRY2_24_GUARD8_OK"
+x = "cry2_24_tasks.guard8_reconciled_ok"
+y = "cry2_24_tasks.guard8_reconciled_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.85, 1.0]
+resampling_unit = "task_id"
+[relationships.evidence]
+source = "Guard-8 arithmetic reconciliation wall_seconds * gres_gpu / 3600 == gpu_hours verified across all 24 CRY2 tasks for both 2.5 ns/win (4.00 GPU-h/task = 96.0 GPU-h) and 5.0 ns/win (8.00 GPU-h/task = 192.0 GPU-h)."
+locator = "data/cry2_24_tasks.csv :: guard8_reconciled_ok, gpu_hours_2p5ns, gpu_hours_5ns"
+extracted_by = "scripts/stage_cry2_24.py"
+
+[[relationships]]
+id = "CYCLE_CLOSURE_KNOWN_ANSWER"
+x = "cycle_closure_ka_8.cycle_closure_kcal"
+y = "cycle_closure_ka_8.cycle_closure_kcal"
+kind = "value"
+method = "mean"
+claimed = 0.0
+resampling_unit = "cycle_id"
+[relationships.evidence]
+source = "KNOWN ANSWER: exact synthetic 3-edge cycle closure equals 0.0 kcal/mol (4-decimal CSV round-trip)"
+locator = "data/cycle_closure_ka_8.csv :: cycle_closure_kcal"
+extracted_by = "scripts/stage_controls.py"
+
+[[relationships]]
+id = "FRAME_OFFSET_KNOWN_ANSWER"
+x = "frame_offset_ka_8.recovered_offset_a"
+y = "frame_offset_ka_8.recovered_offset_a"
+kind = "value"
+method = "mean"
+claimed = 2.50
+resampling_unit = "frame_id"
+[relationships.evidence]
+source = "KNOWN ANSWER: rigid +2.50 angstrom bound/free leg frame offset recovered (PDB 3-decimal round-trip)"
+locator = "data/frame_offset_ka_8.csv :: recovered_offset_a"
+extracted_by = "scripts/stage_controls.py"
+
+[[relationships]]
+id = "PLANTED_BAD_REFUSED_CONTROL"
+x = "planted_hrex_bad_8.falsely_accepted"
+y = "planted_hrex_bad_8.falsely_accepted"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.5]
+resampling_unit = "fixture_id"
+[relationships.evidence]
+source = "NEGATIVE CONTROL: 8 planted defective HREX/SPO specs (unmasked active GCMC, missing free-leg padding, non-zero net charge, duplicate seed, BP4 swap < 0.30, quarantined non-PDB structure, unreconciled GPU-hours, ring-breaking < 15 windows) must all be refused (0/8 falsely accepted)."
+locator = "data/planted_hrex_bad_8.csv :: falsely_accepted"
+extracted_by = "scripts/stage_controls.py"
+
+[[relationships]]
+id = "CLEAN_FIXTURES_PASS_KNOWN_ANSWER"
+x = "clean_hrex_fixtures_8.accepted_ok"
+y = "clean_hrex_fixtures_8.accepted_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+resampling_unit = "fixture_id"
+[relationships.evidence]
+source = "KNOWN ANSWER: 8 clean HREX/SPO fixtures spanning 3RLP, cry1_7dli, cry2_7v8z, and cry2_7ej9 must all pass validate_spo_hrex_spec (8/8 accepted)."
+locator = "data/clean_hrex_fixtures_8.csv :: accepted_ok"
+extracted_by = "scripts/stage_controls.py"
+
+[[relationships]]
+id = "RANDOM_GAUSSIAN_NULL_CONTROL"
+x = "hsp90_39_tasks.random_gaussian"
+y = "hsp90_39_tasks.random_gaussian"
+kind = "value"
+method = "mean"
+claimed_range = [-0.75, 0.75]
+resampling_unit = "task_id"
+[relationships.evidence]
+source = "RANDOM CONTROL: Seeded gauss(0, 1) variate (seed 20261227) over 39 Hsp90 tasks confirms mean stays within [-0.75, 0.75]."
+locator = "data/hsp90_39_tasks.csv :: random_gaussian"
+extracted_by = "scripts/stage_hsp90_39.py"
+
+# --------------------------------------------------------------------------
+# BELIEF GRAPH (F3 supersedes static S0 HREX; staging guards + untested GPU claims)
+# --------------------------------------------------------------------------
+
+[belief]
+nodes = [
+  { id = "interleaved_spo_hrex", kind = "method", label = "F3 masked active-wall SPO-GCMC interleaved inside OpenFE 1.10.0 HREX with adaptive lambda schedule targeting BP4 >= 0.30" },
+  { id = "static_s0_seeded_hrex", kind = "method", label = "Stage-2 static S0 gcmc_seeded OpenFE 1.10.0 HREX (fixed 11/22 windows; static W903 clash on cmpd_13->cmpd_17; 89/385 legs BP4 >= 0.30)" },
+  { id = "spo_hrex_hook_contract", kind = "condition", label = "12-item csbrt read-only masked active-wall SPO-GCMC/OpenFE HREX interface contract" },
+  { id = "hsp90_3rlp_staged_39", kind = "condition", label = "Stage 3A Hsp90 3RLP 13-edge x 3-rep manifest (39 tasks; W903 tracked; 22-win ring-breaking)" },
+  { id = "cry1_7dli_staged_24", kind = "condition", label = "Stage 3B CRY1 KL001 cry1_7dli 8-edge x 3-rep neutral PDB-only manifest (24 tasks)" },
+  { id = "cry2_7v8z_7ej9_staged_24", kind = "condition", label = "Stage 3B CRY2 SHP656 cry2_7v8z/cry2_7ej9 8-edge x 3-rep neutral PDB-only manifest (24 tasks)" },
+  { id = "hrex_spec_validator", kind = "method", label = "Fail-closed validate_spo_hrex_spec pre-GPU acceptance gate" },
+  { id = "thermo_geometry_known_answers", kind = "reference", label = "Exact synthetic 3-edge cycle closure (0.0 kcal/mol) and rigid frame offset (+2.50 angstrom) known answers" },
+  { id = "hsp90_w903_clash_resolved", kind = "quantity", label = "Post-GPU resolution of cmpd_13 -> cmpd_17 static W903 clash and Stage 3A BP4 >= 0.30 swap acceptance" },
+  { id = "cry1_cry2_isoform_ddg_ranked", kind = "quantity", label = "Post-GPU prospective CRY1/CRY2 isoform-selectivity ddG ranking across 16 neutral PDB-only star-map edges" },
+]
+
+claims = [
+  { subject = "interleaved_spo_hrex", predicate = "supersedes", object = "static_s0_seeded_hrex", status = "by_construction", note = "F3 interleaves masked active-wall SPO-GCMC inside HREX windows with adaptive lambda placement targeting BP4 >= 0.30 to resolve the static W903 clash on cmpd_13->cmpd_17 and Stage-2 swap shortfalls (89/385 legs >= 0.30)." },
+  { subject = "spo_hrex_hook_contract", predicate = "is_precondition_of", object = "interleaved_spo_hrex", tested_by = "HOOK_CONTRACT_12_VERIFIED" },
+  { subject = "hsp90_3rlp_staged_39", predicate = "is_precondition_of", object = "interleaved_spo_hrex", tested_by = "HSP90_39_STAGED_OK" },
+  { subject = "cry1_7dli_staged_24", predicate = "is_precondition_of", object = "interleaved_spo_hrex", tested_by = "CRY1_24_STAGED_OK" },
+  { subject = "cry2_7v8z_7ej9_staged_24", predicate = "is_precondition_of", object = "interleaved_spo_hrex", tested_by = "CRY2_24_STAGED_OK" },
+  { subject = "hrex_spec_validator", predicate = "is_validated_against", object = "spo_hrex_hook_contract", tested_by = "PLANTED_BAD_REFUSED_CONTROL" },
+  { subject = "hrex_spec_validator", predicate = "is_validated_against", object = "thermo_geometry_known_answers", tested_by = "CLEAN_FIXTURES_PASS_KNOWN_ANSWER" },
+  { subject = "thermo_geometry_known_answers", predicate = "is_precondition_of", object = "hsp90_3rlp_staged_39", tested_by = "CYCLE_CLOSURE_KNOWN_ANSWER" },
+  { subject = "thermo_geometry_known_answers", predicate = "is_precondition_of", object = "cry1_7dli_staged_24", tested_by = "FRAME_OFFSET_KNOWN_ANSWER" },
+  { subject = "hsp90_w903_clash_resolved", predicate = "depends_on", object = "interleaved_spo_hrex", status = "untested", note = "Prospective Stage 3A post-GPU outcome awaiting 156.0 GPU-h (2.5 ns/win) or 312.0 GPU-h (5.0 ns/win) RTX 4090 execution." },
+  { subject = "cry1_cry2_isoform_ddg_ranked", predicate = "depends_on", object = "interleaved_spo_hrex", status = "untested", note = "Prospective Stage 3B post-GPU outcome awaiting 192.0 GPU-h (2.5 ns/win) or 384.0 GPU-h (5.0 ns/win) RTX 4090 execution." },
+]
+
+# --------------------------------------------------------------------------
+# MULTI-AGENT RESEARCH WORKFLOW (Anthropic orchestrator-worker best practices)
+# Checked by: python check_bestpractices.py --paper multi_agent_research --root .
+# --------------------------------------------------------------------------
+[research]
+schema = "anthropic-multi-agent-research-v1"
+source = "https://www.anthropic.com/research/multi-agent-research-system"
+pattern = "orchestrator-worker"
+memory = "research/plan.md"
+subagent_log = "research/subagents.jsonl"
+artifacts_dir = "data"
+citation_gate = "results/claims.json"
+primary_sources_only = true
+require_controls = true
+require_known_answer = true
+max_parallel_subagents = 5
+min_parallel_tools = 3
+
+[research.roles.lead_researcher]
+decides = "strategy, effort tier, subagent decomposition, synthesis, stop/iterate"
+never_decides = "statistical verdicts or values without claimcheck recomputation"
+persists_plan_to = "research/plan.md"
+
+[research.roles.subagent]
+decides = "search queries, interleaved tool evaluation, artifact writing in owned paths"
+never_decides = "scope outside task_boundaries or final citations/verdicts"
+required_brief_fields = ["objective", "output_format", "tools_and_sources", "task_boundaries"]
+handoff = "filesystem"
+
+[research.roles.citation_agent]
+decides = "claim-to-source attribution, evidence locators, end-state verification"
+never_decides = "new hypotheses or editing pre-registered predictions"
+verifies = ["claimcheck.validate", "claimcheck.relate", "claimcheck.scrutiny", "claimcheck.grading"]
+
+[research.effort_scaling.simple]
+max_agents = 1
+min_tool_calls = 3
+max_tool_calls = 10
+when = "Single fact-finding or one focused claim check."
+
+[research.effort_scaling.comparison]
+min_subagents = 2
+max_subagents = 4
+min_tool_calls_per_subagent = 10
+max_tool_calls_per_subagent = 15
+when = "Direct comparison across 2-4 conditions, baselines, or sources."
+
+[research.effort_scaling.complex]
+min_subagents = 5
+max_subagents = 15
+wave_size = 5
+min_tool_calls_per_subagent = 10
+max_tool_calls_per_subagent = 25
+when = "Breadth-first multi-source investigation exceeding one context window."

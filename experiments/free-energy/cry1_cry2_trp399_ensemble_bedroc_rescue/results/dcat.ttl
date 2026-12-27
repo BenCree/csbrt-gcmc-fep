@@ -1,0 +1,116 @@
+@prefix cc: <https://w3id.org/claimcheck/ns#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix spdx: <http://spdx.org/rdf/terms#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/dataset/cry1_cry2_trp399_ensemble_bedroc_rescue> a dcat:Dataset ;
+    dct:description """STAGED 2026-12-27 BEFORE ANY GPU ENSEMBLE DOCKING OR BEDROC RUNS EXIST.
+
+Six-line lab-book summary:
+1. Question: Does 4-state Trp399/Trp417 rotamer-basin ensemble cross-docking (Trp-in: 6LUE/7V8Z; Trp-mid: 6KX4/4I6E; Trp-out: 7DLI/7EJ9; flipped-chi2: 6KX7/6KX8) followed by 0.8 ns SPO side-chain relaxation and MACE-POLAR-1M/UMA rescoring rescue early active recognition (BEDROC20, alpha=20.0) and ROC-AUC relative to dry docking and heavy-atom size across 129 CRY1 and 123 CRY2 Butina clusters?
+2. Files, rows, and independent units: Four basin manifests (data/basin_in_252.csv, data/basin_mid_252.csv, data/basin_out_252.csv, data/basin_chi2_252.csv; 252 rows each = 1,008 tasks across 168 k=6 packed batches; independent unit cluster_id or task_id), plus controls (data/planted_ensemble_bad_8.csv, data/clean_ensemble_fixtures_8.csv, data/chi_offset_ka_8.csv; 8 rows each, independent unit fixture_id). Zero docking or BEDROC predictions are fabricated here; post-GPU claims are pre-registered in context.pending.toml.
+3. Method and provenance: Strictly deposited RCSB entries serve as receptor templates; two CRY1 ligand clusters (butina_c4625, butina_c4626) are tagged internal_xstal_pending_rcsb_ligand while zero quarantined crystal receptors are used. Note that primary table cry2_crystals_8.csv labels 7EJ9 (TH301, 527.11 A^3 pocket cavity, chi1=179.931 deg, chi2=88.873 deg) as Trp417-in; source_trp_rotamer preserves that literal annotation while rotamer_basin records Trp-out per the F2 panel definition.
+4. Controls and known answers: Staging completeness and Guard-8 gpu_hours reconciliation across all 4 basins, TIP_OFFSET_KNOWN_ANSWER (+2.50 angstrom rigid CH2 tip displacement recovered through PDB %.3f rounding across 4 antipodal direction pairs), PLANTED_BAD_REFUSED_CONTROL (8 planted bad fixtures refused), CLEAN_FIXTURES_PASS_KNOWN_ANSWER (8 clean RCSB fixtures accepted), and RANDOM_GAUSSIAN_NULL_CONTROL (seeded N(0,1) over 252 clusters).
+5. Units: Distance offsets use angstrom; binary flags use boolean; counts use count; seeds and IDs use identifier; MD duration uses ns; wall time uses s; compute budget uses GPU-h; dihedrals use degree; pocket volume uses angstrom^3; dimensionless null draws use 1.
+6. Expected compute cost: 1,008 ensemble tasks packed k=6 at 0.8 ns SPO relax + MACE-POLAR-1M/UMA scoring = 82.80 GPU-h on RTX 4090 (~3.5 d on 1x RTX 4090, ~20.7 h on 4x RTX 4090, ~10.4 h on 8x RTX 4090). Staging and local verification cost 0.00 GPU-h.""" ;
+    dct:hasVersion "0.1.0" ;
+    dct:identifier "cry1_cry2_trp399_ensemble_bedroc_rescue" ;
+    dct:issued "2026-12-27" ;
+    dct:license "CC-BY-4.0" ;
+    dct:title "Does 4-state Trp399/Trp417 rotamer-basin ensemble cross-docking with 0.8 ns SPO relaxation and MACE-POLAR-1M/UMA scoring rescue CRY1/CRY2 BEDROC20 over dry docking?" ;
+    dcat:distribution <https://w3id.org/claimcheck/distribution/data_basin_chi2_252.csv>,
+        <https://w3id.org/claimcheck/distribution/data_basin_in_252.csv>,
+        <https://w3id.org/claimcheck/distribution/data_basin_mid_252.csv>,
+        <https://w3id.org/claimcheck/distribution/data_basin_out_252.csv>,
+        <https://w3id.org/claimcheck/distribution/data_chi_offset_ka_8.csv>,
+        <https://w3id.org/claimcheck/distribution/data_clean_ensemble_fixtures_8.csv>,
+        <https://w3id.org/claimcheck/distribution/data_planted_ensemble_bad_8.csv> ;
+    cc:claimsChecked 13 ;
+    cc:claimsRefuted 0 ;
+    cc:claimsUnverifiable 0 .
+
+<https://w3id.org/claimcheck/checksum/data_basin_chi2_252.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "79aefdf3f53fe349f3c890023f427dd4a8ad13efbebe6f2482503013ed62e1cd" .
+
+<https://w3id.org/claimcheck/checksum/data_basin_in_252.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "2b4e13978e7e34d15a9686c72b457109bdd8bb54a26c21acb09ad31de14eb7db" .
+
+<https://w3id.org/claimcheck/checksum/data_basin_mid_252.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "07074dd088e7b9f3b8302ebc32181a243a648b1ccc919bfa8531daa1534da2fb" .
+
+<https://w3id.org/claimcheck/checksum/data_basin_out_252.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "3def458c3cf46c009324ab06413c093f1f41cafd0806e0041caaaca2790e15af" .
+
+<https://w3id.org/claimcheck/checksum/data_chi_offset_ka_8.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "822c49fc11cfc85552a0531c4a4fb82b01d33f384bc84b784488c2e4fc21b116" .
+
+<https://w3id.org/claimcheck/checksum/data_clean_ensemble_fixtures_8.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "c491a694c455cc61db66d1cf2067badaa7f9558bdba639da972b5fcf38a8ee62" .
+
+<https://w3id.org/claimcheck/checksum/data_planted_ensemble_bad_8.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "ea06cba44c86f9be5bfedee67f71fb4422d9ce4b7a560683d2db6f706e159f54" .
+
+<https://w3id.org/claimcheck/distribution/data_basin_chi2_252.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "basin_chi2_252.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_basin_chi2_252.csv> ;
+    dcat:byteSize "62909"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/basin_chi2_252.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_basin_in_252.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "basin_in_252.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_basin_in_252.csv> ;
+    dcat:byteSize "60641"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/basin_in_252.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_basin_mid_252.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "basin_mid_252.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_basin_mid_252.csv> ;
+    dcat:byteSize "62538"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/basin_mid_252.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_basin_out_252.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "basin_out_252.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_basin_out_252.csv> ;
+    dcat:byteSize "61418"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/basin_out_252.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_chi_offset_ka_8.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "chi_offset_ka_8.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_chi_offset_ka_8.csv> ;
+    dcat:byteSize "1362"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/chi_offset_ka_8.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_clean_ensemble_fixtures_8.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "clean_ensemble_fixtures_8.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_clean_ensemble_fixtures_8.csv> ;
+    dcat:byteSize "1193"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/clean_ensemble_fixtures_8.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_planted_ensemble_bad_8.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "planted_ensemble_bad_8.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_planted_ensemble_bad_8.csv> ;
+    dcat:byteSize "1534"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/planted_ensemble_bad_8.csv" ;
+    dcat:mediaType "text/csv" .
+

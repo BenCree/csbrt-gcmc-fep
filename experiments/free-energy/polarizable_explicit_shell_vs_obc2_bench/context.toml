@@ -1,0 +1,716 @@
+# F5: polarizable_explicit_shell_vs_obc2_bench
+# Pre-GPU staging, strict-PDB filtering, Guard-8 RTX 4090 budget reconciliation,
+# rigid +2.50 angstrom translation round-trip known answer, and two-sided controls.
+# Post-GPU accuracy claims (MACE-POLAR-1M & UMA explicit 6.0 A shell vs OBC2) are
+# pre-registered in context.pending.toml under family = "explicit_shell_f5".
+
+[project]
+name = "polarizable_explicit_shell_vs_obc2_bench"
+title = "F5 staging benchmark: 20-frame SPO-GCMC explicit 6.0 angstrom hydration-shell MACE-POLAR-1M and UMA cluster subtraction replacing single-frame OBC2 across 76 water_set complexes and 18 deposited CRY1/CRY2 PDBs"
+license = "CC-BY-4.0"
+spdx = "CC-BY-4.0"
+
+[belief]
+nodes = [
+  { id = "waterset_76_manifest", kind = "reference", label = "76 water_set complexes across 8 RCSB targets staged from water_regime_atlas" },
+  { id = "cry_18_strict_pdb_manifest", kind = "reference", label = "18 deposited RCSB PDB CRY1/CRY2 entries excluding 6 quarantined non-PDB structures" },
+  { id = "guard8_rtx4090_budget", kind = "parameter", label = "Guard-8 RTX 4090 GPU-hour ledger (wall_seconds * gres_gpu / (3600 * k_packed))" },
+  { id = "shell_manifest_validator", kind = "method", label = "Two-sided shell-staging validator refusing missing PBC, OBC2 leaks, quarantined PDBs, 500 angstrom drift, and negative seeds" },
+  { id = "explicit_6a_shell_polarizable", kind = "strategy", label = "20-frame SPO-GCMC explicit 6.0 angstrom hydration-shell MACE-POLAR-1M and UMA cluster subtraction" },
+  { id = "single_frame_polarizable_obc2", kind = "strategy", label = "Legacy single-frame polarizable interaction energy paired with continuum OBC2 radii" },
+  { id = "explicit_shell_beats_obc2_on_waterset", kind = "quantity", label = "Prospective post-GPU Spearman, MAE, and 3-body delta3 improvement of explicit 6.0 angstrom shells over single-frame OBC2" },
+]
+claims = [
+  { subject = "explicit_6a_shell_polarizable", predicate = "supersedes", object = "single_frame_polarizable_obc2", status = "by_construction" },
+  { subject = "explicit_6a_shell_polarizable", predicate = "depends_on", object = "waterset_76_manifest", tested_by = "WATERSET_76_STAGED_OK" },
+  { subject = "explicit_6a_shell_polarizable", predicate = "depends_on", object = "cry_18_strict_pdb_manifest", tested_by = "CRY_18_STRICT_PDB_OK" },
+  { subject = "explicit_6a_shell_polarizable", predicate = "depends_on", object = "guard8_rtx4090_budget", tested_by = "GUARD8_BUDGET_RECONCILED_OK" },
+  { subject = "explicit_6a_shell_polarizable", predicate = "is_validated_against", object = "shell_manifest_validator", tested_by = "PLANTED_BAD_REFUSED_CONTROL" },
+  { subject = "shell_manifest_validator", predicate = "is_validated_against", object = "waterset_76_manifest", tested_by = "CLEAN_FIXTURES_PASS_KNOWN_ANSWER" },
+  { subject = "explicit_shell_beats_obc2_on_waterset", predicate = "depends_on", object = "explicit_6a_shell_polarizable", status = "untested" },
+]
+
+# ---------------------------------------------------------------------------
+# Datasets (all 5 produced by Snakemake rules; zero empty or NaN cells)
+# ---------------------------------------------------------------------------
+
+[[datasets]]
+id = "waterset_76_shells"
+origin = "computed"
+level = "reference"
+files = ["data/waterset_76_shells.csv"]
+title = "Staging manifest for 76 water_set complexes across 8 targets (brd4, chk1, hsp90_kung, hsp90_woodhead, scyt_dehyd, taf12, thrombin, urokinase) with 6.0 angstrom shell settings, deterministic seeds, Guard-8 RTX 4090 budgets, and seeded Gaussian null"
+resampling_unit = "complex_id"
+
+[[datasets]]
+id = "cry_18_shells"
+origin = "computed"
+level = "reference"
+files = ["data/cry_18_shells.csv"]
+title = "Staging manifest for 18 strictly deposited RCSB PDB CRY1/CRY2 entries (10 CRY1, 8 CRY2) excluding all 6 quarantined non-PDB structures (an139, an174, tboc, h08)"
+resampling_unit = "structure_id"
+
+[[datasets]]
+id = "planted_shell_defects_8"
+origin = "computed"
+level = "test_case"
+files = ["data/planted_shell_defects_8.csv"]
+title = "Eight deliberately defective explicit-shell staging fixtures evaluated by validate_shell_fixture"
+resampling_unit = "fixture_id"
+
+[[datasets]]
+id = "clean_shell_fixtures_8"
+origin = "computed"
+level = "test_case"
+files = ["data/clean_shell_fixtures_8.csv"]
+title = "Eight valid explicit-shell staging fixtures (including k_packed=2 and k_packed=4 Guard-8 cases) evaluated by validate_shell_fixture"
+resampling_unit = "fixture_id"
+
+[[datasets]]
+id = "offset_ka_8"
+origin = "computed"
+level = "test_case"
+files = ["data/offset_ka_8.csv"]
+title = "Eight Fibonacci-sphere PDB fixed-column rigid +2.50 angstrom translation round-trip recovery checks"
+resampling_unit = "check_id"
+
+# ---------------------------------------------------------------------------
+# Variables (explicit units on every numeric column)
+# ---------------------------------------------------------------------------
+
+[[variables]]
+dataset = "waterset_76_shells"
+name = "complex_id"
+unit = "1"
+description = "Unique water_set complex identifier (target__ligand_slug)."
+
+[[variables]]
+dataset = "waterset_76_shells"
+name = "n_rcsb_waters"
+unit = "1"
+description = "RCSB crystallographic water count from water_regime_atlas."
+
+[[variables]]
+dataset = "waterset_76_shells"
+name = "n_rcsb_buried_waters"
+unit = "1"
+description = "Buried RCSB crystallographic water count from water_regime_atlas."
+
+[[variables]]
+dataset = "waterset_76_shells"
+name = "n_input_waters"
+unit = "1"
+description = "Input prepared water count from water_regime_atlas."
+
+[[variables]]
+dataset = "waterset_76_shells"
+name = "n_pocket_waters_stripped_in_input"
+unit = "1"
+description = "Pocket waters stripped in input structure from water_regime_atlas."
+
+[[variables]]
+dataset = "waterset_76_shells"
+name = "n_target_labile"
+unit = "1"
+description = "Target-level labile edge count from water_regime_atlas."
+
+[[variables]]
+dataset = "waterset_76_shells"
+name = "n_target_dewet_structural"
+unit = "1"
+description = "Target-level dewet structural edge count from water_regime_atlas."
+
+[[variables]]
+dataset = "waterset_76_shells"
+name = "n_target_intact_structural"
+unit = "1"
+description = "Target-level intact structural edge count from water_regime_atlas."
+
+[[variables]]
+dataset = "waterset_76_shells"
+name = "shell_radius_A"
+unit = "angstrom"
+description = "Explicit hydration-shell cutout radius around the ligand-pocket complex."
+
+[[variables]]
+dataset = "waterset_76_shells"
+name = "n_spo_gcmc_frames"
+unit = "1"
+description = "Planned SPO-GCMC frame count per complex."
+
+[[variables]]
+dataset = "waterset_76_shells"
+name = "pbc_enabled"
+unit = "1"
+description = "Indicator (0/1) that periodic boundary conditions are enabled during SPO-GCMC."
+
+[[variables]]
+dataset = "waterset_76_shells"
+name = "obc2_enabled"
+unit = "1"
+description = "Indicator (0/1) that continuum OBC2 radii are enabled (must be 0)."
+
+[[variables]]
+dataset = "waterset_76_shells"
+name = "rng_seed"
+unit = "1"
+description = "Deterministic collision-free positive 31-bit RNG seed."
+
+[[variables]]
+dataset = "waterset_76_shells"
+name = "wall_seconds_gcmc"
+unit = "s"
+description = "Planned RTX 4090 wall seconds for 20-frame SPO-GCMC sampling per complex."
+
+[[variables]]
+dataset = "waterset_76_shells"
+name = "wall_seconds_mlip"
+unit = "s"
+description = "Planned RTX 4090 wall seconds for MACE-POLAR-1M and UMA 6.0 angstrom shell batch per complex."
+
+[[variables]]
+dataset = "waterset_76_shells"
+name = "wall_seconds"
+unit = "s"
+description = "Total planned RTX 4090 wall seconds per complex."
+
+[[variables]]
+dataset = "waterset_76_shells"
+name = "gres_gpu"
+unit = "1"
+description = "Allocated RTX 4090 GPU count per task."
+
+[[variables]]
+dataset = "waterset_76_shells"
+name = "k_packed"
+unit = "1"
+description = "Tasks packed concurrently per GPU allocation."
+
+[[variables]]
+dataset = "waterset_76_shells"
+name = "gpu_hours"
+unit = "h"
+description = "Planned Guard-8 RTX 4090 GPU-hours per complex."
+
+[[variables]]
+dataset = "waterset_76_shells"
+name = "guard8_abs_err_gpu_h"
+unit = "h"
+description = "Absolute difference between gpu_hours and wall_seconds * gres_gpu / (3600 * k_packed)."
+
+[[variables]]
+dataset = "waterset_76_shells"
+name = "guard8_reconciled_ok"
+unit = "1"
+description = "Indicator (0/1) that Guard-8 budget residual is strictly below 1e-6 h."
+
+[[variables]]
+dataset = "waterset_76_shells"
+name = "staged_ok"
+unit = "1"
+description = "Indicator (0/1) that all staging invariants hold for the water_set complex."
+
+[[variables]]
+dataset = "waterset_76_shells"
+name = "gaussian_null"
+unit = "1"
+description = "Seeded standard normal draw (seed 20261227) for RANDOM_GAUSSIAN_NULL_CONTROL."
+
+[[variables]]
+dataset = "cry_18_shells"
+name = "structure_id"
+unit = "1"
+description = "Deposited RCSB PDB CRY1/CRY2 structure identifier from verified_structures_24.csv."
+
+[[variables]]
+dataset = "cry_18_shells"
+name = "is_deposited_pdb"
+unit = "1"
+description = "Indicator (0/1) that structure corresponds to a deposited RCSB PDB entry."
+
+[[variables]]
+dataset = "cry_18_shells"
+name = "is_quarantined_non_pdb"
+unit = "1"
+description = "Indicator (0/1) that structure matches a quarantined non-PDB token (must be 0)."
+
+[[variables]]
+dataset = "cry_18_shells"
+name = "charge_readback_ok"
+unit = "1"
+description = "Upstream charge-neutrality verification flag from verified_structures_24.csv."
+
+[[variables]]
+dataset = "cry_18_shells"
+name = "no_uncapped_gap_ok"
+unit = "1"
+description = "Upstream uncapped-backbone-gap check flag from verified_structures_24.csv."
+
+[[variables]]
+dataset = "cry_18_shells"
+name = "box_density_g_cm3"
+unit = "g/cm3"
+description = "Upstream NPT box density from verified_structures_24.csv."
+
+[[variables]]
+dataset = "cry_18_shells"
+name = "pocket_ca_rmsd_A"
+unit = "angstrom"
+description = "Upstream NPT pocket C-alpha RMSD from verified_structures_24.csv."
+
+[[variables]]
+dataset = "cry_18_shells"
+name = "prior_npt_gpu_hours"
+unit = "h"
+description = "Historical 1.0 ns NPT prep GPU-hours recorded in verified_structures_24.csv."
+
+[[variables]]
+dataset = "cry_18_shells"
+name = "shell_radius_A"
+unit = "angstrom"
+description = "Explicit hydration-shell cutout radius around the pocket complex."
+
+[[variables]]
+dataset = "cry_18_shells"
+name = "n_spo_gcmc_frames"
+unit = "1"
+description = "Planned SPO-GCMC frame count per complex."
+
+[[variables]]
+dataset = "cry_18_shells"
+name = "pbc_enabled"
+unit = "1"
+description = "Indicator (0/1) that periodic boundary conditions are enabled during SPO-GCMC."
+
+[[variables]]
+dataset = "cry_18_shells"
+name = "obc2_enabled"
+unit = "1"
+description = "Indicator (0/1) that continuum OBC2 radii are enabled (must be 0)."
+
+[[variables]]
+dataset = "cry_18_shells"
+name = "rng_seed"
+unit = "1"
+description = "Deterministic collision-free positive 31-bit RNG seed."
+
+[[variables]]
+dataset = "cry_18_shells"
+name = "wall_seconds_gcmc"
+unit = "s"
+description = "Planned RTX 4090 wall seconds for 20-frame SPO-GCMC sampling per complex."
+
+[[variables]]
+dataset = "cry_18_shells"
+name = "wall_seconds_mlip"
+unit = "s"
+description = "Planned RTX 4090 wall seconds for MACE-POLAR-1M and UMA 6.0 angstrom shell batch per complex."
+
+[[variables]]
+dataset = "cry_18_shells"
+name = "wall_seconds"
+unit = "s"
+description = "Total planned RTX 4090 wall seconds per complex."
+
+[[variables]]
+dataset = "cry_18_shells"
+name = "gres_gpu"
+unit = "1"
+description = "Allocated RTX 4090 GPU count per task."
+
+[[variables]]
+dataset = "cry_18_shells"
+name = "k_packed"
+unit = "1"
+description = "Tasks packed concurrently per GPU allocation."
+
+[[variables]]
+dataset = "cry_18_shells"
+name = "gpu_hours"
+unit = "h"
+description = "Planned Guard-8 RTX 4090 GPU-hours per complex."
+
+[[variables]]
+dataset = "cry_18_shells"
+name = "guard8_abs_err_gpu_h"
+unit = "h"
+description = "Absolute difference between gpu_hours and wall_seconds * gres_gpu / (3600 * k_packed)."
+
+[[variables]]
+dataset = "cry_18_shells"
+name = "guard8_reconciled_ok"
+unit = "1"
+description = "Indicator (0/1) that Guard-8 budget residual is strictly below 1e-6 h."
+
+[[variables]]
+dataset = "cry_18_shells"
+name = "strict_pdb_ok"
+unit = "1"
+description = "Indicator (0/1) that structure is a deposited PDB entry passing all staging invariants."
+
+[[variables]]
+dataset = "planted_shell_defects_8"
+name = "fixture_id"
+unit = "1"
+description = "Unique defective fixture identifier."
+
+[[variables]]
+dataset = "planted_shell_defects_8"
+name = "shell_radius_A"
+unit = "angstrom"
+description = "Fixture hydration-shell cutout radius."
+
+[[variables]]
+dataset = "planted_shell_defects_8"
+name = "n_spo_gcmc_frames"
+unit = "1"
+description = "Fixture SPO-GCMC frame count."
+
+[[variables]]
+dataset = "planted_shell_defects_8"
+name = "pbc_enabled"
+unit = "1"
+description = "Fixture PBC flag (0/1)."
+
+[[variables]]
+dataset = "planted_shell_defects_8"
+name = "obc2_enabled"
+unit = "1"
+description = "Fixture OBC2 continuum flag (0/1)."
+
+[[variables]]
+dataset = "planted_shell_defects_8"
+name = "asymptote_500a_drift_A"
+unit = "angstrom"
+description = "Planted half-cell asymptotic displacement drift."
+
+[[variables]]
+dataset = "planted_shell_defects_8"
+name = "rng_seed"
+unit = "1"
+description = "Fixture RNG seed."
+
+[[variables]]
+dataset = "planted_shell_defects_8"
+name = "wall_seconds"
+unit = "s"
+description = "Fixture wall-clock seconds."
+
+[[variables]]
+dataset = "planted_shell_defects_8"
+name = "gres_gpu"
+unit = "1"
+description = "Fixture GPU count."
+
+[[variables]]
+dataset = "planted_shell_defects_8"
+name = "k_packed"
+unit = "1"
+description = "Fixture concurrent task packing count."
+
+[[variables]]
+dataset = "planted_shell_defects_8"
+name = "gpu_hours"
+unit = "h"
+description = "Fixture billed GPU-hours."
+
+[[variables]]
+dataset = "planted_shell_defects_8"
+name = "expected_valid"
+unit = "1"
+description = "Ground-truth validity indicator (0 for all planted defects)."
+
+[[variables]]
+dataset = "planted_shell_defects_8"
+name = "falsely_accepted"
+unit = "1"
+description = "Indicator (0/1) that validator falsely accepted a defective fixture."
+
+[[variables]]
+dataset = "clean_shell_fixtures_8"
+name = "fixture_id"
+unit = "1"
+description = "Unique clean fixture identifier."
+
+[[variables]]
+dataset = "clean_shell_fixtures_8"
+name = "shell_radius_A"
+unit = "angstrom"
+description = "Fixture hydration-shell cutout radius."
+
+[[variables]]
+dataset = "clean_shell_fixtures_8"
+name = "n_spo_gcmc_frames"
+unit = "1"
+description = "Fixture SPO-GCMC frame count."
+
+[[variables]]
+dataset = "clean_shell_fixtures_8"
+name = "pbc_enabled"
+unit = "1"
+description = "Fixture PBC flag (0/1)."
+
+[[variables]]
+dataset = "clean_shell_fixtures_8"
+name = "obc2_enabled"
+unit = "1"
+description = "Fixture OBC2 continuum flag (0/1)."
+
+[[variables]]
+dataset = "clean_shell_fixtures_8"
+name = "asymptote_500a_drift_A"
+unit = "angstrom"
+description = "Fixture half-cell asymptotic displacement drift."
+
+[[variables]]
+dataset = "clean_shell_fixtures_8"
+name = "rng_seed"
+unit = "1"
+description = "Fixture RNG seed."
+
+[[variables]]
+dataset = "clean_shell_fixtures_8"
+name = "wall_seconds"
+unit = "s"
+description = "Fixture wall-clock seconds."
+
+[[variables]]
+dataset = "clean_shell_fixtures_8"
+name = "gres_gpu"
+unit = "1"
+description = "Fixture GPU count."
+
+[[variables]]
+dataset = "clean_shell_fixtures_8"
+name = "k_packed"
+unit = "1"
+description = "Fixture concurrent task packing count."
+
+[[variables]]
+dataset = "clean_shell_fixtures_8"
+name = "gpu_hours"
+unit = "h"
+description = "Fixture billed GPU-hours."
+
+[[variables]]
+dataset = "clean_shell_fixtures_8"
+name = "expected_valid"
+unit = "1"
+description = "Ground-truth validity indicator (1 for all clean fixtures)."
+
+[[variables]]
+dataset = "clean_shell_fixtures_8"
+name = "accepted_ok"
+unit = "1"
+description = "Indicator (0/1) that validator correctly accepted a clean fixture."
+
+[[variables]]
+dataset = "offset_ka_8"
+name = "check_id"
+unit = "1"
+description = "Unique offset known-answer check identifier."
+
+[[variables]]
+dataset = "offset_ka_8"
+name = "applied_offset_A"
+unit = "angstrom"
+description = "Known rigid-body translation magnitude applied to coordinate copy."
+
+[[variables]]
+dataset = "offset_ka_8"
+name = "dx_A"
+unit = "angstrom"
+description = "Applied translation x-component."
+
+[[variables]]
+dataset = "offset_ka_8"
+name = "dy_A"
+unit = "angstrom"
+description = "Applied translation y-component."
+
+[[variables]]
+dataset = "offset_ka_8"
+name = "dz_A"
+unit = "angstrom"
+description = "Applied translation z-component."
+
+[[variables]]
+dataset = "offset_ka_8"
+name = "recovered_offset_A"
+unit = "angstrom"
+description = "Euclidean translation magnitude recovered after PDB fixed-column round-trip."
+
+[[variables]]
+dataset = "offset_ka_8"
+name = "abs_err_A"
+unit = "angstrom"
+description = "Absolute error between recovered and applied 2.50 angstrom translation."
+
+[[variables]]
+dataset = "offset_ka_8"
+name = "pdb_roundtrip_ok"
+unit = "1"
+description = "Indicator (0/1) that PDB round-trip error is within 0.002 angstrom."
+
+# ---------------------------------------------------------------------------
+# Pre-registered Staging & Control Relationships
+# ---------------------------------------------------------------------------
+
+[[relationships]]
+id = "WATERSET_76_STAGED_OK"
+x = "waterset_76_shells.staged_ok"
+y = "waterset_76_shells.staged_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.9, 1.0]
+resampling_unit = "complex_id"
+[relationships.evidence]
+source = "All 76 water_set complexes across 8 targets from water_regime_atlas pass explicit 6.0 angstrom shell, 20-frame SPO-GCMC, PBC-on, OBC2-off, unique positive seed, and Guard-8 staging checks."
+locator = "data/waterset_76_shells.csv :: staged_ok (n=76)"
+extracted_by = "sa_waterset_shells"
+
+[[relationships]]
+id = "CRY_18_STRICT_PDB_OK"
+x = "cry_18_shells.strict_pdb_ok"
+y = "cry_18_shells.strict_pdb_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.8, 1.0]
+resampling_unit = "structure_id"
+[relationships.evidence]
+source = "All 18 deposited RCSB PDB CRY1/CRY2 entries (10 CRY1, 8 CRY2) from verified_structures_24.csv pass strict PDB filtering and staging checks with zero quarantined non-PDB entries (an139, an174, tboc, h08)."
+locator = "data/cry_18_shells.csv :: strict_pdb_ok (n=18)"
+extracted_by = "sa_cry_shells"
+
+[[relationships]]
+id = "GUARD8_BUDGET_RECONCILED_OK"
+x = "waterset_76_shells.guard8_reconciled_ok"
+y = "waterset_76_shells.guard8_reconciled_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.9, 1.0]
+resampling_unit = "complex_id"
+[relationships.evidence]
+source = "Guard-8 RTX 4090 GPU-hour ledger satisfies abs(gpu_hours - wall_seconds * gres_gpu / (3600 * k_packed)) < 1e-6 across all 76 water_set complexes."
+locator = "data/waterset_76_shells.csv :: guard8_reconciled_ok (n=76)"
+extracted_by = "sa_waterset_shells"
+
+[[relationships]]
+id = "CRY_GUARD8_BUDGET_RECONCILED_OK"
+x = "cry_18_shells.guard8_reconciled_ok"
+y = "cry_18_shells.guard8_reconciled_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.8, 1.0]
+resampling_unit = "structure_id"
+[relationships.evidence]
+source = "Guard-8 RTX 4090 GPU-hour ledger satisfies abs(gpu_hours - wall_seconds * gres_gpu / (3600 * k_packed)) < 1e-6 across all 18 deposited CRY1/CRY2 complexes."
+locator = "data/cry_18_shells.csv :: guard8_reconciled_ok (n=18)"
+extracted_by = "sa_cry_shells"
+
+[[relationships]]
+id = "SHELL_OFFSET_KNOWN_ANSWER"
+x = "offset_ka_8.recovered_offset_A"
+y = "offset_ka_8.recovered_offset_A"
+kind = "value"
+method = "mean"
+claimed = 2.50
+resampling_unit = "check_id"
+[relationships.evidence]
+source = "KNOWN ANSWER: rigid +2.50 angstrom translation offset recovered"
+locator = "data/offset_ka_8.csv :: recovered_offset_A (n=8)"
+extracted_by = "sa_controls"
+
+[[relationships]]
+id = "PLANTED_BAD_REFUSED_CONTROL"
+x = "planted_shell_defects_8.falsely_accepted"
+y = "planted_shell_defects_8.falsely_accepted"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.5]
+resampling_unit = "fixture_id"
+[relationships.evidence]
+source = "CONTROL: Eight planted defective shell fixtures (missing PBC, OBC2 leak, quarantined AN139/H08, 500 angstrom half-cell drift, negative seed, wrong 4.0 angstrom radius, omitted Guard-8 k_packed) are all refused by validate_shell_fixture."
+locator = "data/planted_shell_defects_8.csv :: falsely_accepted (n=8)"
+extracted_by = "sa_controls"
+
+[[relationships]]
+id = "CLEAN_FIXTURES_PASS_KNOWN_ANSWER"
+x = "clean_shell_fixtures_8.accepted_ok"
+y = "clean_shell_fixtures_8.accepted_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+resampling_unit = "fixture_id"
+[relationships.evidence]
+source = "KNOWN ANSWER: Eight clean explicit 6.0 angstrom shell fixtures spanning water_set, CRY1, CRY2, and packed RTX 4090 Guard-8 budgets are all accepted by validate_shell_fixture."
+locator = "data/clean_shell_fixtures_8.csv :: accepted_ok (n=8)"
+extracted_by = "sa_controls"
+
+[[relationships]]
+id = "RANDOM_GAUSSIAN_NULL_CONTROL"
+x = "waterset_76_shells.gaussian_null"
+y = "waterset_76_shells.gaussian_null"
+kind = "value"
+method = "mean"
+claimed_range = [-0.75, 0.75]
+resampling_unit = "complex_id"
+[relationships.evidence]
+source = "RANDOM CONTROL: Seeded standard normal Gaussian noise (seed 20261227) over 76 water_set complexes has sample mean bounded well within [-0.75, 0.75]."
+locator = "data/waterset_76_shells.csv :: gaussian_null (n=76)"
+extracted_by = "sa_waterset_shells"
+
+# ---------------------------------------------------------------------------
+# MULTI-AGENT RESEARCH WORKFLOW (Anthropic orchestrator-worker best practices)
+# Checked by: python check_bestpractices.py --paper multi_agent_research --root .
+# ---------------------------------------------------------------------------
+[research]
+schema = "anthropic-multi-agent-research-v1"
+source = "https://www.anthropic.com/research/multi-agent-research-system"
+pattern = "orchestrator-worker"
+memory = "research/plan.md"
+subagent_log = "research/subagents.jsonl"
+artifacts_dir = "data"
+citation_gate = "results/claims.json"
+primary_sources_only = true
+require_controls = true
+require_known_answer = true
+max_parallel_subagents = 5
+min_parallel_tools = 3
+
+[research.roles.lead_researcher]
+decides = "strategy, effort tier, subagent decomposition, synthesis, stop/iterate"
+never_decides = "statistical verdicts or values without claimcheck recomputation"
+persists_plan_to = "research/plan.md"
+
+[research.roles.subagent]
+decides = "search queries, interleaved tool evaluation, artifact writing in owned paths"
+never_decides = "scope outside task_boundaries or final citations/verdicts"
+required_brief_fields = ["objective", "output_format", "tools_and_sources", "task_boundaries"]
+handoff = "filesystem"
+
+[research.roles.citation_agent]
+decides = "claim-to-source attribution, evidence locators, end-state verification"
+never_decides = "new hypotheses or editing pre-registered predictions"
+verifies = ["claimcheck.validate", "claimcheck.relate", "claimcheck.scrutiny", "claimcheck.grading"]
+
+[research.effort_scaling.simple]
+max_agents = 1
+min_tool_calls = 3
+max_tool_calls = 10
+when = "Single fact-finding or one focused claim check."
+
+[research.effort_scaling.comparison]
+min_subagents = 2
+max_subagents = 4
+min_tool_calls_per_subagent = 10
+max_tool_calls_per_subagent = 15
+when = "Direct comparison across 2-4 conditions, baselines, or sources."
+
+[research.effort_scaling.complex]
+min_subagents = 5
+max_subagents = 15
+wave_size = 5
+min_tool_calls_per_subagent = 10
+max_tool_calls_per_subagent = 25
+when = "Breadth-first multi-source investigation exceeding one context window."

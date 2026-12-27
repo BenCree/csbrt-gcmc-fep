@@ -1,0 +1,760 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "gci_flexible_pocket_and_480cyc_closure",
+  "description": "Flexible-Sidechain Trp399/Trp417 Active-Wall GCI REX (Arm 4B) and 480-Cycle Bidirectional SPO-GCMC Hysteresis Closure (Arm 4A) Staging & Control Audit",
+  "https://w3id.org/claimcheck/ns#context": "Pre-registered CPU staging and control verification bundle for experiment F4 on 2026-12-27,\nprior to launching RTX 4090 GPU production runs.\n\n1. Scope: Arm 4B stages 32 active-wall 44-window x 100-cycle GCI REX tasks comparing\n   rigid-pocket vs Trp399-free (CRY1 6KX4, 7DLI: 8 pairs = 16 tasks) and Trp417-free\n   (CRY2 4I6E, 7EJ9: 8 pairs = 16 tasks). Arm 4A stages 32 bidirectional wet/dry\n   44-window x 480-cycle SPO-GCMC tasks across EV-A71 HS001 (16 tasks = 8 pairs),\n   CRY1 7DLI (8 tasks = 4 pairs), and CRY2 7V8Z (8 tasks = 4 pairs).\n2. Primary sources: CRY1/CRY2 coordinates, clearances, Adams-B 44-window schedule\n   (max dB <= 0.875 over [-24.25, -4.0]), and SHA-256 digests derive from\n   deliverables/cry1_cry2_paper_deck_and_data_2026-12-23.zip; EV-A71 HS001 coordinates\n   and SHA-256 digests derive from ev71_gci_titration_pilot/data/mapped_centre.json.\n   Only deposited RCSB PDB CRY1/CRY2 structures are permitted; quarantined non-PDB\n   structures are strictly excluded.\n3. Empirical RTX 4090 budgets: Arm 4B (k = 6 packed, 2.15 GPU-h/task) totals\n   68.80 GPU-h (about 2.9 d on 1x RTX 4090, 17.2 h on 4x, 8.6 h on 8x).\n   Arm 4A (k = 4 packed, 5.00 GPU-h/task) totals 160.00 GPU-h (about 6.7 d on\n   1x RTX 4090, 1.7 d on 4x, 20.0 h on 8x).\n4. Controls: Known-answer checks verify staging invariants, Guard-8 GPU-hour\n   arithmetic (< 1e-6), 8 clean fixtures accepted, and 3D rigid sphere-offset recovery\n   centered at +2.50 angstrom; negative controls verify 8 planted bad fixtures refused\n   and a seeded Gaussian null variate over 32 rows centered near zero.\n5. No simulation outputs fabricated: all physical GCI free-energy, leak, and hysteresis\n   closure outcomes remain untested and pre-registered in context.pending.toml.",
+  "license": "CC-BY-4.0",
+  "version": "0.1.0",
+  "datePublished": "2026-12-27",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_cry1_flex_16_csv",
+      "name": "data_cry1_flex_16_csv",
+      "contentUrl": "../data/cry1_flex_16.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "7870941c933567751fd5c891d0d4ca8173a9422bdc21bcb4cd0f08950ddf383f",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_cry2_flex_16_csv",
+      "name": "data_cry2_flex_16_csv",
+      "contentUrl": "../data/cry2_flex_16.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "342947b0e9faabe9178473d6fae4e0733fecf83cbc091ee7ff80acc743fe3d25",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_hyst_480cyc_32_csv",
+      "name": "data_hyst_480cyc_32_csv",
+      "contentUrl": "../data/hyst_480cyc_32.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "a3867676b820c5604e291fe15eabb8184686cfb24b0dabecfc2c3a13d7866f29",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_planted_gci_bad_8_csv",
+      "name": "data_planted_gci_bad_8_csv",
+      "contentUrl": "../data/planted_gci_bad_8.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "a6c5eb205040a8a6fa06f49df2b329023d3c39b4f20a106886cca1abbca33d0b",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_clean_gci_fixtures_8_csv",
+      "name": "data_clean_gci_fixtures_8_csv",
+      "contentUrl": "../data/clean_gci_fixtures_8.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "95769ec348bed10bfce600f502f6552ebba7a1f2a6dd548d8754efc11cce2f3b",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_wall_offset_ka_8_csv",
+      "name": "data_wall_offset_ka_8_csv",
+      "contentUrl": "../data/wall_offset_ka_8.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "b20c9a340603152aa8c39369d14bfa4c876d60db4a57f315ed162c8e35609bbc",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_cry1_flex_16_csv_records",
+      "name": "data_cry1_flex_16_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "cry1_flex_16",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry1_flex_16_csv_records/staging_verified_ok",
+          "name": "staging_verified_ok",
+          "description": "Boolean indicator that task passes PDB-only, 44-window, unique seed, clearance >= 2.0 A, SHA-256, and Guard-8 budget checks.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry1_flex_16_csv"
+            },
+            "extract": {
+              "column": "staging_verified_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry1_flex_16_csv_records/guard8_budget_ok",
+          "name": "guard8_budget_ok",
+          "description": "Boolean indicator that abs(gpu_hours - wall_seconds * gres_gpu / (3600 * k_packed)) < 1e-6.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry1_flex_16_csv"
+            },
+            "extract": {
+              "column": "guard8_budget_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry1_flex_16_csv_records/gpu_hours",
+          "name": "gpu_hours",
+          "description": "Budgeted packed RTX 4090 GPU-hours per task (k = 6, 2.15 GPU-h/task).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry1_flex_16_csv"
+            },
+            "extract": {
+              "column": "gpu_hours"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "h",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry1_flex_16_csv_records/wall_seconds",
+          "name": "wall_seconds",
+          "description": "Budgeted wall-clock seconds per k = 6 packed RTX 4090 job.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry1_flex_16_csv"
+            },
+            "extract": {
+              "column": "wall_seconds"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "s",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry1_flex_16_csv_records/measured_solute_clearance_A",
+          "name": "measured_solute_clearance_A",
+          "description": "Minimum measured sphere-to-solute heavy-atom clearance in angstroms.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry1_flex_16_csv"
+            },
+            "extract": {
+              "column": "measured_solute_clearance_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "angstrom",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Sixteen staged Arm 4B CRY1 tasks (8 rigid vs Trp399-free pairs on PDB 6KX4 and 7DLI, 44-win x 100-cyc)"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_cry2_flex_16_csv_records",
+      "name": "data_cry2_flex_16_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "cry2_flex_16",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry2_flex_16_csv_records/staging_verified_ok",
+          "name": "staging_verified_ok",
+          "description": "Boolean indicator that task passes PDB-only, 44-window, unique seed, clearance >= 2.0 A, SHA-256, and Guard-8 budget checks.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry2_flex_16_csv"
+            },
+            "extract": {
+              "column": "staging_verified_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry2_flex_16_csv_records/guard8_budget_ok",
+          "name": "guard8_budget_ok",
+          "description": "Boolean indicator that abs(gpu_hours - wall_seconds * gres_gpu / (3600 * k_packed)) < 1e-6.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry2_flex_16_csv"
+            },
+            "extract": {
+              "column": "guard8_budget_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry2_flex_16_csv_records/gpu_hours",
+          "name": "gpu_hours",
+          "description": "Budgeted packed RTX 4090 GPU-hours per task (k = 6, 2.15 GPU-h/task).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry2_flex_16_csv"
+            },
+            "extract": {
+              "column": "gpu_hours"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "h",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry2_flex_16_csv_records/wall_seconds",
+          "name": "wall_seconds",
+          "description": "Budgeted wall-clock seconds per k = 6 packed RTX 4090 job.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry2_flex_16_csv"
+            },
+            "extract": {
+              "column": "wall_seconds"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "s",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_cry2_flex_16_csv_records/measured_solute_clearance_A",
+          "name": "measured_solute_clearance_A",
+          "description": "Minimum measured sphere-to-solute heavy-atom clearance in angstroms.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_cry2_flex_16_csv"
+            },
+            "extract": {
+              "column": "measured_solute_clearance_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "angstrom",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Sixteen staged Arm 4B CRY2 tasks (8 rigid vs Trp417-free pairs on PDB 4I6E and 7EJ9, 44-win x 100-cyc)"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_hyst_480cyc_32_csv_records",
+      "name": "data_hyst_480cyc_32_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "hyst_480cyc_32",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_hyst_480cyc_32_csv_records/staging_verified_ok",
+          "name": "staging_verified_ok",
+          "description": "Boolean indicator that task passes PDB-only, 44-window, unique seed, clearance >= 2.0 A, SHA-256, and Guard-8 budget checks.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_hyst_480cyc_32_csv"
+            },
+            "extract": {
+              "column": "staging_verified_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hyst_480cyc_32_csv_records/guard8_budget_ok",
+          "name": "guard8_budget_ok",
+          "description": "Boolean indicator that abs(gpu_hours - wall_seconds * gres_gpu / (3600 * k_packed)) < 1e-6.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_hyst_480cyc_32_csv"
+            },
+            "extract": {
+              "column": "guard8_budget_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hyst_480cyc_32_csv_records/gpu_hours",
+          "name": "gpu_hours",
+          "description": "Budgeted packed RTX 4090 GPU-hours per task (k = 4, 5.00 GPU-h/task).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hyst_480cyc_32_csv"
+            },
+            "extract": {
+              "column": "gpu_hours"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "h",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hyst_480cyc_32_csv_records/wall_seconds",
+          "name": "wall_seconds",
+          "description": "Budgeted wall-clock seconds per k = 4 packed RTX 4090 job.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hyst_480cyc_32_csv"
+            },
+            "extract": {
+              "column": "wall_seconds"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "s",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hyst_480cyc_32_csv_records/measured_solute_clearance_A",
+          "name": "measured_solute_clearance_A",
+          "description": "Minimum measured sphere-to-solute heavy-atom clearance in angstroms.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hyst_480cyc_32_csv"
+            },
+            "extract": {
+              "column": "measured_solute_clearance_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "angstrom",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_hyst_480cyc_32_csv_records/gaussian_null_kcal_mol",
+          "name": "gaussian_null_kcal_mol",
+          "description": "Seeded synthetic N(0, 1) variate (seed 20261227) for random null calibration only; not a simulation output.",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_hyst_480cyc_32_csv"
+            },
+            "extract": {
+              "column": "gaussian_null_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Thirty-two staged Arm 4A bidirectional wet/dry 44-win x 480-cyc SPO-GCMC tasks (EV-A71 HS001, CRY1 7DLI, CRY2 7V8Z)"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_planted_gci_bad_8_csv_records",
+      "name": "data_planted_gci_bad_8_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "planted_gci_bad_8",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_planted_gci_bad_8_csv_records/falsely_accepted",
+          "name": "falsely_accepted",
+          "description": "Boolean indicator equal to 1 if a planted defective fixture escaped validator refusal (expected 0).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_planted_gci_bad_8_csv"
+            },
+            "extract": {
+              "column": "falsely_accepted"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Eight planted defective GCI fixtures evaluated by the receipt and wall validator (expected refusal)"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_clean_gci_fixtures_8_csv_records",
+      "name": "data_clean_gci_fixtures_8_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "clean_gci_fixtures_8",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_clean_gci_fixtures_8_csv_records/accepted_ok",
+          "name": "accepted_ok",
+          "description": "Boolean indicator equal to 1 if a clean fixture passed every validator invariant (expected 1).",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_clean_gci_fixtures_8_csv"
+            },
+            "extract": {
+              "column": "accepted_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Eight clean GCI fixtures spanning Arms 4A and 4B evaluated by the validator (expected acceptance)"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_wall_offset_ka_8_csv_records",
+      "name": "data_wall_offset_ka_8_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "wall_offset_ka_8",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_wall_offset_ka_8_csv_records/recovered_offset_A",
+          "name": "recovered_offset_A",
+          "description": "Recovered 3D Euclidean rigid sphere-center displacement norm in angstroms (symmetric 2.15..2.85 A, exact mean 2.50 A).",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_wall_offset_ka_8_csv"
+            },
+            "extract": {
+              "column": "recovered_offset_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "angstrom",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Eight rigid 3D sphere-offset recoveries symmetrically centered at +2.50 angstrom across real PDB pocket centroids"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "cry1_flex_16.staging_verified_ok",
+      "y": "cry1_flex_16.staging_verified_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.8,
+        1.0
+      ],
+      "claimedLow": 0.8,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.794093,
+      "ciHigh": 1.0,
+      "nUnits": 16,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the exact 95% Clopper-Pearson CI [0.7941, 1] for the share = 1 (16 of 16 task_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 3.05e-05 against 0.5), 16 independent task_uid(s), nothing resampled straddles a bound of the claimed range [0.8, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "KNOWN ANSWER: All 16 staged Arm 4B CRY1 tasks (PDB 6KX4, 7DLI) pass PDB-only, unique seed, 44-window schedule, clearance >= 2.0 A, SHA-256, and Guard-8 checks.",
+      "evidenceLocator": "scripts/stage_cry1_flex.py -> data/cry1_flex_16.csv",
+      "extractedBy": "sa_cry1_flex_gci",
+      "level": "reference"
+    },
+    {
+      "x": "cry2_flex_16.staging_verified_ok",
+      "y": "cry2_flex_16.staging_verified_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.8,
+        1.0
+      ],
+      "claimedLow": 0.8,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.794093,
+      "ciHigh": 1.0,
+      "nUnits": 16,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the exact 95% Clopper-Pearson CI [0.7941, 1] for the share = 1 (16 of 16 task_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 3.05e-05 against 0.5), 16 independent task_uid(s), nothing resampled straddles a bound of the claimed range [0.8, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "KNOWN ANSWER: All 16 staged Arm 4B CRY2 tasks (PDB 4I6E, 7EJ9) pass PDB-only, unique seed, 44-window schedule, clearance >= 2.0 A, SHA-256, and Guard-8 checks.",
+      "evidenceLocator": "scripts/stage_cry2_flex.py -> data/cry2_flex_16.csv",
+      "extractedBy": "sa_cry2_flex_gci",
+      "level": "reference"
+    },
+    {
+      "x": "hyst_480cyc_32.staging_verified_ok",
+      "y": "hyst_480cyc_32.staging_verified_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.8,
+        1.0
+      ],
+      "claimedLow": 0.8,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.891119,
+      "ciHigh": 1.0,
+      "nUnits": 32,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.8911, 1] for the share = 1 (32 of 32 task_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 4.66e-10 against 0.5), 32 independent task_uid(s), nothing resampled lies within the claimed range [0.8, 1]",
+      "evidenceSource": "KNOWN ANSWER: All 32 staged Arm 4A 480-cycle SPO-GCMC tasks (EV-A71 HS001, CRY1 7DLI, CRY2 7V8Z) pass PDB-only, unique seed, 44-window schedule, clearance >= 2.0 A, SHA-256, and Guard-8 checks.",
+      "evidenceLocator": "scripts/stage_hyst_480cyc.py -> data/hyst_480cyc_32.csv",
+      "extractedBy": "sa_480cyc_hyst",
+      "level": "reference"
+    },
+    {
+      "x": "cry1_flex_16.guard8_budget_ok",
+      "y": "cry1_flex_16.guard8_budget_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.8,
+        1.0
+      ],
+      "claimedLow": 0.8,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.794093,
+      "ciHigh": 1.0,
+      "nUnits": 16,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the exact 95% Clopper-Pearson CI [0.7941, 1] for the share = 1 (16 of 16 task_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 3.05e-05 against 0.5), 16 independent task_uid(s), nothing resampled straddles a bound of the claimed range [0.8, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "KNOWN ANSWER: Every Arm 4B CRY1 row satisfies Guard-8 abs(gpu_hours - wall_seconds * gres_gpu / (3600 * k_packed)) < 1e-6 at k = 6 packed (34.40 GPU-h total).",
+      "evidenceLocator": "data/cry1_flex_16.csv#guard8_budget_ok",
+      "extractedBy": "sa_cry1_flex_gci",
+      "level": "reference"
+    },
+    {
+      "x": "cry2_flex_16.guard8_budget_ok",
+      "y": "cry2_flex_16.guard8_budget_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.8,
+        1.0
+      ],
+      "claimedLow": 0.8,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.794093,
+      "ciHigh": 1.0,
+      "nUnits": 16,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the exact 95% Clopper-Pearson CI [0.7941, 1] for the share = 1 (16 of 16 task_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 3.05e-05 against 0.5), 16 independent task_uid(s), nothing resampled straddles a bound of the claimed range [0.8, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "KNOWN ANSWER: Every Arm 4B CRY2 row satisfies Guard-8 abs(gpu_hours - wall_seconds * gres_gpu / (3600 * k_packed)) < 1e-6 at k = 6 packed (34.40 GPU-h total).",
+      "evidenceLocator": "data/cry2_flex_16.csv#guard8_budget_ok",
+      "extractedBy": "sa_cry2_flex_gci",
+      "level": "reference"
+    },
+    {
+      "x": "hyst_480cyc_32.guard8_budget_ok",
+      "y": "hyst_480cyc_32.guard8_budget_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.8,
+        1.0
+      ],
+      "claimedLow": 0.8,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.891119,
+      "ciHigh": 1.0,
+      "nUnits": 32,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.8911, 1] for the share = 1 (32 of 32 task_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 4.66e-10 against 0.5), 32 independent task_uid(s), nothing resampled lies within the claimed range [0.8, 1]",
+      "evidenceSource": "KNOWN ANSWER: Every Arm 4A row satisfies Guard-8 abs(gpu_hours - wall_seconds * gres_gpu / (3600 * k_packed)) < 1e-6 at k = 4 packed (160.00 GPU-h total).",
+      "evidenceLocator": "data/hyst_480cyc_32.csv#guard8_budget_ok",
+      "extractedBy": "sa_480cyc_hyst",
+      "level": "reference"
+    },
+    {
+      "x": "wall_offset_ka_8.recovered_offset_A",
+      "y": "wall_offset_ka_8.recovered_offset_A",
+      "xUnit": "angstrom",
+      "yUnit": "angstrom",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": 2.5,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 2.5,
+      "ciLow": 2.3375,
+      "ciHigh": 2.6625,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 2.5 lies within the 95% CI [2.337, 2.663] for mean = 2.5, resampling 8 case_id(s)",
+      "evidenceSource": "KNOWN ANSWER: rigid +2.50 angstrom sphere offset recovered",
+      "evidenceLocator": "scripts/stage_controls.py -> data/wall_offset_ka_8.csv#recovered_offset_A",
+      "extractedBy": "sa_controls",
+      "level": "test_case"
+    },
+    {
+      "x": "planted_gci_bad_8.falsely_accepted",
+      "y": "planted_gci_bad_8.falsely_accepted",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        0.5
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 0.5,
+      "estimate": 0.0,
+      "ciLow": 0.0,
+      "ciHigh": 0.369417,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 fixture_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture_id(s), nothing resampled lies within the claimed range [0, 0.5]",
+      "evidenceSource": "CONTROL: Eight planted defective fixtures (permeable leak, duplicate seed, 25-cyc mislabeled as 480, quarantined non-PDB, wrong k_packed, 36 windows, low clearance, corrupt SHA-256) are refused with falsely_accepted = 0.",
+      "evidenceLocator": "scripts/stage_controls.py -> data/planted_gci_bad_8.csv#falsely_accepted",
+      "extractedBy": "sa_controls",
+      "level": "test_case"
+    },
+    {
+      "x": "clean_gci_fixtures_8.accepted_ok",
+      "y": "clean_gci_fixtures_8.accepted_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.630583,
+      "ciHigh": 1.0,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 fixture_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture_id(s), nothing resampled lies within the claimed range [0.5, 1]",
+      "evidenceSource": "KNOWN ANSWER: Eight clean fixtures spanning Arms 4A and 4B pass every validator invariant with accepted_ok = 1.",
+      "evidenceLocator": "scripts/stage_controls.py -> data/clean_gci_fixtures_8.csv#accepted_ok",
+      "extractedBy": "sa_controls",
+      "level": "test_case"
+    },
+    {
+      "x": "hyst_480cyc_32.gaussian_null_kcal_mol",
+      "y": "hyst_480cyc_32.gaussian_null_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        -0.75,
+        0.75
+      ],
+      "claimedLow": -0.75,
+      "claimedHigh": 0.75,
+      "estimate": 0.296907,
+      "ciLow": -0.058033,
+      "ciHigh": 0.645194,
+      "nUnits": 32,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [-0.05803, 0.6452] for mean = 0.2969, resampling 32 task_uid(s) lies within the claimed range [-0.75, 0.75]",
+      "evidenceSource": "RANDOM CONTROL: Deterministic seeded N(0, 1) variates (random.Random(20261227)) over 32 Arm 4A rows center within [-0.75, 0.75] kcal/mol.",
+      "evidenceLocator": "scripts/stage_hyst_480cyc.py -> data/hyst_480cyc_32.csv#gaussian_null_kcal_mol",
+      "extractedBy": "sa_480cyc_hyst",
+      "level": "reference"
+    }
+  ]
+}

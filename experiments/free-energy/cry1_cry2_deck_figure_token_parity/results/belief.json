@@ -1,0 +1,190 @@
+{
+  "summary": {
+    "nodes": 5,
+    "claims": 4,
+    "artefacts": 1,
+    "recomputed": 2,
+    "by_status": {
+      "assumed": 1,
+      "falsified": 1,
+      "measured": 1,
+      "untested": 1
+    },
+    "stale_pairs": 5,
+    "open_questions": 2,
+    "caveats": 3,
+    "caveat_deliveries": 3,
+    "caveats_undeliverable": 0,
+    "contradictory_triples": 0,
+    "vocabulary": {
+      "predicates": 13,
+      "statuses": 7,
+      "node_kinds": 7,
+      "open_question_statuses": [
+        "assumed",
+        "contested",
+        "untested"
+      ],
+      "caveat_statuses": [
+        "assumed",
+        "contested",
+        "falsified",
+        "untested"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "token_ledger",
+      "kind": "reference",
+      "label": "Resolved deck token ledger (results/tokens.tsv) and blueprint (config/slides_blueprint_16.toml)"
+    },
+    {
+      "id": "fig_parity_detector",
+      "kind": "method",
+      "label": "Shared AST and regex figure-to-token parity detector (scripts/check_fig_tokens.py)"
+    },
+    {
+      "id": "figure_script_parity",
+      "kind": "condition",
+      "label": "Parity of scripts/build_slide_figures.py literals and structure cards with resolved slide tokens across s02 to s22"
+    },
+    {
+      "id": "deck_ready_for_external_talk",
+      "kind": "strategy",
+      "label": "External-talk readiness of cry1_cry2_water_lead_deck without figure-text numeric contradictions"
+    },
+    {
+      "id": "deck_v2_rebuilt_from_tokens",
+      "kind": "representation",
+      "label": "Prospective rebuilt deck v2 drawing all figure annotations and cards directly from tokens and CSVs"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "fig_parity_detector --is_validated_against--> token_ledger",
+      "subject": "fig_parity_detector",
+      "predicate": "is_validated_against",
+      "object": "token_ledger",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 fixture_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture_id(s), nothing resampled lies within the claimed range [0, 0.5]",
+      "note": "",
+      "recomputed_from": "PLANTED_BAD_REFUSED_CONTROL"
+    },
+    {
+      "claim": "figure_script_parity --is_validated_against--> token_ledger",
+      "subject": "figure_script_parity",
+      "predicate": "is_validated_against",
+      "object": "token_ledger",
+      "status": "falsified",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.3844, 0.8189] for the share = 0.619 (13 of 21 slide_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.383 against 0.5), 21 independent slide_id(s), nothing resampled lies OUTSIDE the claimed range [0.95, 1]",
+      "note": "",
+      "recomputed_from": "DECK_FIGURES_PARITY_PASS"
+    },
+    {
+      "claim": "deck_ready_for_external_talk --depends_on--> figure_script_parity",
+      "subject": "deck_ready_for_external_talk",
+      "predicate": "depends_on",
+      "object": "figure_script_parity",
+      "status": "assumed",
+      "evidence": "",
+      "note": "",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "deck_v2_rebuilt_from_tokens --is_validated_against--> token_ledger",
+      "subject": "deck_v2_rebuilt_from_tokens",
+      "predicate": "is_validated_against",
+      "object": "token_ledger",
+      "status": "untested",
+      "evidence": "",
+      "note": "Pre-registered in context.pending.toml pending build_slide_figures.py remediation and deck rebuild.",
+      "recomputed_from": ""
+    }
+  ],
+  "rests_on": {
+    "external_talk_readiness": [
+      "figure_script_parity",
+      "deck_ready_for_external_talk",
+      "deck_v2_rebuilt_from_tokens"
+    ]
+  },
+  "open_questions": [
+    {
+      "claim": "deck_ready_for_external_talk --depends_on--> figure_script_parity",
+      "status": "assumed",
+      "subject": "deck_ready_for_external_talk",
+      "predicate": "depends_on",
+      "object": "figure_script_parity",
+      "predicate_means": "subject's value changes if object changes",
+      "why_open": "taken as true, never tested",
+      "note": "",
+      "recomputed_from": "",
+      "defined_in": ""
+    },
+    {
+      "claim": "deck_v2_rebuilt_from_tokens --is_validated_against--> token_ledger",
+      "status": "untested",
+      "subject": "deck_v2_rebuilt_from_tokens",
+      "predicate": "is_validated_against",
+      "object": "token_ledger",
+      "predicate_means": "subject's correctness is judged by comparing it to object",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "Pre-registered in context.pending.toml pending build_slide_figures.py remediation and deck rebuild.",
+      "recomputed_from": "",
+      "defined_in": ""
+    }
+  ],
+  "caveats": [
+    {
+      "artefact": "external_talk_readiness",
+      "rests_on": [
+        "deck_ready_for_external_talk"
+      ],
+      "claim": "deck_ready_for_external_talk --depends_on--> figure_script_parity",
+      "subject": "deck_ready_for_external_talk",
+      "predicate": "depends_on",
+      "object": "figure_script_parity",
+      "status": "assumed",
+      "evidence": "",
+      "note": "",
+      "recomputed_from": "",
+      "open_question": true,
+      "why": "taken as true, never tested"
+    },
+    {
+      "artefact": "external_talk_readiness",
+      "rests_on": [
+        "deck_ready_for_external_talk",
+        "figure_script_parity"
+      ],
+      "claim": "figure_script_parity --is_validated_against--> token_ledger",
+      "subject": "figure_script_parity",
+      "predicate": "is_validated_against",
+      "object": "token_ledger",
+      "status": "falsified",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.3844, 0.8189] for the share = 0.619 (13 of 21 slide_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.383 against 0.5), 21 independent slide_id(s), nothing resampled lies OUTSIDE the claimed range [0.95, 1]",
+      "note": "",
+      "recomputed_from": "DECK_FIGURES_PARITY_PASS",
+      "open_question": false,
+      "why": "we tested it and it is false. A RESULT, not a gap \u2014 it raises no open question, and it carries a caveat on every number resting on it."
+    },
+    {
+      "artefact": "external_talk_readiness",
+      "rests_on": [
+        "deck_v2_rebuilt_from_tokens"
+      ],
+      "claim": "deck_v2_rebuilt_from_tokens --is_validated_against--> token_ledger",
+      "subject": "deck_v2_rebuilt_from_tokens",
+      "predicate": "is_validated_against",
+      "object": "token_ledger",
+      "status": "untested",
+      "evidence": "",
+      "note": "Pre-registered in context.pending.toml pending build_slide_figures.py remediation and deck rebuild.",
+      "recomputed_from": "",
+      "open_question": true,
+      "why": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim."
+    }
+  ],
+  "contradictions": []
+}

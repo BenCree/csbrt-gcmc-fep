@@ -1,0 +1,614 @@
+# Experiment F2: cry1_cry2_trp399_ensemble_bedroc_rescue
+# Pre-GPU staging, two-sided control suite, +2.50 angstrom CH2 tip offset known
+# answer, and belief-graph supersession of rigid_0p85_crossdock_shyd.
+# Prospective GPU scoring claims live in context.pending.toml (zero fabricated
+# docking or BEDROC results are stored in this directory).
+
+[project]
+name = "cry1_cry2_trp399_ensemble_bedroc_rescue"
+title = "Does 4-state Trp399/Trp417 rotamer-basin ensemble cross-docking with 0.8 ns SPO relaxation and MACE-POLAR-1M/UMA scoring rescue CRY1/CRY2 BEDROC20 over dry docking?"
+version = "0.1.0"
+date_published = "2026-12-27"
+license = "CC-BY-4.0"
+spdx = "CC-BY-4.0"
+description = "Staging manifests (1,008 tasks = 4 rotamer basins x 252 CRY1+CRY2 Butina clusters across 8 deposited RCSB template PDBs; 82.80 GPU-h planned on RTX 4090 packed k=6), two-sided 8+8 validation controls, PDB-precision +2.50 angstrom CH2 tip offset known answer, and belief-graph supersession over rigid 0.85-capped cross-docking."
+context = """
+STAGED 2026-12-27 BEFORE ANY GPU ENSEMBLE DOCKING OR BEDROC RUNS EXIST.
+
+Six-line lab-book summary:
+1. Question: Does 4-state Trp399/Trp417 rotamer-basin ensemble cross-docking (Trp-in: 6LUE/7V8Z; Trp-mid: 6KX4/4I6E; Trp-out: 7DLI/7EJ9; flipped-chi2: 6KX7/6KX8) followed by 0.8 ns SPO side-chain relaxation and MACE-POLAR-1M/UMA rescoring rescue early active recognition (BEDROC20, alpha=20.0) and ROC-AUC relative to dry docking and heavy-atom size across 129 CRY1 and 123 CRY2 Butina clusters?
+2. Files, rows, and independent units: Four basin manifests (data/basin_in_252.csv, data/basin_mid_252.csv, data/basin_out_252.csv, data/basin_chi2_252.csv; 252 rows each = 1,008 tasks across 168 k=6 packed batches; independent unit cluster_id or task_id), plus controls (data/planted_ensemble_bad_8.csv, data/clean_ensemble_fixtures_8.csv, data/chi_offset_ka_8.csv; 8 rows each, independent unit fixture_id). Zero docking or BEDROC predictions are fabricated here; post-GPU claims are pre-registered in context.pending.toml.
+3. Method and provenance: Strictly deposited RCSB entries serve as receptor templates; two CRY1 ligand clusters (butina_c4625, butina_c4626) are tagged internal_xstal_pending_rcsb_ligand while zero quarantined crystal receptors are used. Note that primary table cry2_crystals_8.csv labels 7EJ9 (TH301, 527.11 A^3 pocket cavity, chi1=179.931 deg, chi2=88.873 deg) as Trp417-in; source_trp_rotamer preserves that literal annotation while rotamer_basin records Trp-out per the F2 panel definition.
+4. Controls and known answers: Staging completeness and Guard-8 gpu_hours reconciliation across all 4 basins, TIP_OFFSET_KNOWN_ANSWER (+2.50 angstrom rigid CH2 tip displacement recovered through PDB %.3f rounding across 4 antipodal direction pairs), PLANTED_BAD_REFUSED_CONTROL (8 planted bad fixtures refused), CLEAN_FIXTURES_PASS_KNOWN_ANSWER (8 clean RCSB fixtures accepted), and RANDOM_GAUSSIAN_NULL_CONTROL (seeded N(0,1) over 252 clusters).
+5. Units: Distance offsets use angstrom; binary flags use boolean; counts use count; seeds and IDs use identifier; MD duration uses ns; wall time uses s; compute budget uses GPU-h; dihedrals use degree; pocket volume uses angstrom^3; dimensionless null draws use 1.
+6. Expected compute cost: 1,008 ensemble tasks packed k=6 at 0.8 ns SPO relax + MACE-POLAR-1M/UMA scoring = 82.80 GPU-h on RTX 4090 (~3.5 d on 1x RTX 4090, ~20.7 h on 4x RTX 4090, ~10.4 h on 8x RTX 4090). Staging and local verification cost 0.00 GPU-h.
+"""
+
+# --------------------------------------------------------------------------
+# BELIEF GRAPH (supersession stops rigid BEDROC20 refutation cleanly)
+# --------------------------------------------------------------------------
+[belief]
+nodes = [
+  { id = "rigid_0p85_crossdock_shyd", kind = "method", label = "Legacy rigid single-state hydrated cross-docking score with 0.85 packing cap (refuted vs dry BEDROC20 on 8/8 CRY1 and 4/5 CRY2 crystals)" },
+  { id = "trp399_rotamer_ensemble_score", kind = "method", label = "F2 4-state Trp399/Trp417 rotamer-basin ensemble cross-docking + 0.8 ns SPO side-chain relax + MACE-POLAR-1M/UMA scoring" },
+  { id = "dry_docking_bedroc20_baseline", kind = "reference", label = "Dry docking BEDROC20 and ROC-AUC baseline across deposited RCSB CRY1 and CRY2 holo benchmarks" },
+  { id = "ensemble_two_sided_validator", kind = "method", label = "Two-sided 8+8 ensemble staging validator, Guard-8 GPU-h reconciler, and PDB-precision +2.50 angstrom CH2 tip offset check" },
+  { id = "basin_in_manifest", kind = "reference", label = "Trp-in basin manifest (252 clusters: 129 CRY1 on 6LUE + 123 CRY2 on 7V8Z; 20.70 GPU-h)" },
+  { id = "basin_mid_manifest", kind = "reference", label = "Trp-mid basin manifest (252 clusters: 129 CRY1 on 6KX4 + 123 CRY2 on 4I6E; 20.70 GPU-h)" },
+  { id = "basin_out_manifest", kind = "reference", label = "Trp-out basin manifest (252 clusters: 129 CRY1 on 7DLI + 123 CRY2 on 7EJ9; 20.70 GPU-h)" },
+  { id = "basin_chi2_manifest", kind = "reference", label = "flipped-chi2 basin manifest (252 clusters: 129 CRY1 on 6KX7 + 123 CRY2 on 6KX8; 20.70 GPU-h)" },
+  { id = "ensemble_rescues_cry1_bedroc20_vs_dry", kind = "quantity", label = "Prospective paired BEDROC20 (alpha=20.0) rescue delta of F2 ensemble minus dry docking on CRY1" },
+]
+claims = [
+  { subject = "trp399_rotamer_ensemble_score", predicate = "supersedes", object = "rigid_0p85_crossdock_shyd", status = "by_construction", note = "F2 replaces rigid single-state 0.85-capped cross-docking with 4-basin Trp399/Trp417 rotamer relaxation; doubt does not propagate across supersedes." },
+  { subject = "rigid_0p85_crossdock_shyd", predicate = "rescues_ranking_errors_of", object = "dry_docking_bedroc20_baseline", status = "falsified", evidence = "Primary deliverable zip: pdb_cry1_8crystal_per_structure_benchmark.csv shows hydrated_gain minus dry BEDROC20 negative on 8/8 CRY1 crystals (-0.061733 to -0.797062); cry2_5crystal_per_structure_benchmark.csv shows full minus dry BEDROC20 negative on 4/5 CRY2 crystals (-0.166744 to -0.689907; +0.116180 on 4MLP)." },
+  { subject = "basin_in_manifest", predicate = "depends_on", object = "ensemble_two_sided_validator", tested_by = "STAGE_IN_COMPLETENESS_KNOWN_ANSWER" },
+  { subject = "basin_mid_manifest", predicate = "depends_on", object = "ensemble_two_sided_validator", tested_by = "STAGE_MID_COMPLETENESS_KNOWN_ANSWER" },
+  { subject = "basin_out_manifest", predicate = "depends_on", object = "ensemble_two_sided_validator", tested_by = "STAGE_OUT_COMPLETENESS_KNOWN_ANSWER" },
+  { subject = "basin_chi2_manifest", predicate = "depends_on", object = "ensemble_two_sided_validator", tested_by = "STAGE_CHI2_COMPLETENESS_KNOWN_ANSWER" },
+  { subject = "ensemble_two_sided_validator", predicate = "is_validated_against", object = "basin_in_manifest", tested_by = "PLANTED_BAD_REFUSED_CONTROL" },
+  { subject = "ensemble_two_sided_validator", predicate = "is_validated_against", object = "basin_mid_manifest", tested_by = "CLEAN_FIXTURES_PASS_KNOWN_ANSWER" },
+  { subject = "ensemble_two_sided_validator", predicate = "is_validated_against", object = "basin_out_manifest", tested_by = "TIP_OFFSET_KNOWN_ANSWER" },
+  { subject = "trp399_rotamer_ensemble_score", predicate = "depends_on", object = "basin_in_manifest", tested_by = "STAGE_IN_GPU_HOURS_GUARD8" },
+  { subject = "trp399_rotamer_ensemble_score", predicate = "depends_on", object = "basin_mid_manifest", tested_by = "STAGE_MID_GPU_HOURS_GUARD8" },
+  { subject = "trp399_rotamer_ensemble_score", predicate = "depends_on", object = "basin_out_manifest", tested_by = "STAGE_OUT_GPU_HOURS_GUARD8" },
+  { subject = "trp399_rotamer_ensemble_score", predicate = "depends_on", object = "basin_chi2_manifest", tested_by = "STAGE_CHI2_GPU_HOURS_GUARD8" },
+  { subject = "trp399_rotamer_ensemble_score", predicate = "depends_on", object = "ensemble_two_sided_validator", tested_by = "RANDOM_GAUSSIAN_NULL_CONTROL" },
+  { subject = "trp399_rotamer_ensemble_score", predicate = "rescues_ranking_errors_of", object = "dry_docking_bedroc20_baseline", status = "untested", note = "ensemble_rescues_cry1_bedroc20_vs_dry: prospective GPU hypothesis awaiting 82.80 GPU-h (1,008 runs, k=6 packed, 0.8 ns SPO relax + MACE-POLAR-1M/UMA) RTX 4090 execution; pre-registered in context.pending.toml." },
+  { subject = "ensemble_rescues_cry1_bedroc20_vs_dry", predicate = "depends_on", object = "trp399_rotamer_ensemble_score", status = "untested", note = "Pending RTX 4090 production outputs; no docking or BEDROC results exist yet." },
+]
+
+[belief.rests_on]
+f2_staging_readiness = ["basin_in_manifest", "basin_mid_manifest", "basin_out_manifest", "basin_chi2_manifest", "ensemble_two_sided_validator"]
+f2_prospective_bedroc_rescue = ["trp399_rotamer_ensemble_score", "dry_docking_bedroc20_baseline", "ensemble_rescues_cry1_bedroc20_vs_dry"]
+legacy_rigid_bedroc20_screen = ["rigid_0p85_crossdock_shyd"]
+
+# --------------------------------------------------------------------------
+# DATASETS (computed strictly from read-only zip + deterministic controls)
+# --------------------------------------------------------------------------
+[[datasets]]
+id = "basin_in"
+origin = "computed"
+level = "reference"
+files = ["data/basin_in_252.csv"]
+
+[[datasets]]
+id = "basin_mid"
+origin = "computed"
+level = "reference"
+files = ["data/basin_mid_252.csv"]
+
+[[datasets]]
+id = "basin_out"
+origin = "computed"
+level = "reference"
+files = ["data/basin_out_252.csv"]
+
+[[datasets]]
+id = "basin_chi2"
+origin = "computed"
+level = "reference"
+files = ["data/basin_chi2_252.csv"]
+
+[[datasets]]
+id = "planted_bad"
+origin = "computed"
+level = "toy"
+files = ["data/planted_ensemble_bad_8.csv"]
+
+[[datasets]]
+id = "clean_fixtures"
+origin = "computed"
+level = "toy"
+files = ["data/clean_ensemble_fixtures_8.csv"]
+
+[[datasets]]
+id = "chi_offset_ka"
+origin = "computed"
+level = "test_case"
+files = ["data/chi_offset_ka_8.csv"]
+
+# --------------------------------------------------------------------------
+# VARIABLES (explicit unit on every declared column)
+# --------------------------------------------------------------------------
+[[variables]]
+dataset = "basin_in"
+name = "task_id"
+unit = "identifier"
+description = "Unique F2 task identifier across all 1,008 ensemble runs."
+
+[[variables]]
+dataset = "basin_in"
+name = "cluster_id"
+unit = "identifier"
+description = "Isoform-prefixed Butina cluster identifier (129 CRY1 + 123 CRY2 = 252)."
+
+[[variables]]
+dataset = "basin_in"
+name = "rcsb_pdb_code"
+unit = "identifier"
+description = "Deposited RCSB PDB code (6LUE for CRY1, 7V8Z for CRY2)."
+
+[[variables]]
+dataset = "basin_in"
+name = "seed"
+unit = "identifier"
+description = "Unique deterministic RNG seed in range 410000..410251."
+
+[[variables]]
+dataset = "basin_in"
+name = "pack_k"
+unit = "count"
+description = "Packed batch concurrency per GPU job (k=6)."
+
+[[variables]]
+dataset = "basin_in"
+name = "spo_relax_ns"
+unit = "ns"
+description = "Planned SPO side-chain relaxation duration per task (0.8 ns)."
+
+[[variables]]
+dataset = "basin_in"
+name = "wall_seconds_planned"
+unit = "s"
+description = "Planned wall-clock seconds per task (74520 s / 252 tasks)."
+
+[[variables]]
+dataset = "basin_in"
+name = "gpu_hours_planned"
+unit = "GPU-h"
+description = "Planned GPU-hours per task (20.70 GPU-h across 252 Trp-in tasks)."
+
+[[variables]]
+dataset = "basin_in"
+name = "template_chi1_deg"
+unit = "degree"
+description = "Crystal Trp399/Trp417 chi1 dihedral angle from primary source CSV."
+
+[[variables]]
+dataset = "basin_in"
+name = "template_chi2_deg"
+unit = "degree"
+description = "Crystal Trp399/Trp417 chi2 dihedral angle from primary source CSV."
+
+[[variables]]
+dataset = "basin_in"
+name = "template_pocket_vol_A3"
+unit = "angstrom^3"
+description = "Template pocket cavity volume from primary source CSV."
+
+[[variables]]
+dataset = "basin_in"
+name = "template_resolution_A"
+unit = "angstrom"
+description = "Template X-ray resolution from pdb_only_structures_18.csv."
+
+[[variables]]
+dataset = "basin_in"
+name = "gpu_hours_reconciled_ok"
+unit = "boolean"
+description = "Guard-8 reconciliation check: gpu_hours_planned matches wall_seconds_planned * gres_gpu / 3600."
+
+[[variables]]
+dataset = "basin_in"
+name = "rcsb_receptor_verified_ok"
+unit = "boolean"
+description = "Indicator that receptor template is strictly a deposited RCSB entry in the F2 panel."
+
+[[variables]]
+dataset = "basin_in"
+name = "unique_seed_ok"
+unit = "boolean"
+description = "Indicator that seed is unique within the basin manifest."
+
+[[variables]]
+dataset = "basin_in"
+name = "staged_ok"
+unit = "boolean"
+description = "Combined staging gate pass indicator for Trp-in task."
+
+[[variables]]
+dataset = "basin_in"
+name = "gaussian_null"
+unit = "1"
+description = "Seeded standard normal N(0,1) negative-control draw across 252 clusters."
+
+[[variables]]
+dataset = "basin_mid"
+name = "task_id"
+unit = "identifier"
+description = "Unique F2 task identifier for Trp-mid basin."
+
+[[variables]]
+dataset = "basin_mid"
+name = "cluster_id"
+unit = "identifier"
+description = "Isoform-prefixed Butina cluster identifier (129 CRY1 + 123 CRY2 = 252)."
+
+[[variables]]
+dataset = "basin_mid"
+name = "rcsb_pdb_code"
+unit = "identifier"
+description = "Deposited RCSB PDB code (6KX4 for CRY1, 4I6E for CRY2)."
+
+[[variables]]
+dataset = "basin_mid"
+name = "seed"
+unit = "identifier"
+description = "Unique deterministic RNG seed in range 420000..420251."
+
+[[variables]]
+dataset = "basin_mid"
+name = "gpu_hours_planned"
+unit = "GPU-h"
+description = "Planned GPU-hours per task (20.70 GPU-h across 252 Trp-mid tasks)."
+
+[[variables]]
+dataset = "basin_mid"
+name = "gpu_hours_reconciled_ok"
+unit = "boolean"
+description = "Guard-8 reconciliation check for Trp-mid task."
+
+[[variables]]
+dataset = "basin_mid"
+name = "staged_ok"
+unit = "boolean"
+description = "Combined staging gate pass indicator for Trp-mid task."
+
+[[variables]]
+dataset = "basin_out"
+name = "task_id"
+unit = "identifier"
+description = "Unique F2 task identifier for Trp-out basin."
+
+[[variables]]
+dataset = "basin_out"
+name = "cluster_id"
+unit = "identifier"
+description = "Isoform-prefixed Butina cluster identifier (129 CRY1 + 123 CRY2 = 252)."
+
+[[variables]]
+dataset = "basin_out"
+name = "rcsb_pdb_code"
+unit = "identifier"
+description = "Deposited RCSB PDB code (7DLI for CRY1, 7EJ9 for CRY2)."
+
+[[variables]]
+dataset = "basin_out"
+name = "seed"
+unit = "identifier"
+description = "Unique deterministic RNG seed in range 430000..430251."
+
+[[variables]]
+dataset = "basin_out"
+name = "gpu_hours_planned"
+unit = "GPU-h"
+description = "Planned GPU-hours per task (20.70 GPU-h across 252 Trp-out tasks)."
+
+[[variables]]
+dataset = "basin_out"
+name = "gpu_hours_reconciled_ok"
+unit = "boolean"
+description = "Guard-8 reconciliation check for Trp-out task."
+
+[[variables]]
+dataset = "basin_out"
+name = "staged_ok"
+unit = "boolean"
+description = "Combined staging gate pass indicator for Trp-out task."
+
+[[variables]]
+dataset = "basin_chi2"
+name = "task_id"
+unit = "identifier"
+description = "Unique F2 task identifier for flipped-chi2 basin."
+
+[[variables]]
+dataset = "basin_chi2"
+name = "cluster_id"
+unit = "identifier"
+description = "Isoform-prefixed Butina cluster identifier (129 CRY1 + 123 CRY2 = 252)."
+
+[[variables]]
+dataset = "basin_chi2"
+name = "rcsb_pdb_code"
+unit = "identifier"
+description = "Deposited RCSB PDB code (6KX7 for CRY1, 6KX8 for CRY2)."
+
+[[variables]]
+dataset = "basin_chi2"
+name = "seed"
+unit = "identifier"
+description = "Unique deterministic RNG seed in range 440000..440251."
+
+[[variables]]
+dataset = "basin_chi2"
+name = "gpu_hours_planned"
+unit = "GPU-h"
+description = "Planned GPU-hours per task (20.70 GPU-h across 252 flipped-chi2 tasks)."
+
+[[variables]]
+dataset = "basin_chi2"
+name = "gpu_hours_reconciled_ok"
+unit = "boolean"
+description = "Guard-8 reconciliation check for flipped-chi2 task."
+
+[[variables]]
+dataset = "basin_chi2"
+name = "staged_ok"
+unit = "boolean"
+description = "Combined staging gate pass indicator for flipped-chi2 task."
+
+[[variables]]
+dataset = "planted_bad"
+name = "fixture_id"
+unit = "identifier"
+description = "Planted defective fixture identifier (8 defects)."
+
+[[variables]]
+dataset = "planted_bad"
+name = "falsely_accepted"
+unit = "boolean"
+description = "1 if validator wrongly accepted a defective fixture; 0 when refused."
+
+[[variables]]
+dataset = "clean_fixtures"
+name = "fixture_id"
+unit = "identifier"
+description = "Clean deposited RCSB template fixture identifier (8 fixtures)."
+
+[[variables]]
+dataset = "clean_fixtures"
+name = "accepted_ok"
+unit = "boolean"
+description = "1 if validator accepted a valid RCSB fixture."
+
+[[variables]]
+dataset = "chi_offset_ka"
+name = "fixture_id"
+unit = "identifier"
+description = "Known-answer CH2 tip rigid displacement fixture identifier (8 rows)."
+
+[[variables]]
+dataset = "chi_offset_ka"
+name = "recovered_offset_A"
+unit = "angstrom"
+description = "Euclidean displacement recovered after PDB %.3f fixed-point coordinate round-trip for an applied +2.50 angstrom rigid shift."
+
+# --------------------------------------------------------------------------
+# RELATIONSHIPS (staging completeness, Guard-8, controls, known answers)
+# --------------------------------------------------------------------------
+[[relationships]]
+id = "STAGE_IN_COMPLETENESS_KNOWN_ANSWER"
+x = "basin_in.staged_ok"
+y = "basin_in.staged_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.95, 1.0]
+p_null = 0.5
+resampling_unit = "cluster_id"
+[relationships.evidence]
+source = "KNOWN ANSWER: Trp-in basin staging completeness (252/252 CRY1+CRY2 clusters on 6LUE/7V8Z, k=6 packed, 0.8 ns SPO, unique seeds 410000..410251)."
+locator = "data/basin_in_252.csv#staged_ok"
+extracted_by = "scripts/stage_basin_in.py"
+
+[[relationships]]
+id = "STAGE_MID_COMPLETENESS_KNOWN_ANSWER"
+x = "basin_mid.staged_ok"
+y = "basin_mid.staged_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.95, 1.0]
+p_null = 0.5
+resampling_unit = "cluster_id"
+[relationships.evidence]
+source = "KNOWN ANSWER: Trp-mid basin staging completeness (252/252 CRY1+CRY2 clusters on 6KX4/4I6E, k=6 packed, 0.8 ns SPO, unique seeds 420000..420251)."
+locator = "data/basin_mid_252.csv#staged_ok"
+extracted_by = "scripts/stage_basin_mid.py"
+
+[[relationships]]
+id = "STAGE_OUT_COMPLETENESS_KNOWN_ANSWER"
+x = "basin_out.staged_ok"
+y = "basin_out.staged_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.95, 1.0]
+p_null = 0.5
+resampling_unit = "cluster_id"
+[relationships.evidence]
+source = "KNOWN ANSWER: Trp-out basin staging completeness (252/252 CRY1+CRY2 clusters on 7DLI/7EJ9, k=6 packed, 0.8 ns SPO, unique seeds 430000..430251)."
+locator = "data/basin_out_252.csv#staged_ok"
+extracted_by = "scripts/stage_basin_out.py"
+
+[[relationships]]
+id = "STAGE_CHI2_COMPLETENESS_KNOWN_ANSWER"
+x = "basin_chi2.staged_ok"
+y = "basin_chi2.staged_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.95, 1.0]
+p_null = 0.5
+resampling_unit = "cluster_id"
+[relationships.evidence]
+source = "KNOWN ANSWER: flipped-chi2 basin staging completeness (252/252 CRY1+CRY2 clusters on 6KX7/6KX8, k=6 packed, 0.8 ns SPO, unique seeds 440000..440251)."
+locator = "data/basin_chi2_252.csv#staged_ok"
+extracted_by = "scripts/stage_basin_chi2.py"
+
+[[relationships]]
+id = "STAGE_IN_GPU_HOURS_GUARD8"
+x = "basin_in.gpu_hours_reconciled_ok"
+y = "basin_in.gpu_hours_reconciled_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.95, 1.0]
+p_null = 0.5
+resampling_unit = "task_id"
+[relationships.evidence]
+source = "Guard-8 planned gpu_hours reconciliation (wall_seconds_planned * gres_gpu / 3600 = 20.70 GPU-h over 252 Trp-in tasks)."
+locator = "data/basin_in_252.csv#gpu_hours_reconciled_ok"
+extracted_by = "scripts/stage_basin_in.py"
+
+[[relationships]]
+id = "STAGE_MID_GPU_HOURS_GUARD8"
+x = "basin_mid.gpu_hours_reconciled_ok"
+y = "basin_mid.gpu_hours_reconciled_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.95, 1.0]
+p_null = 0.5
+resampling_unit = "task_id"
+[relationships.evidence]
+source = "Guard-8 planned gpu_hours reconciliation (wall_seconds_planned * gres_gpu / 3600 = 20.70 GPU-h over 252 Trp-mid tasks)."
+locator = "data/basin_mid_252.csv#gpu_hours_reconciled_ok"
+extracted_by = "scripts/stage_basin_mid.py"
+
+[[relationships]]
+id = "STAGE_OUT_GPU_HOURS_GUARD8"
+x = "basin_out.gpu_hours_reconciled_ok"
+y = "basin_out.gpu_hours_reconciled_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.95, 1.0]
+p_null = 0.5
+resampling_unit = "task_id"
+[relationships.evidence]
+source = "Guard-8 planned gpu_hours reconciliation (wall_seconds_planned * gres_gpu / 3600 = 20.70 GPU-h over 252 Trp-out tasks)."
+locator = "data/basin_out_252.csv#gpu_hours_reconciled_ok"
+extracted_by = "scripts/stage_basin_out.py"
+
+[[relationships]]
+id = "STAGE_CHI2_GPU_HOURS_GUARD8"
+x = "basin_chi2.gpu_hours_reconciled_ok"
+y = "basin_chi2.gpu_hours_reconciled_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.95, 1.0]
+p_null = 0.5
+resampling_unit = "task_id"
+[relationships.evidence]
+source = "Guard-8 planned gpu_hours reconciliation (wall_seconds_planned * gres_gpu / 3600 = 20.70 GPU-h over 252 flipped-chi2 tasks)."
+locator = "data/basin_chi2_252.csv#gpu_hours_reconciled_ok"
+extracted_by = "scripts/stage_basin_chi2.py"
+
+[[relationships]]
+id = "STAGE_IN_RCSB_ONLY_CONTROL"
+x = "basin_in.rcsb_receptor_verified_ok"
+y = "basin_in.rcsb_receptor_verified_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.95, 1.0]
+p_null = 0.5
+resampling_unit = "task_id"
+[relationships.evidence]
+source = "CONTROL: Trp-in manifest uses strictly deposited RCSB receptor PDBs (6LUE/7V8Z), zero quarantined receptors."
+locator = "data/basin_in_252.csv#rcsb_receptor_verified_ok"
+extracted_by = "scripts/stage_basin_in.py"
+
+[[relationships]]
+id = "TIP_OFFSET_KNOWN_ANSWER"
+x = "chi_offset_ka.recovered_offset_A"
+y = "chi_offset_ka.recovered_offset_A"
+kind = "value"
+method = "mean"
+claimed = 2.50
+resampling_unit = "fixture_id"
+[relationships.evidence]
+source = "KNOWN ANSWER: rigid +2.50 angstrom Trp399 CH2 tip offset recovered"
+locator = "data/chi_offset_ka_8.csv#recovered_offset_A"
+extracted_by = "scripts/stage_controls.py"
+
+[[relationships]]
+id = "PLANTED_BAD_REFUSED_CONTROL"
+x = "planted_bad.falsely_accepted"
+y = "planted_bad.falsely_accepted"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.5]
+p_null = 0.5
+resampling_unit = "fixture_id"
+[relationships.evidence]
+source = "CONTROL: 8 planted defective ensemble fixtures refused by validator (rigid 0.85 cap leak, quarantined an139/tboc, duplicate seed, decoy labeled active, seconds-as-hours, missing SPO relax, invalid PDB code)."
+locator = "data/planted_ensemble_bad_8.csv#falsely_accepted"
+extracted_by = "scripts/stage_controls.py"
+
+[[relationships]]
+id = "CLEAN_FIXTURES_PASS_KNOWN_ANSWER"
+x = "clean_fixtures.accepted_ok"
+y = "clean_fixtures.accepted_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.5, 1.0]
+p_null = 0.5
+resampling_unit = "fixture_id"
+[relationships.evidence]
+source = "KNOWN ANSWER: 8 clean deposited RCSB ensemble fixtures accepted by the same validator."
+locator = "data/clean_ensemble_fixtures_8.csv#accepted_ok"
+extracted_by = "scripts/stage_controls.py"
+
+[[relationships]]
+id = "RANDOM_GAUSSIAN_NULL_CONTROL"
+x = "basin_in.gaussian_null"
+y = "basin_in.gaussian_null"
+kind = "value"
+method = "mean"
+claimed_range = [-0.75, 0.75]
+resampling_unit = "cluster_id"
+[relationships.evidence]
+source = "NEGATIVE CONTROL: seeded N(0,1) Gaussian null draw over 252 CRY1+CRY2 Butina clusters."
+locator = "data/basin_in_252.csv#gaussian_null"
+extracted_by = "scripts/stage_basin_in.py"
+
+# --------------------------------------------------------------------------
+# MULTI-AGENT RESEARCH WORKFLOW (Anthropic orchestrator-worker best practices)
+# Checked by: python check_bestpractices.py --paper multi_agent_research --root .
+# --------------------------------------------------------------------------
+[research]
+schema = "anthropic-multi-agent-research-v1"
+source = "https://www.anthropic.com/research/multi-agent-research-system"
+pattern = "orchestrator-worker"
+memory = "research/plan.md"
+subagent_log = "research/subagents.jsonl"
+artifacts_dir = "data"
+citation_gate = "results/claims.json"
+primary_sources_only = true
+require_controls = true
+require_known_answer = true
+max_parallel_subagents = 5
+min_parallel_tools = 3
+
+[research.roles.lead_researcher]
+decides = "strategy, effort tier, subagent decomposition, synthesis, stop/iterate"
+never_decides = "statistical verdicts or values without claimcheck recomputation"
+persists_plan_to = "research/plan.md"
+
+[research.roles.subagent]
+decides = "search queries, interleaved tool evaluation, artifact writing in owned paths"
+never_decides = "scope outside task_boundaries or final citations/verdicts"
+required_brief_fields = ["objective", "output_format", "tools_and_sources", "task_boundaries"]
+handoff = "filesystem"
+
+[research.roles.citation_agent]
+decides = "claim-to-source attribution, evidence locators, end-state verification"
+never_decides = "new hypotheses or editing pre-registered predictions"
+verifies = ["claimcheck.validate", "claimcheck.relate", "claimcheck.scrutiny", "claimcheck.grading"]
+
+[research.effort_scaling.simple]
+max_agents = 1
+min_tool_calls = 3
+max_tool_calls = 10
+when = "Single fact-finding or one focused claim check."
+
+[research.effort_scaling.comparison]
+min_subagents = 2
+max_subagents = 4
+min_tool_calls_per_subagent = 10
+max_tool_calls_per_subagent = 15
+when = "Direct comparison across 2-4 conditions, baselines, or sources."
+
+[research.effort_scaling.complex]
+min_subagents = 5
+max_subagents = 15
+wave_size = 5
+min_tool_calls_per_subagent = 10
+max_tool_calls_per_subagent = 25
+when = "Breadth-first multi-source investigation exceeding one context window."

@@ -1,0 +1,108 @@
+# Pre-registered post-GPU claims for F5 (polarizable_explicit_shell_vs_obc2_bench).
+# Pending RTX 4090 execution: 16.40 GPU-h total (14.10 GPU-h 20-frame SPO-GCMC +
+# 2.30 GPU-h MACE-POLAR-1M and UMA explicit 6.0 angstrom shell cluster subtraction).
+# Move into context.toml only after raw cluster outputs land under data/.
+
+[[datasets]]
+id = "waterset_76_postgpu_scores"
+origin = "computed"
+level = "reference"
+files = ["data/waterset_76_postgpu_scores.csv"]
+title = "Post-GPU 20-frame SPO-GCMC explicit 6.0 angstrom shell MACE-POLAR-1M and UMA cluster-subtraction scores versus single-frame continuum OBC2 and experimental binding free energies across 76 water_set complexes"
+resampling_unit = "complex_id"
+
+[[datasets]]
+id = "cry_18_postgpu_threebody"
+origin = "computed"
+level = "reference"
+files = ["data/cry_18_postgpu_threebody.csv"]
+title = "Post-GPU 20-frame SPO-GCMC explicit 6.0 angstrom shell MACE-POLAR-1M and UMA three-body delta3 water-bridging energies across 18 deposited CRY1/CRY2 PDB structures"
+resampling_unit = "structure_id"
+
+[[relationships]]
+id = "F5_H1_mace_polar_explicit_shell_spearman_beats_obc2"
+family = "explicit_shell_f5"
+x = "waterset_76_postgpu_scores.exp_dg_kcal"
+y = "waterset_76_postgpu_scores.mace_polar_shell_6a_dg_kcal"
+baseline = "waterset_76_postgpu_scores.mace_polar_obc2_dg_kcal"
+kind = "correlation"
+method = "spearman_difference"
+claimed_range = [0.0, inf]
+resampling_unit = "complex_id"
+[relationships.evidence]
+source = "PRE-REGISTERED POST-GPU F5 H1: Replacing single-frame continuum OBC2 radii with 20-frame SPO-GCMC explicit 6.0 angstrom hydration-shell MACE-POLAR-1M cluster subtraction raises Spearman rank correlation with experimental dG across 76 water_set complexes."
+locator = "data/waterset_76_postgpu_scores.csv :: exp_dg_kcal, mace_polar_shell_6a_dg_kcal, mace_polar_obc2_dg_kcal"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F5_H2_uma_explicit_shell_spearman_beats_obc2"
+family = "explicit_shell_f5"
+x = "waterset_76_postgpu_scores.exp_dg_kcal"
+y = "waterset_76_postgpu_scores.uma_shell_6a_dg_kcal"
+baseline = "waterset_76_postgpu_scores.uma_obc2_dg_kcal"
+kind = "correlation"
+method = "spearman_difference"
+claimed_range = [0.0, inf]
+resampling_unit = "complex_id"
+[relationships.evidence]
+source = "PRE-REGISTERED POST-GPU F5 H2: Replacing single-frame continuum OBC2 radii with 20-frame SPO-GCMC explicit 6.0 angstrom hydration-shell UMA cluster subtraction raises Spearman rank correlation with experimental dG across 76 water_set complexes."
+locator = "data/waterset_76_postgpu_scores.csv :: exp_dg_kcal, uma_shell_6a_dg_kcal, uma_obc2_dg_kcal"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F5_H3_mace_polar_explicit_shell_mae_beats_obc2"
+family = "explicit_shell_f5"
+x = "waterset_76_postgpu_scores.exp_dg_kcal"
+y = "waterset_76_postgpu_scores.mace_polar_shell_6a_dg_kcal"
+baseline = "waterset_76_postgpu_scores.mace_polar_obc2_dg_kcal"
+kind = "correlation"
+method = "mae_difference"
+claimed_range = [-inf, 0.0]
+resampling_unit = "complex_id"
+[relationships.evidence]
+source = "PRE-REGISTERED POST-GPU F5 H3: Explicit 6.0 angstrom hydration-shell MACE-POLAR-1M cluster subtraction lowers MAE (shell minus OBC2 < 0) relative to single-frame OBC2 across 76 water_set complexes."
+locator = "data/waterset_76_postgpu_scores.csv :: exp_dg_kcal, mace_polar_shell_6a_dg_kcal, mace_polar_obc2_dg_kcal"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F5_H4_uma_explicit_shell_mae_beats_obc2"
+family = "explicit_shell_f5"
+x = "waterset_76_postgpu_scores.exp_dg_kcal"
+y = "waterset_76_postgpu_scores.uma_shell_6a_dg_kcal"
+baseline = "waterset_76_postgpu_scores.uma_obc2_dg_kcal"
+kind = "correlation"
+method = "mae_difference"
+claimed_range = [-inf, 0.0]
+resampling_unit = "complex_id"
+[relationships.evidence]
+source = "PRE-REGISTERED POST-GPU F5 H4: Explicit 6.0 angstrom hydration-shell UMA cluster subtraction lowers MAE (shell minus OBC2 < 0) relative to single-frame OBC2 across 76 water_set complexes."
+locator = "data/waterset_76_postgpu_scores.csv :: exp_dg_kcal, uma_shell_6a_dg_kcal, uma_obc2_dg_kcal"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F5_H5_mace_polar_cry18_delta3_nonzero"
+family = "explicit_shell_f5"
+x = "cry_18_postgpu_threebody.abs_delta3_mace_polar_kcal"
+y = "cry_18_postgpu_threebody.abs_delta3_mace_polar_kcal"
+kind = "value"
+method = "mean"
+claimed_range = [0.2, inf]
+resampling_unit = "structure_id"
+[relationships.evidence]
+source = "PRE-REGISTERED POST-GPU F5 H5: Mean absolute 20-frame explicit 6.0 angstrom shell MACE-POLAR-1M three-body water-bridging energy |delta3| exceeds 0.2 kcal/mol across the 18 deposited CRY1/CRY2 PDB structures."
+locator = "data/cry_18_postgpu_threebody.csv :: abs_delta3_mace_polar_kcal"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F5_H6_uma_cry18_delta3_nonzero"
+family = "explicit_shell_f5"
+x = "cry_18_postgpu_threebody.abs_delta3_uma_kcal"
+y = "cry_18_postgpu_threebody.abs_delta3_uma_kcal"
+kind = "value"
+method = "mean"
+claimed_range = [0.2, inf]
+resampling_unit = "structure_id"
+[relationships.evidence]
+source = "PRE-REGISTERED POST-GPU F5 H6: Mean absolute 20-frame explicit 6.0 angstrom shell UMA three-body water-bridging energy |delta3| exceeds 0.2 kcal/mol across the 18 deposited CRY1/CRY2 PDB structures."
+locator = "data/cry_18_postgpu_threebody.csv :: abs_delta3_uma_kcal"
+extracted_by = "lead_researcher"

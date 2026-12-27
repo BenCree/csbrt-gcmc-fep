@@ -1,0 +1,197 @@
+{
+  "summary": {
+    "nodes": 8,
+    "claims": 9,
+    "artefacts": 0,
+    "recomputed": 7,
+    "by_status": {
+      "measured": 7,
+      "untested": 2
+    },
+    "stale_pairs": 15,
+    "open_questions": 2,
+    "caveats": 0,
+    "caveat_deliveries": 0,
+    "caveats_undeliverable": 2,
+    "contradictory_triples": 0,
+    "vocabulary": {
+      "predicates": 13,
+      "statuses": 7,
+      "node_kinds": 7,
+      "open_question_statuses": [
+        "assumed",
+        "contested",
+        "untested"
+      ],
+      "caveat_statuses": [
+        "assumed",
+        "contested",
+        "falsified",
+        "untested"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "assay_panel_16_staged",
+      "kind": "reference",
+      "label": "Staged 16-slot CRY1/CRY2 pre-registration panel (8 CRY1 + 8 CRY2, blinded)"
+    },
+    {
+      "id": "staging_validator",
+      "kind": "method",
+      "label": "validate_assay_row integrity gate and non-superposed 3D displacement ruler"
+    },
+    {
+      "id": "rcsb_pdb_templates",
+      "kind": "reference",
+      "label": "Deposited RCSB PDB templates (cry1_7dli, cry2_7v8z) excluding quarantined_non_pdb_6"
+    },
+    {
+      "id": "blinding_protocol",
+      "kind": "condition",
+      "label": "Unique seeded blinded identifiers (BLD_01..BLD_16) paired with KL001/SHP656 and DMSO controls"
+    },
+    {
+      "id": "displacement_ruler",
+      "kind": "method",
+      "label": "Non-superposed Euclidean distance ruler for co-crystal and water-anchor QC"
+    },
+    {
+      "id": "gaussian_null_baseline",
+      "kind": "reference",
+      "label": "Seeded standard-normal null control (N = 24, seed 20261227)"
+    },
+    {
+      "id": "per2_dluc_activity_measured",
+      "kind": "quantity",
+      "label": "Prospective Per2-dLuc circadian period/amplitude readout across the 16 staged slots"
+    },
+    {
+      "id": "cocrystal_wa1_wa2_verified",
+      "kind": "condition",
+      "label": "Prospective X-ray co-crystal verification of conserved WA1/WA2 pocket hydration geometry"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "assay_panel_16_staged --is_validated_against--> staging_validator",
+      "subject": "assay_panel_16_staged",
+      "predicate": "is_validated_against",
+      "object": "staging_validator",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.7941, 1] for the share = 1 (16 of 16 assay_slot_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 3.05e-05 against 0.5), 16 independent assay_slot_id(s), nothing resampled lies within the claimed range [0.75, 1]",
+      "note": "",
+      "recomputed_from": "ASSAY_PANEL_COMPLETE_16"
+    },
+    {
+      "claim": "assay_panel_16_staged --depends_on--> rcsb_pdb_templates",
+      "subject": "assay_panel_16_staged",
+      "predicate": "depends_on",
+      "object": "rcsb_pdb_templates",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.7941, 1] for the share = 1 (16 of 16 assay_slot_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 3.05e-05 against 0.5), 16 independent assay_slot_id(s), nothing resampled lies within the claimed range [0.75, 1]",
+      "note": "",
+      "recomputed_from": "ASSAY_PANEL_RCSB_PDB_ONLY"
+    },
+    {
+      "claim": "assay_panel_16_staged --depends_on--> blinding_protocol",
+      "subject": "assay_panel_16_staged",
+      "predicate": "depends_on",
+      "object": "blinding_protocol",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.7941, 1] for the share = 1 (16 of 16 assay_slot_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 3.05e-05 against 0.5), 16 independent assay_slot_id(s), nothing resampled lies within the claimed range [0.75, 1]",
+      "note": "",
+      "recomputed_from": "ASSAY_PANEL_BLIND_ID_UNIQUE"
+    },
+    {
+      "claim": "staging_validator --is_validated_against--> rcsb_pdb_templates",
+      "subject": "staging_validator",
+      "predicate": "is_validated_against",
+      "object": "rcsb_pdb_templates",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 fixture_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture_id(s), nothing resampled lies within the claimed range [0, 0.5]",
+      "note": "",
+      "recomputed_from": "PLANTED_BAD_REFUSED_CONTROL"
+    },
+    {
+      "claim": "staging_validator --preserves_ordering_of--> blinding_protocol",
+      "subject": "staging_validator",
+      "predicate": "preserves_ordering_of",
+      "object": "blinding_protocol",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 fixture_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture_id(s), nothing resampled lies within the claimed range [0.5, 1]",
+      "note": "",
+      "recomputed_from": "CLEAN_FIXTURES_PASS_KNOWN_ANSWER"
+    },
+    {
+      "claim": "displacement_ruler --is_validated_against--> rcsb_pdb_templates",
+      "subject": "displacement_ruler",
+      "predicate": "is_validated_against",
+      "object": "rcsb_pdb_templates",
+      "status": "measured",
+      "evidence": "claimed 2.5 lies within the 95% CI [2.275, 2.731] for mean = 2.5, resampling 8 fixture_id(s)",
+      "note": "",
+      "recomputed_from": "COORDINATE_OFFSET_KNOWN_ANSWER"
+    },
+    {
+      "claim": "staging_validator --is_validated_against--> gaussian_null_baseline",
+      "subject": "staging_validator",
+      "predicate": "is_validated_against",
+      "object": "gaussian_null_baseline",
+      "status": "measured",
+      "evidence": "the 95% CI [-0.0898, 0.6777] for mean = 0.3093, resampling 24 null_id(s) lies within the claimed range [-0.75, 0.75]",
+      "note": "",
+      "recomputed_from": "RANDOM_GAUSSIAN_NULL_CONTROL"
+    },
+    {
+      "claim": "per2_dluc_activity_measured --depends_on--> assay_panel_16_staged",
+      "subject": "per2_dluc_activity_measured",
+      "predicate": "depends_on",
+      "object": "assay_panel_16_staged",
+      "status": "untested",
+      "evidence": "",
+      "note": "Prospective wet-lab Per2-dLuc circadian reporter assay has not been executed yet; pre-registered claims live in context.pending.toml.",
+      "recomputed_from": ""
+    },
+    {
+      "claim": "cocrystal_wa1_wa2_verified --depends_on--> displacement_ruler",
+      "subject": "cocrystal_wa1_wa2_verified",
+      "predicate": "depends_on",
+      "object": "displacement_ruler",
+      "status": "untested",
+      "evidence": "",
+      "note": "Prospective X-ray co-crystal diffraction and WA1/WA2 hydration verification have not been executed yet; pre-registered claims live in context.pending.toml.",
+      "recomputed_from": ""
+    }
+  ],
+  "rests_on": {},
+  "open_questions": [
+    {
+      "claim": "per2_dluc_activity_measured --depends_on--> assay_panel_16_staged",
+      "status": "untested",
+      "subject": "per2_dluc_activity_measured",
+      "predicate": "depends_on",
+      "object": "assay_panel_16_staged",
+      "predicate_means": "subject's value changes if object changes",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "Prospective wet-lab Per2-dLuc circadian reporter assay has not been executed yet; pre-registered claims live in context.pending.toml.",
+      "recomputed_from": "",
+      "defined_in": ""
+    },
+    {
+      "claim": "cocrystal_wa1_wa2_verified --depends_on--> displacement_ruler",
+      "status": "untested",
+      "subject": "cocrystal_wa1_wa2_verified",
+      "predicate": "depends_on",
+      "object": "displacement_ruler",
+      "predicate_means": "subject's value changes if object changes",
+      "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+      "note": "Prospective X-ray co-crystal diffraction and WA1/WA2 hydration verification have not been executed yet; pre-registered claims live in context.pending.toml.",
+      "recomputed_from": "",
+      "defined_in": ""
+    }
+  ],
+  "caveats": [],
+  "contradictions": []
+}

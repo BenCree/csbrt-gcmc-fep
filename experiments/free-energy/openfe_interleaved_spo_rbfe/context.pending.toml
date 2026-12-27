@@ -1,0 +1,251 @@
+# Pre-registered post-GPU claims for F3 (openfe_interleaved_spo_rbfe).
+# Pending RTX 4090 execution:
+#   Stage 3A (Hsp90 3RLP, 13 real edges x 3 reps = 39 tasks): 156.0 GPU-h at 2.5 ns/win (312.0 GPU-h at 5.0 ns/win).
+#   Stage 3B (CRY1 + CRY2, 16 neutral PDB-only edges x 3 reps = 48 tasks): 192.0 GPU-h at 2.5 ns/win (384.0 GPU-h at 5.0 ns/win).
+# Promote into context.toml only after raw cluster outputs land under data/.
+
+[[datasets]]
+id = "hsp90_f3_postgpu_edges_13"
+origin = "computed"
+level = "reference"
+files = ["data/hsp90_f3_postgpu_edges_13.csv"]
+title = "Post-GPU replicate-mean F3 interleaved SPO-HREX RBFE predictions versus static gcmc_seeded, unseeded_dry, and experimental ddG across all 13 Hsp90 3RLP edges"
+resampling_unit = "edge_id"
+
+[[datasets]]
+id = "hsp90_f3_postgpu_replicates_39"
+origin = "computed"
+level = "reference"
+files = ["data/hsp90_f3_postgpu_replicates_39.csv"]
+title = "Post-GPU per-replicate F3 Hsp90 3RLP ddG, C13->C17 W903 clash error drop, and BP4 swap acceptance across 39 tasks (13 edges x 3 replicates)"
+resampling_unit = "edge_id"
+
+[[datasets]]
+id = "hsp90_f3_postgpu_legs_78"
+origin = "computed"
+level = "reference"
+files = ["data/hsp90_f3_postgpu_legs_78.csv"]
+title = "Post-GPU bound and free leg HREX swap acceptance (BP4 >= 0.30) across all 39 Stage 3A Hsp90 3RLP tasks (78 legs)"
+resampling_unit = "leg_uid"
+
+[[datasets]]
+id = "cry_f3_postgpu_selectivity_16"
+origin = "computed"
+level = "reference"
+files = ["data/cry_f3_postgpu_selectivity_16.csv"]
+title = "Post-GPU prospective CRY1 (KL001, cry1_7dli) and CRY2 (SHP656, cry2_7v8z/7ej9) isoform-selectivity ddG predictions across 16 neutral PDB-only star-map edges"
+resampling_unit = "edge_id"
+
+[[datasets]]
+id = "cry_f3_postgpu_replicates_48"
+origin = "computed"
+level = "reference"
+files = ["data/cry_f3_postgpu_replicates_48.csv"]
+title = "Post-GPU per-replicate prospective CRY1/CRY2 ddG and BP4 swap acceptance across 48 Stage 3B tasks (16 edges x 3 replicates)"
+resampling_unit = "edge_id"
+
+[[datasets]]
+id = "cry_f3_postgpu_shared_selectivity_3"
+origin = "computed"
+level = "reference"
+files = ["data/cry_f3_postgpu_shared_selectivity_3.csv"]
+title = "Post-GPU cross-isoform selectivity ddG_selectivity (CRY1 minus CRY2 anchored to KL001/SHP656) on the 3 shared dual-isoform Pareto leads (ITBM_12395, ITBM_04960, ITBM_12844)"
+resampling_unit = "compound_id"
+
+[[variables]]
+dataset = "hsp90_f3_postgpu_edges_13"
+name = "exp_ddg_kcal"
+unit = "kcal/mol"
+description = "Experimental relative binding free energy difference on Hsp90 3RLP."
+
+[[variables]]
+dataset = "hsp90_f3_postgpu_edges_13"
+name = "f3_spo_hrex_ddg_kcal"
+unit = "kcal/mol"
+description = "Replicate-mean F3 interleaved masked active-wall SPO-HREX MBAR ddG."
+
+[[variables]]
+dataset = "hsp90_f3_postgpu_edges_13"
+name = "static_gcmc_seeded_ddg_kcal"
+unit = "kcal/mol"
+description = "Baseline Stage-2 static S0 gcmc_seeded OpenFE MBAR ddG."
+
+[[variables]]
+dataset = "hsp90_f3_postgpu_edges_13"
+name = "unseeded_dry_ddg_kcal"
+unit = "kcal/mol"
+description = "Baseline Stage-2 unseeded_dry OpenFE MBAR ddG."
+
+[[variables]]
+dataset = "hsp90_f3_postgpu_replicates_39"
+name = "f3_spo_hrex_ddg_kcal"
+unit = "kcal/mol"
+description = "Per-replicate F3 Hsp90 3RLP MBAR ddG across 3 independent replicates per edge."
+
+[[variables]]
+dataset = "hsp90_f3_postgpu_replicates_39"
+name = "c13_c17_abs_err_drop_kcal"
+unit = "kcal/mol"
+description = "Static gcmc_seeded absolute error minus F3 interleaved SPO-HREX absolute error on cmpd_13 -> cmpd_17 W903 clash edge."
+
+[[variables]]
+dataset = "hsp90_f3_postgpu_legs_78"
+name = "bp4_swap_ge_0p30_ok"
+unit = "1"
+description = "Binary indicator (1 if adjacent HREX swap acceptance rate >= 0.30, else 0)."
+
+[[variables]]
+dataset = "cry_f3_postgpu_selectivity_16"
+name = "f3_ddg_kcal"
+unit = "kcal/mol"
+description = "Replicate-mean prospective F3 MBAR ddG relative to KL001 (CRY1) or SHP656 (CRY2)."
+
+[[variables]]
+dataset = "cry_f3_postgpu_replicates_48"
+name = "f3_ddg_kcal"
+unit = "kcal/mol"
+description = "Per-replicate prospective F3 CRY1/CRY2 MBAR ddG."
+
+[[variables]]
+dataset = "cry_f3_postgpu_replicates_48"
+name = "bp4_swap_ge_0p30_ok"
+unit = "1"
+description = "Binary indicator (1 if CRY1/CRY2 HREX swap acceptance rate >= 0.30, else 0)."
+
+[[variables]]
+dataset = "cry_f3_postgpu_shared_selectivity_3"
+name = "ddg_selectivity_kcal"
+unit = "kcal/mol"
+description = "Cross-isoform selectivity ddG_CRY1 minus ddG_CRY2 anchored to KL001/SHP656 on shared neutral Pareto leads."
+
+[[relationships]]
+id = "F3_H1_hsp90_spo_hrex_mae_beats_static_gcmc_seeded"
+family = "spo_hrex_f3"
+x = "hsp90_f3_postgpu_edges_13.exp_ddg_kcal"
+y = "hsp90_f3_postgpu_edges_13.f3_spo_hrex_ddg_kcal"
+baseline = "hsp90_f3_postgpu_edges_13.static_gcmc_seeded_ddg_kcal"
+kind = "correlation"
+method = "mae_difference"
+claimed_range = [-inf, 0.0]
+resampling_unit = "edge_id"
+[relationships.evidence]
+source = "PRE-REGISTERED POST-GPU F3 H1 (Stage 3A): Interleaving masked active-wall SPO-GCMC inside OpenFE 1.10.0 HREX lowers MAE (F3 minus static gcmc_seeded < 0) across all 13 Hsp90 3RLP edges."
+locator = "data/hsp90_f3_postgpu_edges_13.csv :: exp_ddg_kcal, f3_spo_hrex_ddg_kcal, static_gcmc_seeded_ddg_kcal"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F3_H2_hsp90_spo_hrex_mae_beats_unseeded_dry"
+family = "spo_hrex_f3"
+x = "hsp90_f3_postgpu_edges_13.exp_ddg_kcal"
+y = "hsp90_f3_postgpu_edges_13.f3_spo_hrex_ddg_kcal"
+baseline = "hsp90_f3_postgpu_edges_13.unseeded_dry_ddg_kcal"
+kind = "correlation"
+method = "mae_difference"
+claimed_range = [-inf, 0.0]
+resampling_unit = "edge_id"
+[relationships.evidence]
+source = "PRE-REGISTERED POST-GPU F3 H2 (Stage 3A): Interleaving masked active-wall SPO-GCMC inside OpenFE 1.10.0 HREX lowers MAE relative to unseeded_dry across all 13 Hsp90 3RLP edges."
+locator = "data/hsp90_f3_postgpu_edges_13.csv :: exp_ddg_kcal, f3_spo_hrex_ddg_kcal, unseeded_dry_ddg_kcal"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F3_H3_hsp90_c13_c17_w903_error_drop"
+family = "spo_hrex_f3"
+x = "hsp90_f3_postgpu_replicates_39.c13_c17_abs_err_drop_kcal"
+y = "hsp90_f3_postgpu_replicates_39.c13_c17_abs_err_drop_kcal"
+kind = "value"
+method = "mean"
+claimed_range = [2.0, inf]
+resampling_unit = "edge_id"
+[relationships.evidence]
+source = "PRE-REGISTERED POST-GPU F3 H3 (Stage 3A): Masked active-wall SPO-GCMC resolves the static W903 clash on cmpd_13 -> cmpd_17, dropping absolute ddG error by at least 2.0 kcal/mol relative to static Stage-2 gcmc_seeded."
+locator = "data/hsp90_f3_postgpu_replicates_39.csv :: c13_c17_abs_err_drop_kcal"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F3_BP4_hsp90_swap_acceptance_ge_0p30"
+family = "spo_hrex_f3"
+x = "hsp90_f3_postgpu_legs_78.bp4_swap_ge_0p30_ok"
+y = "hsp90_f3_postgpu_legs_78.bp4_swap_ge_0p30_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.85, 1.0]
+resampling_unit = "leg_uid"
+[relationships.evidence]
+source = "PRE-REGISTERED POST-GPU F3 BP4 (Stage 3A): Adaptive lambda schedule achieves HREX swap acceptance >= 0.30 across at least 85% of the 78 Hsp90 3RLP bound and free legs."
+locator = "data/hsp90_f3_postgpu_legs_78.csv :: bp4_swap_ge_0p30_ok"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F3_P_pool_check_hsp90_replicates"
+family = "spo_hrex_f3"
+x = "hsp90_f3_postgpu_replicates_39.f3_spo_hrex_ddg_kcal"
+y = "hsp90_f3_postgpu_replicates_39.f3_spo_hrex_ddg_kcal"
+kind = "value"
+method = "pool_check"
+group = "edge_id"
+claimed = 1.0
+resampling_unit = "edge_id"
+[relationships.evidence]
+source = "PRE-REGISTERED POST-GPU F3 POOL CHECK (Stage 3A): Variance homogeneity across R=3 independent seeds per Hsp90 3RLP edge."
+locator = "data/hsp90_f3_postgpu_replicates_39.csv :: f3_spo_hrex_ddg_kcal"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F3_P_pool_se_hsp90_replicates"
+family = "spo_hrex_f3"
+x = "hsp90_f3_postgpu_replicates_39.f3_spo_hrex_ddg_kcal"
+y = "hsp90_f3_postgpu_replicates_39.f3_spo_hrex_ddg_kcal"
+kind = "value"
+method = "pooled_se"
+group = "edge_id"
+pool_check = "F3_P_pool_check_hsp90_replicates"
+claimed_range = [0.0, 1.0]
+resampling_unit = "edge_id"
+[relationships.evidence]
+source = "PRE-REGISTERED POST-GPU F3 POOLED SE (Stage 3A): Pooled replicate standard error <= 1.0 kcal/mol across R=3 independent replicates per Hsp90 3RLP edge."
+locator = "data/hsp90_f3_postgpu_replicates_39.csv :: f3_spo_hrex_ddg_kcal"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F3_H4_cry_isoform_ddg_selectivity_resolved"
+family = "spo_hrex_f3"
+x = "cry_f3_postgpu_shared_selectivity_3.ddg_selectivity_kcal"
+y = "cry_f3_postgpu_shared_selectivity_3.ddg_selectivity_kcal"
+kind = "value"
+method = "mean"
+claimed_range = [-10.0, 10.0]
+resampling_unit = "compound_id"
+[relationships.evidence]
+source = "PRE-REGISTERED POST-GPU F3 H4 (Stage 3B): Prospective CRY1 vs CRY2 ddg_selectivity (CRY1 minus CRY2 anchored to KL001/SHP656) resolves cleanly within physical range across shared dual-isoform neutral Pareto leads."
+locator = "data/cry_f3_postgpu_shared_selectivity_3.csv :: ddg_selectivity_kcal"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F3_BP4_cry_swap_acceptance_ge_0p30"
+family = "spo_hrex_f3"
+x = "cry_f3_postgpu_replicates_48.bp4_swap_ge_0p30_ok"
+y = "cry_f3_postgpu_replicates_48.bp4_swap_ge_0p30_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.85, 1.0]
+resampling_unit = "edge_id"
+[relationships.evidence]
+source = "PRE-REGISTERED POST-GPU F3 BP4 (Stage 3B): Adaptive lambda schedule achieves HREX swap acceptance >= 0.30 across prospective CRY1/CRY2 star-map tasks."
+locator = "data/cry_f3_postgpu_replicates_48.csv :: bp4_swap_ge_0p30_ok"
+extracted_by = "lead_researcher"
+
+[[relationships]]
+id = "F3_P_pool_check_cry_replicates"
+family = "spo_hrex_f3"
+x = "cry_f3_postgpu_replicates_48.f3_ddg_kcal"
+y = "cry_f3_postgpu_replicates_48.f3_ddg_kcal"
+kind = "value"
+method = "pool_check"
+group = "edge_id"
+claimed = 1.0
+resampling_unit = "edge_id"
+[relationships.evidence]
+source = "PRE-REGISTERED POST-GPU F3 POOL CHECK (Stage 3B): Variance homogeneity across R=3 independent seeds per CRY1/CRY2 star-map edge."
+locator = "data/cry_f3_postgpu_replicates_48.csv :: f3_ddg_kcal"
+extracted_by = "lead_researcher"
