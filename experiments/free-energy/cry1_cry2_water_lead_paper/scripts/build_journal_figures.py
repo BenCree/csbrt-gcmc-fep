@@ -1381,7 +1381,7 @@ def draw_f3_spo_gcmc_mechanism_and_ev71_hysteresis(out_dir: Path) -> None:
         ("SPO 52$^\\circ$\n44w$\\times$240c\n(52.8 ns)", [float(r["spo_hyst_wet_minus_dry_kcal_mol"]) for r in r2_hys], PAL["spo"]),
     ]
     if d1_rows:
-        d1_col = next((k for k in d1_rows[0] if "uni_1p6ns" in k and "hyst" in k and "abs" not in k), "")
+        d1_col = next((k for k in d1_rows[0] if ("uni_1p6ns" in k or "uni16" in k) and "hyst" in k and "abs" not in k), "")
         if d1_col:
             hyst_bars.insert(1, ("Uniform\n44w$\\times$320c\n(70.4 ns)", [float(r[d1_col]) for r in d1_rows], PAL["gold"]))
     ax_e.axhspan(-1.5, 1.5, facecolor="#ECFDF5", alpha=0.55, zorder=0)
@@ -2403,9 +2403,9 @@ def draw_f11_explicit_md_trajectories_refill_and_leads_2d(out_dir: Path) -> None
                 ax.scatter([float(r["ligand_heavy_rmsd_A"]) for r in sub],
                            [float(r["prolif_retention_vs_t0"]) for r in sub],
                            s=20, marker=mk, facecolor=col, edgecolor="white", lw=0.35, label=lbl)
-        if a21_rows and "arm_a_lig_rmsd_A" in a21_rows[0] and "arm_a_wa1_wa2_occ" in a21_rows[0]:
+        if a21_rows and "arm_a_lig_rmsd_A" in a21_rows[0] and "arm_a_prolif_ret" in a21_rows[0]:
             ax.scatter([float(r["arm_a_lig_rmsd_A"]) for r in a21_rows],
-                       [float(r.get("arm_a_prolif_ret", r["arm_a_wa1_wa2_occ"])) for r in a21_rows],
+                       [float(r["arm_a_prolif_ret"]) for r in a21_rows],
                        s=28, marker="*", facecolor=PAL["gold"], edgecolor="#1E293B", lw=0.4, label="Dual 27.5 ns SPO")
         y_lbl = 0.06 if iso_lbl == "CRY2" else 0.66
         va_lbl = "bottom" if iso_lbl == "CRY2" else "top"
@@ -2417,22 +2417,39 @@ def draw_f11_explicit_md_trajectories_refill_and_leads_2d(out_dir: Path) -> None
             ax.legend(frameon=False, loc="upper right", fontsize=4.4, handletextpad=0.25)
 
     # Panel c: Blind WA1/WA2 refilling + Paired SPO-minus-dry ProLIF retention (per isoform)
+    act21_claims_p = ACT21_DIR / "results/claims.json"
+    act21_claims = (
+        {r["id"]: r for r in json.loads(act21_claims_p.read_text(encoding="utf-8")).get("relationships", [])}
+        if act21_claims_p.is_file()
+        else {}
+    )
     c_recs = [
-        (top6_claims["E4_CRY1_P1_arm_a_empty_sphere_refills_and_preserves_wa1_wa2_cry1"], "CRY1\nrefill", PAL["spo"]),
-        (top6_claims["E4_CRY2_P1_arm_a_empty_sphere_refills_and_preserves_wa1_wa2_cry2"], "CRY2\nrefill", PAL["sky"]),
+        (top6_claims["E4_CRY1_P1_arm_a_empty_sphere_refills_and_preserves_wa1_wa2_cry1"], "CRY1\n5 ns", PAL["spo"]),
+        (top6_claims["E4_CRY2_P1_arm_a_empty_sphere_refills_and_preserves_wa1_wa2_cry2"], "CRY2\n5 ns", PAL["sky"]),
+    ]
+    if (
+        "ACT21_CRY1_P1_combined9_arm_a_refills_and_preserves_wa1_wa2_cry1" in act21_claims
+        and "ACT21_CRY2_P1_combined9_arm_a_refills_and_preserves_wa1_wa2_cry2" in act21_claims
+    ):
+        c_recs.extend([
+            (act21_claims["ACT21_CRY1_P1_combined9_arm_a_refills_and_preserves_wa1_wa2_cry1"], "CRY1\nN=9", PAL["gold"]),
+            (act21_claims["ACT21_CRY2_P1_combined9_arm_a_refills_and_preserves_wa1_wa2_cry2"], "CRY2\nN=9", PAL["polar"]),
+        ])
+    c_recs.extend([
         (pdb_claims["TRAJ_ARMB_CRY1_P1_spo_vs_dry_prolif_retention"], "CRY1\n$\\Delta$IFP", PAL["cry1"]),
         (pdb_claims["TRAJ_ARMB_CRY2_P1_spo_vs_dry_prolif_retention"], "CRY2\n$\\Delta$IFP", PAL["cry2"]),
-    ]
+    ])
     ax_c.axhline(0.0, ls="--", lw=0.75, color="#64748B")
+    n_crecs = len(c_recs)
     for xi, (rec, _, col) in enumerate(c_recs):
         est, lo_c, hi_c = float(rec["estimate"]), float(rec["ci_lo"]), float(rec["ci_hi"])
         ax_c.bar([xi], [est], width=0.52, color=col, alpha=0.85, edgecolor="#1E293B", lw=0.6)
         ax_c.errorbar([xi], [est], yerr=[[max(0.0, est - lo_c)], [max(0.0, hi_c - est)]],
                       fmt="none", ecolor="#0F172A", elinewidth=0.9, capsize=2.4, zorder=5)
-        ax_c.text(xi, max(hi_c, est) + 0.03, f"{est:+.2f}" if xi >= 2 else f"{est:.2f}",
-                  ha="center", va="bottom", fontsize=4.7, color=PAL["ink"])
-    ax_c.set_xticks(np.arange(4)); ax_c.set_xticklabels([r[1] for r in c_recs], fontsize=5.0)
-    ax_c.set_ylim(-0.14, 1.08); ax_c.set_ylabel(r"$W_{\mathrm{A1}}/W_{\mathrm{A2}}$ occ. or $\Delta$ProLIF")
+        ax_c.text(xi, max(hi_c, est) + 0.03, f"{est:+.2f}" if xi >= n_crecs - 2 else f"{est:.2f}",
+                  ha="center", va="bottom", fontsize=4.5 if n_crecs > 4 else 4.7, color=PAL["ink"])
+    ax_c.set_xticks(np.arange(n_crecs)); ax_c.set_xticklabels([r[1] for r in c_recs], fontsize=4.6 if n_crecs > 4 else 5.0)
+    ax_c.set_ylim(-0.14, 1.12); ax_c.set_ylabel(r"$W_{\mathrm{A1}}/W_{\mathrm{A2}}$ occ. or $\Delta$ProLIF")
 
     # Panel d: Rule-11 complete 10-compound 2D gallery of all 10 unrestrained paired-trajectory ITBM-* assay leads
     for row_i, (rows_5, iso_tag, ec_col) in enumerate([(e4_c1[:5], "CRY1", PAL["cry1"]), (e4_c2[:5], "CRY2", PAL["cry2"])]):
