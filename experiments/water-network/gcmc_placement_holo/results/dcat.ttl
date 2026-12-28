@@ -1,0 +1,125 @@
+@prefix cc: <https://w3id.org/claimcheck/ns#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix spdx: <http://spdx.org/rdf/terms#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/dataset/gcmc_placement_holo> a dcat:Dataset ;
+    dct:description """REGISTERED 2026-12-27 before any data file of this directory existed. Lab book: /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/water-network/gcmc_placement_holo/LOG.md.
+1. QUESTION. Does holo grand-canonical water sampling classify filtered crystallographic waters within 8.0 A of the bound ligand heavy-atom centroid better than matched plain NPT molecular dynamics and uniform accessible-volume points, scored per receptor by one-to-one Hungarian F1?
+2. FILES, ROWS, AND INDEPENDENT UNITS. Stage 1 adjudicates data/staged_receptors_15.csv (15 rows, unit receptor), data/staged_crystal_self_check.csv (receptors with at least 1 filtered crystal water inside 8.0 A, unit receptor), data/staged_tasks_90.csv (90 rows, unit task_id), data/clean_receipt_fixtures_8.csv (8 rows, unit fixture_id), and data/corrupt_receipt_fixtures_8.csv (8 rows, unit fixture_id).
+3. METHOD AND AUTHORIZED RULE 6 DEFAULTS. Authentic RCSB crystal entries (1.67 to 2.42 A resolution) define filtered ground-truth waters inside R = 8.0 A around the bound ligand heavy-atom centroid at occupancy >= 0.50 and B < 40.0 A^2 (carrying unfiltered 8.0 A waters as a sensitivity column and quarantining 0-water receptors into data/f1_excluded.csv while still simulating all 15 receptors). All crystal waters are removed before tleap ff14SB/GAFF2/TIP3P solvation and CPU restrained relaxation on paros, yielding one shared canonical holo_start.prmtop and holo_start_reduced.rst7 per receptor so all paired grand-canonical and plain molecular dynamics tasks share byte-identical starting SHA-256 digests and paired 40 ps 1 bar GPU pre-equilibration seeds.
+4. NAMED CONTROLS. Known answers check zero net charge and staging readiness across 15 receptors, exact F1 = 1.0 when matching filtered crystal waters against themselves, identical starting digests and K = 3 fair-share packing across 90 tasks, and 8 of 8 clean receipt fixtures. Negative and random controls check 0 of 8 planted-corrupt receipt fixtures (including < 100 accepted moves, ghost leaks, g0 host, idle CPUs, mismatched starting SHA-256, improper Kabsch rotation, non-neutral charge, and Guard-8 GPU-hour error) plus a SHA-256 receptor-keyed row-order-invariant sign-flip null across all 15 receptors.
+5. UNITS AND AVERAGING. Distances and resolutions carry A, water counts carry waters, charges carry e, and F1, pass flags, and null draws carry dimensionless 1. Every score is computed per receptor and never pooled across targets.
+6. COST. Stage-1 CPU preparation on paros costs 0.00 GPU-h (~3 to 5 min on CPU with CUDA_VISIBLE_DEVICES empty). Stage-2 execution on thira packs 90 tasks at K = 3 workers per GPU (30 array tasks) for ~16.00 GPU-h.""" ;
+    dct:identifier "gcmc_placement_holo" ;
+    dct:license "CC-BY-4.0" ;
+    dct:title "Holo crystal-ligand grand-canonical water placement versus matched plain NPT molecular dynamics across 15 PLA15 crystal pockets scored by one-to-one Hungarian F1" ;
+    dcat:distribution <https://w3id.org/claimcheck/distribution/data_clean_receipt_fixtures_8.csv>,
+        <https://w3id.org/claimcheck/distribution/data_corrupt_receipt_fixtures_8.csv>,
+        <https://w3id.org/claimcheck/distribution/data_holo_f1_per_receptor.csv>,
+        <https://w3id.org/claimcheck/distribution/data_holo_runs_90.csv>,
+        <https://w3id.org/claimcheck/distribution/data_md_seed_pair_null.csv>,
+        <https://w3id.org/claimcheck/distribution/data_staged_crystal_self_check.csv>,
+        <https://w3id.org/claimcheck/distribution/data_staged_receptors_15.csv>,
+        <https://w3id.org/claimcheck/distribution/data_staged_tasks_90.csv> ;
+    cc:claimsChecked 15 ;
+    cc:claimsRefuted 0 ;
+    cc:claimsUnverifiable 3 .
+
+<https://w3id.org/claimcheck/checksum/data_clean_receipt_fixtures_8.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "9258c6bf0a3d36c4735f91c689f07f89834c052c2a9a769d7de618ff5ce93de4" .
+
+<https://w3id.org/claimcheck/checksum/data_corrupt_receipt_fixtures_8.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "d713017e8ca7422021f5701982a8897fe3b8b82875a7c452aa964b8208ddf49f" .
+
+<https://w3id.org/claimcheck/checksum/data_holo_f1_per_receptor.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "8394c9f1158e0a48d8bb742c869e0007d7f1ad19c7bbaa8cdf4a99b9084439c9" .
+
+<https://w3id.org/claimcheck/checksum/data_holo_runs_90.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "a29a1283d18029be1b2dfafbbc331258263edd8ab9019116f1a89ac78f3b507a" .
+
+<https://w3id.org/claimcheck/checksum/data_md_seed_pair_null.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "991575fe931f6684e7b0f8350de4ae8c2824673ede4deddee8f9c6564709f214" .
+
+<https://w3id.org/claimcheck/checksum/data_staged_crystal_self_check.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "f1968e23f279e737c6ea3f0c7743053f7ffb1766a5c08e1373d4e22584d73833" .
+
+<https://w3id.org/claimcheck/checksum/data_staged_receptors_15.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "d7bf75a3533ff9d4b467cf8d56c8675acd1027391131eb3fb40e6d996cd59160" .
+
+<https://w3id.org/claimcheck/checksum/data_staged_tasks_90.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "52a948c6cfa235806527d249ba38e4204b4c01a0f73f4d9d2dffb85e70ed1f57" .
+
+<https://w3id.org/claimcheck/distribution/data_clean_receipt_fixtures_8.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "clean_receipt_fixtures_8.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_clean_receipt_fixtures_8.csv> ;
+    dcat:byteSize "191"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/clean_receipt_fixtures_8.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_corrupt_receipt_fixtures_8.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "corrupt_receipt_fixtures_8.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_corrupt_receipt_fixtures_8.csv> ;
+    dcat:byteSize "510"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/corrupt_receipt_fixtures_8.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_holo_f1_per_receptor.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "holo_f1_per_receptor.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_holo_f1_per_receptor.csv> ;
+    dcat:byteSize "3092"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/holo_f1_per_receptor.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_holo_runs_90.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "holo_runs_90.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_holo_runs_90.csv> ;
+    dcat:byteSize "8055"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/holo_runs_90.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_md_seed_pair_null.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "md_seed_pair_null.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_md_seed_pair_null.csv> ;
+    dcat:byteSize "588"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/md_seed_pair_null.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_staged_crystal_self_check.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "staged_crystal_self_check.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_staged_crystal_self_check.csv> ;
+    dcat:byteSize "451"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/staged_crystal_self_check.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_staged_receptors_15.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "staged_receptors_15.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_staged_receptors_15.csv> ;
+    dcat:byteSize "1954"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/staged_receptors_15.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_staged_tasks_90.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "staged_tasks_90.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_staged_tasks_90.csv> ;
+    dcat:byteSize "21870"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/staged_tasks_90.csv" ;
+    dcat:mediaType "text/csv" .
+

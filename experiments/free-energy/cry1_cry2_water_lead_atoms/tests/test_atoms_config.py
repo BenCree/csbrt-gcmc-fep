@@ -37,6 +37,10 @@ def test_no_claim_is_carried_by_two_atoms_and_paths_are_absolute():
     for a in ATOMS:
         for c in a["claims"]:
             assert c["file"].startswith("/home/ben/code/"), (a["id"], c["file"])
+            assert "AN139" not in c["id"].upper(), (a["id"], c["id"])
+            assert c["id"] != "WF1_P1_cry1_cluster_occupancy_tracks_crystal_match", a["id"]
+    assert "AN139" not in (HERE / "context.toml").read_text(encoding="utf-8").upper()
+    assert "AN139" not in (HERE / "README.md").read_text(encoding="utf-8").upper()
 
 
 def test_budget_fits_and_refuses_inflated_section():

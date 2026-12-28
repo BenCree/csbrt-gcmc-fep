@@ -1,0 +1,218 @@
+# Stage-1 context.toml for cry1_cry2_minimax_dual_leads_spo_md (ACT21, WLP-BLK-3)
+# Registered 2026-12-27 BEFORE any data file, topology, manifest, receipt, or figure existed in this directory.
+# Post-GPU Stage-2 claims are pre-registered in context.pending.toml and promote once all 14 GPU receipts verify.
+
+[project]
+name = "cry1_cry2_minimax_dual_leads_spo_md"
+title = "Stage-1 preparation and verification of three minimax dual-isoform CRY1 and CRY2 leads for 27.5 ns coupled screened-GCMC+MD, 25.0 ns GB10 MD, and MACE-POLAR-1M/UMA pocket cutouts"
+license = "CC-BY-4.0"
+context = """
+REGISTERED 2026-12-27 before any data file of this experiment existed. Lab book: /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_minimax_dual_leads_spo_md/LOG.md.
+1. QUESTION AND TEST. Do the three unsimulated minimax dual-isoform ITBM leads (ITBM_13188, ITBM_15966, ITBM_18453) pass neutral Amber ff14SB/GAFF2/TIP3P box preparation, WA1/WA2 anchor hydration placement, pocket-emptied dry control verification, two-sided receipt acceptance checks, and fair-share GPU manifest validation across CRY1 (cry1_7dli) and CRY2 (cry2_7v8z)?
+2. FILES, ROWS, AND UNITS. Stage-1 tables under data/ track 6 staged prospective complexes (unit complex_id), 14 staged GPU manifest tasks across Workload Q (2 tasks), Workload A (6 tasks), and Workload B (6 tasks) (unit task_id), 8 clean receipt fixtures (unit fixture_id), and 8 planted-corrupt receipt fixtures (unit fixture_id).
+3. METHOD AND AUTHORIZED RULE 6 DEFAULTS. Docked SDF poses come from verified Stage-3 prospective bridge shards in cry1_7dli and cry2_7v8z (standardizing ITBM_13188 on cry2_7v8z SHP656 holo pocket at 0.9875 packing fraction rather than cry2_7ej9 so all three CRY2 leads share one receptor). Stage-1 builds neutral (|Q_net| <= 0.02 e, 0.15 M NaCl) spo_hydrated and dry_emptied Amber boxes on paros OpenMM CPU (maxIterations=1500 plus 4.0 ps = 2,000 steps restrained NPT relaxation, OPENMM_CPU_THREADS=4). Workload Q scores 8 cutouts (6 dual complexes + KL001 + SHP656) with MACE-POLAR-1M float64 and UMA uma-s-1p2p1 FP32 using 500/505 A supermolecular half-cell referencing. Workload A packs K=6 x 27.50 ns (6,875 cycles x 2,000 steps, gamma_wat=1.0, cone_deg=52.0, B=-5.288, delete_initial_waters=True, k_CA=0.0) onto 1 thira GPU with chunk=250 streamed DCD analysis under 14G RAM. Workload B packs K=6 x 25.00 ns (12,500,000 steps, k_CA=0.0, spo_hydrated) onto lemnos GB10 under flock.
+4. NAMED CONTROLS. dry_emptied topologies verify WA1/WA2 removal (> 2.60 A) beside spo_hydrated WA1/WA2 presence (<= 2.40 A). Eight clean vs eight planted-corrupt receipt fixtures verify two-sided content checking. A 14-task sha256-seeded canonical null column tests exact sign_flip_mean neutrality across N=14 >= 6 tasks.
+5. UNITS AND AVERAGING. Charges carry e, pass indicators carry 1, water counts carry waters, distances carry A, and runtimes carry GPU-h. CRY1 and CRY2 are never averaged together.
+6. COMPUTE COST. Stage-1 local CPU preparation costs 0.00 GPU-h (~2 min on 4 CPU threads); staged remote GPU workloads budget ~21.50 GPU-h total.
+"""
+
+[belief]
+nodes = [
+  { id = "staged_minimax_amber_inputs", kind = "representation", label = "Neutral Amber ff14SB/GAFF2/TIP3P spo_hydrated and dry_emptied inputs for 3 CRY1 and 3 CRY2 minimax dual complexes" },
+  { id = "gpu_manifest_14_tasks", kind = "method", label = "Fair-share packed manifests for 2 QM tasks, 6 x 27.5 ns SPO-GCMC+MD tasks, and 6 x 25.0 ns GB10 MD tasks" },
+  { id = "two_sided_receipt_checker", kind = "method", label = "Two-sided 8+8 content acceptance checker covering QM, Arm A 27.5 ns, and Arm B 25.0 ns receipts" },
+]
+edges = [
+  { subject = "staged_minimax_amber_inputs", predicate = "is_precondition_of", object = "gpu_manifest_14_tasks", tested_by = "ACT21_STAGE_KA1_all_6_minimax_complexes_neutral_and_wa1_wa2_verified_KNOWN_ANSWER" },
+  { subject = "two_sided_receipt_checker", predicate = "is_precondition_of", object = "gpu_manifest_14_tasks", tested_by = "ACT21_STAGE_KA3_all_8_clean_receipt_fixtures_accepted_KNOWN_ANSWER" },
+]
+
+[belief.rests_on]
+stage1_launch_readiness = ["staged_minimax_amber_inputs", "gpu_manifest_14_tasks", "two_sided_receipt_checker"]
+
+[[datasets]]
+id = "staged_cohort_6"
+origin = "computed"
+level = "test_case"
+files = ["data/staged_cohort_6.csv"]
+title = "Six staged minimax dual-isoform ligand-receptor complexes (3 CRY1 in cry1_7dli, 3 CRY2 in cry2_7v8z) with zero net charge and paired WA1/WA2 verification"
+resampling_unit = "complex_id"
+
+[[variables]]
+dataset = "staged_cohort_6"
+name = "complex_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "staged_cohort_6"
+name = "compound_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "staged_cohort_6"
+name = "isoform"
+unit = "category"
+
+[[variables]]
+dataset = "staged_cohort_6"
+name = "structure_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "staged_cohort_6"
+name = "n_heavy"
+unit = "1"
+
+[[variables]]
+dataset = "staged_cohort_6"
+name = "ligand_charge_e"
+unit = "e"
+
+[[variables]]
+dataset = "staged_cohort_6"
+name = "net_charge_ok"
+unit = "1"
+
+[[variables]]
+dataset = "staged_cohort_6"
+name = "spo_wa1_wa2_present_ok"
+unit = "1"
+
+[[variables]]
+dataset = "staged_cohort_6"
+name = "dry_pocket_emptied_ok"
+unit = "1"
+
+[[variables]]
+dataset = "staged_cohort_6"
+name = "staged_ready_ok"
+unit = "1"
+
+[[variables]]
+dataset = "staged_cohort_6"
+name = "spo_init_pocket_waters"
+unit = "waters"
+
+[[variables]]
+dataset = "staged_cohort_6"
+name = "dry_init_pocket_waters"
+unit = "waters"
+
+[[relationships]]
+id = "ACT21_STAGE_KA1_all_6_minimax_complexes_neutral_and_wa1_wa2_verified_KNOWN_ANSWER"
+x = "staged_cohort_6.staged_ready_ok"
+y = "staged_cohort_6.staged_ready_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.50, 1.0]
+resampling_unit = "complex_id"
+figure = "figures/stage1_minimax_dual_staging.png"
+evidence.source = "KNOWN ANSWER: All 6 minimax dual complexes pass zero-net-charge (|Q_net| <= 0.02 e), WA1/WA2 anchor placement (<= 2.40 A) in spo_hydrated, and WA1/WA2 removal (> 2.60 A) in dry_emptied (6/6 Clopper-Pearson 95% CI [0.541, 1.0])."
+
+[[datasets]]
+id = "staged_all_tasks_14"
+origin = "computed"
+level = "test_case"
+files = ["data/staged_all_tasks_14.csv"]
+title = "Fourteen staged GPU manifest tasks (2 QM single-core tasks + 6 Arm A 27.5 ns K=6 tasks + 6 Arm B 25.0 ns K=6 GB10 tasks) with fair-share and protocol checks"
+resampling_unit = "task_id"
+
+[[variables]]
+dataset = "staged_all_tasks_14"
+name = "task_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "staged_all_tasks_14"
+name = "workload"
+unit = "category"
+
+[[variables]]
+dataset = "staged_all_tasks_14"
+name = "protocol_and_pack_ok"
+unit = "1"
+
+[[variables]]
+dataset = "staged_all_tasks_14"
+name = "canonical_stage_null"
+unit = "1"
+
+[[relationships]]
+id = "ACT21_STAGE_KA2_all_14_gpu_manifest_tasks_valid_KNOWN_ANSWER"
+x = "staged_all_tasks_14.protocol_and_pack_ok"
+y = "staged_all_tasks_14.protocol_and_pack_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.75, 1.0]
+resampling_unit = "task_id"
+figure = "figures/stage1_minimax_dual_staging.png"
+evidence.source = "KNOWN ANSWER: All 14 staged GPU tasks (2 QM + 6 Arm A 27.5 ns + 6 Arm B 25.0 ns) verify staged topology files, unrestrained k_CA=0.0 schedule, streamed chunk=250 memory guard, and SLURM/flock fair-share packing (14/14 Clopper-Pearson 95% CI [0.768, 1.0])."
+
+[[relationships]]
+id = "ACT21_STAGE_RC1_canonical_null_sign_flip_14_tasks_CONTROL"
+x = "staged_all_tasks_14.canonical_stage_null"
+y = "staged_all_tasks_14.canonical_stage_null"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [-0.60, 0.60]
+resampling_unit = "task_id"
+figure = "figures/stage1_minimax_dual_staging.png"
+evidence.source = "RANDOM CONTROL: Row-order-invariant sha256(task_id) zero-mean null across N = 14 >= 6 tasks (2^14 = 16,384 exact sign patterns, floor p = 0.000122) stays centered inside [-0.60, 0.60]."
+
+[[datasets]]
+id = "clean_receipt_fixtures_8"
+origin = "computed"
+level = "test_case"
+files = ["data/clean_receipt_fixtures_8.csv"]
+title = "Eight clean synthetic QM, Arm A 27.5 ns, and Arm B 25.0 ns receipt fixtures that must pass content verification"
+resampling_unit = "fixture_id"
+
+[[variables]]
+dataset = "clean_receipt_fixtures_8"
+name = "fixture_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "clean_receipt_fixtures_8"
+name = "accepted_ok"
+unit = "1"
+
+[[relationships]]
+id = "ACT21_STAGE_KA3_all_8_clean_receipt_fixtures_accepted_KNOWN_ANSWER"
+x = "clean_receipt_fixtures_8.accepted_ok"
+y = "clean_receipt_fixtures_8.accepted_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.60, 1.0]
+resampling_unit = "fixture_id"
+figure = "figures/stage1_minimax_dual_staging.png"
+evidence.source = "KNOWN ANSWER: Two-sided receipt content checker accepts 8 of 8 valid QM, Arm A, and Arm B receipts (8/8 Clopper-Pearson 95% CI [0.631, 1.0])."
+
+[[datasets]]
+id = "corrupt_receipt_fixtures_8"
+origin = "computed"
+level = "toy"
+files = ["data/corrupt_receipt_fixtures_8.csv"]
+title = "Eight planted-corrupt receipt fixtures (g0 host, idle CPUs, 500 A QEq leak, ghost leak, improper Kabsch, truncated 27.5 ns frames, non-neutral charge, Guard-8 GPU-hour mismatch) that must be rejected"
+resampling_unit = "fixture_id"
+
+[[variables]]
+dataset = "corrupt_receipt_fixtures_8"
+name = "fixture_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "corrupt_receipt_fixtures_8"
+name = "falsely_accepted"
+unit = "1"
+
+[[relationships]]
+id = "ACT21_STAGE_FT1_zero_of_8_corrupt_receipt_fixtures_accepted_CONTROL"
+x = "corrupt_receipt_fixtures_8.falsely_accepted"
+y = "corrupt_receipt_fixtures_8.falsely_accepted"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.37]
+resampling_unit = "fixture_id"
+figure = "figures/stage1_minimax_dual_staging.png"
+evidence.source = "NEGATIVE CONTROL: Two-sided receipt content checker falsely accepts 0 of 8 planted-corrupt QM, Arm A, and Arm B receipts (0/8 Clopper-Pearson 95% CI [0.0, 0.369])."

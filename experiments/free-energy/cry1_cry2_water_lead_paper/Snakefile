@@ -24,35 +24,84 @@ DATA_ZIP_MANIFEST = "results/cry1_cry2_paper_deck_and_data_2026-12-23.MANIFEST.s
 DATA_ZIP_SHA = "results/cry1_cry2_paper_deck_and_data_2026-12-23.sha256"
 BIB = "config/references_master.bib"
 AUTHOR = "Ben Cree"
-DATE = "17 December 2026"
+DATE = "28 December 2026"
 
 _JOURNAL_FIG_STEMS = [
-    "F2_spo_gcmc_and_active_gci_explainer",
-    "F3_benchmark_hsp90_ev71_f1_3d_nnp_bfactor",
-    "F4_rbfe_waterset_chk1_brd4_and_ev71",
-    "F5_hsp90_network_occupancy_rescue_and_3d",
-    "F6_gci_isotherms_spo_acceptance_and_hysteresis",
-    "F7_pdb_cry1_cry2_volumes_f1_lowo_and_3d",
-    "F8_cry_four_condition_gci_and_loro",
-    "F9_itbm_mechanism_space_and_crystal_similarity",
-    "F10_selected_leads_3d_overlays_and_2d_gallery",
-    "F11_md_trajectories_packing_and_bedroc",
-    "SF1_pla15_benchmark_f1_3d_mace_bfactor",
-    "SF2_ev71_replicate_collapse_and_hsp90_edges",
-    "SF3_waterset_8target_and_chk1_brd4_edges",
-    "SF4_mace_vs_uma_cross_potential_parity",
-    "SF5_gci_mbar_cadence_and_spo_rosenbluth",
+    "F2_active_gci_rex_and_boundaries",
+    "F3_spo_gcmc_mechanism_and_ev71_hysteresis",
+    "F4_benchmark_holo_water_f1_3d_and_nnp",
+    "F5_rbfe_waterset_ev71_forensics_and_top10_2d",
+    "F6_hsp90_network_4regime_3d_clash_and_22win",
+    "F7_cry1_cry2_pdb18_pockets_wall_pme_and_f1",
+    "F8_cry_site_gci_loro_and_trp399_switch",
+    "F9_itbm_displacement_orthogonality_and_leaders_2d",
+    "F10_dual_leads_3d_qm_cutout_audit_and_2d_gallery",
+    "F11_explicit_md_trajectories_refill_and_leads_2d",
+    "F12_packing_bedroc20_cry2_auroc_and_modulators_2d",
+    "SF1_gci_mbar_cadence_and_spo_rosenbluth",
+    "SF2_pla15_benchmark_f1_3d_mace_bfactor",
+    "SF3_mace_vs_uma_cross_potential_parity",
+    "SF4_waterset_8target_and_chk1_brd4_edges",
+    "SF5_hsp90_edges_ddg_parity_and_22win",
     "SF6_pdb18_volumes_and_water_counts",
-    "SF7_top10_itbm_leads_2d_gallery",
-    "SF8_cry_pdb_modulators_2d_and_per_crystal_bedroc20",
+    "SF7_trp399_trp417_rotamers_and_dihedrals",
+    "SF8_all_nominated_itbm_leads_2d_gallery",
+    "SF9_per_crystal_cry1_bedroc20_and_cry2_auroc",
     "hsp90_3rlp_4regime_3d_water_displacement",
 ]
 _JOURNAL_PNGS = [f"results/figs/{s}.png" for s in _JOURNAL_FIG_STEMS]
 _JOURNAL_SIDES = [f"results/figs/{s}.commentary.md" for s in _JOURNAL_FIG_STEMS]
 
+_DECK_SLIDE_FIG_STEMS = [
+    "S02_workflow_overview",
+    "S03_benchmark_water_f1_density",
+    "S04_polarizable_parity_and_obc2",
+    "S05_waterset_and_hsp90_network",
+    "S06_hsp90_stepwise_displacement_3d",
+    "S07_hsp90_and_ev71_rbfe_parity",
+    "S08_sealed_wall_and_rex_isotherms",
+    "S08b_spo_3d_method_explainer",
+    "S09_screened_spo_6d_acceptance",
+    "S10_ev71_hysteresis_closure",
+    "S11_pdb18_volumes_and_waters",
+    "S12_cry1_cry2_holo_water_f1_3d",
+    "S13_6kx4_water_classes_and_lowo",
+    "S14_apo_holo_water_displacement",
+    "S15_trp399_conformational_switch_3d",
+    "S16_trp399_dihedrals_and_loro",
+    "S17_packing_ceiling_and_bedroc20",
+    "S18_itbm_screening_space",
+    "S19_prospective_design_ideas_2d",
+    "S20_dual_isoform_minimax_leads",
+    "S21_explicit_md_stability_and_refill",
+    "S22_synthesis_and_experimental_priorities",
+]
+_DECK_SLIDE_PNGS = [f"{DECK_DIR}/results/slide_figs/{s}.png" for s in _DECK_SLIDE_FIG_STEMS]
+_DECK_SLIDE_SIDES = [f"{DECK_DIR}/results/slide_figs/{s}.commentary.md" for s in _DECK_SLIDE_FIG_STEMS]
+_DECK_SLIDE_CSVS = [
+    f"{DECK_DIR}/results/slide_figs/{c}"
+    for c in (
+        "ev71_forward_backward_isotherms.csv",
+        "s14_apo_holo_zone_retention.csv",
+        "paired_md_per_ligand_12.csv",
+    )
+]
+_EXTRA_UPSTREAM_CLAIMS = [
+    str(_Path(ATOMS_DIR).parent / "cry1_trp399_dihedrals_and_affinity" / "results" / "claims.json"),
+    str(_Path(ATOMS_DIR).parent / "cry1_cry2_pocket_size_and_displacement_evidence" / "results" / "claims.json"),
+    str(_Path(ATOMS_DIR).parent / "cavity_dipole_visual_explainer" / "results" / "claims.json"),
+]
+_EXTRA_UPSTREAM_DATA_CSVS = [
+    str(_Path(ATOMS_DIR).parent / "cavity_dipole_visual_explainer" / "data" / "cry2_7v8z_sphere_cells.csv"),
+    str(_Path(ATOMS_DIR).parent / "cavity_dipole_visual_explainer" / "data" / "cry2_7v8z_paired_100_trials.csv"),
+]
+
 with open(ATOMS_DIR + "/config/atoms.toml", "rb") as _fh:
     _ATOMS_SPEC = _tomllib.load(_fh)["atom"]
-_CLAIMS = sorted({c["file"] for a in _ATOMS_SPEC for c in a.get("claims", []) if _Path(c["file"]).exists()})
+_CLAIMS = sorted(
+    {c["file"] for a in _ATOMS_SPEC for c in a.get("claims", []) if _Path(c["file"]).exists()}
+    | {p for p in _EXTRA_UPSTREAM_CLAIMS if _Path(p).exists()}
+)
 
 with open("config/figures.toml", "rb") as _fh:
     _FIGS_CFG = _tomllib.load(_fh).get("figure", [])
@@ -147,6 +196,7 @@ rule tests:
         BIB,
         f"templates/{STEM}.md.tmpl",
         ATOMS_DIR + "/config/atoms.toml",
+        _FIG_SRCS,
         PUB + "/paperlib.py",
         PUB + "/texlib.py",
         PUB + "/build_paper.py",
@@ -277,7 +327,7 @@ rule latex_pdf:
 
 
 rule release_zip:
-    """Build and CRC-test the 9-file paper and 22-slide deck ZIP archive atomically with 0644 permissions."""
+    """Build and CRC-test the 9-file paper and 23-slide deck ZIP archive atomically with 0644 permissions."""
     input:
         art_pdf=f"results/{STEM}.pdf",
         art_tex=f"results/{STEM}.tex",
@@ -301,7 +351,7 @@ rule release_zip:
 
 
 rule paper_deck_data_zip:
-    """Package the paper, 22-slide deck, figures, 35 upstream CSV/JSON data tables, and 18 PDB structures into one GitHub-ready ZIP."""
+    """Package the paper, 23-slide deck, figures, upstream CSV/JSON data tables, and 18 PDB structures into one GitHub-ready ZIP."""
     input:
         script="scripts/build_paper_deck_data_zip.py",
         art_pdf=f"results/{STEM}.pdf",
@@ -311,6 +361,17 @@ rule paper_deck_data_zip:
         stats="results/journal_summary_stats.json",
         digests="results/digests.tsv",
         tokens="results/tokens.tsv",
+        words="results/words.tsv",
+        atoms_fit="results/atoms_fit.tsv",
+        problems="results/problems.tsv",
+        warnings="results/warnings.tsv",
+        drift="results/drift.tsv",
+        relate_commits="results/relate_commits.tsv",
+        keys_csv="data/keys.csv",
+        numbers_csv="data/numbers.csv",
+        sections_csv="data/sections.csv",
+        planted_bad="data/planted_bad.csv",
+        planted_clean="data/planted_clean.csv",
         pngs=_JOURNAL_PNGS,
         sides=_JOURNAL_SIDES,
         f1_png="results/figs/F1_open_source_water_workflow.png",
@@ -319,6 +380,10 @@ rule paper_deck_data_zip:
         deck_pptx=DECK_DIR + "/results/cry1_cry2_water_lead_deck.pptx",
         deck_pdf=DECK_DIR + "/results/cry1_cry2_water_lead_deck.pdf",
         deck_claims=DECK_DIR + "/results/claims.json",
+        deck_slide_pngs=_DECK_SLIDE_PNGS,
+        deck_slide_sides=_DECK_SLIDE_SIDES,
+        deck_slide_csvs=_DECK_SLIDE_CSVS,
+        extra_data_csvs=_EXTRA_UPSTREAM_DATA_CSVS,
         claims=_CLAIMS,
     output:
         zip_out=DATA_ZIP,

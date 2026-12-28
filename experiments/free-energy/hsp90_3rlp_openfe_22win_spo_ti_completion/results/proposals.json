@@ -1,0 +1,105 @@
+{
+  "project": "hsp90_3rlp_openfe_22win_spo_ti_completion",
+  "root": "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_openfe_22win_spo_ti_completion",
+  "generated_at": "2026-12-28T00:55:21Z",
+  "n_questions": 4,
+  "n_answered": 4,
+  "questions": [
+    {
+      "id": "Q_UNVERIFIABLE_STD_heavy_atoms_vs_exp_ddg",
+      "kind": "unverifiable",
+      "source_claim": "STD_heavy_atoms_vs_exp_ddg",
+      "question": "Claim `STD_heavy_atoms_vs_exp_ddg` (spearman) returned unverifiable: claimed 0.0 lies within the 95% CI [-1.000, 0.194] for r = -0.459, resampling 13 task_id(s) \u2014 but that interval is 1.194 wide, over the 1.0 at which it stops discriminating. The data cannot tell, which is not the same as the claim holding. What cohort size, resampling unit, or estimator change would resolve it?",
+      "suggested_experiment": "Increase the number of independent `task_id` units from 13 (for example 4x to 10x more `task_id`s) so the 95% CI narrows enough to resolve the claimed bound.",
+      "context": {
+        "method": "spearman",
+        "estimate": -0.45939,
+        "ci_lo": -1.0,
+        "ci_hi": 0.194469,
+        "resampling_unit": "task_id",
+        "n_units": 13
+      },
+      "answer": {
+        "proposed_experiment": "Evaluate heavy-atom count difference across all 13 unique ligand transformations of the hsp90_kung network with edge_id as the resampling unit. Thirteen distinct edges replace three repeated edges and narrow the rank-correlation confidence interval below 1.0.",
+        "next_claim_toml": "[[relationships]]\nid = \"STD_heavy_atoms_vs_exp_ddg_13edges\"\nx = \"hsp90_all_edges.heavy_atom_diff\"\ny = \"hsp90_all_edges.exp_ddg_kcal\"\nkind = \"correlation\"\nmethod = \"spearman\"\nclaimed_range = [-0.6, 0.6]\nresampling_unit = \"edge_id\"",
+        "expected_cost": "10 seconds of local CPU on existing historical_edges_reference.csv.",
+        "answered_by": "claimcheck.propose",
+        "answered_at": "2026-12-28T00:55:20Z"
+      }
+    },
+    {
+      "id": "Q_UNVERIFIABLE_RC2_permuted_exp_ddg_RANDOM_CONTROL",
+      "kind": "unverifiable",
+      "source_claim": "RC2_permuted_exp_ddg_RANDOM_CONTROL",
+      "question": "Claim `RC2_permuted_exp_ddg_RANDOM_CONTROL` (spearman) returned unverifiable: claimed 0.0 lies within the 95% CI [-0.494, 0.756] for r = 0.146, resampling 13 task_id(s) \u2014 but that interval is 1.250 wide, over the 1.0 at which it stops discriminating. The data cannot tell, which is not the same as the claim holding. What cohort size, resampling unit, or estimator change would resolve it?",
+      "suggested_experiment": "Increase the number of independent `task_id` units from 13 (for example 4x to 10x more `task_id`s) so the 95% CI narrows enough to resolve the claimed bound.",
+      "context": {
+        "method": "spearman",
+        "estimate": 0.146342,
+        "ci_lo": -0.494192,
+        "ci_hi": 0.755929,
+        "resampling_unit": "task_id",
+        "n_units": 13
+      },
+      "answer": {
+        "proposed_experiment": "Expand the 22-window OpenFE benchmark across all 13 unique hsp90_kung edges (3 replicates per edge, 39 tasks across 13 edge_id clusters) and test a seeded permutation of experimental ddG against MBAR ddG. Clustering over 13 unique edges increases distinct rank support and narrows the null interval.",
+        "next_claim_toml": "[[relationships]]\nid = \"RC2_permuted_exp_ddg_13edges_RANDOM_CONTROL\"\nx = \"hsp90_22win_13edges.exp_ddg_permuted\"\ny = \"hsp90_22win_13edges.ddg_mbar_kcal_mol\"\nkind = \"correlation\"\nmethod = \"spearman\"\nclaimed_range = [-0.6, 0.6]\nresampling_unit = \"edge_id\"",
+        "expected_cost": "26 additional 22-window tasks (~18 GPU-hours packed K=2 on m0 Blackwell and j0/j1 RTX 4090).",
+        "answered_by": "claimcheck.propose",
+        "answered_at": "2026-12-28T00:55:20Z"
+      }
+    },
+    {
+      "id": "Q_BELIEF_1_checker_sound_is_precondition_of_openfe_22win_complete",
+      "kind": "open_assumption",
+      "source_claim": "checker_sound --is_precondition_of--> openfe_22win_complete",
+      "question": "Untested belief assumption `checker_sound --is_precondition_of--> openfe_22win_complete` (status: untested). What experiment and registered claim would test it?",
+      "suggested_experiment": "Register a relationship in context.toml testing `checker_sound` against `openfe_22win_complete` and link it with `tested_by`.",
+      "context": {
+        "claim": "checker_sound --is_precondition_of--> openfe_22win_complete",
+        "status": "untested",
+        "subject": "checker_sound",
+        "predicate": "is_precondition_of",
+        "object": "openfe_22win_complete",
+        "predicate_means": "object is meaningless unless subject holds first",
+        "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+        "note": "Two-sided receipt verification before accepting GPU runs",
+        "recomputed_from": "",
+        "defined_in": ""
+      },
+      "answer": {
+        "proposed_experiment": "Link the precondition belief edge directly to KA1_corrupted_receipts_refused_KNOWN_ANSWER via tested_by and add an 8-defect corrupted real-receipt suite mutated from completed 22-window task_12 outputs. Refusing 8 of 8 mutated production receipts proves the acceptance checker catches real pipeline defects.",
+        "next_claim_toml": "[[relationships]]\nid = \"KA1b_mutated_prod_receipts_refused_KNOWN_ANSWER\"\nx = \"acceptance_prod_corrupted.refused\"\ny = \"acceptance_prod_corrupted.refused\"\nkind = \"value\"\nmethod = \"binomial_count\"\nclaimed_range = [0.6, 1.0]\nresampling_unit = \"fixture_id\"",
+        "expected_cost": "5 seconds of local CPU inside rule stage_openfe_22win.",
+        "answered_by": "claimcheck.propose",
+        "answered_at": "2026-12-28T00:55:21Z"
+      }
+    },
+    {
+      "id": "Q_BELIEF_2_s0_screened_sampled_is_precondition_of_openfe_22win_complete",
+      "kind": "open_assumption",
+      "source_claim": "s0_screened_sampled --is_precondition_of--> openfe_22win_complete",
+      "question": "Untested belief assumption `s0_screened_sampled --is_precondition_of--> openfe_22win_complete` (status: untested). What experiment and registered claim would test it?",
+      "suggested_experiment": "Register a relationship in context.toml testing `s0_screened_sampled` against `openfe_22win_complete` and link it with `tested_by`.",
+      "context": {
+        "claim": "s0_screened_sampled --is_precondition_of--> openfe_22win_complete",
+        "status": "untested",
+        "subject": "s0_screened_sampled",
+        "predicate": "is_precondition_of",
+        "object": "openfe_22win_complete",
+        "predicate_means": "object is meaningless unless subject holds first",
+        "why_open": "asserted with nothing behind it. NOBODY HAS LOOKED \u2014 and no reasoner can conclude that from a graph, because absence of a challenge is not a challenge under open-world semantics. It has to be said out loud, by whoever wrote the claim.",
+        "note": "gcmc_seeded cmpd_16__to__cmpd_17 tasks depend on screened 6D SPO-GCMC S0 frames",
+        "recomputed_from": "",
+        "defined_in": ""
+      },
+      "answer": {
+        "proposed_experiment": "Run 6 paired 22-window OpenFE gcmc_seeded replicates of hsp90_cmpd_13__to__cmpd_17 seeded from screened 6D SPO-GCMC S0 frames on cmpd 13 and compare MBAR ddG error against the 6 crystal_retained replicates. This tests whether S0 pocket water equilibration eliminates the +6.76 kcal/mol trapped-water bias.",
+        "next_claim_toml": "[[relationships]]\nid = \"G1_cmpd13_gcmc_seeded_reduces_mae_vs_crystal\"\nx = \"cmpd13_paired_modes.exp_ddg_kcal\"\ny = \"cmpd13_paired_modes.ddg_mbar_gcmc_seeded\"\nbaseline = \"cmpd13_paired_modes.ddg_mbar_crystal_retained\"\nkind = \"correlation\"\nmethod = \"mae_difference\"\nclaimed_range = [-10.0, -2.0]\nresampling_unit = \"replicate_id\"",
+        "expected_cost": "1.2 GPU-hours for 6 S0 runs plus 12 GPU-hours for 6 22-window tasks on m0 Blackwell.",
+        "answered_by": "claimcheck.propose",
+        "answered_at": "2026-12-28T00:55:21Z"
+      }
+    }
+  ]
+}

@@ -148,6 +148,53 @@ def check_release_zip(zip_bytes: bytes, pdf_bytes: bytes) -> tuple[bool, str]:
     return True, "ok"
 
 
+DECK_SLIDE_FIG_STEMS = (
+    "S02_workflow_overview",
+    "S03_benchmark_water_f1_density",
+    "S04_polarizable_parity_and_obc2",
+    "S05_waterset_and_hsp90_network",
+    "S06_hsp90_stepwise_displacement_3d",
+    "S07_hsp90_and_ev71_rbfe_parity",
+    "S08_sealed_wall_and_rex_isotherms",
+    "S08b_spo_3d_method_explainer",
+    "S09_screened_spo_6d_acceptance",
+    "S10_ev71_hysteresis_closure",
+    "S11_pdb18_volumes_and_waters",
+    "S12_cry1_cry2_holo_water_f1_3d",
+    "S13_6kx4_water_classes_and_lowo",
+    "S14_apo_holo_water_displacement",
+    "S15_trp399_conformational_switch_3d",
+    "S16_trp399_dihedrals_and_loro",
+    "S17_packing_ceiling_and_bedroc20",
+    "S18_itbm_screening_space",
+    "S19_prospective_design_ideas_2d",
+    "S20_dual_isoform_minimax_leads",
+    "S21_explicit_md_stability_and_refill",
+    "S22_synthesis_and_experimental_priorities",
+)
+
+RETIRED_DECK_SLIDE_FIGS = (
+    "S03_benchmark_water_f1_and_burial.png",
+    "S04_mace_uma_and_bfactors.png",
+    "S05_hsp90_two_waters_and_ev71_trapping.png",
+    "S06_hsp90_displacement_mechanism_3d.png",
+    "S06b_hsp90_and_ev71_rbfe_vs_exp.png",
+    "S07_gci_sealed_sphere_and_rex.png",
+    "S09_ev71_hysteresis_closure_and_ablations.png",
+    "S10_pdb18_volumes_and_4i6g.png",
+    "S11_cry1_cry2_holo_water_f1_3d.png",
+    "S12_water_energetics_and_retention_rules.png",
+    "S13_apo_vs_holo_displacement.png",
+    "S14_itbm_prolif_vs_hydrated_orthogonality.png",
+    "S15_cry1_cry2_itbm_2d_3d_gallery.png",
+    "S16_dual_isoform_minimax_pareto.png",
+    "S17_arm_b_trajectories_and_controls.png",
+    "S18_trp399_gate_mechanism_3d.png",
+    "S19_trp399_dihedrals_and_affinity.png",
+    "S19_trp399_in_out_water_ligand_modes.png",
+    "S20_synthesis_mechanism_3d_and_2d.png",
+)
+
 REQUIRED_DATA_ZIP_MEMBERS = (
     "README.md",
     "MANIFEST.sha256.tsv",
@@ -155,10 +202,48 @@ REQUIRED_DATA_ZIP_MEMBERS = (
     "paper/cry1_cry2_water_lead_paper.md",
     "paper/cry1_cry2_water_lead_paper.tex",
     "paper/cry1_cry2_water_lead_paper_latex.tar.gz",
+    "paper/results/tokens.tsv",
+    "paper/results/words.tsv",
+    "paper/results/atoms_fit.tsv",
+    "paper/results/problems.tsv",
+    "paper/results/warnings.tsv",
+    "paper/results/drift.tsv",
+    "paper/results/digests.tsv",
+    "paper/results/relate_commits.tsv",
+    "paper/results/journal_summary_stats.json",
+    "paper/data/keys.csv",
+    "paper/data/numbers.csv",
+    "paper/data/sections.csv",
+    "paper/data/planted_bad.csv",
+    "paper/data/planted_clean.csv",
     "deck/cry1_cry2_water_lead_deck.pdf",
     "deck/cry1_cry2_water_lead_deck.pptx",
-    "deck/slide_figs/S06b_hsp90_and_ev71_rbfe_vs_exp.png",
+    "deck/slide_figs/ev71_forward_backward_isotherms.csv",
+    "deck/slide_figs/s14_apo_holo_zone_retention.csv",
+    "deck/slide_figs/paired_md_per_ligand_12.csv",
     "atoms/results/atom_claims.tsv",
+    "data/experiments/cry1_trp399_dihedrals_and_affinity/results/claims.json",
+    "data/experiments/cry1_cry2_pocket_size_and_displacement_evidence/results/claims.json",
+    "data/experiments/cavity_dipole_visual_explainer/results/claims.json",
+    "data/experiments/cavity_dipole_visual_explainer/data/cry2_7v8z_sphere_cells.csv",
+    "data/experiments/cavity_dipole_visual_explainer/data/cry2_7v8z_paired_100_trials.csv",
+    *(f"deck/slide_figs/{s}.png" for s in DECK_SLIDE_FIG_STEMS),
+    *(f"deck/slide_figs/{s}.commentary.md" for s in DECK_SLIDE_FIG_STEMS),
+)
+
+FORBIDDEN_STALE_PAPER_ZIP_MEMBERS = frozenset(
+    {
+        "paper/data/bundle_checks.csv",
+        "paper/data/bundle_planted_bad.csv",
+        "paper/results/claims.json",
+        "paper/results/croissant.json",
+        "paper/results/dcat.ttl",
+        "paper/results/graph.ttl",
+        "paper/results/belief.json",
+        "paper/results/dashboard.html",
+        "paper/results/proposals.json",
+        "paper/results/proposals.md",
+    }
 )
 
 
@@ -168,7 +253,7 @@ def check_paper_deck_data_zip(
     deck_pdf_bytes: bytes,
     max_github_bytes: int = 49_000_000,
 ) -> tuple[bool, str]:
-    """Verify self-contained paper + 22-slide deck + upstream data ZIP, GitHub size ceiling, and non-PDB exclusion."""
+    """Verify self-contained paper + 23-slide deck + upstream data ZIP, GitHub size ceiling, and non-PDB exclusion."""
     if not zip_bytes.startswith(b"PK\x03\x04"):
         return False, "invalid_data_zip_magic_bytes"
     if len(zip_bytes) > max_github_bytes:
@@ -183,10 +268,15 @@ def check_paper_deck_data_zip(
             for req in REQUIRED_DATA_ZIP_MEMBERS:
                 if req not in names:
                     return False, f"missing_data_zip_member:{req}"
+            stale_present = sorted(names & FORBIDDEN_STALE_PAPER_ZIP_MEMBERS)
+            if stale_present:
+                return False, f"stale_post_zip_member:{','.join(stale_present)}"
             for info in infos:
                 low = info.filename.lower()
                 if any(tok in low for tok in ("an139", "an174", "tboc", "h08")):
                     return False, f"forbidden_non_pdb_member:{info.filename}"
+                if Path(info.filename).name in RETIRED_DECK_SLIDE_FIGS:
+                    return False, f"retired_deck_fig_member:{info.filename}"
                 if stat.S_ISLNK(info.external_attr >> 16):
                     return False, f"symlink_in_data_zip:{info.filename}"
                 if info.file_size <= 0:

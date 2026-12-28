@@ -1,0 +1,506 @@
+# Pre-registered Stage-2 post-GPU claims for cry1_cry2_minimax_dual_leads_spo_md (ACT21, WLP-BLK-3)
+# Registered 2026-12-27 BEFORE any GPU run or Stage-2 summary CSV existed.
+# Promote into context.toml once all 14 GPU receipts (2 QM + 6 Arm A 27.5 ns + 6 Arm B 25.0 ns) are retrieved and verified.
+# CRY1 and CRY2 are NEVER averaged together; every prediction, power-floor check, and control is scored strictly per isoform.
+
+# ==============================================================================
+# 1. RUN-LEVEL RECEIPT, 500/505 A HALF-CELL LEAKAGE, AND DISTANCE-RULER KNOWN ANSWERS
+# ==============================================================================
+
+[[datasets]]
+id = "all_gpu_runs_14"
+origin = "computed"
+level = "real"
+files = ["data/all_gpu_runs_14.csv"]
+title = "Fourteen completed GPU receipts (2 QM cutout batches + 6 Arm A 27.5 ns SPO-GCMC+MD runs + 6 Arm B 25.0 ns GB10 MD runs)"
+resampling_unit = "run_id"
+
+[[variables]]
+dataset = "all_gpu_runs_14"
+name = "run_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "all_gpu_runs_14"
+name = "run_verified_ok"
+unit = "1"
+
+[[variables]]
+dataset = "all_gpu_runs_14"
+name = "gpu_hours"
+unit = "GPU-h"
+
+[[relationships]]
+id = "ACT21_RUN_KA1_all_14_gpu_receipts_content_verified_KNOWN_ANSWER"
+x = "all_gpu_runs_14.run_verified_ok"
+y = "all_gpu_runs_14.run_verified_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.75, 1.0]
+resampling_unit = "run_id"
+figure = "figures/cry1_minimax_dual_27p5ns_and_qm.png"
+evidence.source = "KNOWN ANSWER: All 14 GPU receipts (2 QM + 6 Arm A 27.5 ns + 6 Arm B 25.0 ns) pass two-sided content verification, Guard-8 GPU-hour reconciliation, proper Kabsch det=+1 alignment, and zero ghost-water leakage (14/14 CI [0.768, 1.0])."
+
+[[datasets]]
+id = "qm_displaced_controls_16"
+origin = "computed"
+level = "test_case"
+files = ["data/qm_displaced_controls_16.csv"]
+title = "Sixteen 500.0 A vs 505.0 A supermolecular half-cell non-PBC zero-interaction controls (8 cutouts x 2 QM models)"
+resampling_unit = "qm_control_id"
+
+[[variables]]
+dataset = "qm_displaced_controls_16"
+name = "qm_control_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "qm_displaced_controls_16"
+name = "eint_displaced_100A_kcal"
+unit = "kcal/mol"
+
+[[variables]]
+dataset = "qm_displaced_controls_16"
+name = "displaced_zero_ok"
+unit = "1"
+
+[[relationships]]
+id = "ACT21_QM_KA1_500_vs_505A_halfcell_nonpbc_leakage_within_0p05_kcal_KNOWN_ANSWER"
+x = "qm_displaced_controls_16.displaced_zero_ok"
+y = "qm_displaced_controls_16.displaced_zero_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.78, 1.0]
+resampling_unit = "qm_control_id"
+figure = "figures/cry1_minimax_dual_27p5ns_and_qm.png"
+evidence.source = "KNOWN ANSWER: All 16 supermolecular 500.0 A vs 505.0 A half-cell non-PBC displacement checks across MACE-POLAR-1M float64 and UMA FP32 satisfy |E_disp| <= 0.05 kcal/mol (16/16 CI [0.794, 1.0])."
+
+[[datasets]]
+id = "distance_ruler_validation_6"
+origin = "computed"
+level = "test_case"
+files = ["data/distance_ruler_validation_6.csv"]
+title = "Known-displacement validation of receptor-C-alpha-aligned non-superposing ligand heavy-atom RMSD ruler (offsets 2.0 to 4.5 A across 6 minimax dual complexes)"
+resampling_unit = "complex_id"
+
+[[variables]]
+dataset = "distance_ruler_validation_6"
+name = "complex_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "distance_ruler_validation_6"
+name = "declared_offset_A"
+unit = "A"
+
+[[variables]]
+dataset = "distance_ruler_validation_6"
+name = "measured_rmsd_A"
+unit = "A"
+
+[[relationships]]
+id = "ACT21_DIST_KA1_receptor_aligned_ligand_rmsd_recovers_declared_displacement_KNOWN_ANSWER"
+x = "distance_ruler_validation_6.measured_rmsd_A"
+y = "distance_ruler_validation_6.measured_rmsd_A"
+kind = "value"
+method = "mean"
+claimed_range = [1.9, 4.6]
+resampling_unit = "complex_id"
+figure = "figures/cry1_minimax_dual_27p5ns_and_qm.png"
+evidence.source = "KNOWN ANSWER: Receptor-C-alpha-aligned non-superposing ligand heavy-atom RMSD recovers declared 3D rigid translation offsets [2.0, 2.5, 3.0, 3.5, 4.0, 4.5] A under arbitrary proper det=+1 receptor rotation (mean 3.25 A within [1.9, 4.6] A)."
+
+# ==============================================================================
+# 2. PER-ISOFORM N = 3 MINIMAX DUAL POWER-FLOOR CHECKS (RULE 11: N = 3 < 6 -> UNVERIFIABLE)
+# ==============================================================================
+
+[[datasets]]
+id = "cry1_minimax_3"
+origin = "computed"
+level = "real"
+files = ["data/cry1_minimax_summary_3.csv"]
+title = "Per-compound CRY1 minimax dual-isoform cohort (cry1_7dli, N=3: ITBM_13188, ITBM_15966, ITBM_18453) 27.5 ns SPO-GCMC+MD, 25.0 ns GB10 MD, and QM metrics"
+resampling_unit = "compound_id"
+
+[[variables]]
+dataset = "cry1_minimax_3"
+name = "compound_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "cry1_minimax_3"
+name = "arm_a_wa1_wa2_occ"
+unit = "1"
+
+[[variables]]
+dataset = "cry1_minimax_3"
+name = "arm_a_pose_stability_margin_A"
+unit = "A"
+
+[[relationships]]
+id = "ACT21_CRY1_PF1_minimax3_wa1_wa2_occ_below_n6_power_floor_cry1"
+x = "cry1_minimax_3.arm_a_wa1_wa2_occ"
+y = "cry1_minimax_3.arm_a_wa1_wa2_occ"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [0.35, 1.0]
+resampling_unit = "compound_id"
+figure = "figures/cry1_minimax_dual_27p5ns_and_qm.png"
+evidence.source = "POWER-FLOOR CONTROL (CRY1 minimax subset, N=3 < 6): Exact sign_flip_mean over 3 CRY1 dual leads has minimum two-sided p = 2/8 = 0.25 > 0.05 and must be reported unverifiable (cannot be tested yet on N=3 alone)."
+
+[[relationships]]
+id = "ACT21_CRY1_PF2_minimax3_pose_stability_below_n6_power_floor_cry1"
+x = "cry1_minimax_3.arm_a_pose_stability_margin_A"
+y = "cry1_minimax_3.arm_a_pose_stability_margin_A"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [0.0, 2.5]
+resampling_unit = "compound_id"
+figure = "figures/cry1_minimax_dual_27p5ns_and_qm.png"
+evidence.source = "POWER-FLOOR CONTROL (CRY1 minimax subset, N=3 < 6): Mean pose stability margin (2.5 A minus 27.5 ns Arm A ligand RMSD) on 3 CRY1 dual leads has p_floor = 0.25 > 0.05 and must report unverifiable."
+
+[[datasets]]
+id = "cry2_minimax_3"
+origin = "computed"
+level = "real"
+files = ["data/cry2_minimax_summary_3.csv"]
+title = "Per-compound CRY2 minimax dual-isoform cohort (cry2_7v8z, N=3: ITBM_13188, ITBM_15966, ITBM_18453) 27.5 ns SPO-GCMC+MD, 25.0 ns GB10 MD, and QM metrics"
+resampling_unit = "compound_id"
+
+[[variables]]
+dataset = "cry2_minimax_3"
+name = "compound_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "cry2_minimax_3"
+name = "arm_a_wa1_wa2_occ"
+unit = "1"
+
+[[variables]]
+dataset = "cry2_minimax_3"
+name = "arm_a_pose_stability_margin_A"
+unit = "A"
+
+[[relationships]]
+id = "ACT21_CRY2_PF1_minimax3_wa1_wa2_occ_below_n6_power_floor_cry2"
+x = "cry2_minimax_3.arm_a_wa1_wa2_occ"
+y = "cry2_minimax_3.arm_a_wa1_wa2_occ"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [0.35, 1.0]
+resampling_unit = "compound_id"
+figure = "figures/cry2_minimax_dual_27p5ns_and_qm.png"
+evidence.source = "POWER-FLOOR CONTROL (CRY2 minimax subset, N=3 < 6): Exact sign_flip_mean over 3 CRY2 dual leads in cry2_7v8z has minimum two-sided p = 2/8 = 0.25 > 0.05 and must be reported unverifiable (cannot be tested yet on N=3 alone)."
+
+[[relationships]]
+id = "ACT21_CRY2_PF2_minimax3_pose_stability_below_n6_power_floor_cry2"
+x = "cry2_minimax_3.arm_a_pose_stability_margin_A"
+y = "cry2_minimax_3.arm_a_pose_stability_margin_A"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [0.0, 2.5]
+resampling_unit = "compound_id"
+figure = "figures/cry2_minimax_dual_27p5ns_and_qm.png"
+evidence.source = "POWER-FLOOR CONTROL (CRY2 minimax subset, N=3 < 6): Mean pose stability margin (2.5 A minus 27.5 ns Arm A ligand RMSD) on 3 CRY2 dual leads in cry2_7v8z has p_floor = 0.25 > 0.05 and must report unverifiable."
+
+# ==============================================================================
+# 3. PER-ISOFORM N = 9 POOLED COHORTS (3 MINIMAX DUAL + 6 ARCHIVED TOP-6 WITHIN ISOFORM; ZERO CROSS-ISOFORM AVERAGING)
+# ==============================================================================
+
+[[datasets]]
+id = "cry1_combined_9"
+origin = "computed"
+level = "real"
+files = ["data/cry1_combined_9.csv"]
+title = "CRY1-only N=9 prospective+control cohort (3 ACT21 minimax dual leads at 27.5/25.0 ns + 6 archived E4 CRY1 compounds at 5.0 ns in cry1_7dli)"
+resampling_unit = "compound_id"
+
+[[variables]]
+dataset = "cry1_combined_9"
+name = "compound_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "cry1_combined_9"
+name = "protocol_horizon"
+unit = "category"
+
+[[variables]]
+dataset = "cry1_combined_9"
+name = "arm_a_wa1_wa2_occ"
+unit = "1"
+
+[[variables]]
+dataset = "cry1_combined_9"
+name = "arm_a_pose_stability_margin_A"
+unit = "A"
+
+[[variables]]
+dataset = "cry1_combined_9"
+name = "arm_a_minus_arm_b_spo_wa_occ"
+unit = "1"
+
+[[variables]]
+dataset = "cry1_combined_9"
+name = "arm_a_minus_arm_b_spo_lig_rmsd_A"
+unit = "A"
+
+[[variables]]
+dataset = "cry1_combined_9"
+name = "arm_a_vs_perm_lig_rmsd_margin_A"
+unit = "A"
+
+[[relationships]]
+id = "ACT21_CRY1_P1_combined9_arm_a_refills_and_preserves_wa1_wa2_cry1"
+x = "cry1_combined_9.arm_a_wa1_wa2_occ"
+y = "cry1_combined_9.arm_a_wa1_wa2_occ"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [0.35, 1.0]
+resampling_unit = "compound_id"
+figure = "figures/cry1_minimax_dual_27p5ns_and_qm.png"
+evidence.source = "CRY1 ONLY (N=9 compounds in cry1_7dli, 2^9=512 sign patterns, floor p=0.00391): Unrestrained k_CA=0.0 screened GCMC refills emptied 10.0 A pocket and retains WA1/WA2 occupancy in [0.35, 1.0]."
+
+[[relationships]]
+id = "ACT21_CRY1_P2_combined9_arm_a_pose_stability_margin_positive_cry1"
+x = "cry1_combined_9.arm_a_pose_stability_margin_A"
+y = "cry1_combined_9.arm_a_pose_stability_margin_A"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [0.0, 2.5]
+resampling_unit = "compound_id"
+figure = "figures/cry1_minimax_dual_27p5ns_and_qm.png"
+evidence.source = "CRY1 ONLY (N=9 compounds in cry1_7dli, 2^9=512): Mean pose stability margin (2.5 A minus unrestrained Arm A ligand heavy-atom RMSD) across CRY1 leads."
+
+[[relationships]]
+id = "ACT21_CRY1_P3_combined9_arm_a_vs_arm_b_spo_wa_consistency_cry1"
+x = "cry1_combined_9.arm_a_minus_arm_b_spo_wa_occ"
+y = "cry1_combined_9.arm_a_minus_arm_b_spo_wa_occ"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [-0.35, 0.35]
+resampling_unit = "compound_id"
+figure = "figures/cry1_minimax_dual_27p5ns_and_qm.png"
+evidence.source = "CRY1 ONLY (N=9 compounds in cry1_7dli, 2^9=512): Paired difference between emptied-sphere Arm A SPO-GCMC WA1/WA2 occupancy and pre-hydrated Arm B explicit-water MD WA1/WA2 occupancy lies within [-0.35, 0.35]."
+
+[[relationships]]
+id = "ACT21_CRY1_P4_combined9_arm_a_vs_arm_b_spo_rmsd_consistency_cry1"
+x = "cry1_combined_9.arm_a_minus_arm_b_spo_lig_rmsd_A"
+y = "cry1_combined_9.arm_a_minus_arm_b_spo_lig_rmsd_A"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [-2.0, 2.0]
+resampling_unit = "compound_id"
+figure = "figures/cry1_minimax_dual_27p5ns_and_qm.png"
+evidence.source = "CRY1 ONLY (N=9 compounds in cry1_7dli, 2^9=512): Paired difference between Arm A SPO-GCMC ligand RMSD and Arm B spo_hydrated explicit-water MD ligand RMSD lies within [-2.0, 2.0] A."
+
+[[relationships]]
+id = "ACT21_CRY1_CTL1_combined9_arm_a_beats_permuted_ligand_control_cry1"
+x = "cry1_combined_9.arm_a_vs_perm_lig_rmsd_margin_A"
+y = "cry1_combined_9.arm_a_vs_perm_lig_rmsd_margin_A"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [0.5, 10.0]
+resampling_unit = "compound_id"
+figure = "figures/cry1_minimax_dual_27p5ns_and_qm.png"
+evidence.source = "RANDOM CONTROL (CRY1, N=9 compounds, 2^9=512): True receptor-aligned ligand heavy-atom RMSD remains lower than atom-index-permuted ligand RMSD baseline by at least 0.5 A."
+
+[[datasets]]
+id = "cry2_combined_9"
+origin = "computed"
+level = "real"
+files = ["data/cry2_combined_9.csv"]
+title = "CRY2-only N=9 prospective+control cohort (3 ACT21 minimax dual leads at 27.5/25.0 ns in cry2_7v8z + 6 archived E4 CRY2 compounds at 5.0 ns)"
+resampling_unit = "compound_id"
+
+[[variables]]
+dataset = "cry2_combined_9"
+name = "compound_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "cry2_combined_9"
+name = "protocol_horizon"
+unit = "category"
+
+[[variables]]
+dataset = "cry2_combined_9"
+name = "arm_a_wa1_wa2_occ"
+unit = "1"
+
+[[variables]]
+dataset = "cry2_combined_9"
+name = "arm_a_pose_stability_margin_A"
+unit = "A"
+
+[[variables]]
+dataset = "cry2_combined_9"
+name = "arm_a_minus_arm_b_spo_wa_occ"
+unit = "1"
+
+[[variables]]
+dataset = "cry2_combined_9"
+name = "arm_a_minus_arm_b_spo_lig_rmsd_A"
+unit = "A"
+
+[[variables]]
+dataset = "cry2_combined_9"
+name = "arm_a_vs_perm_lig_rmsd_margin_A"
+unit = "A"
+
+[[relationships]]
+id = "ACT21_CRY2_P1_combined9_arm_a_refills_and_preserves_wa1_wa2_cry2"
+x = "cry2_combined_9.arm_a_wa1_wa2_occ"
+y = "cry2_combined_9.arm_a_wa1_wa2_occ"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [0.35, 1.0]
+resampling_unit = "compound_id"
+figure = "figures/cry2_minimax_dual_27p5ns_and_qm.png"
+evidence.source = "CRY2 ONLY (N=9 compounds, 2^9=512 sign patterns, floor p=0.00391): Unrestrained k_CA=0.0 screened GCMC refills emptied 10.0 A pocket and retains WA1/WA2 occupancy in [0.35, 1.0]."
+
+[[relationships]]
+id = "ACT21_CRY2_P2_combined9_arm_a_pose_stability_margin_positive_cry2"
+x = "cry2_combined_9.arm_a_pose_stability_margin_A"
+y = "cry2_combined_9.arm_a_pose_stability_margin_A"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [0.0, 2.5]
+resampling_unit = "compound_id"
+figure = "figures/cry2_minimax_dual_27p5ns_and_qm.png"
+evidence.source = "CRY2 ONLY (N=9 compounds, 2^9=512): Mean pose stability margin (2.5 A minus unrestrained Arm A ligand heavy-atom RMSD) across CRY2 leads."
+
+[[relationships]]
+id = "ACT21_CRY2_P3_combined9_arm_a_vs_arm_b_spo_wa_consistency_cry2"
+x = "cry2_combined_9.arm_a_minus_arm_b_spo_wa_occ"
+y = "cry2_combined_9.arm_a_minus_arm_b_spo_wa_occ"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [-0.35, 0.35]
+resampling_unit = "compound_id"
+figure = "figures/cry2_minimax_dual_27p5ns_and_qm.png"
+evidence.source = "CRY2 ONLY (N=9 compounds, 2^9=512): Paired difference between emptied-sphere Arm A SPO-GCMC WA1/WA2 occupancy and pre-hydrated Arm B explicit-water MD WA1/WA2 occupancy lies within [-0.35, 0.35]."
+
+[[relationships]]
+id = "ACT21_CRY2_P4_combined9_arm_a_vs_arm_b_spo_rmsd_consistency_cry2"
+x = "cry2_combined_9.arm_a_minus_arm_b_spo_lig_rmsd_A"
+y = "cry2_combined_9.arm_a_minus_arm_b_spo_lig_rmsd_A"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [-2.0, 2.0]
+resampling_unit = "compound_id"
+figure = "figures/cry2_minimax_dual_27p5ns_and_qm.png"
+evidence.source = "CRY2 ONLY (N=9 compounds, 2^9=512): Paired difference between Arm A SPO-GCMC ligand RMSD and Arm B spo_hydrated explicit-water MD ligand RMSD lies within [-2.0, 2.0] A."
+
+[[relationships]]
+id = "ACT21_CRY2_CTL1_combined9_arm_a_beats_permuted_ligand_control_cry2"
+x = "cry2_combined_9.arm_a_vs_perm_lig_rmsd_margin_A"
+y = "cry2_combined_9.arm_a_vs_perm_lig_rmsd_margin_A"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [0.5, 10.0]
+resampling_unit = "compound_id"
+figure = "figures/cry2_minimax_dual_27p5ns_and_qm.png"
+evidence.source = "RANDOM CONTROL (CRY2, N=9 compounds, 2^9=512): True receptor-aligned ligand heavy-atom RMSD remains lower than atom-index-permuted ligand RMSD baseline by at least 0.5 A."
+
+# ==============================================================================
+# 4. PER-ISOFORM MACE-POLAR-1M VS UMA QUANTUM INTERACTION AGREEMENT (CRY1 N=4, CRY2 N=4; NEVER AVERAGED ACROSS ISOFORMS)
+# ==============================================================================
+
+[[datasets]]
+id = "cry1_qm_poses_4"
+origin = "computed"
+level = "real"
+files = ["data/cry1_qm_poses_4.csv"]
+title = "CRY1 5.0 A capped pocket cutout MACE-POLAR-1M float64 vs UMA FP32 wet/dry interaction and 3-body LOWO water energies (N=4: 3 minimax leads + KL001 in cry1_7dli)"
+resampling_unit = "compound_id"
+
+[[variables]]
+dataset = "cry1_qm_poses_4"
+name = "compound_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "cry1_qm_poses_4"
+name = "n_heavy"
+unit = "1"
+
+[[variables]]
+dataset = "cry1_qm_poses_4"
+name = "mace_eint_wet_kcal"
+unit = "kcal/mol"
+
+[[variables]]
+dataset = "cry1_qm_poses_4"
+name = "uma_eint_wet_kcal"
+unit = "kcal/mol"
+
+[[variables]]
+dataset = "cry1_qm_poses_4"
+name = "mace_sum_delta3_kcal"
+unit = "kcal/mol"
+
+[[variables]]
+dataset = "cry1_qm_poses_4"
+name = "uma_sum_delta3_kcal"
+unit = "kcal/mol"
+
+[[relationships]]
+id = "ACT21_CRY1_QM1_mace_polar_vs_uma_wet_eint_agreement_cry1"
+x = "cry1_qm_poses_4.mace_eint_wet_kcal"
+y = "cry1_qm_poses_4.uma_eint_wet_kcal"
+kind = "correlation"
+method = "pearson"
+claimed_range = [0.20, 1.0]
+resampling_unit = "compound_id"
+figure = "figures/cry1_minimax_dual_27p5ns_and_qm.png"
+evidence.source = "CRY1 ONLY (N=4 cutouts in cry1_7dli: ITBM_13188, ITBM_15966, ITBM_18453, KL001): MACE-POLAR-1M float64 and UMA uma-s-1p2p1 FP32 500 A supermolecular wet interaction energies correlate positively."
+
+[[datasets]]
+id = "cry2_qm_poses_4"
+origin = "computed"
+level = "real"
+files = ["data/cry2_qm_poses_4.csv"]
+title = "CRY2 5.0 A capped pocket cutout MACE-POLAR-1M float64 vs UMA FP32 wet/dry interaction and 3-body LOWO water energies (N=4: 3 minimax leads + SHP656 in cry2_7v8z)"
+resampling_unit = "compound_id"
+
+[[variables]]
+dataset = "cry2_qm_poses_4"
+name = "compound_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "cry2_qm_poses_4"
+name = "n_heavy"
+unit = "1"
+
+[[variables]]
+dataset = "cry2_qm_poses_4"
+name = "mace_eint_wet_kcal"
+unit = "kcal/mol"
+
+[[variables]]
+dataset = "cry2_qm_poses_4"
+name = "uma_eint_wet_kcal"
+unit = "kcal/mol"
+
+[[variables]]
+dataset = "cry2_qm_poses_4"
+name = "mace_sum_delta3_kcal"
+unit = "kcal/mol"
+
+[[variables]]
+dataset = "cry2_qm_poses_4"
+name = "uma_sum_delta3_kcal"
+unit = "kcal/mol"
+
+[[relationships]]
+id = "ACT21_CRY2_QM1_mace_polar_vs_uma_wet_eint_agreement_cry2"
+x = "cry2_qm_poses_4.mace_eint_wet_kcal"
+y = "cry2_qm_poses_4.uma_eint_wet_kcal"
+kind = "correlation"
+method = "pearson"
+claimed_range = [0.20, 1.0]
+resampling_unit = "compound_id"
+figure = "figures/cry2_minimax_dual_27p5ns_and_qm.png"
+evidence.source = "CRY2 ONLY (N=4 cutouts in cry2_7v8z: ITBM_13188, ITBM_15966, ITBM_18453, SHP656): MACE-POLAR-1M float64 and UMA uma-s-1p2p1 FP32 500 A supermolecular wet interaction energies correlate positively."

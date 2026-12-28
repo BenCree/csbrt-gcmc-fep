@@ -1,0 +1,4 @@
+# Fig. S9 Commentary: Per-Crystal 8-PDB CRY1 BEDROC20, 5-PDB CRY2 AUROC, and All 5 Deposited Holo CRY2 Crystal Modulators
+
+- **Overview**: Within-crystal `BEDROC20` across all `8` holo `CRY1` PDBs (`8/8` topped by positive heavy-atom count `0.942` vs `0.620` dry `GNINA`), `5`-PDB `CRY2` `AUROC`, and 2D structures for all `5` deposited holo `CRY2` crystal modulators (`4MLP`, `6KX8`, `7EJ9`, `7V8Y`, `7V8Z`).
+- **Data sources**: `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_pdb_only_water_and_prolif_leads/data/pdb_cry1_8crystal_per_structure_benchmark.csv`, `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_pdb_only_water_and_prolif_leads/data/pdb_only_structures_18.csv`, `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_packing_ablation_and_cry2_bench/results/claims.json`.

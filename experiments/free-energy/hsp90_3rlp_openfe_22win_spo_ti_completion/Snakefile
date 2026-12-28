@@ -1,0 +1,354 @@
+# hsp90_3rlp_openfe_22win_spo_ti_completion: 22-window OpenFE + screened 6D SPO-GCMC + TI/BAR/MBAR.
+#
+# Lab book:
+#   question  Does upgrading OpenFE RelativeHybridTopologyProtocol from 11 to 22 lambda windows
+#             resolve the cmpd_12__to__cmpd_10 NaNs, lift cmpd_13__to__cmpd_17 overlap >= 0.03 with
+#             >= 0.02 gain over 11-window across N=6 seeds, and preserve MBAR/BAR/TI parity across all 13 tasks?
+#   data      data/manifests/{s0_spo_6tasks,openfe_22win_13tasks}.tsv, data/s0_spo_runs.csv (6),
+#             data/openfe_22win_tasks.csv (13), data/cmpd13_22win_tasks.csv (6), data/openfe_22win_legs.csv (26).
+#   method    Phase 1a: 6 screened 6D SPO-GCMC S0 runs on paros; Phase 1b: 2-iter CUDA validation on
+#             lemnos; Phase 2: 13 OpenFE 22-window tasks (minimization_steps=50000, dt_iter=1.0 ps,
+#             fail-soft 2.0 fs / 1.5 amu retry only on SimulationNaNError), syncing task 12 from thira.
+#   controls  KA1/KA2 two-sided checker, KA3 self-copy, heavy_atom_diff, RC1 sign_flip_mean, RC2.
+#   units     ddG in kcal/mol, E in kJ/mol, T in K, V in nm^3, density in g/mL, P in bar.
+#   cost      Phase 1a ~1.5 GPU-h on paros; Phase 1b ~3 min on lemnos; Phase 2 across paros/lemnos/thira.
+
+import sys as _sys
+
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+OPENFE_PY = "/home/ben/miniforge3/envs/openfe2/bin/python"
+LOCH_PY = "/home/ben/miniforge3/envs/loch-cuda124/bin/python"
+CSBRT_SRC = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/csbrt/src/csbrt"
+WATER_SET_HSP90 = "/home/ben/code/shared/data/benchmarks/IndustryBenchmarks2024/industry_benchmarks/input_structures/prepared_structures/water_set/hsp90_kung"
+HIST_CRYSTAL = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_openfe/data/hsp90_kung_3rlp_crystal.pdb"
+HIST_EDGES = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_openfe/data/edges.csv"
+PAROS_WORK = "/home/ben/hsp90_openfe_22win_runs"
+THIRA_TASK12 = "thira:/work/ben/hsp90_openfe_22win_runs/runs_22win/crystal_retained/rep6/hsp90_cmpd_13__to__cmpd_17"
+TASK12_DIR = PAROS_WORK + "/runs_22win/crystal_retained/rep6/hsp90_cmpd_13__to__cmpd_17"
+EXP_CRYSTAL = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_openfe_22win_spo_ti_completion/data/hsp90_kung_3rlp_crystal.pdb"
+SETTINGS_SHA = "579dcbe2bb038bba4d1ff6973e5efd7df1a72574c831a441181362bdcd22bd2d"
+
+include: _CLAIMCHECK_RULES
+
+
+rule all:
+    input:
+        CLAIMCHECK_OUTPUTS,
+        "logs/tests.txt",
+        "data/hsp90_kung_3rlp_crystal.pdb",
+        "data/manifests/s0_spo_5tasks.tsv",
+        "data/manifests/s0_spo_6tasks.tsv",
+        "data/manifests/openfe_22win_12tasks.tsv",
+        "data/manifests/openfe_22win_13tasks.tsv",
+        "data/acceptance_corrupted.csv",
+        "data/acceptance_clean.csv",
+        "data/lemnos_cuda_validation.json",
+        "data/s0_spo_runs.csv",
+        "data/openfe_22win_tasks.csv",
+        "data/cmpd13_22win_tasks.csv",
+        "data/openfe_22win_legs.csv",
+        "figures/openfe_22win_overlaps.png",
+        "figures/openfe_22win_overlaps.pdf",
+        "figures/openfe_22win_overlaps.svg",
+        "figures/openfe_22win_overlaps.commentary.md",
+        "figures/openfe_22win_ti_bar_mbar.png",
+        "figures/openfe_22win_ti_bar_mbar.pdf",
+        "figures/openfe_22win_ti_bar_mbar.svg",
+        "figures/openfe_22win_ti_bar_mbar.commentary.md",
+        "figures/openfe_22win_ligands_structures.png",
+        "figures/openfe_22win_ligands_structures.pdf",
+        "figures/openfe_22win_ligands_structures.svg",
+        "figures/openfe_22win_ligands_structures.commentary.md",
+        "figures_final/palette.json",
+        "figures_final/Fig1/Main.pdf",
+        "figures_final/Fig1/Main.svg",
+        "figures_final/Fig1/Main.png",
+        "figures_final/Fig1/FIGURE_LEGENDS.md",
+        "figures_final/Fig1/README.md",
+        "figures_final/Fig1/Source_Data/INDEX.csv",
+        "results/proposals.json",
+        "results/proposals.md",
+        "results/dashboard.html",
+        "results/grading.txt",
+
+
+rule tests:
+    """Pre-GPU unit, two-sided checker, TI/BAR/HREX, CNS figure, and OpenFE 22-window dry-run tests."""
+    input:
+        "tests/test_openfe_22win.py",
+        "cluster/configs/openfe_22win_overlap_settings.yaml",
+        "cluster/configs/openfe_22win_overlap_nan_fallback_settings.yaml",
+        "cluster/configs/openfe_22win_lemnos_smoke_settings.yaml",
+        "cluster/check_openfe_22win_run.py",
+        "scripts/stage_openfe_22win.py",
+        "scripts/analyse_openfe_22win_leg.py",
+        "scripts/run_openfe_22win_task.py",
+        "scripts/run_s0_screened_spo.py",
+        "scripts/collect_openfe_22win_results.py",
+        "scripts/build_cns_fig1.py",
+        "scripts/answer_open_proposals.py",
+    output:
+        "logs/tests.txt",
+    shell:
+        "{OPENFE_PY} -m pytest -q tests > {output} 2>&1 || (cat {output}; exit 1)"
+
+
+rule stage_openfe_22win:
+    """Stage manifests, crystal receptor PDB, and two-sided acceptance-checker CSVs."""
+    input:
+        script="scripts/stage_openfe_22win.py",
+        tests="logs/tests.txt",
+        hist_crystal=HIST_CRYSTAL,
+        hist_edges=HIST_EDGES,
+        settings="cluster/configs/openfe_22win_overlap_settings.yaml",
+    output:
+        crystal="data/hsp90_kung_3rlp_crystal.pdb",
+        hist_edges="data/historical_edges_reference.csv",
+        s0_manifest="data/manifests/s0_spo_5tasks.tsv",
+        openfe_manifest="data/manifests/openfe_22win_12tasks.tsv",
+        corrupted="data/acceptance_corrupted.csv",
+        clean="data/acceptance_clean.csv",
+    log:
+        "logs/stage_openfe_22win.log",
+    shell:
+        "{OPENFE_PY} {input.script} "
+        "--hist-crystal-pdb {input.hist_crystal} "
+        "--hist-edges-csv {input.hist_edges} "
+        "--settings {input.settings} "
+        "--out-dir data > {log} 2>&1"
+
+
+rule validate_lemnos_cuda:
+    """Phase 1b: 2-iteration OpenFE CUDA validation on lemnos GB10 (openfe-sm121)."""
+    input:
+        script=ancient("scripts/run_lemnos_2iter_validation.py"),
+        tests=ancient("logs/tests.txt"),
+        crystal=ancient("data/hsp90_kung_3rlp_crystal.pdb"),
+        manifest=ancient("data/manifests/openfe_22win_12tasks.tsv"),
+        smoke_settings=ancient("cluster/configs/openfe_22win_lemnos_smoke_settings.yaml"),
+        graphml=ancient(WATER_SET_HSP90 + "/ligand_network.graphml"),
+    output:
+        "data/lemnos_cuda_validation.json",
+    log:
+        "logs/validate_lemnos_cuda.log",
+    shell:
+        "{OPENFE_PY} {input.script} "
+        "--exp-dir . "
+        "--csbrt-src {CSBRT_SRC} "
+        "--graphml {input.graphml} "
+        "--crystal-pdb {input.crystal} "
+        "--manifest {input.manifest} "
+        "--smoke-settings {input.smoke_settings} "
+        "--out-json {output} > {log} 2>&1"
+
+
+rule run_s0_paros_one:
+    """Phase 1a: run one screened 6D SPO-GCMC S0 replicate on paros GPU 0."""
+    input:
+        script=ancient("scripts/run_s0_screened_spo.py"),
+        manifest=ancient("data/manifests/s0_spo_5tasks.tsv"),
+        tests=ancient("logs/tests.txt"),
+    output:
+        PAROS_WORK + "/s0_screened_spo/cmpd_16/rep{rep}/prod/s0_summary.json",
+    wildcard_constraints:
+        rep="[1-5]",
+    log:
+        "logs/s0_rep{rep}.log",
+    shell:
+        "OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "
+        "{LOCH_PY} -u {input.script} "
+        "--manifest {input.manifest} "
+        "--rep {wildcards.rep} "
+        "--solv-prmtop {PAROS_WORK}/prep/cmpd_16/hsp90_cmpd_16_solvated.prmtop "
+        "--solv-inpcrd {PAROS_WORK}/prep/cmpd_16/hsp90_cmpd_16_solvated.inpcrd "
+        "--work-root {PAROS_WORK} "
+        "--csbrt-src {CSBRT_SRC} > {log} 2>&1"
+
+
+rule stage_s0_6tasks:
+    """Extend S0 manifest with deterministic 6th replicate seed pair for N=6 exact sign-flip power floor."""
+    input:
+        base=ancient("data/manifests/s0_spo_5tasks.tsv"),
+    output:
+        "data/manifests/s0_spo_6tasks.tsv",
+    shell:
+        "cp {input.base} {output} && printf '5\\tcmpd 16\\tcmpd_16\\t6\\t202612766\\t202618214\\n' >> {output}"
+
+
+rule run_s0_paros_rep6:
+    """Run 6th screened 6D SPO-GCMC S0 replicate on paros GPU 0 under flock (~1.18 GPU-h)."""
+    input:
+        script=ancient("scripts/run_s0_screened_spo.py"),
+        manifest=ancient("data/manifests/s0_spo_6tasks.tsv"),
+        tests=ancient("logs/tests.txt"),
+    output:
+        PAROS_WORK + "/s0_screened_spo/cmpd_16/rep6/prod/s0_summary.json",
+    resources:
+        gpu=1,
+    log:
+        "logs/s0_rep6.log",
+    shell:
+        "OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 "
+        "/usr/bin/flock /home/ben/code/shared/ledger/paros_gpu0.lock "
+        "{LOCH_PY} -u {input.script} "
+        "--manifest {input.manifest} "
+        "--rep 6 "
+        "--solv-prmtop {PAROS_WORK}/prep/cmpd_16/hsp90_cmpd_16_solvated.prmtop "
+        "--solv-inpcrd {PAROS_WORK}/prep/cmpd_16/hsp90_cmpd_16_solvated.inpcrd "
+        "--work-root {PAROS_WORK} "
+        "--csbrt-src {CSBRT_SRC} > {log} 2>&1"
+
+
+rule stage_openfe_13tasks:
+    """Extend OpenFE 22-window manifest with task 12 (hsp90_cmpd_13__to__cmpd_17 crystal_retained rep 6, seed 302707188)."""
+    input:
+        base="data/manifests/openfe_22win_12tasks.tsv",
+    output:
+        "data/manifests/openfe_22win_13tasks.tsv",
+    shell:
+        "cp {input.base} {output} && "
+        "printf '12\\thsp90_cmpd_13__to__cmpd_17\\tcrystal_retained\\t6\\t302707188\\tcmpd 13\\tcmpd 17\\tcmpd_13\\tcmpd_17\\tlabile\\t22\\t{SETTINGS_SHA}\\t{EXP_CRYSTAL}\\n' >> {output}"
+
+
+rule sync_task12_thira:
+    """Sync completed task 12 (cmpd_13__to__cmpd_17 crystal_retained rep 6) receipts and leg JSONs from thira without .nc/.chk binaries."""
+    output:
+        receipt=TASK12_DIR + "/receipt.json",
+        prep=TASK12_DIR + "/setup/fep_preparation.complete.json",
+        bound_complete=TASK12_DIR + "/bound/fep_leg.complete.json",
+        bound_result=TASK12_DIR + "/bound/result.json",
+        bound_diag=TASK12_DIR + "/bound/leg_diagnostics.json",
+        bound_seeds=TASK12_DIR + "/bound/seed_ledger.jsonl",
+        free_complete=TASK12_DIR + "/free/fep_leg.complete.json",
+        free_result=TASK12_DIR + "/free/result.json",
+        free_diag=TASK12_DIR + "/free/leg_diagnostics.json",
+        free_seeds=TASK12_DIR + "/free/seed_ledger.jsonl",
+        analysis=TASK12_DIR + "/analysis.json",
+    log:
+        "logs/sync_task12_thira.log",
+    shell:
+        "mkdir -p {TASK12_DIR} && "
+        "rsync -av "
+        "--exclude='*.nc' --exclude='*.chk' --exclude='*.xml.bz2' --exclude='*.npy' --exclude='*.npz' "
+        "{THIRA_TASK12}/ {TASK12_DIR}/ > {log} 2>&1"
+
+
+rule collect_results:
+    """Collect N=6 S0 and N=13 22-window OpenFE receipts into CSVs and canonical Claimcheck 183 mm figures."""
+    input:
+        script="scripts/collect_openfe_22win_results.py",
+        s0_manifest=ancient("data/manifests/s0_spo_6tasks.tsv"),
+        s0_rep6=ancient(PAROS_WORK + "/s0_screened_spo/cmpd_16/rep6/prod/s0_summary.json"),
+        openfe_manifest="data/manifests/openfe_22win_13tasks.tsv",
+        task12_analysis=TASK12_DIR + "/analysis.json",
+        task12_bound_diag=TASK12_DIR + "/bound/leg_diagnostics.json",
+        task12_free_diag=TASK12_DIR + "/free/leg_diagnostics.json",
+        settings="cluster/configs/openfe_22win_overlap_settings.yaml",
+        fallback="cluster/configs/openfe_22win_overlap_nan_fallback_settings.yaml",
+        hist_edges="data/historical_edges_reference.csv",
+        ligands_sdf=WATER_SET_HSP90 + "/ligands.sdf",
+        tests="logs/tests.txt",
+    output:
+        s0_csv="data/s0_spo_runs.csv",
+        tasks_csv="data/openfe_22win_tasks.csv",
+        cmpd13_csv="data/cmpd13_22win_tasks.csv",
+        legs_csv="data/openfe_22win_legs.csv",
+        ov_png="figures/openfe_22win_overlaps.png",
+        ov_pdf="figures/openfe_22win_overlaps.pdf",
+        ov_svg="figures/openfe_22win_overlaps.svg",
+        ov_md="figures/openfe_22win_overlaps.commentary.md",
+        ti_png="figures/openfe_22win_ti_bar_mbar.png",
+        ti_pdf="figures/openfe_22win_ti_bar_mbar.pdf",
+        ti_svg="figures/openfe_22win_ti_bar_mbar.svg",
+        ti_md="figures/openfe_22win_ti_bar_mbar.commentary.md",
+        lig_png="figures/openfe_22win_ligands_structures.png",
+        lig_pdf="figures/openfe_22win_ligands_structures.pdf",
+        lig_svg="figures/openfe_22win_ligands_structures.svg",
+        lig_md="figures/openfe_22win_ligands_structures.commentary.md",
+    log:
+        "logs/collect_results.log",
+    shell:
+        "{OPENFE_PY} {input.script} "
+        "--s0-manifest {input.s0_manifest} "
+        "--s0-root {PAROS_WORK}/s0_screened_spo "
+        "--openfe-manifest {input.openfe_manifest} "
+        "--runs-root {PAROS_WORK}/runs_22win "
+        "--settings {input.settings} "
+        "--fallback-settings {input.fallback} "
+        "--hist-edges-csv {input.hist_edges} "
+        "--ligands-sdf {input.ligands_sdf} "
+        "--out-dir data "
+        "--fig-dir figures > {log} 2>&1"
+
+
+rule build_cns_figures:
+    """Build canonical CNS Mode 2 Nature 183 mm composite plate, Source_Data, legend, and README in figures_final/Fig1/."""
+    input:
+        script="scripts/build_cns_fig1.py",
+        s0_csv="data/s0_spo_runs.csv",
+        tasks_csv="data/openfe_22win_tasks.csv",
+        legs_csv="data/openfe_22win_legs.csv",
+        ligands_sdf=WATER_SET_HSP90 + "/ligands.sdf",
+        claims="results/claims.json",
+    output:
+        palette="figures_final/palette.json",
+        main_pdf="figures_final/Fig1/Main.pdf",
+        main_svg="figures_final/Fig1/Main.svg",
+        main_png="figures_final/Fig1/Main.png",
+        legend="figures_final/Fig1/FIGURE_LEGENDS.md",
+        readme="figures_final/Fig1/README.md",
+        index_csv="figures_final/Fig1/Source_Data/INDEX.csv",
+        sd_tasks="figures_final/Fig1/Source_Data/fig1_a_b_openfe_22win_tasks.csv",
+        sd_s0="figures_final/Fig1/Source_Data/fig1_c_d_s0_spo_runs.csv",
+        sd_legs="figures_final/Fig1/Source_Data/fig1_d_openfe_22win_legs.csv",
+        sd_ligs="figures_final/Fig1/Source_Data/fig1_e_hsp90_ligands_summary.csv",
+    log:
+        "logs/build_cns_figures.log",
+    shell:
+        "{OPENFE_PY} {input.script} "
+        "--project-root . "
+        "--release-dir figures_final "
+        "--s0-csv {input.s0_csv} "
+        "--tasks-csv {input.tasks_csv} "
+        "--legs-csv {input.legs_csv} "
+        "--ligands-sdf {input.ligands_sdf} "
+        "--claims-json {input.claims} > {log} 2>&1"
+
+
+rule answer_proposals:
+    """Answer all open scientific and belief questions via claimcheck.propose and rebuild results/dashboard.html."""
+    input:
+        script="scripts/answer_open_proposals.py",
+        claims="results/claims.json",
+        belief="results/belief.json",
+        graph="results/graph.ttl",
+    output:
+        proposals_json="results/proposals.json",
+        proposals_md="results/proposals.md",
+        dashboard="results/dashboard.html",
+    log:
+        "logs/answer_proposals.log",
+    shell:
+        "PYTHONPATH=/home/ben/code/claimcheck {PY} {input.script} --exp-dir . > {log} 2>&1"
+
+
+rule grading:
+    """Record claimcheck grading report."""
+    input:
+        claims="results/claims.json",
+        croissant="results/croissant.json",
+        graph="results/graph.ttl",
+        dcat="results/dcat.ttl",
+        belief="results/belief.json",
+        figures_zip="results/figures.zip",
+        proposals_json="results/proposals.json",
+        proposals_md="results/proposals.md",
+        dashboard="results/dashboard.html",
+        cns_main="figures_final/Fig1/Main.pdf",
+    output:
+        "results/grading.txt",
+    shell:
+        "PYTHONPATH=/home/ben/code/claimcheck {PY} -m claimcheck.grading . > {output} 2>&1 || true; cat {output}"

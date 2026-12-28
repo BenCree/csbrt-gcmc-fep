@@ -15,10 +15,10 @@ import numpy as np
 
 
 PALETTE = {
-    "cry1": "#0072B2",
-    "cry2": "#D55E00",
+    "gci": "#0072B2",
     "spo": "#009E73",
     "polar": "#CC79A7",
+    "rbfe": "#D55E00",
     "lead": "#E69F00",
     "slate": "#334155",
     "ink": "#111827",
@@ -38,18 +38,24 @@ def _draw_step_icon(ax, kind: str, cx: float, cy: float, color: str) -> None:
     """Draw a clean vector scientific icon inside the upper badge of each workflow card."""
     ax.add_patch(Circle((cx, cy), 0.36, facecolor="white", edgecolor=color, lw=1.1, zorder=3))
 
-    if kind == "prep":
-        arc = Wedge((cx - 0.04, cy), 0.24, 110, 290, width=0.06, facecolor=color, alpha=0.85, zorder=4)
-        ax.add_patch(arc)
-        pts = np.array([
-            [cx + 0.04, cy + 0.13],
-            [cx + 0.17, cy + 0.06],
-            [cx + 0.14, cy - 0.10],
-            [cx - 0.01, cy - 0.10],
-            [cx - 0.04, cy + 0.06],
-        ])
-        ax.add_patch(Polygon(pts, closed=True, facecolor="none", edgecolor=color, lw=1.15, zorder=4))
-        ax.add_patch(Circle((cx + 0.17, cy + 0.06), 0.032, facecolor=color, zorder=5))
+    if kind == "gci":
+        ax.add_patch(Circle((cx, cy), 0.23, facecolor="none", edgecolor=color, lw=1.15, ls="-", zorder=4))
+        ax.add_patch(Circle((cx - 0.08, cy + 0.05), 0.048, facecolor="#0072B2", zorder=5))
+        ax.add_patch(Circle((cx + 0.07, cy - 0.05), 0.048, facecolor="#009E73", zorder=5))
+        arr = FancyArrowPatch((cx - 0.14, cy - 0.10), (cx + 0.14, cy + 0.10),
+                              arrowstyle="<->,head_length=3.2,head_width=2.0", lw=1.05, color=color, zorder=6)
+        ax.add_patch(arr)
+    elif kind == "spo":
+        for gx in (-0.16, 0.0, 0.16):
+            for gy in (-0.14, 0.02, 0.16):
+                ax.add_patch(Circle((cx + gx, cy + gy), 0.017, facecolor="#94A3B8", zorder=4))
+        ax.add_patch(Circle((cx, cy), 0.25, facecolor="none", edgecolor=color, lw=0.85, ls="--", zorder=4))
+        ax.add_patch(Circle((cx - 0.05, cy - 0.02), 0.062, facecolor="#D55E00", edgecolor="white", lw=0.6, zorder=5))
+        ax.add_patch(Circle((cx + 0.03, cy + 0.06), 0.038, facecolor="#CBD5E1", edgecolor="#475569", lw=0.5, zorder=5))
+        ax.add_patch(Circle((cx + 0.04, cy - 0.09), 0.038, facecolor="#CBD5E1", edgecolor="#475569", lw=0.5, zorder=5))
+        arr = FancyArrowPatch((cx - 0.15, cy - 0.02), (cx + 0.21, cy - 0.02),
+                              arrowstyle="-|>,head_length=3.5,head_width=2.2", lw=1.15, color=color, zorder=6)
+        ax.add_patch(arr)
     elif kind == "polar":
         p1 = (cx - 0.16, cy - 0.10)
         p2 = (cx + 0.16, cy - 0.10)
@@ -64,20 +70,9 @@ def _draw_step_icon(ax, kind: str, cx: float, cy: float, color: str) -> None:
                                     boxstyle="round,pad=0.02,rounding_size=0.05",
                                     facecolor="none", edgecolor=color, lw=1.0, ls="--", zorder=4))
         ax.add_patch(Circle((cx - 0.10, cy + 0.04), 0.055, facecolor="#0072B2", zorder=5))
-        ax.add_patch(Circle((cx + 0.10, cy - 0.04), 0.055, facecolor="#0072B2", zorder=5))
+        ax.add_patch(Circle((cx + 0.10, cy - 0.04), 0.055, facecolor="#009E73", zorder=5))
         arr = FancyArrowPatch((cx - 0.14, cy - 0.12), (cx + 0.15, cy + 0.11),
                               arrowstyle="-|>,head_length=3.5,head_width=2.2", lw=1.2, color=color, zorder=6)
-        ax.add_patch(arr)
-    elif kind == "spo":
-        for gx in (-0.16, 0.0, 0.16):
-            for gy in (-0.14, 0.02, 0.16):
-                ax.add_patch(Circle((cx + gx, cy + gy), 0.017, facecolor="#94A3B8", zorder=4))
-        ax.add_patch(Circle((cx, cy), 0.25, facecolor="none", edgecolor=color, lw=0.85, ls="--", zorder=4))
-        ax.add_patch(Circle((cx - 0.05, cy - 0.02), 0.062, facecolor="#D55E00", edgecolor="white", lw=0.6, zorder=5))
-        ax.add_patch(Circle((cx + 0.03, cy + 0.06), 0.038, facecolor="#CBD5E1", edgecolor="#475569", lw=0.5, zorder=5))
-        ax.add_patch(Circle((cx + 0.04, cy - 0.09), 0.038, facecolor="#CBD5E1", edgecolor="#475569", lw=0.5, zorder=5))
-        arr = FancyArrowPatch((cx - 0.15, cy - 0.02), (cx + 0.21, cy - 0.02),
-                              arrowstyle="-|>,head_length=3.5,head_width=2.2", lw=1.15, color=color, zorder=6)
         ax.add_patch(arr)
     elif kind == "lead":
         arc = Wedge((cx, cy + 0.02), 0.24, 195, 345, width=0.05, facecolor="#64748B", alpha=0.65, zorder=4)
@@ -101,21 +96,21 @@ def draw_workflow_schematic(out_png: Path, out_sidecar: Path) -> None:
     ax.axis("off")
 
     steps = [
-        (0.14, "#EEF5FB", PALETTE["cry1"], "prep",
-         "\\textbf{1. Predict Pocket}\n\\textbf{Water Sites}",
-         "Hsp90 \\& EV-A71 F1,\n100 K B-factors, and\nPDB crystal mapping"),
-        (2.64, "#FDF2F8", PALETTE["polar"], "polar",
-         "\\textbf{2. Polarizable}\n\\textbf{Strength \\& 3-Body}",
-         "MACE-POLAR-1M\nand UMA anchor \\&\nbridging energetics"),
-        (5.14, "#FFF4ED", PALETTE["cry2"], "rbfe",
-         "\\textbf{3. Rescue RBFE}\n\\textbf{Accuracy}",
-         "Pre-perturbation\nGCMC on water-set,\nEV-A71, and Hsp90"),
-        (7.64, "#ECFDF5", PALETTE["spo"], "spo",
-         "\\textbf{4. Non-Permeable}\n\\textbf{GCI \\& SPO-GCMC}",
-         "Sealed active wall\nand 6D screened\nhysteresis closure"),
+        (0.14, "#EEF5FB", PALETTE["gci"], "gci",
+         "\\textbf{1. Active-Boundary}\n\\textbf{Coupled GCI}",
+         "Adams-$B$ exchange,\nreflective pocket wall,\nGC-TI and MBAR"),
+        (2.64, "#ECFDF5", PALETTE["spo"], "spo",
+         "\\textbf{2. Screened 6D}\n\\textbf{SPO-GCMC}",
+         "Dynamic cavity voxels,\noctahedral dipole cones,\nHastings balance"),
+        (5.14, "#FDF2F8", PALETTE["polar"], "polar",
+         "\\textbf{3. Crystal Waters}\n\\textbf{\\& Polarizable NNPs}",
+         "Holo site recovery,\nMACE-POLAR-1M and\nUMA 3-body checks"),
+        (7.64, "#FFF4ED", PALETTE["rbfe"], "rbfe",
+         "\\textbf{4. Multi-Target}\n\\textbf{Water-Seeded RBFE}",
+         "Water-Set, EV-A71\nforensics, Hsp90 regimes,\nand OpenFE TI/MBAR"),
         (10.14, "#FEFCE8", PALETTE["lead"], "lead",
-         "\\textbf{5. Prospective CRY}\n\\textbf{Direct Selection}",
-         "ITbM GCI, ProLIF,\nlabile overlap, crystal\ncomparison \\& MD"),
+         "\\textbf{5. Prospective CRY1}\n\\textbf{\\& CRY2 Discovery}",
+         "Deposited PDB networks,\nTrp lid, ITbM cutouts,\nProLIF and explicit MD"),
     ]
 
     bw = 2.16
@@ -135,13 +130,13 @@ def draw_workflow_schematic(out_png: Path, out_sidecar: Path) -> None:
         )
         ax.add_patch(patch)
         cx = x0 + bw / 2.0
-        _draw_step_icon(ax, icon_kind, cx, y0 + bh - 0.72, ec)
-        ax.text(cx, y0 + 2.24, hdr, ha="center", va="center", fontsize=6.4, linespacing=1.18, color=PALETTE["ink"], zorder=4)
-        ax.text(cx, y0 + 0.96, body, ha="center", va="center", fontsize=5.8, color=PALETTE["slate"], linespacing=1.28, zorder=4)
+        _draw_step_icon(ax, icon_kind, cx, y0 + bh - 0.80, ec)
+        ax.text(cx, y0 + 2.26, hdr, ha="center", va="center", fontsize=5.8, linespacing=1.18, color=PALETTE["ink"], zorder=4)
+        ax.text(cx, y0 + 1.06, body, ha="center", va="center", fontsize=5.0, color=PALETTE["slate"], linespacing=1.30, zorder=4)
 
         if idx < len(steps) - 1:
-            ax_start = x0 + bw + 0.05
-            ax_end = steps[idx + 1][0] - 0.05
+            ax_start = x0 + bw + 0.06
+            ax_end = steps[idx + 1][0] - 0.06
             arr = FancyArrowPatch(
                 (ax_start, y0 + bh / 2.0),
                 (ax_end, y0 + bh / 2.0),
@@ -159,17 +154,20 @@ def draw_workflow_schematic(out_png: Path, out_sidecar: Path) -> None:
 
     out_sidecar.parent.mkdir(parents=True, exist_ok=True)
     out_sidecar.write_text(
-        "# Figure 1 Commentary: Five-Stage Open-Source Hydration and Direct-Observation Lead Workflow\n\n"
-        "- **System and scope**: Conceptual overview of the five-stage open-source workflow from general protein benchmarks "
-        "to prospective mammalian CRY1 and CRY2 screening of the 34,447-compound Nagoya University ITbM library: "
-        "(1) pocket water-site prediction (`F1`) and crystallographic thermal-order checks, (2) polarizable `MACE-POLAR-1M` "
-        "anchor and three-body bridging energetics (with `UMA` cross-potential parity in Supplementary Information), "
-        "(3) pre-perturbation GCMC seeding for dewetting RBFE accuracy (`water-set`, `EV-A71 2A`, `Hsp90 3RLP`), "
-        "(4) active-boundary GCI water-network stability and dynamically screened `6D` SPO-GCMC hysteresis closure, and "
-        "(5) direct physical-observation selection across GCI stabilization, `ProLIF` contact similarity, apo-labile water "
-        "replacement, dual-isoform minimax Pareto ranking, and explicit-water MD stability.\n"
-        "- **Visual key and error bars**: Vector icons and directed arrows depict sequential workflow stages; no empirical "
-        "data points or error bars are plotted.\n",
+        "# Figure 1 Commentary: Three-Act Pocket Hydration, Benchmark Validation, and CRY1/CRY2 Discovery Workflow\n\n"
+        "- **Lead finding**: Five sequential open-source stages link grand-canonical method physics and multi-target validation benchmarks to prospective CRY1 and CRY2 screening.\n"
+        "- **Stage 1 (Act I, Method 1)**: Combines coupled chemical-potential replica exchange, reflective active titration boundaries, bulk TIP3P engine calibration, and dual GC-TI and 1D MBAR estimators.\n"
+        "- **Stage 2 (Act I, Method 2)**: Accelerates crowded insertions via dynamically screened 1.25 A cavity voxels, 24-rotation octahedral dipole cones, and exact Hastings balance to close wet-minus-dry hysteresis.\n"
+        "- **Stage 3 (Act II, Benchmark 1)**: Evaluates holo crystal-water recovery across PLA15, Hsp90 3RLP, EV-A71 2A, and 14 benchmark crystals alongside polarizable MACE-POLAR-1M and UMA interaction decompositions.\n"
+        "- **Stage 4 (Act II, Benchmarks 2 and 3)**: Audits multi-target Water-Set errors, EV-A71 2A replicate-scatter forensics and distinct-frame recovery, and Hsp90 3RLP four-regime displacement and 22-window OpenFE TI/MBAR completion.\n"
+        "- **Stage 5 (Act III, Prospective CRY1 and CRY2)**: Applies the validated workflow to 18 deposited cryptochrome PDB crystals, Trp399/Trp417 rotamer switches, 34,447 docked Nagoya ITbM compounds, quantum dual-lead cutouts, and explicit-water trajectories.\n"
+        "- **Visual key and error bars**: Rounded cards and arrows show conceptual workflow stages only without empirical outcome numbers or error bars.\n"
+        "- **Data sources**: `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/csbrt/src/csbrt/cavity_dipole_loch.py`, "
+        "`/home/ben/code/projects/free-energy/csbrt-gcmc-fep/csbrt/src/csbrt/spo_screened_voxel.py`, "
+        "`/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/permeable_vs_restrained_water_network/results/claims.json`, "
+        "`/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/water-network/gcmc_placement_holo/results/claims.json`, "
+        "`/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/hsp90_3rlp_openfe_22win_spo_ti_completion/results/claims.json`, "
+        "`/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_pdb_only_water_and_prolif_leads/results/claims.json`.\n",
         encoding="utf-8",
     )
 

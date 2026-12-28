@@ -1,0 +1,7 @@
+# Figure 9 Commentary: Holo Crystal Water Displacement, Orthogonal ITbM Screening Space, and Top Mechanism Leaders
+
+- **Panel a**: Holo crystal modulators across `8` `CRY1` (`16` solvated pairs on `6KX4/7D0M`) and `5` `CRY2` (`7D0N`) PDBs preserve `WA1` and `WA2` (`0` displaced) while displacing `2` to `6` labile entrance waters.
+- **Panel b**: Linear mechanism map separating polarizable `5.0 Å` cutout poses from `0.00` to `0.60 kcal/mol` water-count fallbacks.
+- **Panel c**: `ProLIF` IFP (`0.382` `CRY1`; `0.395` `CRY2`) and 3D shape similarity (`0.305`; `0.371`) relative to `100 Å` shifted negative controls (`0.000`).
+- **Panel d**: 2D chemical structures for `KL001`, `SHP656`, and top single-isoform `ITbM` mechanism leaders (`ITBM-05169`, `ITBM-07761`, `ITBM-31109`, `ITBM-12687`, `ITBM-06939`, `ITBM-33046`).
+- **Data sources**: `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_pdb_only_water_and_prolif_leads/data/pdb_holo_vs_apo_water_displacement.csv`, `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_pdb_only_water_and_prolif_leads/data/pdb_cry1_three_top10_lists.csv`, `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_pdb_only_water_and_prolif_leads/data/pdb_cry2_three_top10_lists.csv`, `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_pdb_only_water_and_prolif_leads/data/pdb_dual_isoform_minimax_pareto_shortlist.csv`.

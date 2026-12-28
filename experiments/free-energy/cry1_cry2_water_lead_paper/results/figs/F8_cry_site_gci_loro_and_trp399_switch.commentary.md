@@ -1,0 +1,7 @@
+# Figure 8 Commentary: Site-Resolved Cryptochrome GCI, 3D SHP656 vs TH301 Crowding, LORO Profile, and Trp399 Side-Chain Switch
+
+- **Panel a**: `44`-window `B1/B2` active-boundary GCI free energies across `WA1`, `WA2`, `WC`, and `WE` (`6KX4` inner minus `WE`: `-11.33 kcal/mol`).
+- **Panel b**: Co-aligned 3D `CRY2` view comparing `SHP656` (`7V8Z`) and `TH301` (`7EJ9`) near `WA1` and `Trp417`.
+- **Panel c**: `26`-residue `MACE-POLAR-1M` leave-one-residue-out (`LORO`) interaction profile.
+- **Panels d, e**: `CRY1 Trp399` (`8` holo vs `6KX4` apo; `10` total crystals) side-chain rotation exceeds helical backbone spread by `+57.1 deg` (`p = 0.00781`), paired with the 3D `10`-crystal overlay showing fixed alpha-helical backbone ribbon and three rotamer basins.
+- **Data sources**: `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_apo_holo_100cyc_44win_b1_b2/data/b1b2_cry1_6kx4_sites_24.csv`, `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_apo_holo_100cyc_44win_b1_b2/data/b1b2_cry2_sites_48.csv`, `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_pdb_only_water_and_prolif_leads/data/pdb_cry1_26_residues.csv`, `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_pdb_only_water_and_prolif_leads/data/pdb_cry2_26_residues.csv`, `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_trp399_dihedrals_and_affinity/data/cry1_crystals_10.csv`.

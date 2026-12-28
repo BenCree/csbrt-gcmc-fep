@@ -1,0 +1,3 @@
+# Fig. S7 Commentary: CRY1 Trp399 and CRY2 Trp417 Helical Backbone Dihedrals, Side-Chain Rotamers, and Consensus Water B-Factors
+
+- **Data sources**: `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_trp399_dihedrals_and_affinity/data/cry1_crystals_10.csv`, `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_trp399_dihedrals_and_affinity/data/cry2_crystals_8.csv`, `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_nonlabile_water_gci/data/cry1_consensus_sites.csv`, `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_nonlabile_water_gci/data/cry2_consensus_sites.csv`.

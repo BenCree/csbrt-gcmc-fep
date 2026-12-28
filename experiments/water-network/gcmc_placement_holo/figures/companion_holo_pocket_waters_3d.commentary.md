@@ -1,0 +1,8 @@
+# Companion 3D Pocket Side-Chain, Bound-Ligand, and Water-Site Overlays
+
+**Principal-plane 3D pocket projections show pocket side chains, bound ligands, crystal waters, grand-canonical sites, and plain molecular dynamics sites.**
+
+- System: All `12` scored `PLA15` holo crystal pockets ordered by paired `F1_GCMC - F1_MD` (`2FVD` (`F1_GCMC = 0.700`, `F1_MD = 0.439`), `2CET` (`F1_GCMC = 0.478`, `F1_MD = 0.244`), `4GID` (`F1_GCMC = 0.667`, `F1_MD = 0.509`), `10GS` (`F1_GCMC = 0.324`, `F1_MD = 0.173`), `3NOX` (`F1_GCMC = 0.044`, `F1_MD = 0.000`), `3GNW` (`F1_GCMC = 0.520`, `F1_MD = 0.492`), `2ZX6` (`F1_GCMC = 0.179`, `F1_MD = 0.162`), `2YKI` (`F1_GCMC = 0.579`, `F1_MD = 0.579`), `2VOT` (`F1_GCMC = 0.397`, `F1_MD = 0.436`), `2VW5` (`F1_GCMC = 0.203`, `F1_MD = 0.279`), `3PE2` (`F1_GCMC = 0.348`, `F1_MD = 0.522`), `2XB8` (`F1_GCMC = 0.000`, `F1_MD = 0.269`)).
+- Cohort size: One panel per scored `PLA15` receptor (`R = 8.0 A` around the bound crystal ligand heavy-atom centroid).
+- Marks, lines, and colors: Cool grey segments (`#B7C3C7`) and slate-grey dots (`#7B8C94`) show `6.0 A` pocket residue side-chain bonds and polar `N`/`O` atoms. Charcoal segments and dots (`#1B2528`) show bound crystal ligand heavy-atom bonds. Open terracotta circles (`#C95D3F`) show filtered crystal waters (`B < 40.0 A^2`, occupancy `>= 0.50`). Filled indigo squares (`#446D9C`) show `3`-seed consensus plain NPT molecular dynamics water sites (`occupancy >= 0.50`). Filled teal circles (`#1E847F`) show `3`-seed consensus holo grand-canonical water sites (`occupancy >= 0.50`).
+- Error bars: None. Each panel projects 3D crystal-frame coordinates onto the pocket's two principal inertia axes (`PC1`, `PC2` in `A`).

@@ -1,0 +1,3 @@
+# Fig. S1 Commentary: GC-TI vs 1D MBAR Parity, 44-Window B1/B2 Cadence Reproducibility, Per-Seed PME Acceptance, and Rosenbluth Parity
+
+- **Data sources**: `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_apo_holo_100cyc_44win_b1_b2/data/b1b2_cry1_6kx4_sites_24.csv`, `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_apo_holo_100cyc_44win_b1_b2/data/b1b2_cry2_sites_48.csv`, `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/spo_voxel_screened_water_fix/data/cry2_7v8z_cuda_pme_5mode_8.csv`, `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cavity_dipole_literature_equivalence/data/state_formula_parity_16.csv`.

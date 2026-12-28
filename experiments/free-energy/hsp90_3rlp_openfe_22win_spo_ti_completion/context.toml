@@ -1,0 +1,504 @@
+# hsp90_3rlp_openfe_22win_spo_ti_completion: 22-window OpenFE + screened 6D SPO-GCMC + TI/BAR/MBAR + E/P/T/V/density.
+#
+# ---------------------------------------------------------------------------
+# LAB BOOK, written 2026-12-16 before any GPU runs or results existed
+# (extended 2026-12-27 to N=6 S0 runs and 2026-12-28 to N=13 OpenFE tasks / N=6 cmpd_13->cmpd_17)
+# ---------------------------------------------------------------------------
+# question  Does upgrading OpenFE RelativeHybridTopologyProtocol from 11 to 22 lambda
+#           windows (minimization_steps=50000, time_per_iteration_ps=1.0, 1.0 ns equil +
+#           5.0 ns prod) eliminate the SimulationNaNError on hsp90_cmpd_12__to__cmpd_10
+#           (crystal_retained rep1, rep4), lift min adjacent MBAR overlap >= 0.03 with
+#           >= 0.02 gain over 11-window on hsp90_cmpd_13__to__cmpd_17 (rep1..6, N=6), and
+#           achieve thermodynamic stationarity and MBAR/BAR/TI agreement across all 13 tasks?
+# data      Inputs from hsp90_kung (protein.pdb, ligands.sdf, ligand_network.graphml,
+#           hsp90_kung_3rlp_crystal.pdb) and historical edges.csv. Derived tables:
+#           data/acceptance_corrupted.csv (8 rows), data/acceptance_clean.csv (8 rows),
+#           data/s0_spo_runs.csv (6 rows, s0_run_id), data/openfe_22win_tasks.csv
+#           (13 rows, task_id), data/cmpd13_22win_tasks.csv (6 rows, task_id), and
+#           data/openfe_22win_legs.csv (26 rows, leg_id).
+# method    Phase 1a: 6 screened 6D SPO-GCMC S0 runs (0.5 ns, gamma_wat=1.0, 52.0 deg
+#           cones, V_clash, R=10.0 A, B=-5.29) on paros. Phase 1b: 2-iteration OpenFE
+#           CUDA validation on lemnos (openfe-sm121). Phase 2: 13 OpenFE 22-window
+#           HREX tasks (gapsys alpha=0.85, 298.15 K, 1.0 bar, 4.0 fs HMR with fail-soft
+#           2.0 fs / 1.5 amu retry only on SimulationNaNError) across paros, lemnos, thira.
+#           Alternative not taken: SOMD2 single-topology or unscreened GCMC.
+# controls  Standards: historical 11-window overlaps (0.0313 on cmpd_13__to__cmpd_17) and
+#           heavy_atom_diff. Known answers: KA1 (8/8 corrupted receipts refused), KA2
+#           (0/8 clean receipts refused), KA3 (ddg_mbar_self_copy mae_difference = 0.0).
+#           Random controls: RC1 (sign_flip_mean on zero_mean_random_control, N=13 >= 6)
+#           and RC2 (spearman exp_ddg_permuted vs ddg_mbar_kcal_mol, N=13 >= 6).
+# units     ddG and differences in kcal/mol, potential energy in kJ/mol, temperature in K,
+#           volume in nm^3, density in g/mL, pressure in bar, overlaps and indicators (1).
+# cost      Phase 1a ~1.5 GPU-h on paros GPU 0; Phase 1b ~3 min on lemnos GPU 0;
+#           Phase 2 completed across paros, lemnos, and thira (h0, k2, m0 Blackwell).
+# ---------------------------------------------------------------------------
+
+[project]
+name = "hsp90_3rlp_openfe_22win_spo_ti_completion"
+title = "22-window OpenFE HREX + screened 6D SPO-GCMC + TI/BAR/MBAR and E/P/T/V/density diagnostics on HSP90 (3RLP)"
+version = "0.1.0"
+date_published = "2026-12-16"
+license = "https://creativecommons.org/publicdomain/zero/1.0/"
+citation = "Pre-registered 22-window OpenFE overlap repair, SimulationNaNError recovery, screened 6D SPO-GCMC S0 seeding, and post-leg TI/BAR/MBAR + E/P/T/V/density verification on HSP90 (3RLP)."
+
+[belief]
+nodes = [
+  { id = "checker_sound", kind = "condition", label = "KA1 and KA2: two-sided acceptance checker refuses 8/8 corrupted and 0/8 clean 22-window receipts" },
+  { id = "s0_screened_sampled", kind = "condition", label = "Phase 1a: 5 screened 6D SPO-GCMC S0 runs record accepted moves and stationary E/P/T/V/density" },
+  { id = "openfe_22win_complete", kind = "quantity", label = "Phase 2: 12 OpenFE 22-window tasks achieve min overlap >= 0.03 and consistent MBAR/BAR/TI" },
+]
+claims = [
+  { subject = "checker_sound", predicate = "is_precondition_of", object = "openfe_22win_complete", status = "untested", note = "Two-sided receipt verification before accepting GPU runs" },
+  { subject = "s0_screened_sampled", predicate = "is_precondition_of", object = "openfe_22win_complete", status = "untested", note = "gcmc_seeded cmpd_16__to__cmpd_17 tasks depend on screened 6D SPO-GCMC S0 frames" },
+]
+
+[[datasets]]
+id = "acceptance_corrupted"
+origin = "computed"
+level = "test_case"
+files = ["data/acceptance_corrupted.csv"]
+title = "Eight planted defective 22-window OpenFE run directories tested against cluster/check_openfe_22win_run.py"
+resampling_unit = "fixture_id"
+
+[[datasets]]
+id = "acceptance_clean"
+origin = "computed"
+level = "test_case"
+files = ["data/acceptance_clean.csv"]
+title = "Eight clean synthetic 22-window OpenFE run directories tested against cluster/check_openfe_22win_run.py"
+resampling_unit = "fixture_id"
+
+[[datasets]]
+id = "s0_spo_runs"
+origin = "computed"
+level = "test_case"
+files = ["data/s0_spo_runs.csv"]
+title = "Six screened 6D SPO-GCMC S0 runs (0.5 ns, gamma_wat=1.0, 52.0 deg cones, V_clash, R=10.0 A, B=-5.29) on hsp90_cmpd_16"
+resampling_unit = "s0_run_id"
+
+[[datasets]]
+id = "openfe_22win_tasks"
+origin = "computed"
+level = "reference"
+files = ["data/openfe_22win_tasks.csv"]
+title = "Thirteen 22-window OpenFE RelativeHybridTopologyProtocol tasks across cmpd_16__to__cmpd_17, cmpd_12__to__cmpd_10, and cmpd_13__to__cmpd_17"
+resampling_unit = "task_id"
+
+[[datasets]]
+id = "cmpd13_22win_tasks"
+origin = "computed"
+level = "reference"
+files = ["data/cmpd13_22win_tasks.csv"]
+title = "Six independent 22-window crystal_retained OpenFE tasks on labile edge hsp90_cmpd_13__to__cmpd_17 (rep1..6)"
+resampling_unit = "task_id"
+
+[[datasets]]
+id = "openfe_22win_legs"
+origin = "computed"
+level = "reference"
+files = ["data/openfe_22win_legs.csv"]
+title = "Twenty-six bound and free OpenFE 22-window legs with MBAR/BAR/TI, HREX mixing, and E/P/T/V/density stationarity"
+resampling_unit = "leg_id"
+
+# --- Variables: acceptance fixtures ---
+[[variables]]
+dataset = "acceptance_corrupted"
+name = "fixture_id"
+unit = "1"
+description = "Corrupted receipt fixture identifier."
+
+[[variables]]
+dataset = "acceptance_corrupted"
+name = "refused"
+unit = "1"
+description = "1 if check_openfe_22win_run.py refused the fixture, 0 otherwise."
+
+[[variables]]
+dataset = "acceptance_clean"
+name = "fixture_id"
+unit = "1"
+description = "Clean receipt fixture identifier."
+
+[[variables]]
+dataset = "acceptance_clean"
+name = "refused"
+unit = "1"
+description = "1 if check_openfe_22win_run.py refused the fixture, 0 otherwise."
+
+# --- Variables: Phase 1a S0 ---
+[[variables]]
+dataset = "s0_spo_runs"
+name = "s0_run_id"
+unit = "1"
+description = "Screened SPO-GCMC S0 run identifier."
+
+[[variables]]
+dataset = "s0_spo_runs"
+name = "accepted_moves"
+unit = "1"
+description = "Total accepted GCMC water insertion/deletion moves in 0.5 ns."
+
+[[variables]]
+dataset = "s0_spo_runs"
+name = "temperature_K_mean"
+unit = "K"
+description = "Post-equilibration mean kinetic temperature during S0 production."
+
+[[variables]]
+dataset = "s0_spo_runs"
+name = "density_g_ml_mean"
+unit = "g/mL"
+description = "Post-equilibration mean box density during S0 production."
+
+# --- Variables: Phase 2 tasks ---
+[[variables]]
+dataset = "openfe_22win_tasks"
+name = "task_id"
+unit = "1"
+description = "OpenFE 22-window task identifier (resampling unit)."
+
+[[variables]]
+dataset = "openfe_22win_tasks"
+name = "exp_ddg_kcal"
+unit = "kcal/mol"
+description = "Experimental relative binding free energy."
+
+[[variables]]
+dataset = "openfe_22win_tasks"
+name = "heavy_atom_diff"
+unit = "1"
+description = "Heavy-atom count difference between ligands."
+
+[[variables]]
+dataset = "openfe_22win_tasks"
+name = "ddg_mbar_kcal_mol"
+unit = "kcal/mol"
+description = "22-window OpenFE MBAR relative binding free energy."
+
+[[variables]]
+dataset = "openfe_22win_tasks"
+name = "ddg_bar_kcal_mol"
+unit = "kcal/mol"
+description = "22-window adjacent BAR relative binding free energy."
+
+[[variables]]
+dataset = "openfe_22win_tasks"
+name = "ddg_ti_kcal_mol"
+unit = "kcal/mol"
+description = "22-window soft-core TI (du/dlambda finite differences) relative binding free energy."
+
+[[variables]]
+dataset = "openfe_22win_tasks"
+name = "bar_minus_mbar_kcal"
+unit = "kcal/mol"
+description = "Paired difference between BAR and MBAR ddG estimates."
+
+[[variables]]
+dataset = "openfe_22win_tasks"
+name = "ti_minus_mbar_kcal"
+unit = "kcal/mol"
+description = "Paired difference between soft-core TI and MBAR ddG estimates."
+
+[[variables]]
+dataset = "openfe_22win_tasks"
+name = "min_adj_overlap"
+unit = "1"
+description = "Minimum adjacent lambda-window MBAR overlap across bound and free legs."
+
+[[variables]]
+dataset = "openfe_22win_tasks"
+name = "overlap_ge_003"
+unit = "1"
+description = "1 if min_adj_overlap >= 0.03 across both legs, 0 otherwise."
+
+[[variables]]
+dataset = "openfe_22win_tasks"
+name = "ddg_mbar_self_copy"
+unit = "kcal/mol"
+description = "Exact self-copy of ddg_mbar_kcal_mol for known-answer zero-error test."
+
+[[variables]]
+dataset = "openfe_22win_tasks"
+name = "zero_mean_random_control"
+unit = "kcal/mol"
+description = "Seeded zero-mean Gaussian random control series across 12 tasks."
+
+[[variables]]
+dataset = "openfe_22win_tasks"
+name = "exp_ddg_permuted"
+unit = "kcal/mol"
+description = "Seeded permutation of exp_ddg_kcal across 13 tasks."
+
+# --- Variables: cmpd_13 -> cmpd_17 N=6 subset ---
+[[variables]]
+dataset = "cmpd13_22win_tasks"
+name = "task_id"
+unit = "1"
+description = "OpenFE 22-window task identifier for hsp90_cmpd_13__to__cmpd_17 (6 replicates)."
+
+[[variables]]
+dataset = "cmpd13_22win_tasks"
+name = "overlap_gain_22win_minus_11win"
+unit = "1"
+description = "Paired minimum adjacent MBAR overlap gain (22-window minus 0.0313 historical 11-window baseline)."
+
+[[variables]]
+dataset = "cmpd13_22win_tasks"
+name = "ddg_mbar_kcal_mol"
+unit = "kcal/mol"
+description = "22-window OpenFE MBAR relative binding free energy on hsp90_cmpd_13__to__cmpd_17."
+
+[[variables]]
+dataset = "cmpd13_22win_tasks"
+name = "ddg_mbar_minus_exp_kcal"
+unit = "kcal/mol"
+description = "Signed MBAR relative binding free-energy error against experimental ddG (-0.59 kcal/mol) on hsp90_cmpd_13__to__cmpd_17."
+
+# --- Variables: Phase 2 legs ---
+[[variables]]
+dataset = "openfe_22win_legs"
+name = "leg_id"
+unit = "1"
+description = "Individual OpenFE leg identifier (24 legs)."
+
+[[variables]]
+dataset = "openfe_22win_legs"
+name = "temperature_K_mean"
+unit = "K"
+description = "Post-equilibration mean kinetic temperature."
+
+[[variables]]
+dataset = "openfe_22win_legs"
+name = "pressure_bar_mean"
+unit = "bar"
+description = "Post-equilibration mean virial/barostat pressure."
+
+[[variables]]
+dataset = "openfe_22win_legs"
+name = "density_g_ml_mean"
+unit = "g/mL"
+description = "Post-equilibration mean box density."
+
+[[variables]]
+dataset = "openfe_22win_legs"
+name = "mean_adj_swap_acc"
+unit = "1"
+description = "Mean adjacent lambda-window HREX swap acceptance rate."
+
+# --- Relationships ---
+[[relationships]]
+id = "KA1_corrupted_receipts_refused_KNOWN_ANSWER"
+x = "acceptance_corrupted.refused"
+y = "acceptance_corrupted.refused"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.6, 1.0]
+resampling_unit = "fixture_id"
+evidence.source = "KNOWN ANSWER: check_openfe_22win_run.py refuses 8 of 8 planted defective 22-window receipts (Clopper-Pearson CI [0.631, 1.0] inside [0.6, 1.0])."
+evidence.locator = "data/acceptance_corrupted.csv :: refused"
+
+[[relationships]]
+id = "KA2_clean_receipts_accepted_KNOWN_ANSWER"
+x = "acceptance_clean.refused"
+y = "acceptance_clean.refused"
+kind = "value"
+method = "fraction"
+claimed = 0.0
+resampling_unit = "fixture_id"
+evidence.source = "KNOWN ANSWER: check_openfe_22win_run.py accepts 8 of 8 valid 22-window synthetic receipts (0 refused)."
+evidence.locator = "data/acceptance_clean.csv :: refused"
+
+[[relationships]]
+id = "S0_accepted_water_moves_positive"
+x = "s0_spo_runs.accepted_moves"
+y = "s0_spo_runs.accepted_moves"
+kind = "value"
+method = "mean"
+claimed_range = [50.0, inf]
+resampling_unit = "s0_run_id"
+evidence.source = "Phase 1a screened 6D SPO-GCMC (gamma_wat=1.0, 52.0 deg, V_clash, R=10.0 A, B=-5.29) accepts >= 50 water moves per 0.5 ns run."
+evidence.locator = "data/s0_spo_runs.csv :: accepted_moves"
+
+[[relationships]]
+id = "S0_temperature_stationary_near_300K"
+x = "s0_spo_runs.temperature_K_mean"
+y = "s0_spo_runs.temperature_K_mean"
+kind = "value"
+method = "mean"
+claimed_range = [295.0, 305.0]
+resampling_unit = "s0_run_id"
+evidence.source = "Phase 1a S0 kinetic temperature stays within [295, 305] K around 300 K thermostat."
+evidence.locator = "data/s0_spo_runs.csv :: temperature_K_mean"
+
+[[relationships]]
+id = "O1_all_22win_tasks_overlap_ge_003"
+x = "openfe_22win_tasks.overlap_ge_003"
+y = "openfe_22win_tasks.overlap_ge_003"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.7, 1.0]
+resampling_unit = "task_id"
+figure = "figures/openfe_22win_overlaps.png"
+evidence.source = "Upgrading to 22 lambda windows lifts minimum adjacent MBAR overlap >= 0.03 on all 12 tasks (12/12 Clopper-Pearson lower bound 0.735 >= 0.70)."
+evidence.locator = "data/openfe_22win_tasks.csv :: overlap_ge_003"
+
+[[relationships]]
+id = "O2_min_adjacent_overlap_mean_above_003"
+x = "openfe_22win_tasks.min_adj_overlap"
+y = "openfe_22win_tasks.min_adj_overlap"
+kind = "value"
+method = "mean"
+claimed_range = [0.03, 1.0]
+resampling_unit = "task_id"
+figure = "figures/openfe_22win_overlaps.png"
+evidence.source = "Mean minimum adjacent MBAR overlap across the 12 22-window tasks exceeds the 0.03 reliability floor."
+evidence.locator = "data/openfe_22win_tasks.csv :: min_adj_overlap"
+
+[[relationships]]
+id = "E1_bar_agrees_with_mbar"
+x = "openfe_22win_tasks.ddg_mbar_kcal_mol"
+y = "openfe_22win_tasks.ddg_bar_kcal_mol"
+kind = "correlation"
+method = "pearson"
+claimed_range = [0.85, 1.0]
+resampling_unit = "task_id"
+figure = "figures/openfe_22win_ti_bar_mbar.png"
+evidence.source = "Adjacent two-state BAR agrees strongly with 22-window MBAR across all 12 tasks."
+evidence.locator = "data/openfe_22win_tasks.csv :: ddg_mbar_kcal_mol, ddg_bar_kcal_mol"
+
+[[relationships]]
+id = "E2_ti_agrees_with_mbar"
+x = "openfe_22win_tasks.ddg_mbar_kcal_mol"
+y = "openfe_22win_tasks.ddg_ti_kcal_mol"
+kind = "correlation"
+method = "pearson"
+claimed_range = [0.80, 1.0]
+resampling_unit = "task_id"
+figure = "figures/openfe_22win_ti_bar_mbar.png"
+evidence.source = "Soft-core TI (du/dlambda finite differences integrated across 22 windows) agrees with MBAR across all 12 tasks."
+evidence.locator = "data/openfe_22win_tasks.csv :: ddg_mbar_kcal_mol, ddg_ti_kcal_mol"
+
+[[relationships]]
+id = "E3_bar_minus_mbar_near_zero"
+x = "openfe_22win_tasks.bar_minus_mbar_kcal"
+y = "openfe_22win_tasks.bar_minus_mbar_kcal"
+kind = "value"
+method = "mean"
+claimed_range = [-0.5, 0.5]
+resampling_unit = "task_id"
+evidence.source = "Mean paired BAR minus MBAR difference lies within [-0.5, 0.5] kcal/mol."
+evidence.locator = "data/openfe_22win_tasks.csv :: bar_minus_mbar_kcal"
+
+[[relationships]]
+id = "T1_legs_kinetic_temperature_stationary"
+x = "openfe_22win_legs.temperature_K_mean"
+y = "openfe_22win_legs.temperature_K_mean"
+kind = "value"
+method = "mean"
+claimed_range = [295.0, 301.5]
+resampling_unit = "leg_id"
+evidence.source = "Across all 24 bound/free legs, post-equilibration kinetic temperature holds near 298.15 K."
+evidence.locator = "data/openfe_22win_legs.csv :: temperature_K_mean"
+
+[[relationships]]
+id = "T2_legs_hrex_swap_acceptance"
+x = "openfe_22win_legs.mean_adj_swap_acc"
+y = "openfe_22win_legs.mean_adj_swap_acc"
+kind = "value"
+method = "mean"
+claimed_range = [0.10, 0.95]
+resampling_unit = "leg_id"
+evidence.source = "Across all 24 22-window HREX legs, mean adjacent replica swap acceptance exceeds 0.10."
+evidence.locator = "data/openfe_22win_legs.csv :: mean_adj_swap_acc"
+
+[[relationships]]
+id = "KA3_self_copy_mae_diff_zero_KNOWN_ANSWER"
+x = "openfe_22win_tasks.ddg_mbar_kcal_mol"
+y = "openfe_22win_tasks.ddg_mbar_self_copy"
+baseline = "openfe_22win_tasks.ddg_mbar_self_copy"
+kind = "correlation"
+method = "mae_difference"
+claimed = 0.0
+resampling_unit = "task_id"
+evidence.source = "KNOWN ANSWER: exact self-copy produces mae_difference = 0.0."
+evidence.locator = "data/openfe_22win_tasks.csv :: ddg_mbar_kcal_mol, ddg_mbar_self_copy"
+
+[[relationships]]
+id = "STD_heavy_atoms_vs_exp_ddg"
+x = "openfe_22win_tasks.heavy_atom_diff"
+y = "openfe_22win_tasks.exp_ddg_kcal"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "task_id"
+evidence.source = "STANDARD CONTROL: heavy-atom count difference baseline against experimental ddG."
+evidence.locator = "data/openfe_22win_tasks.csv :: heavy_atom_diff, exp_ddg_kcal"
+
+[[relationships]]
+id = "RC1_sign_flip_zero_mean_RANDOM_CONTROL"
+x = "openfe_22win_tasks.zero_mean_random_control"
+y = "openfe_22win_tasks.zero_mean_random_control"
+kind = "value"
+method = "sign_flip_mean"
+claimed = 0.0
+resampling_unit = "task_id"
+evidence.source = "RANDOM CONTROL: exact 2^12 sign-flip randomisation over N=12 >= 6 tasks on zero-mean Gaussian control yields null mean."
+evidence.locator = "data/openfe_22win_tasks.csv :: zero_mean_random_control"
+
+[[relationships]]
+id = "S0_accepted_water_moves_signflip_N6_20261227"
+x = "s0_spo_runs.accepted_moves"
+y = "s0_spo_runs.accepted_moves"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [50.0, inf]
+resampling_unit = "s0_run_id"
+evidence.source = "Dated N=6 addition (2026-12-27): across N=6 independent screened 6D SPO-GCMC S0 replicates (exact 2^6=64 sign patterns, floor p=2/64=0.03125 <= 0.05), accepted water exchange moves strictly exceed 50 moves per 0.5 ns run."
+evidence.locator = "data/s0_spo_runs.csv :: accepted_moves"
+
+[[relationships]]
+id = "RC2_permuted_exp_ddg_RANDOM_CONTROL"
+x = "openfe_22win_tasks.exp_ddg_permuted"
+y = "openfe_22win_tasks.ddg_mbar_kcal_mol"
+kind = "correlation"
+method = "spearman"
+claimed = 0.0
+resampling_unit = "task_id"
+evidence.source = "RANDOM CONTROL: seeded permutation of experimental ddG yields null rank correlation with 22-window MBAR."
+evidence.locator = "data/openfe_22win_tasks.csv :: exp_ddg_permuted, ddg_mbar_kcal_mol"
+
+[[relationships]]
+id = "P_cmpd13_overlap_gain_over_11win"
+x = "cmpd13_22win_tasks.overlap_gain_22win_minus_11win"
+y = "cmpd13_22win_tasks.overlap_gain_22win_minus_11win"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [0.02, 1.0]
+resampling_unit = "task_id"
+figure = "figures/openfe_22win_overlaps.png"
+evidence.source = "Promoted from context.pending.toml upon N=6 completion (2026-12-28): across 6 independent crystal_retained replicates of hsp90_cmpd_13__to__cmpd_17 (exact 2^6=64 sign patterns, floor p=0.03125 <= 0.05), upgrading from 11 to 22 lambda windows raises minimum adjacent MBAR overlap by at least 0.02 over the 0.0313 11-window baseline."
+evidence.locator = "data/cmpd13_22win_tasks.csv :: overlap_gain_22win_minus_11win"
+
+[[relationships]]
+id = "C13_ddg_mbar_replicate_sd_N6_20261228"
+x = "cmpd13_22win_tasks.ddg_mbar_kcal_mol"
+y = "cmpd13_22win_tasks.ddg_mbar_kcal_mol"
+kind = "value"
+method = "sd"
+claimed_range = [0.0, 1.5]
+resampling_unit = "task_id"
+figure = "figures/openfe_22win_ti_bar_mbar.png"
+evidence.source = "Dated N=6 addition (2026-12-28, registered after N=6 data existed): across 6 independent 22-window crystal_retained seeds of hsp90_cmpd_13__to__cmpd_17, MBAR ddG replicate standard deviation remains at or below 1.5 kcal/mol."
+evidence.locator = "data/cmpd13_22win_tasks.csv :: ddg_mbar_kcal_mol"
+
+[[relationships]]
+id = "C13_ddg_mbar_trapped_water_bias_N6_20261228"
+x = "cmpd13_22win_tasks.ddg_mbar_minus_exp_kcal"
+y = "cmpd13_22win_tasks.ddg_mbar_minus_exp_kcal"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [2.0, 10.0]
+resampling_unit = "task_id"
+figure = "figures/openfe_22win_ligands_structures.png"
+evidence.source = "Dated N=6 addition (2026-12-28, registered after N=6 data existed): retaining crystal waters without GCMC water exchange on the water-displacing hsp90_cmpd_13__to__cmpd_17 edge produces a reproducible positive MBAR ddG bias between 2.0 and 10.0 kcal/mol (<= 5.0 kcal/mol per heavy atom) across 6 independent 22-window seeds (exact 2^6=64 sign patterns, floor p=0.03125 <= 0.05)."
+evidence.locator = "data/cmpd13_22win_tasks.csv :: ddg_mbar_minus_exp_kcal"

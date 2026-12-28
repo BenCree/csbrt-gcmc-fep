@@ -1,0 +1,134 @@
+# Claimcheck Snakefile for cry1_cry2_minimax_dual_leads_spo_md (ACT21, WLP-BLK-3)
+# (/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_minimax_dual_leads_spo_md)
+
+import os as _os
+from pathlib import Path as _Path
+import sys as _sys
+
+_os.environ.setdefault("CLAIMCHECK_PY", "/home/ben/miniforge3/envs/claimcheck-public-test/bin/python")
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+LOCH_PY = "/home/ben/miniforge3/envs/loch-cuda124/bin/python"
+RDKIT_PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+CSBRT_SRC = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/csbrt/src"
+
+QM_RECEIPTS = [f"data/thira_qm_receipts/qm_task_{i:02d}.result.json" for i in range(2)]
+ARM_A_RECEIPTS = [f"data/thira_arm_a_receipts/task_{i:02d}.result.json" for i in range(6)]
+ARM_B_RECEIPTS = [f"data/lemnos_arm_b_receipts/task_{i:02d}.result.json" for i in range(6)]
+STAGE2_READY = all(_Path(p).is_file() for p in QM_RECEIPTS + ARM_A_RECEIPTS + ARM_B_RECEIPTS)
+
+include: _CLAIMCHECK_RULES
+
+
+rule stage_only:
+    input:
+        CLAIMCHECK_OUTPUTS,
+        "data/staged_cohort_6.csv",
+        "data/staged_all_tasks_14.csv",
+        "data/clean_receipt_fixtures_8.csv",
+        "data/corrupt_receipt_fixtures_8.csv",
+        "data/staged_qm_minimax_8poses.json",
+        "cluster/qm_mace_uma_2_tasks.tsv",
+        "cluster/arm_a_6_tasks.tsv",
+        "cluster/arm_b_6_tasks.tsv",
+        "datasets/checksums/stage1_artifacts.sha256",
+        "figures/stage1_minimax_dual_staging.png",
+        "figures/stage1_minimax_dual_staging.commentary.md",
+
+
+if STAGE2_READY:
+    rule all:
+        default_target: True
+        input:
+            CLAIMCHECK_OUTPUTS,
+            "data/staged_cohort_6.csv",
+            "data/staged_all_tasks_14.csv",
+            "data/clean_receipt_fixtures_8.csv",
+            "data/corrupt_receipt_fixtures_8.csv",
+            "data/all_gpu_runs_14.csv",
+            "data/qm_displaced_controls_16.csv",
+            "data/distance_ruler_validation_6.csv",
+            "data/cry1_minimax_summary_3.csv",
+            "data/cry2_minimax_summary_3.csv",
+            "data/cry1_combined_9.csv",
+            "data/cry2_combined_9.csv",
+            "data/cry1_qm_poses_4.csv",
+            "data/cry2_qm_poses_4.csv",
+            "figures/stage1_minimax_dual_staging.png",
+            "figures/stage1_minimax_dual_staging.commentary.md",
+            "figures/cry1_minimax_dual_27p5ns_and_qm.png",
+            "figures/cry1_minimax_dual_27p5ns_and_qm.commentary.md",
+            "figures/cry2_minimax_dual_27p5ns_and_qm.png",
+            "figures/cry2_minimax_dual_27p5ns_and_qm.commentary.md",
+            "figures/companion_cry1_minimax_dual_structures_and_pocket_3d.png",
+            "figures/companion_cry1_minimax_dual_structures_and_pocket_3d.commentary.md",
+            "figures/companion_cry2_minimax_dual_structures_and_pocket_3d.png",
+            "figures/companion_cry2_minimax_dual_structures_and_pocket_3d.commentary.md",
+
+
+rule stage_inputs:
+    input:
+        script="scripts/stage_minimax_dual_inputs.py",
+        checker="cluster/check_minimax_dual_receipts.py",
+        qm_sbatch="cluster/qm_mace_uma_thira.sbatch",
+        arm_a_sbatch="cluster/arm_a_27p5ns_k6_thira.sbatch",
+        arm_b_sh="cluster/run_arm_b_25ns_lemnos_k6.sh",
+        arm_a_runner="scripts/run_arm_a_27p5ns_spo_task.py",
+        arm_b_runner="scripts/run_arm_b_25ns_lemnos_md.py",
+    output:
+        cohort="data/staged_cohort_6.csv",
+        tasks14="data/staged_all_tasks_14.csv",
+        clean_fix="data/clean_receipt_fixtures_8.csv",
+        corrupt_fix="data/corrupt_receipt_fixtures_8.csv",
+        qm_json="data/staged_qm_minimax_8poses.json",
+        qm_tsv="cluster/qm_mace_uma_2_tasks.tsv",
+        arm_a_tsv="cluster/arm_a_6_tasks.tsv",
+        arm_b_tsv="cluster/arm_b_6_tasks.tsv",
+        sha_man="datasets/checksums/stage1_artifacts.sha256",
+        fig="figures/stage1_minimax_dual_staging.png",
+        comm="figures/stage1_minimax_dual_staging.commentary.md",
+    threads: 4
+    shell:
+        """
+        CUDA_VISIBLE_DEVICES="" OPENMM_CPU_THREADS=4 \
+        OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+        PYTHONPATH="{CSBRT_SRC}" "{LOCH_PY}" "{input.script}" --exp-dir "." --cpu-threads 4
+        """
+
+
+if STAGE2_READY:
+    rule aggregate_and_plot:
+        input:
+            script="scripts/aggregate_minimax_dual.py",
+            comp_script="scripts/render_minimax_companions.py",
+            checker="cluster/check_minimax_dual_receipts.py",
+            qm_recs=QM_RECEIPTS,
+            arm_a_recs=ARM_A_RECEIPTS,
+            arm_b_recs=ARM_B_RECEIPTS,
+        output:
+            runs14="data/all_gpu_runs_14.csv",
+            disp16="data/qm_displaced_controls_16.csv",
+            dist6="data/distance_ruler_validation_6.csv",
+            cry1_m3="data/cry1_minimax_summary_3.csv",
+            cry2_m3="data/cry2_minimax_summary_3.csv",
+            cry1_c9="data/cry1_combined_9.csv",
+            cry2_c9="data/cry2_combined_9.csv",
+            cry1_q4="data/cry1_qm_poses_4.csv",
+            cry2_q4="data/cry2_qm_poses_4.csv",
+            fig1="figures/cry1_minimax_dual_27p5ns_and_qm.png",
+            comm1="figures/cry1_minimax_dual_27p5ns_and_qm.commentary.md",
+            fig2="figures/cry2_minimax_dual_27p5ns_and_qm.png",
+            comm2="figures/cry2_minimax_dual_27p5ns_and_qm.commentary.md",
+            comp1="figures/companion_cry1_minimax_dual_structures_and_pocket_3d.png",
+            comp1_md="figures/companion_cry1_minimax_dual_structures_and_pocket_3d.commentary.md",
+            comp2="figures/companion_cry2_minimax_dual_structures_and_pocket_3d.png",
+            comp2_md="figures/companion_cry2_minimax_dual_structures_and_pocket_3d.commentary.md",
+        shell:
+            """
+            CUDA_VISIBLE_DEVICES="" "{LOCH_PY}" "{input.checker}" --mode qm --receipts-dir "data/thira_qm_receipts" --expected-count 2
+            CUDA_VISIBLE_DEVICES="" "{LOCH_PY}" "{input.checker}" --mode arm_a --receipts-dir "data/thira_arm_a_receipts" --expected-count 6
+            CUDA_VISIBLE_DEVICES="" "{LOCH_PY}" "{input.checker}" --mode arm_b --receipts-dir "data/lemnos_arm_b_receipts" --expected-count 6
+            CUDA_VISIBLE_DEVICES="" "{RDKIT_PY}" "{input.script}" --exp-dir "."
+            CUDA_VISIBLE_DEVICES="" "{RDKIT_PY}" "{input.comp_script}" --exp-dir "."
+            """

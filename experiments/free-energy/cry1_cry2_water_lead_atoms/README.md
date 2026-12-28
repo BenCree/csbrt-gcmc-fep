@@ -2,7 +2,7 @@
 
 Directory: `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_water_lead_atoms`
 
-This Claimcheck Stage-1 publishing experiment (`PUB-PIPE-1..4` and `PUB-ATOM-1..6` in `/home/ben/code/shared/lib/publishing/PUBLISHING_RULES.md`) compiles the atomic story structure for the mammalian `CRY1`, `CRY2`, and `AN139` FAD-pocket hydration, screened continuum cavity-dipole Loch sampling, coupled `36`-window apo and holo GCI titration, polarizable versus fixed-charge water bridging, `ITBM` water-lead packing ablation, unrestrained top-6 assay-lead dynamics, and retrospective `csbrt` RBFE benchmarks.
+This Claimcheck Stage-1 publishing experiment (`PUB-PIPE-1..4` and `PUB-ATOM-1..6` in `/home/ben/code/shared/lib/publishing/PUBLISHING_RULES.md`) compiles the atomic story structure for the mammalian `CRY1` and `CRY2` FAD-pocket hydration, screened continuum cavity-dipole Loch sampling, coupled `36`-window apo and holo GCI titration, polarizable versus fixed-charge water bridging, `ITBM` water-lead packing ablation, unrestrained top-6 assay-lead dynamics, and retrospective `csbrt` RBFE benchmarks.
 
 ## Owner Confidentiality Clearance Record (`PUB-PIPE-4`)
 

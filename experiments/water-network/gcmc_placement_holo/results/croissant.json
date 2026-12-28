@@ -1,0 +1,1467 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "gcmc_placement_holo",
+  "description": "Holo crystal-ligand grand-canonical water placement versus matched plain NPT molecular dynamics across 15 PLA15 crystal pockets scored by one-to-one Hungarian F1",
+  "https://w3id.org/claimcheck/ns#context": "REGISTERED 2026-12-27 before any data file of this directory existed. Lab book: /home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/water-network/gcmc_placement_holo/LOG.md.\n1. QUESTION. Does holo grand-canonical water sampling classify filtered crystallographic waters within 8.0 A of the bound ligand heavy-atom centroid better than matched plain NPT molecular dynamics and uniform accessible-volume points, scored per receptor by one-to-one Hungarian F1?\n2. FILES, ROWS, AND INDEPENDENT UNITS. Stage 1 adjudicates data/staged_receptors_15.csv (15 rows, unit receptor), data/staged_crystal_self_check.csv (receptors with at least 1 filtered crystal water inside 8.0 A, unit receptor), data/staged_tasks_90.csv (90 rows, unit task_id), data/clean_receipt_fixtures_8.csv (8 rows, unit fixture_id), and data/corrupt_receipt_fixtures_8.csv (8 rows, unit fixture_id).\n3. METHOD AND AUTHORIZED RULE 6 DEFAULTS. Authentic RCSB crystal entries (1.67 to 2.42 A resolution) define filtered ground-truth waters inside R = 8.0 A around the bound ligand heavy-atom centroid at occupancy >= 0.50 and B < 40.0 A^2 (carrying unfiltered 8.0 A waters as a sensitivity column and quarantining 0-water receptors into data/f1_excluded.csv while still simulating all 15 receptors). All crystal waters are removed before tleap ff14SB/GAFF2/TIP3P solvation and CPU restrained relaxation on paros, yielding one shared canonical holo_start.prmtop and holo_start_reduced.rst7 per receptor so all paired grand-canonical and plain molecular dynamics tasks share byte-identical starting SHA-256 digests and paired 40 ps 1 bar GPU pre-equilibration seeds.\n4. NAMED CONTROLS. Known answers check zero net charge and staging readiness across 15 receptors, exact F1 = 1.0 when matching filtered crystal waters against themselves, identical starting digests and K = 3 fair-share packing across 90 tasks, and 8 of 8 clean receipt fixtures. Negative and random controls check 0 of 8 planted-corrupt receipt fixtures (including < 100 accepted moves, ghost leaks, g0 host, idle CPUs, mismatched starting SHA-256, improper Kabsch rotation, non-neutral charge, and Guard-8 GPU-hour error) plus a SHA-256 receptor-keyed row-order-invariant sign-flip null across all 15 receptors.\n5. UNITS AND AVERAGING. Distances and resolutions carry A, water counts carry waters, charges carry e, and F1, pass flags, and null draws carry dimensionless 1. Every score is computed per receptor and never pooled across targets.\n6. COST. Stage-1 CPU preparation on paros costs 0.00 GPU-h (~3 to 5 min on CPU with CUDA_VISIBLE_DEVICES empty). Stage-2 execution on thira packs 90 tasks at K = 3 workers per GPU (30 array tasks) for ~16.00 GPU-h.",
+  "license": "CC-BY-4.0",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_staged_receptors_15_csv",
+      "name": "data_staged_receptors_15_csv",
+      "contentUrl": "../data/staged_receptors_15.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "d7bf75a3533ff9d4b467cf8d56c8675acd1027391131eb3fb40e6d996cd59160",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_staged_crystal_self_check_csv",
+      "name": "data_staged_crystal_self_check_csv",
+      "contentUrl": "../data/staged_crystal_self_check.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "f1968e23f279e737c6ea3f0c7743053f7ffb1766a5c08e1373d4e22584d73833",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_staged_tasks_90_csv",
+      "name": "data_staged_tasks_90_csv",
+      "contentUrl": "../data/staged_tasks_90.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "52a948c6cfa235806527d249ba38e4204b4c01a0f73f4d9d2dffb85e70ed1f57",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_clean_receipt_fixtures_8_csv",
+      "name": "data_clean_receipt_fixtures_8_csv",
+      "contentUrl": "../data/clean_receipt_fixtures_8.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "9258c6bf0a3d36c4735f91c689f07f89834c052c2a9a769d7de618ff5ce93de4",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_corrupt_receipt_fixtures_8_csv",
+      "name": "data_corrupt_receipt_fixtures_8_csv",
+      "contentUrl": "../data/corrupt_receipt_fixtures_8.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "d713017e8ca7422021f5701982a8897fe3b8b82875a7c452aa964b8208ddf49f",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "toy"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_holo_runs_90_csv",
+      "name": "data_holo_runs_90_csv",
+      "contentUrl": "../data/holo_runs_90.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "a29a1283d18029be1b2dfafbbc331258263edd8ab9019116f1a89ac78f3b507a",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_holo_f1_per_receptor_csv",
+      "name": "data_holo_f1_per_receptor_csv",
+      "contentUrl": "../data/holo_f1_per_receptor.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "8394c9f1158e0a48d8bb742c869e0007d7f1ad19c7bbaa8cdf4a99b9084439c9",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_md_seed_pair_null_csv",
+      "name": "data_md_seed_pair_null_csv",
+      "contentUrl": "../data/md_seed_pair_null.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "991575fe931f6684e7b0f8350de4ae8c2824673ede4deddee8f9c6564709f214",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "reference"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_staged_receptors_15_csv_records",
+      "name": "data_staged_receptors_15_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "staged_receptors_15",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_receptors_15_csv_records/receptor",
+          "name": "receptor",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_receptors_15_csv"
+            },
+            "extract": {
+              "column": "receptor"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_receptors_15_csv_records/resolution_A",
+          "name": "resolution_A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_receptors_15_csv"
+            },
+            "extract": {
+              "column": "resolution_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_receptors_15_csv_records/ligand_heavy_atoms",
+          "name": "ligand_heavy_atoms",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_receptors_15_csv"
+            },
+            "extract": {
+              "column": "ligand_heavy_atoms"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_receptors_15_csv_records/ligand_charge_e",
+          "name": "ligand_charge_e",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_receptors_15_csv"
+            },
+            "extract": {
+              "column": "ligand_charge_e"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "e",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_receptors_15_csv_records/net_charge_e",
+          "name": "net_charge_e",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_receptors_15_csv"
+            },
+            "extract": {
+              "column": "net_charge_e"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "e",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_receptors_15_csv_records/sdf_vs_rcsb_heavy_centroid_A",
+          "name": "sdf_vs_rcsb_heavy_centroid_A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_receptors_15_csv"
+            },
+            "extract": {
+              "column": "sdf_vs_rcsb_heavy_centroid_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_receptors_15_csv_records/n_crystal_unfiltered_8A",
+          "name": "n_crystal_unfiltered_8A",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_receptors_15_csv"
+            },
+            "extract": {
+              "column": "n_crystal_unfiltered_8A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_receptors_15_csv_records/n_crystal_filtered_8A",
+          "name": "n_crystal_filtered_8A",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_receptors_15_csv"
+            },
+            "extract": {
+              "column": "n_crystal_filtered_8A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_receptors_15_csv_records/init_box_waters_8A",
+          "name": "init_box_waters_8A",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_receptors_15_csv"
+            },
+            "extract": {
+              "column": "init_box_waters_8A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_receptors_15_csv_records/staged_ready_ok",
+          "name": "staged_ready_ok",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_receptors_15_csv"
+            },
+            "extract": {
+              "column": "staged_ready_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_receptors_15_csv_records/canonical_stage_null",
+          "name": "canonical_stage_null",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_receptors_15_csv"
+            },
+            "extract": {
+              "column": "canonical_stage_null"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Fifteen staged PLA15 holo crystal complexes with water-stripped neutral Amber topologies, ligand pose alignment, and RCSB crystal-water filtering"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_staged_crystal_self_check_csv_records",
+      "name": "data_staged_crystal_self_check_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "staged_crystal_self_check",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_crystal_self_check_csv_records/receptor",
+          "name": "receptor",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_crystal_self_check_csv"
+            },
+            "extract": {
+              "column": "receptor"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_crystal_self_check_csv_records/n_crystal_filtered_8A",
+          "name": "n_crystal_filtered_8A",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_crystal_self_check_csv"
+            },
+            "extract": {
+              "column": "n_crystal_filtered_8A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_crystal_self_check_csv_records/f1_known_self_1p4A",
+          "name": "f1_known_self_1p4A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_crystal_self_check_csv"
+            },
+            "extract": {
+              "column": "f1_known_self_1p4A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_crystal_self_check_csv_records/f1_known_self_1p0A",
+          "name": "f1_known_self_1p0A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_crystal_self_check_csv"
+            },
+            "extract": {
+              "column": "f1_known_self_1p0A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_crystal_self_check_csv_records/f1_polar_std_at_ncryst_1p4A",
+          "name": "f1_polar_std_at_ncryst_1p4A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_crystal_self_check_csv"
+            },
+            "extract": {
+              "column": "f1_polar_std_at_ncryst_1p4A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_crystal_self_check_csv_records/f1_random_at_ncryst_1p4A",
+          "name": "f1_random_at_ncryst_1p4A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_crystal_self_check_csv"
+            },
+            "extract": {
+              "column": "f1_random_at_ncryst_1p4A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Per-receptor Stage-1 Hungarian one-to-one matching known-answer self-check on filtered RCSB crystal waters within 8.0 A"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_staged_tasks_90_csv_records",
+      "name": "data_staged_tasks_90_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "staged_tasks_90",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_tasks_90_csv_records/task_id",
+          "name": "task_id",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_tasks_90_csv"
+            },
+            "extract": {
+              "column": "task_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_tasks_90_csv_records/receptor",
+          "name": "receptor",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_tasks_90_csv"
+            },
+            "extract": {
+              "column": "receptor"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_tasks_90_csv_records/protocol_and_pack_ok",
+          "name": "protocol_and_pack_ok",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_tasks_90_csv"
+            },
+            "extract": {
+              "column": "protocol_and_pack_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Ninety paired thira GPU tasks (15 receptors x 3 seeds x 2 protocols) sharing byte-identical starting SHA-256 digests and K=3 GPU packing"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_clean_receipt_fixtures_8_csv_records",
+      "name": "data_clean_receipt_fixtures_8_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "clean_receipt_fixtures_8",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_clean_receipt_fixtures_8_csv_records/fixture_id",
+          "name": "fixture_id",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_clean_receipt_fixtures_8_csv"
+            },
+            "extract": {
+              "column": "fixture_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_clean_receipt_fixtures_8_csv_records/accepted_ok",
+          "name": "accepted_ok",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_clean_receipt_fixtures_8_csv"
+            },
+            "extract": {
+              "column": "accepted_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Eight clean synthetic holo_loch_gcmc and holo_plain_npt_md receipt fixtures that must pass content acceptance verification"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_corrupt_receipt_fixtures_8_csv_records",
+      "name": "data_corrupt_receipt_fixtures_8_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "corrupt_receipt_fixtures_8",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_corrupt_receipt_fixtures_8_csv_records/fixture_id",
+          "name": "fixture_id",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_corrupt_receipt_fixtures_8_csv"
+            },
+            "extract": {
+              "column": "fixture_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_corrupt_receipt_fixtures_8_csv_records/falsely_accepted",
+          "name": "falsely_accepted",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_corrupt_receipt_fixtures_8_csv"
+            },
+            "extract": {
+              "column": "falsely_accepted"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Eight planted-corrupt receipt fixtures (< 100 accepted moves, ghost leak, g0 host, idle CPUs, mismatched start SHA-256, improper Kabsch, non-neutral charge, Guard-8 GPU-hour error) that must be rejected"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_holo_runs_90_csv_records",
+      "name": "data_holo_runs_90_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "holo_runs_90",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_holo_runs_90_csv_records/task_id",
+          "name": "task_id",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_holo_runs_90_csv"
+            },
+            "extract": {
+              "column": "task_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_holo_runs_90_csv_records/receptor",
+          "name": "receptor",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_holo_runs_90_csv"
+            },
+            "extract": {
+              "column": "receptor"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_holo_runs_90_csv_records/run_verified_ok",
+          "name": "run_verified_ok",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_holo_runs_90_csv"
+            },
+            "extract": {
+              "column": "run_verified_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_holo_runs_90_csv_records/accepted_moves",
+          "name": "accepted_moves",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_holo_runs_90_csv"
+            },
+            "extract": {
+              "column": "accepted_moves"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_holo_runs_90_csv_records/post_t0_mean_waters",
+          "name": "post_t0_mean_waters",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_holo_runs_90_csv"
+            },
+            "extract": {
+              "column": "post_t0_mean_waters"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_holo_runs_90_csv_records/packed_gpu_hours",
+          "name": "packed_gpu_hours",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_holo_runs_90_csv"
+            },
+            "extract": {
+              "column": "packed_gpu_hours"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "GPU-h",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Ninety completed thira GPU tasks (45 holo_loch_gcmc and 45 matched holo_plain_npt_md across 15 PLA15 receptors x 3 seeds)"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_holo_f1_per_receptor_csv_records",
+      "name": "data_holo_f1_per_receptor_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "holo_f1_per_receptor",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_holo_f1_per_receptor_csv_records/receptor",
+          "name": "receptor",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_holo_f1_per_receptor_csv"
+            },
+            "extract": {
+              "column": "receptor"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_holo_f1_per_receptor_csv_records/n_crystal_filtered_8A",
+          "name": "n_crystal_filtered_8A",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_holo_f1_per_receptor_csv"
+            },
+            "extract": {
+              "column": "n_crystal_filtered_8A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_holo_f1_per_receptor_csv_records/n_crystal_unfiltered_8A",
+          "name": "n_crystal_unfiltered_8A",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_holo_f1_per_receptor_csv"
+            },
+            "extract": {
+              "column": "n_crystal_unfiltered_8A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_holo_f1_per_receptor_csv_records/f1_gcmc_1p4A",
+          "name": "f1_gcmc_1p4A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_holo_f1_per_receptor_csv"
+            },
+            "extract": {
+              "column": "f1_gcmc_1p4A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_holo_f1_per_receptor_csv_records/f1_md_1p4A",
+          "name": "f1_md_1p4A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_holo_f1_per_receptor_csv"
+            },
+            "extract": {
+              "column": "f1_md_1p4A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_holo_f1_per_receptor_csv_records/f1_random_1p4A",
+          "name": "f1_random_1p4A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_holo_f1_per_receptor_csv"
+            },
+            "extract": {
+              "column": "f1_random_1p4A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_holo_f1_per_receptor_csv_records/f1_polar_std_1p4A",
+          "name": "f1_polar_std_1p4A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_holo_f1_per_receptor_csv"
+            },
+            "extract": {
+              "column": "f1_polar_std_1p4A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_holo_f1_per_receptor_csv_records/f1_known_self_1p4A",
+          "name": "f1_known_self_1p4A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_holo_f1_per_receptor_csv"
+            },
+            "extract": {
+              "column": "f1_known_self_1p4A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_holo_f1_per_receptor_csv_records/f1_gcmc_unfiltered_1p4A",
+          "name": "f1_gcmc_unfiltered_1p4A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_holo_f1_per_receptor_csv"
+            },
+            "extract": {
+              "column": "f1_gcmc_unfiltered_1p4A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_holo_f1_per_receptor_csv_records/f1_gcmc_consensus_1p4A",
+          "name": "f1_gcmc_consensus_1p4A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_holo_f1_per_receptor_csv"
+            },
+            "extract": {
+              "column": "f1_gcmc_consensus_1p4A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_holo_f1_per_receptor_csv_records/f1_gcmc_1p0A",
+          "name": "f1_gcmc_1p0A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_holo_f1_per_receptor_csv"
+            },
+            "extract": {
+              "column": "f1_gcmc_1p0A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_holo_f1_per_receptor_csv_records/f1_md_1p0A",
+          "name": "f1_md_1p0A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_holo_f1_per_receptor_csv"
+            },
+            "extract": {
+              "column": "f1_md_1p0A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_holo_f1_per_receptor_csv_records/f1_random_1p0A",
+          "name": "f1_random_1p0A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_holo_f1_per_receptor_csv"
+            },
+            "extract": {
+              "column": "f1_random_1p0A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_holo_f1_per_receptor_csv_records/d_gcmc_minus_md_1p4A",
+          "name": "d_gcmc_minus_md_1p4A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_holo_f1_per_receptor_csv"
+            },
+            "extract": {
+              "column": "d_gcmc_minus_md_1p4A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_holo_f1_per_receptor_csv_records/d_gcmc_minus_random_1p4A",
+          "name": "d_gcmc_minus_random_1p4A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_holo_f1_per_receptor_csv"
+            },
+            "extract": {
+              "column": "d_gcmc_minus_random_1p4A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_holo_f1_per_receptor_csv_records/d_gcmc_minus_polar_std_1p4A",
+          "name": "d_gcmc_minus_polar_std_1p4A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_holo_f1_per_receptor_csv"
+            },
+            "extract": {
+              "column": "d_gcmc_minus_polar_std_1p4A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_holo_f1_per_receptor_csv_records/d_gcmc_minus_md_1p0A",
+          "name": "d_gcmc_minus_md_1p0A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_holo_f1_per_receptor_csv"
+            },
+            "extract": {
+              "column": "d_gcmc_minus_md_1p0A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_holo_f1_per_receptor_csv_records/canonical_receptor_null",
+          "name": "canonical_receptor_null",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_holo_f1_per_receptor_csv"
+            },
+            "extract": {
+              "column": "canonical_receptor_null"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Per-receptor one-to-one Hungarian water-placement F1 across PLA15 holo crystal pockets with >= 1 filtered crystal water inside 8.0 A"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_md_seed_pair_null_csv_records",
+      "name": "data_md_seed_pair_null_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "md_seed_pair_null",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_md_seed_pair_null_csv_records/receptor",
+          "name": "receptor",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_md_seed_pair_null_csv"
+            },
+            "extract": {
+              "column": "receptor"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_md_seed_pair_null_csv_records/group_is_seed1",
+          "name": "group_is_seed1",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_md_seed_pair_null_csv"
+            },
+            "extract": {
+              "column": "group_is_seed1"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_md_seed_pair_null_csv_records/f1_md_seed_1p4A",
+          "name": "f1_md_seed_1p4A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_md_seed_pair_null_csv"
+            },
+            "extract": {
+              "column": "f1_md_seed_1p4A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Empirical seed-to-seed null comparing plain NPT molecular dynamics seed_01 (group 1) against seed_00 (group 0) per scored receptor"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "staged_receptors_15.staged_ready_ok",
+      "y": "staged_receptors_15.staged_ready_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.75,
+        1.0
+      ],
+      "claimedLow": 0.75,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.781981,
+      "ciHigh": 1.0,
+      "nUnits": 15,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.782, 1] for the share = 1 (15 of 15 receptor(s) pass, 0 dropped as missing; exact two-sided binomial p = 6.1e-05 against 0.5), 15 independent receptor(s), nothing resampled lies within the claimed range [0.75, 1]",
+      "evidenceSource": "KNOWN ANSWER: All 15 PLA15 holo complexes pass crystal resolution <= 2.5 A, SDF-to-RCSB ligand heavy-atom centroid alignment <= 0.05 A, zero net charge (|Q| <= 0.02 e), finite CPU-relaxed box coordinates, and det=+1 Kabsch alignment back to the deposited crystal frame (15/15 Clopper-Pearson 95% CI [0.782, 1.0]).",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "staged_receptors_15.canonical_stage_null",
+      "y": "staged_receptors_15.canonical_stage_null",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "sign_flip_mean",
+      "claimed": null,
+      "claimedRange": [
+        -0.6,
+        0.6
+      ],
+      "claimedLow": -0.6,
+      "claimedHigh": 0.6,
+      "estimate": 0.049771,
+      "ciLow": -0.087974,
+      "ciHigh": 0.182431,
+      "nUnits": 15,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [-0.08797, 0.1824] for sign_flip_mean = 0.04977 (exact two-sided sign-flip p = 0.4937 across 32768 sign patterns, p_floor = 6.1e-05, min_units_required = 6 at p_alpha = 0.05), resampling 15 receptor(s) lies within the claimed range [-0.6, 0.6]",
+      "evidenceSource": "RANDOM CONTROL (N = 15 receptors, 2^15 = 32,768 exact sign patterns, floor p = 0.000061): Deterministic SHA-256 receptor-ID-keyed zero-mean draw is invariant to CSV row permutation and stays centered near zero inside [-0.60, 0.60].",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "staged_crystal_self_check.f1_known_self_1p4A",
+      "y": "staged_crystal_self_check.f1_known_self_1p4A",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": 1.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 12,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 1.0 lies within the 95% CI [1, 1] for mean = 1, resampling 12 receptor(s)",
+      "evidenceSource": "KNOWN ANSWER: Applying the 1.4 A one-to-one Hungarian F1 scorer to each receptor's filtered RCSB crystal waters (occupancy >= 0.50, B < 40.0 A^2, within 8.0 A) against themselves yields exact F1 = 1.0 on every scored receptor.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "staged_tasks_90.protocol_and_pack_ok",
+      "y": "staged_tasks_90.protocol_and_pack_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.92,
+        1.0
+      ],
+      "claimedLow": 0.92,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.959841,
+      "ciHigh": 1.0,
+      "nUnits": 90,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.9598, 1] for the share = 1 (90 of 90 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 1.62e-27 against 0.5), 90 independent task_id(s), nothing resampled lies within the claimed range [0.92, 1]",
+      "evidenceSource": "KNOWN ANSWER: All 90 manifest tasks verify existing shared holo_start.prmtop and holo_start_reduced.rst7 SHA-256 digests across paired GCMC and plain MD protocols, shared 40 ps NPT seeds, homogeneous K=3 receptor-protocol GPU packs, and g0/g1 node exclusion (90/90 Clopper-Pearson 95% CI [0.960, 1.0]).",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "clean_receipt_fixtures_8.accepted_ok",
+      "y": "clean_receipt_fixtures_8.accepted_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.6,
+        1.0
+      ],
+      "claimedLow": 0.6,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.630583,
+      "ciHigh": 1.0,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 fixture_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture_id(s), nothing resampled lies within the claimed range [0.6, 1]",
+      "evidenceSource": "KNOWN ANSWER: Two-sided receipt content checker accepts all 8 valid holo_loch_gcmc (>= 100 accepted moves) and holo_plain_npt_md (0 accepted moves) fixtures (8/8 Clopper-Pearson 95% CI [0.631, 1.0]).",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "corrupt_receipt_fixtures_8.falsely_accepted",
+      "y": "corrupt_receipt_fixtures_8.falsely_accepted",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        0.37
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 0.37,
+      "estimate": 0.0,
+      "ciLow": 0.0,
+      "ciHigh": 0.369417,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 fixture_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture_id(s), nothing resampled lies within the claimed range [0, 0.37]",
+      "evidenceSource": "NEGATIVE CONTROL: Two-sided receipt content checker falsely accepts 0 of 8 planted-corrupt receipts (0/8 Clopper-Pearson 95% CI [0.0, 0.369]).",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "toy"
+    },
+    {
+      "x": "holo_runs_90.run_verified_ok",
+      "y": "holo_runs_90.run_verified_ok",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.92,
+        1.0
+      ],
+      "claimedLow": 0.92,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.959841,
+      "ciHigh": 1.0,
+      "nUnits": 90,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.9598, 1] for the share = 1 (90 of 90 task_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 1.62e-27 against 0.5), 90 independent task_id(s), nothing resampled lies within the claimed range [0.92, 1]",
+      "evidenceSource": "KNOWN ANSWER: All 90 thira runs complete 250 cycles with shared starting SHA-256 digests, zero ghost water leaks, det=+1 Kabsch alignment, K=3 fair-share CPU packing, and >= 100 accepted grand-canonical moves (>= 20 insertions and >= 20 deletions) on every holo_loch_gcmc run.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "holo_f1_per_receptor.d_gcmc_minus_md_1p4A",
+      "y": "holo_f1_per_receptor.d_gcmc_minus_md_1p4A",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "sign_test",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 0.636364,
+      "ciLow": 0.363636,
+      "ciHigh": 0.909091,
+      "nUnits": 11,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the 95% CI [0.3636, 0.9091] for sign_test = 0.6364 (7 of 11 receptor(s) are the event, exact two-sided binomial p = 0.549 against 0.5), resampling 11 receptor(s) straddles a bound of the claimed range [0.5, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "PRIMARY PREDICTION: Holo grand-canonical water placement achieves higher 1.4 A one-to-one Hungarian F1 than matched plain NPT molecular dynamics in more than half of non-tied PLA15 holo receptors. Refutation means 0.50 ns plain NPT diffusion after tleap solvation already matches grand-canonical water exchange.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "holo_f1_per_receptor.d_gcmc_minus_random_1p4A",
+      "y": "holo_f1_per_receptor.d_gcmc_minus_random_1p4A",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "sign_test",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 0.833333,
+      "ciLow": 0.583333,
+      "ciHigh": 1.0,
+      "nUnits": 12,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.5833, 1] for sign_test = 0.8333 (10 of 12 receptor(s) are the event, exact two-sided binomial p = 0.0386 against 0.5), resampling 12 receptor(s) lies within the claimed range [0.5, 1]",
+      "evidenceSource": "PREDICTION: Holo grand-canonical water placement exceeds the mean F1 of 200 uniform random draws in the protein-and-ligand accessible volume (>= 2.6 A clearance) in more than half of scored receptors.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "holo_f1_per_receptor.d_gcmc_minus_md_1p4A",
+      "y": "holo_f1_per_receptor.d_gcmc_minus_md_1p4A",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "sign_flip_mean",
+      "claimed": null,
+      "claimedRange": [
+        0.02,
+        1.0
+      ],
+      "claimedLow": 0.02,
+      "claimedHigh": 1.0,
+      "estimate": 0.027731,
+      "ciLow": -0.065934,
+      "ciHigh": 0.113695,
+      "nUnits": 12,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the 95% CI [-0.06593, 0.1137] for sign_flip_mean = 0.02773 (exact two-sided sign-flip p = 0.5566 across 4096 sign patterns, p_floor = 0.000488, min_units_required = 6 at p_alpha = 0.05), resampling 12 receptor(s) straddles a bound of the claimed range [0.02, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "PAIRED MAGNITUDE PREDICTION: Exact two-sided sign-flip mean of paired (f1_gcmc_1p4A - f1_md_1p4A) across scored receptors is positive by at least +0.02 F1 units.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "holo_f1_per_receptor.d_gcmc_minus_md_1p0A",
+      "y": "holo_f1_per_receptor.d_gcmc_minus_md_1p0A",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "sign_flip_mean",
+      "claimed": null,
+      "claimedRange": [
+        0.02,
+        1.0
+      ],
+      "claimedLow": 0.02,
+      "claimedHigh": 1.0,
+      "estimate": 0.03027,
+      "ciLow": -0.017014,
+      "ciHigh": 0.072545,
+      "nUnits": 12,
+      "verdict": "unverifiable",
+      "status": "untested",
+      "why": "the 95% CI [-0.01701, 0.07255] for sign_flip_mean = 0.03027 (exact two-sided sign-flip p = 0.2178 across 4096 sign patterns, p_floor = 0.000488, min_units_required = 6 at p_alpha = 0.05), resampling 12 receptor(s) straddles a bound of the claimed range [0.02, 1]; the data cannot tell which side the value is on",
+      "evidenceSource": "TIGHT-RADIUS SENSITIVITY: Exact two-sided sign-flip mean of paired (f1_gcmc_1p0A - f1_md_1p0A) at 1.0 A matching tolerance remains positive by at least +0.02 F1 units.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "holo_f1_per_receptor.f1_known_self_1p4A",
+      "y": "holo_f1_per_receptor.f1_known_self_1p4A",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": 1.0,
+      "claimedRange": null,
+      "claimedLow": null,
+      "claimedHigh": null,
+      "estimate": 1.0,
+      "ciLow": 1.0,
+      "ciHigh": 1.0,
+      "nUnits": 12,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "claimed 1.0 lies within the 95% CI [1, 1] for mean = 1, resampling 12 receptor(s)",
+      "evidenceSource": "KNOWN ANSWER: Filtered crystal waters matched against themselves score exact F1 = 1.0 on every scored receptor.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "holo_f1_per_receptor.d_gcmc_minus_polar_std_1p4A",
+      "y": "holo_f1_per_receptor.d_gcmc_minus_polar_std_1p4A",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "sign_test",
+      "claimed": null,
+      "claimedRange": [
+        0.5,
+        1.0
+      ],
+      "claimedLow": 0.5,
+      "claimedHigh": 1.0,
+      "estimate": 0.9,
+      "ciLow": 0.7,
+      "ciHigh": 1.0,
+      "nUnits": 10,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.7, 1] for sign_test = 0.9 (9 of 10 receptor(s) are the event, exact two-sided binomial p = 0.0215 against 0.5), resampling 10 receptor(s) lies within the claimed range [0.5, 1]",
+      "evidenceSource": "STANDARD COMPARISON: Holo grand-canonical water placement exceeds the ligand-aware greedy polar-contact standard (2.5 to 3.3 A protein N/O contacts with >= 2.6 A protein and ligand clearance) in more than half of non-tied receptors.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "holo_f1_per_receptor.canonical_receptor_null",
+      "y": "holo_f1_per_receptor.canonical_receptor_null",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "sign_flip_mean",
+      "claimed": null,
+      "claimedRange": [
+        -0.6,
+        0.6
+      ],
+      "claimedLow": -0.6,
+      "claimedHigh": 0.6,
+      "estimate": -0.058637,
+      "ciLow": -0.194684,
+      "ciHigh": 0.081502,
+      "nUnits": 12,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [-0.1947, 0.0815] for sign_flip_mean = -0.05864 (exact two-sided sign-flip p = 0.4443 across 4096 sign patterns, p_floor = 0.000488, min_units_required = 6 at p_alpha = 0.05), resampling 12 receptor(s) lies within the claimed range [-0.6, 0.6]",
+      "evidenceSource": "RANDOM CONTROL: Deterministic SHA-256 receptor-ID-keyed zero-mean draw across scored receptors is invariant to CSV row permutation and stays inside [-0.60, 0.60].",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    },
+    {
+      "x": "md_seed_pair_null.group_is_seed1",
+      "y": "md_seed_pair_null.f1_md_seed_1p4A",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean_diff",
+      "claimed": null,
+      "claimedRange": [
+        -0.15,
+        0.15
+      ],
+      "claimedLow": -0.15,
+      "claimedHigh": 0.15,
+      "estimate": -0.004152,
+      "ciLow": -0.093251,
+      "ciHigh": 0.070359,
+      "nUnits": 12,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [-0.09325, 0.07036] for mean_diff = -0.004152, resampling 12 receptor(s) lies within the claimed range [-0.15, 0.15]",
+      "evidenceSource": "EMPIRICAL NULL KNOWN ANSWER: Two independent random seeds (seed_01 minus seed_00) of the identical plain NPT molecular dynamics protocol agree within [-0.15, 0.15] F1 units across scored receptors.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "reference"
+    }
+  ]
+}

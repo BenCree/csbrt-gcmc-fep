@@ -1,0 +1,193 @@
+# Claimcheck Snakefile for gcmc_placement_holo (ACT23, P58)
+# (/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/water-network/gcmc_placement_holo)
+
+import os as _os
+import sys as _sys
+
+_os.environ.setdefault("CLAIMCHECK_PY", "/home/ben/miniforge3/envs/claimcheck-public-test/bin/python")
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+LOCH_PY = "/home/ben/miniforge3/envs/loch-cuda124/bin/python"
+CSBRT_SRC = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/csbrt/src"
+
+THIRA_RECEIPTS = [f"data/thira_receipts/task_{i:02d}.result.json" for i in range(90)]
+THIRA_REMOTE_SPEC = "thira:/work/ben/gcmc_placement_holo/receipts/"
+
+include: _CLAIMCHECK_RULES
+
+
+rule all:
+    default_target: True
+    input:
+        CLAIMCHECK_OUTPUTS,
+        "data/staged_receptors_15.csv",
+        "data/staged_crystal_self_check.csv",
+        "data/stage1_f1_excluded_preview.csv",
+        "data/staged_tasks_90.csv",
+        "data/clean_receipt_fixtures_8.csv",
+        "data/corrupt_receipt_fixtures_8.csv",
+        "data/sha256_manifest.tsv",
+        "data/thira_receipts_sha256.tsv",
+        "data/holo_runs_90.csv",
+        "data/holo_f1_per_receptor.csv",
+        "data/md_seed_pair_null.csv",
+        "data/f1_excluded.csv",
+        "figures/stage1_pla15_holo_crystal_waters.png",
+        "figures/stage1_pla15_holo_crystal_waters.commentary.md",
+        "figures/companion_stage1_pla15_holo_pockets_3d.png",
+        "figures/companion_stage1_pla15_holo_pockets_3d.commentary.md",
+        "figures/holo_f1_gcmc_vs_md_scatter.png",
+        "figures/holo_f1_gcmc_vs_md_scatter.pdf",
+        "figures/holo_f1_gcmc_vs_md_scatter.svg",
+        "figures/holo_f1_gcmc_vs_md_scatter.commentary.md",
+        "figures/companion_holo_pocket_waters_3d.png",
+        "figures/companion_holo_pocket_waters_3d.pdf",
+        "figures/companion_holo_pocket_waters_3d.svg",
+        "figures/companion_holo_pocket_waters_3d.commentary.md",
+        "figures_final/palette.json",
+        "figures_final/Fig1/Main.pdf",
+        "figures_final/Fig1/Main.svg",
+        "figures_final/Fig1/Main.png",
+        "figures_final/Fig1/FIGURE_LEGENDS.md",
+        "figures_final/Fig1/README.md",
+        "figures_final/Fig1/Source_Data/INDEX.csv",
+        "figures_final/Fig1/Source_Data/fig1_a_parity_1p4A.csv",
+        "figures_final/Fig1/Source_Data/fig1_b_baseline_and_radius_ladder.csv",
+        "figures_final/Fig1/Source_Data/fig1_c_gcmc_exchange_45runs.csv",
+        "figures_final/Fig1/Source_Data/fig1_d_pocket_3d_coordinates.csv",
+        "figures_final/Fig1/cns_audit.json",
+
+
+rule stage_only:
+    input:
+        "data/staged_receptors_15.csv",
+        "data/staged_crystal_self_check.csv",
+        "data/stage1_f1_excluded_preview.csv",
+        "data/staged_tasks_90.csv",
+        "data/clean_receipt_fixtures_8.csv",
+        "data/corrupt_receipt_fixtures_8.csv",
+        "data/sha256_manifest.tsv",
+        "cluster/holo_placement_90_tasks.tsv",
+        "figures/stage1_pla15_holo_crystal_waters.png",
+        "figures/stage1_pla15_holo_crystal_waters.commentary.md",
+        "figures/companion_stage1_pla15_holo_pockets_3d.png",
+        "figures/companion_stage1_pla15_holo_pockets_3d.commentary.md",
+
+
+rule stage_inputs:
+    input:
+        script="scripts/stage_holo_inputs.py",
+        common="scripts/holo_scoring_common.py",
+        checker="cluster/check_holo_placement.py",
+        sbatch="cluster/holo_placement_k3_thira.sbatch",
+    output:
+        receptors="data/staged_receptors_15.csv",
+        self_check="data/staged_crystal_self_check.csv",
+        excl_preview="data/stage1_f1_excluded_preview.csv",
+        tasks_tsv="cluster/holo_placement_90_tasks.tsv",
+        tasks_csv="data/staged_tasks_90.csv",
+        clean_fix="data/clean_receipt_fixtures_8.csv",
+        corrupt_fix="data/corrupt_receipt_fixtures_8.csv",
+        manifest="data/sha256_manifest.tsv",
+    shell:
+        """
+        CUDA_VISIBLE_DEVICES="" OPENMM_CPU_THREADS=4 \
+        OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+        PYTHONPATH="{CSBRT_SRC}" "{LOCH_PY}" "{input.script}" --exp-dir "." --workers 4
+        """
+
+
+rule stage1_figure:
+    input:
+        script="scripts/plot_stage1_crystal_waters.py",
+        receptors="data/staged_receptors_15.csv",
+    output:
+        fig="figures/stage1_pla15_holo_crystal_waters.png",
+        comm="figures/stage1_pla15_holo_crystal_waters.commentary.md",
+        comp="figures/companion_stage1_pla15_holo_pockets_3d.png",
+        comp_md="figures/companion_stage1_pla15_holo_pockets_3d.commentary.md",
+    shell:
+        """
+        CUDA_VISIBLE_DEVICES="" "{LOCH_PY}" "{input.script}" --exp-dir "."
+        """
+
+
+rule fetch_thira_receipts:
+    input:
+        script="scripts/fetch_thira_receipts.py",
+        checker="cluster/check_holo_placement.py",
+        tasks_tsv="cluster/holo_placement_90_tasks.tsv",
+    output:
+        receipts=THIRA_RECEIPTS,
+        manifest="data/thira_receipts_sha256.tsv",
+    shell:
+        """
+        CUDA_VISIBLE_DEVICES="" "{LOCH_PY}" "{input.script}" \
+          --exp-dir "." \
+          --receipts-dir "data/thira_receipts" \
+          --tasks-tsv "{input.tasks_tsv}" \
+          --manifest-out "{output.manifest}" \
+          --remote-spec "{THIRA_REMOTE_SPEC}" \
+          --expected-count 90
+        """
+
+
+rule aggregate_and_plot:
+    input:
+        script="scripts/aggregate_holo_placement.py",
+        common="scripts/holo_scoring_common.py",
+        checker="cluster/check_holo_placement.py",
+        tasks_tsv="cluster/holo_placement_90_tasks.tsv",
+        receipts=THIRA_RECEIPTS,
+    output:
+        runs90="data/holo_runs_90.csv",
+        f1_rec="data/holo_f1_per_receptor.csv",
+        md_null="data/md_seed_pair_null.csv",
+        excl="data/f1_excluded.csv",
+        palette="figures_final/palette.json",
+        fig="figures/holo_f1_gcmc_vs_md_scatter.png",
+        fig_pdf="figures/holo_f1_gcmc_vs_md_scatter.pdf",
+        fig_svg="figures/holo_f1_gcmc_vs_md_scatter.svg",
+        comm="figures/holo_f1_gcmc_vs_md_scatter.commentary.md",
+        comp="figures/companion_holo_pocket_waters_3d.png",
+        comp_pdf="figures/companion_holo_pocket_waters_3d.pdf",
+        comp_svg="figures/companion_holo_pocket_waters_3d.svg",
+        comp_md="figures/companion_holo_pocket_waters_3d.commentary.md",
+    shell:
+        """
+        CUDA_VISIBLE_DEVICES="" "{LOCH_PY}" "{input.checker}" \
+          --receipts-dir "data/thira_receipts" \
+          --tasks-tsv "{input.tasks_tsv}" \
+          --expected-count 90
+        CUDA_VISIBLE_DEVICES="" "{LOCH_PY}" "{input.script}" --exp-dir "."
+        """
+
+
+rule build_cns_figures:
+    input:
+        script="scripts/build_cns_figures.py",
+        agg_script="scripts/aggregate_holo_placement.py",
+        common="scripts/holo_scoring_common.py",
+        runs90="data/holo_runs_90.csv",
+        f1_rec="data/holo_f1_per_receptor.csv",
+        excl="data/f1_excluded.csv",
+        palette="figures_final/palette.json",
+        claims="results/claims.json",
+        receipts=THIRA_RECEIPTS,
+    output:
+        pdf="figures_final/Fig1/Main.pdf",
+        svg="figures_final/Fig1/Main.svg",
+        png="figures_final/Fig1/Main.png",
+        legends="figures_final/Fig1/FIGURE_LEGENDS.md",
+        readme="figures_final/Fig1/README.md",
+        sd_index="figures_final/Fig1/Source_Data/INDEX.csv",
+        sd_a="figures_final/Fig1/Source_Data/fig1_a_parity_1p4A.csv",
+        sd_b="figures_final/Fig1/Source_Data/fig1_b_baseline_and_radius_ladder.csv",
+        sd_c="figures_final/Fig1/Source_Data/fig1_c_gcmc_exchange_45runs.csv",
+        sd_d="figures_final/Fig1/Source_Data/fig1_d_pocket_3d_coordinates.csv",
+        audit="figures_final/Fig1/cns_audit.json",
+    shell:
+        """
+        CUDA_VISIBLE_DEVICES="" "{LOCH_PY}" "{input.script}" --exp-dir "."
+        """
