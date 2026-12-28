@@ -1424,10 +1424,11 @@ def draw_f3_spo_gcmc_mechanism_and_ev71_hysteresis(out_dir: Path) -> None:
         "# Figure 3 Commentary: Screened 6D SPO-GCMC Mechanism, Continuum Acceptance, and EV-A71 HS001 Hysteresis Closure\n\n"
         "- **Panels a to c**: Clipped `1.25 Å` cavity voxel grid, `52°` screened (`gamma = 0.25`) versus `35°` SPO-v1 (`gamma = 0.0`) octahedral dipole cones, and exact Metropolis-Hastings cancellation.\n"
         "- **Panel d**: `16`-state continuum 6D acceptance ablation (`mean +- SEM`), showing `+1.15%` screened acceptance gain over uniform (`p = 0.000183`).\n"
-        "- **Panel e**: Paired `8`-seed `EV-A71 2A HS001` wet-minus-dry hysteresis comparing `36x80` uniform (`-5.75 +- 1.00 kcal/mol`), `36x80` `52°` SPO (`-1.47 kcal/mol`), and `44x240` `52°` SPO (`-0.78 +- 0.65 kcal/mol`, closing inside `+-1.5 kcal/mol`).\n"
+        "- **Panel e**: Paired `8`-seed `EV-A71 2A HS001` wet-minus-dry hysteresis comparing `36x80` uniform (`-5.75 +- 1.00 kcal/mol`), extended `44x320` uniform (`70.4 ns`, `-3.36 +- 0.72 kcal/mol`), `36x80` `52°` SPO (`-1.47 kcal/mol`), and `44x240` `52°` SPO (`52.8 ns`, `-0.78 +- 0.65 kcal/mol`, closing inside `+-1.5 kcal/mol`).\n"
         "- **Panel f**: Ray-traced 3D `EV-A71 2A HS001` buried two-water pocket (`W1`, `W2`) paired with the 2D chemical structure of `x7259a`.\n"
         "- **Data sources**: `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/spo_voxel_screened_water_fix/data/continuum_6d_screened_ablation_16.csv`, "
         "`/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/ev71_spo_bidirectional_hysteresis_closure/data/e6_paired_ev71_spo_vs_uniform_8.csv`, "
+        "`/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/ev71_hs001_1p6ns_uniform_gci/data/d1_paired_ev71_uniform_1p6ns_vs_baselines_8.csv`, "
         "`/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/ev71_spo_hysteresis_240cyc_44win_closure/data/r2_paired_ev71_spo_vs_uniform_8.csv`.",
     )
 
@@ -2476,10 +2477,12 @@ def draw_f11_explicit_md_trajectories_refill_and_leads_2d(out_dir: Path) -> None
         out_png,
         "# Figure 11 Commentary: Explicit-Water CRY1 and CRY2 Trajectories, Blind WA1/WA2 Refilling, and All 10 Paired-Trajectory ITbM Leads\n\n"
         "- **Panels a, b**: Raw ligand heavy-atom RMSD versus `ProLIF` contact retention across `30` `CRY1` and `28` `CRY2` explicit-water trajectories (reported per isoform without cross-isoform averaging).\n"
-        "- **Panel c**: Blind empty-sphere `WA1/WA2` refilling (`0.84` `CRY1`, `0.62` `CRY2`, both `p = 0.0312`) and paired `5.0 ns` `SPO-hydrated minus dry` `ProLIF` contact retention (`+0.073` `CRY1`, `+0.052` `CRY2`, zero-crossing `95%` intervals).\n"
+        "- **Panel c**: Blind empty-sphere `WA1/WA2` refilling across primary (`0.84` `CRY1`, `0.62` `CRY2`, `p = 0.0312`) and combined `N = 9` (`0.87` `CRY1`, `0.73` `CRY2`, `p = 0.00391`) cohorts alongside paired `5.0 ns` `SPO-hydrated minus dry` `ProLIF` contact retention (`+0.073` `CRY1`, `+0.052` `CRY2`, zero-crossing `95%` intervals).\n"
         "- **Panel d**: 2D chemical structures of all `10` unrestrained paired-trajectory `ITbM` assay leads (`5` `CRY1` in `7DLI`, `5` `CRY2` in `7EJ9/7V8Z`).\n"
         "- **Data sources**: `/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_pdb_only_water_and_prolif_leads/data/pdb_traj_cry1_30.csv`, "
         "`/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_pdb_only_water_and_prolif_leads/data/pdb_traj_cry2_28.csv`, "
+        "`/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_minimax_dual_leads_spo_md/data/cry1_combined_9.csv`, "
+        "`/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_minimax_dual_leads_spo_md/data/cry2_combined_9.csv`, "
         "`/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_top6_assay_leads_spo_md/data/cry1_compound_summary_6.csv`, "
         "`/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/cry1_cry2_top6_assay_leads_spo_md/data/cry2_compound_summary_6.csv`.",
     )

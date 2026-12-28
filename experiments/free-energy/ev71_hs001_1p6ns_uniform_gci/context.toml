@@ -1,0 +1,531 @@
+# Experiment D1 (`ev71_hs001_1p6ns_uniform_gci`, `ACT32` / `PLAN-D1-HS001`):
+# Stage-1 claims pre-registered on 2026-12-27 BEFORE any data/*.csv or GPU receipt exists.
+# All prose follows Simple Technical English (ASD-STE100).
+
+[project]
+name = "ev71_hs001_1p6ns_uniform_gci"
+title = "320-Cycle 1.60 ns/Window 44-Window Overlap-Dense Bidirectional Uniform Loch GCI Hysteresis Test on EV-A71 2A HS001"
+version = "0.1.0"
+date_published = "2026-12-27"
+license = "CC-BY-4.0"
+spdx = "CC-BY-4.0"
+context = """
+Pre-registered on 2026-12-27 before any output CSV or GPU receipt existed.
+
+1. Question: Does scaling uniform 3D sphere and SO(3) GCMC sampling fourfold to 1.60 ns/window (320 cycles) across 44 overlap-dense Adams windows close EV-A71 2A HS001 wet-minus-dry hysteresis within [-1.50, 1.50] kcal/mol?
+2. Files, rows, and independent units: Sixteen 44-window coupled CUDA replica-exchange runs on ev71_2a_x7259a_uvt2 write 16 task receipts (task_uid) and 8 paired-seed rows (seed_id) compared against paired_ev71_2a_hs001.csv and r2_paired_ev71_spo_vs_uniform_8.csv.
+3. Method and choices: Insert 8 transition-zone midpoints [-15.4, -14.4, -13.1, -11.6, -10.0, -8.35, -6.625, -4.875] into the 36-window schedule [-30.0, -4.0] (max dB <= 0.875 over [-24.25, -4.0]). Run 320 cycles (400 uniform attempts, 2500 MD steps, 88 swaps/cycle, fix_n0_hastings = True, 50% equilibration discard, pressure stride 2) and evaluate GC-TI, BAR, and 44-window 1D GC-MBAR without editing csbrt/src/csbrt/.
+4. Controls: Known-answer claims verify input SHA-256 digests, single 50% N = 0 Hastings virtual-deletion symmetry, 44-window schedule invariants, synthetic Langmuir BAR/MBAR parity, 8 clean versus 8 corrupt receipts, thermodynamic stationarity, and Guard-8 GPU-hours; standard baseline is 0.40 ns/window uniform Loch; random controls use exact sign_flip_mean over canonical unit hashes.
+5. Units: Free energies carry kcal/mol; temperature carries K; volume carries nm^3; density carries g/cm^3; pressure carries bar; acceptance and overlap carry % and 1; clearance carries A; duration carries ns; checks carry boolean; packed GPU cost carries h.
+6. Cost: Four SLURM array packs (--array=0-3, K = 4 single-core workers per GPU, --mem=14G, --time=36:00:00, --nice=100, --exclude=g0,g1) run 16 coupled 44-window tasks on thira (~90.00 GPU-h total).
+"""
+
+[belief]
+
+[[belief.nodes]]
+id = "pinned_ev71_uvt2_inputs"
+kind = "reference"
+label = "SHA-256-pinned EV-A71 2A HS001 topology and coordinates matching d3d4 and r2"
+
+[[belief.nodes]]
+id = "uniform_loch_n0_hastings_and_44win_schedule"
+kind = "method"
+label = "Read-only uniform Loch sampler with single N = 0 Hastings symmetry wrapper and 44-window overlap-dense Adams schedule verified for BAR and MBAR parity"
+
+[[belief.nodes]]
+id = "staged_16_d1_uniform_manifest"
+kind = "condition"
+label = "Sixteen paired wet-start and dry-start 44-window 320-cycle 1.60 ns/window uniform Loch GCI tasks with disjoint seeds"
+
+[[belief.nodes]]
+id = "two_sided_d1_receipt_checker"
+kind = "method"
+label = "Content-verifying 44-window 320-cycle SHA-256, E/P/T/V/Density, three-estimator, and Guard-8 K = 4 GPU-hour receipt checker"
+
+[[belief.claims]]
+subject = "staged_16_d1_uniform_manifest"
+predicate = "depends_on"
+object = "pinned_ev71_uvt2_inputs"
+tested_by = "D1_STAGE_KA1_all_16_staged_uniform_1p6ns_tasks_verified_KNOWN_ANSWER"
+
+[[belief.claims]]
+subject = "uniform_loch_n0_hastings_and_44win_schedule"
+predicate = "is_validated_against"
+object = "pinned_ev71_uvt2_inputs"
+tested_by = "D1_DB_KA2_n0_hastings_and_44win_bar_mbar_parity_KNOWN_ANSWER"
+
+[[belief.claims]]
+subject = "two_sided_d1_receipt_checker"
+predicate = "depends_on"
+object = "staged_16_d1_uniform_manifest"
+tested_by = "D1_CLEAN_KA3_eight_clean_receipt_fixtures_pass_KNOWN_ANSWER"
+
+[belief.rests_on]
+d1_stage1_setup = [
+  "pinned_ev71_uvt2_inputs",
+  "uniform_loch_n0_hastings_and_44win_schedule",
+  "staged_16_d1_uniform_manifest",
+  "two_sided_d1_receipt_checker",
+]
+
+# ---------------------------------------------------------------------------
+# Stage-1 Datasets
+# ---------------------------------------------------------------------------
+
+[[datasets]]
+id = "d1_staged_tasks_16"
+origin = "computed"
+level = "test_case"
+files = ["data/d1_staged_tasks_16.csv"]
+title = "Sixteen staged paired wet-start and dry-start 44-window 320-cycle 1.60 ns/window EV-A71 2A HS001 uniform Loch GCI tasks"
+
+[[variables]]
+dataset = "d1_staged_tasks_16"
+name = "task_uid"
+unit = "identifier"
+
+[[variables]]
+dataset = "d1_staged_tasks_16"
+name = "staging_verified_ok"
+unit = "boolean"
+
+[[variables]]
+dataset = "d1_staged_tasks_16"
+name = "solute_clearance_A"
+unit = "A"
+
+[[variables]]
+dataset = "d1_staged_tasks_16"
+name = "window_sampling_ns"
+unit = "ns"
+
+[[variables]]
+dataset = "d1_staged_tasks_16"
+name = "max_db_dense_zone"
+unit = "1"
+
+[[variables]]
+dataset = "d1_staged_tasks_16"
+name = "canonical_stage_null_kcal_mol"
+unit = "kcal/mol"
+
+[[datasets]]
+id = "d1_mechanics_checks_8"
+origin = "computed"
+level = "toy"
+files = ["data/d1_mechanics_checks_8.csv"]
+title = "Eight N = 0 symmetric Hastings detailed-balance, RNG state-restore, 44-window schedule, and synthetic Langmuir BAR/MBAR parity checks"
+
+[[variables]]
+dataset = "d1_mechanics_checks_8"
+name = "check_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "d1_mechanics_checks_8"
+name = "check_ok"
+unit = "boolean"
+
+[[variables]]
+dataset = "d1_mechanics_checks_8"
+name = "n0_masked_fraction"
+unit = "1"
+
+[[variables]]
+dataset = "d1_mechanics_checks_8"
+name = "n0_abs_bias_from_half"
+unit = "1"
+
+[[variables]]
+dataset = "d1_mechanics_checks_8"
+name = "bar_minus_mbar_synth_kcal_mol"
+unit = "kcal/mol"
+
+[[datasets]]
+id = "d1_clean_receipts_8"
+origin = "computed"
+level = "toy"
+files = ["data/d1_clean_receipts_8.csv"]
+title = "Eight clean synthetic 44-window 320-cycle 1.60 ns/window uniform Loch GCI receipts accepted by check_d1_uniform_gci.py"
+
+[[variables]]
+dataset = "d1_clean_receipts_8"
+name = "fixture_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "d1_clean_receipts_8"
+name = "receipt_passed_ok"
+unit = "boolean"
+
+[[datasets]]
+id = "d1_corrupt_receipts_8"
+origin = "computed"
+level = "toy"
+files = ["data/d1_corrupt_receipts_8.csv"]
+title = "Eight planted corrupt 44-window 320-cycle uniform Loch GCI receipts refused by check_d1_uniform_gci.py"
+
+[[variables]]
+dataset = "d1_corrupt_receipts_8"
+name = "fixture_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "d1_corrupt_receipts_8"
+name = "receipt_passed_ok"
+unit = "boolean"
+
+# ---------------------------------------------------------------------------
+# Stage-1 Pre-Registered Claims
+# ---------------------------------------------------------------------------
+
+[[relationships]]
+id = "D1_STAGE_KA1_all_16_staged_uniform_1p6ns_tasks_verified_KNOWN_ANSWER"
+x = "d1_staged_tasks_16.staging_verified_ok"
+y = "d1_staged_tasks_16.staging_verified_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.75, 1.0]
+resampling_unit = "task_uid"
+figure = "figures/d1_uniform_1p6ns_staging_audit.png"
+evidence.source = "KNOWN ANSWER: All 16 staged uniform 1.60 ns/window tasks match pinned EV-A71 2A HS001 SHA-256 digests, pass Sire sphere geometry with clearance >= 2.00 A, satisfy the 44-window overlap-dense schedule (max dB <= 0.875), and carry seeds disjoint from d3d4, perm_vs_rest, e6, and r2."
+
+[[relationships]]
+id = "D1_DB_KA2_n0_hastings_and_44win_bar_mbar_parity_KNOWN_ANSWER"
+x = "d1_mechanics_checks_8.check_ok"
+y = "d1_mechanics_checks_8.check_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.60, 1.0]
+resampling_unit = "check_id"
+evidence.source = "KNOWN ANSWER: Eight independent checks verify single 50% N = 0 virtual-deletion Hastings masking, exact bit-level (host_rng, hastings_rng) state restoration across multiplexed slots, 44-window schedule invariants, and synthetic Langmuir BAR versus MBAR parity (< 0.05 kcal/mol)."
+
+[[relationships]]
+id = "D1_CLEAN_KA3_eight_clean_receipt_fixtures_pass_KNOWN_ANSWER"
+x = "d1_clean_receipts_8.receipt_passed_ok"
+y = "d1_clean_receipts_8.receipt_passed_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.60, 1.0]
+resampling_unit = "fixture_id"
+evidence.source = "KNOWN ANSWER: Eight clean synthetic 44-window 320-cycle 1.60 ns/window uniform Loch receipts pass cluster/check_d1_uniform_gci.py content verification."
+
+[[relationships]]
+id = "D1_CORRUPT_FT1_eight_planted_corrupt_receipts_refused_CONTROL"
+x = "d1_corrupt_receipts_8.receipt_passed_ok"
+y = "d1_corrupt_receipts_8.receipt_passed_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.37]
+resampling_unit = "fixture_id"
+evidence.source = "CONTROL: Eight planted corrupt 44-window 320-cycle uniform Loch receipts are refused by cluster/check_d1_uniform_gci.py."
+
+[[relationships]]
+id = "D1_STAGE_RC1_canonical_stage_null_sign_flip_CONTROL"
+x = "d1_staged_tasks_16.canonical_stage_null_kcal_mol"
+y = "d1_staged_tasks_16.canonical_stage_null_kcal_mol"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [-0.50, 0.50]
+resampling_unit = "task_uid"
+evidence.source = "RANDOM CONTROL: Row-order-invariant SHA-256 Gaussian null variates across the 16 staged tasks stay centered near zero under exact 2^16 sign-flip randomization."
+
+# Stage-2 Claims for ev71_hs001_1p6ns_uniform_gci (`ACT32` / `PLAN-D1-HS001`)
+# Pre-registered on 2026-12-27 BEFORE GPU submission.
+# Promote verbatim into context.toml after all 16 GPU task receipts pass check_d1_uniform_gci.py.
+
+[[datasets]]
+id = "d1_gpu_receipts_16"
+origin = "computed"
+level = "real"
+files = ["data/d1_gpu_task_receipts_16.csv"]
+title = "Sixteen content-verified 44-window 320-cycle 1.60 ns/window uniform Loch GCI GPU task receipts, overlaps, E/P/T/V/Density stationarity, and Guard-8 K = 4 GPU-hours"
+
+[[variables]]
+dataset = "d1_gpu_receipts_16"
+name = "task_uid"
+unit = "identifier"
+
+[[variables]]
+dataset = "d1_gpu_receipts_16"
+name = "receipt_ok"
+unit = "boolean"
+
+[[variables]]
+dataset = "d1_gpu_receipts_16"
+name = "guard8_reconciled_ok"
+unit = "boolean"
+
+[[variables]]
+dataset = "d1_gpu_receipts_16"
+name = "overlap_above_003_ok"
+unit = "boolean"
+
+[[variables]]
+dataset = "d1_gpu_receipts_16"
+name = "thermo_stationarity_ok"
+unit = "boolean"
+
+[[variables]]
+dataset = "d1_gpu_receipts_16"
+name = "gpu_hours"
+unit = "h"
+
+[[variables]]
+dataset = "d1_gpu_receipts_16"
+name = "canonical_exec_null_h"
+unit = "h"
+
+[[relationships]]
+id = "D1_EXEC_KA1_all_16_gpu_tasks_pass_content_check_KNOWN_ANSWER"
+x = "d1_gpu_receipts_16.receipt_ok"
+y = "d1_gpu_receipts_16.receipt_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.75, 1.0]
+resampling_unit = "task_uid"
+evidence.source = "KNOWN ANSWER: All 16 coupled 44-window 320-cycle 1.60 ns/window uniform Loch GCI GPU tasks pass SHA-256 verification, connected swap graph, ghost buffer >= 20, finite three-estimator free energies, non-g0/g1 host check, and finite thermodynamic logs."
+
+[[relationships]]
+id = "D1_EXEC_KA2_guard8_packed_gpuh_reconciled_KNOWN_ANSWER"
+x = "d1_gpu_receipts_16.guard8_reconciled_ok"
+y = "d1_gpu_receipts_16.guard8_reconciled_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.75, 1.0]
+resampling_unit = "task_uid"
+evidence.source = "KNOWN ANSWER (Guard 8): Every task receipt reconciles packed GPU-hours against wall_seconds * gres_gpu / (3600 * 4) within 1.5e-3 h."
+
+[[relationships]]
+id = "D1_EXEC_KA3_bhattacharyya_overlap_above_003_KNOWN_ANSWER"
+x = "d1_gpu_receipts_16.overlap_above_003_ok"
+y = "d1_gpu_receipts_16.overlap_above_003_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.75, 1.0]
+resampling_unit = "task_uid"
+evidence.source = "KNOWN ANSWER: Every 44-window 320-cycle uniform Loch GCI run maintains minimum adjacent Bhattacharyya overlap >= 0.03 across all 43 adjacent window pairs."
+
+[[relationships]]
+id = "D1_EXEC_KA4_thermo_eptvd_stationarity_KNOWN_ANSWER"
+x = "d1_gpu_receipts_16.thermo_stationarity_ok"
+y = "d1_gpu_receipts_16.thermo_stationarity_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.75, 1.0]
+resampling_unit = "task_uid"
+evidence.source = "KNOWN ANSWER: Every 320-cycle task maintains kinetic temperature within [290, 310] K, split-half drift < 1.0 SD on potential energy, temperature, and density, and N_eff >= 10."
+
+[[relationships]]
+id = "D1_EXEC_RC1_canonical_exec_null_sign_flip_CONTROL"
+x = "d1_gpu_receipts_16.canonical_exec_null_h"
+y = "d1_gpu_receipts_16.canonical_exec_null_h"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [-0.50, 0.50]
+resampling_unit = "task_uid"
+evidence.source = "RANDOM CONTROL: Row-order-invariant SHA-256 Gaussian null variates across the 16 GPU task units stay centered near zero under exact 2^16 sign-flip randomization."
+
+[[datasets]]
+id = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8"
+origin = "computed"
+level = "real"
+files = ["data/d1_paired_ev71_uniform_1p6ns_vs_baselines_8.csv"]
+title = "Paired eight-seed EV-A71 2A HS001 44-window 320-cycle 1.60 ns/window uniform Loch GCI free energies versus 0.40 ns/window uniform baseline and 1.20 ns/window SPO-GCI benchmark"
+
+[[variables]]
+dataset = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8"
+name = "seed_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8"
+name = "uni16_dg_wet_kcal_mol"
+unit = "kcal/mol"
+
+[[variables]]
+dataset = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8"
+name = "uni16_dg_dry_kcal_mol"
+unit = "kcal/mol"
+
+[[variables]]
+dataset = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8"
+name = "uni16_hyst_wet_minus_dry_kcal_mol"
+unit = "kcal/mol"
+
+[[variables]]
+dataset = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8"
+name = "uni16_bar_hyst_kcal_mol"
+unit = "kcal/mol"
+
+[[variables]]
+dataset = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8"
+name = "uni16_mbar_hyst_kcal_mol"
+unit = "kcal/mol"
+
+[[variables]]
+dataset = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8"
+name = "uni16_ross2017_hyst_kcal_mol"
+unit = "kcal/mol"
+
+[[variables]]
+dataset = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8"
+name = "uni16_gcti_minus_mbar_hyst_kcal_mol"
+unit = "kcal/mol"
+
+[[variables]]
+dataset = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8"
+name = "uni16_bar_minus_mbar_hyst_kcal_mol"
+unit = "kcal/mol"
+
+[[variables]]
+dataset = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8"
+name = "uni04_hyst_wet_minus_dry_kcal_mol"
+unit = "kcal/mol"
+
+[[variables]]
+dataset = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8"
+name = "spo12_hyst_wet_minus_dry_kcal_mol"
+unit = "kcal/mol"
+
+[[variables]]
+dataset = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8"
+name = "uni16_abs_hyst_minus_uni04_abs_hyst_kcal_mol"
+unit = "kcal/mol"
+
+[[variables]]
+dataset = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8"
+name = "uni16_abs_hyst_minus_spo12_abs_hyst_kcal_mol"
+unit = "kcal/mol"
+
+[[variables]]
+dataset = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8"
+name = "uni16_acc_pct"
+unit = "%"
+
+[[variables]]
+dataset = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8"
+name = "uni04_acc_pct"
+unit = "%"
+
+[[variables]]
+dataset = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8"
+name = "spo12_acc_pct"
+unit = "%"
+
+[[variables]]
+dataset = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8"
+name = "spo12_over_uni16_acc_fold"
+unit = "1"
+
+[[variables]]
+dataset = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8"
+name = "uni16_min_bhatt_overlap"
+unit = "1"
+
+[[variables]]
+dataset = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8"
+name = "uni16_max_dg_se_kcal_mol"
+unit = "kcal/mol"
+
+[[variables]]
+dataset = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8"
+name = "se_below_2kcal_ok"
+unit = "boolean"
+
+[[variables]]
+dataset = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8"
+name = "canonical_seed_null_kcal_mol"
+unit = "kcal/mol"
+
+[[relationships]]
+id = "D1_EV71_P1_uniform_1p6ns_44win_hysteresis_closure"
+x = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.uni16_hyst_wet_minus_dry_kcal_mol"
+y = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.uni16_hyst_wet_minus_dry_kcal_mol"
+kind = "value"
+method = "mean"
+claimed_range = [-1.50, 1.50]
+resampling_unit = "seed_id"
+figure = "figures/d1_ev71_uniform_1p6ns_vs_baselines_hysteresis.png"
+evidence.source = "Primary prediction (EV-A71 2A HS001, N = 8 paired seeds, 320 cycles x 44 windows = 1.60 ns/window): tests whether fourfold uniform Loch GCMC sampling alone closes paired wet-minus-dry continuous GCI hysteresis within [-1.50, 1.50] kcal/mol."
+
+[[relationships]]
+id = "D1_EV71_P2_uniform_1p6ns_reduces_abs_hysteresis_vs_0p4ns"
+x = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.uni16_abs_hyst_minus_uni04_abs_hyst_kcal_mol"
+y = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.uni16_abs_hyst_minus_uni04_abs_hyst_kcal_mol"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [-10.0, -0.25]
+resampling_unit = "seed_id"
+evidence.source = "Primary prediction (EV-A71 2A HS001, N = 8 paired seeds, exact 2^8 sign flips): scaling uniform Loch from 0.40 ns/window (36 windows) to 1.60 ns/window (44 windows) reduces absolute wet-minus-dry hysteresis by at least 0.25 kcal/mol."
+
+[[relationships]]
+id = "D1_EV71_P3_spo_1p2ns_beats_uniform_1p6ns_acceptance_and_closure"
+x = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.uni16_abs_hyst_minus_spo12_abs_hyst_kcal_mol"
+y = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.uni16_abs_hyst_minus_spo12_abs_hyst_kcal_mol"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [0.25, 10.0]
+resampling_unit = "seed_id"
+evidence.source = "Primary mechanism contrast (EV-A71 2A HS001, N = 8 paired seeds, exact 2^8 sign flips): 1.20 ns/window 44-window SPO-GCI retains smaller absolute hysteresis than 1.60 ns/window 44-window uniform Loch by at least 0.25 kcal/mol despite 25% less MD time."
+
+[[relationships]]
+id = "D1_EV71_P4_spo_1p2ns_acceptance_exceeds_uniform_1p6ns"
+x = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.spo12_over_uni16_acc_fold"
+y = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.spo12_over_uni16_acc_fold"
+kind = "value"
+method = "mean"
+claimed_range = [2.0, 500.0]
+resampling_unit = "seed_id"
+evidence.source = "Mechanistic prediction (EV-A71 2A HS001, N = 8 paired seeds): 1.20 ns/window SPO-GCI achieves at least 2.0-fold higher GCMC acceptance than 1.60 ns/window uniform Loch on the identical 44-window schedule."
+
+[[relationships]]
+id = "D1_EV71_KA1_gcti_matches_mbar_hysteresis_KNOWN_ANSWER"
+x = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.uni16_gcti_minus_mbar_hyst_kcal_mol"
+y = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.uni16_gcti_minus_mbar_hyst_kcal_mol"
+kind = "value"
+method = "mean"
+claimed_range = [-0.75, 0.75]
+resampling_unit = "seed_id"
+figure = "figures/d1_ev71_thermo_and_estimators.png"
+evidence.source = "KNOWN ANSWER: Continuous Grand-Potential GC-TI and 44-window 1D GC-MBAR wet-minus-dry hysteresis agree within [-0.75, 0.75] kcal/mol across the 8 paired seeds."
+
+[[relationships]]
+id = "D1_EV71_KA2_bar_matches_mbar_hysteresis_KNOWN_ANSWER"
+x = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.uni16_bar_minus_mbar_hyst_kcal_mol"
+y = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.uni16_bar_minus_mbar_hyst_kcal_mol"
+kind = "value"
+method = "mean"
+claimed_range = [-0.75, 0.75]
+resampling_unit = "seed_id"
+evidence.source = "KNOWN ANSWER: Adjacent two-state BAR and 44-window 1D GC-MBAR wet-minus-dry hysteresis agree within [-0.75, 0.75] kcal/mol across the 8 paired seeds."
+
+[[relationships]]
+id = "D1_EV71_KA3_se_below_2kcal_KNOWN_ANSWER"
+x = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.se_below_2kcal_ok"
+y = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.se_below_2kcal_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.60, 1.0]
+resampling_unit = "seed_id"
+evidence.source = "KNOWN ANSWER: Every 44-window 320-cycle uniform Loch GCI run maintains 1D GC-MBAR standard error <= 2.0 kcal/mol across all 8 paired seeds."
+
+[[relationships]]
+id = "D1_EV71_STD1_archived_0p4ns_uniform_hysteresis_open_STANDARD"
+x = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.uni04_hyst_wet_minus_dry_kcal_mol"
+y = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.uni04_hyst_wet_minus_dry_kcal_mol"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [-8.0, -3.5]
+resampling_unit = "seed_id"
+evidence.source = "STANDARD: Archived 8-seed 0.40 ns/window uniform-Loch baseline on EV-A71 2A HS001 exhibits large open negative hysteresis (-5.751 kcal/mol) under exact 2^8 sign-flip randomization."
+
+[[relationships]]
+id = "D1_EV71_RC1_canonical_seed_null_sign_flip_CONTROL"
+x = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.canonical_seed_null_kcal_mol"
+y = "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.canonical_seed_null_kcal_mol"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [-0.50, 0.50]
+resampling_unit = "seed_id"
+evidence.source = "RANDOM CONTROL: Row-order-invariant SHA-256 Gaussian null variates across the 8 paired seeds stay centered near zero under exact 2^8 sign-flip randomization."

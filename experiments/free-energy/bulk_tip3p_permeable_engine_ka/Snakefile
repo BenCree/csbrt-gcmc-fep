@@ -1,0 +1,205 @@
+# Claimcheck Snakefile for bulk_tip3p_permeable_engine_ka (`ACT31`, `P52`)
+# (/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/bulk_tip3p_permeable_engine_ka)
+
+import os as _os
+from pathlib import Path as _Path
+import sys as _sys
+import tomllib as _tomllib
+
+_os.environ.setdefault("CLAIMCHECK_PY", "/home/ben/miniforge3/envs/claimcheck-public-test/bin/python")
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+include: _CLAIMCHECK_RULES
+
+LOCH_PY = "/home/ben/miniforge3/envs/loch-cuda124/bin/python"
+ANALYSIS_PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+CSBRT_SRC = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/csbrt/src"
+LOCAL_INPUT_DIR = "/home/ben/gci_perm_vs_rest_inputs"
+PVR_TASKS_TSV = (
+    "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/"
+    "permeable_vs_restrained_water_network/cluster/perm_vs_rest_96_tasks.tsv"
+)
+
+RECEIPT_FILES = [f"data/receipts/task_{i:02d}.receipt.json" for i in range(72)]
+_CTX_PARSED = _tomllib.loads((_PROJECT / "context.toml").read_text(encoding="utf-8"))
+_HAS_STAGE2 = any(d.get("id") == "gpu_task_receipts_72" for d in _CTX_PARSED.get("datasets", []))
+
+
+rule stage_only:
+    """Adjudicate Stage-1 CPU topology staging, Adams B algebra, two-sided receipt fixtures, and pytest."""
+    default_target: not _HAS_STAGE2
+    input:
+        "logs/tests.txt",
+        "inputs/bulk_eq_base.prmtop",
+        "inputs/bulk_eq_base.rst7",
+        "inputs/bulk_eq_base.pdb",
+        "inputs/bulk_eq_loch_dum.prmtop",
+        "inputs/bulk_eq_loch_dum.rst7",
+        "inputs/overfilled_110_base.prmtop",
+        "inputs/overfilled_110_base.rst7",
+        "inputs/overfilled_110_base.pdb",
+        "inputs/overfilled_110_loch_dum.prmtop",
+        "inputs/overfilled_110_loch_dum.rst7",
+        "cluster/bulk_engine_ka_72_tasks.tsv",
+        "cluster/bulk_engine_ka_k4_thira.sbatch",
+        "data/staged_tasks_72.csv",
+        "data/adams_algebra_checks_8.csv",
+        "data/clean_receipt_fixtures_8.csv",
+        "data/corrupt_receipt_fixtures_8.csv",
+        "data/radial_water_profiles.csv",
+        "data/stage1_manifest_sha256.json",
+        "datasets/checksums/stage1_artefacts.sha256",
+        "figures/stage1_bulk_initial_states.png",
+        "figures/stage1_bulk_initial_states.commentary.md",
+        "figures/companion_stage1_sphere_slices.png",
+        "figures/companion_stage1_sphere_slices.commentary.md",
+        CLAIMCHECK_OUTPUTS,
+        "results/dashboard.html",
+        "results/proposals.json",
+        "results/proposals.md",
+
+
+if _HAS_STAGE2:
+    rule all:
+        """Pull all 72 GPU task receipts from thira, aggregate per engine, and adjudicate Stage 2."""
+        default_target: True
+        input:
+            rules.stage_only.input,
+            "data/gpu_task_receipts_72.csv",
+            "data/engine_loch_12a_switch_seeds_8.csv",
+            "data/engine_grand_10a_dispon_seeds_8.csv",
+            "data/engine_loch_7p5a_somd2_seeds_8.csv",
+            "figures/bulk_engine_density_closure.png",
+            "figures/bulk_engine_density_closure.commentary.md",
+            "figures/companion_bulk_engine_sphere_slices.png",
+            "figures/companion_bulk_engine_sphere_slices.commentary.md",
+
+
+rule stage_bulk_engine_ka:
+    """Build clash-free CPU topologies, 72-task K=4 manifest, Stage-1 CSVs, and radial profile figures."""
+    input:
+        script="scripts/stage_bulk_engine_ka.py",
+        checker="cluster/check_bulk_engine_ka.py",
+        runner="scripts/run_bulk_engine_ka_task.py",
+        sbatch="cluster/bulk_engine_ka_k4_thira.sbatch",
+        src_prmtop=ancient(f"{LOCAL_INPUT_DIR}/bulk_tip3p_permeable.prmtop"),
+        src_rst7=ancient(f"{LOCAL_INPUT_DIR}/bulk_tip3p_permeable.rst7"),
+        pvr_tsv=ancient(PVR_TASKS_TSV),
+    output:
+        bulk_prm="inputs/bulk_eq_base.prmtop",
+        bulk_rst="inputs/bulk_eq_base.rst7",
+        bulk_pdb="inputs/bulk_eq_base.pdb",
+        bulk_dum_prm="inputs/bulk_eq_loch_dum.prmtop",
+        bulk_dum_rst="inputs/bulk_eq_loch_dum.rst7",
+        over_prm="inputs/overfilled_110_base.prmtop",
+        over_rst="inputs/overfilled_110_base.rst7",
+        over_pdb="inputs/overfilled_110_base.pdb",
+        over_dum_prm="inputs/overfilled_110_loch_dum.prmtop",
+        over_dum_rst="inputs/overfilled_110_loch_dum.rst7",
+        tasks_tsv="cluster/bulk_engine_ka_72_tasks.tsv",
+        staged_csv="data/staged_tasks_72.csv",
+        alg_csv="data/adams_algebra_checks_8.csv",
+        clean_csv="data/clean_receipt_fixtures_8.csv",
+        corrupt_csv="data/corrupt_receipt_fixtures_8.csv",
+        prof_csv="data/radial_water_profiles.csv",
+        manifest_json="data/stage1_manifest_sha256.json",
+        manifest_sha256="datasets/checksums/stage1_artefacts.sha256",
+        fig_main="figures/stage1_bulk_initial_states.png",
+        fig_main_md="figures/stage1_bulk_initial_states.commentary.md",
+        fig_comp="figures/companion_stage1_sphere_slices.png",
+        fig_comp_md="figures/companion_stage1_sphere_slices.commentary.md",
+    shell:
+        """
+        CUDA_VISIBLE_DEVICES="" OPENMM_CPU_THREADS=4 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+        PYTHONPATH="{CSBRT_SRC}" "{LOCH_PY}" "{input.script}" \
+            --src-prmtop "{input.src_prmtop}" \
+            --src-rst7 "{input.src_rst7}" \
+            --pvr-tasks-tsv "{input.pvr_tsv}" \
+            --exp-dir "."
+        """
+
+
+rule tests:
+    """Run two-sided pytest suite on CPU verifying staged topologies, Grand dispersion fix, and controls."""
+    input:
+        test_file="tests/test_bulk_engine_ka.py",
+        stage_script="scripts/stage_bulk_engine_ka.py",
+        runner_script="scripts/run_bulk_engine_ka_task.py",
+        analyse_script="scripts/analyse_bulk_engine_ka.py",
+        checker="cluster/check_bulk_engine_ka.py",
+        sbatch="cluster/bulk_engine_ka_k4_thira.sbatch",
+        tasks_tsv="cluster/bulk_engine_ka_72_tasks.tsv",
+        over_rst="inputs/overfilled_110_base.rst7",
+        ctx="context.toml",
+        pending="context.pending.toml",
+    output:
+        "logs/tests.txt",
+    shell:
+        """
+        mkdir -p logs
+        CUDA_VISIBLE_DEVICES="" OPENMM_CPU_THREADS=4 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+        PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="{CSBRT_SRC}:/home/ben/code/claimcheck" \
+        "{LOCH_PY}" -m pytest -q -p no:cacheprovider "{input.test_file}" > "{output}" 2>&1 || (cat "{output}"; exit 1)
+        cat "{output}"
+        """
+
+
+if _HAS_STAGE2:
+    rule pull_receipts_from_thira:
+        """Sync all 72 completed GPU task receipts and seed_00 final PDBs from thira."""
+        output:
+            receipts=RECEIPT_FILES,
+        shell:
+            """
+            mkdir -p data/receipts data/final_pdbs
+            rsync -a thira:/work/ben/bulk_tip3p_permeable_engine_ka/data/receipts/ data/receipts/
+            rsync -a --include='*/' --include='**/seed_00/final_active_waters.pdb' --exclude='*' \
+                thira:/work/ben/bulk_tip3p_permeable_engine_ka/runs/ data/final_pdbs/ || true
+            """
+
+
+    rule analyse_post_gpu:
+        """Aggregate all 72 GPU task receipts strictly per engine across 8 paired seeds."""
+        input:
+            script="scripts/analyse_bulk_engine_ka.py",
+            checker="cluster/check_bulk_engine_ka.py",
+            tasks_tsv="cluster/bulk_engine_ka_72_tasks.tsv",
+            receipts=RECEIPT_FILES,
+        output:
+            exec_csv="data/gpu_task_receipts_72.csv",
+            l12_csv="data/engine_loch_12a_switch_seeds_8.csv",
+            g10_csv="data/engine_grand_10a_dispon_seeds_8.csv",
+            l75_csv="data/engine_loch_7p5a_somd2_seeds_8.csv",
+            fig="figures/bulk_engine_density_closure.png",
+            fig_md="figures/bulk_engine_density_closure.commentary.md",
+            fig_comp="figures/companion_bulk_engine_sphere_slices.png",
+            fig_comp_md="figures/companion_bulk_engine_sphere_slices.commentary.md",
+        shell:
+            """
+            CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+            "{ANALYSIS_PY}" "{input.script}" \
+                --tasks-tsv "{input.tasks_tsv}" \
+                --receipts-dir "data/receipts" \
+                --out-data-dir "data" \
+                --out-fig-dir "figures" \
+                --pdbs-root "data/final_pdbs"
+            """
+
+
+rule dashboard_and_proposals:
+    """Build native Claimcheck proposals and phosphor-terminal HTML dashboard."""
+    input:
+        claims="results/claims.json",
+        belief="results/belief.json",
+        croissant="results/croissant.json",
+        graph="results/graph.ttl",
+        dcat="results/dcat.ttl",
+        fig_zip="results/figures.zip",
+    output:
+        html="results/dashboard.html",
+        pjson="results/proposals.json",
+        pmd="results/proposals.md",
+    shell:
+        "{_ENV} {_PY} -m claimcheck.propose . && "
+        "{_ENV} {_PY} -m claimcheck.dashboard . {output.html}"

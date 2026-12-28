@@ -1,0 +1,231 @@
+# Claimcheck Snakefile for ev71_hs001_1p6ns_uniform_gci (`ACT32` / `PLAN-D1-HS001`)
+# (/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/ev71_hs001_1p6ns_uniform_gci)
+
+import os as _os
+from pathlib import Path as _Path
+import sys as _sys
+
+_os.environ.setdefault("CLAIMCHECK_PY", "/home/ben/miniforge3/envs/claimcheck-public-test/bin/python")
+_sys.path.insert(0, "/home/ben/code/claimcheck")
+from claimcheck.workflow import RULES as _CLAIMCHECK_RULES
+
+include: _CLAIMCHECK_RULES
+
+LOCH_PY = "/home/ben/miniforge3/envs/loch-cuda124/bin/python"
+RDKIT_PY = "/home/ben/miniforge3/envs/al_mace/bin/python"
+CSBRT_SRC = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/csbrt/src"
+
+LOCAL_INPUT_DIR = "/home/ben/gci_perm_vs_rest_inputs"
+D3D4_TASKS_TSV = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/paired_bidirectional_hysteresis_d3d4/cluster/d3d4_hysteresis_32_tasks.tsv"
+D3D4_RUNS_ROOT = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/paired_bidirectional_hysteresis_d3d4/runs_d3d4"
+PVR_TASKS_TSV = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/permeable_vs_restrained_water_network/cluster/perm_vs_rest_96_tasks.tsv"
+E6_TASKS_TSV = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/ev71_spo_bidirectional_hysteresis_closure/cluster/e6_spo_16_tasks.tsv"
+R2_TASKS_TSV = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/ev71_spo_hysteresis_240cyc_44win_closure/cluster/r2_spo_16_tasks.tsv"
+
+D3D4_PAIRED_CSV = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/paired_bidirectional_hysteresis_d3d4/data/paired_ev71_2a_hs001.csv"
+R2_PAIRED_CSV = "/home/ben/code/projects/free-energy/csbrt-gcmc-fep/experiments/free-energy/ev71_spo_hysteresis_240cyc_44win_closure/data/r2_paired_ev71_spo_vs_uniform_8.csv"
+
+RECEIPT_FILES = [f"data/receipts/task_{i:02d}.receipt.json" for i in range(16)]
+_HAS_STAGE2 = (
+    "d1_paired_ev71_uniform_1p6ns_vs_baselines_8"
+    in _Path("context.toml").read_text(encoding="utf-8")
+)
+
+
+rule stage_only:
+    """Adjudicate Stage-1 CPU staging, N = 0 Hastings mechanics, two-sided receipt controls, and pytest."""
+    default_target: not _HAS_STAGE2
+    input:
+        "logs/tests.txt",
+        "cluster/d1_uniform_16_tasks.tsv",
+        "cluster/d1_uniform_k4_thira.sbatch",
+        "data/d1_staged_tasks_16.csv",
+        "data/d1_mechanics_checks_8.csv",
+        "data/d1_clean_receipts_8.csv",
+        "data/d1_corrupt_receipts_8.csv",
+        "figures/d1_uniform_1p6ns_staging_audit.png",
+        "figures/d1_uniform_1p6ns_staging_audit.commentary.md",
+        CLAIMCHECK_OUTPUTS,
+        "results/dashboard.html",
+        "results/proposals.json",
+        "results/proposals.md",
+
+
+if _HAS_STAGE2:
+    rule all:
+        default_target: True
+        input:
+            rules.stage_only.input,
+            "data/d1_gpu_task_receipts_16.csv",
+            "data/d1_paired_ev71_uniform_1p6ns_vs_baselines_8.csv",
+            "figures/d1_ev71_uniform_1p6ns_vs_baselines_hysteresis.png",
+            "figures/d1_ev71_uniform_1p6ns_vs_baselines_hysteresis.commentary.md",
+            "figures/d1_ev71_thermo_and_estimators.png",
+            "figures/d1_ev71_thermo_and_estimators.commentary.md",
+            "figures/companion_d1_ev71_3d_pocket_waters.png",
+            "figures/companion_d1_ev71_3d_pocket_waters.commentary.md",
+            "results/ev71_hs001_1p6ns_uniform_gci_packet.zip",
+            "results/ev71_hs001_1p6ns_uniform_gci_packet/README.md",
+
+
+rule stage_d1_uniform_gci:
+    """Emit 16-task EV-A71 44-window 320-cycle uniform manifest, K = 4 array sbatch, and Stage-1 controls."""
+    input:
+        script="scripts/stage_d1_uniform_gci.py",
+        checker="cluster/check_d1_uniform_gci.py",
+        runner="scripts/run_d1_uniform_gci_rex.py",
+        d3d4_tsv=D3D4_TASKS_TSV,
+        pvr_tsv=PVR_TASKS_TSV,
+        e6_tsv=E6_TASKS_TSV,
+        r2_tsv=R2_TASKS_TSV,
+        prmtop=ancient(f"{LOCAL_INPUT_DIR}/ev71_2a_x7259a_uvt2.prmtop"),
+        rst7=ancient(f"{LOCAL_INPUT_DIR}/ev71_2a_x7259a_uvt2.rst7"),
+    output:
+        tasks_tsv="cluster/d1_uniform_16_tasks.tsv",
+        sbatch="cluster/d1_uniform_k4_thira.sbatch",
+        staged_csv="data/d1_staged_tasks_16.csv",
+        mech_csv="data/d1_mechanics_checks_8.csv",
+        clean_csv="data/d1_clean_receipts_8.csv",
+        corrupt_csv="data/d1_corrupt_receipts_8.csv",
+        fig="figures/d1_uniform_1p6ns_staging_audit.png",
+        fig_md="figures/d1_uniform_1p6ns_staging_audit.commentary.md",
+    shell:
+        """
+        CUDA_VISIBLE_DEVICES="" PYMBAR_DISABLE_JAX=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+        PYTHONPATH="{CSBRT_SRC}" "{LOCH_PY}" "{input.script}" \
+            --local-input-dir "{LOCAL_INPUT_DIR}" \
+            --d3d4-tasks-tsv "{input.d3d4_tsv}" \
+            --pvr-tasks-tsv "{input.pvr_tsv}" \
+            --e6-tasks-tsv "{input.e6_tsv}" \
+            --r2-tasks-tsv "{input.r2_tsv}" \
+            --exp-dir "."
+        """
+
+
+rule tests:
+    """Run two-sided pytest suite on CPU covering N = 0 Hastings symmetry, RNG state restore, BAR/MBAR, and CSV invariance."""
+    input:
+        test_file="tests/test_d1_uniform_gci.py",
+        stage_script="scripts/stage_d1_uniform_gci.py",
+        runner_script="scripts/run_d1_uniform_gci_rex.py",
+        analyse_script="scripts/analyse_d1_uniform_gci.py",
+        packet_script="scripts/build_d1_deliverable_packet.py",
+        checker="cluster/check_d1_uniform_gci.py",
+        ctx="context.toml",
+        pending="context.pending.toml",
+    output:
+        "logs/tests.txt",
+    shell:
+        """
+        mkdir -p logs
+        CUDA_VISIBLE_DEVICES="" PYMBAR_DISABLE_JAX=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+        PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="{CSBRT_SRC}" "{LOCH_PY}" -m pytest -q -p no:cacheprovider "{input.test_file}" > "{output}" 2>&1 || (cat "{output}"; exit 1)
+        cat "{output}"
+        """
+
+
+if _HAS_STAGE2:
+    rule pull_d1_receipts_from_thira:
+        """Sync all 16 completed 44-window 320-cycle uniform Loch GCI receipts and B_equil PDBs from thira."""
+        output:
+            receipts=RECEIPT_FILES,
+            wet_pdb="data/final_pdbs/ev71_2a_hs001/uniform_permeable/wet_init/seed_00/window_40/ev71hs1_d1_wet_s00-gci-final.pdb",
+            dry_pdb="data/final_pdbs/ev71_2a_hs001/uniform_permeable/dry_init/seed_00/window_40/ev71hs1_d1_dry_s00-gci-final.pdb",
+        shell:
+            """
+            mkdir -p data/receipts data/final_pdbs
+            rsync -a thira:/work/ben/ev71_hs001_1p6ns_uniform_gci/data/receipts/ data/receipts/
+            rsync -a --include='*/' --include='**/window_39/*-gci-final.pdb' --include='**/window_40/*-gci-final.pdb' --include='*-rex-base.pdb' --exclude='*' \
+                thira:/work/ben/ev71_hs001_1p6ns_uniform_gci/runs/ data/final_pdbs/
+            """
+
+
+    rule analyse_post_gpu:
+        """Aggregate all 16 uniform 1.60 ns/window receipts against 0.40 ns uniform and 1.20 ns SPO-GCI baselines."""
+        input:
+            script="scripts/analyse_d1_uniform_gci.py",
+            checker="cluster/check_d1_uniform_gci.py",
+            tasks_tsv="cluster/d1_uniform_16_tasks.tsv",
+            d3d4_paired=D3D4_PAIRED_CSV,
+            r2_paired=R2_PAIRED_CSV,
+            receipts=RECEIPT_FILES,
+            wet_pdb="data/final_pdbs/ev71_2a_hs001/uniform_permeable/wet_init/seed_00/window_40/ev71hs1_d1_wet_s00-gci-final.pdb",
+            dry_pdb="data/final_pdbs/ev71_2a_hs001/uniform_permeable/dry_init/seed_00/window_40/ev71hs1_d1_dry_s00-gci-final.pdb",
+        output:
+            exec_csv="data/d1_gpu_task_receipts_16.csv",
+            paired_csv="data/d1_paired_ev71_uniform_1p6ns_vs_baselines_8.csv",
+            fig_hyst="figures/d1_ev71_uniform_1p6ns_vs_baselines_hysteresis.png",
+            fig_hyst_md="figures/d1_ev71_uniform_1p6ns_vs_baselines_hysteresis.commentary.md",
+            fig_th="figures/d1_ev71_thermo_and_estimators.png",
+            fig_th_md="figures/d1_ev71_thermo_and_estimators.commentary.md",
+            fig_3d="figures/companion_d1_ev71_3d_pocket_waters.png",
+            fig_3d_md="figures/companion_d1_ev71_3d_pocket_waters.commentary.md",
+        shell:
+            """
+            CUDA_VISIBLE_DEVICES="" PYMBAR_DISABLE_JAX=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+            PYTHONPATH="{CSBRT_SRC}" "{RDKIT_PY}" "{input.script}" \
+                --exp-dir "." \
+                --tasks-tsv "{input.tasks_tsv}" \
+                --d3d4-runs-root "{D3D4_RUNS_ROOT}" \
+                --d3d4-paired-csv "{input.d3d4_paired}" \
+                --r2-paired-csv "{input.r2_paired}"
+            """
+
+
+    rule deliverable_packet:
+        """Build self-contained deliverable data packet with plain-English bottom-explained PNG copies."""
+        input:
+            script="scripts/build_d1_deliverable_packet.py",
+            claims="results/claims.json",
+            exec_csv="data/d1_gpu_task_receipts_16.csv",
+            paired_csv="data/d1_paired_ev71_uniform_1p6ns_vs_baselines_8.csv",
+            tasks_tsv="cluster/d1_uniform_16_tasks.tsv",
+            fig_hyst="figures/d1_ev71_uniform_1p6ns_vs_baselines_hysteresis.png",
+            fig_hyst_md="figures/d1_ev71_uniform_1p6ns_vs_baselines_hysteresis.commentary.md",
+            fig_th="figures/d1_ev71_thermo_and_estimators.png",
+            fig_th_md="figures/d1_ev71_thermo_and_estimators.commentary.md",
+            fig_3d="figures/companion_d1_ev71_3d_pocket_waters.png",
+            fig_3d_md="figures/companion_d1_ev71_3d_pocket_waters.commentary.md",
+            fig_stage="figures/d1_uniform_1p6ns_staging_audit.png",
+            fig_stage_md="figures/d1_uniform_1p6ns_staging_audit.commentary.md",
+            wet_pdb="data/final_pdbs/ev71_2a_hs001/uniform_permeable/wet_init/seed_00/window_40/ev71hs1_d1_wet_s00-gci-final.pdb",
+            dry_pdb="data/final_pdbs/ev71_2a_hs001/uniform_permeable/dry_init/seed_00/window_40/ev71hs1_d1_dry_s00-gci-final.pdb",
+        output:
+            zip_file="results/ev71_hs001_1p6ns_uniform_gci_packet.zip",
+            readme="results/ev71_hs001_1p6ns_uniform_gci_packet/README.md",
+            pkt_files=[
+                "results/ev71_hs001_1p6ns_uniform_gci_packet/data/claims.json",
+                "results/ev71_hs001_1p6ns_uniform_gci_packet/data/d1_gpu_task_receipts_16.csv",
+                "results/ev71_hs001_1p6ns_uniform_gci_packet/data/d1_paired_ev71_uniform_1p6ns_vs_baselines_8.csv",
+                "results/ev71_hs001_1p6ns_uniform_gci_packet/data/d1_uniform_16_tasks.tsv",
+                "results/ev71_hs001_1p6ns_uniform_gci_packet/figures/companion_d1_ev71_3d_pocket_waters.commentary.md",
+                "results/ev71_hs001_1p6ns_uniform_gci_packet/figures/companion_d1_ev71_3d_pocket_waters_explained.png",
+                "results/ev71_hs001_1p6ns_uniform_gci_packet/figures/d1_ev71_thermo_and_estimators.commentary.md",
+                "results/ev71_hs001_1p6ns_uniform_gci_packet/figures/d1_ev71_thermo_and_estimators_explained.png",
+                "results/ev71_hs001_1p6ns_uniform_gci_packet/figures/d1_ev71_uniform_1p6ns_vs_baselines_hysteresis.commentary.md",
+                "results/ev71_hs001_1p6ns_uniform_gci_packet/figures/d1_ev71_uniform_1p6ns_vs_baselines_hysteresis_explained.png",
+                "results/ev71_hs001_1p6ns_uniform_gci_packet/figures/d1_uniform_1p6ns_staging_audit.commentary.md",
+                "results/ev71_hs001_1p6ns_uniform_gci_packet/figures/d1_uniform_1p6ns_staging_audit_explained.png",
+                "results/ev71_hs001_1p6ns_uniform_gci_packet/structures/ev71hs1_d1_dry_s00-gci-final.pdb",
+                "results/ev71_hs001_1p6ns_uniform_gci_packet/structures/ev71hs1_d1_wet_s00-gci-final.pdb",
+            ],
+        shell:
+            '"{RDKIT_PY}" "{input.script}" --exp-dir "."'
+
+
+rule dashboard_and_proposals:
+    """Build native Claimcheck proposals and phosphor-terminal HTML dashboard."""
+    input:
+        claims="results/claims.json",
+        belief="results/belief.json",
+        croissant="results/croissant.json",
+        graph="results/graph.ttl",
+        dcat="results/dcat.ttl",
+        fig_zip="results/figures.zip",
+    output:
+        html="results/dashboard.html",
+        pjson="results/proposals.json",
+        pmd="results/proposals.md",
+    shell:
+        "{_ENV} {_PY} -m claimcheck.propose . && "
+        "{_ENV} {_PY} -m claimcheck.dashboard . {output.html}"

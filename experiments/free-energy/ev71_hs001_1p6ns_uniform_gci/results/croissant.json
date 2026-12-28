@@ -1,0 +1,1405 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "ev71_hs001_1p6ns_uniform_gci",
+  "description": "320-Cycle 1.60 ns/Window 44-Window Overlap-Dense Bidirectional Uniform Loch GCI Hysteresis Test on EV-A71 2A HS001",
+  "https://w3id.org/claimcheck/ns#context": "Pre-registered on 2026-12-27 before any output CSV or GPU receipt existed.\n\n1. Question: Does scaling uniform 3D sphere and SO(3) GCMC sampling fourfold to 1.60 ns/window (320 cycles) across 44 overlap-dense Adams windows close EV-A71 2A HS001 wet-minus-dry hysteresis within [-1.50, 1.50] kcal/mol?\n2. Files, rows, and independent units: Sixteen 44-window coupled CUDA replica-exchange runs on ev71_2a_x7259a_uvt2 write 16 task receipts (task_uid) and 8 paired-seed rows (seed_id) compared against paired_ev71_2a_hs001.csv and r2_paired_ev71_spo_vs_uniform_8.csv.\n3. Method and choices: Insert 8 transition-zone midpoints [-15.4, -14.4, -13.1, -11.6, -10.0, -8.35, -6.625, -4.875] into the 36-window schedule [-30.0, -4.0] (max dB <= 0.875 over [-24.25, -4.0]). Run 320 cycles (400 uniform attempts, 2500 MD steps, 88 swaps/cycle, fix_n0_hastings = True, 50% equilibration discard, pressure stride 2) and evaluate GC-TI, BAR, and 44-window 1D GC-MBAR without editing csbrt/src/csbrt/.\n4. Controls: Known-answer claims verify input SHA-256 digests, single 50% N = 0 Hastings virtual-deletion symmetry, 44-window schedule invariants, synthetic Langmuir BAR/MBAR parity, 8 clean versus 8 corrupt receipts, thermodynamic stationarity, and Guard-8 GPU-hours; standard baseline is 0.40 ns/window uniform Loch; random controls use exact sign_flip_mean over canonical unit hashes.\n5. Units: Free energies carry kcal/mol; temperature carries K; volume carries nm^3; density carries g/cm^3; pressure carries bar; acceptance and overlap carry % and 1; clearance carries A; duration carries ns; checks carry boolean; packed GPU cost carries h.\n6. Cost: Four SLURM array packs (--array=0-3, K = 4 single-core workers per GPU, --mem=14G, --time=36:00:00, --nice=100, --exclude=g0,g1) run 16 coupled 44-window tasks on thira (~90.00 GPU-h total).",
+  "license": "CC-BY-4.0",
+  "version": "0.1.0",
+  "datePublished": "2026-12-27",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_d1_staged_tasks_16_csv",
+      "name": "data_d1_staged_tasks_16_csv",
+      "contentUrl": "../data/d1_staged_tasks_16.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "29241905a78ba4c9d073542104e9d9e117aa3e5921513d046580dc8bb27f50b6",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_d1_mechanics_checks_8_csv",
+      "name": "data_d1_mechanics_checks_8_csv",
+      "contentUrl": "../data/d1_mechanics_checks_8.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "0aaa72563a3aed222c2b7bb49f07d872db2ad076a43a7c29d0f9ef5925394819",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "toy"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_d1_clean_receipts_8_csv",
+      "name": "data_d1_clean_receipts_8_csv",
+      "contentUrl": "../data/d1_clean_receipts_8.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "b1b6c8ec4de62b75e6feb21c3d80f3016282309736879400a763012fece813bb",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "toy"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_d1_corrupt_receipts_8_csv",
+      "name": "data_d1_corrupt_receipts_8_csv",
+      "contentUrl": "../data/d1_corrupt_receipts_8.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "c1020327faa3a8b14f66e6fe14da3fdcfa15cb3c37b9845f7ec4a000e31c0926",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "toy"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_d1_gpu_task_receipts_16_csv",
+      "name": "data_d1_gpu_task_receipts_16_csv",
+      "contentUrl": "../data/d1_gpu_task_receipts_16.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "d0e9a947bf1cd01e14b47c0927994952b839ecc08ea32c84ffd39da6edcd1425",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "real"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv",
+      "name": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv",
+      "contentUrl": "../data/d1_paired_ev71_uniform_1p6ns_vs_baselines_8.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "355a4f35eeed84fb551ed4a573fd673cb356053b6399d73232d8c8c35abf70cb",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "real"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_d1_staged_tasks_16_csv_records",
+      "name": "data_d1_staged_tasks_16_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "d1_staged_tasks_16",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_staged_tasks_16_csv_records/task_uid",
+          "name": "task_uid",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_staged_tasks_16_csv"
+            },
+            "extract": {
+              "column": "task_uid"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_staged_tasks_16_csv_records/staging_verified_ok",
+          "name": "staging_verified_ok",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_staged_tasks_16_csv"
+            },
+            "extract": {
+              "column": "staging_verified_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "boolean",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_staged_tasks_16_csv_records/solute_clearance_A",
+          "name": "solute_clearance_A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_staged_tasks_16_csv"
+            },
+            "extract": {
+              "column": "solute_clearance_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_staged_tasks_16_csv_records/window_sampling_ns",
+          "name": "window_sampling_ns",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_staged_tasks_16_csv"
+            },
+            "extract": {
+              "column": "window_sampling_ns"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "ns",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_staged_tasks_16_csv_records/max_db_dense_zone",
+          "name": "max_db_dense_zone",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_staged_tasks_16_csv"
+            },
+            "extract": {
+              "column": "max_db_dense_zone"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_staged_tasks_16_csv_records/canonical_stage_null_kcal_mol",
+          "name": "canonical_stage_null_kcal_mol",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_staged_tasks_16_csv"
+            },
+            "extract": {
+              "column": "canonical_stage_null_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Sixteen staged paired wet-start and dry-start 44-window 320-cycle 1.60 ns/window EV-A71 2A HS001 uniform Loch GCI tasks"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_d1_mechanics_checks_8_csv_records",
+      "name": "data_d1_mechanics_checks_8_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "d1_mechanics_checks_8",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_mechanics_checks_8_csv_records/check_id",
+          "name": "check_id",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_mechanics_checks_8_csv"
+            },
+            "extract": {
+              "column": "check_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_mechanics_checks_8_csv_records/check_ok",
+          "name": "check_ok",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_mechanics_checks_8_csv"
+            },
+            "extract": {
+              "column": "check_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "boolean",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_mechanics_checks_8_csv_records/n0_masked_fraction",
+          "name": "n0_masked_fraction",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_mechanics_checks_8_csv"
+            },
+            "extract": {
+              "column": "n0_masked_fraction"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_mechanics_checks_8_csv_records/n0_abs_bias_from_half",
+          "name": "n0_abs_bias_from_half",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_mechanics_checks_8_csv"
+            },
+            "extract": {
+              "column": "n0_abs_bias_from_half"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_mechanics_checks_8_csv_records/bar_minus_mbar_synth_kcal_mol",
+          "name": "bar_minus_mbar_synth_kcal_mol",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_mechanics_checks_8_csv"
+            },
+            "extract": {
+              "column": "bar_minus_mbar_synth_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Eight N = 0 symmetric Hastings detailed-balance, RNG state-restore, 44-window schedule, and synthetic Langmuir BAR/MBAR parity checks"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_d1_clean_receipts_8_csv_records",
+      "name": "data_d1_clean_receipts_8_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "d1_clean_receipts_8",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_clean_receipts_8_csv_records/fixture_id",
+          "name": "fixture_id",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_clean_receipts_8_csv"
+            },
+            "extract": {
+              "column": "fixture_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_clean_receipts_8_csv_records/receipt_passed_ok",
+          "name": "receipt_passed_ok",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_clean_receipts_8_csv"
+            },
+            "extract": {
+              "column": "receipt_passed_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "boolean",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Eight clean synthetic 44-window 320-cycle 1.60 ns/window uniform Loch GCI receipts accepted by check_d1_uniform_gci.py"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_d1_corrupt_receipts_8_csv_records",
+      "name": "data_d1_corrupt_receipts_8_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "d1_corrupt_receipts_8",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_corrupt_receipts_8_csv_records/fixture_id",
+          "name": "fixture_id",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_corrupt_receipts_8_csv"
+            },
+            "extract": {
+              "column": "fixture_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_corrupt_receipts_8_csv_records/receipt_passed_ok",
+          "name": "receipt_passed_ok",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_corrupt_receipts_8_csv"
+            },
+            "extract": {
+              "column": "receipt_passed_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "boolean",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Eight planted corrupt 44-window 320-cycle uniform Loch GCI receipts refused by check_d1_uniform_gci.py"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_d1_gpu_task_receipts_16_csv_records",
+      "name": "data_d1_gpu_task_receipts_16_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "d1_gpu_receipts_16",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_gpu_task_receipts_16_csv_records/task_uid",
+          "name": "task_uid",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_gpu_task_receipts_16_csv"
+            },
+            "extract": {
+              "column": "task_uid"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_gpu_task_receipts_16_csv_records/receipt_ok",
+          "name": "receipt_ok",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_gpu_task_receipts_16_csv"
+            },
+            "extract": {
+              "column": "receipt_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "boolean",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_gpu_task_receipts_16_csv_records/guard8_reconciled_ok",
+          "name": "guard8_reconciled_ok",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_gpu_task_receipts_16_csv"
+            },
+            "extract": {
+              "column": "guard8_reconciled_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "boolean",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_gpu_task_receipts_16_csv_records/overlap_above_003_ok",
+          "name": "overlap_above_003_ok",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_gpu_task_receipts_16_csv"
+            },
+            "extract": {
+              "column": "overlap_above_003_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "boolean",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_gpu_task_receipts_16_csv_records/thermo_stationarity_ok",
+          "name": "thermo_stationarity_ok",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_gpu_task_receipts_16_csv"
+            },
+            "extract": {
+              "column": "thermo_stationarity_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "boolean",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_gpu_task_receipts_16_csv_records/gpu_hours",
+          "name": "gpu_hours",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_gpu_task_receipts_16_csv"
+            },
+            "extract": {
+              "column": "gpu_hours"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "h",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_gpu_task_receipts_16_csv_records/canonical_exec_null_h",
+          "name": "canonical_exec_null_h",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_gpu_task_receipts_16_csv"
+            },
+            "extract": {
+              "column": "canonical_exec_null_h"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "h",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Sixteen content-verified 44-window 320-cycle 1.60 ns/window uniform Loch GCI GPU task receipts, overlaps, E/P/T/V/Density stationarity, and Guard-8 K = 4 GPU-hours"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv_records",
+      "name": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "d1_paired_ev71_uniform_1p6ns_vs_baselines_8",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv_records/seed_id",
+          "name": "seed_id",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv"
+            },
+            "extract": {
+              "column": "seed_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv_records/uni16_dg_wet_kcal_mol",
+          "name": "uni16_dg_wet_kcal_mol",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv"
+            },
+            "extract": {
+              "column": "uni16_dg_wet_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv_records/uni16_dg_dry_kcal_mol",
+          "name": "uni16_dg_dry_kcal_mol",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv"
+            },
+            "extract": {
+              "column": "uni16_dg_dry_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv_records/uni16_hyst_wet_minus_dry_kcal_mol",
+          "name": "uni16_hyst_wet_minus_dry_kcal_mol",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv"
+            },
+            "extract": {
+              "column": "uni16_hyst_wet_minus_dry_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv_records/uni16_bar_hyst_kcal_mol",
+          "name": "uni16_bar_hyst_kcal_mol",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv"
+            },
+            "extract": {
+              "column": "uni16_bar_hyst_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv_records/uni16_mbar_hyst_kcal_mol",
+          "name": "uni16_mbar_hyst_kcal_mol",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv"
+            },
+            "extract": {
+              "column": "uni16_mbar_hyst_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv_records/uni16_ross2017_hyst_kcal_mol",
+          "name": "uni16_ross2017_hyst_kcal_mol",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv"
+            },
+            "extract": {
+              "column": "uni16_ross2017_hyst_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv_records/uni16_gcti_minus_mbar_hyst_kcal_mol",
+          "name": "uni16_gcti_minus_mbar_hyst_kcal_mol",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv"
+            },
+            "extract": {
+              "column": "uni16_gcti_minus_mbar_hyst_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv_records/uni16_bar_minus_mbar_hyst_kcal_mol",
+          "name": "uni16_bar_minus_mbar_hyst_kcal_mol",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv"
+            },
+            "extract": {
+              "column": "uni16_bar_minus_mbar_hyst_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv_records/uni04_hyst_wet_minus_dry_kcal_mol",
+          "name": "uni04_hyst_wet_minus_dry_kcal_mol",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv"
+            },
+            "extract": {
+              "column": "uni04_hyst_wet_minus_dry_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv_records/spo12_hyst_wet_minus_dry_kcal_mol",
+          "name": "spo12_hyst_wet_minus_dry_kcal_mol",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv"
+            },
+            "extract": {
+              "column": "spo12_hyst_wet_minus_dry_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv_records/uni16_abs_hyst_minus_uni04_abs_hyst_kcal_mol",
+          "name": "uni16_abs_hyst_minus_uni04_abs_hyst_kcal_mol",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv"
+            },
+            "extract": {
+              "column": "uni16_abs_hyst_minus_uni04_abs_hyst_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv_records/uni16_abs_hyst_minus_spo12_abs_hyst_kcal_mol",
+          "name": "uni16_abs_hyst_minus_spo12_abs_hyst_kcal_mol",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv"
+            },
+            "extract": {
+              "column": "uni16_abs_hyst_minus_spo12_abs_hyst_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv_records/uni16_acc_pct",
+          "name": "uni16_acc_pct",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv"
+            },
+            "extract": {
+              "column": "uni16_acc_pct"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "%",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv_records/uni04_acc_pct",
+          "name": "uni04_acc_pct",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv"
+            },
+            "extract": {
+              "column": "uni04_acc_pct"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "%",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv_records/spo12_acc_pct",
+          "name": "spo12_acc_pct",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv"
+            },
+            "extract": {
+              "column": "spo12_acc_pct"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "%",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv_records/spo12_over_uni16_acc_fold",
+          "name": "spo12_over_uni16_acc_fold",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv"
+            },
+            "extract": {
+              "column": "spo12_over_uni16_acc_fold"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv_records/uni16_min_bhatt_overlap",
+          "name": "uni16_min_bhatt_overlap",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv"
+            },
+            "extract": {
+              "column": "uni16_min_bhatt_overlap"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv_records/uni16_max_dg_se_kcal_mol",
+          "name": "uni16_max_dg_se_kcal_mol",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv"
+            },
+            "extract": {
+              "column": "uni16_max_dg_se_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv_records/se_below_2kcal_ok",
+          "name": "se_below_2kcal_ok",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv"
+            },
+            "extract": {
+              "column": "se_below_2kcal_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "boolean",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv_records/canonical_seed_null_kcal_mol",
+          "name": "canonical_seed_null_kcal_mol",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8_csv"
+            },
+            "extract": {
+              "column": "canonical_seed_null_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Paired eight-seed EV-A71 2A HS001 44-window 320-cycle 1.60 ns/window uniform Loch GCI free energies versus 0.40 ns/window uniform baseline and 1.20 ns/window SPO-GCI benchmark"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "d1_staged_tasks_16.staging_verified_ok",
+      "y": "d1_staged_tasks_16.staging_verified_ok",
+      "xUnit": "boolean",
+      "yUnit": "boolean",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.75,
+        1.0
+      ],
+      "claimedLow": 0.75,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.794093,
+      "ciHigh": 1.0,
+      "nUnits": 16,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.7941, 1] for the share = 1 (16 of 16 task_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 3.05e-05 against 0.5), 16 independent task_uid(s), nothing resampled lies within the claimed range [0.75, 1]",
+      "evidenceSource": "KNOWN ANSWER: All 16 staged uniform 1.60 ns/window tasks match pinned EV-A71 2A HS001 SHA-256 digests, pass Sire sphere geometry with clearance >= 2.00 A, satisfy the 44-window overlap-dense schedule (max dB <= 0.875), and carry seeds disjoint from d3d4, perm_vs_rest, e6, and r2.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "d1_mechanics_checks_8.check_ok",
+      "y": "d1_mechanics_checks_8.check_ok",
+      "xUnit": "boolean",
+      "yUnit": "boolean",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.6,
+        1.0
+      ],
+      "claimedLow": 0.6,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.630583,
+      "ciHigh": 1.0,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 check_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent check_id(s), nothing resampled lies within the claimed range [0.6, 1]",
+      "evidenceSource": "KNOWN ANSWER: Eight independent checks verify single 50% N = 0 virtual-deletion Hastings masking, exact bit-level (host_rng, hastings_rng) state restoration across multiplexed slots, 44-window schedule invariants, and synthetic Langmuir BAR versus MBAR parity (< 0.05 kcal/mol).",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "toy"
+    },
+    {
+      "x": "d1_clean_receipts_8.receipt_passed_ok",
+      "y": "d1_clean_receipts_8.receipt_passed_ok",
+      "xUnit": "boolean",
+      "yUnit": "boolean",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.6,
+        1.0
+      ],
+      "claimedLow": 0.6,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.630583,
+      "ciHigh": 1.0,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 fixture_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture_id(s), nothing resampled lies within the claimed range [0.6, 1]",
+      "evidenceSource": "KNOWN ANSWER: Eight clean synthetic 44-window 320-cycle 1.60 ns/window uniform Loch receipts pass cluster/check_d1_uniform_gci.py content verification.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "toy"
+    },
+    {
+      "x": "d1_corrupt_receipts_8.receipt_passed_ok",
+      "y": "d1_corrupt_receipts_8.receipt_passed_ok",
+      "xUnit": "boolean",
+      "yUnit": "boolean",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        0.37
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 0.37,
+      "estimate": 0.0,
+      "ciLow": 0.0,
+      "ciHigh": 0.369417,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 fixture_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture_id(s), nothing resampled lies within the claimed range [0, 0.37]",
+      "evidenceSource": "CONTROL: Eight planted corrupt 44-window 320-cycle uniform Loch receipts are refused by cluster/check_d1_uniform_gci.py.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "toy"
+    },
+    {
+      "x": "d1_staged_tasks_16.canonical_stage_null_kcal_mol",
+      "y": "d1_staged_tasks_16.canonical_stage_null_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "sign_flip_mean",
+      "claimed": null,
+      "claimedRange": [
+        -0.5,
+        0.5
+      ],
+      "claimedLow": -0.5,
+      "claimedHigh": 0.5,
+      "estimate": 0.092829,
+      "ciLow": -0.055078,
+      "ciHigh": 0.251078,
+      "nUnits": 16,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [-0.05508, 0.2511] for sign_flip_mean = 0.09283 (exact two-sided sign-flip p = 0.2767 across 65536 sign patterns, p_floor = 3.1e-05, min_units_required = 6 at p_alpha = 0.05), resampling 16 task_uid(s) lies within the claimed range [-0.5, 0.5]",
+      "evidenceSource": "RANDOM CONTROL: Row-order-invariant SHA-256 Gaussian null variates across the 16 staged tasks stay centered near zero under exact 2^16 sign-flip randomization.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "d1_gpu_receipts_16.receipt_ok",
+      "y": "d1_gpu_receipts_16.receipt_ok",
+      "xUnit": "boolean",
+      "yUnit": "boolean",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.75,
+        1.0
+      ],
+      "claimedLow": 0.75,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.794093,
+      "ciHigh": 1.0,
+      "nUnits": 16,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.7941, 1] for the share = 1 (16 of 16 task_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 3.05e-05 against 0.5), 16 independent task_uid(s), nothing resampled lies within the claimed range [0.75, 1]",
+      "evidenceSource": "KNOWN ANSWER: All 16 coupled 44-window 320-cycle 1.60 ns/window uniform Loch GCI GPU tasks pass SHA-256 verification, connected swap graph, ghost buffer >= 20, finite three-estimator free energies, non-g0/g1 host check, and finite thermodynamic logs.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    },
+    {
+      "x": "d1_gpu_receipts_16.guard8_reconciled_ok",
+      "y": "d1_gpu_receipts_16.guard8_reconciled_ok",
+      "xUnit": "boolean",
+      "yUnit": "boolean",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.75,
+        1.0
+      ],
+      "claimedLow": 0.75,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.794093,
+      "ciHigh": 1.0,
+      "nUnits": 16,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.7941, 1] for the share = 1 (16 of 16 task_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 3.05e-05 against 0.5), 16 independent task_uid(s), nothing resampled lies within the claimed range [0.75, 1]",
+      "evidenceSource": "KNOWN ANSWER (Guard 8): Every task receipt reconciles packed GPU-hours against wall_seconds * gres_gpu / (3600 * 4) within 1.5e-3 h.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    },
+    {
+      "x": "d1_gpu_receipts_16.overlap_above_003_ok",
+      "y": "d1_gpu_receipts_16.overlap_above_003_ok",
+      "xUnit": "boolean",
+      "yUnit": "boolean",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.75,
+        1.0
+      ],
+      "claimedLow": 0.75,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.794093,
+      "ciHigh": 1.0,
+      "nUnits": 16,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.7941, 1] for the share = 1 (16 of 16 task_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 3.05e-05 against 0.5), 16 independent task_uid(s), nothing resampled lies within the claimed range [0.75, 1]",
+      "evidenceSource": "KNOWN ANSWER: Every 44-window 320-cycle uniform Loch GCI run maintains minimum adjacent Bhattacharyya overlap >= 0.03 across all 43 adjacent window pairs.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    },
+    {
+      "x": "d1_gpu_receipts_16.thermo_stationarity_ok",
+      "y": "d1_gpu_receipts_16.thermo_stationarity_ok",
+      "xUnit": "boolean",
+      "yUnit": "boolean",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.75,
+        1.0
+      ],
+      "claimedLow": 0.75,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.794093,
+      "ciHigh": 1.0,
+      "nUnits": 16,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.7941, 1] for the share = 1 (16 of 16 task_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 3.05e-05 against 0.5), 16 independent task_uid(s), nothing resampled lies within the claimed range [0.75, 1]",
+      "evidenceSource": "KNOWN ANSWER: Every 320-cycle task maintains kinetic temperature within [290, 310] K, split-half drift < 1.0 SD on potential energy, temperature, and density, and N_eff >= 10.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    },
+    {
+      "x": "d1_gpu_receipts_16.canonical_exec_null_h",
+      "y": "d1_gpu_receipts_16.canonical_exec_null_h",
+      "xUnit": "h",
+      "yUnit": "h",
+      "crossDataset": false,
+      "method": "sign_flip_mean",
+      "claimed": null,
+      "claimedRange": [
+        -0.5,
+        0.5
+      ],
+      "claimedLow": -0.5,
+      "claimedHigh": 0.5,
+      "estimate": -0.080119,
+      "ciLow": -0.207399,
+      "ciHigh": 0.044576,
+      "nUnits": 16,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [-0.2074, 0.04458] for sign_flip_mean = -0.08012 (exact two-sided sign-flip p = 0.2353 across 65536 sign patterns, p_floor = 3.1e-05, min_units_required = 6 at p_alpha = 0.05), resampling 16 task_uid(s) lies within the claimed range [-0.5, 0.5]",
+      "evidenceSource": "RANDOM CONTROL: Row-order-invariant SHA-256 Gaussian null variates across the 16 GPU task units stay centered near zero under exact 2^16 sign-flip randomization.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    },
+    {
+      "x": "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.uni16_hyst_wet_minus_dry_kcal_mol",
+      "y": "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.uni16_hyst_wet_minus_dry_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        -1.5,
+        1.5
+      ],
+      "claimedLow": -1.5,
+      "claimedHigh": 1.5,
+      "estimate": -3.362171,
+      "ciLow": -3.854451,
+      "ciHigh": -2.871865,
+      "nUnits": 8,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [-3.854, -2.872] for mean = -3.362, resampling 8 seed_id(s) lies OUTSIDE the claimed range [-1.5, 1.5]",
+      "evidenceSource": "Primary prediction (EV-A71 2A HS001, N = 8 paired seeds, 320 cycles x 44 windows = 1.60 ns/window): tests whether fourfold uniform Loch GCMC sampling alone closes paired wet-minus-dry continuous GCI hysteresis within [-1.50, 1.50] kcal/mol.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    },
+    {
+      "x": "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.uni16_abs_hyst_minus_uni04_abs_hyst_kcal_mol",
+      "y": "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.uni16_abs_hyst_minus_uni04_abs_hyst_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "sign_flip_mean",
+      "claimed": null,
+      "claimedRange": [
+        -10.0,
+        -0.25
+      ],
+      "claimedLow": -10.0,
+      "claimedHigh": -0.25,
+      "estimate": -2.38877,
+      "ciLow": -3.271127,
+      "ciHigh": -1.516026,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [-3.271, -1.516] for sign_flip_mean = -2.389 (exact two-sided sign-flip p = 0.007812 across 256 sign patterns, p_floor = 0.007812, min_units_required = 6 at p_alpha = 0.05), resampling 8 seed_id(s) lies within the claimed range [-10, -0.25]",
+      "evidenceSource": "Primary prediction (EV-A71 2A HS001, N = 8 paired seeds, exact 2^8 sign flips): scaling uniform Loch from 0.40 ns/window (36 windows) to 1.60 ns/window (44 windows) reduces absolute wet-minus-dry hysteresis by at least 0.25 kcal/mol.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    },
+    {
+      "x": "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.uni16_abs_hyst_minus_spo12_abs_hyst_kcal_mol",
+      "y": "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.uni16_abs_hyst_minus_spo12_abs_hyst_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "sign_flip_mean",
+      "claimed": null,
+      "claimedRange": [
+        0.25,
+        10.0
+      ],
+      "claimedLow": 0.25,
+      "claimedHigh": 10.0,
+      "estimate": 2.578459,
+      "ciLow": 1.965739,
+      "ciHigh": 3.045292,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [1.966, 3.045] for sign_flip_mean = 2.578 (exact two-sided sign-flip p = 0.007812 across 256 sign patterns, p_floor = 0.007812, min_units_required = 6 at p_alpha = 0.05), resampling 8 seed_id(s) lies within the claimed range [0.25, 10]",
+      "evidenceSource": "Primary mechanism contrast (EV-A71 2A HS001, N = 8 paired seeds, exact 2^8 sign flips): 1.20 ns/window 44-window SPO-GCI retains smaller absolute hysteresis than 1.60 ns/window 44-window uniform Loch by at least 0.25 kcal/mol despite 25% less MD time.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    },
+    {
+      "x": "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.spo12_over_uni16_acc_fold",
+      "y": "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.spo12_over_uni16_acc_fold",
+      "xUnit": "1",
+      "yUnit": "1",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        2.0,
+        500.0
+      ],
+      "claimedLow": 2.0,
+      "claimedHigh": 500.0,
+      "estimate": 10.606875,
+      "ciLow": 10.132738,
+      "ciHigh": 11.233425,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [10.13, 11.23] for mean = 10.61, resampling 8 seed_id(s) lies within the claimed range [2, 500]",
+      "evidenceSource": "Mechanistic prediction (EV-A71 2A HS001, N = 8 paired seeds): 1.20 ns/window SPO-GCI achieves at least 2.0-fold higher GCMC acceptance than 1.60 ns/window uniform Loch on the identical 44-window schedule.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    },
+    {
+      "x": "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.uni16_gcti_minus_mbar_hyst_kcal_mol",
+      "y": "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.uni16_gcti_minus_mbar_hyst_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        -0.75,
+        0.75
+      ],
+      "claimedLow": -0.75,
+      "claimedHigh": 0.75,
+      "estimate": -0.116766,
+      "ciLow": -0.234735,
+      "ciHigh": 0.019766,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [-0.2347, 0.01977] for mean = -0.1168, resampling 8 seed_id(s) lies within the claimed range [-0.75, 0.75]",
+      "evidenceSource": "KNOWN ANSWER: Continuous Grand-Potential GC-TI and 44-window 1D GC-MBAR wet-minus-dry hysteresis agree within [-0.75, 0.75] kcal/mol across the 8 paired seeds.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    },
+    {
+      "x": "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.uni16_bar_minus_mbar_hyst_kcal_mol",
+      "y": "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.uni16_bar_minus_mbar_hyst_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        -0.75,
+        0.75
+      ],
+      "claimedLow": -0.75,
+      "claimedHigh": 0.75,
+      "estimate": -0.114901,
+      "ciLow": -0.232581,
+      "ciHigh": 0.018727,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [-0.2326, 0.01873] for mean = -0.1149, resampling 8 seed_id(s) lies within the claimed range [-0.75, 0.75]",
+      "evidenceSource": "KNOWN ANSWER: Adjacent two-state BAR and 44-window 1D GC-MBAR wet-minus-dry hysteresis agree within [-0.75, 0.75] kcal/mol across the 8 paired seeds.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    },
+    {
+      "x": "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.se_below_2kcal_ok",
+      "y": "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.se_below_2kcal_ok",
+      "xUnit": "boolean",
+      "yUnit": "boolean",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.6,
+        1.0
+      ],
+      "claimedLow": 0.6,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.630583,
+      "ciHigh": 1.0,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 seed_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent seed_id(s), nothing resampled lies within the claimed range [0.6, 1]",
+      "evidenceSource": "KNOWN ANSWER: Every 44-window 320-cycle uniform Loch GCI run maintains 1D GC-MBAR standard error <= 2.0 kcal/mol across all 8 paired seeds.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    },
+    {
+      "x": "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.uni04_hyst_wet_minus_dry_kcal_mol",
+      "y": "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.uni04_hyst_wet_minus_dry_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "sign_flip_mean",
+      "claimed": null,
+      "claimedRange": [
+        -8.0,
+        -3.5
+      ],
+      "claimedLow": -8.0,
+      "claimedHigh": -3.5,
+      "estimate": -5.750941,
+      "ciLow": -6.461015,
+      "ciHigh": -5.136249,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [-6.461, -5.136] for sign_flip_mean = -5.751 (exact two-sided sign-flip p = 0.007812 across 256 sign patterns, p_floor = 0.007812, min_units_required = 6 at p_alpha = 0.05), resampling 8 seed_id(s) lies within the claimed range [-8, -3.5]",
+      "evidenceSource": "STANDARD: Archived 8-seed 0.40 ns/window uniform-Loch baseline on EV-A71 2A HS001 exhibits large open negative hysteresis (-5.751 kcal/mol) under exact 2^8 sign-flip randomization.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    },
+    {
+      "x": "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.canonical_seed_null_kcal_mol",
+      "y": "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.canonical_seed_null_kcal_mol",
+      "xUnit": "kcal/mol",
+      "yUnit": "kcal/mol",
+      "crossDataset": false,
+      "method": "sign_flip_mean",
+      "claimed": null,
+      "claimedRange": [
+        -0.5,
+        0.5
+      ],
+      "claimedLow": -0.5,
+      "claimedHigh": 0.5,
+      "estimate": -0.109745,
+      "ciLow": -0.218814,
+      "ciHigh": -0.000285,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [-0.2188, -0.000285] for sign_flip_mean = -0.1097 (exact two-sided sign-flip p = 0.08594 across 256 sign patterns, p_floor = 0.007812, min_units_required = 6 at p_alpha = 0.05), resampling 8 seed_id(s) lies within the claimed range [-0.5, 0.5]",
+      "evidenceSource": "RANDOM CONTROL: Row-order-invariant SHA-256 Gaussian null variates across the 8 paired seeds stay centered near zero under exact 2^8 sign-flip randomization.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    }
+  ]
+}

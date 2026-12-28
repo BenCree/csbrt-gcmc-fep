@@ -1,0 +1,141 @@
+@prefix cc: <https://w3id.org/claimcheck/ns#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix spdx: <http://spdx.org/rdf/terms#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/dataset/bulk_tip3p_permeable_engine_ka> a dcat:Dataset ;
+    dct:description """Pre-registered on 2026-12-27 before any output CSV or GPU receipt existed.
+
+1. Question: Do excess chemical potential -6.09 kcal/mol and standard volume 30.345 A^3 reproduce bulk TIP3P water density (0.985832 g/mL) in an unrestrained 8.0 A sphere at 300.0 K across three GCMC engines, scored separately per engine, while refuting -5.50 kcal/mol?
+2. Files, rows, and independent units: Stage 1 writes data/staged_tasks_72.csv (72 rows, task_uid) and three 8-row control tables (check_id, fixture_id); Stage 2 writes data/gpu_task_receipts_72.csv (72 rows, task_uid) and three per-engine 8-row tables (seed_id).
+3. Method and choices: Coupled muVT GCMC and 300.0 K Langevin dynamics inside a permeable 8.0 A sphere centered at (15.0, 15.0, 15.0) A in a 30.0 x 30.0 x 30.0 A cuboidal TIP3P box (220 ghosts) across loch_12a_switch (500 cycles, 1.00 ns), grand_10a_dispon (400 cycles, 0.80 ns, explicit custom_nb_force long-range dispersion fix), and loch_7p5a_somd2 (500 cycles, 1.00 ns, 7.5 A cutoff), packed K = 4 workers per GPU.
+4. Controls: Known answers check 72 staged tasks, 8 Adams B and density identities, and 8 clean receipts; negative controls refuse 8 corrupt receipts and test -5.50 kcal/mol; random controls apply exact or seeded sign_flip_mean over canonically ordered units.
+5. Units: Sphere mass density carries g/mL; water counts carry waters; chemical potential carries kcal/mol; distances carry A; volume carries A^3; temperature carries K; accepted exchanges carry moves; packed GPU cost carries h.
+6. Cost: Stage 1 runs on local paros CPU (0 GPU-h); Stage 2 runs 18 K = 4 SLURM GPU array tasks on thira (~18 to 32 GPU-h total).""" ;
+    dct:hasVersion "0.1.0" ;
+    dct:identifier "bulk_tip3p_permeable_engine_ka" ;
+    dct:issued "2026-12-27" ;
+    dct:license "CC-BY-4.0" ;
+    dct:title "Permeable 8.0 A Bulk TIP3P Equilibrium Density Known-Answer Test Across Three GCMC Engine Configurations" ;
+    dcat:distribution <https://w3id.org/claimcheck/distribution/data_adams_algebra_checks_8.csv>,
+        <https://w3id.org/claimcheck/distribution/data_clean_receipt_fixtures_8.csv>,
+        <https://w3id.org/claimcheck/distribution/data_corrupt_receipt_fixtures_8.csv>,
+        <https://w3id.org/claimcheck/distribution/data_engine_grand_10a_dispon_seeds_8.csv>,
+        <https://w3id.org/claimcheck/distribution/data_engine_loch_12a_switch_seeds_8.csv>,
+        <https://w3id.org/claimcheck/distribution/data_engine_loch_7p5a_somd2_seeds_8.csv>,
+        <https://w3id.org/claimcheck/distribution/data_gpu_task_receipts_72.csv>,
+        <https://w3id.org/claimcheck/distribution/data_radial_water_profiles.csv>,
+        <https://w3id.org/claimcheck/distribution/data_staged_tasks_72.csv> ;
+    cc:claimsChecked 22 ;
+    cc:claimsRefuted 6 ;
+    cc:claimsUnverifiable 0 .
+
+<https://w3id.org/claimcheck/checksum/data_adams_algebra_checks_8.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "c43faa23b9cec94647964e4602cbcedb7d891415726f764afae16d451ac117a5" .
+
+<https://w3id.org/claimcheck/checksum/data_clean_receipt_fixtures_8.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "3d5f7e21e6a2f6a2cdff3bae17843e0847e7a48531aefb75496252835a58c182" .
+
+<https://w3id.org/claimcheck/checksum/data_corrupt_receipt_fixtures_8.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "fa364aeeb489e4641de9ab3bd6357be32029832ecaea6fe0546dd7939cd09083" .
+
+<https://w3id.org/claimcheck/checksum/data_engine_grand_10a_dispon_seeds_8.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "26a1bd8bce91b5988b0a39b8bc653e2b87da8468000648cc3da09a5899698ccb" .
+
+<https://w3id.org/claimcheck/checksum/data_engine_loch_12a_switch_seeds_8.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "14c15e9cec73ef846722518f58f3cedcb1a3da550df77fd914ecda079e164d29" .
+
+<https://w3id.org/claimcheck/checksum/data_engine_loch_7p5a_somd2_seeds_8.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "00a0293b3a602e80e2f2fb06c04d897e534bed135594de1b37fb568b5a956e6e" .
+
+<https://w3id.org/claimcheck/checksum/data_gpu_task_receipts_72.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "7069d95a1d386d916f26525e2608b757f7622de721894b88674315f724ae9050" .
+
+<https://w3id.org/claimcheck/checksum/data_radial_water_profiles.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "ea4309cd5742e1d851651265c0db4a999e8d7a701b056e03076596caa0de4096" .
+
+<https://w3id.org/claimcheck/checksum/data_staged_tasks_72.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "3c23f72c0dc7a369644332aa8915aed16661c5e39fb5d7d99e5016ad02482f68" .
+
+<https://w3id.org/claimcheck/distribution/data_adams_algebra_checks_8.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "adams_algebra_checks_8.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_adams_algebra_checks_8.csv> ;
+    dcat:byteSize "988"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/adams_algebra_checks_8.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_clean_receipt_fixtures_8.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "clean_receipt_fixtures_8.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_clean_receipt_fixtures_8.csv> ;
+    dcat:byteSize "553"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/clean_receipt_fixtures_8.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_corrupt_receipt_fixtures_8.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "corrupt_receipt_fixtures_8.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_corrupt_receipt_fixtures_8.csv> ;
+    dcat:byteSize "542"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/corrupt_receipt_fixtures_8.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_engine_grand_10a_dispon_seeds_8.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "engine_grand_10a_dispon_seeds_8.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_engine_grand_10a_dispon_seeds_8.csv> ;
+    dcat:byteSize "1122"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/engine_grand_10a_dispon_seeds_8.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_engine_loch_12a_switch_seeds_8.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "engine_loch_12a_switch_seeds_8.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_engine_loch_12a_switch_seeds_8.csv> ;
+    dcat:byteSize "1100"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/engine_loch_12a_switch_seeds_8.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_engine_loch_7p5a_somd2_seeds_8.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "engine_loch_7p5a_somd2_seeds_8.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_engine_loch_7p5a_somd2_seeds_8.csv> ;
+    dcat:byteSize "1096"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/engine_loch_7p5a_somd2_seeds_8.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_gpu_task_receipts_72.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "gpu_task_receipts_72.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_gpu_task_receipts_72.csv> ;
+    dcat:byteSize "11729"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/gpu_task_receipts_72.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_radial_water_profiles.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "radial_water_profiles.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_radial_water_profiles.csv> ;
+    dcat:byteSize "1548"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/radial_water_profiles.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_staged_tasks_72.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "staged_tasks_72.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_staged_tasks_72.csv> ;
+    dcat:byteSize "12757"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/staged_tasks_72.csv" ;
+    dcat:mediaType "text/csv" .
+

@@ -1,0 +1,899 @@
+# Experiment ACT31 / P52 (`bulk_tip3p_permeable_engine_ka`):
+# Stage-1 claims pre-registered on 2026-12-27 BEFORE any data/*.csv or GPU receipt exists.
+# All prose follows Simple Technical English (ASD-STE100).
+
+[project]
+name = "bulk_tip3p_permeable_engine_ka"
+title = "Permeable 8.0 A Bulk TIP3P Equilibrium Density Known-Answer Test Across Three GCMC Engine Configurations"
+version = "0.1.0"
+date_published = "2026-12-27"
+verification_level = "test_case"
+license = "CC-BY-4.0"
+spdx = "CC-BY-4.0"
+description = "Pre-launch Stage-1 verification and prospective registration for the 72-run permeable 8.0 A bulk TIP3P grand canonical Monte Carlo density test across loch_12a_switch, grand_10a_dispon, and loch_7p5a_somd2 from empty (0 waters), overfilled (110 waters), and shifted chemical potential (-5.50 kcal/mol) conditions, scored separately per engine over 8 paired seeds."
+context = """
+Pre-registered on 2026-12-27 before any output CSV or GPU receipt existed.
+
+1. Question: Do excess chemical potential -6.09 kcal/mol and standard volume 30.345 A^3 reproduce bulk TIP3P water density (0.985832 g/mL) in an unrestrained 8.0 A sphere at 300.0 K across three GCMC engines, scored separately per engine, while refuting -5.50 kcal/mol?
+2. Files, rows, and independent units: Stage 1 writes data/staged_tasks_72.csv (72 rows, task_uid) and three 8-row control tables (check_id, fixture_id); Stage 2 writes data/gpu_task_receipts_72.csv (72 rows, task_uid) and three per-engine 8-row tables (seed_id).
+3. Method and choices: Coupled muVT GCMC and 300.0 K Langevin dynamics inside a permeable 8.0 A sphere centered at (15.0, 15.0, 15.0) A in a 30.0 x 30.0 x 30.0 A cuboidal TIP3P box (220 ghosts) across loch_12a_switch (500 cycles, 1.00 ns), grand_10a_dispon (400 cycles, 0.80 ns, explicit custom_nb_force long-range dispersion fix), and loch_7p5a_somd2 (500 cycles, 1.00 ns, 7.5 A cutoff), packed K = 4 workers per GPU.
+4. Controls: Known answers check 72 staged tasks, 8 Adams B and density identities, and 8 clean receipts; negative controls refuse 8 corrupt receipts and test -5.50 kcal/mol; random controls apply exact or seeded sign_flip_mean over canonically ordered units.
+5. Units: Sphere mass density carries g/mL; water counts carry waters; chemical potential carries kcal/mol; distances carry A; volume carries A^3; temperature carries K; accepted exchanges carry moves; packed GPU cost carries h.
+6. Cost: Stage 1 runs on local paros CPU (0 GPU-h); Stage 2 runs 18 K = 4 SLURM GPU array tasks on thira (~18 to 32 GPU-h total).
+"""
+
+[belief]
+
+[[belief.nodes]]
+id = "pinned_bulk_tip3p_30a_inputs"
+kind = "reference"
+label = "Cuboidal 30.0 A bulk TIP3P input box (887 waters) and minimized 110-water overfilled sphere input (926 waters)"
+
+[[belief.nodes]]
+id = "adams_b_and_density_identities"
+kind = "method"
+label = "Exact Adams B and standard mass density conversions across mu_ex, sphere radius, standard volume, and temperature"
+
+[[belief.nodes]]
+id = "staged_72_task_manifest"
+kind = "condition"
+label = "Seventy-two K=4 packed tasks across three engines, three conditions, and eight disjoint seeds"
+
+[[belief.nodes]]
+id = "two_sided_bulk_ka_receipt_checker"
+kind = "method"
+label = "Two-sided receipt checker enforcing >= 50 accepted exchanges, initial water counts, live OpenMM nonbonded flags, and Guard-8 GPU-hours"
+
+[[belief.claims]]
+subject = "staged_72_task_manifest"
+predicate = "depends_on"
+object = "pinned_bulk_tip3p_30a_inputs"
+tested_by = "P52_STAGE_KA1_all_72_staged_tasks_and_initial_states_verified_KNOWN_ANSWER"
+
+[[belief.claims]]
+subject = "adams_b_and_density_identities"
+predicate = "is_validated_against"
+object = "pinned_bulk_tip3p_30a_inputs"
+tested_by = "P52_STAGE_KA2_adams_b_and_density_algebra_exact_KNOWN_ANSWER"
+
+[[belief.claims]]
+subject = "two_sided_bulk_ka_receipt_checker"
+predicate = "depends_on"
+object = "staged_72_task_manifest"
+tested_by = "P52_STAGE_KA3_all_8_clean_receipt_fixtures_accepted_KNOWN_ANSWER"
+
+[belief.rests_on]
+p52_stage1_readiness = [
+  "pinned_bulk_tip3p_30a_inputs",
+  "adams_b_and_density_identities",
+  "staged_72_task_manifest",
+  "two_sided_bulk_ka_receipt_checker",
+]
+
+# ---------------------------------------------------------------------------
+# Stage-1 Datasets and Complete Variable Declarations (Guard 1)
+# ---------------------------------------------------------------------------
+
+[[datasets]]
+id = "staged_tasks_72"
+origin = "computed"
+level = "test_case"
+files = ["data/staged_tasks_72.csv"]
+title = "Seventy-two staged permeable 8.0 A bulk TIP3P tasks across three GCMC engines, three initial/chemical-potential conditions, and eight seeds"
+
+[[variables]]
+dataset = "staged_tasks_72"
+name = "task_uid"
+unit = "identifier"
+
+[[variables]]
+dataset = "staged_tasks_72"
+name = "task_id"
+unit = "count"
+
+[[variables]]
+dataset = "staged_tasks_72"
+name = "pack_id"
+unit = "count"
+
+[[variables]]
+dataset = "staged_tasks_72"
+name = "engine"
+unit = "identifier"
+
+[[variables]]
+dataset = "staged_tasks_72"
+name = "condition"
+unit = "identifier"
+
+[[variables]]
+dataset = "staged_tasks_72"
+name = "seed_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "staged_tasks_72"
+name = "seed"
+unit = "count"
+
+[[variables]]
+dataset = "staged_tasks_72"
+name = "mu_ex_kcal_mol"
+unit = "kcal/mol"
+
+[[variables]]
+dataset = "staged_tasks_72"
+name = "radius_A"
+unit = "A"
+
+[[variables]]
+dataset = "staged_tasks_72"
+name = "adams_B"
+unit = "1"
+
+[[variables]]
+dataset = "staged_tasks_72"
+name = "box_x_A"
+unit = "A"
+
+[[variables]]
+dataset = "staged_tasks_72"
+name = "box_y_A"
+unit = "A"
+
+[[variables]]
+dataset = "staged_tasks_72"
+name = "box_z_A"
+unit = "A"
+
+[[variables]]
+dataset = "staged_tasks_72"
+name = "total_physical_waters"
+unit = "waters"
+
+[[variables]]
+dataset = "staged_tasks_72"
+name = "init_sphere_waters"
+unit = "waters"
+
+[[variables]]
+dataset = "staged_tasks_72"
+name = "init_sphere_density_g_mL"
+unit = "g/mL"
+
+[[variables]]
+dataset = "staged_tasks_72"
+name = "min_oo_distance_A"
+unit = "A"
+
+[[variables]]
+dataset = "staged_tasks_72"
+name = "num_ghost_waters"
+unit = "waters"
+
+[[variables]]
+dataset = "staged_tasks_72"
+name = "staging_ok"
+unit = "boolean"
+
+[[variables]]
+dataset = "staged_tasks_72"
+name = "canonical_stage_null_g_mL"
+unit = "g/mL"
+
+[[datasets]]
+id = "adams_algebra_checks_8"
+origin = "computed"
+level = "toy"
+files = ["data/adams_algebra_checks_8.csv"]
+title = "Eight analytical Adams B, sphere-volume, and standard TIP3P mass-density checks cross-verified against csbrt.gci_common"
+
+[[variables]]
+dataset = "adams_algebra_checks_8"
+name = "check_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "adams_algebra_checks_8"
+name = "mu_ex_kcal_mol"
+unit = "kcal/mol"
+
+[[variables]]
+dataset = "adams_algebra_checks_8"
+name = "radius_A"
+unit = "A"
+
+[[variables]]
+dataset = "adams_algebra_checks_8"
+name = "temperature_K"
+unit = "K"
+
+[[variables]]
+dataset = "adams_algebra_checks_8"
+name = "standard_volume_A3"
+unit = "A^3"
+
+[[variables]]
+dataset = "adams_algebra_checks_8"
+name = "adams_B_runner"
+unit = "1"
+
+[[variables]]
+dataset = "adams_algebra_checks_8"
+name = "adams_B_csbrt"
+unit = "1"
+
+[[variables]]
+dataset = "adams_algebra_checks_8"
+name = "abs_b_diff"
+unit = "1"
+
+[[variables]]
+dataset = "adams_algebra_checks_8"
+name = "expected_std_waters"
+unit = "waters"
+
+[[variables]]
+dataset = "adams_algebra_checks_8"
+name = "computed_std_density_g_mL"
+unit = "g/mL"
+
+[[variables]]
+dataset = "adams_algebra_checks_8"
+name = "algebra_ok"
+unit = "boolean"
+
+[[datasets]]
+id = "clean_receipt_fixtures_8"
+origin = "computed"
+level = "toy"
+files = ["data/clean_receipt_fixtures_8.csv"]
+title = "Eight clean synthetic task receipts spanning all three engines and three conditions tested against cluster/check_bulk_engine_ka.py"
+
+[[variables]]
+dataset = "clean_receipt_fixtures_8"
+name = "fixture_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "clean_receipt_fixtures_8"
+name = "engine"
+unit = "identifier"
+
+[[variables]]
+dataset = "clean_receipt_fixtures_8"
+name = "condition"
+unit = "identifier"
+
+[[variables]]
+dataset = "clean_receipt_fixtures_8"
+name = "accepted_moves_total"
+unit = "moves"
+
+[[variables]]
+dataset = "clean_receipt_fixtures_8"
+name = "init_sphere_waters"
+unit = "waters"
+
+[[variables]]
+dataset = "clean_receipt_fixtures_8"
+name = "accepted_ok"
+unit = "boolean"
+
+[[datasets]]
+id = "corrupt_receipt_fixtures_8"
+origin = "computed"
+level = "toy"
+files = ["data/corrupt_receipt_fixtures_8.csv"]
+title = "Eight single-defect corrupt task receipts refused by cluster/check_bulk_engine_ka.py"
+
+[[variables]]
+dataset = "corrupt_receipt_fixtures_8"
+name = "fixture_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "corrupt_receipt_fixtures_8"
+name = "planted_defect"
+unit = "identifier"
+
+[[variables]]
+dataset = "corrupt_receipt_fixtures_8"
+name = "refused_ok"
+unit = "boolean"
+
+[[variables]]
+dataset = "corrupt_receipt_fixtures_8"
+name = "falsely_accepted"
+unit = "boolean"
+
+[[datasets]]
+id = "radial_water_profiles"
+origin = "computed"
+level = "test_case"
+files = ["data/radial_water_profiles.csv"]
+title = "Cumulative radial active water oxygen profiles N(<r) from 0 to 15.0 A for empty_eq, bulk_eq_base, and overfilled_110_base"
+
+[[variables]]
+dataset = "radial_water_profiles"
+name = "radius_bin_A"
+unit = "A"
+
+[[variables]]
+dataset = "radial_water_profiles"
+name = "empty_init_waters"
+unit = "waters"
+
+[[variables]]
+dataset = "radial_water_profiles"
+name = "bulk_base_waters"
+unit = "waters"
+
+[[variables]]
+dataset = "radial_water_profiles"
+name = "overfilled_init_waters"
+unit = "waters"
+
+[[variables]]
+dataset = "radial_water_profiles"
+name = "continuum_std_waters"
+unit = "waters"
+
+# ---------------------------------------------------------------------------
+# Stage-1 Pre-Registered Claims
+# ---------------------------------------------------------------------------
+
+[[relationships]]
+id = "P52_STAGE_KA1_all_72_staged_tasks_and_initial_states_verified_KNOWN_ANSWER"
+x = "staged_tasks_72.staging_ok"
+y = "staged_tasks_72.staging_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.90, 1.0]
+resampling_unit = "task_uid"
+figure = "figures/stage1_bulk_initial_states.png"
+evidence.source = "KNOWN ANSWER: All 72 staged tasks satisfy exact 30.0 x 30.0 x 30.0 A cuboidal periodic box geometry, clash-free O-O spacing (>= 2.35 A), 0 active sphere waters in empty_eq, >= 110 active sphere waters in overfilled_eq, 220 ghost waters, frozen massless dummy center in Loch topologies, and unique RNG seeds."
+
+[[relationships]]
+id = "P52_STAGE_KA2_adams_b_and_density_algebra_exact_KNOWN_ANSWER"
+x = "adams_algebra_checks_8.algebra_ok"
+y = "adams_algebra_checks_8.algebra_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.60, 1.0]
+resampling_unit = "check_id"
+evidence.source = "KNOWN ANSWER: Eight analytical state points verify Adams B(mu_ex, R, V_std, T) against csbrt.gci_common.b_from_mu to < 1e-12 and verify standard TIP3P density rho_std = M_H2O / (N_A * V_std * 1e-24) = 0.985832 g/mL."
+
+[[relationships]]
+id = "P52_STAGE_KA3_all_8_clean_receipt_fixtures_accepted_KNOWN_ANSWER"
+x = "clean_receipt_fixtures_8.accepted_ok"
+y = "clean_receipt_fixtures_8.accepted_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.60, 1.0]
+resampling_unit = "fixture_id"
+evidence.source = "KNOWN ANSWER: Eight clean synthetic receipts covering loch_12a_switch, grand_10a_dispon, and loch_7p5a_somd2 across empty_eq, overfilled_eq, and failing_twin_m5p5 pass cluster/check_bulk_engine_ka.py."
+
+[[relationships]]
+id = "P52_STAGE_FT1_zero_of_8_corrupt_receipt_fixtures_accepted_CONTROL"
+x = "corrupt_receipt_fixtures_8.falsely_accepted"
+y = "corrupt_receipt_fixtures_8.falsely_accepted"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.0, 0.37]
+resampling_unit = "fixture_id"
+evidence.source = "CONTROL: Zero of eight single-defect corrupt receipts (exchange starvation < 50 moves, non-zero empty_eq start, < 110 overfilled_eq start, wrong grand dispersion flag, wrong 7.5 A cutoff, depleted ghost pool < 20, g0 host, and Guard-8 GPU-hour mismatch) are accepted by cluster/check_bulk_engine_ka.py."
+
+[[relationships]]
+id = "P52_STAGE_RC1_canonical_null_sign_flip_24_per_engine_CONTROL"
+x = "staged_tasks_72.canonical_stage_null_g_mL"
+y = "staged_tasks_72.canonical_stage_null_g_mL"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [-0.02, 0.02]
+resampling_unit = "task_uid"
+evidence.source = "RANDOM CONTROL: Row-order-invariant SHA-256 Gaussian null density variates across the 72 staged tasks (24 tasks per engine) remain centered near zero under sign-flip randomization."
+
+
+# Stage-2 Blind Prospective Claims for bulk_tip3p_permeable_engine_ka (`ACT31`, `P52`)
+# Pre-registered on 2026-12-27 BEFORE any GPU run or Stage-2 CSV existed.
+# Scored strictly per engine across N = 8 paired seeds (NEVER averaged across engines).
+# Promote verbatim into context.toml once all 72 task receipts arrive from thira.
+
+[[datasets]]
+id = "gpu_task_receipts_72"
+origin = "computed"
+level = "real"
+files = ["data/gpu_task_receipts_72.csv"]
+title = "Seventy-two completed permeable 8.0 A bulk TIP3P GPU task receipts across three GCMC engines"
+
+[[variables]]
+dataset = "gpu_task_receipts_72"
+name = "task_uid"
+unit = "identifier"
+
+[[variables]]
+dataset = "gpu_task_receipts_72"
+name = "task_id"
+unit = "count"
+
+[[variables]]
+dataset = "gpu_task_receipts_72"
+name = "pack_id"
+unit = "count"
+
+[[variables]]
+dataset = "gpu_task_receipts_72"
+name = "engine"
+unit = "identifier"
+
+[[variables]]
+dataset = "gpu_task_receipts_72"
+name = "condition"
+unit = "identifier"
+
+[[variables]]
+dataset = "gpu_task_receipts_72"
+name = "seed_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "gpu_task_receipts_72"
+name = "seed"
+unit = "count"
+
+[[variables]]
+dataset = "gpu_task_receipts_72"
+name = "mu_ex_kcal_mol"
+unit = "kcal/mol"
+
+[[variables]]
+dataset = "gpu_task_receipts_72"
+name = "init_sphere_waters"
+unit = "waters"
+
+[[variables]]
+dataset = "gpu_task_receipts_72"
+name = "accepted_moves_total"
+unit = "moves"
+
+[[variables]]
+dataset = "gpu_task_receipts_72"
+name = "insertions_total"
+unit = "moves"
+
+[[variables]]
+dataset = "gpu_task_receipts_72"
+name = "deletions_total"
+unit = "moves"
+
+[[variables]]
+dataset = "gpu_task_receipts_72"
+name = "minimum_ghost_pool"
+unit = "waters"
+
+[[variables]]
+dataset = "gpu_task_receipts_72"
+name = "production_cycles_kept"
+unit = "count"
+
+[[variables]]
+dataset = "gpu_task_receipts_72"
+name = "mean_sphere_waters"
+unit = "waters"
+
+[[variables]]
+dataset = "gpu_task_receipts_72"
+name = "equilibrium_density_g_mL"
+unit = "g/mL"
+
+[[variables]]
+dataset = "gpu_task_receipts_72"
+name = "packed_gpu_hours"
+unit = "h"
+
+[[variables]]
+dataset = "gpu_task_receipts_72"
+name = "receipt_ok"
+unit = "boolean"
+
+[[variables]]
+dataset = "gpu_task_receipts_72"
+name = "guard8_ok"
+unit = "boolean"
+
+# --- Engine 1: loch_12a_switch (N = 8 paired seeds) ---
+
+[[datasets]]
+id = "engine_loch_12a_switch_seeds_8"
+origin = "computed"
+level = "real"
+files = ["data/engine_loch_12a_switch_seeds_8.csv"]
+title = "Per-seed permeable 8.0 A bulk TIP3P equilibrium densities and start-state closure for loch_12a_switch across 8 paired seeds"
+
+[[variables]]
+dataset = "engine_loch_12a_switch_seeds_8"
+name = "seed_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "engine_loch_12a_switch_seeds_8"
+name = "empty_eq_waters"
+unit = "waters"
+
+[[variables]]
+dataset = "engine_loch_12a_switch_seeds_8"
+name = "overfilled_eq_waters"
+unit = "waters"
+
+[[variables]]
+dataset = "engine_loch_12a_switch_seeds_8"
+name = "failing_twin_m5p5_waters"
+unit = "waters"
+
+[[variables]]
+dataset = "engine_loch_12a_switch_seeds_8"
+name = "empty_eq_density_g_mL"
+unit = "g/mL"
+
+[[variables]]
+dataset = "engine_loch_12a_switch_seeds_8"
+name = "overfilled_eq_density_g_mL"
+unit = "g/mL"
+
+[[variables]]
+dataset = "engine_loch_12a_switch_seeds_8"
+name = "mean_eq_density_g_mL"
+unit = "g/mL"
+
+[[variables]]
+dataset = "engine_loch_12a_switch_seeds_8"
+name = "overfilled_minus_empty_density_g_mL"
+unit = "g/mL"
+
+[[variables]]
+dataset = "engine_loch_12a_switch_seeds_8"
+name = "failing_twin_m5p5_density_g_mL"
+unit = "g/mL"
+
+[[variables]]
+dataset = "engine_loch_12a_switch_seeds_8"
+name = "m5p5_minus_eq_density_g_mL"
+unit = "g/mL"
+
+[[variables]]
+dataset = "engine_loch_12a_switch_seeds_8"
+name = "min_accepted_moves_across_3"
+unit = "moves"
+
+[[variables]]
+dataset = "engine_loch_12a_switch_seeds_8"
+name = "canonical_null_g_mL"
+unit = "g/mL"
+
+# --- Engine 2: grand_10a_dispon (N = 8 paired seeds) ---
+
+[[datasets]]
+id = "engine_grand_10a_dispon_seeds_8"
+origin = "computed"
+level = "real"
+files = ["data/engine_grand_10a_dispon_seeds_8.csv"]
+title = "Per-seed permeable 8.0 A bulk TIP3P equilibrium densities and start-state closure for grand_10a_dispon across 8 paired seeds"
+
+[[variables]]
+dataset = "engine_grand_10a_dispon_seeds_8"
+name = "seed_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "engine_grand_10a_dispon_seeds_8"
+name = "empty_eq_waters"
+unit = "waters"
+
+[[variables]]
+dataset = "engine_grand_10a_dispon_seeds_8"
+name = "overfilled_eq_waters"
+unit = "waters"
+
+[[variables]]
+dataset = "engine_grand_10a_dispon_seeds_8"
+name = "failing_twin_m5p5_waters"
+unit = "waters"
+
+[[variables]]
+dataset = "engine_grand_10a_dispon_seeds_8"
+name = "empty_eq_density_g_mL"
+unit = "g/mL"
+
+[[variables]]
+dataset = "engine_grand_10a_dispon_seeds_8"
+name = "overfilled_eq_density_g_mL"
+unit = "g/mL"
+
+[[variables]]
+dataset = "engine_grand_10a_dispon_seeds_8"
+name = "mean_eq_density_g_mL"
+unit = "g/mL"
+
+[[variables]]
+dataset = "engine_grand_10a_dispon_seeds_8"
+name = "overfilled_minus_empty_density_g_mL"
+unit = "g/mL"
+
+[[variables]]
+dataset = "engine_grand_10a_dispon_seeds_8"
+name = "failing_twin_m5p5_density_g_mL"
+unit = "g/mL"
+
+[[variables]]
+dataset = "engine_grand_10a_dispon_seeds_8"
+name = "m5p5_minus_eq_density_g_mL"
+unit = "g/mL"
+
+[[variables]]
+dataset = "engine_grand_10a_dispon_seeds_8"
+name = "min_accepted_moves_across_3"
+unit = "moves"
+
+[[variables]]
+dataset = "engine_grand_10a_dispon_seeds_8"
+name = "canonical_null_g_mL"
+unit = "g/mL"
+
+# --- Engine 3: loch_7p5a_somd2 (N = 8 paired seeds) ---
+
+[[datasets]]
+id = "engine_loch_7p5a_somd2_seeds_8"
+origin = "computed"
+level = "real"
+files = ["data/engine_loch_7p5a_somd2_seeds_8.csv"]
+title = "Per-seed permeable 8.0 A bulk TIP3P equilibrium densities and start-state closure for loch_7p5a_somd2 across 8 paired seeds"
+
+[[variables]]
+dataset = "engine_loch_7p5a_somd2_seeds_8"
+name = "seed_id"
+unit = "identifier"
+
+[[variables]]
+dataset = "engine_loch_7p5a_somd2_seeds_8"
+name = "empty_eq_waters"
+unit = "waters"
+
+[[variables]]
+dataset = "engine_loch_7p5a_somd2_seeds_8"
+name = "overfilled_eq_waters"
+unit = "waters"
+
+[[variables]]
+dataset = "engine_loch_7p5a_somd2_seeds_8"
+name = "failing_twin_m5p5_waters"
+unit = "waters"
+
+[[variables]]
+dataset = "engine_loch_7p5a_somd2_seeds_8"
+name = "empty_eq_density_g_mL"
+unit = "g/mL"
+
+[[variables]]
+dataset = "engine_loch_7p5a_somd2_seeds_8"
+name = "overfilled_eq_density_g_mL"
+unit = "g/mL"
+
+[[variables]]
+dataset = "engine_loch_7p5a_somd2_seeds_8"
+name = "mean_eq_density_g_mL"
+unit = "g/mL"
+
+[[variables]]
+dataset = "engine_loch_7p5a_somd2_seeds_8"
+name = "overfilled_minus_empty_density_g_mL"
+unit = "g/mL"
+
+[[variables]]
+dataset = "engine_loch_7p5a_somd2_seeds_8"
+name = "failing_twin_m5p5_density_g_mL"
+unit = "g/mL"
+
+[[variables]]
+dataset = "engine_loch_7p5a_somd2_seeds_8"
+name = "m5p5_minus_eq_density_g_mL"
+unit = "g/mL"
+
+[[variables]]
+dataset = "engine_loch_7p5a_somd2_seeds_8"
+name = "min_accepted_moves_across_3"
+unit = "moves"
+
+[[variables]]
+dataset = "engine_loch_7p5a_somd2_seeds_8"
+name = "canonical_null_g_mL"
+unit = "g/mL"
+
+# ---------------------------------------------------------------------------
+# Stage-2 Pre-Registered Claims (Run-Level Integrity + Per-Engine Claims)
+# ---------------------------------------------------------------------------
+
+[[relationships]]
+id = "P52_EXEC_KA1_all_72_gpu_receipts_and_exchange_floor_verified_KNOWN_ANSWER"
+x = "gpu_task_receipts_72.receipt_ok"
+y = "gpu_task_receipts_72.receipt_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.90, 1.0]
+resampling_unit = "task_uid"
+evidence.source = "KNOWN ANSWER: All 72 GPU task receipts pass cluster/check_bulk_engine_ka.py content verification, including >= 50 accepted GCMC exchanges, >= 20 ghost headroom, exact initial water counts, and live OpenMM nonbonded readbacks."
+
+[[relationships]]
+id = "P52_EXEC_KA2_all_72_guard8_packed_gpu_hours_reconciled_KNOWN_ANSWER"
+x = "gpu_task_receipts_72.guard8_ok"
+y = "gpu_task_receipts_72.guard8_ok"
+kind = "value"
+method = "binomial_count"
+claimed_range = [0.90, 1.0]
+resampling_unit = "task_uid"
+evidence.source = "KNOWN ANSWER: All 72 GPU task receipts reconcile packed_gpu_hours against wall_seconds * gres_gpu / (3600 * 4) within 1.5e-3 h under single-thread K = 4 GPU packing."
+
+# --- loch_12a_switch (N = 8 paired seeds) ---
+
+[[relationships]]
+id = "P52_L12_CLOSURE_KA_overfilled_minus_empty_density_zero_KNOWN_ANSWER"
+x = "engine_loch_12a_switch_seeds_8.overfilled_minus_empty_density_g_mL"
+y = "engine_loch_12a_switch_seeds_8.overfilled_minus_empty_density_g_mL"
+kind = "value"
+method = "mean"
+claimed_range = [-0.03, 0.03]
+resampling_unit = "seed_id"
+figure = "figures/bulk_engine_density_closure.png"
+evidence.source = "KNOWN ANSWER: On loch_12a_switch (300.0 K, 12.0 A PME, 10 to 12 A switch, no dispersion correction), paired overfilled (110 waters) minus empty (0 waters) equilibrium sphere density converges within [-0.03, 0.03] g/mL across 8 paired seeds."
+
+[[relationships]]
+id = "P52_L12_DENSITY_mean_eq_reproduces_bulk_tip3p"
+x = "engine_loch_12a_switch_seeds_8.mean_eq_density_g_mL"
+y = "engine_loch_12a_switch_seeds_8.mean_eq_density_g_mL"
+kind = "value"
+method = "mean"
+claimed_range = [0.9558, 1.0158]
+resampling_unit = "seed_id"
+figure = "figures/bulk_engine_density_closure.png"
+evidence.source = "PRIMARY TEST: On loch_12a_switch, mu_ex = -6.09 kcal/mol and V_std = 30.345 A^3 reproduce standard bulk TIP3P density within [0.9558, 1.0158] g/mL (0.985832 +- 0.0300 g/mL) in a permeable 8.0 A sphere at 300.0 K across 8 seeds."
+
+[[relationships]]
+id = "P52_L12_FAILTWIN_m5p5_shifted_mu_outside_bulk_band"
+x = "engine_loch_12a_switch_seeds_8.failing_twin_m5p5_density_g_mL"
+y = "engine_loch_12a_switch_seeds_8.failing_twin_m5p5_density_g_mL"
+kind = "value"
+method = "mean"
+claimed_range = [0.9558, 1.0158]
+resampling_unit = "seed_id"
+figure = "figures/bulk_engine_density_closure.png"
+evidence.source = "FAILING TWIN PREDICTION (designed to come back refuted): Shifting mu_ex by +0.59 kcal/mol to -5.50 kcal/mol on loch_12a_switch drives equilibrium sphere density outside the [0.9558, 1.0158] g/mL bulk TIP3P band, proving the test can fail."
+
+[[relationships]]
+id = "P52_L12_SHIFT_POS_m5p5_minus_eq_density_positive_CONTROL"
+x = "engine_loch_12a_switch_seeds_8.m5p5_minus_eq_density_g_mL"
+y = "engine_loch_12a_switch_seeds_8.m5p5_minus_eq_density_g_mL"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [0.03, 0.25]
+resampling_unit = "seed_id"
+evidence.source = "POSITIVE SHIFT CONTROL: Shifting mu_ex from -6.09 to -5.50 kcal/mol on loch_12a_switch increases paired sphere density by [0.03, 0.25] g/mL across 8 paired seeds (exact 2^8 = 256 sign-flip patterns, N = 8 >= 6)."
+
+[[relationships]]
+id = "P52_L12_RC_canonical_null_sign_flip_CONTROL"
+x = "engine_loch_12a_switch_seeds_8.canonical_null_g_mL"
+y = "engine_loch_12a_switch_seeds_8.canonical_null_g_mL"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [-0.02, 0.02]
+resampling_unit = "seed_id"
+evidence.source = "RANDOM CONTROL: Row-order-invariant SHA-256 Gaussian null variates across the 8 loch_12a_switch seeds remain within [-0.02, 0.02] g/mL under exact 2^8 = 256 sign-flip enumeration."
+
+# --- grand_10a_dispon (N = 8 paired seeds) ---
+
+[[relationships]]
+id = "P52_G10_CLOSURE_KA_overfilled_minus_empty_density_zero_KNOWN_ANSWER"
+x = "engine_grand_10a_dispon_seeds_8.overfilled_minus_empty_density_g_mL"
+y = "engine_grand_10a_dispon_seeds_8.overfilled_minus_empty_density_g_mL"
+kind = "value"
+method = "mean"
+claimed_range = [-0.03, 0.03]
+resampling_unit = "seed_id"
+figure = "figures/bulk_engine_density_closure.png"
+evidence.source = "KNOWN ANSWER: On grand_10a_dispon (grand 1.1.0 StandardGCMCSphereSampler, 300.0 K, 10.0 A PME, no switch, long-range LJ dispersion correction on), paired overfilled minus empty equilibrium sphere density converges within [-0.03, 0.03] g/mL across 8 paired seeds."
+
+[[relationships]]
+id = "P52_G10_DENSITY_mean_eq_reproduces_bulk_tip3p"
+x = "engine_grand_10a_dispon_seeds_8.mean_eq_density_g_mL"
+y = "engine_grand_10a_dispon_seeds_8.mean_eq_density_g_mL"
+kind = "value"
+method = "mean"
+claimed_range = [0.9558, 1.0158]
+resampling_unit = "seed_id"
+figure = "figures/bulk_engine_density_closure.png"
+evidence.source = "PRIMARY TEST: On grand_10a_dispon, mu_ex = -6.09 kcal/mol and V_std = 30.345 A^3 are tested against the [0.9558, 1.0158] g/mL bulk TIP3P band in a permeable 8.0 A sphere at 300.0 K across 8 seeds."
+
+[[relationships]]
+id = "P52_G10_FAILTWIN_m5p5_shifted_mu_outside_bulk_band"
+x = "engine_grand_10a_dispon_seeds_8.failing_twin_m5p5_density_g_mL"
+y = "engine_grand_10a_dispon_seeds_8.failing_twin_m5p5_density_g_mL"
+kind = "value"
+method = "mean"
+claimed_range = [0.9558, 1.0158]
+resampling_unit = "seed_id"
+figure = "figures/bulk_engine_density_closure.png"
+evidence.source = "FAILING TWIN PREDICTION (designed to come back refuted): Shifting mu_ex by +0.59 kcal/mol to -5.50 kcal/mol on grand_10a_dispon drives equilibrium sphere density outside the [0.9558, 1.0158] g/mL bulk TIP3P band."
+
+[[relationships]]
+id = "P52_G10_SHIFT_POS_m5p5_minus_eq_density_positive_CONTROL"
+x = "engine_grand_10a_dispon_seeds_8.m5p5_minus_eq_density_g_mL"
+y = "engine_grand_10a_dispon_seeds_8.m5p5_minus_eq_density_g_mL"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [0.03, 0.25]
+resampling_unit = "seed_id"
+evidence.source = "POSITIVE SHIFT CONTROL: Shifting mu_ex from -6.09 to -5.50 kcal/mol on grand_10a_dispon increases paired sphere density by [0.03, 0.25] g/mL across 8 paired seeds (exact 2^8 = 256 sign-flip patterns, N = 8 >= 6)."
+
+[[relationships]]
+id = "P52_G10_RC_canonical_null_sign_flip_CONTROL"
+x = "engine_grand_10a_dispon_seeds_8.canonical_null_g_mL"
+y = "engine_grand_10a_dispon_seeds_8.canonical_null_g_mL"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [-0.02, 0.02]
+resampling_unit = "seed_id"
+evidence.source = "RANDOM CONTROL: Row-order-invariant SHA-256 Gaussian null variates across the 8 grand_10a_dispon seeds remain within [-0.02, 0.02] g/mL under exact 2^8 = 256 sign-flip enumeration."
+
+# --- loch_7p5a_somd2 (N = 8 paired seeds) ---
+
+[[relationships]]
+id = "P52_L75_CLOSURE_KA_overfilled_minus_empty_density_zero_KNOWN_ANSWER"
+x = "engine_loch_7p5a_somd2_seeds_8.overfilled_minus_empty_density_g_mL"
+y = "engine_loch_7p5a_somd2_seeds_8.overfilled_minus_empty_density_g_mL"
+kind = "value"
+method = "mean"
+claimed_range = [-0.03, 0.03]
+resampling_unit = "seed_id"
+figure = "figures/bulk_engine_density_closure.png"
+evidence.source = "KNOWN ANSWER: On loch_7p5a_somd2 (300.0 K, SOMD2 7.5 A PME cutoff, no switch, no dispersion correction), paired overfilled minus empty equilibrium sphere density converges within [-0.03, 0.03] g/mL across 8 paired seeds."
+
+[[relationships]]
+id = "P52_L75_DENSITY_mean_eq_reproduces_bulk_tip3p"
+x = "engine_loch_7p5a_somd2_seeds_8.mean_eq_density_g_mL"
+y = "engine_loch_7p5a_somd2_seeds_8.mean_eq_density_g_mL"
+kind = "value"
+method = "mean"
+claimed_range = [0.9558, 1.0158]
+resampling_unit = "seed_id"
+figure = "figures/bulk_engine_density_closure.png"
+evidence.source = "PRIMARY TEST: On loch_7p5a_somd2, mu_ex = -6.09 kcal/mol and V_std = 30.345 A^3 are tested against the [0.9558, 1.0158] g/mL bulk TIP3P band in a permeable 8.0 A sphere at 300.0 K across 8 seeds (testing whether the shorter 7.5 A unswitched LJ cutoff shifts density)."
+
+[[relationships]]
+id = "P52_L75_FAILTWIN_m5p5_shifted_mu_outside_bulk_band"
+x = "engine_loch_7p5a_somd2_seeds_8.failing_twin_m5p5_density_g_mL"
+y = "engine_loch_7p5a_somd2_seeds_8.failing_twin_m5p5_density_g_mL"
+kind = "value"
+method = "mean"
+claimed_range = [0.9558, 1.0158]
+resampling_unit = "seed_id"
+figure = "figures/bulk_engine_density_closure.png"
+evidence.source = "FAILING TWIN PREDICTION (designed to come back refuted): Shifting mu_ex by +0.59 kcal/mol to -5.50 kcal/mol on loch_7p5a_somd2 drives equilibrium sphere density outside the [0.9558, 1.0158] g/mL bulk TIP3P band."
+
+[[relationships]]
+id = "P52_L75_SHIFT_POS_m5p5_minus_eq_density_positive_CONTROL"
+x = "engine_loch_7p5a_somd2_seeds_8.m5p5_minus_eq_density_g_mL"
+y = "engine_loch_7p5a_somd2_seeds_8.m5p5_minus_eq_density_g_mL"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [0.03, 0.25]
+resampling_unit = "seed_id"
+evidence.source = "POSITIVE SHIFT CONTROL: Shifting mu_ex from -6.09 to -5.50 kcal/mol on loch_7p5a_somd2 increases paired sphere density by [0.03, 0.25] g/mL across 8 paired seeds (exact 2^8 = 256 sign-flip patterns, N = 8 >= 6)."
+
+[[relationships]]
+id = "P52_L75_RC_canonical_null_sign_flip_CONTROL"
+x = "engine_loch_7p5a_somd2_seeds_8.canonical_null_g_mL"
+y = "engine_loch_7p5a_somd2_seeds_8.canonical_null_g_mL"
+kind = "value"
+method = "sign_flip_mean"
+claimed_range = [-0.02, 0.02]
+resampling_unit = "seed_id"
+evidence.source = "RANDOM CONTROL: Row-order-invariant SHA-256 Gaussian null variates across the 8 loch_7p5a_somd2 seeds remain within [-0.02, 0.02] g/mL under exact 2^8 = 256 sign-flip enumeration."

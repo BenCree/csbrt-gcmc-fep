@@ -1,0 +1,3 @@
+# Figure Commentary: Companion Final In-Sphere 3D Water Oxygen Slices Across Engines (`seed_00`)
+
+**Caption:** Equatorial `5.0 A`-thick slab (`|z - 15.0| <= 2.5 A`) inside the permeable `R = 8.0 A` GCMC sphere at the end of production for `seed_00` across the three engines: **a**, `loch_12a_switch`; **b**, `grand_10a_dispon`; **c**, `loch_7p5a_somd2`. Blue circles: final active water oxygen positions from `empty_eq` (`0` initial sphere waters). Green circles: final active water oxygen positions from `overfilled_eq` (`110` initial sphere waters). Black dashed circle: permeable `R = 8.0 A` sphere boundary. No error bars apply to single coordinate frames.

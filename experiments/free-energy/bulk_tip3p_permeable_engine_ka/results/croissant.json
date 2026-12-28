@@ -1,0 +1,2526 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "containedIn": "cr:containedIn",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "prov": "http://www.w3.org/ns/prov#",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "sc": "https://schema.org/",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform",
+    "cc": "https://w3id.org/claimcheck/ns#"
+  },
+  "@type": "sc:Dataset",
+  "conformsTo": "http://mlcommons.org/croissant/1.1",
+  "name": "bulk_tip3p_permeable_engine_ka",
+  "description": "Permeable 8.0 A Bulk TIP3P Equilibrium Density Known-Answer Test Across Three GCMC Engine Configurations",
+  "https://w3id.org/claimcheck/ns#context": "Pre-registered on 2026-12-27 before any output CSV or GPU receipt existed.\n\n1. Question: Do excess chemical potential -6.09 kcal/mol and standard volume 30.345 A^3 reproduce bulk TIP3P water density (0.985832 g/mL) in an unrestrained 8.0 A sphere at 300.0 K across three GCMC engines, scored separately per engine, while refuting -5.50 kcal/mol?\n2. Files, rows, and independent units: Stage 1 writes data/staged_tasks_72.csv (72 rows, task_uid) and three 8-row control tables (check_id, fixture_id); Stage 2 writes data/gpu_task_receipts_72.csv (72 rows, task_uid) and three per-engine 8-row tables (seed_id).\n3. Method and choices: Coupled muVT GCMC and 300.0 K Langevin dynamics inside a permeable 8.0 A sphere centered at (15.0, 15.0, 15.0) A in a 30.0 x 30.0 x 30.0 A cuboidal TIP3P box (220 ghosts) across loch_12a_switch (500 cycles, 1.00 ns), grand_10a_dispon (400 cycles, 0.80 ns, explicit custom_nb_force long-range dispersion fix), and loch_7p5a_somd2 (500 cycles, 1.00 ns, 7.5 A cutoff), packed K = 4 workers per GPU.\n4. Controls: Known answers check 72 staged tasks, 8 Adams B and density identities, and 8 clean receipts; negative controls refuse 8 corrupt receipts and test -5.50 kcal/mol; random controls apply exact or seeded sign_flip_mean over canonically ordered units.\n5. Units: Sphere mass density carries g/mL; water counts carry waters; chemical potential carries kcal/mol; distances carry A; volume carries A^3; temperature carries K; accepted exchanges carry moves; packed GPU cost carries h.\n6. Cost: Stage 1 runs on local paros CPU (0 GPU-h); Stage 2 runs 18 K = 4 SLURM GPU array tasks on thira (~18 to 32 GPU-h total).",
+  "license": "CC-BY-4.0",
+  "version": "0.1.0",
+  "datePublished": "2026-12-27",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_staged_tasks_72_csv",
+      "name": "data_staged_tasks_72_csv",
+      "contentUrl": "../data/staged_tasks_72.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "3c23f72c0dc7a369644332aa8915aed16661c5e39fb5d7d99e5016ad02482f68",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_adams_algebra_checks_8_csv",
+      "name": "data_adams_algebra_checks_8_csv",
+      "contentUrl": "../data/adams_algebra_checks_8.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "c43faa23b9cec94647964e4602cbcedb7d891415726f764afae16d451ac117a5",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "toy"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_clean_receipt_fixtures_8_csv",
+      "name": "data_clean_receipt_fixtures_8_csv",
+      "contentUrl": "../data/clean_receipt_fixtures_8.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "3d5f7e21e6a2f6a2cdff3bae17843e0847e7a48531aefb75496252835a58c182",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "toy"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_corrupt_receipt_fixtures_8_csv",
+      "name": "data_corrupt_receipt_fixtures_8_csv",
+      "contentUrl": "../data/corrupt_receipt_fixtures_8.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "fa364aeeb489e4641de9ab3bd6357be32029832ecaea6fe0546dd7939cd09083",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "toy"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_radial_water_profiles_csv",
+      "name": "data_radial_water_profiles_csv",
+      "contentUrl": "../data/radial_water_profiles.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "ea4309cd5742e1d851651265c0db4a999e8d7a701b056e03076596caa0de4096",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "test_case"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_gpu_task_receipts_72_csv",
+      "name": "data_gpu_task_receipts_72_csv",
+      "contentUrl": "../data/gpu_task_receipts_72.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "7069d95a1d386d916f26525e2608b757f7622de721894b88674315f724ae9050",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "real"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_engine_loch_12a_switch_seeds_8_csv",
+      "name": "data_engine_loch_12a_switch_seeds_8_csv",
+      "contentUrl": "../data/engine_loch_12a_switch_seeds_8.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "14c15e9cec73ef846722518f58f3cedcb1a3da550df77fd914ecda079e164d29",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "real"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_engine_grand_10a_dispon_seeds_8_csv",
+      "name": "data_engine_grand_10a_dispon_seeds_8_csv",
+      "contentUrl": "../data/engine_grand_10a_dispon_seeds_8.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "26a1bd8bce91b5988b0a39b8bc653e2b87da8468000648cc3da09a5899698ccb",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "real"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "data_engine_loch_7p5a_somd2_seeds_8_csv",
+      "name": "data_engine_loch_7p5a_somd2_seeds_8_csv",
+      "contentUrl": "../data/engine_loch_7p5a_somd2_seeds_8.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "00a0293b3a602e80e2f2fb06c04d897e534bed135594de1b37fb568b5a956e6e",
+      "https://w3id.org/claimcheck/ns#origin": "computed",
+      "https://w3id.org/claimcheck/ns#level": "real"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_staged_tasks_72_csv_records",
+      "name": "data_staged_tasks_72_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "staged_tasks_72",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_tasks_72_csv_records/task_uid",
+          "name": "task_uid",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_tasks_72_csv"
+            },
+            "extract": {
+              "column": "task_uid"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_tasks_72_csv_records/task_id",
+          "name": "task_id",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_tasks_72_csv"
+            },
+            "extract": {
+              "column": "task_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "count",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_tasks_72_csv_records/pack_id",
+          "name": "pack_id",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_tasks_72_csv"
+            },
+            "extract": {
+              "column": "pack_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "count",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_tasks_72_csv_records/engine",
+          "name": "engine",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_tasks_72_csv"
+            },
+            "extract": {
+              "column": "engine"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_tasks_72_csv_records/condition",
+          "name": "condition",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_tasks_72_csv"
+            },
+            "extract": {
+              "column": "condition"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_tasks_72_csv_records/seed_id",
+          "name": "seed_id",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_tasks_72_csv"
+            },
+            "extract": {
+              "column": "seed_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_tasks_72_csv_records/seed",
+          "name": "seed",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_tasks_72_csv"
+            },
+            "extract": {
+              "column": "seed"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "count",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_tasks_72_csv_records/mu_ex_kcal_mol",
+          "name": "mu_ex_kcal_mol",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_tasks_72_csv"
+            },
+            "extract": {
+              "column": "mu_ex_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_tasks_72_csv_records/radius_A",
+          "name": "radius_A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_tasks_72_csv"
+            },
+            "extract": {
+              "column": "radius_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_tasks_72_csv_records/adams_B",
+          "name": "adams_B",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_tasks_72_csv"
+            },
+            "extract": {
+              "column": "adams_B"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_tasks_72_csv_records/box_x_A",
+          "name": "box_x_A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_tasks_72_csv"
+            },
+            "extract": {
+              "column": "box_x_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_tasks_72_csv_records/box_y_A",
+          "name": "box_y_A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_tasks_72_csv"
+            },
+            "extract": {
+              "column": "box_y_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_tasks_72_csv_records/box_z_A",
+          "name": "box_z_A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_tasks_72_csv"
+            },
+            "extract": {
+              "column": "box_z_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_tasks_72_csv_records/total_physical_waters",
+          "name": "total_physical_waters",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_tasks_72_csv"
+            },
+            "extract": {
+              "column": "total_physical_waters"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_tasks_72_csv_records/init_sphere_waters",
+          "name": "init_sphere_waters",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_tasks_72_csv"
+            },
+            "extract": {
+              "column": "init_sphere_waters"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_tasks_72_csv_records/init_sphere_density_g_mL",
+          "name": "init_sphere_density_g_mL",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_tasks_72_csv"
+            },
+            "extract": {
+              "column": "init_sphere_density_g_mL"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "g/mL",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_tasks_72_csv_records/min_oo_distance_A",
+          "name": "min_oo_distance_A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_tasks_72_csv"
+            },
+            "extract": {
+              "column": "min_oo_distance_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_tasks_72_csv_records/num_ghost_waters",
+          "name": "num_ghost_waters",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_tasks_72_csv"
+            },
+            "extract": {
+              "column": "num_ghost_waters"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_tasks_72_csv_records/staging_ok",
+          "name": "staging_ok",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_tasks_72_csv"
+            },
+            "extract": {
+              "column": "staging_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "boolean",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_staged_tasks_72_csv_records/canonical_stage_null_g_mL",
+          "name": "canonical_stage_null_g_mL",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_staged_tasks_72_csv"
+            },
+            "extract": {
+              "column": "canonical_stage_null_g_mL"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "g/mL",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Seventy-two staged permeable 8.0 A bulk TIP3P tasks across three GCMC engines, three initial/chemical-potential conditions, and eight seeds"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_adams_algebra_checks_8_csv_records",
+      "name": "data_adams_algebra_checks_8_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "adams_algebra_checks_8",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_adams_algebra_checks_8_csv_records/check_id",
+          "name": "check_id",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_adams_algebra_checks_8_csv"
+            },
+            "extract": {
+              "column": "check_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_adams_algebra_checks_8_csv_records/mu_ex_kcal_mol",
+          "name": "mu_ex_kcal_mol",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_adams_algebra_checks_8_csv"
+            },
+            "extract": {
+              "column": "mu_ex_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_adams_algebra_checks_8_csv_records/radius_A",
+          "name": "radius_A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_adams_algebra_checks_8_csv"
+            },
+            "extract": {
+              "column": "radius_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_adams_algebra_checks_8_csv_records/temperature_K",
+          "name": "temperature_K",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_adams_algebra_checks_8_csv"
+            },
+            "extract": {
+              "column": "temperature_K"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "K",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_adams_algebra_checks_8_csv_records/standard_volume_A3",
+          "name": "standard_volume_A3",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_adams_algebra_checks_8_csv"
+            },
+            "extract": {
+              "column": "standard_volume_A3"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A^3",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_adams_algebra_checks_8_csv_records/adams_B_runner",
+          "name": "adams_B_runner",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_adams_algebra_checks_8_csv"
+            },
+            "extract": {
+              "column": "adams_B_runner"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_adams_algebra_checks_8_csv_records/adams_B_csbrt",
+          "name": "adams_B_csbrt",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_adams_algebra_checks_8_csv"
+            },
+            "extract": {
+              "column": "adams_B_csbrt"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_adams_algebra_checks_8_csv_records/abs_b_diff",
+          "name": "abs_b_diff",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_adams_algebra_checks_8_csv"
+            },
+            "extract": {
+              "column": "abs_b_diff"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "1",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_adams_algebra_checks_8_csv_records/expected_std_waters",
+          "name": "expected_std_waters",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_adams_algebra_checks_8_csv"
+            },
+            "extract": {
+              "column": "expected_std_waters"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_adams_algebra_checks_8_csv_records/computed_std_density_g_mL",
+          "name": "computed_std_density_g_mL",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_adams_algebra_checks_8_csv"
+            },
+            "extract": {
+              "column": "computed_std_density_g_mL"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "g/mL",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_adams_algebra_checks_8_csv_records/algebra_ok",
+          "name": "algebra_ok",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_adams_algebra_checks_8_csv"
+            },
+            "extract": {
+              "column": "algebra_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "boolean",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Eight analytical Adams B, sphere-volume, and standard TIP3P mass-density checks cross-verified against csbrt.gci_common"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_clean_receipt_fixtures_8_csv_records",
+      "name": "data_clean_receipt_fixtures_8_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "clean_receipt_fixtures_8",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_clean_receipt_fixtures_8_csv_records/fixture_id",
+          "name": "fixture_id",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_clean_receipt_fixtures_8_csv"
+            },
+            "extract": {
+              "column": "fixture_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_clean_receipt_fixtures_8_csv_records/engine",
+          "name": "engine",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_clean_receipt_fixtures_8_csv"
+            },
+            "extract": {
+              "column": "engine"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_clean_receipt_fixtures_8_csv_records/condition",
+          "name": "condition",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_clean_receipt_fixtures_8_csv"
+            },
+            "extract": {
+              "column": "condition"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_clean_receipt_fixtures_8_csv_records/accepted_moves_total",
+          "name": "accepted_moves_total",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_clean_receipt_fixtures_8_csv"
+            },
+            "extract": {
+              "column": "accepted_moves_total"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "moves",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_clean_receipt_fixtures_8_csv_records/init_sphere_waters",
+          "name": "init_sphere_waters",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_clean_receipt_fixtures_8_csv"
+            },
+            "extract": {
+              "column": "init_sphere_waters"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_clean_receipt_fixtures_8_csv_records/accepted_ok",
+          "name": "accepted_ok",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_clean_receipt_fixtures_8_csv"
+            },
+            "extract": {
+              "column": "accepted_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "boolean",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Eight clean synthetic task receipts spanning all three engines and three conditions tested against cluster/check_bulk_engine_ka.py"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_corrupt_receipt_fixtures_8_csv_records",
+      "name": "data_corrupt_receipt_fixtures_8_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "corrupt_receipt_fixtures_8",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_corrupt_receipt_fixtures_8_csv_records/fixture_id",
+          "name": "fixture_id",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_corrupt_receipt_fixtures_8_csv"
+            },
+            "extract": {
+              "column": "fixture_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_corrupt_receipt_fixtures_8_csv_records/planted_defect",
+          "name": "planted_defect",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_corrupt_receipt_fixtures_8_csv"
+            },
+            "extract": {
+              "column": "planted_defect"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_corrupt_receipt_fixtures_8_csv_records/refused_ok",
+          "name": "refused_ok",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_corrupt_receipt_fixtures_8_csv"
+            },
+            "extract": {
+              "column": "refused_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "boolean",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_corrupt_receipt_fixtures_8_csv_records/falsely_accepted",
+          "name": "falsely_accepted",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_corrupt_receipt_fixtures_8_csv"
+            },
+            "extract": {
+              "column": "falsely_accepted"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "boolean",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Eight single-defect corrupt task receipts refused by cluster/check_bulk_engine_ka.py"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_radial_water_profiles_csv_records",
+      "name": "data_radial_water_profiles_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "radial_water_profiles",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_radial_water_profiles_csv_records/radius_bin_A",
+          "name": "radius_bin_A",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_radial_water_profiles_csv"
+            },
+            "extract": {
+              "column": "radius_bin_A"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "A",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_radial_water_profiles_csv_records/empty_init_waters",
+          "name": "empty_init_waters",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_radial_water_profiles_csv"
+            },
+            "extract": {
+              "column": "empty_init_waters"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_radial_water_profiles_csv_records/bulk_base_waters",
+          "name": "bulk_base_waters",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_radial_water_profiles_csv"
+            },
+            "extract": {
+              "column": "bulk_base_waters"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_radial_water_profiles_csv_records/overfilled_init_waters",
+          "name": "overfilled_init_waters",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_radial_water_profiles_csv"
+            },
+            "extract": {
+              "column": "overfilled_init_waters"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_radial_water_profiles_csv_records/continuum_std_waters",
+          "name": "continuum_std_waters",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_radial_water_profiles_csv"
+            },
+            "extract": {
+              "column": "continuum_std_waters"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Cumulative radial active water oxygen profiles N(<r) from 0 to 15.0 A for empty_eq, bulk_eq_base, and overfilled_110_base"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_gpu_task_receipts_72_csv_records",
+      "name": "data_gpu_task_receipts_72_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "gpu_task_receipts_72",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_gpu_task_receipts_72_csv_records/task_uid",
+          "name": "task_uid",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_gpu_task_receipts_72_csv"
+            },
+            "extract": {
+              "column": "task_uid"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_gpu_task_receipts_72_csv_records/task_id",
+          "name": "task_id",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_gpu_task_receipts_72_csv"
+            },
+            "extract": {
+              "column": "task_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "count",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_gpu_task_receipts_72_csv_records/pack_id",
+          "name": "pack_id",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_gpu_task_receipts_72_csv"
+            },
+            "extract": {
+              "column": "pack_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "count",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_gpu_task_receipts_72_csv_records/engine",
+          "name": "engine",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_gpu_task_receipts_72_csv"
+            },
+            "extract": {
+              "column": "engine"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_gpu_task_receipts_72_csv_records/condition",
+          "name": "condition",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_gpu_task_receipts_72_csv"
+            },
+            "extract": {
+              "column": "condition"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_gpu_task_receipts_72_csv_records/seed_id",
+          "name": "seed_id",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_gpu_task_receipts_72_csv"
+            },
+            "extract": {
+              "column": "seed_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_gpu_task_receipts_72_csv_records/seed",
+          "name": "seed",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_gpu_task_receipts_72_csv"
+            },
+            "extract": {
+              "column": "seed"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "count",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_gpu_task_receipts_72_csv_records/mu_ex_kcal_mol",
+          "name": "mu_ex_kcal_mol",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_gpu_task_receipts_72_csv"
+            },
+            "extract": {
+              "column": "mu_ex_kcal_mol"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "kcal/mol",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_gpu_task_receipts_72_csv_records/init_sphere_waters",
+          "name": "init_sphere_waters",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_gpu_task_receipts_72_csv"
+            },
+            "extract": {
+              "column": "init_sphere_waters"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_gpu_task_receipts_72_csv_records/accepted_moves_total",
+          "name": "accepted_moves_total",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_gpu_task_receipts_72_csv"
+            },
+            "extract": {
+              "column": "accepted_moves_total"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "moves",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_gpu_task_receipts_72_csv_records/insertions_total",
+          "name": "insertions_total",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_gpu_task_receipts_72_csv"
+            },
+            "extract": {
+              "column": "insertions_total"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "moves",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_gpu_task_receipts_72_csv_records/deletions_total",
+          "name": "deletions_total",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_gpu_task_receipts_72_csv"
+            },
+            "extract": {
+              "column": "deletions_total"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "moves",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_gpu_task_receipts_72_csv_records/minimum_ghost_pool",
+          "name": "minimum_ghost_pool",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_gpu_task_receipts_72_csv"
+            },
+            "extract": {
+              "column": "minimum_ghost_pool"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_gpu_task_receipts_72_csv_records/production_cycles_kept",
+          "name": "production_cycles_kept",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_gpu_task_receipts_72_csv"
+            },
+            "extract": {
+              "column": "production_cycles_kept"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "count",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_gpu_task_receipts_72_csv_records/mean_sphere_waters",
+          "name": "mean_sphere_waters",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_gpu_task_receipts_72_csv"
+            },
+            "extract": {
+              "column": "mean_sphere_waters"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_gpu_task_receipts_72_csv_records/equilibrium_density_g_mL",
+          "name": "equilibrium_density_g_mL",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_gpu_task_receipts_72_csv"
+            },
+            "extract": {
+              "column": "equilibrium_density_g_mL"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "g/mL",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_gpu_task_receipts_72_csv_records/packed_gpu_hours",
+          "name": "packed_gpu_hours",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_gpu_task_receipts_72_csv"
+            },
+            "extract": {
+              "column": "packed_gpu_hours"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "h",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_gpu_task_receipts_72_csv_records/receipt_ok",
+          "name": "receipt_ok",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_gpu_task_receipts_72_csv"
+            },
+            "extract": {
+              "column": "receipt_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "boolean",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_gpu_task_receipts_72_csv_records/guard8_ok",
+          "name": "guard8_ok",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_gpu_task_receipts_72_csv"
+            },
+            "extract": {
+              "column": "guard8_ok"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "boolean",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Seventy-two completed permeable 8.0 A bulk TIP3P GPU task receipts across three GCMC engines"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_engine_loch_12a_switch_seeds_8_csv_records",
+      "name": "data_engine_loch_12a_switch_seeds_8_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "engine_loch_12a_switch_seeds_8",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_loch_12a_switch_seeds_8_csv_records/seed_id",
+          "name": "seed_id",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_loch_12a_switch_seeds_8_csv"
+            },
+            "extract": {
+              "column": "seed_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_loch_12a_switch_seeds_8_csv_records/empty_eq_waters",
+          "name": "empty_eq_waters",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_loch_12a_switch_seeds_8_csv"
+            },
+            "extract": {
+              "column": "empty_eq_waters"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_loch_12a_switch_seeds_8_csv_records/overfilled_eq_waters",
+          "name": "overfilled_eq_waters",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_loch_12a_switch_seeds_8_csv"
+            },
+            "extract": {
+              "column": "overfilled_eq_waters"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_loch_12a_switch_seeds_8_csv_records/failing_twin_m5p5_waters",
+          "name": "failing_twin_m5p5_waters",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_loch_12a_switch_seeds_8_csv"
+            },
+            "extract": {
+              "column": "failing_twin_m5p5_waters"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_loch_12a_switch_seeds_8_csv_records/empty_eq_density_g_mL",
+          "name": "empty_eq_density_g_mL",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_loch_12a_switch_seeds_8_csv"
+            },
+            "extract": {
+              "column": "empty_eq_density_g_mL"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "g/mL",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_loch_12a_switch_seeds_8_csv_records/overfilled_eq_density_g_mL",
+          "name": "overfilled_eq_density_g_mL",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_loch_12a_switch_seeds_8_csv"
+            },
+            "extract": {
+              "column": "overfilled_eq_density_g_mL"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "g/mL",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_loch_12a_switch_seeds_8_csv_records/mean_eq_density_g_mL",
+          "name": "mean_eq_density_g_mL",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_loch_12a_switch_seeds_8_csv"
+            },
+            "extract": {
+              "column": "mean_eq_density_g_mL"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "g/mL",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_loch_12a_switch_seeds_8_csv_records/overfilled_minus_empty_density_g_mL",
+          "name": "overfilled_minus_empty_density_g_mL",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_loch_12a_switch_seeds_8_csv"
+            },
+            "extract": {
+              "column": "overfilled_minus_empty_density_g_mL"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "g/mL",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_loch_12a_switch_seeds_8_csv_records/failing_twin_m5p5_density_g_mL",
+          "name": "failing_twin_m5p5_density_g_mL",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_loch_12a_switch_seeds_8_csv"
+            },
+            "extract": {
+              "column": "failing_twin_m5p5_density_g_mL"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "g/mL",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_loch_12a_switch_seeds_8_csv_records/m5p5_minus_eq_density_g_mL",
+          "name": "m5p5_minus_eq_density_g_mL",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_loch_12a_switch_seeds_8_csv"
+            },
+            "extract": {
+              "column": "m5p5_minus_eq_density_g_mL"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "g/mL",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_loch_12a_switch_seeds_8_csv_records/min_accepted_moves_across_3",
+          "name": "min_accepted_moves_across_3",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_loch_12a_switch_seeds_8_csv"
+            },
+            "extract": {
+              "column": "min_accepted_moves_across_3"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "moves",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_loch_12a_switch_seeds_8_csv_records/canonical_null_g_mL",
+          "name": "canonical_null_g_mL",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_loch_12a_switch_seeds_8_csv"
+            },
+            "extract": {
+              "column": "canonical_null_g_mL"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "g/mL",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Per-seed permeable 8.0 A bulk TIP3P equilibrium densities and start-state closure for loch_12a_switch across 8 paired seeds"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_engine_grand_10a_dispon_seeds_8_csv_records",
+      "name": "data_engine_grand_10a_dispon_seeds_8_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "engine_grand_10a_dispon_seeds_8",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_grand_10a_dispon_seeds_8_csv_records/seed_id",
+          "name": "seed_id",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_grand_10a_dispon_seeds_8_csv"
+            },
+            "extract": {
+              "column": "seed_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_grand_10a_dispon_seeds_8_csv_records/empty_eq_waters",
+          "name": "empty_eq_waters",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_grand_10a_dispon_seeds_8_csv"
+            },
+            "extract": {
+              "column": "empty_eq_waters"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_grand_10a_dispon_seeds_8_csv_records/overfilled_eq_waters",
+          "name": "overfilled_eq_waters",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_grand_10a_dispon_seeds_8_csv"
+            },
+            "extract": {
+              "column": "overfilled_eq_waters"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_grand_10a_dispon_seeds_8_csv_records/failing_twin_m5p5_waters",
+          "name": "failing_twin_m5p5_waters",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_grand_10a_dispon_seeds_8_csv"
+            },
+            "extract": {
+              "column": "failing_twin_m5p5_waters"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_grand_10a_dispon_seeds_8_csv_records/empty_eq_density_g_mL",
+          "name": "empty_eq_density_g_mL",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_grand_10a_dispon_seeds_8_csv"
+            },
+            "extract": {
+              "column": "empty_eq_density_g_mL"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "g/mL",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_grand_10a_dispon_seeds_8_csv_records/overfilled_eq_density_g_mL",
+          "name": "overfilled_eq_density_g_mL",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_grand_10a_dispon_seeds_8_csv"
+            },
+            "extract": {
+              "column": "overfilled_eq_density_g_mL"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "g/mL",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_grand_10a_dispon_seeds_8_csv_records/mean_eq_density_g_mL",
+          "name": "mean_eq_density_g_mL",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_grand_10a_dispon_seeds_8_csv"
+            },
+            "extract": {
+              "column": "mean_eq_density_g_mL"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "g/mL",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_grand_10a_dispon_seeds_8_csv_records/overfilled_minus_empty_density_g_mL",
+          "name": "overfilled_minus_empty_density_g_mL",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_grand_10a_dispon_seeds_8_csv"
+            },
+            "extract": {
+              "column": "overfilled_minus_empty_density_g_mL"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "g/mL",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_grand_10a_dispon_seeds_8_csv_records/failing_twin_m5p5_density_g_mL",
+          "name": "failing_twin_m5p5_density_g_mL",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_grand_10a_dispon_seeds_8_csv"
+            },
+            "extract": {
+              "column": "failing_twin_m5p5_density_g_mL"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "g/mL",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_grand_10a_dispon_seeds_8_csv_records/m5p5_minus_eq_density_g_mL",
+          "name": "m5p5_minus_eq_density_g_mL",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_grand_10a_dispon_seeds_8_csv"
+            },
+            "extract": {
+              "column": "m5p5_minus_eq_density_g_mL"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "g/mL",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_grand_10a_dispon_seeds_8_csv_records/min_accepted_moves_across_3",
+          "name": "min_accepted_moves_across_3",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_grand_10a_dispon_seeds_8_csv"
+            },
+            "extract": {
+              "column": "min_accepted_moves_across_3"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "moves",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_grand_10a_dispon_seeds_8_csv_records/canonical_null_g_mL",
+          "name": "canonical_null_g_mL",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_grand_10a_dispon_seeds_8_csv"
+            },
+            "extract": {
+              "column": "canonical_null_g_mL"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "g/mL",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Per-seed permeable 8.0 A bulk TIP3P equilibrium densities and start-state closure for grand_10a_dispon across 8 paired seeds"
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "data_engine_loch_7p5a_somd2_seeds_8_csv_records",
+      "name": "data_engine_loch_7p5a_somd2_seeds_8_csv_records",
+      "https://w3id.org/claimcheck/ns#dataset": "engine_loch_7p5a_somd2_seeds_8",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_loch_7p5a_somd2_seeds_8_csv_records/seed_id",
+          "name": "seed_id",
+          "description": "",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_loch_7p5a_somd2_seeds_8_csv"
+            },
+            "extract": {
+              "column": "seed_id"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "identifier",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_loch_7p5a_somd2_seeds_8_csv_records/empty_eq_waters",
+          "name": "empty_eq_waters",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_loch_7p5a_somd2_seeds_8_csv"
+            },
+            "extract": {
+              "column": "empty_eq_waters"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_loch_7p5a_somd2_seeds_8_csv_records/overfilled_eq_waters",
+          "name": "overfilled_eq_waters",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_loch_7p5a_somd2_seeds_8_csv"
+            },
+            "extract": {
+              "column": "overfilled_eq_waters"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_loch_7p5a_somd2_seeds_8_csv_records/failing_twin_m5p5_waters",
+          "name": "failing_twin_m5p5_waters",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_loch_7p5a_somd2_seeds_8_csv"
+            },
+            "extract": {
+              "column": "failing_twin_m5p5_waters"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "waters",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_loch_7p5a_somd2_seeds_8_csv_records/empty_eq_density_g_mL",
+          "name": "empty_eq_density_g_mL",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_loch_7p5a_somd2_seeds_8_csv"
+            },
+            "extract": {
+              "column": "empty_eq_density_g_mL"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "g/mL",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_loch_7p5a_somd2_seeds_8_csv_records/overfilled_eq_density_g_mL",
+          "name": "overfilled_eq_density_g_mL",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_loch_7p5a_somd2_seeds_8_csv"
+            },
+            "extract": {
+              "column": "overfilled_eq_density_g_mL"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "g/mL",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_loch_7p5a_somd2_seeds_8_csv_records/mean_eq_density_g_mL",
+          "name": "mean_eq_density_g_mL",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_loch_7p5a_somd2_seeds_8_csv"
+            },
+            "extract": {
+              "column": "mean_eq_density_g_mL"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "g/mL",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_loch_7p5a_somd2_seeds_8_csv_records/overfilled_minus_empty_density_g_mL",
+          "name": "overfilled_minus_empty_density_g_mL",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_loch_7p5a_somd2_seeds_8_csv"
+            },
+            "extract": {
+              "column": "overfilled_minus_empty_density_g_mL"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "g/mL",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_loch_7p5a_somd2_seeds_8_csv_records/failing_twin_m5p5_density_g_mL",
+          "name": "failing_twin_m5p5_density_g_mL",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_loch_7p5a_somd2_seeds_8_csv"
+            },
+            "extract": {
+              "column": "failing_twin_m5p5_density_g_mL"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "g/mL",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_loch_7p5a_somd2_seeds_8_csv_records/m5p5_minus_eq_density_g_mL",
+          "name": "m5p5_minus_eq_density_g_mL",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_loch_7p5a_somd2_seeds_8_csv"
+            },
+            "extract": {
+              "column": "m5p5_minus_eq_density_g_mL"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "g/mL",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_loch_7p5a_somd2_seeds_8_csv_records/min_accepted_moves_across_3",
+          "name": "min_accepted_moves_across_3",
+          "description": "",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_loch_7p5a_somd2_seeds_8_csv"
+            },
+            "extract": {
+              "column": "min_accepted_moves_across_3"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "moves",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "data_engine_loch_7p5a_somd2_seeds_8_csv_records/canonical_null_g_mL",
+          "name": "canonical_null_g_mL",
+          "description": "",
+          "dataType": "sc:Float",
+          "source": {
+            "fileObject": {
+              "@id": "data_engine_loch_7p5a_somd2_seeds_8_csv"
+            },
+            "extract": {
+              "column": "canonical_null_g_mL"
+            }
+          },
+          "https://w3id.org/claimcheck/ns#unit": "g/mL",
+          "https://w3id.org/claimcheck/ns#unitSystem": "UDUNITS-2"
+        }
+      ],
+      "description": "Per-seed permeable 8.0 A bulk TIP3P equilibrium densities and start-state closure for loch_7p5a_somd2 across 8 paired seeds"
+    }
+  ],
+  "https://w3id.org/claimcheck/ns#joins": [],
+  "https://w3id.org/claimcheck/ns#claims": [
+    {
+      "x": "staged_tasks_72.staging_ok",
+      "y": "staged_tasks_72.staging_ok",
+      "xUnit": "boolean",
+      "yUnit": "boolean",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.9,
+        1.0
+      ],
+      "claimedLow": 0.9,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.950056,
+      "ciHigh": 1.0,
+      "nUnits": 72,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.9501, 1] for the share = 1 (72 of 72 task_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 4.24e-22 against 0.5), 72 independent task_uid(s), nothing resampled lies within the claimed range [0.9, 1]",
+      "evidenceSource": "KNOWN ANSWER: All 72 staged tasks satisfy exact 30.0 x 30.0 x 30.0 A cuboidal periodic box geometry, clash-free O-O spacing (>= 2.35 A), 0 active sphere waters in empty_eq, >= 110 active sphere waters in overfilled_eq, 220 ghost waters, frozen massless dummy center in Loch topologies, and unique RNG seeds.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "adams_algebra_checks_8.algebra_ok",
+      "y": "adams_algebra_checks_8.algebra_ok",
+      "xUnit": "boolean",
+      "yUnit": "boolean",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.6,
+        1.0
+      ],
+      "claimedLow": 0.6,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.630583,
+      "ciHigh": 1.0,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 check_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent check_id(s), nothing resampled lies within the claimed range [0.6, 1]",
+      "evidenceSource": "KNOWN ANSWER: Eight analytical state points verify Adams B(mu_ex, R, V_std, T) against csbrt.gci_common.b_from_mu to < 1e-12 and verify standard TIP3P density rho_std = M_H2O / (N_A * V_std * 1e-24) = 0.985832 g/mL.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "toy"
+    },
+    {
+      "x": "clean_receipt_fixtures_8.accepted_ok",
+      "y": "clean_receipt_fixtures_8.accepted_ok",
+      "xUnit": "boolean",
+      "yUnit": "boolean",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.6,
+        1.0
+      ],
+      "claimedLow": 0.6,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.630583,
+      "ciHigh": 1.0,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 fixture_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture_id(s), nothing resampled lies within the claimed range [0.6, 1]",
+      "evidenceSource": "KNOWN ANSWER: Eight clean synthetic receipts covering loch_12a_switch, grand_10a_dispon, and loch_7p5a_somd2 across empty_eq, overfilled_eq, and failing_twin_m5p5 pass cluster/check_bulk_engine_ka.py.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "toy"
+    },
+    {
+      "x": "corrupt_receipt_fixtures_8.falsely_accepted",
+      "y": "corrupt_receipt_fixtures_8.falsely_accepted",
+      "xUnit": "boolean",
+      "yUnit": "boolean",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.0,
+        0.37
+      ],
+      "claimedLow": 0.0,
+      "claimedHigh": 0.37,
+      "estimate": 0.0,
+      "ciLow": 0.0,
+      "ciHigh": 0.369417,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0, 0.3694] for the share = 0 (0 of 8 fixture_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture_id(s), nothing resampled lies within the claimed range [0, 0.37]",
+      "evidenceSource": "CONTROL: Zero of eight single-defect corrupt receipts (exchange starvation < 50 moves, non-zero empty_eq start, < 110 overfilled_eq start, wrong grand dispersion flag, wrong 7.5 A cutoff, depleted ghost pool < 20, g0 host, and Guard-8 GPU-hour mismatch) are accepted by cluster/check_bulk_engine_ka.py.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "toy"
+    },
+    {
+      "x": "staged_tasks_72.canonical_stage_null_g_mL",
+      "y": "staged_tasks_72.canonical_stage_null_g_mL",
+      "xUnit": "g/mL",
+      "yUnit": "g/mL",
+      "crossDataset": false,
+      "method": "sign_flip_mean",
+      "claimed": null,
+      "claimedRange": [
+        -0.02,
+        0.02
+      ],
+      "claimedLow": -0.02,
+      "claimedHigh": 0.02,
+      "estimate": -0.000772,
+      "ciLow": -0.001723,
+      "ciHigh": 0.000163,
+      "nUnits": 72,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [-0.001723, 0.0001631] for sign_flip_mean = -0.0007721 (Monte Carlo two-sided sign-flip p = 0.116 across 9999 sign patterns, p_floor = 0.0001, min_units_required = 6 at p_alpha = 0.05), resampling 72 task_uid(s) lies within the claimed range [-0.02, 0.02]",
+      "evidenceSource": "RANDOM CONTROL: Row-order-invariant SHA-256 Gaussian null density variates across the 72 staged tasks (24 tasks per engine) remain centered near zero under sign-flip randomization.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "test_case"
+    },
+    {
+      "x": "gpu_task_receipts_72.receipt_ok",
+      "y": "gpu_task_receipts_72.receipt_ok",
+      "xUnit": "boolean",
+      "yUnit": "boolean",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.9,
+        1.0
+      ],
+      "claimedLow": 0.9,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.950056,
+      "ciHigh": 1.0,
+      "nUnits": 72,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.9501, 1] for the share = 1 (72 of 72 task_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 4.24e-22 against 0.5), 72 independent task_uid(s), nothing resampled lies within the claimed range [0.9, 1]",
+      "evidenceSource": "KNOWN ANSWER: All 72 GPU task receipts pass cluster/check_bulk_engine_ka.py content verification, including >= 50 accepted GCMC exchanges, >= 20 ghost headroom, exact initial water counts, and live OpenMM nonbonded readbacks.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    },
+    {
+      "x": "gpu_task_receipts_72.guard8_ok",
+      "y": "gpu_task_receipts_72.guard8_ok",
+      "xUnit": "boolean",
+      "yUnit": "boolean",
+      "crossDataset": false,
+      "method": "binomial_count",
+      "claimed": null,
+      "claimedRange": [
+        0.9,
+        1.0
+      ],
+      "claimedLow": 0.9,
+      "claimedHigh": 1.0,
+      "estimate": 1.0,
+      "ciLow": 0.950056,
+      "ciHigh": 1.0,
+      "nUnits": 72,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the exact 95% Clopper-Pearson CI [0.9501, 1] for the share = 1 (72 of 72 task_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 4.24e-22 against 0.5), 72 independent task_uid(s), nothing resampled lies within the claimed range [0.9, 1]",
+      "evidenceSource": "KNOWN ANSWER: All 72 GPU task receipts reconcile packed_gpu_hours against wall_seconds * gres_gpu / (3600 * 4) within 1.5e-3 h under single-thread K = 4 GPU packing.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    },
+    {
+      "x": "engine_loch_12a_switch_seeds_8.overfilled_minus_empty_density_g_mL",
+      "y": "engine_loch_12a_switch_seeds_8.overfilled_minus_empty_density_g_mL",
+      "xUnit": "g/mL",
+      "yUnit": "g/mL",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        -0.03,
+        0.03
+      ],
+      "claimedLow": -0.03,
+      "claimedHigh": 0.03,
+      "estimate": 0.06773,
+      "ciLow": 0.062224,
+      "ciHigh": 0.07211,
+      "nUnits": 8,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [0.06222, 0.07211] for mean = 0.06773, resampling 8 seed_id(s) lies OUTSIDE the claimed range [-0.03, 0.03]",
+      "evidenceSource": "KNOWN ANSWER: On loch_12a_switch (300.0 K, 12.0 A PME, 10 to 12 A switch, no dispersion correction), paired overfilled (110 waters) minus empty (0 waters) equilibrium sphere density converges within [-0.03, 0.03] g/mL across 8 paired seeds.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    },
+    {
+      "x": "engine_loch_12a_switch_seeds_8.mean_eq_density_g_mL",
+      "y": "engine_loch_12a_switch_seeds_8.mean_eq_density_g_mL",
+      "xUnit": "g/mL",
+      "yUnit": "g/mL",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.9558,
+        1.0158
+      ],
+      "claimedLow": 0.9558,
+      "claimedHigh": 1.0158,
+      "estimate": 0.98869,
+      "ciLow": 0.985937,
+      "ciHigh": 0.991562,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.9859, 0.9916] for mean = 0.9887, resampling 8 seed_id(s) lies within the claimed range [0.9558, 1.0158]",
+      "evidenceSource": "PRIMARY TEST: On loch_12a_switch, mu_ex = -6.09 kcal/mol and V_std = 30.345 A^3 reproduce standard bulk TIP3P density within [0.9558, 1.0158] g/mL (0.985832 +- 0.0300 g/mL) in a permeable 8.0 A sphere at 300.0 K across 8 seeds.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    },
+    {
+      "x": "engine_loch_12a_switch_seeds_8.failing_twin_m5p5_density_g_mL",
+      "y": "engine_loch_12a_switch_seeds_8.failing_twin_m5p5_density_g_mL",
+      "xUnit": "g/mL",
+      "yUnit": "g/mL",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.9558,
+        1.0158
+      ],
+      "claimedLow": 0.9558,
+      "claimedHigh": 1.0158,
+      "estimate": 1.009641,
+      "ciLow": 1.005391,
+      "ciHigh": 1.014358,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [1.005, 1.014] for mean = 1.01, resampling 8 seed_id(s) lies within the claimed range [0.9558, 1.0158]",
+      "evidenceSource": "FAILING TWIN PREDICTION (designed to come back refuted): Shifting mu_ex by +0.59 kcal/mol to -5.50 kcal/mol on loch_12a_switch drives equilibrium sphere density outside the [0.9558, 1.0158] g/mL bulk TIP3P band, proving the test can fail.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    },
+    {
+      "x": "engine_loch_12a_switch_seeds_8.m5p5_minus_eq_density_g_mL",
+      "y": "engine_loch_12a_switch_seeds_8.m5p5_minus_eq_density_g_mL",
+      "xUnit": "g/mL",
+      "yUnit": "g/mL",
+      "crossDataset": false,
+      "method": "sign_flip_mean",
+      "claimed": null,
+      "claimedRange": [
+        0.03,
+        0.25
+      ],
+      "claimedLow": 0.03,
+      "claimedHigh": 0.25,
+      "estimate": 0.020951,
+      "ciLow": 0.0152,
+      "ciHigh": 0.026579,
+      "nUnits": 8,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [0.0152, 0.02658] for sign_flip_mean = 0.02095 (exact two-sided sign-flip p = 0.007812 across 256 sign patterns, p_floor = 0.007812, min_units_required = 6 at p_alpha = 0.05), resampling 8 seed_id(s) lies OUTSIDE the claimed range [0.03, 0.25]",
+      "evidenceSource": "POSITIVE SHIFT CONTROL: Shifting mu_ex from -6.09 to -5.50 kcal/mol on loch_12a_switch increases paired sphere density by [0.03, 0.25] g/mL across 8 paired seeds (exact 2^8 = 256 sign-flip patterns, N = 8 >= 6).",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    },
+    {
+      "x": "engine_loch_12a_switch_seeds_8.canonical_null_g_mL",
+      "y": "engine_loch_12a_switch_seeds_8.canonical_null_g_mL",
+      "xUnit": "g/mL",
+      "yUnit": "g/mL",
+      "crossDataset": false,
+      "method": "sign_flip_mean",
+      "claimed": null,
+      "claimedRange": [
+        -0.02,
+        0.02
+      ],
+      "claimedLow": -0.02,
+      "claimedHigh": 0.02,
+      "estimate": -0.001244,
+      "ciLow": -0.004843,
+      "ciHigh": 0.002447,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [-0.004843, 0.002447] for sign_flip_mean = -0.001244 (exact two-sided sign-flip p = 0.5547 across 256 sign patterns, p_floor = 0.007812, min_units_required = 6 at p_alpha = 0.05), resampling 8 seed_id(s) lies within the claimed range [-0.02, 0.02]",
+      "evidenceSource": "RANDOM CONTROL: Row-order-invariant SHA-256 Gaussian null variates across the 8 loch_12a_switch seeds remain within [-0.02, 0.02] g/mL under exact 2^8 = 256 sign-flip enumeration.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    },
+    {
+      "x": "engine_grand_10a_dispon_seeds_8.overfilled_minus_empty_density_g_mL",
+      "y": "engine_grand_10a_dispon_seeds_8.overfilled_minus_empty_density_g_mL",
+      "xUnit": "g/mL",
+      "yUnit": "g/mL",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        -0.03,
+        0.03
+      ],
+      "claimedLow": -0.03,
+      "claimedHigh": 0.03,
+      "estimate": 0.074042,
+      "ciLow": 0.068366,
+      "ciHigh": 0.078451,
+      "nUnits": 8,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [0.06837, 0.07845] for mean = 0.07404, resampling 8 seed_id(s) lies OUTSIDE the claimed range [-0.03, 0.03]",
+      "evidenceSource": "KNOWN ANSWER: On grand_10a_dispon (grand 1.1.0 StandardGCMCSphereSampler, 300.0 K, 10.0 A PME, no switch, long-range LJ dispersion correction on), paired overfilled minus empty equilibrium sphere density converges within [-0.03, 0.03] g/mL across 8 paired seeds.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    },
+    {
+      "x": "engine_grand_10a_dispon_seeds_8.mean_eq_density_g_mL",
+      "y": "engine_grand_10a_dispon_seeds_8.mean_eq_density_g_mL",
+      "xUnit": "g/mL",
+      "yUnit": "g/mL",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.9558,
+        1.0158
+      ],
+      "claimedLow": 0.9558,
+      "claimedHigh": 1.0158,
+      "estimate": 0.979824,
+      "ciLow": 0.976147,
+      "ciHigh": 0.982891,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.9761, 0.9829] for mean = 0.9798, resampling 8 seed_id(s) lies within the claimed range [0.9558, 1.0158]",
+      "evidenceSource": "PRIMARY TEST: On grand_10a_dispon, mu_ex = -6.09 kcal/mol and V_std = 30.345 A^3 are tested against the [0.9558, 1.0158] g/mL bulk TIP3P band in a permeable 8.0 A sphere at 300.0 K across 8 seeds.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    },
+    {
+      "x": "engine_grand_10a_dispon_seeds_8.failing_twin_m5p5_density_g_mL",
+      "y": "engine_grand_10a_dispon_seeds_8.failing_twin_m5p5_density_g_mL",
+      "xUnit": "g/mL",
+      "yUnit": "g/mL",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.9558,
+        1.0158
+      ],
+      "claimedLow": 0.9558,
+      "claimedHigh": 1.0158,
+      "estimate": 1.000562,
+      "ciLow": 0.997876,
+      "ciHigh": 1.003941,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.9979, 1.004] for mean = 1.001, resampling 8 seed_id(s) lies within the claimed range [0.9558, 1.0158]",
+      "evidenceSource": "FAILING TWIN PREDICTION (designed to come back refuted): Shifting mu_ex by +0.59 kcal/mol to -5.50 kcal/mol on grand_10a_dispon drives equilibrium sphere density outside the [0.9558, 1.0158] g/mL bulk TIP3P band.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    },
+    {
+      "x": "engine_grand_10a_dispon_seeds_8.m5p5_minus_eq_density_g_mL",
+      "y": "engine_grand_10a_dispon_seeds_8.m5p5_minus_eq_density_g_mL",
+      "xUnit": "g/mL",
+      "yUnit": "g/mL",
+      "crossDataset": false,
+      "method": "sign_flip_mean",
+      "claimed": null,
+      "claimedRange": [
+        0.03,
+        0.25
+      ],
+      "claimedLow": 0.03,
+      "claimedHigh": 0.25,
+      "estimate": 0.020738,
+      "ciLow": 0.016929,
+      "ciHigh": 0.025794,
+      "nUnits": 8,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [0.01693, 0.02579] for sign_flip_mean = 0.02074 (exact two-sided sign-flip p = 0.007812 across 256 sign patterns, p_floor = 0.007812, min_units_required = 6 at p_alpha = 0.05), resampling 8 seed_id(s) lies OUTSIDE the claimed range [0.03, 0.25]",
+      "evidenceSource": "POSITIVE SHIFT CONTROL: Shifting mu_ex from -6.09 to -5.50 kcal/mol on grand_10a_dispon increases paired sphere density by [0.03, 0.25] g/mL across 8 paired seeds (exact 2^8 = 256 sign-flip patterns, N = 8 >= 6).",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    },
+    {
+      "x": "engine_grand_10a_dispon_seeds_8.canonical_null_g_mL",
+      "y": "engine_grand_10a_dispon_seeds_8.canonical_null_g_mL",
+      "xUnit": "g/mL",
+      "yUnit": "g/mL",
+      "crossDataset": false,
+      "method": "sign_flip_mean",
+      "claimed": null,
+      "claimedRange": [
+        -0.02,
+        0.02
+      ],
+      "claimedLow": -0.02,
+      "claimedHigh": 0.02,
+      "estimate": -0.001554,
+      "ciLow": -0.003842,
+      "ciHigh": 0.00034,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [-0.003842, 0.0003397] for sign_flip_mean = -0.001554 (exact two-sided sign-flip p = 0.2422 across 256 sign patterns, p_floor = 0.007812, min_units_required = 6 at p_alpha = 0.05), resampling 8 seed_id(s) lies within the claimed range [-0.02, 0.02]",
+      "evidenceSource": "RANDOM CONTROL: Row-order-invariant SHA-256 Gaussian null variates across the 8 grand_10a_dispon seeds remain within [-0.02, 0.02] g/mL under exact 2^8 = 256 sign-flip enumeration.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    },
+    {
+      "x": "engine_loch_7p5a_somd2_seeds_8.overfilled_minus_empty_density_g_mL",
+      "y": "engine_loch_7p5a_somd2_seeds_8.overfilled_minus_empty_density_g_mL",
+      "xUnit": "g/mL",
+      "yUnit": "g/mL",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        -0.03,
+        0.03
+      ],
+      "claimedLow": -0.03,
+      "claimedHigh": 0.03,
+      "estimate": 0.072836,
+      "ciLow": 0.068445,
+      "ciHigh": 0.077062,
+      "nUnits": 8,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [0.06845, 0.07706] for mean = 0.07284, resampling 8 seed_id(s) lies OUTSIDE the claimed range [-0.03, 0.03]",
+      "evidenceSource": "KNOWN ANSWER: On loch_7p5a_somd2 (300.0 K, SOMD2 7.5 A PME cutoff, no switch, no dispersion correction), paired overfilled minus empty equilibrium sphere density converges within [-0.03, 0.03] g/mL across 8 paired seeds.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    },
+    {
+      "x": "engine_loch_7p5a_somd2_seeds_8.mean_eq_density_g_mL",
+      "y": "engine_loch_7p5a_somd2_seeds_8.mean_eq_density_g_mL",
+      "xUnit": "g/mL",
+      "yUnit": "g/mL",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.9558,
+        1.0158
+      ],
+      "claimedLow": 0.9558,
+      "claimedHigh": 1.0158,
+      "estimate": 0.980463,
+      "ciLow": 0.978716,
+      "ciHigh": 0.982316,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.9787, 0.9823] for mean = 0.9805, resampling 8 seed_id(s) lies within the claimed range [0.9558, 1.0158]",
+      "evidenceSource": "PRIMARY TEST: On loch_7p5a_somd2, mu_ex = -6.09 kcal/mol and V_std = 30.345 A^3 are tested against the [0.9558, 1.0158] g/mL bulk TIP3P band in a permeable 8.0 A sphere at 300.0 K across 8 seeds (testing whether the shorter 7.5 A unswitched LJ cutoff shifts density).",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    },
+    {
+      "x": "engine_loch_7p5a_somd2_seeds_8.failing_twin_m5p5_density_g_mL",
+      "y": "engine_loch_7p5a_somd2_seeds_8.failing_twin_m5p5_density_g_mL",
+      "xUnit": "g/mL",
+      "yUnit": "g/mL",
+      "crossDataset": false,
+      "method": "mean",
+      "claimed": null,
+      "claimedRange": [
+        0.9558,
+        1.0158
+      ],
+      "claimedLow": 0.9558,
+      "claimedHigh": 1.0158,
+      "estimate": 0.998713,
+      "ciLow": 0.996516,
+      "ciHigh": 1.001609,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [0.9965, 1.002] for mean = 0.9987, resampling 8 seed_id(s) lies within the claimed range [0.9558, 1.0158]",
+      "evidenceSource": "FAILING TWIN PREDICTION (designed to come back refuted): Shifting mu_ex by +0.59 kcal/mol to -5.50 kcal/mol on loch_7p5a_somd2 drives equilibrium sphere density outside the [0.9558, 1.0158] g/mL bulk TIP3P band.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    },
+    {
+      "x": "engine_loch_7p5a_somd2_seeds_8.m5p5_minus_eq_density_g_mL",
+      "y": "engine_loch_7p5a_somd2_seeds_8.m5p5_minus_eq_density_g_mL",
+      "xUnit": "g/mL",
+      "yUnit": "g/mL",
+      "crossDataset": false,
+      "method": "sign_flip_mean",
+      "claimed": null,
+      "claimedRange": [
+        0.03,
+        0.25
+      ],
+      "claimedLow": 0.03,
+      "claimedHigh": 0.25,
+      "estimate": 0.01825,
+      "ciLow": 0.014702,
+      "ciHigh": 0.022521,
+      "nUnits": 8,
+      "verdict": "refuted",
+      "status": "falsified",
+      "why": "the 95% CI [0.0147, 0.02252] for sign_flip_mean = 0.01825 (exact two-sided sign-flip p = 0.007812 across 256 sign patterns, p_floor = 0.007812, min_units_required = 6 at p_alpha = 0.05), resampling 8 seed_id(s) lies OUTSIDE the claimed range [0.03, 0.25]",
+      "evidenceSource": "POSITIVE SHIFT CONTROL: Shifting mu_ex from -6.09 to -5.50 kcal/mol on loch_7p5a_somd2 increases paired sphere density by [0.03, 0.25] g/mL across 8 paired seeds (exact 2^8 = 256 sign-flip patterns, N = 8 >= 6).",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    },
+    {
+      "x": "engine_loch_7p5a_somd2_seeds_8.canonical_null_g_mL",
+      "y": "engine_loch_7p5a_somd2_seeds_8.canonical_null_g_mL",
+      "xUnit": "g/mL",
+      "yUnit": "g/mL",
+      "crossDataset": false,
+      "method": "sign_flip_mean",
+      "claimed": null,
+      "claimedRange": [
+        -0.02,
+        0.02
+      ],
+      "claimedLow": -0.02,
+      "claimedHigh": 0.02,
+      "estimate": -0.000129,
+      "ciLow": -0.002193,
+      "ciHigh": 0.001849,
+      "nUnits": 8,
+      "verdict": "agrees",
+      "status": "measured",
+      "why": "the 95% CI [-0.002193, 0.001849] for sign_flip_mean = -0.0001291 (exact two-sided sign-flip p = 0.9141 across 256 sign patterns, p_floor = 0.007812, min_units_required = 6 at p_alpha = 0.05), resampling 8 seed_id(s) lies within the claimed range [-0.02, 0.02]",
+      "evidenceSource": "RANDOM CONTROL: Row-order-invariant SHA-256 Gaussian null variates across the 8 loch_7p5a_somd2 seeds remain within [-0.02, 0.02] g/mL under exact 2^8 = 256 sign-flip enumeration.",
+      "evidenceLocator": null,
+      "extractedBy": null,
+      "level": "real"
+    }
+  ]
+}

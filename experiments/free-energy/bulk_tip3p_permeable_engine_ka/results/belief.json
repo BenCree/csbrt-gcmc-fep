@@ -1,0 +1,98 @@
+{
+  "summary": {
+    "nodes": 4,
+    "claims": 3,
+    "artefacts": 1,
+    "recomputed": 3,
+    "by_status": {
+      "measured": 3
+    },
+    "stale_pairs": 4,
+    "open_questions": 0,
+    "caveats": 0,
+    "caveat_deliveries": 0,
+    "caveats_undeliverable": 0,
+    "contradictory_triples": 0,
+    "vocabulary": {
+      "predicates": 13,
+      "statuses": 7,
+      "node_kinds": 7,
+      "open_question_statuses": [
+        "assumed",
+        "contested",
+        "untested"
+      ],
+      "caveat_statuses": [
+        "assumed",
+        "contested",
+        "falsified",
+        "untested"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "pinned_bulk_tip3p_30a_inputs",
+      "kind": "reference",
+      "label": "Cuboidal 30.0 A bulk TIP3P input box (887 waters) and minimized 110-water overfilled sphere input (926 waters)"
+    },
+    {
+      "id": "adams_b_and_density_identities",
+      "kind": "method",
+      "label": "Exact Adams B and standard mass density conversions across mu_ex, sphere radius, standard volume, and temperature"
+    },
+    {
+      "id": "staged_72_task_manifest",
+      "kind": "condition",
+      "label": "Seventy-two K=4 packed tasks across three engines, three conditions, and eight disjoint seeds"
+    },
+    {
+      "id": "two_sided_bulk_ka_receipt_checker",
+      "kind": "method",
+      "label": "Two-sided receipt checker enforcing >= 50 accepted exchanges, initial water counts, live OpenMM nonbonded flags, and Guard-8 GPU-hours"
+    }
+  ],
+  "claims": [
+    {
+      "claim": "staged_72_task_manifest --depends_on--> pinned_bulk_tip3p_30a_inputs",
+      "subject": "staged_72_task_manifest",
+      "predicate": "depends_on",
+      "object": "pinned_bulk_tip3p_30a_inputs",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.9501, 1] for the share = 1 (72 of 72 task_uid(s) pass, 0 dropped as missing; exact two-sided binomial p = 4.24e-22 against 0.5), 72 independent task_uid(s), nothing resampled lies within the claimed range [0.9, 1]",
+      "note": "",
+      "recomputed_from": "P52_STAGE_KA1_all_72_staged_tasks_and_initial_states_verified_KNOWN_ANSWER"
+    },
+    {
+      "claim": "adams_b_and_density_identities --is_validated_against--> pinned_bulk_tip3p_30a_inputs",
+      "subject": "adams_b_and_density_identities",
+      "predicate": "is_validated_against",
+      "object": "pinned_bulk_tip3p_30a_inputs",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 check_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent check_id(s), nothing resampled lies within the claimed range [0.6, 1]",
+      "note": "",
+      "recomputed_from": "P52_STAGE_KA2_adams_b_and_density_algebra_exact_KNOWN_ANSWER"
+    },
+    {
+      "claim": "two_sided_bulk_ka_receipt_checker --depends_on--> staged_72_task_manifest",
+      "subject": "two_sided_bulk_ka_receipt_checker",
+      "predicate": "depends_on",
+      "object": "staged_72_task_manifest",
+      "status": "measured",
+      "evidence": "the exact 95% Clopper-Pearson CI [0.6306, 1] for the share = 1 (8 of 8 fixture_id(s) pass, 0 dropped as missing; exact two-sided binomial p = 0.00781 against 0.5), 8 independent fixture_id(s), nothing resampled lies within the claimed range [0.6, 1]",
+      "note": "",
+      "recomputed_from": "P52_STAGE_KA3_all_8_clean_receipt_fixtures_accepted_KNOWN_ANSWER"
+    }
+  ],
+  "rests_on": {
+    "p52_stage1_readiness": [
+      "pinned_bulk_tip3p_30a_inputs",
+      "adams_b_and_density_identities",
+      "staged_72_task_manifest",
+      "two_sided_bulk_ka_receipt_checker"
+    ]
+  },
+  "open_questions": [],
+  "caveats": [],
+  "contradictions": []
+}

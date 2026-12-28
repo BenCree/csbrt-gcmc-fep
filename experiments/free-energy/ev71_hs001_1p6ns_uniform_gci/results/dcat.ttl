@@ -1,0 +1,102 @@
+@prefix cc: <https://w3id.org/claimcheck/ns#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix spdx: <http://spdx.org/rdf/terms#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/claimcheck/dataset/ev71_hs001_1p6ns_uniform_gci> a dcat:Dataset ;
+    dct:description """Pre-registered on 2026-12-27 before any output CSV or GPU receipt existed.
+
+1. Question: Does scaling uniform 3D sphere and SO(3) GCMC sampling fourfold to 1.60 ns/window (320 cycles) across 44 overlap-dense Adams windows close EV-A71 2A HS001 wet-minus-dry hysteresis within [-1.50, 1.50] kcal/mol?
+2. Files, rows, and independent units: Sixteen 44-window coupled CUDA replica-exchange runs on ev71_2a_x7259a_uvt2 write 16 task receipts (task_uid) and 8 paired-seed rows (seed_id) compared against paired_ev71_2a_hs001.csv and r2_paired_ev71_spo_vs_uniform_8.csv.
+3. Method and choices: Insert 8 transition-zone midpoints [-15.4, -14.4, -13.1, -11.6, -10.0, -8.35, -6.625, -4.875] into the 36-window schedule [-30.0, -4.0] (max dB <= 0.875 over [-24.25, -4.0]). Run 320 cycles (400 uniform attempts, 2500 MD steps, 88 swaps/cycle, fix_n0_hastings = True, 50% equilibration discard, pressure stride 2) and evaluate GC-TI, BAR, and 44-window 1D GC-MBAR without editing csbrt/src/csbrt/.
+4. Controls: Known-answer claims verify input SHA-256 digests, single 50% N = 0 Hastings virtual-deletion symmetry, 44-window schedule invariants, synthetic Langmuir BAR/MBAR parity, 8 clean versus 8 corrupt receipts, thermodynamic stationarity, and Guard-8 GPU-hours; standard baseline is 0.40 ns/window uniform Loch; random controls use exact sign_flip_mean over canonical unit hashes.
+5. Units: Free energies carry kcal/mol; temperature carries K; volume carries nm^3; density carries g/cm^3; pressure carries bar; acceptance and overlap carry % and 1; clearance carries A; duration carries ns; checks carry boolean; packed GPU cost carries h.
+6. Cost: Four SLURM array packs (--array=0-3, K = 4 single-core workers per GPU, --mem=14G, --time=36:00:00, --nice=100, --exclude=g0,g1) run 16 coupled 44-window tasks on thira (~90.00 GPU-h total).""" ;
+    dct:hasVersion "0.1.0" ;
+    dct:identifier "ev71_hs001_1p6ns_uniform_gci" ;
+    dct:issued "2026-12-27" ;
+    dct:license "CC-BY-4.0" ;
+    dct:title "320-Cycle 1.60 ns/Window 44-Window Overlap-Dense Bidirectional Uniform Loch GCI Hysteresis Test on EV-A71 2A HS001" ;
+    dcat:distribution <https://w3id.org/claimcheck/distribution/data_d1_clean_receipts_8.csv>,
+        <https://w3id.org/claimcheck/distribution/data_d1_corrupt_receipts_8.csv>,
+        <https://w3id.org/claimcheck/distribution/data_d1_gpu_task_receipts_16.csv>,
+        <https://w3id.org/claimcheck/distribution/data_d1_mechanics_checks_8.csv>,
+        <https://w3id.org/claimcheck/distribution/data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8.csv>,
+        <https://w3id.org/claimcheck/distribution/data_d1_staged_tasks_16.csv> ;
+    cc:claimsChecked 19 ;
+    cc:claimsRefuted 1 ;
+    cc:claimsUnverifiable 0 .
+
+<https://w3id.org/claimcheck/checksum/data_d1_clean_receipts_8.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "b1b6c8ec4de62b75e6feb21c3d80f3016282309736879400a763012fece813bb" .
+
+<https://w3id.org/claimcheck/checksum/data_d1_corrupt_receipts_8.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "c1020327faa3a8b14f66e6fe14da3fdcfa15cb3c37b9845f7ec4a000e31c0926" .
+
+<https://w3id.org/claimcheck/checksum/data_d1_gpu_task_receipts_16.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "d0e9a947bf1cd01e14b47c0927994952b839ecc08ea32c84ffd39da6edcd1425" .
+
+<https://w3id.org/claimcheck/checksum/data_d1_mechanics_checks_8.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "0aaa72563a3aed222c2b7bb49f07d872db2ad076a43a7c29d0f9ef5925394819" .
+
+<https://w3id.org/claimcheck/checksum/data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "355a4f35eeed84fb551ed4a573fd673cb356053b6399d73232d8c8c35abf70cb" .
+
+<https://w3id.org/claimcheck/checksum/data_d1_staged_tasks_16.csv> a spdx:Checksum ;
+    spdx:algorithm spdx:checksumAlgorithm_sha256 ;
+    spdx:checksumValue "29241905a78ba4c9d073542104e9d9e117aa3e5921513d046580dc8bb27f50b6" .
+
+<https://w3id.org/claimcheck/distribution/data_d1_clean_receipts_8.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "d1_clean_receipts_8.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_d1_clean_receipts_8.csv> ;
+    dcat:byteSize "141"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/d1_clean_receipts_8.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_d1_corrupt_receipts_8.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "d1_corrupt_receipts_8.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_d1_corrupt_receipts_8.csv> ;
+    dcat:byteSize "244"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/d1_corrupt_receipts_8.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_d1_gpu_task_receipts_16.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "d1_gpu_task_receipts_16.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_d1_gpu_task_receipts_16.csv> ;
+    dcat:byteSize "701"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/d1_gpu_task_receipts_16.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_d1_mechanics_checks_8.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "d1_mechanics_checks_8.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_d1_mechanics_checks_8.csv> ;
+    dcat:byteSize "433"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/d1_mechanics_checks_8.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "d1_paired_ev71_uniform_1p6ns_vs_baselines_8.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_d1_paired_ev71_uniform_1p6ns_vs_baselines_8.csv> ;
+    dcat:byteSize "1969"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/d1_paired_ev71_uniform_1p6ns_vs_baselines_8.csv" ;
+    dcat:mediaType "text/csv" .
+
+<https://w3id.org/claimcheck/distribution/data_d1_staged_tasks_16.csv> a dcat:Distribution ;
+    dct:provenance "Produced by a rule in this project's Snakemake workflow; the inputs, code and environment are in its metadata record." ;
+    dct:title "d1_staged_tasks_16.csv" ;
+    spdx:checksum <https://w3id.org/claimcheck/checksum/data_d1_staged_tasks_16.csv> ;
+    dcat:byteSize "699"^^xsd:nonNegativeInteger ;
+    dcat:downloadURL "../data/d1_staged_tasks_16.csv" ;
+    dcat:mediaType "text/csv" .
+
